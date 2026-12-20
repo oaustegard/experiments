@@ -24,15 +24,17 @@ after the FP8 weights can hold (vLLM reported 509 cache blocks; this run did not
 
 ## Findings
 
-1. **The pi MCP server runs coding-agent lanes that take and return git branches.** `lanes.py`
-   serves MCP tools that start pi coding-agent sessions in fresh clones of a repository and
-   branch the caller names, then commit each result and push it as `lanes/<job_id>`. The
-   caller reads a short row per lane (result, branch, SHA, diffstat, two-line summary) and
-   merges with git, so it never types code or patches.
-   Five lanes cost the caller 595 characters of tool arguments. <!-- @evidence[[results/branches_test.json#caller_sent_chars]] -->
+1. **The pi MCP server runs coding-agent lanes that take a git ref and return a git bundle.**
+   `lanes.py` serves MCP tools that start pi coding-agent sessions in fresh clones of a
+   repository and ref the caller names, commit each result, and serve it as a thin git bundle
+   (only the lane's commit) at `/bundle/<job_id>`. The caller reads a short row per lane
+   (result, SHA, diffstat, summary, a ready `fetch` command) and gets the work as branch
+   `lanes/<job_id>` with one command, so it never types code or patches, and the server holds
+   no credential that can write to GitHub.
+   Five lanes cost the caller 451 characters of tool arguments. <!-- @evidence[[results/branches_test.json#caller_sent_chars]] -->
    An optional check command, run by the harness, sets pass or fail: two fix attempts passed
-   and two controls that changed only a comment failed. Nine plain lanes earlier all produced
-   correct diffs in 44 to 245 s. (`results/branches_test.json`, `results/lanes_test.json`)
+   and two controls that changed only a comment failed; a fetched bundle of 684 bytes applied
+   cleanly to a fresh clone. (`results/branches_test.json`)
 2. **Prefill is not the bottleneck on an L40S.** Cold turns at 1, 8 and 16 lanes read
    24,857 to 44,467 prompt tokens per second, against about 2,500 for the same model on an
    M5 Max (128 GB) under mlx_lm 0.32.2 on 2026-12-19 (`nemotron-cascade-3/web/`). Recomputing a 16K-token file set costs
@@ -111,3 +113,15 @@ so every result read `unknown` (`results/branches_test_1.json`). Second run, wit
 `check: python3 -m pytest -q` run by the harness: both fix attempts `pass` (2 passed), both
 comment-only controls `fail` (1 failed, 1 passed); wall 187 s including the cold start; the
 caller sent 595 characters and read 3,702 (`results/branches_test.json`).
+
+### Run 5, 2026-12-20: bundles instead of pushes
+
+Pushing from the GPU container would need a GitHub token with write access on a machine that
+runs agent-written code all day. Instead each lane's commit is written as a thin bundle (the
+lane branch, with the start commit as prerequisite) to the Modal Volume `pi-lanes-bundles` and
+served at `GET /bundle/<job_id>` behind the same bearer token. The row's `fetch` command
+downloads it and runs `git fetch <bundle> lanes/<id>:lanes/<id>`. The GitHub secret is now an
+optional read-only token for cloning private repositories. Run: fix attempts `pass`, controls
+`fail`, and the `requests` lane's bundle (684 bytes) fetched into a fresh clone of v2.32.3
+with exit code 0, giving `src/requests/hooks.py | 1 +`; wall 247.8 s including the cold
+start; the caller sent 451 characters and read 3,529 (`results/branches_test.json`).

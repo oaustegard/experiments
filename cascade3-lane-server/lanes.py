@@ -1,29 +1,31 @@
 """pi-lanes: an MCP server that runs pi coding-agent sessions against Cascade-3 on one GPU,
-taking its inputs and returning its outputs as git branches.
+taking its inputs and returning its outputs as git references.
 
 One Modal container holds vLLM serving Nemotron-Labs Cascade-3-30B-A3B (bench.py measured the
 same setup) and an MCP endpoint. Each task is one pi session in a fresh clone; concurrent tasks
 are lanes that vLLM batches on the same GPU.
 
-The interface is built to keep the calling model's output tokens small. Everything the caller
-would otherwise type goes by reference:
+The interface keeps the calling model's output tokens small: nothing the caller would otherwise
+type passes through a tool argument.
   in   repo + ref (a branch or SHA the caller pushed, e.g. `git push origin HEAD:wip/x`)
-  out  branch lanes/<job_id> with one commit, its SHA, a diffstat, a RESULT line; the caller
-       merges with `git fetch origin lanes/<id> && git merge FETCH_HEAD`
-Diffs are returned inline only on request, or when the result could not be pushed.
+  out  one commit per lane as a thin git bundle, served at GET /bundle/<job_id>; the row for
+       the lane carries a ready `fetch` command that downloads it and creates branch
+       lanes/<job_id> in the caller's clone, plus the SHA, a diffstat and a summary.
+The server never pushes, so it holds no credential that can write to GitHub. An optional
+read-only GITHUB_TOKEN (Modal secret `pi-lanes-github`) lets it clone private repositories.
+Diffs come back inline only on request, or when no bundle could be made.
 
 MCP tools:
-  start_tasks(repo, ref, tasks, attempts=1, thinking=True) -> job ids   one call, many lanes
+  start_tasks(repo, tasks, ref="", attempts=1, check="")  -> job ids, one call for many lanes
   wait_all(job_ids, wait_s=50)   -> one compact row per finished job, plus the ids still running
   get_task(job_id, include_diff=False)
   list_tasks()
-  sandbox_repo() / sandbox_log(path, branch)   a local bare repository, to test the push path
+  sandbox_repo()                  a local bare repository with a failing test, for trials
 
-Auth: `Authorization: Bearer <token>` or `?key=<token>` (Modal secret `pi-lanes-auth`). Pushes
-use GITHUB_TOKEN from the Modal secret `pi-lanes-github` (a fine-grained token with contents
-write on chosen repositories); without it, results come back inline. pi runs as the
-unprivileged user `lane`, whose environment holds neither token; git runs in root-owned
-processes that get the GitHub token through environment variables, never on a command line.
+Auth: `Authorization: Bearer <token>` or `?key=<token>` (Modal secret `pi-lanes-auth`), for the
+MCP endpoint and the bundle route alike. pi runs as the unprivileged user `lane`, whose
+environment holds no token; git runs in root-owned processes that get the read token through
+environment variables, never on a command line.
 
 Deploy, from this directory, through claude-workspace's relay:
   python3 /home/user/claude-workspace/scripts/modal_relay.py --dir . -- deploy lanes.py
@@ -31,12 +33,14 @@ Deploy, from this directory, through claude-workspace's relay:
 import os
 import re
 import time
+from pathlib import Path
 
 import modal
 
 MP = "/weights/cascade3"
 app = modal.App("pi-lanes")
 weights = modal.Volume.from_name("cascade3-weights")
+bundle_vol = modal.Volume.from_name("pi-lanes-bundles", create_if_missing=True)
 image = (
     modal.Image.debian_slim(python_version="3.12")
     .apt_install("git", "curl", "ca-certificates")
@@ -54,6 +58,7 @@ image = (
 PI_DIR = "/opt/pi-agent"
 EXCLUDES = "/opt/lane-excludes"
 BARE = "/tmp/lanes-bare"
+BUNDLES = "/bundles"
 INLINE_DIFF = 20_000
 MODELS_JSON = """{
   "providers": {
@@ -85,7 +90,7 @@ Rules:
 - Make the smallest change that does the task. Do not touch unrelated files.
 - If the repository has tests related to your change, run them; install a missing test
   dependency with pip if you need one. If the task names a test, make it pass.
-- Do not commit; the harness commits and pushes your working tree when you finish.
+- Do not commit; the harness commits your working tree when you finish.
 - End your final message with one line of exactly this form:
   RESULT: <pass|fail|none> - <one sentence on what you changed and how you checked it>
   where pass means the relevant tests ran and passed, fail means they ran and failed,
@@ -155,7 +160,7 @@ def git_env(token):
     return env
 
 
-@app.cls(image=image, gpu="L40S", cpu=8, memory=65536, timeout=3600, volumes={"/weights": weights},
+@app.cls(image=image, gpu="L40S", cpu=8, memory=65536, timeout=3600, volumes={"/weights": weights, BUNDLES: bundle_vol},
          secrets=[modal.Secret.from_name("pi-lanes-auth"), modal.Secret.from_name("pi-lanes-github")],
          scaledown_window=900, max_containers=1)
 @modal.concurrent(max_inputs=100)
@@ -190,7 +195,8 @@ class Lanes:
             time.sleep(2)
         self.ready_s = round(time.time() - self.t0, 1)
         self.jobs = {}
-        print(f"vLLM ready in {self.ready_s} s; GitHub push {'on' if self.gh_token else 'off'}", flush=True)
+        self.base_url = ""
+        print(f"vLLM ready in {self.ready_s} s; private-clone token {'on' if self.gh_token else 'off'}", flush=True)
 
     async def git(self, *args, cwd=None, timeout=600):
         import asyncio
@@ -272,19 +278,17 @@ class Lanes:
             job["sha"] = sha.strip()
             _, diff = await self.git("show", "--binary", "--format=", "HEAD", cwd=cwd)
             job["_diff"] = diff
+            # a thin bundle: only this lane's commit, with the start commit as its prerequisite
             branch = f"lanes/{job_id}"
-            pushable = repo.startswith(BARE) or (self.gh_token and repo.startswith("https://github.com/"))
-            if pushable:
-                rc, out = await self.git("push", "origin", f"HEAD:refs/heads/{branch}", cwd=cwd)
-                if rc == 0:
-                    job["branch"] = branch
-                    m = re.match(r"https://github.com/([^/]+/[^/.]+)", repo)
-                    if m:
-                        job["compare_url"] = f"https://github.com/{m.group(1)}/compare/{job['base_sha'][:12]}...{branch}"
-                else:
-                    job["push_error"] = out[-800:]
+            await self.git("branch", "-f", branch, "HEAD", cwd=cwd)
+            path = f"{BUNDLES}/{job_id}.bundle"
+            rc, out = await self.git("bundle", "create", path, branch, f"^{job['base_sha']}", cwd=cwd)
+            if rc == 0:
+                await asyncio.to_thread(bundle_vol.commit)
+                job["branch"] = branch
+                job["bundle_bytes"] = os.path.getsize(path)
             else:
-                job["push_error"] = "not pushed: no GitHub token configured, or not a github.com repository"
+                job["bundle_error"] = out[-800:]
             job["status"] = "done"
         except Exception as e:  # noqa: BLE001 -- the job reports its own failure
             job["status"] = "error"
@@ -296,9 +300,12 @@ class Lanes:
     def row(self, job_id, include_diff=False):
         """The compact view of a job that the caller reads."""
         job = self.jobs[job_id]
-        keep = ("status", "result", "check_tail", "summary", "branch", "sha", "compare_url", "diffstat", "files", "seconds",
-                "turns", "push_error", "error", "timed_out")
+        keep = ("status", "result", "check_tail", "summary", "branch", "sha", "diffstat", "files", "seconds",
+                "turns", "bundle_error", "error", "timed_out")
         out = {"job_id": job_id} | {k: job[k] for k in keep if job.get(k) not in (None, "", [])}
+        if job.get("branch"):
+            out["fetch"] = (f"curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/{job_id}.bundle "
+                            f"{self.base_url}/bundle/{job_id} && git fetch /tmp/{job_id}.bundle {job['branch']}:{job['branch']}")
         d = job.get("_diff", "")
         if d and (include_diff or not job.get("branch")):
             out["diff"] = d[:INLINE_DIFF]
@@ -335,7 +342,8 @@ class Lanes:
             `git push origin HEAD:wip/<name>` and pass that branch. tasks: one short sentence
             each; the server adds the standing instructions. attempts: independent lanes per
             task. check: a shell command run after the agent finishes (e.g. `pytest -q`); its exit
-            code sets result to pass or fail. Each result is pushed as branch lanes/<job_id>; collect them with wait_all.
+            code sets result to pass or fail. Each result is one commit; collect rows with wait_all and run a
+            row's `fetch` command to get it as branch lanes/<job_id>.
             """
             ids = [launch(t, repo, ref, thinking, timeout_s, check) for t in tasks for _ in range(max(1, min(attempts, 8)))]
             return json.dumps({"job_ids": ids})
@@ -343,7 +351,7 @@ class Lanes:
         @mcp.tool()
         async def wait_all(job_ids: list[str], wait_s: int = 50) -> str:
             """Wait up to wait_s seconds (max 55) for the jobs, then return one compact row per
-            finished job (result, summary, branch, sha, diffstat, files) and the ids still running."""
+            finished job (result, summary, sha, diffstat, files, fetch command) and the ids still running."""
             end = time.time() + min(max(wait_s, 0), 55)
             pending = lambda: [j for j in job_ids if self.jobs.get(j, {}).get("status") in ("queued", "running")]
             while time.time() < end and pending():
@@ -369,15 +377,8 @@ class Lanes:
         @mcp.tool()
         async def sandbox_repo() -> str:
             """Create a local bare repository with a small buggy project (calc.py, test_calc.py), to test
-            the push path without GitHub. Returns its path for start_tasks(repo=...)."""
+            the lanes without GitHub. Returns its path for start_tasks(repo=...)."""
             return json.dumps({"repo": await asyncio.to_thread(make_sandbox), "ref": "main"})
-
-        @mcp.tool()
-        async def sandbox_log(path: str, branch: str) -> str:
-            """Show the commits and changed files on a branch of a sandbox repository."""
-            if not path.startswith(BARE):
-                return json.dumps({"error": "not a sandbox path"})
-            return json.dumps({"log": await asyncio.to_thread(sandbox_git_log, path, branch)})
 
         inner = mcp.streamable_http_app(
             json_response=True, stateless_http=True,
@@ -390,9 +391,12 @@ class Lanes:
                 qs = scope.get("query_string", b"").decode()
                 key = dict(p.split("=", 1) for p in qs.split("&") if "=" in p).get("key", "")
                 ok = pysecrets.compare_digest(auth, f"Bearer {token}") or pysecrets.compare_digest(key, token)
+                host = hdrs.get(b"host", b"").decode()
+                if host and not self.base_url:
+                    self.base_url = f"https://{host}"
                 if scope.get("path") == "/health":
                     body = json.dumps({"ready_s": self.ready_s, "jobs": len(self.jobs),
-                                       "github_push": bool(self.gh_token)}).encode()
+                                       "private_clone_token": bool(self.gh_token)}).encode()
                     await send({"type": "http.response.start", "status": 200,
                                 "headers": [(b"content-type", b"application/json")]})
                     await send({"type": "http.response.body", "body": body})
@@ -400,6 +404,21 @@ class Lanes:
                 if not ok:
                     await send({"type": "http.response.start", "status": 401, "headers": []})
                     await send({"type": "http.response.body", "body": b"unauthorized"})
+                    return
+                path = scope.get("path", "")
+                if path.startswith("/bundle/"):
+                    job_id = path.rsplit("/", 1)[-1]
+                    f = f"{BUNDLES}/{job_id}.bundle"
+                    if not re.fullmatch(r"[0-9a-f]{12}", job_id) or not await asyncio.to_thread(os.path.exists, f):
+                        await asyncio.to_thread(bundle_vol.reload)
+                    if not re.fullmatch(r"[0-9a-f]{12}", job_id) or not await asyncio.to_thread(os.path.exists, f):
+                        await send({"type": "http.response.start", "status": 404, "headers": []})
+                        await send({"type": "http.response.body", "body": b"no such bundle"})
+                        return
+                    data = await asyncio.to_thread(Path(f).read_bytes)
+                    await send({"type": "http.response.start", "status": 200,
+                                "headers": [(b"content-type", b"application/octet-stream")]})
+                    await send({"type": "http.response.body", "body": data})
                     return
             await inner(scope, receive, send)
 
@@ -416,17 +435,10 @@ def make_sandbox():
     for name, body in SANDBOX_FILES.items():
         with open(os.path.join(seed, name), "w") as f:
             f.write(body)
-    for cmd in (["git", "init", "-q", "--bare", path], ["git", "-C", seed, "init", "-q", "-b", "main"],
+    for cmd in (["git", "init", "-q", "--bare", "-b", "main", path], ["git", "-C", seed, "init", "-q", "-b", "main"],
                 ["git", "-C", seed, "add", "-A"],
                 ["git", "-C", seed, "-c", "user.email=s@s", "-c", "user.name=s", "commit", "-q", "-m", "seed"],
                 ["git", "-C", seed, "push", "-q", path, "main"]):
         subprocess.run(cmd, check=True, env=git_env(""))
     return path
 
-
-def sandbox_git_log(path, branch):
-    import subprocess
-
-    r = subprocess.run(["git", "--git-dir", path, "log", "--stat", "--format=%H %s", "-3", branch],
-                       capture_output=True, text=True, env=git_env(""), check=False)
-    return (r.stdout or r.stderr)[-4000:]

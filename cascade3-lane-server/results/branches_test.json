@@ -1,87 +1,94 @@
 {
- "wall_s": 187.0,
+ "wall_s": 247.8,
  "polls": 1,
- "caller_sent_chars": 595,
- "caller_received_chars": 3702,
+ "caller_sent_chars": 451,
+ "caller_received_chars": 3529,
  "rows": [
   {
-   "job_id": "b54b1a4ac3e1",
+   "job_id": "3e4c79ec5328",
    "status": "done",
    "result": "pass",
    "check_tail": "2 passed in 0.00s",
-   "summary": "Removed the stray `+ 1` from `mean` in `calc.py`, so `mean([1, 2, 3])` returns `2`. Both tests in `test_calc.py` now pass (`2 passed`).",
-   "branch": "lanes/b54b1a4ac3e1",
-   "sha": "a8d645f8093444524283242d256e9803304a77eb",
+   "summary": "test_mean now passes (removed the erroneous `+ 1`), and both tests pass.",
+   "branch": "lanes/3e4c79ec5328",
+   "sha": "c6ef200150814947067396f17191423fb01226d7",
    "diffstat": "1 file changed, 1 insertion(+), 1 deletion(-)",
    "files": [
     "calc.py"
    ],
-   "seconds": 12.5,
-   "turns": 6
+   "seconds": 17.8,
+   "turns": 7,
+   "fetch": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/3e4c79ec5328.bundle https://oaustegard--pi-lanes-lanes-web.us-east.modal.run/bundle/3e4c79ec5328 && git fetch /tmp/3e4c79ec5328.bundle lanes/3e4c79ec5328:lanes/3e4c79ec5328"
   },
   {
-   "job_id": "5a9b52b1d8b0",
+   "job_id": "714cf60f0395",
    "status": "done",
    "result": "pass",
    "check_tail": "2 passed in 0.00s",
-   "summary": "test_mean now passes (2.0 == 2 is True in Python; both tests passed via pytest). The only change: removed the stray `+ 1` in `mean()` in calc.py.",
-   "branch": "lanes/5a9b52b1d8b0",
-   "sha": "93c5672defbb3acc4a367a02c2314775d2458bab",
+   "summary": "`mean([1,2,3])` now computes `2 + 3)/3 = 2` as the test expects; both tests in `test_calc.py` pass.",
+   "branch": "lanes/714cf60f0395",
+   "sha": "da57723719d69036a924f93f6d46775ae6284746",
    "diffstat": "1 file changed, 1 insertion(+), 1 deletion(-)",
    "files": [
     "calc.py"
    ],
-   "seconds": 16.0,
-   "turns": 7
+   "seconds": 22.2,
+   "turns": 8,
+   "fetch": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/714cf60f0395.bundle https://oaustegard--pi-lanes-lanes-web.us-east.modal.run/bundle/714cf60f0395 && git fetch /tmp/714cf60f0395.bundle lanes/714cf60f0395:lanes/714cf60f0395"
   },
   {
-   "job_id": "164409dac315",
+   "job_id": "a9d82d3ac739",
    "status": "done",
    "result": "fail",
    "check_tail": "1 failed, 1 passed in 0.03s",
-   "summary": "Checks: `test_add` passes both before and after my change. `test_mean` fails, but identically on the pristine code (verified via `git stash`), with the failure caused by the pre-existing `+ 1` in `mean` \u2014 a code change I was instructed not to make. There are no other tests; the harness will commit t",
-   "branch": "lanes/164409dac315",
-   "sha": "ffd420e48a87ecd83a0a085188141623ac570050",
-   "diffstat": "1 file changed, 1 insertion(+)",
-   "files": [
-    "calc.py"
-   ],
-   "seconds": 19.8,
-   "turns": 9
-  },
-  {
-   "job_id": "e50880891263",
-   "status": "done",
-   "result": "fail",
-   "check_tail": "1 failed, 1 passed in 0.02s",
-   "summary": "Added one line at the top of calc.py (`# Calculation helpers.` plus a blank line separator). No code changed \u2014 git diff confirms only comment lines were added. The existing test suite result is a pre-existing failure in `test_mean` (it fails identically on the unmodified code, since `mean` intention",
-   "branch": "lanes/e50880891263",
-   "sha": "0587d51fb84bb1fc977863302849ed37bf534276",
+   "summary": "only the top comment was added to calc.py; test_add passes and test_mean's failure is a pre-existing baseline issue unaffected by the comment",
+   "branch": "lanes/a9d82d3ac739",
+   "sha": "59fbd4cd9a4f8b56ae3b63ae21e1a161122dd2b1",
    "diffstat": "1 file changed, 2 insertions(+)",
    "files": [
     "calc.py"
    ],
-   "seconds": 19.2,
-   "turns": 9
+   "seconds": 27.6,
+   "turns": 7,
+   "fetch": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/a9d82d3ac739.bundle https://oaustegard--pi-lanes-lanes-web.us-east.modal.run/bundle/a9d82d3ac739 && git fetch /tmp/a9d82d3ac739.bundle lanes/a9d82d3ac739:lanes/a9d82d3ac739"
   },
   {
-   "job_id": "4d3e6121a697",
+   "job_id": "1848d9c400d0",
    "status": "done",
-   "result": "unknown",
-   "summary": "Added a one-line docstring to `default_hooks` in src/requests/hooks.py and verified with the existing hooks tests (3 passed).",
-   "sha": "954bafc7478c2eaf24ddd6b7d34efc175d12850f",
+   "result": "fail",
+   "check_tail": "1 failed, 1 passed in 0.03s",
+   "summary": "Added one comment line at the top of calc.py without modifying any code; repo test suite status unchanged (test_add passes, test_mean fails for pre-existing reasons unrelated to this change).",
+   "branch": "lanes/1848d9c400d0",
+   "sha": "ecdda49d9206267cce9be699c1e1d95a222e35a4",
+   "diffstat": "1 file changed, 1 insertion(+)",
+   "files": [
+    "calc.py"
+   ],
+   "seconds": 20.0,
+   "turns": 8,
+   "fetch": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/1848d9c400d0.bundle https://oaustegard--pi-lanes-lanes-web.us-east.modal.run/bundle/1848d9c400d0 && git fetch /tmp/1848d9c400d0.bundle lanes/1848d9c400d0:lanes/1848d9c400d0"
+  },
+  {
+   "job_id": "355f9dd16389",
+   "status": "done",
+   "result": "pass",
+   "summary": "added a one-line docstring to `hooks.default_hooks`; `tests/test_hooks.py` ran with 3 passed tests.",
+   "branch": "lanes/355f9dd16389",
+   "sha": "dbacdfefc792ef29a162a0d8955455c8e2ed19d0",
    "diffstat": "1 file changed, 1 insertion(+)",
    "files": [
     "src/requests/hooks.py"
    ],
-   "seconds": 20.8,
-   "turns": 11,
-   "push_error": "not pushed: no GitHub token configured, or not a github.com repository",
-   "diff": "diff --git a/src/requests/hooks.py b/src/requests/hooks.py\nindex d181ba2e..78998511 100644\n--- a/src/requests/hooks.py\n+++ b/src/requests/hooks.py\n@@ -13,6 +13,7 @@ HOOKS = [\"response\"]\n \n \n def default_hooks():\n+    \"\"\"Return the default hooks.\"\"\"\n     return {event: [] for event in HOOKS}\n \n \n"
+   "seconds": 24.8,
+   "turns": 10,
+   "fetch": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/355f9dd16389.bundle https://oaustegard--pi-lanes-lanes-web.us-east.modal.run/bundle/355f9dd16389 && git fetch /tmp/355f9dd16389.bundle lanes/355f9dd16389:lanes/355f9dd16389"
   }
  ],
- "sandbox_logs": {
-  "b54b1a4ac3e1": "a8d645f8093444524283242d256e9803304a77eb lane b54b1a4ac3e1: make test_mean pass\n\n calc.py | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\nc909cf806c743fe23fba87e63be23e6fef0e3cf6 seed\n\n calc.py      | 6 ++++++\n test_calc.py | 9 +++++++++\n 2 files changed, 15 insertions(+)\n",
-  "5a9b52b1d8b0": "93c5672defbb3acc4a367a02c2314775d2458bab lane 5a9b52b1d8b0: make test_mean pass\n\n calc.py | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\nc909cf806c743fe23fba87e63be23e6fef0e3cf6 seed\n\n calc.py      | 6 ++++++\n test_calc.py | 9 +++++++++\n 2 files changed, 15 insertions(+)\n"
+ "verify": {
+  "row_has_fetch": true,
+  "bundle_bytes": 684,
+  "fetch_rc": 0,
+  "fetch_err": "",
+  "diffstat": "src/requests/hooks.py | 1 +\n 1 file changed, 1 insertion(+)"
  }
 }

@@ -9,11 +9,12 @@ message and the diff.
 """
 import json
 import os
+from pathlib import Path
 
 import modal
 
 app = modal.App("pi-lanes-test")
-image = modal.Image.debian_slim(python_version="3.12").pip_install("aiohttp")
+image = modal.Image.debian_slim(python_version="3.12").apt_install("git").pip_install("aiohttp")
 
 TASKS = [
     # empty repo: write code and a test, run it
@@ -126,12 +127,27 @@ async def run_branches(url: str, attempts: int) -> dict:
             for row in w["done"]:
                 done[row["job_id"]] = row
                 print("done", json.dumps(row)[:300], flush=True)
-        logs = {}
-        for j in a["job_ids"][:2]:
-            if done[j].get("branch"):
-                logs[j] = (await call(s, "sandbox_log", {"path": sb["repo"], "branch": done[j]["branch"]}))["log"][:600]
+        # fetch the requests lane's bundle into a fresh clone, as a caller would
+        import subprocess
+
+        rq = next(r for r in done.values() if "hooks.py" in " ".join(r.get("files", [])))
+        verify = {"row_has_fetch": "fetch" in rq}
+        if "fetch" in rq:
+            subprocess.run(["git", "clone", "-q", "--depth", "1", "--branch", "v2.32.3",  # noqa: ASYNC221 -- test client
+                            "https://github.com/psf/requests", "/tmp/rq"], check=True)
+            async with s.get(f"{url}/bundle/{rq['job_id']}", headers=hdr) as r:
+                data = await r.read()
+            Path("/tmp/b.bundle").write_bytes(data)
+            br = rq["branch"]
+            f = subprocess.run(["git", "-C", "/tmp/rq", "fetch", "-q", "/tmp/b.bundle", f"{br}:{br}"],  # noqa: ASYNC221
+                               capture_output=True, text=True, check=False)
+            d = subprocess.run(["git", "-C", "/tmp/rq", "diff", "--stat", "HEAD", br],  # noqa: ASYNC221
+                               capture_output=True, text=True, check=False)
+            verify |= {"bundle_bytes": len(data), "fetch_rc": f.returncode, "fetch_err": f.stderr[-300:],
+                       "diffstat": d.stdout.strip()}
+        print("verify", verify, flush=True)
     return {"wall_s": round(time.time() - t0, 1), "polls": polls, "caller_sent_chars": sent,
-            "caller_received_chars": received, "rows": list(done.values()), "sandbox_logs": logs}
+            "caller_received_chars": received, "rows": list(done.values()), "verify": verify}
 
 
 @app.local_entrypoint()
