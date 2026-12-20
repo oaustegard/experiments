@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skimmer engine check</title>
+<style>body { font: 14px/1.45 ui-monospace, Menlo, monospace; margin: 16px; } #log { white-space: pre-wrap; }</style>
+</head>
+<body>
+<h1 style="font-size:16px">Skimmer engine check</h1>
+<p>Test harness for the WGSL skimmer, driven headless by <code>run/check_web.mjs</code>; not a page for readers. Open with
+<code>?base=&lt;directory holding weights.bin, manifest.json, tokenizer.json, fixtures.json&gt;</code>. It compares the engine's
+token logits with the packed model's NumPy reference, checks the JS window layout against Python's ids, and compares
+whole-output line scores. Results land in <code>window.check</code>.</p>
+<p id="status">running</p>
+<pre id="log"></pre>
+<script type="module">
+import { loadSkimmer } from "./skimmer.js";
+const Q = new URLSearchParams(location.search);
+const base = Q.get("base");
+const log = (s) => { document.getElementById("log").textContent += s + "\n"; };
+const res = window.check = { done: false };
+try {
+  const fx = await fetch(base + "fixtures.json").then((r) => r.json());
+  const sk = await loadSkimmer(base);
+  res.gpuErrors = [];
+  sk.engine.device.addEventListener("uncapturederror", (ev) => { res.gpuErrors.push(ev.error.message); log("GPU " + ev.error.message); });
+  res.initMs = sk.info.initMs; res.weightBytes = sk.info.weightBytes;
+  let maxDiff = 0;
+  for (const w of fx.windows) {
+    const [z] = await sk.engine.score([{ ids: w.ids }]);
+    for (let k = 0; k < z.length; k++) maxDiff = Math.max(maxDiff, Math.abs(z[k] - w.ref[k]));
+  }
+  res.maxTokenLogitDiff = maxDiff; res.nWindows = fx.windows.length;
+  log(`token logits vs packed NumPy reference: max |diff| ${maxDiff.toExponential(2)} over ${fx.windows.length} windows`);
+  let idsOk = 0, maxLine = 0, n = 0;
+  for (const c of fx.cases) {
+    const wins = sk.windows(c.query, c.lines);
+    idsOk += JSON.stringify(wins.map((w) => w.ids)) === JSON.stringify(c.window_ids);
+    const { scores } = await sk.score(c.query, c.lines);
+    scores.forEach((v, i) => { maxLine = Math.max(maxLine, Math.abs(v - c.ref_scores[i])); n++; });
+  }
+  res.windowIdsMatch = idsOk; res.nCases = fx.cases.length; res.maxLineScoreDiff = maxLine;
+  log(`JS windows equal Python's ids: ${idsOk}/${fx.cases.length}; line scores vs reference: max |diff| ${maxLine.toExponential(2)} over ${n} lines`);
+  const t = []; const c0 = fx.cases[0];
+  await sk.score(c0.query, c0.lines);
+  for (let r = 0; r < 5; r++) t.push((await sk.score(c0.query, c0.lines)).ms);
+  t.sort((a, b) => a - b); res.warmMsMedian = t[2]; res.lines = c0.lines.length;
+  log(`warm score() of ${c0.lines.length} lines: median ${t[2].toFixed(1)} ms`);
+  document.getElementById("status").textContent = "done";
+} catch (e) { res.error = String(e.stack || e); log("ERROR " + res.error); }
+res.done = true;
+</script>
+</body>
+</html>

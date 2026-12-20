@@ -365,6 +365,8 @@ coding-agent harness behind an MCP tool that runs its sessions against this serv
 
 Spotlight (Stencil, 2026-12-19) hides the lines of a coding agent's tool output that the agent does not need, using the attention heads of a 40-layer decoder. This is the same job on Ettin-17m: the agent's last message and command, then the output's lines, through one encoder pass, a line's score being the mean of its token logits. Trained on public OpenHands runs with Gemini 4 Helium as the judge, it ranks needed lines at 0.815 macro AUC on held-out repositories, but it does not carry over to Claude Code sessions without about 75 labelled outputs from them. `run/skim.py` hides the low-scoring lines of any output; `run/fetch_models.sh` pulls the int8 ONNX file from R2. Read RESULTS.md for the numbers and what was not tested.
 
+The model runs in the browser at [experiments.austegard.com/tool-output-skimmer/web/](https://experiments.austegard.com/tool-output-skimmer/web/) on webgpu-kit kernels (`web/engine.js`): pick a sample or paste an output, and the slider sets how many lines to keep. `web/check.html` compares the engine against `run/pack_web.py`'s NumPy reference (token logits within 1.9e-5, line scores within 9.3e-6, `results/check_web.json`); the pack is on R2 under `models/tool-output-skimmer/web/`.
+
 ### `cascade3-cartridges/` — per-file KV cartridges for a Mamba2 hybrid
 
 Compiles each source file once into a cartridge (the KV of the 6 attention layers, which use no position encoding,
