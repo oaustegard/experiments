@@ -11,13 +11,13 @@ There is no page for readers: `web/` holds the trainer modules, and `bridge/` th
 ## Answer
 
 Can a laptop's GPU, reached only through a browser tab, train a real image network, and does it agree with
-PyTorch? Yes. Gradients through the whole upsampler match a float64 PyTorch reference to 1.4e-6 relative
-error on the Mac, no worse than PyTorch's own float32. <!-- @evidence[[results/gradcheck_mac_summary.txt#L13]] -->
-400 training steps at batch 8 take 99 ms each (PyTorch on a 4-thread cloud CPU, the reference here: 2,985 ms; PyTorch on the Mac's GPU was not measured), <!-- @evidence[[results/traj_compare.json#mac_ms_per_step]] --> <!-- @evidence[[results/traj_compare.json#torch_cpu_ms_per_step_median]] -->
-and end with parameters within 0.11% of PyTorch's. <!-- @evidence[[results/traj_compare.json#final_params_rel_l2]] -->
-A 30,000-step L1 run at batch 16 (about 200 ms a step, five 30-minute jobs) reached 28.37 dB PSNR on 500 held-out photos, against 26.94 for bicubic. <!-- @evidence[[results/eval_mac_long_ema_30000.json#upsampler.psnr]] --> <!-- @evidence[[results/eval_mac_long_ema_30000.json#bicubic.psnr]] -->
-Trained on pixel error (L1) alone the picture is soft: LPIPS, a perceptual distance where lower is better, is 0.299 against 0.414 for bicubic, <!-- @evidence[[results/eval_mac_long_ema_30000.json#upsampler.lpips]] -->
-while the same network trained on Kaggle GPUs with LPIPS and a GAN term reaches 0.094; those losses are the next step here.
+PyTorch? Yes, including the perceptual and adversarial losses that make the picture sharp.
+Gradients through the whole upsampler match a float64 PyTorch reference to 1.4e-6 relative error on the Mac, no worse than PyTorch's own float32. <!-- @evidence[[results/gradcheck_mac_summary.txt#L13]] -->
+Trained on pixel error (L1) alone for 30,000 steps it reaches 28.37 dB PSNR on 500 held-out photos but looks soft, LPIPS 0.299 (a perceptual distance, lower is better; bicubic 0.414). <!-- @evidence[[results/eval_mac_long_ema_30000.json#upsampler.psnr]] --> <!-- @evidence[[results/eval_mac_long_ema_30000.json#upsampler.lpips]] -->
+Adding LPIPS for 9,300 steps brings LPIPS to 0.085, <!-- @evidence[[results/eval_mac_lpips_ema_39300.json#upsampler.lpips]] -->
+and a GAN term with a magnitude-preserving discriminator for 4,100 more to 0.083, <!-- @evidence[[results/eval_mac_gan_ema_43412.json#upsampler.lpips]] -->
+below the 0.094 of the same network trained with these losses on Kaggle GPUs. LPIPS did nearly all of that;
+the GAN's 0.002 is measurable but hard to see. The demo page now uses this Mac-trained upsampler.
 
 ## Findings
 
@@ -25,6 +25,10 @@ while the same network trained on Kaggle GPUs with LPIPS and a GAN term reaches 
 2. **A 400-step trajectory tracks PyTorch's.** Same data, noise and initial weights at batch 8: the loss differs by 1.3e-7 relative over the first 10 steps and 1.3e-4 on average over all 400; the final parameters differ by 0.11% and the EMA weights score 27.6617 dB on the holdout against PyTorch's 27.6616 (`results/traj_compare.json`, `results/eval_mac_ema_400.json`, `results/eval_torch_ema_400.json`). <!-- @evidence[[results/traj_compare.json#loss_rel_diff.first10_mean]] --> <!-- @evidence[[results/traj_compare.json#loss_rel_diff.mean]] --> <!-- @evidence[[results/eval_mac_ema_400.json#upsampler.psnr]] --> <!-- @evidence[[results/eval_torch_ema_400.json#upsampler.psnr]] -->
 3. **A training step at batch 16 takes about 197 ms on the Mac** (`results/mac_long1.json`), close to the 215 ms projected from timing each kernel on its own (`results/kit_conv_mac.json`). The 3×3 convs run at 2.4 to 7.4 TFLOPS; the slowest kernel relative to its work is the weight gradient of the last conv (32 → 3 channels), at 0.31 TFLOPS. <!-- @evidence[[results/mac_long1.json#ms_per_step]] --> <!-- @evidence[[results/kit_conv_mac.json#projected_step_ms]] -->
 4. **L1 training improves slowly after the first few thousand steps:** holdout PSNR of the EMA weights 28.03 dB at 2,000 steps, 28.20 at 6,000, 28.37 at 30,000; LPIPS 0.307 at 6,720 and 0.299 at 30,000 (`results/mac_long1.json`, `results/eval_mac_long_ema_30000.json`). Bicubic is 26.94 dB and LPIPS 0.414. <!-- @evidence[[results/mac_long1.json#evals_mac.0.psnr]] --> <!-- @evidence[[results/mac_long1.json#evals_mac.2.psnr]] --> <!-- @evidence[[results/eval_mac_long_ema_30000.json#upsampler.lpips]] -->
+
+5. **LPIPS in the browser matches PyTorch and does most of the sharpening.** The LPIPS module's value matches float64 torch to 7.2e-8 and its input gradient to 1.5e-6 at 256×256, and a 30-step L1+LPIPS trajectory stays within 4.7e-7 per step (`results/lpips_fixture_swiftshader.json`, `results/lpips_traj16_swiftshader.json`). On the Mac (370 ms per step at batch 16), resuming the 30,000-step L1 weights, holdout LPIPS falls to 0.093 after 3,300 steps, 0.087 after 6,300 and 0.085 after 9,300, with PSNR settling at 27.38 dB (Round 3). <!-- @evidence[[results/lpips_fixture_swiftshader.json#pairs.0.relValue]] --> <!-- @evidence[[results/lpips_traj16_swiftshader.json#maxRel]] --> <!-- @evidence[[results/eval_mac_lpips_ema_33300.json#upsampler.lpips]] --> <!-- @evidence[[results/eval_mac_lpips_ema_36300.json#upsampler.lpips]] --> <!-- @evidence[[results/eval_mac_lpips_ema_39300.json#upsampler.lpips]] -->
+6. **The GAN trains stably in the browser and adds a little.** The discriminator (upsample.py's MPDisc, 5.2M parameters at 256×256) matches float64 torch to 2.2e-6 in its logits and 1.25e-6 over all weight gradients (`results/mpdisc_fixture_swiftshader.json`). On the Mac (760 to 810 ms per step), after 500 steps of training the discriminator alone, its loss settles at 1.38 to 1.41, the generator's GAN loss at 0.69 to 0.71 (the Kaggle run: 1.3 to 1.4 and 0.73), with no NaN; holdout LPIPS goes 0.0850 → 0.0847 → 0.0840 → 0.0833 over 4,100 steps (Round 3). <!-- @evidence[[results/mpdisc_fixture_swiftshader.json#logits.relL2]] --> <!-- @evidence[[results/mpdisc_fixture_swiftshader.json#allWeightGrads.relL2]] --> <!-- @evidence[[results/eval_mac_gan_ema_43412.json#upsampler.lpips]] -->
+7. **R1 needs no second-order gradient.** The browser uses a finite-difference estimate, (D(x + σe) − D(x))²/σ² with σ = 0.02, which needs only first-order backward. On Kaggle, two upsamplers trained from scratch side by side with exact and finite-difference R1 reached holdout LPIPS 0.0918 and 0.0925, both stable (`../wgsl-image-diffusion/results/upsampler/r1ab_summary.json`). <!-- @evidence[[../wgsl-image-diffusion/results/upsampler/r1ab_summary.json#arms.exact.eval.upsampler.lpips]] --> <!-- @evidence[[../wgsl-image-diffusion/results/upsampler/r1ab_summary.json#arms.fd.eval.upsampler.lpips]] -->
 
 ## Method
 
@@ -52,9 +56,16 @@ time budget, returns the parameters, Adam state and EMA, and the next job resume
 - **Quality** (`run/reference.py eval`): PSNR and LPIPS (AlexNet) on the 500 held-out images, against
   nearest and bicubic upscaling.
 
-**Not done.** LPIPS and GAN losses in the browser (`webgpu-kit`'s unreleased `train/lpips.js` has the
-AlexNet forward and backward kernels; `run/lpips_ref.py` writes their fixture); training on any GPU but
-the Mac's.
+**LPIPS and GAN** (`web/lpips.js`, `web/mpdisc.js`, on webgpu-kit v0.4.0's `train/lpips.js` and
+`train/mpgan.js`). LPIPS (AlexNet, lpips v0.1, weights on R2) of the clamped output adds to the L1 loss with
+weight 1, as upsample.py does. The GAN term (weight 0.02) comes from upsample.py's magnitude-preserving
+discriminator, trained from 500 steps before the generator uses it, with Adam (1e-3, betas 0/0.99), clipping
+at 1.0, the weights renormalised after every step, finite-difference R1 (weight 1, every 4 steps) and no
+augmentation (Kaggle's adaptive augmentation stayed at p = 0). The discriminator runs in micro-batches of 4.
+A GAN trajectory matches torch to 8e-5 per step when resynced every 4 steps; run free it drifts past 1e-3,
+as two torch runs differing only in thread count also do once R1 is on.
+
+**Not done.** Training on any GPU but the Mac's.
 
 **Cost.** No paid compute: the Mac's GPU through the bridge, and this container's CPU for the references.
 
@@ -75,3 +86,13 @@ went in five chained jobs, each under the bridge's 30-minute job limit. The firs
 where the trainer reads the number of steps to run, so it asked for 36,720. The bridge page's progress bar
 stayed at "loading code · 1%" through the second job, because the trainer did not report progress; it does
 now. The run ended at 30,000 steps and 28.37 dB (Finding 4).
+
+### Round 3 — LPIPS and GAN in the browser (2026-12-19 to 20)
+
+Oskar: "add LPIPS and GAN losses to the browser trainer". The LPIPS and discriminator kernels went into
+webgpu-kit v0.4.0 with parity cases, both passing on the Mac. Exact R1 needs a gradient of a gradient, which
+the kit lacks, so a Kaggle A/B first checked a finite-difference R1 against it (Finding 7). On the Mac,
+L1+LPIPS ran 9,300 steps in three jobs from the 30,000-step L1 weights, stopping when a job gained less than
+0.003 (Finding 5), then the GAN ran 4,100 steps in three jobs, stopping when a job gained less than 0.001
+(Finding 6). The bridge tab took up to 20 minutes to claim some jobs, apparently while Chrome throttled it in
+the background.
