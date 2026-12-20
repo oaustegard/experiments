@@ -1,4 +1,4 @@
-# tool-output-skimmer-agent-pilot — plan (in progress, not yet run)
+# tool-output-skimmer-agent-pilot — plan
 
 ## Question
 
@@ -17,9 +17,15 @@ lines, original order, within the same budget; needs the int8 ONNX model from `t
 Claude Code's built-in Bash is disabled (`--tools ""`, `--mcp-config` pointing only at `mcp_tos.py`),
 so the arm's policy can't be bypassed by a call outside the tool.
 
-## Not done yet
+## Status (2026-12-20)
 
-- No agent run under any arm. No cost, token or solve-rate numbers exist.
-- `TOS_BUDGET` not chosen from real output sizes (test run was 25,411 chars for 45 failures).
-- No MCP client/launcher script wiring `claude -p` to `mcp_tos.py` with a repo copy per arm.
-- No repeat count, seed, or judge for "did it fix the bug" (exit code of a rerun is the obvious check).
+Pilot run: 30 runs, three arms at budgets of 7,000 and 2,000 characters, five runs each; see RESULTS.md. The launcher
+is `run/pilot.py`; solved means pytest exits 0 afterwards with the test file byte-identical.
+
+## Next
+
+- A fixture whose natural outputs exceed the budget, so the policies fire on most calls: a larger repository with a
+  long test log, long source files or build output, and a bug that needs reading them.
+- Give the skimmer the agent's last message as well as the command, as in training; the MCP tool does not see it, so
+  this needs a hook or a proxy in front of the tool.
+- Repeats sized from the noise floor measured here (cost SD about $0.0003-0.0014 per run at 7,000).

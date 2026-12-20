@@ -5,6 +5,9 @@ ARM=cap       first TOS_BUDGET characters, then a truncation note (head-only fla
 ARM=skim      if over budget, keep the highest-scoring lines (skimmer, ONNX int8) in original order until the budget
 """
 import json, os, subprocess, sys, time
+from pathlib import Path
+
+SKIMMER = Path(__file__).resolve().parents[2] / "tool-output-skimmer"
 
 ARM = os.environ["ARM"]
 ARM_DIR = os.environ["ARM_DIR"]
@@ -19,15 +22,15 @@ _skim = None
 def skim_model():
     global _skim
     if _skim is None:
-        sys.path.insert(0, "/home/user/experiments/tool-output-skimmer/run")
+        sys.path.insert(0, str(SKIMMER / "run"))
         from skim import load
-        _skim = load("/home/user/experiments/tool-output-skimmer/out/onnx_final/model_int8.onnx")
+        _skim = load(str(SKIMMER / "out/models/skimmer-17m/model_int8.onnx"))   # run/fetch_models.sh
     return _skim
 
 
 def skim_out(cmd, raw):
+    sess, tok = skim_model()                            # puts tool-output-skimmer/run on sys.path
     from skim import score
-    sess, tok = skim_model()
     lines = raw.split("\n")
     sc = score(sess, tok, cmd, lines)
     body = [i for i in range(len(lines) - 1)]          # the last line (exit code) is always kept
@@ -35,9 +38,10 @@ def skim_out(cmd, raw):
     for i in sorted(body, key=lambda i: -sc[i]):
         if not lines[i].strip():
             continue
-        if used + len(lines[i]) + 1 > BUDGET:
+        cost = len(lines[i]) + 1 + 28                    # + one "[... N lines hidden ...]" marker it may open
+        if used + cost > BUDGET:
             continue
-        keep.add(i); used += len(lines[i]) + 1
+        keep.add(i); used += cost
     out, hidden = [], 0
     for i, l in enumerate(lines):
         if i in keep:
@@ -52,7 +56,8 @@ def skim_out(cmd, raw):
 
 
 def call(cmd):
-    p = subprocess.run(["bash", "-lc", cmd], cwd=ARM_DIR, capture_output=True, text=True, timeout=300)
+    env = {k: v for k, v in os.environ.items() if k not in ("ARM", "ARM_DIR", "TOS_LOG", "TOS_BUDGET")}  # arm stays hidden
+    p = subprocess.run(["bash", "-lc", cmd], cwd=ARM_DIR, env=env, capture_output=True, text=True, timeout=300)
     raw = (p.stdout or "") + (p.stderr or "") + f"\n[exit code {p.returncode}]"
     if ARM == "uncapped" or len(raw) <= BUDGET:
         out = raw

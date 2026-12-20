@@ -33,6 +33,10 @@ and leave a one-line pointer here.
 
 ## Cross-cutting principles
 
+- **An output cap tested on a small fixture never fires: the agent truncates for itself.** A Sonnet agent fixing a
+  one-bug repo always ran `pytest -q 2>&1 | tail -30`, so no tool output passed 2,404 characters and a 7,000-character
+  cap (about HarnessTax's 2,000 tokens) cut nothing in 15 runs. Log raw output sizes in a pilot and confirm the
+  policy fires before comparing arms. (`tool-output-skimmer-agent-pilot/RESULTS.md` Finding 2)
 - **Set the task difficulty on a dev split before comparing methods, or every arm scores 100%.** Inkling 2 Mini answered "which candidate meets all the
   requirements" correctly in 100% of samples at 17K tokens when the requirements were stated as sentences, however many (4 or 8) and however many decoys. It
   dropped to 90.6% and then 68.0% only when each candidate's facts were scattered across the document (8 then 12 candidates, 48 then 96 facts). Pick the
@@ -734,6 +738,17 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
   (`~/.claude/projects/<slug>/<session_id>.jsonl`, session id from `--output-format json`) carries the `effort` it
   ran at. Compare it with the request and fail the call on a mismatch; set `EFFORT_ESCALATOR=off` and
   `MODEL_ADVISOR=off` in the child's environment. (`nda-z3-review/extract.py` `claude_call`)
+- **To run a `claude -p` child with none of the hub's mods, drop `CLAUDE_CODE_PLUGIN_DIRS` and user settings.** The
+  mods load through `CLAUDE_CODE_PLUGIN_DIRS`, which `~/.claude/settings.json` sets and the parent's environment also
+  carries; one appended its effort note to a Haiku child's one-word reply. Unset the variable in the child's
+  environment and pass `--setting-sources local` with the cwd outside any repo; the reply then came back clean.
+  `--bare` would also skip them but reads auth only from `ANTHROPIC_API_KEY`, which a session does not have.
+  (`tool-output-skimmer-agent-pilot/run/pilot.py`)
+- **An agent under test reads its arm from anything it can reach.** In the first output-policy pilot the agent
+  `cd`'d to its temp directory's parent and printed the MCP config naming its arm, and its shell inherited the arm's
+  environment variables. Keep configs outside the directory tree the agent works in, strip arm variables from the
+  tool's subprocess environment, and give the work directory a neutral name.
+  (`tool-output-skimmer-agent-pilot/RESULTS.md` Round 0)
 
 - **No gRPC client works from a Claude Code on the Web session: the proxy carries no HTTP/2.** Through the
   session proxy, a TLS handshake offering `h2` negotiates no ALPN protocol, so a gRPC client's calls die with
