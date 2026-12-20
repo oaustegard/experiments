@@ -1,0 +1,54 @@
+{
+ "injected": "DOWN first-child g used m.h in place of m.g",
+ "worst_rel": 0.6164941569282137,
+ "results": [
+  {
+   "name": "n8-ref",
+   "N": 8,
+   "mode": "ref",
+   "max_abs_diff": 1.726675271987915,
+   "max_abs_ref": 5.334300994873047,
+   "rel": 0.3236928837813002
+  },
+  {
+   "name": "n8-tent",
+   "N": 8,
+   "mode": "tent",
+   "max_abs_diff": 1.358250617980957,
+   "max_abs_ref": 4.855843544006348,
+   "rel": 0.2797146583640384
+  },
+  {
+   "name": "n32-ref",
+   "N": 32,
+   "mode": "ref",
+   "max_abs_diff": 8.725082397460938,
+   "max_abs_ref": 14.152741432189941,
+   "rel": 0.6164941569282137
+  },
+  {
+   "name": "n32-tent",
+   "N": 32,
+   "mode": "tent",
+   "max_abs_diff": 7.458752632141113,
+   "max_abs_ref": 13.382505416870117,
+   "rel": 0.5573509892055442
+  },
+  {
+   "name": "n64-ref",
+   "N": 64,
+   "mode": "ref",
+   "max_abs_diff": 8.296181678771973,
+   "max_abs_ref": 20.44072151184082,
+   "rel": 0.40586540323276715
+  },
+  {
+   "name": "n64-tent",
+   "N": 64,
+   "mode": "tent",
+   "max_abs_diff": 7.267285346984863,
+   "max_abs_ref": 19.392305374145508,
+   "rel": 0.374750975027129
+  }
+ ]
+}

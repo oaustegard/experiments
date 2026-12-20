@@ -1,0 +1,46 @@
+// Drives the page's own loop in headless Chromium (?offscreen=1: frames go to a texture, since presenting to a
+// WebGPU canvas loses the device here): paint a wall and a lamp, drag the scene lamp, switch scene, grid and
+// method, and check that frames keep coming, nothing logs an error, and each action changes the picture.
+import { createRequire } from "node:module";
+import { writeFileSync, mkdirSync } from "node:fs";
+const { chromium } = createRequire(import.meta.url)("playwright");
+const out = process.env.OUT || "/tmp/hrc-ui";
+mkdirSync(out, { recursive: true });
+const browser = await chromium.launch({ args: ["--enable-unsafe-webgpu", "--use-angle=swiftshader", "--use-webgpu-adapter=swiftshader", "--use-vulkan=swiftshader", "--enable-features=Vulkan"] });
+const page = await browser.newPage({ viewport: { width: 1200, height: 800 } });
+const errors = [];
+page.on("pageerror", (e) => errors.push(e.message));
+page.on("console", (m) => { if (m.type() === "error" && !/404/.test(m.text())) errors.push(m.text()); });
+await page.goto(`http://127.0.0.1:${process.env.PORT || 8765}/web/index.html?offscreen=1&scene=blank&N=128`);
+await page.waitForFunction(() => window.__stats && window.__stats().frames > 2, null, { timeout: 300000 });
+const snap = async (name) => { const d = await page.evaluate(() => window.__snap(384)); const b = Buffer.from(d.split(",")[1], "base64"); writeFileSync(`${out}/${name}.png`, b); return b; };
+const box = await page.locator("#view").boundingBox();
+const at = (x, y) => [box.x + x * box.width, box.y + y * box.height];
+const drag = async (pts) => { await page.mouse.move(...at(...pts[0])); await page.mouse.down(); for (const p of pts.slice(1)) await page.mouse.move(...at(...p), { steps: 8 }); await page.mouse.up(); };
+const settle = async () => { const f = (await page.evaluate(() => window.__stats())).frames; await page.waitForFunction((f) => window.__stats().frames > f + 2, f, { timeout: 300000 }); };
+const checks = [];
+const differ = (a, b) => Buffer.compare(a, b) !== 0;
+const s0 = await snap("0-blank");
+await page.click('#tools button[data-tool="wall"]');
+await drag([[0.3, 0.2], [0.3, 0.8]]);
+await settle(); const s1 = await snap("1-wall"); checks.push(["wall changes picture", differ(s0, s1)]);
+await page.click('#tools button[data-tool="light"]');
+await page.click("#swatches button:nth-child(2)");
+await drag([[0.15, 0.45], [0.15, 0.55]]);
+await settle(); const s2 = await snap("2-lamp"); checks.push(["lamp changes picture", differ(s1, s2)]);
+await page.click('#tools button[data-tool="move"]');
+await drag([[0.5, 0.5], [0.75, 0.3]]);
+await settle(); const s3 = await snap("3-moved"); checks.push(["move changes picture", differ(s2, s3)]);
+const st = await page.evaluate(() => window.__stats());
+checks.push(["hero follows pointer", st.hero && Math.abs(st.hero.x - 0.75) < 0.02 && Math.abs(st.hero.y - 0.3) < 0.02]);
+await page.click("#scenes button:nth-child(1)");
+await settle(); await snap("4-rose");
+await page.selectOption("#res", "256"); await settle();
+await page.selectOption("#method", "0"); await settle(); await snap("5-rose-256-ref");
+const st2 = await page.evaluate(() => window.__stats());
+checks.push(["grid switch took", st2.N === 256]);
+checks.push(["frames advancing", st2.frames > st.frames]);
+checks.push(["no page errors", errors.length === 0]);
+console.log(JSON.stringify({ checks, errors, stats: st2 }, null, 1));
+await browser.close();
+process.exit(checks.every(([, ok]) => ok) ? 0 : 1);

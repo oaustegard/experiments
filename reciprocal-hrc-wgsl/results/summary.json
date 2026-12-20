@@ -1,0 +1,52 @@
+{
+ "swiftshader_worst_rel": 2.0297148906853068e-07,
+ "swiftshader_fixtures": 6,
+ "bug_injection_worst_rel": 0.6164941569282137,
+ "bug_injection_best_rel": 0.2797146583640384,
+ "mac_worst_rel": 1.3800977937296636e-07,
+ "mac_fixtures": 4,
+ "mac_ms_512_ref": 3.4,
+ "mac_ms_512_tent": 3.6,
+ "mac_ms_256_tent": 1.1,
+ "mac_pipelined_512_tent": 3.335,
+ "mac_pipelined_256_tent": 0.688,
+ "mb_512": 228,
+ "mb_256": 53,
+ "far_field": {
+  "ref": {
+   "mean": 0.99953,
+   "std": 0.01457,
+   "max_dev": 0.05888
+  },
+  "tent": {
+   "mean": 1.00015,
+   "std": 0.01263,
+   "max_dev": 0.08307
+  },
+  "tent0": {
+   "mean": 1.07406,
+   "std": 0.08499,
+   "max_dev": 0.3012
+  }
+ },
+ "far_field_32": {
+  "ref": {
+   "mean": 1.00047,
+   "std": 0.01023,
+   "max_dev": 0.04887
+  },
+  "tent": {
+   "mean": 1.00085,
+   "std": 0.01155,
+   "max_dev": 0.06314
+  },
+  "tent0": {
+   "mean": 1.0747,
+   "std": 0.08502,
+   "max_dev": 0.30164
+  }
+ },
+ "tent0_bias_pct": 7.4,
+ "leak_max": 0.0,
+ "leak_cases": 10
+}
