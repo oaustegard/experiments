@@ -1109,5 +1109,28 @@
   "lanes": 20,
   "baseline_passed": 2,
   "baseline_lanes": 22
+ },
+ "score_fixed_check": {
+  "passed": 5,
+  "lanes": 20,
+  "tasks_passed": 4,
+  "tasks": 10,
+  "per_task": {
+   "whole-feature": 0,
+   "pure-logic": 0,
+   "extract-maze": 0,
+   "pure-logic-v2": 0,
+   "new-file-place": 2,
+   "new-file-move": 1,
+   "new-file-test": 1,
+   "edit-shader-items": 1,
+   "edit-probe-pass": 0,
+   "edit-wiring": 0
+  },
+  "rescored_lanes": [
+   "cf7de2e03f2d",
+   "42713bed2b95"
+  ],
+  "note": "new-file-place rescored with the corrected check of 2026-12-21 (bench/lantern-monsters.json check_note): each lane's bundle fetched onto bench/lantern-monsters-2 and the full check run; both lanes printed 'place ok 120' and exited 0."
  }
 }

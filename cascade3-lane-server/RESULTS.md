@@ -1,74 +1,106 @@
 # RESULTS: Nemotron-Labs Cascade-3 as a multi-lane agent server on one L40S
 
-The plan is an all-day inference endpoint on one Modal L40S (48 GB, $1.99/h) that many coding
-agents share at once, each in its own "lane" (one concurrent conversation). This first
-benchmark asks whether vLLM can serve Cascade-3-30B-A3B there, and how fast it starts, reads
-long prompts, reuses them between turns and generates.
+pi-lanes is an MCP server that hands coding tasks to pi, an open-source terminal coding agent
+(the `@earendil-works/pi-coding-agent` package), running on Nemotron-Labs Cascade-3-30B-A3B, an
+open mixture-of-experts model that mixes Mamba layers with attention layers. vLLM serves the
+model on one Modal L40S GPU (48 GB, $2.88 per hour with the container's CPU and memory). Each
+task runs in its own "lane": a fresh clone of the caller's branch, a pi session, then a shell
+command from the caller (the check) whose exit code marks the lane pass or fail, and a git bundle
+of the result. The question is whether this is a usable coding agent to offload work to, and how
+many lanes should run at once on one GPU and how much of its memory should go to the attention
+(KV) cache, which holds each conversation's context; vLLM's prefix cache reuses that context
+from one turn to the next.
 
 ## Answer
 
-It can, and reading prompts is fast enough that per-file cartridges (a file's model state
-computed once and pasted in later, tested in `cascade3-cartridges/`) are not needed on this GPU. vLLM 0.35 served the bf16 checkpoint
-converted to FP8 at load. It read a cold 11,245-token prompt to its first output token in
-0.45 s, <!-- @evidence[[results/bench.json#/agent/1/turn1_ttft_median_s]] -->
-and 16 sessions of 8K to 16K tokens at once at 44,467.3 prompt tokens per second. <!-- @evidence[[results/bench.json#/agent/16/turn1_prefill_tok_s_aggregate]] -->
-On the second turn of each conversation the prefix cache served 0.826 of the prompt <!-- @evidence[[results/bench.json#/agent/16/prefix_cache_hit_rate_turn2]] -->
-at 16 lanes. Generation ran at 140.1 tokens per second for one lane <!-- @evidence[[results/bench.json#/decode/1/aggregate_tok_s]] -->
-and 798.7 in total across 32. <!-- @evidence[[results/bench.json#/decode/32/aggregate_tok_s]] -->
-A cold start took 228.2 s <!-- @evidence[[results/bench.json#ready_s]] --> from container start to a
-ready server. A tool call came back in OpenAI format through the `qwen3_coder` tool-call parser, which the model
-card specifies for this model.
+It is usable for well-specified one- or two-file tasks, run at most 8 lanes at a time with all
+free GPU memory given to the cache. On 10 tasks from a feature of Lantern Maze, a browser maze game
+(two lanes each), that setup
+passed 11 of 20 lanes <!-- @evidence[[results/bench_r3.json#score_fixed_check.passed]] -->
+and 7 of the 10 tasks at least once, <!-- @evidence[[results/bench_r3.json#score_fixed_check.tasks_passed]] -->
+where all 20 lanes at once on a smaller cache passed 5 of 20. <!-- @evidence[[results/bench_r2.json#score_fixed_check.passed]] -->
+The cache now holds 1,268,776 tokens, <!-- @evidence[[results/tune.json#variants.fp8_marlin.kv_tokens]] -->
+enough for 8 full-length lanes, so none is evicted, and the prefix
+cache served 0.944 of all prompt tokens. <!-- @evidence[[results/bench_r3.json#score.cached_share]] -->
 
-What would change this: longer contexts or more lanes than the 6.15 GiB of attention cache left
-after the FP8 weights can hold (vLLM reported 509 cache blocks; this run did not find the limit), or answer quality after FP8 conversion, which this run did not measure.
+Speed is what limits it. A lane generated about 42 tokens per second <!-- @evidence[[results/bench_r3.json#score.lane_out_tok_s_mean]] -->
+and wrote a median of 66,685 tokens per task, mostly thinking, <!-- @evidence[[results/bench_r3.json#score.output_tokens_per_lane.median]] -->
+so most lanes ran until their timeout, and multi-file tasks never passed. The 20 lanes took
+76.5 minutes. <!-- @evidence[[results/bench_r3.json#score.wall_min]] -->
+
+What would change this: an int4 copy of the model, which decoded
+68.2 tokens per second per lane at 8 lanes against 52.3 for the served FP8, <!-- @evidence[[results/tune.json#variants.w4a16.decode.8.per_lane_tok_s]] -->
+if its answers hold up; it has not run the benchmark.
 
 ## Findings
 
-1. **The pi MCP server runs coding-agent lanes that take a git ref and return a git bundle.**
-   `lanes.py` serves MCP tools that start pi coding-agent sessions in fresh clones of a
-   repository and ref the caller names, commit each result, and serve it as a thin git bundle
-   (only the lane's commit) at `/bundle/<job_id>`. The caller reads a short row per lane
-   (result, SHA, diffstat, summary, a ready `fetch` command) and gets the work as branch
-   `lanes/<job_id>` with one command, so it never types code or patches, and the server holds
-   no credential that can write to GitHub.
-   Five lanes cost the caller 451 characters of tool arguments. <!-- @evidence[[results/branches_test_3.json#caller_sent_chars]] -->
-   An optional check command, run by the harness, sets pass or fail: two fix attempts passed
-   and two controls that changed only a comment failed; a fetched bundle of 684 bytes applied
-   cleanly to a fresh clone. (`results/branches_test_3.json`, run 5)
-2. **Prefill is not the bottleneck on an L40S.** Cold turns at 1, 8 and 16 lanes read
-   24,857 to 44,467 prompt tokens per second, against about 2,500 for the same model on an
-   M5 Max (128 GB) under mlx_lm 0.32.2 on 2026-12-19 (`nemotron-cascade-3/web/`). Recomputing a 16K-token file set costs
-   about half a second, so cartridges would save little here. (`results/bench.json` `agent`)
-3. **Prefix caching works for this Mamba-attention hybrid in vLLM 0.35.** Turn 2 found 0.81 to
-   0.86 of its prompt in cache. Its first token came after 0.13 s at one lane and 1.36 s at 16,
-   against 0.45 s and 3.76 s (slowest session) for the cold turn 1. (`results/bench.json`)
-4. **Generation per lane falls from 143 to 29 tokens per second between 1 and 32 lanes**
-   while the total rises to 799. (Per-lane speed excludes the wait for the first token, so
-   at one lane it is slightly above the 140.1 total.) (`results/bench.json` `decode`)
-5. **Startup is the slow part: 228 s**, of which 114.5 s is vLLM's engine initialisation
-   (memory profiling, KV allocation, warmup; 18.8 s of it compilation) and most of the rest
-   is reading and converting the weights. (`results/bench.json` `vllm_log_tail`)
-
+1. **Running at most 8 lanes on the full cache took the benchmark from 5 to 11 of 20 lanes.**
+   The 11 of 20 came with 8 lanes at a time and the cache sized as above, <!-- @evidence[[results/bench_r3.json#score_fixed_check.passed]] -->
+   against 5 of 20 with all 20 lanes at once on a cache of 889K tokens, <!-- @evidence[[results/bench_r2.json#score_fixed_check.passed]] -->
+   where every lane hit its timeout still working. Tasks, checks and timeouts were the same.
+   The second setup also ran the experts on Marlin (finding 4, about 8% faster) and the model
+   card's sampling, so not all of the gain is the lane cap and the cache. (Log, runs 7 to 9)
+2. **Lanes are slow because the model writes a great deal.** A lane wrote 28,088 to 98,050 <!-- @evidence[[results/bench_r3.json#score.output_tokens_per_lane.max]] -->
+   tokens per task at about 42 per second. <!-- @evidence[[results/bench_r3.json#score.lane_out_tok_s_mean]] -->
+   A lane killed at its timeout still has its work committed and checked, and of the 9 lanes that
+   passed the checks as first written, 6 had been killed that way. <!-- @evidence[[results/bench_r3.json#score.passed_after_timeout]] -->
+   Lane logs show long replies, most of them thinking, and whole files rewritten several times.
+   The server's default timeout per lane is 3,600 s; the benchmark sets its own. (`results/bench_r3.json`)
+3. **The thinking cap per reply did not change the outcome.** vLLM ends a reply's thinking after
+   a set number of tokens. Lanes capped at 2,048 passed 4/10, those at 4,096 passed 5/10, <!-- @evidence[[results/bench_r3.json#score.by_thinking_level.medium]] -->
+   and both wrote about the same total (means 62,025 and 63,427 tokens), <!-- @evidence[[results/bench_r3.json#score.output_tokens_mean_by_level.medium]] -->
+   spread over more turns at the smaller cap. (`results/bench_r3.json`)
+4. **On the L40S, the Marlin kernels for the experts, and an int4 checkpoint, decode faster than
+   vLLM's default FP8 path.** Per-lane decode at 8 lanes with 35K-token prompts:
+   48.2 tokens per second with vLLM's default FP8 experts (Triton kernels), <!-- @evidence[[results/tune.json#variants.fp8.decode.8.per_lane_tok_s]] -->
+   52.3 with Marlin kernels (FP8 weights, bf16 arithmetic), <!-- @evidence[[results/tune.json#variants.fp8_marlin.decode.8.per_lane_tok_s]] -->
+   68.2 with QubridAI's int4 (W4A16) copy of the model, <!-- @evidence[[results/tune.json#variants.w4a16.decode.8.per_lane_tok_s]] -->
+   whose smaller weights leave a cache of 3,107,280 tokens. <!-- @evidence[[results/tune.json#variants.w4a16.kv_tokens]] -->
+   (`results/tune.json`)
+5. **Prefix caching works for this Mamba-attention model in vLLM 0.35** when the cache holds
+   every running lane: 0.944 of the benchmark's prompt tokens came from cache, <!-- @evidence[[results/bench_r3.json#score.cached_share]] -->
+   and 0.866 on turns 2 to 4 of synthetic four-turn conversations. <!-- @evidence[[results/tune.json#variants.fp8_marlin.turns.cached_share_turns_2_4]] -->
+   (`results/bench_r3.json`, `results/tune.json`)
+6. **One benchmark task was impossible as first written.** Its spec allowed an empty answer for
+   two of the mazes the check used, and the check refused one. Scores here use the corrected
+   check. (Log, run 9)
+7. **Lanes take a git ref and return a git bundle.** The caller reads a short row per lane and
+   fetches the work as branch `lanes/<job_id>` with one command, so it never types code, and the
+   server holds no credential that can write to GitHub. The caller's own output stays small:
+   five lanes cost it 451 characters of tool arguments. <!-- @evidence[[results/branches_test_3.json#caller_sent_chars]] -->
+   (`results/branches_test_3.json`)
+8. **Reading prompts is fast on an L40S.** First turns at 16 lanes read
+   44,467.3 prompt tokens per second in total. <!-- @evidence[[results/bench.json#/agent/16/turn1_prefill_tok_s_aggregate]] -->
+   (`results/bench.json`)
 
 ## Method
 
-One Modal L40S, vLLM 0.35.0, the official bf16 weights converted to FP8 as they load
-(`--quantization fp8`). The full serving command is `serve_cmd()` in `bench.py`: context
-capped at 131,072 tokens, at most 64 concurrent sequences and 16,384 batched tokens, prefix
-caching with `--enable-prefix-caching --enable-mamba-shared-prefix-checkpoint` (vLLM 0.35
-no longer accepts the model card's `--mamba-cache-mode align`), Mamba state in fp32, the
-model card's `nano_v3` reasoning parser and `qwen3_coder` tool-call parser. Thinking was
-turned off per request with `chat_template_kwargs: {"enable_thinking": false}`.
+Serving (`lanes.py`): vLLM 0.35.0 with NVIDIA's bf16 checkpoint quantized to FP8 at load, the
+MoE experts on Marlin kernels (`--moe-backend marlin`), context 131,072 tokens, the attention
+cache sized by vLLM from the memory left after loading, prefix caching with
+`--enable-mamba-shared-prefix-checkpoint`, Mamba state in fp32, the model card's `nano_v3`
+reasoning parser, `qwen3_coder` tool-call parser and sampling (temperature 1.0, top_p 0.95).
+Thinking is capped per reply by vLLM's `thinking_token_budget`; when it is spent vLLM appends an
+end string that turns the model toward a tool call. At most 8 pi agents run at once; the rest
+queue, and a lane's timeout starts when it runs. A lane runs pi 1.10.0 as an unprivileged user in
+a fresh clone; then the server commits the tree, runs the caller's check and stores a bundle.
+Callers use the MCP tools `start_tasks` and `wait_all` and fetch each lane's bundle; the
+README and `lanes.py` describe them.
 
-Decode: 256 tokens per request with `ignore_eos`, at 1, 8, 16 and 32 concurrent requests.
-Agent turns: 1, 8 and 16 sessions, each a different file order of the Python library
-`requests` 2.32.3 (8K to 16K tokens) behind one shared system prompt, up to 128 generated
-tokens per turn; turn 1 cold, turn 2 adds a ~1K-token pytest failure to the conversation. The
-cache hit rate is the change in vLLM's `prefix_cache_hits_total` over the change in
-`prefix_cache_queries_total`, read before and after each turn. The tool-call check gave the
-model one `read_file` tool and asked about a file; it passed if the reply was a parsed call
-with a path argument. Run with `bench.py::main` through claude-workspace's
-`scripts/modal_relay.py`; about 5 minutes of L40S time, about $0.25.
+Benchmark (`bench/lantern-monsters.json`, `bench_run.py`): 10 tasks from the Lantern Maze
+"monsters" feature in this repo (`lantern-maze/`), from the whole feature down to one new file or
+one edit, each with a shell check and a timeout of 1,500 to 2,400 s; two lanes per task, so 20
+lanes per round. A lane passes when its check exits 0 after the agent stops or is killed at the
+timeout. Round 2 ran every lane at once; round 3 ran the server described above. The Log also
+records the feature's first run (2 of 22 lanes, with different attempt counts) and round 1.
+
+Serving tune (`tune.py`): one container starts vLLM in three settings in turn (FP8 with vLLM's
+default experts, FP8 with Marlin experts, the int4 checkpoint) and measures the cache size from
+vLLM's log, decode at 1 to 16 lanes with 35K to 40K-token prompts, four four-turn conversations
+shaped like pi's, and one tool call.
+
+Prefill (`bench.py`, runs 1 and 2 of the log) was measured with the Python library `requests` as
+prompt text.
 
 ## Log
 
@@ -138,3 +170,95 @@ Through it, the same trial as run 5 gave the same results: fixes `pass`, control
 caller polled `wait_all` 5 times while the GPU started (`results/branches_test.json`). A deploy
 does not replace a front-door container that is already running; stopping it
 (`modal container stop --yes <id>`) brought up the new code.
+
+### Run 7, 2026-12-20 and 21: the Lantern Maze benchmark, rounds 1 and 2
+
+The first real use of pi-lanes was the Lantern Maze "monsters mode" feature (a WebGPU maze game in
+this repo), split into lanes. Its tasks became a fixed benchmark, `bench/lantern-monsters.json`:
+10 tasks, from a whole feature down to one new file, each with a shell check that the lane passes
+or fails, run by `bench_run.py` (two attempts per task). The first run, the baseline, passed 2 of
+22 lanes. Its failures ended after 6 to 29 turns with an empty final message and no files.
+
+Round 1 (maxTokens 32,768 and per-lane diagnostics): 0 of 20. Round 2 capped thinking at 4,096
+tokens per reply with vLLM's `--reasoning-config` (a bare forced `</think>` made the model end its
+reply empty, so the end string carries a phrase telling it to act) and passed 3 of 20
+(`results/bench_r2.json`). In round 2 every lane hit its timeout while still working, and most
+checks failed with `MODULE_NOT_FOUND`, because the file under test had not been written yet. One
+lane's log (`cf7de2e03f2d`) shows the pattern: 12 turns in 30 minutes, the longer replies 2,000 to
+5,800 tokens and mostly thinking, and a scratch checker the lane wrote and then debugged.
+
+The reading at the time: decode speed was the limit. All 20 lanes ran at once on a 6.15 GiB
+attention cache, each lane got about 16 generated tokens per second, and the prefix cache served about 0.43 of prompt tokens (0.83 in run 2's synthetic test), because
+the cache was too small to keep 20 conversations.
+
+### Run 8, 2026-12-21: serving tune
+
+`tune.py` starts vLLM in one GPU container under each of three settings in turn and measures
+the attention cache, decode speed at 1 to 16 lanes with 35K to 40K-token prompts, four
+four-turn conversations shaped like pi's (thinking replayed in later turns), and one tool call
+(`results/tune.json`). vLLM ran without `--gpu-memory-utilization`, so its cache took all the
+memory it measured as free.
+
+| setting | MoE kernel | cache tokens | tok/s per lane at 1 / 4 / 8 / 12 / 16 lanes |
+|---|---|---|---|
+| fp8 (as served before) | Triton W8A8 | 1,310,720 | 136 / 71 / 48 / 37 / 31 |
+| fp8, `--moe-backend marlin` | Marlin, FP8 weights, bf16 activations | 1,268,776 | 145 / 76 / 52 / 40 / 33 |
+| W4A16 (QubridAI int4 checkpoint) | Marlin int4 | 3,107,280 | 152 / 93 / 68 / 52 / 43 |
+
+Dropping `--gpu-memory-utilization 0.90` took the cache from 889K tokens (509 blocks) to
+1.31M. Marlin is 5 to 8% faster than the Triton kernel, which logs that it has no tuned
+configuration for the L40S. W4A16 is the fastest and holds 2.4 times the cache, but its answer
+quality on agent work was not measured; QubridAI reports MMLU-Pro 64.8 against 67.3 for bf16.
+Turns 2 to 4 of every conversation found 0.85 to 0.87 of their prompt in cache in all settings,
+no request was preempted, and every setting returned a parsed tool call.
+
+Changes to `lanes.py` (commit d96919f): FP8 with Marlin experts, the full cache, at most 8
+lanes at once (8 × 131,072 tokens fit in 1.27M, so no lane can be preempted; the rest queue),
+the model card's sampling (temperature 1.0, top_p 0.95) applied on the server because pi sends
+none, cached-token counts in each row's usage, and a per-task thinking level (`minimal` 1,024,
+`low` 2,048, `medium` 4,096, `high` 16,384 tokens per reply). Cost of the two tune runs:
+about $1.30.
+
+### Run 9, 2026-12-21: benchmark round 3
+
+The round 2 tasks, timeouts and checks on the tuned server, two lanes per task: one with thinking
+capped at 2,048 tokens per reply (`low`), one at 4,096 (`medium`). Prediction: with lanes three
+times faster most lanes would finish inside their timeout, and the cap would matter less than
+speed.
+
+| task | baseline | round 2 | round 3 | turns | run s | out tok/s | cached |
+|---|---|---|---|---|---|---|---|
+| whole-feature | 0/3 | 0/2 | 0/2 | 71, 49 | 2401, 2401 | 41, 39 | 0.94, 0.92 |
+| pure-logic | 0/5 | 0/2 | 0/2 | 49, 41 | 1801, 1801 | 42, 40 | 0.94, 0.91 |
+| extract-maze | 1/1 | 0/2 | 1/2 | 52, 57 | 901, 729 | 31, 41 | 0.96, 0.96 |
+| pure-logic-v2 | 0/1 | 0/2 | 1/2 | 65, 62 | 1801, 1801 | 45, 37 | 0.95, 0.95 |
+| new-file-place | 0/2 | 0/2 (2/2) | 0/2 (2/2) | 34, 39 | 759, 745 | 38, 43 | 0.88, 0.95 |
+| new-file-move | 1/2 | 1/2 | 2/2 | 49, 95 | 1501, 1276 | 44, 68 | 0.96, 0.97 |
+| new-file-test | 0/2 | 1/2 | 1/2 | 49, 37 | 1501, 1501 | 45, 50 | 0.95, 0.94 |
+| edit-shader-items | 0/2 | 1/2 | 2/2 | 36, 49 | 1501, 1501 | 24, 37 | 0.95, 0.93 |
+| edit-probe-pass | 0/2 | 0/2 | 2/2 | 70, 61 | 1501, 1464 | 39, 41 | 0.95, 0.94 |
+| edit-wiring | 0/2 | 0/2 | 0/2 | 53, 26 | 1501, 1501 | 53, 42 | 0.94, 0.91 |
+| **total** | 2/22 | 3/20 (5/20) | 9/20 (11/20) | | | | |
+
+Figures in brackets use the corrected new-file-place check. Turns, run seconds, output tokens per
+second and cached share are per lane (`low`, `medium`). Wall 76.5 minutes for the 20 lanes, 8 at a
+time; vLLM generated about 310 to 340 tokens per second in total with 8 requests running, and used 45%
+of the cache.
+
+The prediction held for the score and failed for the timeouts: 15 of 20 lanes still ran until
+their timeout, and 6 of the 9 passes were lanes killed at it whose committed work passed. Lanes
+took about two and a half times as many turns as in round 2 (median 49 against 18.5) but wrote 28K to 98K output tokens each. The
+thinking cap made no difference (4/10 at `low`, 5/10 at `medium`, the same total output).
+
+Both new-file-place lanes failed the check with "den count 0", as in round 2. The check requires
+at least one den, and for level 1 seeds 1 and 19 no cell meets the API's den rule, which says to
+return as many dens as exist; the reference solution (experiments 8277597) also fails, because it
+fills up with cells that are not dead ends. The check now wants min(1 + level, qualifying dead
+ends) distinct dens. A copy of the reference without its fill-up passes it (120 of 120 mazes), and
+so do the bundles of all four new-file-place lanes from rounds 2 and 3. Running all ten checks on
+the reference found one more mismatch that is only style: edit-probe-pass greps for
+`function probeLight`, and the reference defines it as an arrow function.
+
+After this round `start_tasks` defaults to a 3,600 s timeout (it was 1,200 s). Cost about $3.80
+(the L40S container at $2.88 per hour for about 80 minutes); spend for the day $12 to $13, with
+Modal's billing report lagging the last hour.

@@ -635,3 +635,13 @@ def test_serve_uses_full_kv_cache_and_card_sampling():
     assert "--gpu-memory-utilization" not in cmd  # vLLM 0.35's extensible KV cache sizes itself
     assert '"top_p": 0.95' in cmd and "--enable-prompt-tokens-details" in cmd
     assert lanes.MODEL in lanes.WEIGHTS and lanes.WEIGHTS[lanes.MODEL][0] in lanes.SERVE
+
+
+def test_lane_timeout_default_is_one_hour_everywhere():
+    import inspect
+    import lanes
+
+    src = inspect.getsource(lanes)
+    assert lanes.LANE_TIMEOUT_S == 3600
+    assert "timeout_s: int = LANE_TIMEOUT_S" in src and 'spec.get("timeout_s", LANE_TIMEOUT_S)' in src
+    assert "(default 3600)" in src  # the start_tasks docstring callers read

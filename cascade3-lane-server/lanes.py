@@ -91,6 +91,10 @@ MAX_OUT = 32768
 # benchmark round 2 hit their timeout while still working (2026-12-21). A lane's timeout starts
 # when it gets a slot, so waiting does not use it up.
 MAX_LANES = 8
+# Seconds a lane's agent may run. In benchmark round 3 (8 lanes, about 42 generated tokens per second
+# each) lanes wrote 28K to 98K tokens per task, and 6 of the 9 passing lanes were still working when
+# their 1,500-2,400 s timeout killed them; the old 1,200 s default would have cut most of them off.
+LANE_TIMEOUT_S = 3600
 # Thinking per reply is capped by vLLM's thinking_token_budget (pi sends the budget of the
 # thinking level; vLLM forces </think> when it is spent). Without the cap Cascade-3 planned whole
 # solutions in thinking until a reply hit MAX_OUT with no tool call, which ended pi's run. When
@@ -590,7 +594,7 @@ class Lanes:
                 p = await asyncio.create_subprocess_exec(*cmd, cwd=cwd, env=env, user="lane", group="lane",
                                                          stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
                                                          start_new_session=True)
-                out, err, timed_out = await run_capturing(p, spec.get("timeout_s", 1200))
+                out, err, timed_out = await run_capturing(p, spec.get("timeout_s", LANE_TIMEOUT_S))
                 job["exit_code"] = None if timed_out else p.returncode
                 if timed_out:
                     job["timed_out"] = True
@@ -827,7 +831,7 @@ def front():
 
     @mcp.tool()
     async def start_tasks(repo: str, tasks: list[str], ref: str = "", attempts: int = 1, check: str = "",
-                          thinking: bool | str = True, timeout_s: int = 1200, role: str = "implement",
+                          thinking: bool | str = True, timeout_s: int = LANE_TIMEOUT_S, role: str = "implement",
                           target: str = "") -> str:
         """Start pi coding-agent lanes on Cascade-3; returns job ids at once.
 
@@ -839,7 +843,8 @@ def front():
         sets result to pass or fail. thinking: true (medium), false (off), or a level, which caps
         the thinking tokens of each reply: minimal 1024, low 2048, medium 4096, high 16384.
         role: implement (default), test (changes only under test paths), or review, security,
-        ideate (read-only tools; a report, no commit). target: a lane
+        ideate (read-only tools; a report, no commit). timeout_s: seconds the agent may run once
+        its lane starts (default 3600); a lane killed at it still commits and checks its work. target: a lane
         job id whose commit the lane reads (repo and ref then come from that lane), or a branch
         or SHA of repo to check out and read, diffed against ref when ref is given.
         Collect results with wait_all.

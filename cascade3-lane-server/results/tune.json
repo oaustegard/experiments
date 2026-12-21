@@ -206,7 +206,11 @@
     "text": "",
     "error": null
    },
-   "seconds": 279.8
+   "seconds": 279.8,
+   "kv_tokens": 1310720,
+   "kv_blocks": 750,
+   "kv_gib": 9.07,
+   "moe_kernel": "TritonExperts [w=float8_e4m3fn, a=float8_e4m3fn]"
   },
   "w4a16": {
    "ready": true,
@@ -406,7 +410,11 @@
     "text": "",
     "error": null
    },
-   "seconds": 227.5
+   "seconds": 227.5,
+   "kv_tokens": 3107280,
+   "kv_blocks": 1778,
+   "kv_gib": 21.49,
+   "moe_kernel": "MarlinExperts [w=int4, a=none]"
   },
   "fp8_marlin": {
    "ready": true,
@@ -610,7 +618,11 @@
     "text": "",
     "error": null
    },
-   "seconds": 243.4
+   "seconds": 243.4,
+   "kv_tokens": 1268776,
+   "kv_blocks": 726,
+   "kv_gib": 8.78,
+   "moe_kernel": "MarlinExperts [w=float8_e4m3fn, a=none]"
   }
  }
 }
