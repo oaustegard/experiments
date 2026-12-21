@@ -2,7 +2,7 @@
 
 Can a small trained model choose the Claude tier and reasoning effort for each Claude Code turn?
 
-Started 2026-12-07; status: round 4 (2026-12-21), a replay test waiting for approval.
+Started 2026-12-07; status: round 4 done (2026-12-21).
 
 ## Documents
 

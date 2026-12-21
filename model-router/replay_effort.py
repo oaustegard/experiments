@@ -158,10 +158,15 @@ def score():
     ci = lambda x: [float(q) for q in np.percentile(x[b].mean(1), [2.5, 97.5])]
     res = {"n": len(V)}
     for name, v in (("low", low), ("control_high2", ctl)):
-        res[name] = {"mean": float(v.mean()), "materially_worse": float((v == -2).mean()), "materially_better": float((v == 2).mean())}
+        res[name] = {"mean": float(v.mean()), "materially_worse": float((v == -2).mean()), "slightly_worse": float((v == -1).mean()),
+                     "slightly_better": float((v == 1).mean()), "materially_better": float((v == 2).mean())}
     worse = (low == -2).astype(float) - (ctl == -2)
     res["low_minus_control"] = {"mean": float((low - ctl).mean()), "mean_ci": ci(low - ctl),
-                                "materially_worse": float(worse.mean()), "materially_worse_ci": ci(worse)}
+                                "materially_worse": float(worse.mean()),
+                                # a bootstrap of all zeros has no width, so report the exact bound instead
+                                "materially_worse_ci": ci(worse) if worse.any() else None}
+    if not (low == -2).any():
+        res["low"]["materially_worse_upper95"] = 1 - 0.05 ** (1 / len(V))   # exact one-sided bound for 0 of n
     json.dump(res, open(H / "results/replay_effort.json", "w"), indent=1); print(json.dumps(res, indent=1))
 
 

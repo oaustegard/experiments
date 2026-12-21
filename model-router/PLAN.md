@@ -6,8 +6,8 @@ Read `RESULTS.md` first: `## Answer` and `## Findings` hold the current state; t
 
 - **Deployed.** The effort-escalator mod (oaustegard/claude-code-mods, `effort-escalator/hooks/policy.ts`) rates each
   prompt by the median of Jev's four ratings (ce117f9) and looks the effort up in a table per model. The Opus row is
-  low / low / high / xhigh for trivial / routine / moderate / hard (f959874), read off published Opus 5.6 benchmarks and
-  untested on our turns. Every decision is stored in the session transcript (d2eb9ac), and `extract.py` reads it.
+  low / low / high / xhigh for trivial / routine / moderate / hard (f959874), read off published Opus 5.6 benchmarks,
+  tested on short routine turns only (task 1). Every decision is stored in the session transcript (d2eb9ac), and `extract.py` reads it.
 - **Not deployed.** The model advisor's rule is unchanged (its Fable tier is gone). Its blind-session rule (P(tier or above) >= 0.75) is the worst
   tier reader measured; a logistic calibrator over Jev is better per turn (0.665 vs 0.578 exact) but no better than
   "always Opus" at session start.
@@ -37,14 +37,9 @@ past 2026-12-07, change the cut in the second line and relabel only the new turn
 
 ## Tasks, in priority order
 
-- [ ] **1. Run the paired replay: routine turns at low against high.** `replay_effort.py` is built, and the pilot's two
-  turns are done. Quote: 38 more turns, about $13 at list price through `claude -p`, so it needs Oskar's go-ahead (over
-  $5). Run `build`, `run`, `score`. Decide on `low_minus_control` in `results/replay_effort.json`: if low is materially
-  worse more often than the second high answer is, by an interval that excludes 0, set routine back to medium in the
-  mod's `EFFORT` table and in its README. At 40 turns only a large gap (about 15 points or more) will show.
-  It covers short turns only: 38% of routine turns, 5% of their output tokens. Long go-aheads need task 4.
-  This replaces the before-and-after check on corrections, which would need 668 labelled turns a side and is mixed up
-  with the move to Opus 5.6 (RESULTS finding 9).
+- [x] **1. Run the paired replay: routine turns at low against high.** Done: 0 of 40 low answers materially worse, 17
+  slightly worse against 8 for a repeated high answer. Routine stays at low. It covers short turns only (38% of routine
+  turns, 5% of their output tokens); long go-aheads need task 4.
 - [x] **2. Persist the escalator's decisions.** Done in claude-code-mods d2eb9ac: a transcript row named
   `effort-escalator.decision` just before each rated prompt. Turns before that commit have to be replayed through Jev
   with `escalator_replay.py`.
