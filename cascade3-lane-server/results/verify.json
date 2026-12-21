@@ -1,0 +1,31 @@
+{
+ "date": "2026-12-21",
+ "what": "Every passing lane of rounds 2-4 that edited game.js, loaded in headless Chromium (load_check.mjs); every passing new-file-test lane, its test run against the reference modules. Both base refs load clean.",
+ "game_js_lanes_checked": 15,
+ "game_js_lanes_broken": 7,
+ "broken": {
+  "022140b814df": "WGSL parse error in the display shader",
+  "7818786f6834": "lane's test prints 'not ok' twice and exits 0; one failure is its own typo (await0)",
+  "3bf594c2691d": "page throws 'rng is not defined'",
+  "b27dac8c6e77": "invalid buffer usage (MAP_READ with STORAGE)",
+  "56d2437796ef": "WGSL assigns to a let",
+  "3200584f13aa": "WGSL '===' in the display shader, both modes; monsters mode also throws on PROBE before initialization",
+  "762839f0d1a4": "WGSL assigns to a let in the display shader, both modes",
+  "8273fe28c917": "page throws 'Unexpected strict mode reserved word' (node --check had passed it)"
+ },
+ "loaded_ok": [
+  "8e26dd77440c",
+  "31e93217007f",
+  "5a17959aa56c",
+  "76b2cd6938f0",
+  "7cd24c854db3",
+  "98ac3bafe981",
+  "c1eace832004",
+  "c5e179178936"
+ ],
+ "tests_ok": {
+  "14e5237c44ed": "ok 19332 checks against the reference modules",
+  "2ecbacd582d4": "ok 8117 checks against the reference modules",
+  "9afbbb7908b7": "ok 4788 checks against the reference with its off-spec den fill-up removed"
+ }
+}
