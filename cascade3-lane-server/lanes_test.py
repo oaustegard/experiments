@@ -210,9 +210,9 @@ async def run_feedback(url: str) -> dict:
                 problems.append(f"get_task lacks {k}")
         if full.get("result") != "fail":
             problems.append(f"result {full.get('result')} for a check that exits 3")
-        if "check line 25" not in full.get("check_tail", "") or "check line 6" not in full.get("check_tail", ""):
+        if "check line 25" not in full.get("check_tail", "") or "check line 7" not in full.get("check_tail", ""):
             problems.append("check_tail does not hold the last 20 lines")
-        if "check line 5\n" in full.get("check_tail", "") + "\n":
+        if "check line 6\n" in full.get("check_tail", "") + "\n":
             problems.append("check_tail holds more than 20 lines")
         if not full.get("tool_calls"):
             problems.append("no tool calls recorded")
@@ -508,3 +508,81 @@ def test_write_log_cut_keeps_whole_lines(tmp_path, monkeypatch):
     lanes.write_log("0123456789ab", out, b"", "", {})
     lines = (tmp_path / "0123456789ab.jsonl").read_text().splitlines()
     assert all(json.loads(ln) for ln in lines) and json.loads(lines[-2])["n"] == 19
+
+
+def test_settings_json_parses_with_thinking_budgets():
+    import lanes
+
+    s = json.loads(lanes.SETTINGS_JSON)
+    assert s["thinkingBudgets"]["medium"] == lanes.THINK_BUDGET < lanes.MAX_OUT
+    assert json.loads(lanes.MODELS_JSON)["providers"]["lane"]["models"][0]["compat"][
+        "thinkingTokenBudgetField"] == "thinking_token_budget"
+
+
+def test_extension_with_real_pi(tmp_path):
+    """Run the real pi CLI with pi_ext/lane_ext.js against pi_ext/fake_server.py's scripted replies:
+    a reply cut off in thinking, then read, edit and write calls with other harnesses' argument
+    names, then a final message without the RESULT line, then one with it."""
+    import shutil
+    import socket
+    import subprocess
+    import sys
+    import time
+
+    import pytest
+
+    import lanes
+
+    if not shutil.which("pi"):
+        pytest.skip("pi is not installed (npm install -g @earendil-works/pi-coding-agent@1.10.0)")
+    here = Path(__file__).resolve().parent
+    with socket.socket() as so:
+        so.bind(("127.0.0.1", 0))
+        port = so.getsockname()[1]
+    reqs = tmp_path / "requests.jsonl"
+    srv = subprocess.Popen([sys.executable, str(here / "pi_ext" / "fake_server.py"), str(port), str(reqs)])
+    try:
+        agent = tmp_path / "agent"
+        agent.mkdir()
+        (agent / "models.json").write_text(lanes.MODELS_JSON.replace("127.0.0.1:8000", f"127.0.0.1:{port}"))
+        (agent / "settings.json").write_text(lanes.SETTINGS_JSON)
+        work = tmp_path / "repo"
+        work.mkdir()
+        (work / "a.txt").write_text("hello world\n")
+        time.sleep(0.5)
+        env = {"PATH": os.environ["PATH"], "HOME": str(tmp_path), "PI_CODING_AGENT_DIR": str(agent)}
+        p = subprocess.run(["pi", "--mode", "json", "--no-session", "-e", str(here / "pi_ext" / "lane_ext.js"),
+                            "--provider", "lane", "--model", "nemotron-cascade-3", "--thinking", "medium",
+                            "--tools", lanes.WRITE_TOOLS, "do the task"],
+                           cwd=work, env=env, capture_output=True, text=True, timeout=120)
+    finally:
+        srv.kill()
+    assert p.returncode == 0, p.stderr[-2000:]
+    s = lanes.summarize_events(p.stdout.splitlines())
+    bodies = [json.loads(ln) for ln in reqs.read_text().splitlines()]
+    assert len(bodies) == 6, (len(bodies), s, p.stderr[-1500:])
+    assert all(b.get("thinking_token_budget") == lanes.THINK_BUDGET for b in bodies), bodies[0].keys()
+    assert all(b.get("max_tokens") == lanes.MAX_OUT for b in bodies)
+    second = json.dumps(bodies[1]["messages"])
+    assert "planning the whole thing" not in second and "ran out of tokens" in second
+    assert (work / "a.txt").read_text() == "bye world\n" and (work / "b.txt").read_text() == "new file\n"
+    assert not s["tool_errors"], s
+    assert "You stopped without the RESULT line" in json.dumps(bodies[5]["messages"])
+    assert lanes.parse_result(s["final_message"])[0] == "pass"
+
+
+def test_run_capturing_keeps_output_of_a_killed_process():
+    import asyncio
+
+    import lanes
+
+    async def go(script, timeout):
+        p = await asyncio.create_subprocess_exec("bash", "-c", script, stdout=asyncio.subprocess.PIPE,
+                                                 stderr=asyncio.subprocess.PIPE, start_new_session=True)
+        return await lanes.run_capturing(p, timeout, drain_s=2)
+
+    # killed at its timeout: the lines already written survive, and so does a backgrounded child's pipe
+    out, err, timed_out = asyncio.run(go("echo one; echo e >&2; sleep 30 & echo two; sleep 30", 1.5))
+    assert timed_out and out.split() == [b"one", b"two"] and err.strip() == b"e"
+    out, err, timed_out = asyncio.run(go("echo done", 10))
+    assert not timed_out and out.strip() == b"done"

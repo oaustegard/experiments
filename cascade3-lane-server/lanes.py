@@ -68,6 +68,7 @@ image = (
     )
     .pip_install("vllm>=0.34", "mcp>=2.2,<3", "aiohttp", "pytest")
     .env({"VLLM_USE_DEEP_GEMM": "0"})
+    .add_local_dir(Path(__file__).resolve().parent / "pi_ext", "/opt/pi-ext")
 )
 front_image = modal.Image.debian_slim(python_version="3.12").apt_install("git").pip_install("mcp>=2.2,<3")
 
@@ -84,7 +85,13 @@ JOB_ID = r"[0-9a-f]{12}"
 # falls below reserveTokens, so the reserve must exceed MAX_OUT or a long conversation sends a
 # request whose input plus max_tokens is over the 131072-token window, which vLLM rejects.
 MAX_OUT = 32768
-SETTINGS_JSON = '{"compaction": {"reserveTokens": 40960}}\n'
+# Thinking per reply is capped by vLLM's thinking_token_budget (pi sends the budget of the
+# thinking level; vLLM forces </think> when it is spent). Without the cap Cascade-3 planned whole
+# solutions in thinking until a reply hit MAX_OUT with no tool call, which ended pi's run.
+THINK_BUDGET = 8192
+SETTINGS_JSON = ('{"compaction": {"reserveTokens": 40960}, "thinkingBudgets": '
+                 f'{{"minimal": 1024, "low": 2048, "medium": {THINK_BUDGET}, "high": 16384}}}}\n')
+EXT_DIR = "/opt/pi-ext"
 MODELS_JSON = """{
   "providers": {
     "lane": {
@@ -100,6 +107,7 @@ MODELS_JSON = """{
           "thinkingFormat": "chat-template",
           "chatTemplateKwargs": {"enable_thinking": "$thinking.enabled"},
           "maxTokensField": "max_tokens",
+          "thinkingTokenBudgetField": "thinking_token_budget",
           "supportsDeveloperRole": false
         }
       }]
@@ -107,9 +115,11 @@ MODELS_JSON = """{
   }
 }
 """
-PARTS_RULE = f"""- Write a file longer than about 200 lines in parts: create it with the first part, then add
-  the rest with further edit calls. One reply, thinking included, is cut off at {MAX_OUT} tokens,
-  and a tool call cut off that way is lost."""
+PARTS_RULE = f"""- Write a file longer than about 200 lines in parts: create it with the first part, then
+  append the rest with bash (`cat >> FILE <<'EOF'`) or edit calls. One reply, thinking included,
+  is cut off at {MAX_OUT} tokens, and a tool call cut off that way is lost.
+- Keep your thinking short and act: read what you need, then write code and run it. Plans made
+  only in thinking are lost when a reply is cut off."""
 READ_ONLY_RULE = """- You can read files and run commands, but do not change, create or delete any file, with
   bash or otherwise; anything you leave in the working tree is discarded."""
 WRITE_TOOLS = "read,bash,edit,write,grep,find,ls"
@@ -350,6 +360,38 @@ def summarize_events(lines):
             "final_message": final, "usage": usage}
 
 
+async def run_capturing(p, timeout_s, drain_s=15):
+    """Wait for process `p` (started with start_new_session=True and piped stdout and stderr) for
+    up to timeout_s seconds, reading its output as it comes, so a lane killed at its timeout keeps
+    the events it wrote. On timeout the whole process group is killed.
+    Returns (stdout, stderr, timed_out)."""
+    import asyncio
+    import signal
+
+    bufs = ([], [])
+
+    async def pump(stream, buf):
+        while chunk := await stream.read(1 << 16):
+            buf.append(chunk)
+
+    readers = [asyncio.create_task(pump(p.stdout, bufs[0])), asyncio.create_task(pump(p.stderr, bufs[1]))]
+    timed_out = False
+    try:
+        await asyncio.wait_for(p.wait(), timeout_s)
+    except asyncio.TimeoutError:
+        timed_out = True
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        await p.wait()
+    # a child that outlives pi (a server the agent started) can hold the pipes open
+    done, pending = await asyncio.wait(readers, timeout=drain_s)
+    for t in pending:
+        t.cancel()
+    return b"".join(bufs[0]), b"".join(bufs[1]), timed_out
+
+
 def parse_result(final):
     m = None
     for m in re.finditer(r"RESULT:\s*(pass|fail|none)\b\s*[-:]*\s*(.*)", final or "", re.IGNORECASE):
@@ -490,18 +532,16 @@ class Lanes:
             job["status"] = "running"
             await self.save(job_id)
             env = {"PATH": os.environ["PATH"], "HOME": work, "PI_CODING_AGENT_DIR": PI_DIR, "LANG": "C.UTF-8"}
-            cmd = ["pi", "--mode", "json", "--no-session", "--provider", "lane", "--model", "nemotron-cascade-3",
+            cmd = ["pi", "--mode", "json", "--no-session", "-e", f"{EXT_DIR}/lane_ext.js",
+                   "--provider", "lane", "--model", "nemotron-cascade-3",
                    "--thinking", "medium" if spec.get("thinking", True) else "off", "--tools", ROLES[role]["tools"],
                    build_prompt(role, task, context)]
             p = await asyncio.create_subprocess_exec(*cmd, cwd=cwd, env=env, user="lane", group="lane",
-                                                     stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
-            try:
-                out, err = await asyncio.wait_for(p.communicate(), spec.get("timeout_s", 1200))
-                job["exit_code"] = p.returncode
-            except asyncio.TimeoutError:
-                p.kill()
-                out, err = await p.communicate()
-                job["exit_code"] = None
+                                                     stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+                                                     start_new_session=True)
+            out, err, timed_out = await run_capturing(p, spec.get("timeout_s", 1200))
+            job["exit_code"] = None if timed_out else p.returncode
+            if timed_out:
                 job["timed_out"] = True
             job.update(summarize_events(out.decode(errors="replace").splitlines()))
             job["result"], job["summary"] = parse_result(job["final_message"])
