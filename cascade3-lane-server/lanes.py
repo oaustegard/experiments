@@ -10,7 +10,7 @@ batched by vLLM. start_tasks spawns work on it; warm() starts it ahead of time.
 The interface keeps the calling model's output tokens small: nothing the caller would otherwise
 type passes through a tool argument.
   in   repo + ref (a branch or SHA the caller pushed, e.g. `git push origin HEAD:wip/x`)
-  out  one commit per lane as a thin git bundle, served at GET /bundle/<job_id>; the row for
+  out  each lane commits to a thin git bundle, served at GET /bundle/<job_id>; the row for
        the lane carries a ready `fetch` command that downloads it and creates branch
        lanes/<job_id> in the caller's clone, plus the SHA, a diffstat and a summary.
 The server never pushes, so it holds no credential that can write to GitHub. An optional
@@ -363,8 +363,8 @@ test may only leave changes under test paths; the rest is reverted and listed in
 review, security and ideate get read-only tools (read, grep, find, ls, bash), make no commit and
 return their findings as `report`. Give them target="<job_id>" to read a lane's commit (diffed
 against its start), or target="<branch or SHA>" to read that ref (diffed against ref, if given).
-implement and test take a target too and build on it; fetch the target lane's branch before
-theirs, since their bundle starts from its commit.
+implement and test take a target too and build on it; their bundle carries the target lane's
+commit as well, so one fetch gets both.
 
 When a lane fails, the row says why: check_tail (last 20 lines of your check), exit_code,
 stop_reason of the model's last reply (length = cut off at the 32768-token reply cap; error =
@@ -595,6 +595,9 @@ class Lanes:
                     context = f"The code to read is `{target}`, checked out here."
             _, base = await self.git("rev-parse", "HEAD", cwd=cwd)
             job["base_sha"] = base.strip()
+            # the commit origin has under this lane: its bundle carries everything above it, so a lane built
+            # on a lane built on a lane can still be checked out, and fetched with one bundle
+            job["origin_sha"] = start if spec.get("target_bundle") else job["base_sha"]
             ch = await asyncio.create_subprocess_exec("chown", "-R", "lane:lane", work)
             await ch.wait()
 
@@ -669,11 +672,11 @@ class Lanes:
             _, diff = await self.git("show", "--binary", "--format=", "HEAD", cwd=cwd)
             job["_diff"] = diff[:INLINE_DIFF]
             job["diff_len"] = len(diff)
-            # a thin bundle: only this lane's commit, with the start commit as its prerequisite
+            # a thin bundle: the lane commits, with the commit cloned from origin as its prerequisite
             branch = f"lanes/{job_id}"
             await self.git("branch", "-f", branch, "HEAD", cwd=cwd)
             path = f"{BUNDLES}/{job_id}.bundle"
-            rc, o = await self.git("bundle", "create", path, branch, f"^{job['base_sha']}", cwd=cwd)
+            rc, o = await self.git("bundle", "create", path, branch, f"^{job['origin_sha']}", cwd=cwd)
             if rc == 0:
                 job["branch"] = branch
                 job["bundle_bytes"] = os.path.getsize(path)
@@ -711,17 +714,7 @@ class Lanes:
     @modal.method()
     async def run_ship(self, spec: dict) -> None:
         """The whole pipeline for one task; see ship()."""
-        async def lane(job):
-            await jobs_dict.put.aio(job["job_id"], queued_record(job))
-            self.jobs[job["job_id"]] = queued_record(job)
-            await self.run_job(job)
-            return self.jobs[job["job_id"]]
-
-        async def save(record):
-            self.jobs[spec["job_id"]] = record
-            await self.save(spec["job_id"])
-
-        await ship(spec, lane, save)
+        await ship_on(self, spec)
 
     @modal.method()
     def ping(self) -> dict:
@@ -768,7 +761,7 @@ def gate_command(tests_sha, test_files, check):
     py = [f for f in q if f.strip("'").endswith(".py")]
     js = [f for f in q if re.search(r"\.[cm]?js'?$", f)]
     runs = ([f"python -m pytest -q {' '.join(py)}"] if py else []) + ([f"node --test {' '.join(js)}"] if js else [])
-    return " && ".join([restore, *runs])
+    return " && ".join([restore, *runs]) if runs else ""
 
 
 def passed(job):
@@ -788,10 +781,10 @@ async def ship(spec, lane, save):
 
     task, check = spec["task"], spec.get("check") or ""
     record = queued_record(spec) | {"status": "running", "stages": {}}
-    keep = {k: spec[k] for k in ("thinking", "timeout_s", "started")}
+    keep = {k: spec[k] for k in ("thinking", "timeout_s")}
 
     def job(role, task, **fields):
-        return keep | {"job_id": uuid.uuid4().hex[:12], "role": role, "task": task, "check": "",
+        return keep | {"job_id": uuid.uuid4().hex[:12], "role": role, "task": task, "check": "", "started": time.time(),
                        "repo": spec["repo"], "ref": spec["ref"], "team": spec["job_id"]} | fields
 
     def on(done):
@@ -821,23 +814,23 @@ async def ship(spec, lane, save):
         if not good:
             raise RuntimeError("no implement lane passed the gate")
         best = good[0]
-        chain = ([tests["job_id"]] if base else []) + [best["job_id"]]
         (review,) = await stage("review", [job("review", f"Review the change made for this task: {task}", **on(best))])
         verdict = review["record"]
         record["review"] = (verdict.get("final_message") or "")[-4000:]
+        if verdict.get("status") != "done":
+            record["note"] = "the review lane did not run, so nothing reviewed this change"
         if verdict.get("result") == "fail":
             (fix,) = await stage("fix", [job("implement", (
                 f"A reviewer found blocking problems in the change for this task: {task}\nFix them. "
                 f"The review:\n{record['review']}"), gate=gate, check=gate, **on(best))])
             if passed(fix["record"]):
                 best = fix
-                chain.append(fix["job_id"])
             else:
                 record["note"] = "the review failed and the fix lane did not pass; this is the unfixed change"
         won = best["record"]
-        record.update({"result": "pass", "winner": best["job_id"], "fetch_order": chain,
+        record.update({"result": "pass", "winner": best["job_id"], "branch": won.get("branch"),
                        "sha": won.get("sha"), "files": won.get("files"), "diffstat": won.get("diffstat"),
-                       "summary": won.get("summary")})
+                       "summary": won.get("summary"), "final_message": won.get("final_message")})
         if not base:
             record["note"] = "the test lane left no tests, so the gate was only the caller's check"
         if not gate:
@@ -847,6 +840,21 @@ async def ship(spec, lane, save):
         record.update({"status": "error", "error": repr(e), "result": "fail"})
     record["seconds"] = round(time.time() - spec["started"], 1)
     await save(record)
+
+
+async def ship_on(box, spec):
+    """ship() with its lanes run on the worker `box`."""
+    async def lane(job):
+        await jobs_dict.put.aio(job["job_id"], queued_record(job))
+        box.jobs[job["job_id"]] = queued_record(job)
+        await box.run_job(job)
+        return box.jobs[job["job_id"]]
+
+    async def save(record):
+        box.jobs[spec["job_id"]] = record
+        await box.save(spec["job_id"])
+
+    await ship(spec, lane, save)
 
 
 def queued_record(spec):
@@ -869,7 +877,7 @@ def resolve_target(target, repo, ref, lookup):
             return None, f"lane {target} left no commit to read (status {tj.get('status')}, files {tj.get('files') or []})"
         if not tj.get("repo"):
             return None, f"lane {target} started from an empty repository; there is nothing to clone under it"
-        return {"target": target, "repo": tj["repo"], "ref": tj["base_sha"], "target_branch": tj["branch"],
+        return {"target": target, "repo": tj["repo"], "ref": tj.get("origin_sha") or tj["base_sha"], "target_branch": tj["branch"],
                 "target_bundle": f"{BUNDLES}/{target}.bundle"}, None
     if not repo:
         return None, "a ref target needs repo"
@@ -900,7 +908,7 @@ def write_log(job_id, out, err, check_out, job):
 # Row fields, in the order a caller reads them. Every row has these when they are set.
 KEEP = ("role", "target", "status", "queued_s", "result", "summary", "check_tail", "stop_reason", "error_message",
         "exit_code", "timed_out", "turns", "tool_calls", "tool_errors", "stop_reasons", "compactions", "usage", "branch",
-        "sha", "diffstat", "files", "reverted", "stray_files", "note", "seconds", "bundle_error", "error", "log_error", "stages", "winner", "fetch_order", "review")
+        "sha", "diffstat", "files", "reverted", "stray_files", "note", "seconds", "bundle_error", "error", "log_error", "stages", "winner", "review")
 # Diagnostics added to a row that looks wrong, and always to get_task.
 DIAG = ("stderr_tail", "last_tool_error")
 READ_ONLY_REPORT = 8000
@@ -928,8 +936,9 @@ def row(job_id, job, base_url, include_diff=False, full=False):
         out["exit_code"] = job.get("exit_code")
     curl = 'curl -sfH "Authorization: Bearer $PI_LANES_TOKEN"'
     if job.get("branch"):
-        out["fetch"] = (f"{curl} -o /tmp/{job_id}.bundle "
-                        f"{base_url}/bundle/{job_id} && git fetch /tmp/{job_id}.bundle {job['branch']}:{job['branch']}")
+        src = job.get("winner") or job_id  # a ship row has no bundle of its own
+        out["fetch"] = (f"{curl} -o /tmp/{src}.bundle "
+                        f"{base_url}/bundle/{src} && git fetch /tmp/{src}.bundle {job['branch']}:{job['branch']}")
     if job.get("log_bytes"):
         out["log"] = f"{curl} -o /tmp/{job_id}.jsonl {base_url}/log/{job_id}"
     if ROLES.get(job.get("role") or "implement", {}).get("writes") == "none" and job.get("final_message"):
@@ -1012,7 +1021,7 @@ def front():
         """Hand off one whole task: a test lane writes acceptance tests, `attempts` implement lanes
         work until those tests (and check) pass, a review lane reads the smallest passing change and
         one fix lane answers a failing review. Returns one job id; wait_all on it gives the winning
-        sha, the stages' job ids and fetch_order (fetch those lanes' bundles in that order).
+        sha, the stages' job ids and one fetch command for the whole change.
         check: a shell command that must exit 0, e.g. one that runs a test you wrote, or loads the
         page with require("playwright"); it is the strongest gate there is."""
         spec = {"job_id": uuid.uuid4().hex[:12], "task": task, "repo": repo, "ref": ref, "check": check,

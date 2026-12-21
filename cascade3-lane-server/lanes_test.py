@@ -746,7 +746,7 @@ def test_ship_gates_implementers_on_the_test_lanes_files_and_picks_the_smallest_
     impl = seen[1]
     assert impl["target_bundle"].endswith(f"{seen[0]['job_id']}.bundle")
     assert impl["gate"] == f"git checkout -q {'c' * 40} -- tests/test_f.py && python -m pytest -q tests/test_f.py"
-    assert out["winner"] == seen[2]["job_id"] and out["fetch_order"] == [seen[0]["job_id"], seen[2]["job_id"]]
+    assert out["winner"] == seen[2]["job_id"] and out["branch"] == f"lanes/{seen[2]['job_id']}"
     assert out["result"] == "pass" and len(seen) == 4 and {j["team"] for j in seen} == {"0123456789ab"}
 
 
@@ -755,9 +755,118 @@ def test_ship_runs_one_fix_lane_after_a_failing_review():
                        "review": [{"result": "fail", "final_message": "a.py:1 wrong"}]}, attempts=1, check="make t")
     fix = seen[3]
     assert "a.py:1 wrong" in fix["task"] and fix["gate"].endswith("&& { make t; }")
-    assert out["winner"] == fix["job_id"] and len(out["fetch_order"]) == 3
+    assert out["winner"] == fix["job_id"]
 
 
 def test_ship_reports_when_no_implementer_passes():
     seen, out = _ship({"test": [{}], "implement": [{"result": "fail"}, {"result": "fail"}]})
     assert out["status"] == "error" and out["result"] == "fail" and len(seen) == 3
+
+
+FAKE_PI = r'''#!/usr/bin/env python3
+import json, os, sys
+prompt = sys.argv[-1]
+if "Write acceptance tests" in prompt:
+    os.makedirs("tests", exist_ok=True)
+    open("tests/test_f.py", "w").write("from f import f\n\ndef test_f():\n    assert f() == 1\n")
+    final = "RESULT: fail - there is no f yet"
+elif "You are reviewing" in prompt:
+    final = "f.py:1 should say why\nRESULT: fail - one problem"
+elif "A reviewer found" in prompt:
+    open("f.py", "a").write("# why\n")
+    final = "RESULT: pass - fixed"
+else:
+    open("f.py", "w").write("def f():\n    return 1\n")
+    final = "RESULT: pass - done"
+print(json.dumps({"type": "message_end", "message": {"role": "assistant", "stopReason": "stop",
+                                                     "content": [{"type": "text", "text": final}]}}))
+'''
+
+
+def test_ship_chains_real_lanes_over_git(tmp_path, monkeypatch):
+    """run_ship with the real run_job and real git, and a stub pi: the review and fix lanes build on
+    commits that exist only in bundles, and the winner's bundle alone gives the caller the whole change."""
+    import asyncio
+    import shutil
+    import subprocess
+    from types import SimpleNamespace
+
+    import lanes
+
+    def git(*args, cwd):
+        return subprocess.run(["git", "-c", "user.email=t@t", "-c", "user.name=t", *args], cwd=cwd, check=True,
+                              capture_output=True, text=True).stdout
+
+    origin = tmp_path / "origin"
+    origin.mkdir()
+    git("init", "-q", "-b", "main", cwd=origin)
+    (origin / "README.md").write_text("x\n")
+    git("add", "-A", cwd=origin)
+    git("commit", "-qm", "start", cwd=origin)
+    fake_pi = tmp_path / "pi"
+    fake_pi.write_text(FAKE_PI)
+    fake_pi.chmod(0o755)
+
+    real_exec = asyncio.create_subprocess_exec
+
+    async def fake_exec(*cmd, **kw):
+        # no lane user here, and no login shell: it would source this machine's profile
+        kw.pop("user", None)
+        kw.pop("group", None)
+        if cmd[0] == "chown":
+            cmd = ("true",)
+        elif cmd[0] == "pi":
+            cmd = (str(fake_pi), *cmd[1:])
+        elif cmd[:2] == ("bash", "-lc"):
+            cmd = ("bash", "-c", cmd[2])
+        return await real_exec(*cmd, **kw)
+
+    async def put(key, value):
+        rows[key] = value
+
+    rows = {}
+    bundles = tmp_path / "bundles"
+    bundles.mkdir()
+    monkeypatch.setattr(asyncio, "create_subprocess_exec", fake_exec)
+    monkeypatch.setattr(shutil, "chown", lambda *a, **k: None)
+    monkeypatch.setattr(lanes, "BUNDLES", str(bundles))
+    monkeypatch.setattr(lanes, "LOGS", str(bundles / "logs"))
+    monkeypatch.setattr(lanes, "TEAMS", str(tmp_path / "teams"))
+    (tmp_path / "excludes").write_text("__pycache__/\n")  # the worker writes its own at start-up
+    monkeypatch.setattr(lanes, "EXCLUDES", str(tmp_path / "excludes"))
+    monkeypatch.setattr(lanes, "bundle_vol", SimpleNamespace(commit=lambda: None))
+    monkeypatch.setattr(lanes, "jobs_dict", SimpleNamespace(put=SimpleNamespace(aio=put)))
+    cls = lanes.Lanes._get_user_cls()
+
+    class Box:
+        gh_token = ""
+        git = cls.git
+        run_job = cls.run_job
+        save = cls.save
+
+        def __init__(self):
+            self.jobs = {}
+
+    spec = {"job_id": "0123456789ab", "task": "add f", "repo": f"file://{origin}", "ref": "main", "check": "",
+            "attempts": 1, "thinking": True, "timeout_s": 60, "role": "ship", "started": 0.0}
+    asyncio.run(lanes.ship_on(Box(), spec))
+    out = rows["0123456789ab"]
+    stages = {name: [rows[j] for j in ids] for name, ids in out["stages"].items()}
+    assert [(n, j["status"], j.get("error")) for n, js in stages.items() for j in js] == [
+        (n, "done", None) for n in ("test", "implement", "review", "fix")], out
+    assert out["result"] == "pass" and out["winner"] == out["stages"]["fix"][0]
+
+    caller = tmp_path / "caller"
+    git("clone", "-q", f"file://{origin}", str(caller), cwd=tmp_path)
+    git("fetch", "-q", str(bundles / f"{out['winner']}.bundle"), f"{out['branch']}:{out['branch']}", cwd=caller)
+    assert git("diff", "--name-only", "main", out["branch"], cwd=caller).split() == ["f.py", "tests/test_f.py"]
+    assert git("show", f"{out['branch']}:f.py", cwd=caller).endswith("# why\n")
+    row = lanes.row("0123456789ab", out, "https://h")
+    assert f"/bundle/{out['winner']}" in row["fetch"] and "stderr_tail" not in row
+
+
+def test_gate_command_that_would_run_nothing_is_empty():
+    import lanes
+
+    assert lanes.gate_command("a" * 40, ["tests/data.json"], "") == ""
+    assert lanes.gate_command("a" * 40, ["tests/data.json"], "make t").endswith("&& { make t; }")
