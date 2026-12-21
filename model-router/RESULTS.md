@@ -195,6 +195,6 @@ The hindsight labels cost $8.95 on Opus and $4.50 on Sonnet at list price, the H
 
 Ettin-68m was not trained. An epoch took 292 s on these CPUs on a fifth of the data, about 40 minutes per run. The 17m recipes sit 0.10 to 0.14 AUROC below Jev, and round 1 traced the gap to 805 training turns, not to model size. A larger encoder on the same labels is unlikely to close it.
 
-**Deployable.** A change to `decide()` in claude-code-mods `effort-escalator/hooks/policy.ts` returns the median rating; its 17 tests pass. Users would see more turns raised to `high` and some trivial ones lowered to `low`; reverting the one function restores the old rule. It awaits Oskar's go-ahead to push. This session's requests showed the CCotw default at medium (`scripts/effort_probe.py`), which is the condition the gain was measured under.
+**Deployable.** A change to `decide()` in claude-code-mods `effort-escalator/hooks/policy.ts` returns the median rating; its 17 tests pass. Users would see more turns raised to `high` and some trivial ones lowered to `low`; reverting the one function restores the old rule. Pushed to claude-code-mods `main` as ce117f9 on 2026-12-21; sessions load it at boot. This session's requests showed the CCotw default at medium (`scripts/effort_probe.py`), which is the condition the gain was measured under.
 
 **Costs.** Relabelling cost $11.47 on Opus and $5.82 on Sonnet at list price through `claude -p`; the Jev replays took about 3,250 calls. Training took about 60 minutes on 4 CPUs.
