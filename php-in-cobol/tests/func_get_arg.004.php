@@ -1,0 +1,13 @@
+<?php
+
+function foo($a)
+{
+    try {
+        var_dump(func_get_arg(2));
+    } catch (\Error $e) {
+        echo $e::class, ': ', $e->getMessage(), PHP_EOL;
+    }
+}
+foo(2, 3);
+
+?>

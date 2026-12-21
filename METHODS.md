@@ -745,6 +745,11 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
 
 ## Environment gotchas (this container)
 
+- **A headless `claude -p` child in `dontAsk` mode is refused every Bash command on a path outside its working
+  directory, even with a matching allow rule.** `headless_fanout.py` defaults the child's cwd to its `--work` directory,
+  so `ls /abs/agent-dir` was denied with `Bash(ls:*)` allowed, and Haiku stopped after one or two denials. Pass
+  `--cwd` a directory that contains every child's files, allow `Bash(cd:*)` (agents chain `cd x && ...`), and test the
+  allowlist with a $0.001 probe child before launching the batch. (`php-in-cobol/RESULTS.md` log)
 - **Z3's Python bindings are not thread-safe: solve on one thread.** `run.py` in nda-z3-review called Z3 from a
   `ThreadPoolExecutor` of extraction workers and died with a segfault (exit 139) at document 47; earlier runs had
   survived by chance. Extract in threads, solve in the main thread. (`nda-z3-review/run.py`)
