@@ -4081,6 +4081,17 @@ matches 0.455 against 0.540. It needs no training. A calibrator over the same pr
 (0.583). The same reading fixes a cumulative floor rule set too high: P(tier or above) >= 0.75 was the worst tier
 reader at 0.495. (`model-router/RESULTS.md` round 2)
 
+### Label a Claude Code turn's failure from the user's next prompt with one decision-model call (model-router)
+
+To label whether a turn went wrong without a judge reading the whole turn, ask Jev one yes/no question over the end
+of the assistant's reply and the user's next message: does the message say the work was wrong, incomplete or not
+what was asked, or ask for it to be fixed or redone? On 676 turns it agreed with two hindsight judges' `corrected`
+flag at AUROC 0.878 and their `trouble` flag at 0.827, at one call a turn. Exclude non-human next messages (task
+notifications, peer messages). Two traps when labelling subagent outcomes the same way: read only the parent's
+first text after the result (for a background agent, after the completion that names its agentId), and leave out
+review, audit and fresh-eyes dispatches, whose findings being acted on reads as rejection.
+(`model-router/RESULTS.md` round 3)
+
 ## Cache and measurement hygiene
 
 - **A byte-matching decompilation runner has to compare relocations by target, and has to be

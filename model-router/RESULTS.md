@@ -6,7 +6,7 @@ Oskar asked whether a small trained model can route Claude Code work between Hai
 
 Two ideas from jina-decision-v1 do not lift a small trained model past Jev. On 279 held-out turns, Ettin-17m adapters rank turns that need Opus at AUROC 0.58 <!-- @evidence[[results/r2_summary.json#/merges/soup-17m-ce4/tier/auc_ge_opus]] --> to 0.66 <!-- @evidence[[results/r2_summary.json#/merges/ens-17m-ord4/tier/auc_ge_opus]] -->, against 0.762 for Jev's own probabilities <!-- @evidence[[results/test.json#/arms/jev, top pick (incumbent read)/tier/auc_ge_opus]] -->. A distance-aware loss moved the seed mean by 0.014 AUROC, and weight-averaging four runs did worse than averaging their predictions.
 
-Reading Jev's probabilities as an ordered scale does help. The effort-escalator acts only when one rating reaches 0.8; the median rating instead, on 211 held-out turns at a medium default, cuts turns run below the effort they needed from 0.318 <!-- @evidence[[results/escalator.json#/rules/medium | current: argmax if p >= 0.8/under]] --> to 0.137 <!-- @evidence[[results/escalator.json#/rules/medium | median rating/under]] -->, and raises exact matches from 0.455 <!-- @evidence[[results/escalator.json#/rules/medium | current: argmax if p >= 0.8/exact]] --> to 0.540 <!-- @evidence[[results/escalator.json#/rules/medium | median rating/exact]] -->. Over-calls rise from 0.227 <!-- @evidence[[results/escalator.json#/rules/medium | current: argmax if p >= 0.8/over]] --> to 0.322 <!-- @evidence[[results/escalator.json#/rules/medium | median rating/over]] -->, which spends more reasoning tokens; it needs no training. Outcome labels could change the trained-model answer.
+The effort-escalator acts only when one rating reaches 0.8; the median rating instead, on 211 held-out turns at a medium default, cuts turns run below the effort they needed from 0.318 <!-- @evidence[[results/escalator.json#/rules/medium | current: argmax if p >= 0.8/under]] --> to 0.137 <!-- @evidence[[results/escalator.json#/rules/medium | median rating/under]] -->, and raises exact matches from 0.455 <!-- @evidence[[results/escalator.json#/rules/medium | current: argmax if p >= 0.8/exact]] --> to 0.540 <!-- @evidence[[results/escalator.json#/rules/medium | median rating/exact]] -->. Over-calls rise from 0.227 <!-- @evidence[[results/escalator.json#/rules/medium | current: argmax if p >= 0.8/over]] --> to 0.322 <!-- @evidence[[results/escalator.json#/rules/medium | median rating/over]] -->, which spends more reasoning tokens; it needs no training. Outcome labels from the archive (round 3) neither confirm nor refute it (finding 7).
 
 ## Findings
 
@@ -16,7 +16,9 @@ Reading Jev's probabilities as an ordered scale does help. The effort-escalator 
 4. **Averaging predictions helped more than averaging weights.** Over four ordinal-loss runs, the prediction ensemble reached AUROC 0.661 <!-- @evidence[[results/r2_summary.json#/merges/ens-17m-ord4/tier/auc_ge_opus]] --> and the weight soup 0.623 <!-- @evidence[[results/r2_summary.json#/merges/soup-17m-ord4/tier/auc_ge_opus]] -->; for cross-entropy runs 0.646 <!-- @evidence[[results/r2_summary.json#/merges/ens-17m-ce4/tier/auc_ge_opus]] --> and 0.578 <!-- @evidence[[results/r2_summary.json#/merges/soup-17m-ce4/tier/auc_ge_opus]] -->. The paper found the reverse on a 26B model whose adapters shared a starting stage (round 2).
 5. **Ettin adds little on top of Jev.** Calibrated on the same validation fifth, Jev alone scores 0.628 <!-- @evidence[[results/test.json#/arms/jev + calibrator, fit on val only/tier/exact]] --> and the best of nine Ettin-plus-Jev arms 0.642 <!-- @evidence[[results/test.json#/arms/ettin + jev, calibrated on val (ens-17m-ord4)/tier/exact]] -->, a difference picked as the best of nine (round 2).
 6. **At session start nothing clearly beats answering Opus.** Over 94 test sessions the calibrator is right on 0.638 and always-Opus on 0.628; Jev's top pick under-calls 0.287 of sessions and the calibrator 0.138 (`results/session.json`, round 2).
-7. **No prompt-only score predicts which SWE-bench tasks Haiku 5.5 fails** (AUROC 0.47 to 0.56, every interval includes 0.5; round 1).
+7. **A Jev yes/no read of the user's next prompt is a cheap, valid correction label, and nothing at prompt time predicts it.** It agrees with the judges' own `corrected` flag at AUROC 0.878 <!-- @evidence[[results/outcomes.json#agree_judge_corrected.auroc]] -->; 0.157 <!-- @evidence[[results/outcomes.json#corrected_rate.rate]] --> of 1,188 turns were corrected. The escalator's P(moderate or harder) predicts a correction at AUROC 0.541 <!-- @evidence[[results/outcomes.json#escalator_predicts_correction.auroc]] -->, and turns run below the judged effort were not corrected more often (round 3).
+8. **Subagent dispatches are rarely rejected, so they make a thin routing label.** Of 1,058 worker dispatches, Haiku's were rejected, redone or errored on 0.086 <!-- @evidence[[results/outcomes.json#dispatch_by_model.haiku.rate]] -->, mostly for launch or infrastructure failures rather than wrong work (round 3).
+9. **No prompt-only score predicts which SWE-bench tasks Haiku 5.5 fails** (AUROC 0.47 to 0.56, every interval includes 0.5; round 1).
 
 ## Method
 
@@ -198,3 +200,33 @@ Ettin-68m was not trained. An epoch took 292 s on these CPUs on a fifth of the d
 **Deployable.** A change to `decide()` in claude-code-mods `effort-escalator/hooks/policy.ts` returns the median rating; its 17 tests pass. Users would see more turns raised to `high` and some trivial ones lowered to `low`; reverting the one function restores the old rule. Pushed to claude-code-mods `main` as ce117f9 on 2026-12-21; sessions load it at boot. This session's requests showed the CCotw default at medium (`scripts/effort_probe.py`), which is the condition the gain was measured under.
 
 **Costs.** Relabelling cost $11.47 on Opus and $5.82 on Sonnet at list price through `claude -p`; the Jev replays took about 3,250 calls. Training took about 60 minutes on 4 CPUs.
+
+### Round 3 (2026-12-21): outcome labels from the archive
+
+**Asked.** Oskar asked for a bigger and better training set, through outcomes already in the archive: whether the main loop accepted or redid each subagent's work, and whether the user's next prompt corrected a turn.
+
+**Ran.** `outcomes.py` reads every Agent call the main loop made in a human turn (1,799, of which 1,132 ran on Haiku), with the model that ran it, its status, and the parent's first text after the result; a background agent's result is matched by its agentId. `outcome_label.py` asks Jev two yes/no questions: did the parent reject the result (1,058 worker dispatches; reviews, audits and fresh-eyes reads excluded, since acting on their findings is success), and does the next human prompt correct the turn (1,188 turns with a human next prompt, through 2026-12-21). `outcome_eval.py` writes `results/outcomes.json`.
+
+**First attempt, dropped.** A structural redo rule (a later dispatch with a similar prompt) flagged 1,167 of 1,799 dispatches, because pipelines of templated prompts look alike; only an exact repeat of the description is kept (43). The first rejection question also read "I fixed the docs after the fresh reader's review" as a rejection, and for background agents it read pages of unrelated orchestration; the second version reads only the parent's first text after the result and excludes review-type dispatches.
+
+| dispatches (worker types) | n | rejected, redone or errored |
+|---|---|---|
+| Haiku | 753 | 0.086 [0.065, 0.108] |
+| Sonnet | 206 | 0.063 [0.034, 0.097] |
+| Opus | 79 | 0.177 [0.101, 0.266] |
+| Fable | 17 | 0.059 |
+
+Opus's higher rate comes from one experiment's reference runs (type `default`, re-run after a prompt change), not from worse work. Spot checks of the 59 rejections found mostly failed launches, briefs a subagent type refused, and guard denials; few were wrong results.
+
+| turns | value |
+|---|---|
+| corrected by the next prompt | 0.157 of 1,188 |
+| agreement with the judges' `corrected` flag (676 labelled turns) | AUROC 0.878 |
+| agreement with the judges' `trouble` flag | AUROC 0.827 |
+| corrected, turn ran below the judged effort | 0.108 [0.046, 0.185], n 65 |
+| corrected, turn ran at or above it | 0.140 [0.110, 0.175], n 429 |
+| escalator P(moderate or harder) predicting a correction | AUROC 0.541 [0.484, 0.599] |
+
+**Reading.** The correction label is real and cheap: about 1,200 labelled turns now, growing with every session, at one Jev call each. It does not yet tell a router anything, because nothing known at prompt time predicts it, and the judges' effort under-calls do not show up as corrections. That leaves the round-2 escalator change resting on judges' opinions: it moves turns toward the effort the judges named, and these outcomes neither confirm nor refute that this matters. The dispatch labels are too rare and too mixed with infrastructure failures to route on; their main finding is that Haiku subagents, as the main loop already chooses them, are accepted about 91% of the time.
+
+**Costs.** About 2,250 Jev calls.
