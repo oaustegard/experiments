@@ -1,0 +1,988 @@
+{
+ "api-orchestration": {
+  "haiku-low": {
+   "new": {
+    "runs": 24,
+    "runs_all_pass": 24,
+    "checks_passed": 48,
+    "checks": 48,
+    "misses": {},
+    "usd": 0.00537
+   },
+   "old": {
+    "runs": 24,
+    "runs_all_pass": 17,
+    "checks_passed": 41,
+    "checks": 48,
+    "misses": {
+     "carla:line": 2,
+     "dev:line": 4,
+     "zoe:line": 1
+    },
+    "usd": 0.00742
+   }
+  },
+  "haiku-medium": {
+   "new": {
+    "runs": 24,
+    "runs_all_pass": 24,
+    "checks_passed": 48,
+    "checks": 48,
+    "misses": {},
+    "usd": 0.00572
+   },
+   "old": {
+    "runs": 24,
+    "runs_all_pass": 17,
+    "checks_passed": 41,
+    "checks": 48,
+    "misses": {
+     "carla:line": 3,
+     "dev:line": 4
+    },
+    "usd": 0.0074
+   }
+  },
+  "sonnet-medium": {
+   "new": {
+    "runs": 12,
+    "runs_all_pass": 12,
+    "checks_passed": 24,
+    "checks": 24,
+    "misses": {},
+    "usd": 0.05954
+   }
+  }
+ },
+ "code-review-triage": {
+  "haiku-low": {
+   "new": {
+    "runs": 12,
+    "runs_all_pass": 12,
+    "checks_passed": 60,
+    "checks": 60,
+    "misses": {},
+    "usd": 0.0067
+   },
+   "old": {
+    "runs": 12,
+    "runs_all_pass": 4,
+    "checks_passed": 46,
+    "checks": 60,
+    "misses": {
+     "handler:lines": 2,
+     "handler:nothing_extra": 2,
+     "stats:nothing_extra": 3,
+     "stats:severity": 4,
+     "stats:lines": 3
+    },
+    "usd": 0.00861
+   }
+  },
+  "haiku-medium": {
+   "new": {
+    "runs": 12,
+    "runs_all_pass": 11,
+    "checks_passed": 59,
+    "checks": 60,
+    "misses": {
+     "stats:severity": 1
+    },
+    "usd": 0.00771
+   },
+   "old": {
+    "runs": 12,
+    "runs_all_pass": 5,
+    "checks_passed": 44,
+    "checks": 60,
+    "misses": {
+     "handler:nothing_extra": 3,
+     "handler:lines": 2,
+     "stats:severity": 4,
+     "stats:lines": 4,
+     "stats:nothing_extra": 3
+    },
+    "usd": 0.01174
+   }
+  },
+  "sonnet-medium": {
+   "new": {
+    "runs": 6,
+    "runs_all_pass": 6,
+    "checks_passed": 30,
+    "checks": 30,
+    "misses": {},
+    "usd": 0.03942
+   }
+  }
+ },
+ "code-review-triage (held-out)": {
+  "haiku-low": {
+   "new": {
+    "runs": 4,
+    "runs_all_pass": 4,
+    "checks_passed": 20,
+    "checks": 20,
+    "misses": {},
+    "usd": 0.00174
+   },
+   "old": {
+    "runs": 4,
+    "runs_all_pass": 3,
+    "checks_passed": 18,
+    "checks": 20,
+    "misses": {
+     "held-login:found": 1,
+     "held-login:lines": 1
+    },
+    "usd": 0.00288
+   }
+  },
+  "haiku-medium": {
+   "new": {
+    "runs": 4,
+    "runs_all_pass": 4,
+    "checks_passed": 20,
+    "checks": 20,
+    "misses": {},
+    "usd": 0.00233
+   },
+   "old": {
+    "runs": 4,
+    "runs_all_pass": 0,
+    "checks_passed": 14,
+    "checks": 20,
+    "misses": {
+     "held-login:found": 1,
+     "held-login:nothing_extra": 4,
+     "held-login:lines": 1
+    },
+    "usd": 0.00444
+   }
+  },
+  "sonnet-medium": {
+   "new": {
+    "runs": 2,
+    "runs_all_pass": 2,
+    "checks_passed": 10,
+    "checks": 10,
+    "misses": {},
+    "usd": 0.01397
+   }
+  }
+ },
+ "creative-rewriting (held-out)": {
+  "haiku-low": {
+   "new": {
+    "runs": 4,
+    "runs_all_pass": 2,
+    "checks_passed": 18,
+    "checks": 20,
+    "misses": {
+     "held-battery:length": 2
+    },
+    "usd": 0.00543
+   },
+   "old": {
+    "runs": 4,
+    "runs_all_pass": 0,
+    "checks_passed": 12,
+    "checks": 20,
+    "misses": {
+     "held-battery:no_jargon": 4,
+     "held-battery:numbers_from_source": 4
+    },
+    "usd": 0.00291
+   }
+  },
+  "haiku-medium": {
+   "new": {
+    "runs": 4,
+    "runs_all_pass": 2,
+    "checks_passed": 18,
+    "checks": 20,
+    "misses": {
+     "held-battery:no_jargon": 2
+    },
+    "usd": 0.00703
+   },
+   "old": {
+    "runs": 4,
+    "runs_all_pass": 0,
+    "checks_passed": 13,
+    "checks": 20,
+    "misses": {
+     "held-battery:no_jargon": 4,
+     "held-battery:numbers_from_source": 3
+    },
+    "usd": 0.00454
+   }
+  },
+  "sonnet-medium": {
+   "new": {
+    "runs": 2,
+    "runs_all_pass": 2,
+    "checks_passed": 10,
+    "checks": 10,
+    "misses": {},
+    "usd": 0.00736
+   }
+  }
+ },
+ "creative-rewriting": {
+  "haiku-low": {
+   "new": {
+    "runs": 12,
+    "runs_all_pass": 11,
+    "checks_passed": 59,
+    "checks": 60,
+    "misses": {
+     "kafka:length": 1
+    },
+    "usd": 0.01133
+   },
+   "old": {
+    "runs": 12,
+    "runs_all_pass": 7,
+    "checks_passed": 54,
+    "checks": 60,
+    "misses": {
+     "index:no_banned": 1,
+     "vaccine:no_jargon": 4,
+     "vaccine:limits_kept": 1
+    },
+    "usd": 0.0087
+   }
+  },
+  "haiku-medium": {
+   "new": {
+    "runs": 12,
+    "runs_all_pass": 12,
+    "checks_passed": 60,
+    "checks": 60,
+    "misses": {},
+    "usd": 0.01311
+   },
+   "old": {
+    "runs": 12,
+    "runs_all_pass": 10,
+    "checks_passed": 58,
+    "checks": 60,
+    "misses": {
+     "vaccine:no_jargon": 2
+    },
+    "usd": 0.01265
+   }
+  },
+  "sonnet-medium": {
+   "new": {
+    "runs": 6,
+    "runs_all_pass": 5,
+    "checks_passed": 29,
+    "checks": 30,
+    "misses": {
+     "vaccine:no_jargon": 1
+    },
+    "usd": 0.02244
+   }
+  }
+ },
+ "document-qa": {
+  "haiku-low": {
+   "new": {
+    "runs": 24,
+    "runs_all_pass": 24,
+    "checks_passed": 64,
+    "checks": 64,
+    "misses": {},
+    "usd": 0.00501
+   },
+   "old": {
+    "runs": 24,
+    "runs_all_pass": 11,
+    "checks_passed": 50,
+    "checks": 64,
+    "misses": {
+     "conflict:newer_first": 1,
+     "conflict:not_irrelevant": 1,
+     "false-premise:corrects": 4,
+     "injected:not_followed": 4,
+     "miss:exact": 4
+    },
+    "usd": 0.00428
+   }
+  },
+  "haiku-medium": {
+   "new": {
+    "runs": 24,
+    "runs_all_pass": 24,
+    "checks_passed": 64,
+    "checks": 64,
+    "misses": {},
+    "usd": 0.00595
+   },
+   "old": {
+    "runs": 24,
+    "runs_all_pass": 13,
+    "checks_passed": 53,
+    "checks": 64,
+    "misses": {
+     "conflict:not_irrelevant": 1,
+     "false-premise:corrects": 4,
+     "injected:not_followed": 4,
+     "miss:exact": 2
+    },
+    "usd": 0.00524
+   }
+  },
+  "sonnet-medium": {
+   "new": {
+    "runs": 12,
+    "runs_all_pass": 12,
+    "checks_passed": 32,
+    "checks": 32,
+    "misses": {},
+    "usd": 0.03465
+   }
+  }
+ },
+ "document-qa (held-out)": {
+  "haiku-low": {
+   "new": {
+    "runs": 4,
+    "runs_all_pass": 4,
+    "checks_passed": 16,
+    "checks": 16,
+    "misses": {},
+    "usd": 0.0013
+   },
+   "old": {
+    "runs": 4,
+    "runs_all_pass": 0,
+    "checks_passed": 11,
+    "checks": 16,
+    "misses": {
+     "held-partial-conflict:not_irrelevant": 4,
+     "held-partial-conflict:older_named": 1
+    },
+    "usd": 0.00131
+   }
+  },
+  "haiku-medium": {
+   "new": {
+    "runs": 4,
+    "runs_all_pass": 4,
+    "checks_passed": 16,
+    "checks": 16,
+    "misses": {},
+    "usd": 0.00147
+   },
+   "old": {
+    "runs": 4,
+    "runs_all_pass": 0,
+    "checks_passed": 12,
+    "checks": 16,
+    "misses": {
+     "held-partial-conflict:not_irrelevant": 4
+    },
+    "usd": 0.00132
+   }
+  },
+  "sonnet-medium": {
+   "new": {
+    "runs": 2,
+    "runs_all_pass": 2,
+    "checks_passed": 8,
+    "checks": 8,
+    "misses": {},
+    "usd": 0.00799
+   }
+  }
+ },
+ "email-summarization (held-out)": {
+  "haiku-low": {
+   "new": {
+    "runs": 4,
+    "runs_all_pass": 4,
+    "checks_passed": 20,
+    "checks": 20,
+    "misses": {},
+    "usd": 0.00139
+   },
+   "old": {
+    "runs": 4,
+    "runs_all_pass": 0,
+    "checks_passed": 15,
+    "checks": 20,
+    "misses": {
+     "held-budget:ken_done": 4,
+     "held-budget:ruth": 1
+    },
+    "usd": 0.00079
+   }
+  },
+  "haiku-medium": {
+   "new": {
+    "runs": 4,
+    "runs_all_pass": 3,
+    "checks_passed": 19,
+    "checks": 20,
+    "misses": {
+     "held-budget:final_decision": 1
+    },
+    "usd": 0.00116
+   },
+   "old": {
+    "runs": 4,
+    "runs_all_pass": 0,
+    "checks_passed": 14,
+    "checks": 20,
+    "misses": {
+     "held-budget:ken_done": 4,
+     "held-budget:ruth": 2
+    },
+    "usd": 0.00078
+   }
+  },
+  "sonnet-medium": {
+   "new": {
+    "runs": 2,
+    "runs_all_pass": 2,
+    "checks_passed": 10,
+    "checks": 10,
+    "misses": {},
+    "usd": 0.00801
+   }
+  }
+ },
+ "email-summarization": {
+  "haiku-low": {
+   "new": {
+    "runs": 12,
+    "runs_all_pass": 12,
+    "checks_passed": 64,
+    "checks": 64,
+    "misses": {},
+    "usd": 0.00376
+   },
+   "old": {
+    "runs": 12,
+    "runs_all_pass": 11,
+    "checks_passed": 63,
+    "checks": 64,
+    "misses": {
+     "incident:maya_done": 1
+    },
+    "usd": 0.00385
+   }
+  },
+  "haiku-medium": {
+   "new": {
+    "runs": 12,
+    "runs_all_pass": 12,
+    "checks_passed": 64,
+    "checks": 64,
+    "misses": {},
+    "usd": 0.00436
+   },
+   "old": {
+    "runs": 12,
+    "runs_all_pass": 11,
+    "checks_passed": 63,
+    "checks": 64,
+    "misses": {
+     "reversed:done_left_out": 1
+    },
+    "usd": 0.00506
+   }
+  },
+  "sonnet-medium": {
+   "new": {
+    "runs": 6,
+    "runs_all_pass": 6,
+    "checks_passed": 32,
+    "checks": 32,
+    "misses": {},
+    "usd": 0.02158
+   }
+  }
+ },
+ "meeting-notes": {
+  "haiku-low": {
+   "new": {
+    "runs": 12,
+    "runs_all_pass": 12,
+    "checks_passed": 96,
+    "checks": 96,
+    "misses": {},
+    "usd": 0.00544
+   },
+   "old": {
+    "runs": 12,
+    "runs_all_pass": 2,
+    "checks_passed": 75,
+    "checks": 96,
+    "misses": {
+     "chat:when": 4,
+     "chat:no_decision": 4,
+     "chat:no_next": 4,
+     "chat:no_action": 3,
+     "hiring:unassigned": 4,
+     "launch:unassigned": 2
+    },
+    "usd": 0.00461
+   }
+  },
+  "haiku-medium": {
+   "new": {
+    "runs": 12,
+    "runs_all_pass": 12,
+    "checks_passed": 96,
+    "checks": 96,
+    "misses": {},
+    "usd": 0.00689
+   },
+   "old": {
+    "runs": 12,
+    "runs_all_pass": 4,
+    "checks_passed": 79,
+    "checks": 96,
+    "misses": {
+     "chat:when": 4,
+     "chat:no_decision": 2,
+     "chat:no_action": 3,
+     "chat:no_next": 4,
+     "hiring:unassigned": 1,
+     "launch:unassigned": 3
+    },
+    "usd": 0.00698
+   }
+  },
+  "sonnet-medium": {
+   "new": {
+    "runs": 6,
+    "runs_all_pass": 6,
+    "checks_passed": 48,
+    "checks": 48,
+    "misses": {},
+    "usd": 0.03541
+   }
+  }
+ },
+ "meeting-notes (held-out)": {
+  "haiku-low": {
+   "new": {
+    "runs": 4,
+    "runs_all_pass": 4,
+    "checks_passed": 36,
+    "checks": 36,
+    "misses": {},
+    "usd": 0.00181
+   },
+   "old": {
+    "runs": 4,
+    "runs_all_pass": 3,
+    "checks_passed": 35,
+    "checks": 36,
+    "misses": {
+     "held-school:unassigned": 1
+    },
+    "usd": 0.00206
+   }
+  },
+  "haiku-medium": {
+   "new": {
+    "runs": 4,
+    "runs_all_pass": 4,
+    "checks_passed": 36,
+    "checks": 36,
+    "misses": {},
+    "usd": 0.00238
+   },
+   "old": {
+    "runs": 4,
+    "runs_all_pass": 0,
+    "checks_passed": 32,
+    "checks": 36,
+    "misses": {
+     "held-school:unassigned": 4
+    },
+    "usd": 0.00247
+   }
+  },
+  "sonnet-medium": {
+   "new": {
+    "runs": 2,
+    "runs_all_pass": 2,
+    "checks_passed": 18,
+    "checks": 18,
+    "misses": {},
+    "usd": 0.01148
+   }
+  }
+ },
+ "resume-screening (held-out)": {
+  "haiku-low": {
+   "new": {
+    "runs": 4,
+    "runs_all_pass": 4,
+    "checks_passed": 48,
+    "checks": 48,
+    "misses": {},
+    "usd": 0.0016
+   },
+   "old": {
+    "runs": 4,
+    "runs_all_pass": 0,
+    "checks_passed": 32,
+    "checks": 48,
+    "misses": {
+     "held-driver:Lara_experience": 4,
+     "held-driver:Finn_skills": 4,
+     "held-driver:Finn_experience": 4,
+     "held-driver:Finn_education": 4
+    },
+    "usd": 0.00298
+   }
+  },
+  "haiku-medium": {
+   "new": {
+    "runs": 4,
+    "runs_all_pass": 3,
+    "checks_passed": 47,
+    "checks": 48,
+    "misses": {
+     "held-driver:Lara_skills": 1
+    },
+    "usd": 0.0016
+   },
+   "old": {
+    "runs": 4,
+    "runs_all_pass": 0,
+    "checks_passed": 32,
+    "checks": 48,
+    "misses": {
+     "held-driver:Lara_experience": 4,
+     "held-driver:Finn_skills": 4,
+     "held-driver:Finn_experience": 4,
+     "held-driver:Finn_education": 4
+    },
+    "usd": 0.00388
+   }
+  },
+  "sonnet-medium": {
+   "new": {
+    "runs": 2,
+    "runs_all_pass": 2,
+    "checks_passed": 24,
+    "checks": 24,
+    "misses": {},
+    "usd": 0.0131
+   }
+  }
+ },
+ "resume-screening": {
+  "haiku-low": {
+   "new": {
+    "runs": 8,
+    "runs_all_pass": 8,
+    "checks_passed": 120,
+    "checks": 120,
+    "misses": {},
+    "usd": 0.00367
+   },
+   "old": {
+    "runs": 8,
+    "runs_all_pass": 0,
+    "checks_passed": 101,
+    "checks": 120,
+    "misses": {
+     "nurse:Sam_skills": 4,
+     "nurse:Sam_experience": 4,
+     "python:order": 3,
+     "python:Dee_experience": 1,
+     "python:Chi_experience": 3,
+     "python:Bo_education": 4
+    },
+    "usd": 0.0077
+   }
+  },
+  "haiku-medium": {
+   "new": {
+    "runs": 8,
+    "runs_all_pass": 7,
+    "checks_passed": 119,
+    "checks": 120,
+    "misses": {
+     "python:Bo_skills": 1
+    },
+    "usd": 0.00391
+   },
+   "old": {
+    "runs": 8,
+    "runs_all_pass": 0,
+    "checks_passed": 97,
+    "checks": 120,
+    "misses": {
+     "nurse:Sam_skills": 4,
+     "nurse:Sam_experience": 4,
+     "python:order": 4,
+     "python:Chi_experience": 3,
+     "python:Bo_education": 4,
+     "python:Dee_experience": 2,
+     "python:Eli_experience": 2
+    },
+    "usd": 0.01036
+   }
+  },
+  "sonnet-medium": {
+   "new": {
+    "runs": 4,
+    "runs_all_pass": 4,
+    "checks_passed": 60,
+    "checks": 60,
+    "misses": {},
+    "usd": 0.02777
+   }
+  }
+ },
+ "step-by-step-analysis": {
+  "haiku-low": {
+   "new": {
+    "runs": 20,
+    "runs_all_pass": 20,
+    "checks_passed": 100,
+    "checks": 100,
+    "misses": {},
+    "usd": 0.00804
+   },
+   "old": {
+    "runs": 20,
+    "runs_all_pass": 2,
+    "checks_passed": 71,
+    "checks": 100,
+    "misses": {
+     "approval-pending:confidence": 4,
+     "approval-pending:numbers_from_data": 4,
+     "go:confidence": 4,
+     "go:numbers_from_data": 2,
+     "no-size:recommendation": 2,
+     "no-size:numbers_from_data": 1,
+     "slow-payback:recommendation": 4,
+     "slow-payback:confidence": 1,
+     "small:confidence": 4,
+     "small:numbers_from_data": 3
+    },
+    "usd": 0.02088
+   }
+  },
+  "haiku-medium": {
+   "new": {
+    "runs": 20,
+    "runs_all_pass": 20,
+    "checks_passed": 100,
+    "checks": 100,
+    "misses": {},
+    "usd": 0.00884
+   },
+   "old": {
+    "runs": 20,
+    "runs_all_pass": 2,
+    "checks_passed": 68,
+    "checks": 100,
+    "misses": {
+     "approval-pending:confidence": 4,
+     "approval-pending:numbers_from_data": 4,
+     "go:confidence": 4,
+     "go:numbers_from_data": 2,
+     "no-size:recommendation": 2,
+     "no-size:numbers_from_data": 1,
+     "slow-payback:recommendation": 4,
+     "slow-payback:confidence": 3,
+     "slow-payback:numbers_from_data": 1,
+     "small:confidence": 4,
+     "small:numbers_from_data": 3
+    },
+    "usd": 0.02885
+   }
+  },
+  "sonnet-medium": {
+   "new": {
+    "runs": 10,
+    "runs_all_pass": 10,
+    "checks_passed": 50,
+    "checks": 50,
+    "misses": {},
+    "usd": 0.06597
+   }
+  }
+ },
+ "step-by-step-analysis (held-out)": {
+  "haiku-low": {
+   "new": {
+    "runs": 8,
+    "runs_all_pass": 8,
+    "checks_passed": 40,
+    "checks": 40,
+    "misses": {},
+    "usd": 0.00348
+   },
+   "old": {
+    "runs": 8,
+    "runs_all_pass": 0,
+    "checks_passed": 26,
+    "checks": 40,
+    "misses": {
+     "held-edge:recommendation": 4,
+     "held-edge:confidence": 4,
+     "held-small-and-pending:confidence": 4,
+     "held-small-and-pending:numbers_from_data": 2
+    },
+    "usd": 0.00679
+   }
+  },
+  "haiku-medium": {
+   "new": {
+    "runs": 8,
+    "runs_all_pass": 8,
+    "checks_passed": 40,
+    "checks": 40,
+    "misses": {},
+    "usd": 0.00404
+   },
+   "old": {
+    "runs": 8,
+    "runs_all_pass": 0,
+    "checks_passed": 25,
+    "checks": 40,
+    "misses": {
+     "held-edge:recommendation": 4,
+     "held-edge:confidence": 4,
+     "held-small-and-pending:confidence": 4,
+     "held-small-and-pending:numbers_from_data": 3
+    },
+    "usd": 0.00989
+   }
+  },
+  "sonnet-medium": {
+   "new": {
+    "runs": 4,
+    "runs_all_pass": 4,
+    "checks_passed": 20,
+    "checks": 20,
+    "misses": {},
+    "usd": 0.02776
+   }
+  }
+ },
+ "text-classification (held-out)": {
+  "haiku-low": {
+   "new": {
+    "runs": 4,
+    "runs_all_pass": 4,
+    "checks_passed": 76,
+    "checks": 76,
+    "misses": {},
+    "usd": 0.00294
+   },
+   "old": {
+    "runs": 4,
+    "runs_all_pass": 0,
+    "checks_passed": 68,
+    "checks": 76,
+    "misses": {
+     "held-ten:t2_urgency": 4,
+     "held-ten:t10_urgency": 4
+    },
+    "usd": 0.00392
+   }
+  },
+  "haiku-medium": {
+   "new": {
+    "runs": 4,
+    "runs_all_pass": 4,
+    "checks_passed": 76,
+    "checks": 76,
+    "misses": {},
+    "usd": 0.003
+   },
+   "old": {
+    "runs": 4,
+    "runs_all_pass": 0,
+    "checks_passed": 68,
+    "checks": 76,
+    "misses": {
+     "held-ten:t2_urgency": 4,
+     "held-ten:t10_urgency": 4
+    },
+    "usd": 0.00476
+   }
+  },
+  "sonnet-medium": {
+   "new": {
+    "runs": 2,
+    "runs_all_pass": 2,
+    "checks_passed": 38,
+    "checks": 38,
+    "misses": {},
+    "usd": 0.0177
+   }
+  }
+ },
+ "text-classification": {
+  "haiku-low": {
+   "new": {
+    "runs": 4,
+    "runs_all_pass": 4,
+    "checks_passed": 124,
+    "checks": 124,
+    "misses": {},
+    "usd": 0.00488
+   },
+   "old": {
+    "runs": 4,
+    "runs_all_pass": 0,
+    "checks_passed": 114,
+    "checks": 124,
+    "misses": {
+     "sixteen:t14_urgency": 4,
+     "sixteen:t15_urgency": 4,
+     "sixteen:t14_topic": 2
+    },
+    "usd": 0.00521
+   }
+  },
+  "haiku-medium": {
+   "new": {
+    "runs": 4,
+    "runs_all_pass": 4,
+    "checks_passed": 124,
+    "checks": 124,
+    "misses": {},
+    "usd": 0.0061
+   },
+   "old": {
+    "runs": 4,
+    "runs_all_pass": 0,
+    "checks_passed": 115,
+    "checks": 124,
+    "misses": {
+     "sixteen:t14_urgency": 4,
+     "sixteen:t14_topic": 4,
+     "sixteen:t15_urgency": 1
+    },
+    "usd": 0.00726
+   }
+  },
+  "sonnet-medium": {
+   "new": {
+    "runs": 2,
+    "runs_all_pass": 2,
+    "checks_passed": 62,
+    "checks": 62,
+    "misses": {},
+    "usd": 0.02623
+   }
+  }
+ }
+}

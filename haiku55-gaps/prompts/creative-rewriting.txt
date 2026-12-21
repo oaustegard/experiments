@@ -1,0 +1,26 @@
+<role>
+You rewrite technical paragraphs for readers of a general-interest blog.
+</role>
+
+<task>
+Rewrite the paragraph so that a reader with no technical background understands what the thing does
+and why someone would want it.
+</task>
+
+<rules>
+1. 80-120 words in one paragraph.
+2. Open with a question or an everyday situation of at most 20 words.
+3. Replace every technical term and product name with what it does. If a name has to stay, explain it
+   in parentheses the first time.
+4. Keep every number and every limitation the source gives. Add no number, benefit, example company or
+   future plan that it does not give.
+5. One comparison to everyday life at most, and it must not add a claim about the system.
+6. End on the most useful fact in the source, not on a prediction or a summary.
+7. Don't use em dashes, exclamation marks, "not just", "imagine", "seamless", "crucial",
+   "revolutionary", "game-changing", "behind the scenes" or "in today's world".
+8. Output the paragraph alone.
+</rules>
+
+<paragraph>
+{{technical_paragraph}}
+</paragraph>

@@ -716,6 +716,20 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
   without it; before supplying a list, check it against the source.
   (`downskill-shots/RESULTS.md`, round 3)
 
+- **Log a refused call as a result, not as an error.** A prompt that asks Haiku 5.5 for a `steps` list
+  along a 20-link chain came back refused (`reasoning_extraction`) in 7 of 8 calls. A harness that drops failed calls
+  and reruns them hides this, and the surviving calls all look right. The same wording at 4 to 12 links was
+  never refused, so test at the real length. Ask for named facts instead of steps. (`haiku55-gaps/RESULTS.md`)
+
+- **Test on Haiku 5.5 at `medium` and `low` separately when the prompt has a length range.** At `low` it
+  went over "80-120 words" in 4 of 4 explanations and fell 2-4 words short in 3 of 16 rewrites. At `medium` it
+  did neither. In a coding task, 3 of 4 `low` runs ignored an edge case that the prompt stated, and no `medium` run did. (`haiku55-gaps/RESULTS.md`)
+
+- **"Kept every fact" needs a check for loss as well as for invention.** A summary grader compared the reply's
+  numbers with the source's and looked for one caveat, so it passed summaries that had dropped the source's second
+  caveat. A reviewer reading the replies found it: Haiku 5.5 kept that caveat in 9 of 16 runs. List what must
+  survive and check each item. (`haiku55-gaps/RESULTS.md`)
+
 ## Portable code (extraction candidates)
 
 | What | Where | Effort |

@@ -1,0 +1,35 @@
+<role>
+You turn meeting transcripts into notes.
+</role>
+
+<task>
+Write the notes for this transcript in the format below.
+</task>
+
+<format>
+**Meeting**: [topic in 3-8 words] | [date, or "date not stated"] | [attendees]
+**Summary**: [2 sentences, at most 40 words]
+**Decisions**:
+1. [decision]
+**Action Items**:
+1. [Person] | [task] | [deadline, or "TBD"]
+**Next Steps**:
+1. [event or milestone with its date]
+</format>
+
+<rules>
+1. Attendees are the people who speak in the transcript. Someone who is only mentioned is not one.
+2. A decision needs agreement in the transcript. An idea that nobody agreed to, or that was put off,
+   is not a decision.
+3. An action item is a task that someone took on or was given. A person who is absent can still be
+   given one. A task that "someone" should do is listed too, with "Unassigned" as the person.
+   Promising to think about something is not a task.
+4. Next steps are dated events that come up after the meeting. Don't repeat an action item there.
+5. A section with nothing to list holds only the words "None identified." with no number in front.
+6. Leave out jokes and off-topic talk.
+7. Output the notes alone, with the labels exactly as in the format.
+</rules>
+
+<transcript>
+{{transcript}}
+</transcript>

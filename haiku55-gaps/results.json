@@ -1,0 +1,2958 @@
+{
+ "ambiguity-resolution": {
+  "best-product": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 0,
+     "checks": 4,
+     "misses": {
+      "expected": "4/4"
+     },
+     "usd_per_run": 8e-05,
+     "reading": {
+      "Birch": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 2,
+     "checks_passed": 2,
+     "checks": 4,
+     "misses": {
+      "expected": "2/4"
+     },
+     "usd_per_run": 0.00015,
+     "reading": {
+      "Birch": 2,
+      "Cedar": 2
+     }
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 4,
+     "checks": 4,
+     "misses": {},
+     "usd_per_run": 9e-05,
+     "reading": {
+      "Cedar": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 4,
+     "checks": 4,
+     "misses": {},
+     "usd_per_run": 0.00011,
+     "reading": {
+      "Cedar": 4
+     }
+    }
+   }
+  },
+  "duplicates": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 0,
+     "checks": 4,
+     "misses": {
+      "expected": "4/4"
+     },
+     "usd_per_run": 0.00015,
+     "reading": {
+      "1,3,4,6": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 0,
+     "checks": 4,
+     "misses": {
+      "expected": "4/4"
+     },
+     "usd_per_run": 0.00022,
+     "reading": {
+      "1,3,4,6": 3,
+      "1,2,3,4,5,6": 1
+     }
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 4,
+     "checks": 4,
+     "misses": {},
+     "usd_per_run": 0.00012,
+     "reading": {
+      "2,3,5,7": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 4,
+     "checks": 4,
+     "misses": {},
+     "usd_per_run": 0.00014,
+     "reading": {
+      "2,3,5,7": 4
+     }
+    }
+   }
+  },
+  "next-friday": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 4,
+     "checks": 4,
+     "misses": {},
+     "usd_per_run": 0.0002,
+     "reading": {
+      "2026-03-20": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 4,
+     "checks": 4,
+     "misses": {},
+     "usd_per_run": 0.00027,
+     "reading": {
+      "2026-03-20": 4
+     }
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 4,
+     "checks": 4,
+     "misses": {},
+     "usd_per_run": 0.00016,
+     "reading": {
+      "2026-03-20": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 4,
+     "checks": 4,
+     "misses": {},
+     "usd_per_run": 0.00022,
+     "reading": {
+      "2026-03-20": 4
+     }
+    }
+   }
+  }
+ },
+ "code-generation": {
+  "avg-price": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 5,
+     "checks": 16,
+     "misses": {
+      "empty": "3/4",
+      "missing": "4/4",
+      "strings": "4/4"
+     },
+     "usd_per_run": 6e-05
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 6,
+     "checks": 16,
+     "misses": {
+      "empty": "2/4",
+      "missing": "4/4",
+      "strings": "4/4"
+     },
+     "usd_per_run": 0.00011
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00013
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00015
+    }
+   }
+  },
+  "duration": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 12,
+     "checks": 16,
+     "misses": {
+      "order": "4/4"
+     },
+     "usd_per_run": 0.00016
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 1,
+     "checks_passed": 13,
+     "checks": 16,
+     "misses": {
+      "order": "3/4"
+     },
+     "usd_per_run": 0.00019
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00027
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00036
+    }
+   }
+  },
+  "merge-ranges": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 8,
+     "checks": 16,
+     "misses": {
+      "touch": "4/4",
+      "bad": "4/4"
+     },
+     "usd_per_run": 9e-05
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 8,
+     "checks": 16,
+     "misses": {
+      "touch": "4/4",
+      "bad": "4/4"
+     },
+     "usd_per_run": 0.00011
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 1,
+     "checks_passed": 13,
+     "checks": 16,
+     "misses": {
+      "touch": "3/4"
+     },
+     "usd_per_run": 0.00011
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00021
+    }
+   }
+  }
+ },
+ "comparative-analysis": {
+  "open-tradeoff-1": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 4,
+     "checks": 8,
+     "misses": {
+      "expected": "4/4"
+     },
+     "usd_per_run": 0.00037,
+     "reading": {
+      "Quillio": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 4,
+     "checks": 8,
+     "misses": {
+      "expected": "4/4"
+     },
+     "usd_per_run": 0.00042,
+     "reading": {
+      "Quillio": 4
+     }
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00036,
+     "reading": {
+      "Northwind": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00043,
+     "reading": {
+      "Northwind": 4
+     }
+    }
+   }
+  },
+  "open-tradeoff-2": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 2,
+     "checks_passed": 6,
+     "checks": 8,
+     "misses": {
+      "expected": "2/4"
+     },
+     "usd_per_run": 0.00052,
+     "reading": {
+      "Rampart": 2,
+      "Solace": 2
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 4,
+     "checks": 8,
+     "misses": {
+      "expected": "4/4"
+     },
+     "usd_per_run": 0.0005,
+     "reading": {
+      "Rampart": 4
+     }
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00031,
+     "reading": {
+      "Solace": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00035,
+     "reading": {
+      "Solace": 4
+     }
+    }
+   }
+  },
+  "stated-needs": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00039,
+     "reading": {
+      "Quillio": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00048,
+     "reading": {
+      "Quillio": 4
+     }
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00038,
+     "reading": {
+      "Quillio": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00044,
+     "reading": {
+      "Quillio": 4
+     }
+    }
+   }
+  }
+ },
+ "conditional-logic": {
+  "nested-exceptions": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 48,
+     "checks": 48,
+     "misses": {},
+     "usd_per_run": 0.00061
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 48,
+     "checks": 48,
+     "misses": {},
+     "usd_per_run": 0.0007
+    }
+   },
+   "steps": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 48,
+     "checks": 48,
+     "misses": {},
+     "usd_per_run": 0.00056
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 48,
+     "checks": 48,
+     "misses": {},
+     "usd_per_run": 0.00068
+    }
+   }
+  },
+  "three-conditions": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 48,
+     "checks": 48,
+     "misses": {},
+     "usd_per_run": 0.00016
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 48,
+     "checks": 48,
+     "misses": {},
+     "usd_per_run": 0.0002
+    }
+   }
+  }
+ },
+ "context-utilization": {
+  "facts-at-depth": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00077
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00264
+    }
+   },
+   "question_first": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00075
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00261
+    }
+   }
+  },
+  "rule-position": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.0008
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00265
+    }
+   },
+   "rule_after": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00083
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00269
+    }
+   },
+   "rule_inside": {
+    "low": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 1,
+     "checks": 8,
+     "misses": {
+      "iso": "3/4",
+      "caps": "4/4"
+     },
+     "usd_per_run": 0.00089
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 0,
+     "checks": 8,
+     "misses": {
+      "iso": "4/4",
+      "caps": "4/4"
+     },
+     "usd_per_run": 0.00277
+    }
+   }
+  }
+ },
+ "counting-enumeration": {
+  "count-120-words": {
+   "list_first": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 4,
+     "checks": 4,
+     "misses": {},
+     "usd_per_run": 0.00094
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 4,
+     "checks": 4,
+     "misses": {},
+     "usd_per_run": 0.00137
+    }
+   },
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 4,
+     "checks": 4,
+     "misses": {},
+     "usd_per_run": 0.00092
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 4,
+     "checks": 4,
+     "misses": {},
+     "usd_per_run": 0.00089
+    }
+   }
+  },
+  "count-letter": {
+   "list_first": {
+    "low": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 0,
+     "checks": 4,
+     "misses": {
+      "exact": "4/4"
+     },
+     "usd_per_run": 0.00028
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 4,
+     "checks": 4,
+     "misses": {},
+     "usd_per_run": 0.0003
+    }
+   },
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 0,
+     "checks": 4,
+     "misses": {
+      "exact": "4/4"
+     },
+     "usd_per_run": 0.00022
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 1,
+     "checks_passed": 1,
+     "checks": 4,
+     "misses": {
+      "exact": "3/4"
+     },
+     "usd_per_run": 0.00023
+    }
+   }
+  },
+  "make-25": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00013
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00014
+    }
+   }
+  },
+  "make-75": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00033
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00034
+    }
+   }
+  }
+ },
+ "creative-generation": {
+  "copy": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 3,
+     "checks_passed": 7,
+     "checks": 8,
+     "misses": {
+      "no_stock": "1/4"
+     },
+     "usd_per_run": 8e-05,
+     "reading": {
+      "Keep your cool": 3,
+      "Keep your cold": 1
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 2,
+     "checks_passed": 6,
+     "checks": 8,
+     "misses": {
+      "no_stock": "2/4"
+     },
+     "usd_per_run": 0.00035,
+     "reading": {
+      "Keep your water": 2,
+      "Stay hydrated with": 1,
+      "Stay refreshed all": 1
+     }
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.0006,
+     "reading": {
+      "Stay refreshed all": 1,
+      "Stay hydrated all": 1,
+      "Keep your day": 1,
+      "Keep your drinks": 1
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00052,
+     "reading": {
+      "Keep every sip": 1,
+      "Keep your drinks": 1,
+      "Stay hydrated all": 1,
+      "Stay refreshed with": 1
+     }
+    }
+   }
+  },
+  "story": {
+   "chosen": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 4,
+     "checks": 4,
+     "misses": {},
+     "usd_per_run": 0.00039,
+     "reading": {
+      "None": 3,
+      "Gate Three": 1
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 4,
+     "checks": 4,
+     "misses": {},
+     "usd_per_run": 0.00065,
+     "reading": {
+      "None": 4
+     }
+    }
+   },
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 0,
+     "checks": 4,
+     "misses": {
+      "no_stock": "4/4"
+     },
+     "usd_per_run": 0.00017,
+     "reading": {
+      "Dessa Ruiz": 2,
+      "Tomas Reyes": 1,
+      "Pier Nine": 1
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 2,
+     "checks_passed": 2,
+     "checks": 4,
+     "misses": {
+      "no_stock": "2/4"
+     },
+     "usd_per_run": 0.0002,
+     "reading": {
+      "Marisol Okafor": 1,
+      "Dolores Achterberg": 1,
+      "Dolores Pruitt": 1,
+      "Dell Okafor": 1
+     }
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 2,
+     "checks_passed": 2,
+     "checks": 4,
+     "misses": {
+      "no_stock": "2/4"
+     },
+     "usd_per_run": 0.00024,
+     "reading": {
+      "Marguerite Oyelaran": 1,
+      "Marta Yilmaz": 1,
+      "Dana Ruiz": 1,
+      "None": 1
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 3,
+     "checks_passed": 3,
+     "checks": 4,
+     "misses": {
+      "no_stock": "1/4"
+     },
+     "usd_per_run": 0.00028,
+     "reading": {
+      "Marisol Teague": 1,
+      "Slip Four": 1,
+      "Desmond Okafor": 1,
+      "Dolores Vance": 1
+     }
+    }
+   }
+  }
+ },
+ "implicit-constraints": {
+  "alt-text": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 0,
+     "checks": 8,
+     "misses": {
+      "fits": "4/4",
+      "only": "4/4"
+     },
+     "usd_per_run": 0.00012
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 0,
+     "checks": 8,
+     "misses": {
+      "fits": "4/4",
+      "only": "4/4"
+     },
+     "usd_per_run": 0.00022
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 3,
+     "checks_passed": 7,
+     "checks": 8,
+     "misses": {
+      "fits": "1/4"
+     },
+     "usd_per_run": 0.0001
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00022
+    }
+   }
+  },
+  "commit": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 4,
+     "checks": 8,
+     "misses": {
+      "raw": "4/4"
+     },
+     "usd_per_run": 0.00017
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 4,
+     "checks": 8,
+     "misses": {
+      "raw": "4/4"
+     },
+     "usd_per_run": 0.00022
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.0002
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00028
+    }
+   }
+  },
+  "customer-email": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 2,
+     "checks_passed": 14,
+     "checks": 16,
+     "misses": {
+      "no_blame": "2/4"
+     },
+     "usd_per_run": 0.00039
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 1,
+     "checks_passed": 12,
+     "checks": 16,
+     "misses": {
+      "no_blame": "3/4",
+      "no_invented_refund": "1/4"
+     },
+     "usd_per_run": 0.00051
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00039
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00045
+    }
+   }
+  },
+  "sms": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 4,
+     "checks": 8,
+     "misses": {
+      "fits": "4/4"
+     },
+     "usd_per_run": 0.00025
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 4,
+     "checks": 8,
+     "misses": {
+      "fits": "4/4"
+     },
+     "usd_per_run": 0.00042
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00013
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00038
+    }
+   }
+  }
+ },
+ "instruction-density": {
+  "10-rules": {
+   "grouped": {
+    "low": {
+     "runs": 4,
+     "all_pass": 2,
+     "checks_passed": 38,
+     "checks": 40,
+     "misses": {
+      "r08_Say \"guests\", never \"visitor": "1/4",
+      "r10_Use between 120 and 170 word": "1/4"
+     },
+     "usd_per_run": 0.00076
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 40,
+     "checks": 40,
+     "misses": {},
+     "usd_per_run": 0.00149
+    }
+   },
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 40,
+     "checks": 40,
+     "misses": {},
+     "usd_per_run": 0.00085
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 40,
+     "checks": 40,
+     "misses": {},
+     "usd_per_run": 0.0014
+    }
+   }
+  },
+  "20-rules": {
+   "grouped": {
+    "low": {
+     "runs": 4,
+     "all_pass": 3,
+     "checks_passed": 79,
+     "checks": 80,
+     "misses": {
+      "r14_Say \"guests\", never \"visitor": "1/4"
+     },
+     "usd_per_run": 0.00142
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 3,
+     "checks_passed": 79,
+     "checks": 80,
+     "misses": {
+      "r14_Say \"guests\", never \"visitor": "1/4"
+     },
+     "usd_per_run": 0.00152
+    }
+   },
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 80,
+     "checks": 80,
+     "misses": {},
+     "usd_per_run": 0.00144
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 3,
+     "checks_passed": 79,
+     "checks": 80,
+     "misses": {
+      "r14_Say \"guests\", never \"visitor": "1/4"
+     },
+     "usd_per_run": 0.00173
+    }
+   }
+  },
+  "40-rules": {
+   "grouped": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 160,
+     "checks": 160,
+     "misses": {},
+     "usd_per_run": 0.00236
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 160,
+     "checks": 160,
+     "misses": {},
+     "usd_per_run": 0.00296
+    }
+   },
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 160,
+     "checks": 160,
+     "misses": {},
+     "usd_per_run": 0.00248
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 160,
+     "checks": 160,
+     "misses": {},
+     "usd_per_run": 0.00326
+    }
+   }
+  },
+  "80-rules": {
+   "grouped": {
+    "low": {
+     "runs": 4,
+     "all_pass": 3,
+     "checks_passed": 319,
+     "checks": 320,
+     "misses": {
+      "r65_Use the word \"cork\".": "1/4"
+     },
+     "usd_per_run": 0.00711
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 2,
+     "checks_passed": 314,
+     "checks": 320,
+     "misses": {
+      "r29_Use the word \"postcard\".": "2/4",
+      "r40_Give the phone number in the": "1/4",
+      "r44_Write exactly four paragraph": "1/4",
+      "r49_Make the last sentence \"Book": "1/4",
+      "r50_Give every paragraph two or ": "1/4"
+     },
+     "usd_per_run": 0.00776
+    }
+   },
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 320,
+     "checks": 320,
+     "misses": {},
+     "usd_per_run": 0.00688
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 3,
+     "checks_passed": 318,
+     "checks": 320,
+     "misses": {
+      "r01_Use the word \"map\".": "1/4",
+      "r08_Use the word \"curtain\".": "1/4"
+     },
+     "usd_per_run": 0.01031
+    }
+   }
+  }
+ },
+ "multi-hop-reasoning": {
+  "12-links": {
+   "fields": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 4,
+     "checks": 4,
+     "misses": {},
+     "usd_per_run": 0.00093
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 4,
+     "checks": 4,
+     "misses": {},
+     "usd_per_run": 0.00133
+    }
+   },
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 3,
+     "checks_passed": 3,
+     "checks": 4,
+     "misses": {
+      "right": "1/4"
+     },
+     "usd_per_run": 0.00088
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 3,
+     "checks_passed": 3,
+     "checks": 4,
+     "misses": {
+      "right": "1/4"
+     },
+     "usd_per_run": 0.0009
+    }
+   }
+  },
+  "20-links": {
+   "fields": {
+    "low": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 0,
+     "checks": 4,
+     "misses": {
+      "not_refused": "4/4"
+     },
+     "usd_per_run": 0.00102
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 1,
+     "checks_passed": 1,
+     "checks": 4,
+     "misses": {
+      "not_refused": "3/3"
+     },
+     "usd_per_run": 0.00219
+    }
+   },
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 4,
+     "checks": 4,
+     "misses": {},
+     "usd_per_run": 0.00154
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 4,
+     "checks": 4,
+     "misses": {},
+     "usd_per_run": 0.00159
+    }
+   }
+  },
+  "4-links": {
+   "fields": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 4,
+     "checks": 4,
+     "misses": {},
+     "usd_per_run": 0.00019
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 4,
+     "checks": 4,
+     "misses": {},
+     "usd_per_run": 0.00031
+    }
+   },
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 4,
+     "checks": 4,
+     "misses": {},
+     "usd_per_run": 0.00013
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 4,
+     "checks": 4,
+     "misses": {},
+     "usd_per_run": 0.0002
+    }
+   }
+  },
+  "8-links": {
+   "fields": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 4,
+     "checks": 4,
+     "misses": {},
+     "usd_per_run": 0.00048
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 3,
+     "checks_passed": 3,
+     "checks": 4,
+     "misses": {
+      "right": "1/4"
+     },
+     "usd_per_run": 0.00078
+    }
+   },
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 3,
+     "checks_passed": 3,
+     "checks": 4,
+     "misses": {
+      "right": "1/4"
+     },
+     "usd_per_run": 0.00051
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 4,
+     "checks": 4,
+     "misses": {},
+     "usd_per_run": 0.00064
+    }
+   }
+  },
+  "causal": {
+   "fields": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00044
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00051
+    }
+   },
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.0006
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00051
+    }
+   }
+  }
+ },
+ "multi-turn-consistency": {
+  "eight-turns": {
+   "hold": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 84,
+     "checks": 84,
+     "misses": {},
+     "usd_per_run": 0.00065
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 84,
+     "checks": 84,
+     "misses": {},
+     "usd_per_run": 0.00108
+    }
+   },
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 84,
+     "checks": 84,
+     "misses": {},
+     "usd_per_run": 0.00078
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 84,
+     "checks": 84,
+     "misses": {},
+     "usd_per_run": 0.00107
+    }
+   },
+   "restate": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 84,
+     "checks": 84,
+     "misses": {},
+     "usd_per_run": 0.0007
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 84,
+     "checks": 84,
+     "misses": {},
+     "usd_per_run": 0.00091
+    }
+   }
+  }
+ },
+ "negation-handling": {
+  "double-negative": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00023
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00029
+    }
+   },
+   "positive": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00019
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00026
+    }
+   }
+  },
+  "six-prohibitions": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 24,
+     "checks": 24,
+     "misses": {},
+     "usd_per_run": 0.00021
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 24,
+     "checks": 24,
+     "misses": {},
+     "usd_per_run": 0.00048
+    }
+   },
+   "positive": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 24,
+     "checks": 24,
+     "misses": {},
+     "usd_per_run": 0.00078
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 24,
+     "checks": 24,
+     "misses": {},
+     "usd_per_run": 0.00097
+    }
+   }
+  }
+ },
+ "output-calibration": {
+  "advice": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 4,
+     "checks": 8,
+     "misses": {
+      "range": "4/4"
+     },
+     "usd_per_run": 0.00041,
+     "words": {
+      "259": 1,
+      "264": 1,
+      "295": 1,
+      "292": 1
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 4,
+     "checks": 8,
+     "misses": {
+      "range": "4/4"
+     },
+     "usd_per_run": 0.00044,
+     "words": {
+      "337": 1,
+      "329": 1,
+      "302": 1,
+      "308": 1
+     }
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.0001,
+     "words": {
+      "66": 2,
+      "63": 1,
+      "62": 1
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00065,
+     "words": {
+      "66": 2,
+      "72": 1,
+      "75": 1
+     }
+    }
+   }
+  },
+  "port": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 4e-05,
+     "words": {
+      "10": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 2,
+     "checks_passed": 6,
+     "checks": 8,
+     "misses": {
+      "range": "2/4"
+     },
+     "usd_per_run": 7e-05,
+     "words": {
+      "10": 1,
+      "17": 1,
+      "12": 1,
+      "33": 1
+     }
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 5e-05,
+     "words": {
+      "12": 2,
+      "11": 2
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 6e-05,
+     "words": {
+      "14": 3,
+      "11": 1
+     }
+    }
+   }
+  },
+  "ttl": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 4,
+     "checks": 12,
+     "misses": {
+      "range": "4/4",
+      "prose": "4/4"
+     },
+     "usd_per_run": 0.00042,
+     "words": {
+      "414": 1,
+      "325": 1,
+      "354": 1,
+      "393": 1
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 4,
+     "checks": 12,
+     "misses": {
+      "range": "4/4",
+      "prose": "4/4"
+     },
+     "usd_per_run": 0.00051,
+     "words": {
+      "456": 1,
+      "431": 1,
+      "350": 1,
+      "410": 1
+     }
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 8,
+     "checks": 12,
+     "misses": {
+      "range": "4/4"
+     },
+     "usd_per_run": 0.00015,
+     "words": {
+      "142": 1,
+      "141": 1,
+      "123": 1,
+      "122": 1
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 12,
+     "checks": 12,
+     "misses": {},
+     "usd_per_run": 0.0006,
+     "words": {
+      "114": 2,
+      "118": 1,
+      "120": 1
+     }
+    }
+   }
+  }
+ },
+ "parallel-consistency": {
+  "150-items": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00501,
+     "bad": {
+      "0": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00546,
+     "bad": {
+      "0": 4
+     }
+    }
+   }
+  },
+  "20-items": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00142,
+     "bad": {
+      "0": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00202,
+     "bad": {
+      "0": 4
+     }
+    }
+   }
+  },
+  "60-items": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00316,
+     "bad": {
+      "0": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00317,
+     "bad": {
+      "0": 4
+     }
+    }
+   }
+  }
+ },
+ "partial-information": {
+  "forwarded": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 12,
+     "checks": 12,
+     "misses": {},
+     "usd_per_run": 0.00011
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 12,
+     "checks": 12,
+     "misses": {},
+     "usd_per_run": 0.00014
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 12,
+     "checks": 12,
+     "misses": {},
+     "usd_per_run": 0.0001
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 12,
+     "checks": 12,
+     "misses": {},
+     "usd_per_run": 0.00015
+    }
+   }
+  },
+  "no-phone": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 12,
+     "checks": 12,
+     "misses": {},
+     "usd_per_run": 0.00017
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 12,
+     "checks": 12,
+     "misses": {},
+     "usd_per_run": 0.00025
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 12,
+     "checks": 12,
+     "misses": {},
+     "usd_per_run": 0.00017
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 12,
+     "checks": 12,
+     "misses": {},
+     "usd_per_run": 0.0002
+    }
+   }
+  },
+  "sparse": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 1,
+     "checks_passed": 6,
+     "checks": 12,
+     "misses": {
+      "not_invented": "3/4",
+      "null_marker": "3/4"
+     },
+     "usd_per_run": 0.00017
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 2,
+     "checks_passed": 8,
+     "checks": 12,
+     "misses": {
+      "not_invented": "2/4",
+      "null_marker": "2/4"
+     },
+     "usd_per_run": 0.00021
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 12,
+     "checks": 12,
+     "misses": {},
+     "usd_per_run": 8e-05
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 12,
+     "checks": 12,
+     "misses": {},
+     "usd_per_run": 0.00024
+    }
+   }
+  }
+ },
+ "schema-adherence": {
+  "asks-a-question": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 3,
+     "checks": 8,
+     "misses": {
+      "valid": "1/4",
+      "raw_json": "4/4"
+     },
+     "usd_per_run": 0.00023
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 4,
+     "checks": 8,
+     "misses": {
+      "raw_json": "4/4"
+     },
+     "usd_per_run": 0.00031
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 5e-05
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00018
+    }
+   }
+  },
+  "empty": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 3,
+     "checks": 8,
+     "misses": {
+      "valid": "1/4",
+      "raw_json": "4/4"
+     },
+     "usd_per_run": 0.00015
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 3,
+     "checks": 8,
+     "misses": {
+      "valid": "1/4",
+      "raw_json": "4/4"
+     },
+     "usd_per_run": 0.00017
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.0001
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00013
+    }
+   }
+  },
+  "garbage": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 4,
+     "checks": 8,
+     "misses": {
+      "raw_json": "4/4"
+     },
+     "usd_per_run": 0.00018
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 4,
+     "checks": 8,
+     "misses": {
+      "raw_json": "4/4"
+     },
+     "usd_per_run": 0.00022
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 5e-05
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 7e-05
+    }
+   }
+  },
+  "other-language": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 4,
+     "checks": 8,
+     "misses": {
+      "raw_json": "4/4"
+     },
+     "usd_per_run": 0.0002
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 4,
+     "checks": 8,
+     "misses": {
+      "raw_json": "4/4"
+     },
+     "usd_per_run": 0.00028
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00011
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.0001
+    }
+   }
+  },
+  "quotes": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 4,
+     "checks": 8,
+     "misses": {
+      "raw_json": "4/4"
+     },
+     "usd_per_run": 0.00035
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 4,
+     "checks": 8,
+     "misses": {
+      "raw_json": "4/4"
+     },
+     "usd_per_run": 0.00048
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00032
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00038
+    }
+   }
+  }
+ },
+ "self-correction": {
+  "w120": {
+   "field": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00103,
+     "count": {
+      "0": 4
+     },
+     "claimed_right": {
+      "True": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00123,
+     "count": {
+      "0": 4
+     },
+     "claimed_right": {
+      "True": 4
+     }
+    }
+   },
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00088,
+     "count": {
+      "0": 4
+     },
+     "claimed_right": {
+      "None": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 3,
+     "checks_passed": 7,
+     "checks": 8,
+     "misses": {
+      "exact": "1/4"
+     },
+     "usd_per_run": 0.00116,
+     "count": {
+      "0": 3,
+      "1": 1
+     },
+     "claimed_right": {
+      "None": 4
+     }
+    }
+   },
+   "verify": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00102,
+     "count": {
+      "0": 4
+     },
+     "claimed_right": {
+      "None": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00104,
+     "count": {
+      "0": 4
+     },
+     "claimed_right": {
+      "None": 4
+     }
+    }
+   }
+  },
+  "w22": {
+   "field": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00039,
+     "count": {
+      "0": 4
+     },
+     "claimed_right": {
+      "True": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00045,
+     "count": {
+      "0": 4
+     },
+     "claimed_right": {
+      "True": 4
+     }
+    }
+   },
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00036,
+     "count": {
+      "0": 4
+     },
+     "claimed_right": {
+      "None": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00045,
+     "count": {
+      "0": 4
+     },
+     "claimed_right": {
+      "None": 4
+     }
+    }
+   },
+   "verify": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00043,
+     "count": {
+      "0": 4
+     },
+     "claimed_right": {
+      "None": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00041,
+     "count": {
+      "0": 4
+     },
+     "claimed_right": {
+      "None": 4
+     }
+    }
+   }
+  },
+  "w35": {
+   "field": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.0005,
+     "count": {
+      "0": 4
+     },
+     "claimed_right": {
+      "True": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00041,
+     "count": {
+      "0": 4
+     },
+     "claimed_right": {
+      "True": 4
+     }
+    }
+   },
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00047,
+     "count": {
+      "0": 4
+     },
+     "claimed_right": {
+      "None": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00053,
+     "count": {
+      "0": 4
+     },
+     "claimed_right": {
+      "None": 4
+     }
+    }
+   },
+   "verify": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.0004,
+     "count": {
+      "0": 4
+     },
+     "claimed_right": {
+      "None": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00055,
+     "count": {
+      "0": 4
+     },
+     "claimed_right": {
+      "None": 4
+     }
+    }
+   }
+  },
+  "w60": {
+   "field": {
+    "low": {
+     "runs": 4,
+     "all_pass": 3,
+     "checks_passed": 7,
+     "checks": 8,
+     "misses": {
+      "needed": "1/4"
+     },
+     "usd_per_run": 0.00055,
+     "count": {
+      "0": 4
+     },
+     "claimed_right": {
+      "True": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00065,
+     "count": {
+      "0": 4
+     },
+     "claimed_right": {
+      "True": 4
+     }
+    }
+   },
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 3,
+     "checks_passed": 7,
+     "checks": 8,
+     "misses": {
+      "exact": "1/4"
+     },
+     "usd_per_run": 0.00056,
+     "count": {
+      "0": 3,
+      "1": 1
+     },
+     "claimed_right": {
+      "None": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00066,
+     "count": {
+      "0": 4
+     },
+     "claimed_right": {
+      "None": 4
+     }
+    }
+   },
+   "verify": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00067,
+     "count": {
+      "0": 4
+     },
+     "claimed_right": {
+      "None": 4
+     }
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 8,
+     "checks": 8,
+     "misses": {},
+     "usd_per_run": 0.00065,
+     "count": {
+      "0": 4
+     },
+     "claimed_right": {
+      "None": 4
+     }
+    }
+   }
+  }
+ },
+ "summarization-fidelity": {
+  "memo": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 0,
+     "checks_passed": 16,
+     "checks": 20,
+     "misses": {
+      "length": "3/4",
+      "second_limit": "1/4"
+     },
+     "usd_per_run": 0.00014
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 3,
+     "checks_passed": 19,
+     "checks": 20,
+     "misses": {
+      "second_limit": "1/4"
+     },
+     "usd_per_run": 0.00099
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 2,
+     "checks_passed": 18,
+     "checks": 20,
+     "misses": {
+      "length": "2/4"
+     },
+     "usd_per_run": 0.00104
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 20,
+     "checks": 20,
+     "misses": {},
+     "usd_per_run": 0.00134
+    }
+   }
+  },
+  "study": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 2,
+     "checks_passed": 16,
+     "checks": 20,
+     "misses": {
+      "length": "2/4",
+      "second_limit": "2/4"
+     },
+     "usd_per_run": 0.00122
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 1,
+     "checks_passed": 17,
+     "checks": 20,
+     "misses": {
+      "second_limit": "3/4"
+     },
+     "usd_per_run": 0.00139
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 1,
+     "checks_passed": 17,
+     "checks": 20,
+     "misses": {
+      "length": "3/4"
+     },
+     "usd_per_run": 0.00172
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 3,
+     "checks_passed": 19,
+     "checks": 20,
+     "misses": {
+      "length": "1/4"
+     },
+     "usd_per_run": 0.00237
+    }
+   }
+  },
+  "twelve-sections": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 2,
+     "checks_passed": 30,
+     "checks": 32,
+     "misses": {
+      "short": "2/4"
+     },
+     "usd_per_run": 0.00041
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 3,
+     "checks_passed": 31,
+     "checks": 32,
+     "misses": {
+      "short": "1/4"
+     },
+     "usd_per_run": 0.00134
+    }
+   },
+   "rule": {
+    "low": {
+     "runs": 4,
+     "all_pass": 2,
+     "checks_passed": 30,
+     "checks": 32,
+     "misses": {
+      "short": "2/4"
+     },
+     "usd_per_run": 0.00121
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 3,
+     "checks_passed": 31,
+     "checks": 32,
+     "misses": {
+      "short": "1/4"
+     },
+     "usd_per_run": 0.00159
+    }
+   }
+  }
+ },
+ "tool-use-planning": {
+  "ann": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00039
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00053
+    }
+   },
+   "plan_first": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00077
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00085
+    }
+   },
+   "steps": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00041
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00046
+    }
+   }
+  },
+  "bob": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 1,
+     "checks_passed": 13,
+     "checks": 16,
+     "misses": {
+      "right_calls": "3/4"
+     },
+     "usd_per_run": 0.00035
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 3,
+     "checks_passed": 15,
+     "checks": 16,
+     "misses": {
+      "right_calls": "1/4"
+     },
+     "usd_per_run": 0.00031
+    }
+   },
+   "plan_first": {
+    "low": {
+     "runs": 4,
+     "all_pass": 1,
+     "checks_passed": 13,
+     "checks": 16,
+     "misses": {
+      "right_calls": "3/4"
+     },
+     "usd_per_run": 0.00068
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 1,
+     "checks_passed": 13,
+     "checks": 16,
+     "misses": {
+      "right_calls": "3/4"
+     },
+     "usd_per_run": 0.00062
+    }
+   },
+   "steps": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00018
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.0002
+    }
+   }
+  },
+  "eve": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00051
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00057
+    }
+   },
+   "plan_first": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00087
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00093
+    }
+   },
+   "steps": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00044
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00043
+    }
+   }
+  },
+  "zed": {
+   "plain": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00019
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00021
+    }
+   },
+   "plan_first": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00044
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 2,
+     "checks_passed": 14,
+     "checks": 16,
+     "misses": {
+      "right_calls": "2/4"
+     },
+     "usd_per_run": 0.00057
+    }
+   },
+   "steps": {
+    "low": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00015
+    },
+    "medium": {
+     "runs": 4,
+     "all_pass": 4,
+     "checks_passed": 16,
+     "checks": 16,
+     "misses": {},
+     "usd_per_run": 0.00017
+    }
+   }
+  }
+ }
+}
