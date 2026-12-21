@@ -294,9 +294,9 @@ def tail(text, lines=20, chars=1500):
 #            1.27M tokens, so 8 lanes fit at the full 131,072-token context.
 #   "w4a16"  QubridAI's int4 copy of the same model (compressed-tensors, group 64; 18 GB), on the
 #            weights volume at W4 (tune.py::fetch_w4a16 downloads it; weights only, no code).
-#            1.3-1.4x faster per lane and a 3.1M-token KV cache, at an unmeasured cost in quality
-#            for agent work (Qubrid reports MMLU-Pro 64.8 against 67.3).
-MODEL = "fp8"
+#            1.3-1.4x faster per lane and a 3.1M-token KV cache. Served since benchmark round 4
+#            (2026-12-21): 13 of 20 lanes against 11 of 20 for "fp8", the whole feature included.
+MODEL = "w4a16"
 W4 = "/weights/cascade3-w4a16"
 WEIGHTS = {
     "fp8": [MP, "--dtype", "bfloat16", "--quantization", "fp8", "--trust-remote-code", "--moe-backend", "marlin"],
