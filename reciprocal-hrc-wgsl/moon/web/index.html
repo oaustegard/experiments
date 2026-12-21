@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moon Base at Night: radiance cascades lighting a three.js scene</title>
-<meta name="description" content="A moon base during the lunar night, drawn by three.js and lit on your GPU by Reciprocal Holographic Radiance Cascades: floodlights, habitat windows and rover headlights throw black shadows across the regolith. Drag the lamps.">
+<meta name="description" content="A moon base during the lunar night, drawn by three.js and lit on your GPU by Reciprocal Holographic Radiance Cascades: floodlights, habitat windows and rover headlights throw black shadows across the regolith. Drive the rover, drag the lamps.">
 <style>
   :root { color-scheme: dark; }
   html, body { margin: 0; height: 100%; background: #000; color: #e8e4da; font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -19,6 +19,11 @@
   input[type=range] { width: 100%; accent-color: #ffcf7a; }
   .small { font-size: 12px; color: #8d887e; }
   a { color: #ffcf7a; }
+  #pad { position: fixed; right: 22px; bottom: 30px; width: 132px; height: 132px; border-radius: 50%; background: rgba(20, 20, 24, 0.55); border: 1px solid #3a383f; touch-action: none; display: none; }
+  #knob { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: rgba(255, 207, 122, 0.35); border: 1px solid #ffcf7a; pointer-events: none; }
+  @media (hover: none), (pointer: coarse) { #pad { display: block; } .keys { display: none; } }
+  @media (hover: hover) and (pointer: fine) { .touch { display: none; } }
+  kbd { font: 12px ui-monospace, monospace; border: 1px solid #44424a; border-radius: 3px; padding: 0 4px; color: #e8e4da; }
   #error { background: #3a1410; color: #ffb4a8; padding: 8px; border-radius: 6px; margin-top: 8px; }
   @media (max-width: 600px) { #panel[open] { right: 14px; max-width: none; } #more { display: none; } }
 </style>
@@ -26,10 +31,12 @@
 <body>
 <canvas id="view"></canvas>
 <div id="live" aria-hidden="true"></div>
+<div id="pad" aria-label="Drive the rover: push up to go, down to reverse, sideways to steer"><div id="knob"></div></div>
 <details id="panel" open>
   <summary>Moon base at night</summary>
-  <p>Floodlights, habitat windows and a rover's headlights light the regolith. With no air, nothing scatters into the shadows, so they are black. Drag a lamp by its foot; drag elsewhere to orbit.</p>
-  <button id="drive">Park the rover</button><button id="sun">Sunrise</button>
+  <p>Floodlights, habitat windows and a rover's headlights light the regolith. With no air, nothing scatters into the shadows, so they are black.</p>
+  <p><span class="keys">Drive the rover with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys, <kbd>Space</kbd> to brake.</span><span class="touch">Drive the rover with the pad at the bottom right.</span> Drag a lamp by its foot; drag elsewhere to orbit.</p>
+  <button id="follow">Free camera</button><button id="sun">Sunrise</button>
   <div class="small">Base lights (the rover&rsquo;s headlights stay full)</div><input id="gain" type="range" min="-3" max="3" step="0.1" value="0">
   <div class="small" id="stats"><span id="ms"></span> · <span id="mem"></span></div>
   <p id="more" class="small">The ground light is <a href="https://orionreed.github.io/radiance/reciprocal-hrc/">Reciprocal HRC</a>, computed in the floor plane on the same GPU device three.js draws with, so every footprint casts a shadow as if it were a full-height wall. The sunrise is three.js's own shadowed sun.

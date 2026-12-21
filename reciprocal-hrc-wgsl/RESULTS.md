@@ -207,3 +207,12 @@ half-float target (float32 cannot be multisampled) and are tone-mapped on readba
 between two flaring wall segments, which makes a cone with no special code. The infinite-wall shadows of finding 8
 were plain in the first still. Height slices would not fix them, because the ground itself sits in the lowest
 slice; the physically right fix for objects lower than the lamps is a shadow map per lamp, which three.js has.
+
+### 2026-12-21: the rover is driven
+
+Oskar asked for a rover he could drive instead of one going round a fixed loop. `moon/src/drive.js` is a kinematic
+bicycle model (front-wheel steering whose lock narrows with speed, so it cannot turn on the spot or spin at 9 m/s)
+driven by W A S D, the arrow keys, or a touch pad on phones. It collides with the same footprints that cast HRC
+shadows, as two circles along its body: a head-on hit stops it, a glancing one slides along. The camera follows it
+and still orbits around it. The headlight cone needed no change, since HRC re-rasterises the scene every frame
+from wherever the rover is. `?still=1` renders still place it on the old loop at time `t`.

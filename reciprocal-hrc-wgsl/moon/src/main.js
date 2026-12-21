@@ -13,8 +13,9 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { HRC } from "../../web/hrc.js";
 import { SCENE, sceneLayout } from "../../web/raster.js";
 import { encodeShapes, circle, box, seg, wall, lamp } from "../../web/scenes.js";
+import { newRover, step, resolve } from "./drive.js";
 
-const BUILD = "2026-12-20-m5";   // keep equal to build.json
+const BUILD = "2026-12-21-d1";   // keep equal to build.json
 const relay = window.Relay?.start?.({ page: "reciprocal-hrc-moon", build: BUILD }) ?? null;
 const log = (m, a) => { try { relay?.log?.(m, a); } catch {} };
 fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((b) => {
@@ -70,11 +71,26 @@ const dome = { x: 7, z: -4, r: 4.5 };
 const panels = [];
 for (let row = 0; row < 3; row++) for (let i = 0; i < 4; i++) panels.push({ x: -26 + i * 4.2, z: 10 + row * 5, w: 3.6, d: 0.25 });
 
-function rover(t) {   // a slow loop around the base
+function loopPose(t) {   // where the rover stands at time t on its old loop: the ?still=1 renders and the start
   const a = t * 0.07;
   const x = 21 * Math.cos(a), z = 15 * Math.sin(a);
   const dx = -21 * Math.sin(a), dz = 15 * Math.cos(a);
   return { x, z, heading: Math.atan2(dz, dx) };
+}
+const LIM = S * 0.45;    // the rover and the lamps stay inside the lit square
+let pose = null;         // the rover, set in main(): { x, z, heading, v, steer }
+
+// footprints the rover collides with, in world metres: the same ones that cast shadows (panels by their tilted
+// face, so the rover does not drive through it); lamps are read live because they can be dragged
+function obstacles() {
+  const out = [];
+  for (const b of boulders) out.push({ x: b.x, z: b.z, r: b.r * 0.8 });
+  for (const h of habs) out.push({ x: h.x, z: h.z, hx: h.len / 2, hz: h.r, ang: h.ang });
+  out.push({ x: dome.x, z: dome.z, r: dome.r });
+  for (const p of panels) out.push({ x: p.x, z: p.z, hx: p.w / 2, hz: 0.9, ang: 0 });
+  out.push({ x: -12, z: -2, r: 0.35 });
+  for (const L of lamps) out.push({ x: L.x, z: L.z, r: 0.45 });
+  return out;
 }
 
 let baseScale = 1;   // the brightness slider: floodlights and windows only; the rover's headlights stay full
@@ -97,7 +113,7 @@ function shapes(t) {
   }
   for (const L of lamps) out.push(circle(U(L.x), U(L.z), M(0.45), lamp(L.col, L.k * baseScale)));
   // rover: body plus two headlights, each between two flaring baffles (a ~50 degree cone)
-  const r = rover(t), c = Math.cos(r.heading), s = Math.sin(r.heading);
+  const r = pose, c = Math.cos(r.heading), s = Math.sin(r.heading);
   const at = (f, l) => [r.x + c * f - s * l, r.z + s * f + c * l];
   out.push(box(U(r.x), U(r.z), M(3.6), M(2.2), wall(), { rot: -r.heading }));
   for (const l of [-0.75, 0.75]) {
@@ -251,8 +267,11 @@ async function main() {
   const roverG = new THREE.Group(); scene.add(roverG);
   const body = add(new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.0, 2.2), wallMat(0xe2e0da, 3))); body.position.y = 1.05; roverG.add(body);
   const wheelMat = wallMat(0x333333, 2);
+  const frontWheels = [];
   for (const [fx, fz] of [[-1.2, -1.2], [1.2, -1.2], [-1.2, 1.2], [1.2, 1.2]]) {
-    const w = add(new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.4, 16), wheelMat)); w.rotation.x = Math.PI / 2; w.position.set(fx, 0.55, fz); roverG.add(w);
+    const pivot = new THREE.Group(); pivot.position.set(fx, 0.55, fz); roverG.add(pivot);
+    const w = add(new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.4, 16), wheelMat)); w.rotation.x = Math.PI / 2; pivot.add(w);
+    if (fx > 0) frontWheels.push(pivot);
   }
   for (const l of [-0.75, 0.75]) {
     const hl = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.25, 0.4), new THREE.MeshBasicNodeMaterial({ color: new THREE.Color(5, 5, 5.5) }));
@@ -306,24 +325,59 @@ async function main() {
   canvas.addEventListener("pointermove", (ev) => {
     if (!dragging) return;
     const g = toGround(ev); if (!g) return;
-    const lim = S * 0.45;
+    const lim = LIM;
     dragging.L.x = Math.max(-lim, Math.min(lim, g.x)); dragging.L.z = Math.max(-lim, Math.min(lim, g.z));
     dragging.pole.position.set(dragging.L.x, dragging.L.h / 2, dragging.L.z); dragging.head.position.set(dragging.L.x, dragging.L.h, dragging.L.z);
   });
   const up = () => { dragging = null; controls.enabled = true; };
   canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
 
-  const state = { t: +(qs.get("t") || 20), driving: !STILL, sunrise: qs.get("sun") === "1", sunT: qs.get("sun") === "1" ? 1 : 0 };
-  $("drive").onclick = () => { state.driving = !state.driving; $("drive").textContent = state.driving ? "Park the rover" : "Drive the rover"; };
+  const state = { t: +(qs.get("t") || 20), follow: true, sunrise: qs.get("sun") === "1", sunT: qs.get("sun") === "1" ? 1 : 0 };
+  { const p = loopPose(state.t); pose = newRover(p.x, p.z, p.heading); resolve(pose, obstacles(), LIM); }
+  $("follow").onclick = () => { state.follow = !state.follow; $("follow").textContent = state.follow ? "Free camera" : "Follow the rover"; };
+
+  // ---- driving: W A S D or the arrow keys, Space to brake; on a touch screen, the pad
+  const keys = new Set();
+  const DRIVE_KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 1, ArrowDown: 1, KeyA: 1, ArrowLeft: 1, KeyD: 1, ArrowRight: 1, Space: 1 };
+  let drove = false;
+  addEventListener("keydown", (e) => {
+    if (!DRIVE_KEYS[e.code] || e.target?.tagName === "INPUT" || e.metaKey || e.ctrlKey || e.altKey) return;
+    e.preventDefault(); keys.add(e.code);
+  });
+  addEventListener("keyup", (e) => keys.delete(e.code));
+  addEventListener("blur", () => keys.clear());
+  const pad = { x: 0, y: 0, id: null };
+  const padEl = $("pad"), knob = $("knob");
+  const padMove = (e) => {
+    const r = padEl.getBoundingClientRect(), R0 = r.width / 2;
+    let x = (e.clientX - r.left - R0) / R0, y = (e.clientY - r.top - R0) / R0;
+    const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; }
+    pad.x = x; pad.y = y; knob.style.transform = `translate(${x * R0 * 0.62}px, ${y * R0 * 0.62}px)`;
+  };
+  padEl.addEventListener("pointerdown", (e) => { pad.id = e.pointerId; padEl.setPointerCapture(e.pointerId); padMove(e); e.preventDefault(); });
+  padEl.addEventListener("pointermove", (e) => { if (e.pointerId === pad.id) padMove(e); });
+  const padUp = (e) => { if (e.pointerId !== pad.id) return; pad.id = null; pad.x = pad.y = 0; knob.style.transform = ""; };
+  padEl.addEventListener("pointerup", padUp); padEl.addEventListener("pointercancel", padUp);
+  const dz = (v) => (Math.abs(v) < 0.15 ? 0 : v);   // dead zone on the pad
+  function driveInput() {
+    const k = (a, b) => (keys.has(a) || keys.has(b) ? 1 : 0);
+    let throttle = k("KeyW", "ArrowUp") - k("KeyS", "ArrowDown"), steer = k("KeyD", "ArrowRight") - k("KeyA", "ArrowLeft");
+    if (pad.id !== null) { throttle = -dz(pad.y); steer = dz(pad.x); }
+    const input = { throttle, steer, brake: keys.has("Space") };
+    if (!drove && (throttle || steer)) { drove = true; log("driving", { via: pad.id !== null ? "pad" : "keys" }); }
+    return input;
+  }
+  window.__rover = () => ({ ...pose });   // for tests
   $("sun").onclick = () => { state.sunrise = !state.sunrise; $("sun").textContent = state.sunrise ? "Back to night" : "Sunrise"; };
   const setBase = (v) => { baseScale = 2 ** v; for (const [m, c, k] of glows) m.material.color.setRGB(...c.map((x) => x * k * Math.min(1, baseScale ** 0.5))); };
   $("gain").oninput = (e) => setBase(+e.target.value);
   if (qs.get("gain")) setBase(+qs.get("gain"));
   $("mem").textContent = `${N} × ${N} light grid, ${(hrc.bytes / 2 ** 20).toFixed(0)} MB`;
 
-  function place(t) {
-    const r = rover(t);
+  function place() {
+    const r = pose;
     roverG.position.set(r.x, 0, r.z); roverG.rotation.y = -r.heading;
+    for (const w of frontWheels) w.rotation.y = -r.steer;
     const e = state.sunT;   // sunrise: elevation climbs from 0 to ~9 degrees
     const el = 0.002 + 0.16 * e, az = -0.6;
     sun.position.set(Math.cos(az) * Math.cos(el) * 200, Math.sin(el) * 200, Math.sin(az) * Math.cos(el) * 200);
@@ -342,7 +396,8 @@ async function main() {
     camera.aspect = w / h; camera.updateProjectionMatrix();
     if (qs.get("cam")) { const [x, y, z, tx, ty, tz] = qs.get("cam").split(",").map(Number); camera.position.set(x, y, z); controls.target.set(tx, ty, tz); controls.update(); }
     const rt = new THREE.RenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 });   // float32 cannot multisample
-    place(state.t); light(state.t);
+    pose = { ...loopPose(state.t), v: 0, steer: 0 };
+    place(); light(state.t);
     for (let i = 0; i < 2; i++) { renderer.setRenderTarget(rt); renderer.render(scene, camera); }
     const raw = await renderer.readRenderTargetPixelsAsync(rt, 0, 0, w, h);
     const px = raw instanceof Uint16Array ? Float32Array.from(raw, THREE.DataUtils.fromHalfFloat) : raw;
@@ -368,9 +423,16 @@ async function main() {
   let last = performance.now(), frames = 0, ms = 0;
   renderer.setAnimationLoop(() => {
     const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
-    if (state.driving) state.t += dt;
+    state.t += dt;
     state.sunT += (state.sunrise ? 1 : -1) * dt * 0.25; state.sunT = Math.max(0, Math.min(1, state.sunT));
-    place(state.t);
+    const px = pose.x, pz = pose.z;
+    step(pose, driveInput(), dt, obstacles(), LIM);
+    place();
+    if (state.follow) {   // carry the camera with the rover, gliding its target onto it; orbiting still works around it
+      const k = 1 - Math.exp(-2.5 * dt);
+      const mx = pose.x - px + (pose.x - controls.target.x) * k, mz = pose.z - pz + (pose.z - controls.target.z) * k;
+      camera.position.x += mx; camera.position.z += mz; controls.target.x += mx; controls.target.z += mz;
+    }
     const t0 = performance.now();
     light(state.t);
     controls.update();
