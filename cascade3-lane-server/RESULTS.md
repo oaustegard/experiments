@@ -13,22 +13,23 @@ from one turn to the next.
 
 ## Answer
 
-It is usable for well-specified tasks, run at most 8 lanes at a time on the int4 copy of the
-model with all free GPU memory given to the cache. On 10 tasks from a feature of Lantern Maze, a
-browser maze game (two lanes each), that setup
+It is usable for well-specified tasks, run at most 8 lanes at a time on QubridAI's int4
+(W4A16) copy of the model with all free GPU memory given to the cache. On 10 Lantern Maze tasks (a browser game;
+two lanes each), that setup
 passed 13 of 20 lanes <!-- @evidence[[results/bench_r4.json#score.passed]] -->
 and 8 of the 10 tasks at least once, the whole feature included, <!-- @evidence[[results/bench_r4.json#score.tasks_passed]] -->
-against 11 of 20 for the FP8 model with the same lanes and cache <!-- @evidence[[results/bench_r3.json#score_fixed_check.passed]] -->
-and 5 of 20 with all 20 lanes at once on a smaller cache. <!-- @evidence[[results/bench_r2.json#score_fixed_check.passed]] -->
+against 11 of 20 for NVIDIA's weights in 8-bit floats (FP8) under the same settings <!-- @evidence[[results/bench_r3.json#score_fixed_check.passed]] -->
+and 5 of 20 for FP8 with all 20 lanes at once and a cache of 889K tokens. <!-- @evidence[[results/bench_r2.json#score_fixed_check.passed]] -->
 The int4 cache holds 3,107,280 tokens, <!-- @evidence[[results/tune.json#variants.w4a16.kv_tokens]] -->
-far more than 8 full-length lanes need, so none is evicted, and the prefix
-cache served 0.947 of all prompt tokens. <!-- @evidence[[results/bench_r4.json#score.cached_share]] -->
+room for every lane, and the prefix cache
+served 0.947 of all prompt tokens. <!-- @evidence[[results/bench_r4.json#score.cached_share]] -->
 
-Speed is still what limits it. A lane generated about 56.1 tokens per second <!-- @evidence[[results/bench_r4.json#score.lane_out_tok_s_mean]] -->
+Speed is what limits it. A lane generated about 56.1 tokens per second <!-- @evidence[[results/bench_r4.json#score.lane_out_tok_s_mean]] -->
 and wrote a median of 78,179 tokens per task, <!-- @evidence[[results/bench_r4.json#score.output_tokens_per_lane.median]] -->
-so most lanes ran until their timeout; the 20 lanes took 83.5 minutes. <!-- @evidence[[results/bench_r4.json#score.wall_min]] -->
+so most lanes ran until their timeout, where their work is committed and checked anyway; the 20
+lanes took 83.5 minutes. <!-- @evidence[[results/bench_r4.json#score.wall_min]] -->
 
-What would change this: more lanes at once, which the int4 cache allows but no round has tested.
+What would change this: more lanes at once, which the int4 cache has room for; untested.
 
 ## Findings
 
@@ -38,10 +39,10 @@ What would change this: more lanes at once, which the int4 cache allows but no r
    Its gain is speed: QubridAI reports a small loss on MMLU-Pro, and on this benchmark the extra
    turns outweighed it. (Log, run 10)
 2. **Running at most 8 lanes on the full cache took the benchmark from 5 to 11 of 20 lanes.**
-   The 11 of 20 came with 8 lanes at a time and the cache sized as above, <!-- @evidence[[results/bench_r3.json#score_fixed_check.passed]] -->
+   With FP8 weights, 8 lanes at a time and a cache of 1.27M tokens passed 11 of 20, <!-- @evidence[[results/bench_r3.json#score_fixed_check.passed]] -->
    against 5 of 20 with all 20 lanes at once on a cache of 889K tokens, <!-- @evidence[[results/bench_r2.json#score_fixed_check.passed]] -->
    where every lane hit its timeout still working. Tasks, checks and timeouts were the same.
-   The second setup also ran the experts on Marlin (finding 5, about 8% faster) and the model
+   The 11-of-20 setup also ran the experts on Marlin (finding 5, about 8% faster) and the model
    card's sampling, so not all of the gain is the lane cap and the cache. (Log, runs 7 to 9)
 3. **Lanes are slow because the model writes a great deal.** A lane wrote 28,088 to 98,050 <!-- @evidence[[results/bench_r3.json#score.output_tokens_per_lane.max]] -->
    tokens per task at about 42 per second. <!-- @evidence[[results/bench_r3.json#score.lane_out_tok_s_mean]] -->
@@ -94,7 +95,8 @@ Benchmark (`bench/lantern-monsters.json`, `bench_run.py`): 10 tasks from the Lan
 "monsters" feature in this repo (`lantern-maze/`), from the whole feature down to one new file or
 one edit, each with a shell check and a timeout of 900 to 2,400 s; two lanes per task, so 20
 lanes per round. A lane passes when its check exits 0 after the agent stops or is killed at the
-timeout. Round 2 ran every lane at once; round 3 ran the server described above. The Log also
+timeout. Rounds 1 to 3 used FP8 weights: round 2 ran every lane at once, round 3 at most 8 at a time;
+round 4 is the int4 server described above. Log runs 7 to 10 hold rounds 1 to 4. The Log also
 records the feature's first run (2 of 22 lanes, with different attempt counts) and round 1.
 
 Serving tune (`tune.py`): one container starts vLLM in three settings in turn (FP8 with vLLM's
