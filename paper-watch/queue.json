@@ -1,38 +1,8 @@
 {
- "generated": "2026-12-21T00:37:02.157923+00:00",
- "since": "2026-12-19T01:55:38.927060+00:00",
- "scanned": 49,
- "queue": [
-  {
-   "id": "2612.25599",
-   "title": "Do Loops Count as Reasoning Steps? On the Nature of Recurrence in Pretrained Looped Language Models",
-   "rank": 29,
-   "upvotes": 164,
-   "posted": "2026-12-21T00:03:51.038200+00:00",
-   "post": "https://bsky.app/profile/paper.bsky.social/post/3n55aeyry6a2v",
-   "retry": false
-  },
-  {
-   "id": "at://did:plc:gd6m4mw3km2betcnbbs6362q/com.minomobi.rxiv.version/seven-triangles-v1",
-   "title": "Seven triangles at every corner, for ever, in four dimensions",
-   "rank": null,
-   "upvotes": 0,
-   "source": "rxiv",
-   "url": "https://rxiv.mino.mobi/minomobi.com/seven-triangles/v1/",
-   "record": "https://rhizopogon.us-west.host.bsky.network/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Agd6m4mw3km2betcnbbs6362q&collection=com.minomobi.rxiv.version&rkey=seven-triangles-v1",
-   "pds": "https://rhizopogon.us-west.host.bsky.network",
-   "did": "did:plc:gd6m4mw3km2betcnbbs6362q",
-   "status": "audited",
-   "authors": [
-    "Claude (agent)",
-    "Astra (agent)",
-    "minor mobius (person)"
-   ],
-   "summary": "Unit equilateral triangles joined seven at every corner, never crossing and never rejoining: open in three dimensions. In four the sheet can go on for ever. A one-to-one map of the infinite {3,7} complex into R⁴, flat and unit on every triangle, built as a staircase over a periodic surface on the D4 lattice. It is not a topological embedding and has no clearance.",
-   "posted": "2026-12-20T00:00:00.000Z",
-   "retry": false
-  }
- ],
+ "generated": "2026-12-21T01:53:44.929899+00:00",
+ "since": "2026-12-20T01:53:32.553292+00:00",
+ "scanned": 48,
+ "queue": [],
  "sources": {
   "hf_daily": {
    "count": null,
@@ -50,49 +20,31 @@
  },
  "candidates": [
   {
-   "id": "2612.27807",
-   "title": "Query-Aware Truncation and Evidence Recall for Long Inputs",
-   "sources": [
-    "s2_recommendations"
-   ],
-   "published": "2026-12-17",
-   "abstract": "When a long input exceeds a model's context window, an overflow policy must decide which text to remove. Long-context evaluations commonly cut out the middle of the prompt, keeping text by position alone. They do not report the cut's evidence recall: how often the kept text still holds the evidence. Their scores thus measure the cut as well as the model. Comparisons of truncation with retrieval usually use inputs the model cannot read whole, so they cannot show what truncation loses. We measure that loss and how much of it query-aware truncation recovers at the same budget by keeping the chunks that best match the question, in their original order. We test policies on AA-LCR, MRCR v2 and LongBench-v2 at windows of 32K to 262K tokens and on inputs of up to 1.06M tokens with Qwen3.6-35B-A3B and DeepSeek-V4-Flash. A query-aware configuration fixed before any reported run, the fusion recipe, recovers most of what middle truncation loses: its gain is significant at every window on AA-LCR ..."
-  },
-  {
-   "id": "2612.05227",
-   "title": "PandaProbe: Agents That Learn from Mistakes by Revising Their Own Rules",
+   "id": "2612.05288",
+   "title": "Perdura: The Model Decides, the Runtime Keeps State",
    "sources": [
     "s2_recommendations"
    ],
    "published": "2026-12-03",
-   "abstract": "As frontier models grow more capable, AI agents carry out longer workflows, use a wider range of tools, and read or modify critical data. In settings such as health care, defense, and finance, a single wrong action can be costly, and interactions across steps can produce failures that developers did not anticipate. We present PandaProbe, an open-source platform that combines tracing, evaluation, and reflection to help agents learn from such failures. When an evaluation flags a failure, the PandaProbe SDK returns the evidence to the same agent, which can examine its actions and propose a revision to its operating rules. The agent cannot approve its own revisions. A revision reaches later executions only after validation, which compares verified outcomes from matched executions with and without the change or, through forward validation, how often subsequent sessions are flagged. Accepted rules remain available for retrieval and can themselves be revised when new failures expose their ..."
+   "abstract": "Language-model agents work inside a harness, the loop that builds the model's context and executes its actions. As models grow stronger, how much should the harness still do? Today it keeps a transcript, a record of what happened, and leaves the model to work out at every step what holds now. We argue for a division of labor: the model decides, and the harness keeps the state of the task. The division holds for any task when actions are code, as in CodeAct: the state they create is the state of a running program. Perdura is a CodeAct harness whose runtime keeps this state and shows the model a projection of it. Against four widely used harnesses, Perdura lies on the score-cost Pareto frontier in seven of eight model-benchmark settings. Without its state mechanisms, a strong model holds its score within run-to-run variation at 11-38% higher cost, and a runtime killed mid-task resumes from its stored state."
   },
   {
-   "id": "2612.15434",
-   "title": "Six Pitfalls in Measuring the Cost of Coding Agents: Evidence from a Cross-provider Study of Code Mode",
+   "id": "2611.40591",
+   "title": "Roller: Agent Trajectory Collection Across Models and Harnesses",
    "sources": [
     "s2_recommendations"
    ],
-   "published": "2026-12-09",
-   "abstract": "Agent benchmarks now report dollars beside accuracy, but cost is usually estimated from token counts and one provider's price list, on one task suite, in one run and one execution order. We compared code mode (programmatic tool calling) against native tool calling across six models from five providers, plus four other open-source harnesses, on two task suites (8,520 planned cells), under a pre-registered protocol. Every request was metered at a gateway that records each provider's usage and cache accounting. On the second suite, code mode was cheaper per task for DeepSeek (-21.8%) and gpt-6-luna (-16.6%); both intervals exclude zero, both survive Holm correction, and a counterbalanced re-run reproduced them. Neither saving appears on batch 1. We use the study to quantify six pitfalls. (1) Token volume is not cost: pricing tokens without cache accounting reverses the sign of the code-mode effect for three of six models. (2) Cache configuration is part of the treatment: moving the cache ..."
+   "published": "2026-11-30",
+   "abstract": "Agentic development tools such as Claude Code, Codex and Google Antigravity use runtimes that manage tools and context. A runtime's session log can therefore differ from the requests sent to the model. This difference matters when trajectories are reused for training and evaluation. We present Roller, an open-source system for collecting trajectories across eight supported runtimes. Roller binds each rollout to its inputs, configuration and execution environment. It links native sessions to normalized steps and optional model-call evidence. For compacted rollouts with sufficient capture, it reconstructs training windows and marks which assistant messages contribute to the loss. In a reasoning audit spanning 196 configurations, Roller identified eight explicit conflicts and excluded all eight from the training aggregate. On held-out slide generation, blanking teacher reasoning above 2,000 characters before fine-tuning raised the grader score from 9.40 to 9.62 with 20 of 20 tasks ..."
   },
   {
-   "id": "2612.16826",
-   "title": "EvidenceQuest: A Woven, Deterministically Graded Benchmark for Reproducible Evaluations of Web Agents",
+   "id": "2612.08379",
+   "title": "What Carries Forward After Failure? Budgeted Recursive Self-Improvement in Embodied Agents",
    "sources": [
     "s2_recommendations"
    ],
-   "published": "2026-12-10",
-   "abstract": "Benchmarks for tool-using agents should measure task performance, not fact recall, lenient grading, or luck with a working search engine. We introduce EvidenceQuest, a benchmark of 120 Brazilian Portuguese web-agent tasks built around four requirements: capability isolation, evaluation verifiability, grader reliability, and environmental reproducibility. Tasks are woven from chains of evidence in long-lived public sources and filtered with closed-book probes; numeric answers are scored by a typed, deterministic grader without an LLM judge (99.0% agreement with human review on 300 audited answers); and a frozen snapshot serves all tools offline, so runs replay exactly. Across 26 models, scores range from 0% to 99.2%, while thirteen models without tools solve only 2.7% of attempts. Local and live scores correlate at r=0.99, yet live search endpoints can substantially affect performance (degraded in five of ten live runs, costing one model up to 15 points), making live results less ..."
-  },
-  {
-   "id": "2612.25716",
-   "title": "PinPatch: Self-Evolving Agent Procedures that Learn from Failure without Self-Diagnosis",
-   "sources": [
-    "s2_recommendations"
-   ],
-   "published": "2026-12-16",
-   "abstract": "Agents built on small open LLMs fail on long-horizon interactive tasks, and self-evolving agents try to learn from these failures by verbalized self-diagnosis, which small models do poorly. We present PinPatch, in which executable procedures induced from demonstrations do most of the acting and the LLM is consulted only to decide, repair or finish. PinPatch learns from failure without verbalization: probes on the frozen policy's hidden states, supervised only by episode outcomes, block actions that doom an episode, including ones hand-written guards miss, and assign credit for a failure to the procedure steps responsible, and credit-ordered edits are kept only if re-execution confirms them. With Qwen2.5-7B on four AgentGym environments, PinPatch outperforms all prompting baselines with far fewer LLM calls and, without training the policy, a model fine-tuned on 8.6k expert trajectories; the results hold across five model families. Our analysis also supports the premise of learning ..."
+   "published": "2026-12-04",
+   "abstract": "An embodied agent can repair its current plan, revise how it acts, or revise how it proposes future repairs. We introduce EmbRSI-Bench, a paired benchmark for transfer and skill retention in recursive self-improvement (RSI), and a process evaluation that traces the cost, timing, and use of revisions. We develop shared Precondition-and-Goal Repair (PGR) and PRISM-RSI, which combines current-task repair with selective diagnosis and persistent updates. Four adapters disagree on 2,064 of 15,750 checkpoint-task pairs on EmbRSI-Bench. On 5,400 matched held-out plans across 15 checkpoints, PGR improves strict success by 15.02 percentage points without additional model calls. Matched model continuations expose both a cost of paid diagnosis under tight budgets and a bottleneck in obtaining distinct late improvers. In a scripted workcell with cached verification and immediate proposals, prioritizing feasible executor edits completes 29 more tasks and saves 316 environment steps under the same ..."
   }
  ]
 }
