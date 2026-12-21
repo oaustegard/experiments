@@ -43,10 +43,10 @@ return { sq: r.out[0], ms: r.medianMs, meta: { k: ctx.inputs.k } };`);
   console.log('submit:', sub1);
   const todayPR = JSON.parse(sub1).wakePR;
   // a job from a session that predates wake partitions (no `wake` field): it must wake the legacy PR #1
-  fs.mkdirSync('clone/jobs/legacy-1', { recursive: true }); fs.writeFileSync('clone/jobs/legacy-1/job.js', 'return { ok: 1 };');
-  fs.writeFileSync('clone/jobs/legacy-1/job.json', JSON.stringify({ id: 'legacy-1', created: Date.now(), note: 'legacy', timeoutMs: 60000, inputs: {} }));
-  sh('git', ['-C', 'clone', 'add', 'jobs/legacy-1']); sh('git', ['-C', 'clone', '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'job legacy-1 (old CLI)']);
-  sh('git', ['-C', 'clone', 'pull', '-q', '--rebase', 'origin', 'main']); sh('git', ['-C', 'clone', 'push', '-q', 'origin', 'HEAD:main']);
+  fs.mkdirSync('seed/jobs/legacy-1', { recursive: true }); fs.writeFileSync('seed/jobs/legacy-1/job.js', 'return { ok: 1 };');
+  fs.writeFileSync('seed/jobs/legacy-1/job.json', JSON.stringify({ id: 'legacy-1', created: Date.now(), note: 'legacy', timeoutMs: 60000, inputs: {} }));
+  sh('git', ['-C', 'seed', 'add', 'jobs/legacy-1']); sh('git', ['-C', 'seed', '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'job legacy-1 (old CLI)']);
+  sh('git', ['-C', 'seed', 'pull', '-q', '--rebase', 'origin', 'main']); sh('git', ['-C', 'seed', 'push', '-q', 'origin', 'HEAD:main']);
   fs.writeFileSync('bad.js', 'throw new Error("boom")');
   sh('python3', [CLI, 'submit', 'bad.js', '--id', 'bad-1'], env);
   for (const k of [2, 3, 4]) sh('python3', [CLI, 'submit', 'job.js', '--id', `sq-${k}`, '--input', 'a=a.npy', '--input', 'k=@{"n":3}'], env);   // enough jobs that each tab gets several
@@ -166,10 +166,10 @@ return { sq: r.out[0], ms: r.medianMs, meta: { k: ctx.inputs.k } };`);
   check(prl.find((x) => x.number === 20).state === 'closed' && prl.find((x) => x.number === 21).state === 'open',
     `housekeeping closed drained day PR #20 and kept #21, whose job pend-old is still queued (${JSON.stringify(prl.map((x) => [x.number, x.head.ref, x.state]))})`);
   // a job whose job.json names a day but no PR: the page opens that day's PR itself (branch + WAKE.md + PR)
-  sh('git', ['-C', 'clone', 'pull', '-q', 'origin', 'main']);
-  fs.mkdirSync('clone/jobs/part-only', { recursive: true }); fs.writeFileSync('clone/jobs/part-only/job.js', 'return { ok: 1 };');
-  fs.writeFileSync('clone/jobs/part-only/job.json', JSON.stringify({ id: 'part-only', created: Date.UTC(2026, 0, 5), target: 'beta', wake: { partition: '2026-01-05' }, inputs: {} }));
-  sh('git', ['-C', 'clone', 'add', 'jobs/part-only']); sh('git', ['-C', 'clone', '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'job part-only']); sh('git', ['-C', 'clone', 'push', '-q', 'origin', 'HEAD:main']);
+  sh('git', ['-C', 'seed', 'pull', '-q', 'origin', 'main']);
+  fs.mkdirSync('seed/jobs/part-only', { recursive: true }); fs.writeFileSync('seed/jobs/part-only/job.js', 'return { ok: 1 };');
+  fs.writeFileSync('seed/jobs/part-only/job.json', JSON.stringify({ id: 'part-only', created: Date.UTC(2026, 0, 5), target: 'beta', wake: { partition: '2026-01-05' }, inputs: {} }));
+  sh('git', ['-C', 'seed', 'add', 'jobs/part-only']); sh('git', ['-C', 'seed', '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'job part-only']); sh('git', ['-C', 'seed', 'push', '-q', 'origin', 'HEAD:main']);
   for (const t1 = Date.now(); Date.now() - t1 < 60000; await new Promise((r) => setTimeout(r, 1000))) { if ((await wakes()).some((w) => w.body.includes('`part-only`'))) break; }
   prl = await prsNow(); const pr05 = prl.find((x) => x.head.ref === 'wake-2026-01-05');
   const wake05 = sh('git', ['--git-dir', 'bare.git', 'ls-tree', '--name-only', 'wake-2026-01-05']);
@@ -224,13 +224,13 @@ return { sq: r.out[0], ms: r.medianMs, meta: { k: ctx.inputs.k } };`);
   check(okReq && okO && ro.tabName === 'alpha' && ro.cancelledBy?.tab === tabIds.beta && ro.cancelledWhile === 'running',
     `cx-other: beta asked, alpha stopped its job (${ro.status} in ${ro.tabName}, by ${JSON.stringify(ro.cancelledBy)}); beta's row meanwhile: ${JSON.stringify(midTxt.slice(0, 60))}`);
   // 6. a cancel request whose holder is gone (claim expired): any tab settles it
-  sh('git', ['-C', 'clone', 'pull', '-q', 'origin', 'main']);
-  fs.mkdirSync('clone/jobs/cx-orphan', { recursive: true }); fs.mkdirSync('clone/results/cx-orphan', { recursive: true });
-  fs.writeFileSync('clone/jobs/cx-orphan/job.js', 'return 1;');
-  fs.writeFileSync('clone/jobs/cx-orphan/job.json', JSON.stringify({ id: 'cx-orphan', created: Date.now(), target: 'nosuchtab', timeoutMs: 1000, inputs: {} }));
-  fs.writeFileSync('clone/results/cx-orphan/claim.json', JSON.stringify({ tab: 'deadtab', at: Date.now() - 3600000 }));
-  fs.writeFileSync('clone/results/cx-orphan/cancel.json', JSON.stringify({ at: Date.now(), by: { via: 'cli', session: 'x' } }));
-  sh('git', ['-C', 'clone', 'add', 'jobs/cx-orphan', 'results/cx-orphan']); sh('git', ['-C', 'clone', '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'orphan cancel']); sh('git', ['-C', 'clone', 'push', '-q', 'origin', 'HEAD:main']);
+  sh('git', ['-C', 'seed', 'pull', '-q', 'origin', 'main']);
+  fs.mkdirSync('seed/jobs/cx-orphan', { recursive: true }); fs.mkdirSync('seed/results/cx-orphan', { recursive: true });
+  fs.writeFileSync('seed/jobs/cx-orphan/job.js', 'return 1;');
+  fs.writeFileSync('seed/jobs/cx-orphan/job.json', JSON.stringify({ id: 'cx-orphan', created: Date.now(), target: 'nosuchtab', timeoutMs: 1000, inputs: {} }));
+  fs.writeFileSync('seed/results/cx-orphan/claim.json', JSON.stringify({ tab: 'deadtab', at: Date.now() - 3600000 }));
+  fs.writeFileSync('seed/results/cx-orphan/cancel.json', JSON.stringify({ at: Date.now(), by: { via: 'cli', session: 'x' } }));
+  sh('git', ['-C', 'seed', 'add', 'jobs/cx-orphan', 'results/cx-orphan']); sh('git', ['-C', 'seed', '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'orphan cancel']); sh('git', ['-C', 'seed', 'push', '-q', 'origin', 'HEAD:main']);
   const okS = await waitSubj('gpu-bridge: cx-orphan cancelled', 30000);
   check(okS && res('cx-orphan').status === 'cancelled' && cnt('gpu-bridge: cx-orphan cancelled') === 1, 'cx-orphan: a cancel request with an expired claim was settled once');
   console.log(`cancel: ${fails.length ? 'FAIL (' + fails.length + ' total)' : 'PASS'}`);

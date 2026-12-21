@@ -29,6 +29,8 @@ a tap.
 
 - `web/index.html`: the page; `?api=` points it at another API base (the mock).
 - `web/runtime.js`: the worker runtime (`ctx.gpu`, `ctx.compute`, `ctx.cache`, `ctx.log`, `ctx.progress`, `ctx.fetchBytes`, `ctx.importModule`; the last two retry transient CDN and network failures with backoff). A running job shows a bar on the page: the job's own `ctx.progress(f, label)` when it reports one, else elapsed time against the timeout.
+- `web/sw.js`: a service worker that answers a failed jsDelivr request for a GitHub file from `raw.githubusercontent.com`.
+- `run/e2e_v12.js`: end-to-end check of what page v12 added (see "Page version 12" below). About 90 s.
 - `run/e2e.js`: end-to-end check. It runs `gpu_bridge.py` submit/status/fetch
   against `run/mockgh.js`, a GitHub REST mock over a local bare repo, with the
   page in headless Chromium on SwiftShader. 2026-10-25: a 1,024-float square
@@ -99,3 +101,19 @@ the page. Page v8 lets a session send a job to one tab (`target` in
 `job.json`, `gpu_bridge.py submit --target`), has each tab report itself in
 `bridge/tabs/<tab>.json`, and replaces a failed result commit with an error
 result, or else releases the claim, so the next such failure lands in the repo.
+
+Page version 12 (2026-12-21) followed a review of the first 906 page jobs. Four changes:
+
+- **jsDelivr failures.** For some minutes after a push, jsDelivr answers 403 for some of a commit's files. That hit 54
+  jobs and lost 20. `web/sw.js` now serves such a file from GitHub itself, for `import`, nested imports and `fetch`
+  inside a job's worker. Tested in Chromium only; each tab reports as `mirror` whether its worker goes through it.
+- **Large outputs.** GitHub's API refuses a large file. Two jobs ran to the end and lost their results to that. An array
+  over 16 MiB now goes up in parts, which `gpu_bridge.py fetch` joins.
+- **Checkpoints.** `ctx.checkpoint` commits a running job's partial results, which stay in the repo if the job times out,
+  crashes or is cancelled.
+- **A cut-off file listing.** GitHub shortens a long recursive listing and says so only in a `truncated` field. The page
+  ignored it, and with results missing from the list it would have run finished jobs again. It now lists directory by
+  directory, or stops with a message.
+
+It also fixes a stall: a poll whose listing failed was not retried until the next commit to the repo.
+`run/e2e_v12.js` fails on page version 11 and passes on version 12.

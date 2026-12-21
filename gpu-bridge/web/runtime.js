@@ -68,6 +68,7 @@ async function compute({ wgsl, entry = "main", bindings = [], dispatch = [1, 1, 
   return { out, ms: times, medianMs: sorted[Math.floor(sorted.length / 2)] };
 }
 self.__jobs = {};
+const saving = new Map(); let saveSeq = 0;   // checkpoints sent to the page and not yet answered
 onmessage = async (e) => {
   const m = e.data;
   if (m.t === "probe") {
@@ -76,6 +77,8 @@ onmessage = async (e) => {
     return;
   }
   if (m.t === "describe") { try { postMessage({ t: "describe", info: await describe() }); } catch (err) { postMessage({ t: "describe", err: String(err.message || err) }); } return; }
+  if (m.t === "ping") { let ok = false; try { const r = await fetch(m.url); ok = r.ok && (await r.text()) === "gpu-bridge-mirror"; } catch {} postMessage({ t: "ping", ok }); return; }
+  if (m.t === "checkpointed") { const f = saving.get(m.seq); saving.delete(m.seq); if (f) f({ saved: m.saved, n: m.n, reason: m.reason }); return; }
   if (m.t !== "run") return;
   const id = m.id;
   const log = (...a) => postMessage({ t: "log", id, s: a.map((x) => typeof x === "string" ? x : (() => { try { return JSON.stringify(x); } catch { return String(x); } })()).join(" ") });
@@ -107,8 +110,11 @@ onmessage = async (e) => {
       }
     };
     // fetchBytes(url, label): a Uint8Array of the response, reporting download progress as it streams.
-    const fetchBytes = (url, label = url.split("/").pop()) => withRetry(url, async () => {
-      const r = await fetch(url);
+    // A retry of a jsDelivr GitHub URL reads the same file from raw.githubusercontent.com, which has a commit at once.
+    // sw.js does this for every request where the browser lets it; this covers the ones where it does not.
+    const mirror = (url) => url.replace(/^https:\/\/cdn\.jsdelivr\.net\/gh\/([^/@]+\/[^/@]+)@([^/]+)\//, "https://raw.githubusercontent.com/$1/$2/");
+    const fetchBytes = (url, label = url.split("/").pop()) => withRetry(url, async (attempt) => {
+      const r = await fetch(attempt % 2 ? mirror(url) : url);
       if (!r.ok) throw Object.assign(new Error(`${url}: HTTP ${r.status}`), { status: r.status });
       const total = +r.headers.get("content-length") || 0;
       if (!r.body) return new Uint8Array(await r.arrayBuffer());
@@ -126,7 +132,27 @@ onmessage = async (e) => {
     // importModule(url): import() with the same retries. A browser may keep a failed module import in its
     // module map, so a retry adds ?retry=N to get a fresh entry (relative imports inside still resolve).
     const importModule = (url) => withRetry(url, (attempt) => import(attempt ? url + (url.includes("?") ? "&" : "?") + "retry=" + attempt : url));
-    const ctx = { inputs: m.inputs, gpu, compute, cache, log, progress, fetchBytes, importModule, describe, types: TYPES, get device() { return device; } };
+    // checkpoint(value | () => value, { everyMs }): save partial results, so a timeout, a crash or a cancel does not lose
+    // them. Each one replaces the last. It does nothing until everyMs (default 5 min, at least m.checkpointMs) has passed
+    // since the job started or last saved, and a function is called only then, so it can go in every step of a loop.
+    let lastSave = performance.now(), inFlight = false;
+    const checkpoint = async (value, { everyMs = 300000 } = {}) => {
+      if (!m.checkpointMs) return { saved: false, reason: "this page does not take checkpoints" };
+      if (inFlight) return { saved: false, reason: "the previous checkpoint is still uploading" };
+      if (performance.now() - lastSave < Math.max(everyMs, m.checkpointMs)) return { saved: false, reason: "too soon" };
+      inFlight = true;
+      try {
+        const v = typeof value === "function" ? await value() : value, seq = ++saveSeq;
+        const r = await new Promise((resolve) => {
+          saving.set(seq, resolve);
+          // a value that can't be sent (a function, a GPUBuffer) is logged; it does not end a job that has run for minutes
+          try { postMessage({ t: "checkpoint", id, seq, value: v }); } catch (err) { saving.delete(seq); resolve({ saved: false, reason: String((err && err.message) || err) }); }
+        });
+        if (!r.saved) log("checkpoint not saved: " + r.reason);
+        return r;
+      } finally { inFlight = false; lastSave = performance.now(); }
+    };
+    const ctx = { inputs: m.inputs, gpu, compute, cache, log, progress, checkpoint, fetchBytes, importModule, describe, types: TYPES, get device() { return device; } };
     const t0 = performance.now();
     const result = await fn(ctx);
     postMessage({ t: "done", id, result, runMs: performance.now() - t0 });

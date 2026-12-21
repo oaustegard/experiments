@@ -25,10 +25,10 @@ def main():
     ap.add_argument("--prefix")
     a = ap.parse_args()
     prefix = a.prefix or f"mwe-gen-{a.name}-"
-    clone = Path("/home/user/claude-workspace/.spokes/gpu-bridge-comms")
-    subprocess.run(["git", "-C", str(clone), "pull", "--rebase", "--quiet", "origin", "main"], check=False)
-    ids = sorted(p.name for p in (clone / "jobs").iterdir() if p.name.startswith(prefix)
-                 and (("-dev-" in p.name) == (a.split == "dev")))
+    # from the branch: the bridge clone on disk holds only the jobs this session touched
+    listed = json.loads(subprocess.run(GB + ["jobs", prefix + "*"], capture_output=True, text=True).stdout)
+    jobs = {x["id"]: x["job"] for x in listed if ("-dev-" in x["id"]) == (a.split == "dev")}
+    ids = sorted(jobs)
     t = tok()
     recs, timing, got = {}, [], set()
     for jid in ids:
@@ -41,7 +41,7 @@ def main():
         r = subprocess.run(GB + ["fetch", jid, "--out", str(d)], capture_output=True, text=True)
         res = json.loads(r.stdout)
         o = res["outputs"]
-        cfg = json.loads((clone / "jobs" / jid / "job.json").read_text())["inputs"]["cfg"]["json"]
+        cfg = jobs[jid]["inputs"]["cfg"]["json"]
         toks = np.load(d / "tokens.npy") if o["lengths"]["length"] else np.zeros(0, np.int32)
         lens = np.load(d / "lengths.npy")
         stopped = np.load(d / "stopped.npy")

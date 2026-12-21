@@ -59,9 +59,8 @@ def submit(a):
 
 
 def collect(a):
-    clone = Path("/home/user/claude-workspace/.spokes/gpu-bridge-comms")
-    subprocess.run(["git", "-C", str(clone), "pull", "--rebase", "--quiet", "origin", "main"], check=False)
-    ids = sorted(p.name for p in (clone / "jobs").iterdir() if p.name.startswith(f"mc-{a.tag}-"))
+    # from the branch: the bridge clone on disk holds only the jobs this session touched
+    ids = [x["id"] for x in json.loads(subprocess.run(GB + ["jobs", f"mc-{a.tag}-*"], capture_output=True, text=True).stdout)]
     t = tok()
     out = HERE / a.out
     out.parent.mkdir(parents=True, exist_ok=True)

@@ -1253,8 +1253,8 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
   `results/bridge_i2w-gradcheck-2.json`)
 - **GPU bridge jobs: guard each frame and keep the timeout to minutes.** The GPU bridge
   (`docs/gpu-bridge.md` in claude-workspace) runs a WebGPU job on Oskar's phone or laptop and
-  commits the result. A job that hits its timeout returns nothing, including the work it had
-  finished, while lines logged through the job's `ctx.log` survive a job that throws. One shader
+  commits the result. A job that hits its timeout returns nothing except what it saved with
+  `ctx.checkpoint` (since 2026-12-21; docs/gpu-bridge.md) and its `ctx.log` lines. One shader
   that ran for minutes per frame lost a whole job this way. `image-to-wgsl/bridge/job.js` stops
   timing a shader after one frame over 2 s (an arbitrary bound) and records that frame.
 - **LiteRT.js does not load in Node.** `loadLiteRt` injects a `<script>` tag (`document is not
@@ -2023,7 +2023,8 @@ the result.
   idea as TopoJSON / mapshaper arcs. (`svg-in-browser/`)
 
 - **The GPU bridge cannot tell an iPhone from a Mac by its adapter, and its worker caches a failed
-  module import.** WebGPU reports every Apple GPU as `apple apple apple`; a 2026-10-26 run read as Mac
+  module import.** (Since 2026-12-21 the page answers a failed jsDelivr request from GitHub, which avoids the
+  second problem in Chromium; a tab where `gpu_bridge.py bridge` shows `mirror: false` still has it.) WebGPU reports every Apple GPU as `apple apple apple`; a 2026-10-26 run read as Mac
   timing was an iPhone (5–16× slower). Bridge page v6 writes `device` and `ua` into each
   `result.json`: name the device next to any number. Separately, a dynamic `import()` that failed once
   (a transient jsDelivr 403) fails again for the same URL in the persistent worker; resubmit at another
@@ -2036,6 +2037,20 @@ the result.
   A job that fetches many data files at once (seven spikes, 14 files) drew jsDelivr 403s on several of them on
   two tries; reading the data from `raw.githubusercontent.com/<owner>/<repo>/<sha>/` (CORS `*`) worked first time. Keep
   module imports on jsDelivr, since raw serves JS as text/plain. (`decider-lora-creator/RESULTS.md` log round 6)
+
+- **A service worker can serve GitHub files as ES modules, inside a worker started from a Blob URL too.**
+  `raw.githubusercontent.com` has a commit as soon as it is pushed, but sends JS as `text/plain` with `nosniff`, so
+  `import` refuses it. A service worker that answers a failed `cdn.jsdelivr.net/gh/...` request with the raw file and the
+  right `Content-Type` fixes that with no change to any URL: relative imports and `import.meta.url` resolve against the URL
+  that was asked for. A Blob-URL worker gets its page's service worker only if the page was already under its control when
+  the worker started, so wait for `navigator.serviceWorker.controller` first, and measure it with a request from inside the worker.
+  Checked in Chromium 158 only. (`gpu-bridge/web/sw.js`, `run/e2e_v12.js`)
+- **In a blobless git clone, `git write-tree` on a fresh index downloads every file in the repo.** It checks that each
+  blob exists, and the check fetches it. To add one file at the root, pipe `git ls-tree <commit>` plus the new line into
+  `git mktree --missing`. (`claude-workspace/scripts/gpu_bridge.py` `ensure_wake_pr`)
+- **GitHub's recursive tree listing is cut off at 100,000 entries or 7 MB, with only `truncated: true` to say so.** The
+  missing entries are the last ones in path order, so code that reads absence as "not done yet" redoes finished work. List
+  the directories one by one when it is set. (`gpu-bridge/web/index.html` `listTree`)
 
 - **Do not commit a file that a running process is still appending to.** An eval wrote rows to
   `runs/x.jsonl` while a commit loop ran `git add`, then `git fetch && git rebase`; the rebase rewrote the

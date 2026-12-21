@@ -24,7 +24,6 @@ from common import END, loop_period, split_think  # noqa: E402
 from evalgen import Tok, prompt  # noqa: E402
 
 GB = [sys.executable, "/home/user/claude-workspace/scripts/gpu_bridge.py"]
-CLONE = Path("/home/user/claude-workspace/.spokes/gpu-bridge-comms")
 
 
 def items():
@@ -59,12 +58,12 @@ def submit(a):
 
 
 def collect(a):
-    subprocess.run(["git", "-C", str(CLONE), "pull", "--rebase", "--quiet", "origin", "main"], check=False)
     tok = Tok(HERE / "export/r2_A8p_q8/tokenizer.json")
     ev = {x["id"]: x for x in items()}
     recs, timing = {}, []
-    for jd in sorted((CLONE / "jobs").glob(f"skygest-{a.name}-*")):
-        jid = jd.name
+    # from the branch: the bridge clone on disk holds only the jobs this session touched
+    for x in json.loads(subprocess.run(GB + ["jobs", f"skygest-{a.name}-*"], capture_output=True, text=True).stdout):
+        jid = x["id"]
         if subprocess.run(GB + ["status", jid], capture_output=True, text=True).returncode != 0:
             print(jid, "not done")
             continue

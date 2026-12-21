@@ -125,12 +125,12 @@ code { font: 13px var(--mono); background: var(--code); border: 1px solid var(--
 (() => {
 "use strict";
 // build.json names the newest build; an idle tab that is behind reloads itself (at most once per build).
-const BUILD = "2026-12-16-c";
+const BUILD = "2026-12-21-a";
 const rlog = (msg, attrs) => { try { window.Relay?.log(msg, attrs); } catch {} };
 try { window.Relay?.start({ page: "gpu-bridge", build: BUILD }); } catch {}
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const PAGE_VERSION = 11;
+const PAGE_VERSION = 12;
 // WebGPU reports only "apple" on every Apple device, so results also carry the user agent and a
 // coarse device class read from it: Apple GPUs on an iPhone and on a Mac differ several-fold.
 function deviceLabel() {
@@ -189,7 +189,7 @@ const HEARTBEAT_MS = 15 * 60000;
 let openedAt = null, lastBeat = 0;
 function tabFile() {
   lastBeat = Date.now();
-  const info = { tab: TAB, name: tabName(), device: deviceLabel(), ua: navigator.userAgent, adapter: gpuInfo, error: gpuErr, mode,
+  const info = { tab: TAB, name: tabName(), device: deviceLabel(), ua: navigator.userAgent, adapter: gpuInfo, error: gpuErr, mode, mirror,
     pageVersion: PAGE_VERSION, openedAt, lastSeen: lastBeat };
   return { [`bridge/tabs/${TAB}.json`]: { text: JSON.stringify(info, null, 1) + "\n" } };
 }
@@ -204,6 +204,23 @@ const RETRY_WAITS = (params.get("retryWaits") || "20000,60000").split(",").map(N
 
 // ---------------------------------------------------------------- worker
 let RUNTIME = "", worker = null, mode = null;
+// sw.js answers from raw.githubusercontent.com when jsDelivr fails. A worker keeps the service worker its page had when
+// the worker started, so the first worker waits for it. `mirror` is whether the job worker's requests reach it, as
+// measured from inside the worker; without it (an old browser, private mode) jobs run as before.
+let mirror = null;
+const swReady = (async () => {
+  const sw = navigator.serviceWorker;
+  if (!sw) return;
+  sw.addEventListener("message", (e) => { if (e.data?.t === "mirror") { pending.get(current?.id)?.logs.push("[bridge] " + e.data.s); rlog("mirror", { s: e.data.s }); } });
+  try {
+    await sw.register("sw.js");
+    const reg = await Promise.race([sw.ready, delay(5000)]);
+    if (!reg || sw.controller) return;
+    const taken = new Promise((r) => sw.addEventListener("controllerchange", r, { once: true }));
+    reg.active?.postMessage({ t: "claim" });
+    await Promise.race([taken, delay(4000)]);
+  } catch (e) { console.warn("service worker", e); }
+})();
 const pending = new Map();
 const jobScript = (id, code) => `self.__jobs[${JSON.stringify(id)}] = async function (ctx) {\n${code}\n};\n`;
 function spawn(extra = "") {
@@ -214,6 +231,7 @@ function spawn(extra = "") {
     if (m.t === "log") { pending.get(m.id)?.logs.push(m.s); return; }
     if (m.t === "progress") { const s = seen.get(m.id); if (s) { s.progress = { f: m.f, s: m.s }; tick(); } return; }
     if (m.t === "lost") { gpuInfo = null; setPill(); return; }
+    if (m.t === "checkpoint") { saveCheckpoint(m, w); return; }
     const key = m.id ?? m.t, p = pending.get(key);
     if (p) { pending.delete(key); p.resolve(m); }
   };
@@ -231,17 +249,19 @@ function ask(w, key, msg, timeoutMs) {
 }
 async function startWorker() {
   try { worker?.terminate(); } catch {}
+  await swReady;
   worker = spawn();
+  mirror = (await ask(worker, "ping", { t: "ping", url: new URL("__mirror_ping", location.href).href }, 5000)).ok === true;
   if (!mode) { const r = await ask(worker, "probe", { t: "probe" }, 5000); mode = r.ok ? "persistent" : "fresh"; }
 }
 async function runJob(id, code, inputs, timeoutMs) {
   let r;
   if (mode === "persistent") {
-    r = await ask(worker, id, { t: "run", id, src: jobScript(id, code), inputs }, timeoutMs);
+    r = await ask(worker, id, { t: "run", id, src: jobScript(id, code), inputs, checkpointMs: CHECKPOINT_MS }, timeoutMs);
     if (r.t === "timeout" || r.t === "cancelled") await startWorker();
   } else {
     const w = spawn(jobScript(id, code));
-    r = await ask(w, id, { t: "run", id, inputs }, timeoutMs);
+    r = await ask(w, id, { t: "run", id, inputs, checkpointMs: CHECKPOINT_MS }, timeoutMs);
     w.terminate();
   }
   return r;
@@ -279,6 +299,36 @@ const blobText = async (sha) => new TextDecoder().decode(await blobBytes(sha));
 
 function b64(bytes) { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); }
 
+// Every blob on a tree, as path -> sha. GitHub cuts a recursive listing off at 100,000 entries or 7 MB and only says so in
+// `truncated`. results/ sorts last, so it would go first, and every finished job whose result.json was cut would look
+// unrun and run again. (On 2026-12-21 the listing had 12,476 entries and 3.2 MB.) A cut listing is therefore never used:
+// the directories the bridge needs are listed one by one instead, and if one of those is cut too, this throws and no job runs.
+let listed = { sha: null, paths: null }, splitListing = false;
+const dirCache = new Map();   // directory -> {sha, entries}: jobs/ often stays the same while results/ changes
+async function listTree(treeSha) {
+  if (listed.sha === treeSha) return listed.paths;
+  let entries = null;
+  if (!splitListing) {
+    const t = (await gh(`${R()}/git/trees/${treeSha}?recursive=1`)).data;
+    if (t.truncated) { splitListing = true; rlog("repo listing truncated; listing by directory"); } else entries = t.tree;
+  }
+  if (!entries) {
+    entries = [];
+    const root = (await gh(`${R()}/git/trees/${treeSha}`)).data;
+    for (const dir of ["bridge", "jobs", "results"]) {
+      const d = root.tree.find((e) => e.path === dir && e.type === "tree"); if (!d) continue;
+      if (dirCache.get(dir)?.sha !== d.sha) {
+        const t = (await gh(`${R()}/git/trees/${d.sha}?recursive=1`)).data;
+        if (t.truncated) throw new Error(`the listing of ${dir}/ is too long for GitHub to return whole, so finished jobs can't be told from new ones. No job will run until old ones are moved off the ${BRANCH} branch.`);
+        dirCache.set(dir, { sha: d.sha, entries: t.tree.map((e) => ({ ...e, path: dir + "/" + e.path })) });
+      }
+      entries.push(...dirCache.get(dir).entries);
+    }
+  }
+  listed = { sha: treeSha, paths: new Map(entries.filter((e) => e.type === "blob").map((e) => [e.path, e.sha])) };
+  return listed.paths;
+}
+
 // Commit {path: {text} | {bytes} | {remove: true}} onto BRANCH in one commit; rebuilds on a moved head.
 // `guard(paths)`, given the head's blob paths and shas, may return false to abort (resolves null).
 async function commitFiles(files, message, guard) {
@@ -291,11 +341,10 @@ async function commitFiles(files, message, guard) {
   for (let attempt = 0; attempt < 6; attempt++) {
     const head = (await gh(`${R()}/git/ref/heads/${BRANCH}`)).data.object.sha;
     const baseTree = (await gh(`${R()}/git/commits/${head}`)).data.tree.sha;
-    if (guard) {
-      const all = (await gh(`${R()}/git/trees/${baseTree}?recursive=1`)).data.tree;
-      if (!(await guard(new Map(all.filter((e) => e.type === "blob").map((e) => [e.path, e.sha]))))) return null;
-    }
-    const tree = (await gh(`${R()}/git/trees`, { method: "POST", body: { base_tree: baseTree, tree: entries } })).data.sha;
+    if (guard && !(await guard(await listTree(baseTree)))) return null;
+    // GitHub refuses the whole commit when it removes a path that is already gone.
+    const have = entries.some((e) => !e.sha) ? await listTree(baseTree) : null;
+    const tree = (await gh(`${R()}/git/trees`, { method: "POST", body: { base_tree: baseTree, tree: entries.filter((e) => e.sha || have.has(e.path)) } })).data.sha;
     const commit = (await gh(`${R()}/git/commits`, { method: "POST", body: { message, tree, parents: [head] } })).data.sha;
     try { await gh(`${R()}/git/refs/heads/${BRANCH}`, { method: "PATCH", body: { sha: commit, force: false } }); return commit; }
     catch (e) { if (e.status !== 422 && e.status !== 409) throw e; await delay(400 * (attempt + 1)); }
@@ -403,22 +452,57 @@ async function loadInputs(id, spec, tree) {
   }
   return out;
 }
-// Typed arrays become .bin files beside result.json; everything else stays inline.
-function splitOutputs(value, id, files) {
+// Typed arrays become .bin files beside result.json; everything else stays inline. GitHub refuses a blob that is too large
+// for its API (HTTP 422; two finished jobs lost their results to it, and 21 MB is the largest that has gone through), so an
+// array over PART_BYTES is sent as <name>.000, .001, ... and described by {dtype, length, name, parts}. It has no `file`
+// key, so a gpu_bridge.py that predates parts leaves the description alone and does not decode the first part as the whole.
+const PART_BYTES = Number(params.get("partBytes")) || 16 * 2 ** 20;
+function splitOutputs(value, id, files, prefix = []) {
   const safe = (s) => String(s).replace(/[^A-Za-z0-9_.-]/g, "_");
   const walk = (v, keyPath, depth) => {
     if (ArrayBuffer.isView(v) || v instanceof ArrayBuffer) {
       const u = v instanceof ArrayBuffer ? new Uint8Array(v) : new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
       const file = (keyPath.map(safe).join(".") || "out") + ".bin";
-      files[`results/${id}/${file}`] = { bytes: u };
-      return { dtype: v instanceof ArrayBuffer ? "u8" : NAMES.get(v.constructor) || "u8", length: v instanceof ArrayBuffer ? v.byteLength : v.length, file };
+      const about = { dtype: v instanceof ArrayBuffer ? "u8" : NAMES.get(v.constructor) || "u8", length: v instanceof ArrayBuffer ? v.byteLength : v.length };
+      if (u.length <= PART_BYTES) { files[`results/${id}/${file}`] = { bytes: u }; return { ...about, file }; }
+      const parts = [];
+      for (let o = 0; o < u.length; o += PART_BYTES) {
+        parts.push(`${file}.${String(parts.length).padStart(3, "0")}`);
+        files[`results/${id}/${parts.at(-1)}`] = { bytes: u.subarray(o, o + PART_BYTES) };
+      }
+      return { ...about, name: file, parts };
     }
     if (Array.isArray(v) && depth < 8) return v.map((x, i) => walk(x, keyPath.concat(i), depth + 1));
     if (v && typeof v === "object" && depth < 8) { const o = {}; for (const [k, x] of Object.entries(v)) o[k] = walk(x, keyPath.concat(k), depth + 1); return o; }
     if (typeof v === "number" && !Number.isFinite(v)) return String(v);
     return v === undefined ? null : v;
   };
-  return walk(value, [], 0);
+  return walk(value, prefix, 0);
+}
+// ctx.checkpoint: commit a running job's partial results as results/<id>/_ckpt.json plus _ckpt.*.bin, each replacing the
+// last. A finished job's result commit deletes them; an error, timeout, cancel or crash leaves them for `gpu_bridge.py fetch`.
+const CHECKPOINT_MS = Number(params.get("checkpointMs")) || 60000;   // the least time between two, whatever the job asks
+const CHECKPOINT_BYTES = 64 * 2 ** 20;
+const ckptPaths = (id) => [...tree.keys()].filter((p) => p.startsWith(`results/${id}/_ckpt.`));
+async function saveCheckpoint(m, w) {
+  const c = current, reply = (r) => { try { w.postMessage({ t: "checkpointed", seq: m.seq, ...r }); } catch {} };
+  if (!c || c.id !== m.id || c.info.cancel || c.info.finishedAt) return reply({ saved: false, reason: "the job is ending" });
+  const { id, info } = c;
+  info.saving = (async () => {
+    try {
+      const files = {}, n = (info.ckpt?.n || 0) + 1, at = Date.now();
+      const outputs = splitOutputs(m.value, id, files, ["_ckpt"]);
+      const bytes = Object.values(files).reduce((a, f) => a + f.bytes.length, 0);
+      if (bytes > CHECKPOINT_BYTES) return reply({ saved: false, reason: `${(bytes / 2 ** 20).toFixed(0)} MiB is over the ${CHECKPOINT_BYTES / 2 ** 20} MiB limit` });
+      files[`results/${id}/_ckpt.json`] = { text: JSON.stringify({ id, n, at, startedAt: info.startedAt, tab: TAB, device: deviceLabel(), progress: info.progress || null,
+        logs: (pending.get(id)?.logs || []).slice(-50), outputs }, null, 1) + "\n" };
+      const now = Object.keys(files);
+      for (const p of new Set([...ckptPaths(id), ...(info.ckpt?.paths || [])])) if (!files[p]) files[p] = { remove: true };
+      await commitFiles(files, `gpu-bridge: ${id} checkpoint ${n}`);
+      info.ckpt = { n, at, paths: now };
+      reply({ saved: true, n });
+    } catch (e) { console.warn("checkpoint", e); reply({ saved: false, reason: String(e.message || e).slice(0, 300) }); }
+  })();
 }
 
 let gpuInfo = null, gpuErr = null, connected = false, busy = false, lastErr = "";
@@ -456,10 +540,10 @@ async function poll(gen) {
   try {
     const r = await gh(`${R()}/commits/${BRANCH}`, { etag });
     if (r.status !== 304) {
-      etag = r.etag; headSha = r.data.sha;
-      const t = await gh(`${R()}/git/trees/${r.data.commit.tree.sha}?recursive=1`);
-      tree = new Map(t.data.tree.filter((e) => e.type === "blob").map((e) => [e.path, e.sha]));
+      headSha = r.data.sha;
+      tree = await listTree(r.data.commit.tree.sha);
       await scan();
+      etag = r.etag;   // only once the listing and the job files were read, so that a failure there is retried at the next poll
     }
     await checkCancel();   // also on an unchanged head: the request may have landed while this job was being claimed
     lastErr = "";
@@ -579,18 +663,22 @@ async function runAndCommit(job, info, timeoutMs) {
   }
   info.finishedAt = Date.now(); info.runMs = r.runMs ?? null; info.logs = r.logs || []; info.phase = "committing the result"; info.progress = null; tick();
   info.attemptList = attempts;
+  await Promise.race([info.saving, delay(180000)]);   // a checkpoint still uploading lands before the result, unless its upload hangs
   const files = {};
   const status = r.t === "done" ? "done" : r.t === "cancelled" ? "cancelled" : "error";
   const result = { ...resultBase(id, info), status, logs: info.logs.slice(-200) };
   if (attempts.length) result.attempts = attempts;   // earlier tries that hit a transient failure, oldest first
-  if (r.t === "timeout") result.error = `Timed out after ${job.timeoutMs || 120000} ms; the worker was restarted and its cache cleared.`;
+  if (r.t === "timeout") result.error = `Timed out after ${job.timeoutMs || 120000} ms; the worker was restarted and its cache cleared.${info.ckpt ? ` Checkpoint ${info.ckpt.n}, saved ${Math.round((info.finishedAt - info.ckpt.at) / 1000)} s before that, is in results/${id}/.` : ""}`;
   if (r.t === "error") result.error = String(r.s).slice(0, 8000);
   if (r.t === "cancelled") {
     const c = info.cancel, secs = Math.round((c.at - info.startedAt) / 1000);
     Object.assign(result, { cancelledAt: c.at, cancelledBy: c.by, cancelledWhile: "running",
       error: `Cancelled by ${who(c.by)} after ${secs} s${c.reason ? ": " + c.reason : ""}. The worker was stopped${mode === "persistent" ? " and restarted, so ctx.cache was cleared" : ""}.` });
   }
-  if (r.t === "done") result.outputs = splitOutputs(r.result, id, files);
+  if (r.t === "done") {
+    result.outputs = splitOutputs(r.result, id, files);
+    for (const p of new Set([...ckptPaths(id), ...(info.ckpt?.paths || [])])) files[p] = { remove: true };
+  }
   files[`results/${id}/result.json`] = { text: JSON.stringify(result, null, 1) + "\n" };
   const sha = await commitFiles({ ...files, ...tabFile() }, `gpu-bridge: ${id} ${result.status}`);
   info.status = result.status; info.error = result.error;
