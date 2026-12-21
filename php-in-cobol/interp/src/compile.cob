@@ -56,6 +56,7 @@ PROCEDURE DIVISION USING p-const p-slot.
             END-IF
         END-IF
     END-PERFORM
+    CALL "eval_reloc" USING f
     IF g-nvn >= 99999
         CALL "rt_fatal_msg" USING "too many variables\"
         MOVE 1 TO p-slot
@@ -79,6 +80,7 @@ COPY "state.cpy".
 LINKAGE SECTION.
 01 p-slot BINARY-LONG.
 PROCEDURE DIVISION USING p-slot.
+    CALL "eval_reloc" USING g-compfn
     ADD 1 TO g-nvn
     MOVE 1 TO vn-off(g-nvn)
     MOVE 0 TO vn-len(g-nvn)
@@ -176,7 +178,7 @@ PROCEDURE DIVISION USING p-root.
             MOVE 0 TO g-lineref
             CALL "emit" USING OP-HALT 0 0
         ELSE
-            PERFORM COMPILE-FUNCTION
+            CALL "cg_func" USING f
         END-IF
     END-PERFORM
     GOBACK.
@@ -194,10 +196,29 @@ MAIN-GLOBALS.
             END-PERFORM
         END-IF
     END-PERFORM.
+END PROGRAM compile_run.
 
-COMPILE-FUNCTION.
+*> cg_func f: compile function f (parameters, defaults, body) at the end of the
+*> code. compile_run calls it for every function; eval calls it for the
+*> functions that its string declares.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. cg_func.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY "defs.cpy".
+COPY "state.cpy".
+01 nd     BINARY-LONG.
+01 item   BINARY-LONG.
+01 slot   BINARY-LONG.
+01 i      BINARY-LONG.
+01 k      BINARY-LONG.
+01 jpatch BINARY-LONG.
+01 st     BINARY-LONG.
+LINKAGE SECTION.
+01 f      BINARY-LONG.
+PROCEDURE DIVISION USING f.
     MOVE fn-node(f) TO nd
-    IF nd = 0 EXIT PARAGRAPH END-IF
+    IF nd = 0 GOBACK END-IF
     MOVE n-line(nd) TO g-lineref
     *> parameters take the first slots, in order
     MOVE n-a(nd) TO item
@@ -230,7 +251,8 @@ COMPILE-FUNCTION.
         END-IF
     END-IF
     CALL "emit" USING OP-RETNULL 0 0.
-END PROGRAM compile_run.
+    GOBACK.
+END PROGRAM cg_func.
 
 *> cg_stmts first: compile a statement list
 IDENTIFICATION DIVISION.
@@ -269,6 +291,15 @@ COPY "state.cpy".
       10 pt-at    BINARY-LONG.
       10 pt-level BINARY-LONG.
       10 pt-cont  BINARY-LONG.
+*> static declarations seen so far: (function, local slot) pairs
+01 w-nsdecl  BINARY-LONG VALUE 0.
+01 sdecl-tab.
+   05 sdecl-ent OCCURS 20000 TIMES.
+      10 sd-fn   BINARY-LONG.
+      10 sd-slot BINARY-LONG.
+01 sd-i     BINARY-LONG.
+01 sd-hit   BINARY-LONG.
+01 sd-msg   PIC X(4096).
 *> try blocks around the statement being compiled, for return/break/continue
 01 w-nfin    BINARY-LONG VALUE 0.
 01 fin-tab.
@@ -409,7 +440,21 @@ PROCEDURE DIVISION USING p-node.
             PERFORM DO-BREAK
         WHEN S-RETURN
             IF n-a(me) NOT = 0
-                CALL "cg_expr" USING n-a(me) mode-v
+                IF fn-retref(g-compfn) = 1
+                    *> by-reference return: variables give their box
+                    EVALUATE TRUE
+                        WHEN n-kind(n-a(me)) = N-VAR OR n-kind(n-a(me)) = N-DIM
+                            CALL "cg_ref" USING n-a(me)
+                        WHEN n-kind(n-a(me)) = N-CALL
+                            CALL "cg_expr" USING n-a(me) mode-v
+                            CALL "emit" USING OP-TAKERET 1 0
+                        WHEN OTHER
+                            CALL "cg_expr" USING n-a(me) mode-v
+                            CALL "emit" USING OP-TAKERET 2 0
+                    END-EVALUATE
+                ELSE
+                    CALL "cg_expr" USING n-a(me) mode-v
+                END-IF
             END-IF
             IF w-nfin > 0
                 *> leave the try blocks, running their finally blocks
@@ -454,6 +499,29 @@ PROCEDURE DIVISION USING p-node.
                 ADD 1 TO g-nstat
                 MOVE g-nstat TO n
                 CALL "cg_slot" USING n-a(item) slot
+                MOVE 0 TO sd-hit
+                PERFORM VARYING sd-i FROM 1 BY 1 UNTIL sd-i > w-nsdecl
+                    IF sd-fn(sd-i) = g-compfn AND sd-slot(sd-i) = slot
+                        MOVE 1 TO sd-hit
+                    END-IF
+                END-PERFORM
+                IF sd-hit = 1
+                    MOVE g-lineref TO g-line
+                    MOVE SPACES TO sd-msg
+                    MOVE n-a(item) TO k
+                    STRING "Duplicate declaration of static variable $"
+                           DELIMITED BY SIZE
+                           g-heap(kn-h(k):kn-i(k)) DELIMITED BY SIZE
+                           "\" DELIMITED BY SIZE
+                           INTO sd-msg
+                    CALL "rt_fatal_msg" USING sd-msg
+                    EXIT PERFORM
+                END-IF
+                IF w-nsdecl < 20000
+                    ADD 1 TO w-nsdecl
+                    MOVE g-compfn TO sd-fn(w-nsdecl)
+                    MOVE slot TO sd-slot(w-nsdecl)
+                END-IF
                 CALL "emit" USING OP-STATICCHK n 0
                 MOVE g-ncode TO j1
                 IF n-b(item) = 0
@@ -499,7 +567,8 @@ PROCEDURE DIVISION USING p-node.
         WHEN S-THROW
             CALL "cg_expr" USING n-a(me) mode-d
         WHEN S-CLASS
-            CALL "emit" USING OP-UNSUPPORTED 1 0
+            *> a plain class declares itself (cg_classdecl); anything else is unsupported
+            CALL "cg_classdecl" USING me
         WHEN S-GOTO WHEN S-LABEL
             IF n-kind(me) = S-GOTO
                 CALL "emit" USING OP-UNSUPPORTED 2 0
@@ -653,6 +722,12 @@ DO-BREAK.
     END-IF.
 
 DO-FOREACH.
+    IF n-b(me) NOT = 0
+        IF n-kind(n-b(me)) = N-REF
+            MOVE g-lineref TO g-line
+            CALL "rt_fatal_msg" USING "Key element cannot be a reference\"
+        END-IF
+    END-IF
     IF n-v(me) = 1
         CALL "cg_lval" USING n-a(me) n
         CALL "emit" USING OP-FERESETREF n 0
@@ -807,10 +882,21 @@ PROCEDURE DIVISION USING p-node p-nkeys.
                 END-IF
                 ADD 1 TO p-nkeys
             END-IF
-        WHEN N-PROP WHEN N-SPROP
-            CALL "emit" USING OP-UNSUPPORTED 3 0
-            CALL "cg_temp" USING slot
-            CALL "emit" USING OP-BASEL slot 0
+        WHEN N-PROP
+            MOVE 0 TO mode-v
+            CALL "cg_expr" USING n-a(me) mode-v
+            CALL "cg_member" USING me
+            CALL "emit" USING OP-PROPLOC 0 0
+        WHEN N-SPROP
+            CALL "cg_spropcls" USING me kc
+            IF kc = 0
+                CALL "emit" USING OP-UNSUPPORTED 3 0
+                CALL "cg_temp" USING slot
+                CALL "emit" USING OP-BASEL slot 0
+            ELSE
+                CALL "cg_member" USING me
+                CALL "emit" USING OP-SPROPLOC kc 0
+            END-IF
         WHEN OTHER
             *> a value that is not a variable: work on a temporary copy
             CALL "cg_expr" USING me mode-v
@@ -836,6 +922,11 @@ LINKAGE SECTION.
 01 p-node BINARY-LONG.
 PROCEDURE DIVISION USING p-node.
     MOVE p-node TO me
+    IF n-kind(me) = N-PROP OR n-kind(me) = N-SPROP
+        *> a reference into an object property is not kept yet
+        CALL "emit" USING OP-UNSUPPORTED 3 0
+        GOBACK
+    END-IF
     IF n-kind(me) = N-VAR
         CALL "cg_slot" USING n-v(me) slot
         CALL "emit" USING OP-LOADREF slot 0
@@ -913,7 +1004,13 @@ PROCEDURE DIVISION USING p-target p-value p-temp p-mode.
                 MOVE n-next(item) TO item
             END-PERFORM
             IF p-mode = 2 CALL "emit" USING OP-POP 0 0 END-IF
-        WHEN N-DIM WHEN N-VARVAR
+        WHEN N-PROP
+            CALL "cg_expr" USING n-a(me) mode-v
+            CALL "cg_member" USING me
+            PERFORM PUSH-VALUE
+            CALL "emit" USING OP-PROPSET 0 0
+            IF p-mode = 2 CALL "emit" USING OP-POP 0 0 END-IF
+        WHEN N-DIM WHEN N-VARVAR WHEN N-SPROP
             CALL "cg_lval" USING me n
             PERFORM PUSH-VALUE
             CALL "emit" USING OP-ASSIGNDIM n 0
@@ -1143,7 +1240,28 @@ PROCEDURE DIVISION USING p-node p-mode.
             CALL "cg_new" USING me
         WHEN N-INSTANCEOF
             CALL "cg_instanceof" USING me
-        WHEN N-PROP WHEN N-SPROP WHEN N-SCALL WHEN N-CLASSCONST
+        WHEN N-CLASSCONST
+            PERFORM DO-CLASSCONST
+        WHEN N-PROP
+            MOVE 0 TO t
+            CALL "cg_expr" USING n-a(me) t
+            CALL "cg_member" USING me
+            IF p-mode = 1
+                CALL "emit" USING OP-PROPGET 1 0
+            ELSE
+                CALL "emit" USING OP-PROPGET 0 0
+            END-IF
+        WHEN N-SPROP
+            CALL "cg_spropcls" USING me kc
+            IF kc = 0
+                CALL "emit" USING OP-UNSUPPORTED 3 0
+                MOVE T-NULL TO t
+                PERFORM PUSH-ATOM
+            ELSE
+                CALL "cg_member" USING me
+                CALL "emit" USING OP-SPROPGET kc 0
+            END-IF
+        WHEN N-SCALL
         WHEN N-CLONE
             CALL "emit" USING OP-UNSUPPORTED 3 0
             MOVE T-NULL TO t
@@ -1214,6 +1332,9 @@ DO-ASSIGNREF.
     IF n-kind(sub) = N-VAR
         IF n-kind(n-b(me)) = N-CALL OR n-kind(n-b(me)) = N-NEW
             CALL "cg_expr" USING n-b(me) mode-v
+            IF n-kind(n-b(me)) = N-CALL
+                CALL "emit" USING OP-TAKERET 0 0
+            END-IF
         ELSE
             CALL "cg_ref" USING n-b(me)
         END-IF
@@ -1260,6 +1381,7 @@ DO-COMPOUND.
         END-IF
     ELSE
         CALL "cg_lval" USING sub n
+        PERFORM MARK-RMW
         CALL "cg_expr" USING n-b(me) mode-v
         CALL "emit" USING OP-OPDIM n opv
     END-IF.
@@ -1276,7 +1398,33 @@ DO-INCDEC.
         CALL "emit" USING OP-INCDEC slot k
     ELSE
         CALL "cg_lval" USING sub n
+        PERFORM MARK-RMW
         CALL "emit" USING OP-INCDECDIM n k
+    END-IF.
+
+*> The property location cg_lval just emitted is read and written back: it
+*> warns when the property is missing (c-a = 1, see vm_proploc)
+MARK-RMW.
+    IF n-kind(sub) = N-PROP
+        MOVE 1 TO c-a(g-ncode)
+    END-IF.
+
+*> $expr::class on a variable holding an object
+DO-CLASSCONST.
+    MOVE n-v(me) TO kc
+    MOVE 0 TO j1
+    IF n-a(me) NOT = 0
+        IF n-kind(n-a(me)) = N-VAR AND kn-i(kc) = 5
+            IF FUNCTION UPPER-CASE(g-heap(kn-h(kc):5)) = "CLASS"
+                MOVE 1 TO j1
+            END-IF
+        END-IF
+    END-IF
+    IF j1 = 1
+        CALL "cg_expr" USING n-a(me) mode-v
+        CALL "emit" USING OP-OBJCLASS 0 0
+    ELSE
+        CALL "emit" USING OP-UNSUPPORTED 3 0
     END-IF.
 
 DO-CONST.
@@ -1452,7 +1600,7 @@ PROCEDURE DIVISION USING p-node.
     GOBACK.
 END PROGRAM cg_method.
 
-*> cg_new node: new SomeBuiltinException(args)
+*> cg_new node: new SomeBuiltinException(args), or new UserClass(args)
 IDENTIFICATION DIVISION.
 PROGRAM-ID. cg_new IS RECURSIVE.
 DATA DIVISION.
@@ -1466,6 +1614,7 @@ LOCAL-STORAGE SECTION.
 01 nargs  BINARY-LONG.
 01 mode-v BINARY-LONG.
 01 idx    BINARY-LONG.
+01 ucls   BINARY-LONG.
 01 l      BINARY-LONG.
 01 kc     BINARY-LONG.
 01 nm     PIC X(48).
@@ -1473,16 +1622,24 @@ LINKAGE SECTION.
 01 p-node BINARY-LONG.
 PROCEDURE DIVISION USING p-node.
     MOVE p-node TO me
-    MOVE 0 TO mode-v nargs idx
+    MOVE 0 TO mode-v nargs idx ucls
     MOVE n-v(me) TO kc
     MOVE SPACES TO nm
     IF n-a(me) = 0 AND kc NOT = 0
         MOVE FUNCTION MIN(kn-i(kc), 48) TO l
         IF l > 0 MOVE g-heap(kn-h(kc):l) TO nm(1:l) END-IF
         CALL "exc_lookup" USING nm idx
+        IF idx = 0
+            CALL "cls_find" USING nm ucls
+            IF ucls NOT = 0
+                IF uc-kind(ucls) = CK-BAD
+                    MOVE 0 TO ucls
+                END-IF
+            END-IF
+        END-IF
     END-IF
     *> 1 is the Throwable interface
-    IF idx <= 1
+    IF idx <= 1 AND ucls = 0
         CALL "emit" USING OP-UNSUPPORTED 3 0
         MOVE T-NULL TO idx
         CALL "cg_atom" USING idx l
@@ -1497,7 +1654,11 @@ PROCEDURE DIVISION USING p-node.
         ADD 1 TO nargs
         MOVE n-next(item) TO item
     END-PERFORM
-    CALL "emit" USING OP-NEWEXC idx nargs
+    IF ucls NOT = 0
+        CALL "emit" USING OP-NEWOBJ ucls nargs
+    ELSE
+        CALL "emit" USING OP-NEWEXC idx nargs
+    END-IF
     GOBACK.
 END PROGRAM cg_new.
 
@@ -1556,6 +1717,15 @@ LOCAL-STORAGE SECTION.
 01 mbit   BINARY-LONG.
 01 variadic-at BINARY-LONG.
 01 mode-v BINARY-LONG.
+01 rm-text PIC X(300).
+01 miss BINARY-LONG.
+01 dl BINARY-LONG.
+01 dkc BINARY-LONG.
+01 rm-ptr  BINARY-LONG.
+01 rm-item BINARY-LONG.
+01 rm-j    BINARY-LONG.
+01 rm-kc   BINARY-LONG.
+01 rm-num  PIC Z(4)9.
 LINKAGE SECTION.
 01 p-node BINARY-LONG.
 PROCEDURE DIVISION USING p-node.
@@ -1592,11 +1762,22 @@ PROCEDURE DIVISION USING p-node.
             MOVE 1 TO BI-MODE
             MOVE 0 TO BI-REFMASK BI-ARGC
             MOVE w-name TO BI-NAME
+            MOVE 0 TO miss
             CALL w-prog USING BI-CALL
-                ON EXCEPTION MOVE 0 TO BI-REFMASK
+                ON EXCEPTION MOVE 0 TO BI-REFMASK MOVE 1 TO miss
             END-CALL
             MOVE BI-REFMASK TO refmask
-            CALL "emit" USING OP-INITF n-v(me) 1
+            IF miss = 0
+                CALL "emit" USING OP-INITF n-v(me) 1
+            ELSE
+                *> neither a function nor a builtin yet: an eval may declare it
+                *> before the call runs, so look the name up then (as $name() does)
+                MOVE FUNCTION LENGTH(FUNCTION TRIM(w-name)) TO dl
+                CALL "const_str" USING w-name dl dkc
+                CALL "emit" USING OP-CONST dkc 0
+                MOVE 1 TO dynamic-v
+                CALL "emit" USING OP-INITDYN 0 0
+            END-IF
         END-IF
     END-IF
     MOVE n-b(me) TO item
@@ -1651,7 +1832,56 @@ SEND-ARG.
             END-IF
         END-IF
     ELSE
-        CALL "cg_expr" USING arg mode-v
-        CALL "emit" USING OP-SENDVAL 0 0
+        IF by-ref = 1 AND fx NOT = 0 AND dynamic-v = 0
+           AND n-kind(arg) = N-ASSIGNREF AND n-kind(n-a(arg)) = N-VAR
+            *> $b =& $a passes the reference that the assignment makes
+            CALL "cg_expr" USING arg mode-v
+            CALL "emit" USING OP-POP 0 0
+            CALL "cg_ref" USING n-a(arg)
+            CALL "emit" USING OP-SENDREF 0 0
+        ELSE
+            IF by-ref = 1 AND fx NOT = 0 AND dynamic-v = 0
+               AND (n-kind(arg) = N-ASSIGN OR n-kind(arg) = N-COMPOUND
+                    OR n-kind(arg) = N-INT OR n-kind(arg) = N-FLOAT
+                    OR n-kind(arg) = N-STR OR n-kind(arg) = N-TRUE
+                    OR n-kind(arg) = N-FALSE OR n-kind(arg) = N-NULL
+                    OR n-kind(arg) = N-BIN OR n-kind(arg) = N-UN
+                    OR n-kind(arg) = N-ARRAY OR n-kind(arg) = N-INTERP
+                    OR n-kind(arg) = N-CONST)
+                PERFORM REF-ERROR
+            END-IF
+            CALL "cg_expr" USING arg mode-v
+            IF by-ref = 1 AND n-kind(arg) = N-CALL
+                *> a function result passed to a by-reference parameter: notice at run time
+                CALL "emit" USING OP-SENDVAL 1 0
+            ELSE
+                CALL "emit" USING OP-SENDVAL 0 0
+            END-IF
+        END-IF
+    END-IF.
+
+*> a value that is not a variable was sent to a by-reference parameter of a
+*> user function: the call throws Error when it runs
+REF-ERROR.
+    MOVE SPACES TO rm-text
+    MOVE 1 TO rm-ptr
+    MOVE n-a(fn-node(fx)) TO rm-item
+    PERFORM VARYING rm-j FROM 1 BY 1 UNTIL rm-j >= i OR rm-item = 0
+        MOVE n-next(rm-item) TO rm-item
+    END-PERFORM
+    IF rm-item NOT = 0
+        MOVE n-a(rm-item) TO rm-kc
+        MOVE i TO rm-num
+        STRING FUNCTION TRIM(fn-orig(fx)) DELIMITED BY SIZE
+            "(): Argument #" DELIMITED BY SIZE
+            FUNCTION TRIM(rm-num) DELIMITED BY SIZE
+            " ($" DELIMITED BY SIZE
+            g-heap(kn-h(rm-kc):kn-i(rm-kc)) DELIMITED BY SIZE
+            ") could not be passed by reference" DELIMITED BY SIZE
+            INTO rm-text WITH POINTER rm-ptr
+        END-STRING
+        SUBTRACT 1 FROM rm-ptr GIVING rm-j
+        CALL "const_str" USING rm-text rm-j rm-kc
+        CALL "emit" USING OP-THROWERR rm-kc 0
     END-IF.
 END PROGRAM cg_call.

@@ -28,7 +28,12 @@ EXPECT.
 
 SYNTAX-ERROR.
     IF g-halt = 0
-        CALL "err_parse" USING cur-line
+        IF g-brerr-tok > 0 AND g-pos >= g-brerr-tok
+            *> the lexer found a bad bracket at or before this token
+            CALL "err_parse_msg" USING cur-line g-brmsg
+        ELSE
+            CALL "err_parse" USING cur-line
+        END-IF
     END-IF
     MOVE g-ntok TO g-pos
     PERFORM TK-LOAD.

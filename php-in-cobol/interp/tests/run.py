@@ -145,6 +145,9 @@ def main():
     ap.add_argument("--json")
     ap.add_argument("--baseline")
     ap.add_argument("--show")
+    # for the swarm: user classes are out of scope, so report those tests as
+    # SKIP (never dispatched). Measurements run without this and count them.
+    ap.add_argument("--skip-oop", action="store_true")
     ap.add_argument("--quiet", action="store_true")
     ap.add_argument("-v", action="store_true")
     a = ap.parse_args()
@@ -155,6 +158,10 @@ def main():
     if a.filter:
         tests = [t for t in tests if any(fnmatch.fnmatchcase(t["id"], g) for g in a.filter)]
     res = run_jailed(tests, a.jobs, False) if tests else {}
+    if a.skip_oop:
+        for r in res.values():
+            if r.get("stage") == "unsupported" and r.get("reason") in ("class declarations", "objects", "generators"):
+                r["status"] = "SKIP"
     if a.json:
         Path(a.json).write_text(json.dumps(res, indent=1))
     if not a.quiet:

@@ -25,6 +25,7 @@
    05 g-halt      BINARY-LONG.
    05 g-exit      BINARY-LONG.
    05 g-silence   BINARY-LONG.
+   05 g-retbox   BINARY-LONG.    *> box of the last by-reference return (0 none)
    05 g-oblvl     BINARY-LONG.
    05 g-obtop     BINARY-LONG.
    05 g-line      BINARY-LONG.    *> line of the instruction being run
@@ -37,8 +38,16 @@
    05 g-nhnd      BINARY-LONG.    *> open try blocks
    05 g-vmdepth   BINARY-LONG.    *> nested vm_run (builtin callbacks)
    05 g-excobj    BINARY-LONG.    *> the object being thrown
+   05 g-exh-t     BINARY-LONG.    *> set_exception_handler callable (type)
+   05 g-exh-h     BINARY-LONG.    *> (handle)
+   05 g-exh-i     BINARY-DOUBLE SIGNED. *> (int)
+   05 g-exh-set   BINARY-LONG.    *> 1 when a handler is installed
+   05 g-evalp    BINARY-LONG.    *> 1 while eval lexes and parses its code
+   05 g-evalc    BINARY-LONG.    *> 1 while eval compiles into the running function
+   05 g-brerr-tok BINARY-LONG.   *> token index of the first bracket error (0 none)
 01 g-filepath  PIC X(1024) EXTERNAL.
 01 g-filelen   BINARY-LONG EXTERNAL.
+01 g-brmsg     PIC X(128) EXTERNAL.  *> that bracket error's message (ends with a backslash)
 
 *> ---- source and string heap --------------------------------------------
 01 g-src       PIC X(4194304)   EXTERNAL.
@@ -150,6 +159,7 @@
       10 fr-line  BINARY-LONG.    *> line of the call
       10 fr-flags BINARY-LONG.    *> 1 = entered from a builtin callback
       10 fr-closure BINARY-LONG.
+      10 fr-nl   BINARY-LONG.    *> local slots allocated (real frames)
 01 g-calls EXTERNAL.
    05 g-call OCCURS 5000 TIMES.
       10 cl-kind    BINARY-LONG.  *> 1 user function, 2 builtin
@@ -158,6 +168,9 @@
       10 cl-refmask BINARY-LONG.
       10 cl-closure BINARY-LONG.
       10 cl-name    PIC X(64).
+      10 cl-fp      BINARY-LONG.  *> g-fp when the call was made
+      10 cl-line    BINARY-LONG.  *> line of the call
+      10 cl-argc    BINARY-LONG.  *> argument count (builtins, for traces)
 
 *> ---- closures and static variables --------------------------------------
 01 g-closures EXTERNAL.
@@ -191,3 +204,43 @@
       10 hn-ncl     BINARY-LONG.
       10 hn-depth   BINARY-LONG.
       10 hn-silence BINARY-LONG.
+*> user error handler (set_error_handler): the callable value, and flags
+01 g-errh EXTERNAL.
+   05 g-errh-t    BINARY-LONG.
+   05 g-errh-h    BINARY-LONG.
+   05 g-errh-i    BINARY-DOUBLE SIGNED.
+01 g-errh-st EXTERNAL.
+   05 g-errh-on   BINARY-LONG.    *> 1 when a handler is set
+   05 g-errh-busy BINARY-LONG.    *> 1 while the handler runs
+
+*> ---- reference holders (var_dump "&"): scan marks, see src/refs.cob ---------
+01 g-marks EXTERNAL.
+   05 mk-base  BINARY-LONG.       *> stack index of the first var_dump argument
+   05 mk-ready BINARY-LONG.       *> 1 when the holder counts are current
+   05 mk-gen   BINARY-LONG.       *> scan generation (marks below match it)
+   05 mk-arr   BINARY-LONG OCCURS 500000 TIMES.   *> generation an array was walked
+   05 mk-clos  BINARY-LONG OCCURS 100000 TIMES.   *> generation a closure was walked
+   05 mk-bgen  BINARY-LONG OCCURS 1000000 TIMES.  *> generation a box count is for
+   05 mk-cnt   BINARY-LONG OCCURS 1000000 TIMES.  *> holders of the box this scan
+
+*> ---- user classes and objects (objs.cob) ----------------------------------
+01 g-ucls EXTERNAL.
+   05 g-nucls BINARY-LONG.        *> classes registered (1-based)
+   05 g-uc OCCURS 500 TIMES.
+      10 uc-lname PIC X(48).      *> lower case name, for lookup
+      10 uc-name  PIC X(48).      *> name as declared
+      10 uc-nlen  BINARY-LONG.
+      10 uc-kind  BINARY-LONG.    *> CK-*
+      10 uc-decl  BINARY-LONG.    *> 1 once the class statement has run (objects.cob)
+      10 uc-sp    BINARY-LONG.    *> array handle: static property name -> value
+01 g-uobjs EXTERNAL.
+   05 g-nuobj BINARY-LONG.        *> objects created (never freed)
+   05 g-uo OCCURS 300000 TIMES.
+      10 uo-cls BINARY-LONG.      *> class index in g-uc
+      10 uo-ts  BINARY-DOUBLE SIGNED. *> payload: DateTime timestamp
+      10 uo-props BINARY-LONG.    *> array handle: property name -> value (0 until first set)
+
+*> ---- default time zone (date_default_timezone_set) -------------------------
+01 g-tzone EXTERNAL.
+   05 g-tz-len BINARY-LONG.       *> 0 = not set (UTC)
+   05 g-tz     PIC X(64).

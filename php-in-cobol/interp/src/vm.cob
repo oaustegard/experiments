@@ -19,7 +19,7 @@ PROCEDURE DIVISION.
         MOVE T-UNDEF TO sk-t(i)
         MOVE 0 TO sk-h(i) sk-i(i)
     END-PERFORM
-    MOVE fn-nlocals(1) TO g-sp
+    MOVE fn-nlocals(1) TO g-sp fr-nl(1)
     MOVE 0 TO g-ncl
     MOVE fn-entry(1) TO g-pc
     CALL "vm_run"
@@ -65,6 +65,7 @@ COPY "state.cpy".
 01 p      BINARY-LONG.
 01 l      BINARY-LONG.
 01 num-ed PIC -(18)9.
+01 ref-msg PIC X(256).
 LINKAGE SECTION.
 01 cell.
    05 c-t BINARY-LONG.
@@ -91,7 +92,9 @@ DISPATCH.
           L-CONSTFETCH L-CLOSURE L-BINDUSE L-LOADVV L-BASEVV L-CASEEQ
           L-MATCHERR L-DECLFUNC L-DECLCONST L-LISTFETCH L-HALT L-BASEG
           L-LOADGLOBALS L-UNSUPPORTED L-TRYBEGIN L-TRYEND L-CATCHTEST
-          L-RETHROW L-THROW L-NEWEXC L-METHOD L-INSTANCEOF
+          L-RETHROW L-THROW L-NEWEXC L-METHOD L-INSTANCEOF L-TAKERET
+          L-THROWERR L-OBJCLASS L-NEWOBJ L-DECLCLASS L-DECLSPROP L-PROPGET
+          L-PROPSET L-PROPLOC L-SPROPLOC L-SPROPGET
         DEPENDING ON vop
     GO TO DISPATCH.
 
@@ -402,6 +405,9 @@ L-INITF.
     ADD 1 TO g-ncl
     COMPUTE cl-base(g-ncl) = g-sp + 1
     MOVE 0 TO cl-closure(g-ncl)
+    MOVE g-fp TO cl-fp(g-ncl)
+    MOVE g-line TO cl-line(g-ncl)
+    MOVE 0 TO cl-argc(g-ncl)
     IF vb = 0
         MOVE 1 TO cl-kind(g-ncl)
         MOVE va TO cl-func(g-ncl)
@@ -420,11 +426,21 @@ L-INITDYN.
     GO TO DISPATCH.
 
 L-SENDVAL.
+    *> va = 1: a function result sent to a by-reference parameter
+    IF va = 1 AND g-silence = 0
+        CALL "rt_message" USING "Notice\" "Only variables should be passed by reference\" g-line
+    END-IF
+    PERFORM SEND-SHARE
+    GO TO DISPATCH.
+
 L-SENDVAR.
+    PERFORM SEND-SHARE
+    GO TO DISPATCH.
+
+SEND-SHARE.
     IF sk-t(g-sp) = T-ARRAY AND cl-kind(g-ncl) = 1
         PERFORM SHARE-TOP
-    END-IF
-    GO TO DISPATCH.
+    END-IF.
 
 L-SENDREF.
     GO TO DISPATCH.
@@ -453,7 +469,9 @@ L-RET.
         IF hn-fp(g-nhnd) < g-fp EXIT PERFORM END-IF
         SUBTRACT 1 FROM g-nhnd
     END-PERFORM
+    MOVE 0 TO g-retbox
     IF sk-t(g-sp) = T-REF
+        MOVE sk-h(g-sp) TO g-retbox
         MOVE sk-h(g-sp) TO bx
         MOVE g-box(bx) TO g-stk(g-sp)
     END-IF
@@ -462,6 +480,11 @@ L-RET.
         GOBACK
     END-IF
     MOVE fr-flags(g-fp) TO flag
+    IF flag = 2
+        *> the body of an eval: the value stays on top of the stack for bi_eval
+        SUBTRACT 1 FROM g-fp
+        GOBACK
+    END-IF
     MOVE fr-base(g-fp) TO ix
     MOVE fr-retpc(g-fp) TO g-pc
     MOVE fr-line(g-fp) TO g-line
@@ -726,6 +749,35 @@ L-LOADGLOBALS.
     CALL "vm_globals" USING g-stk(g-sp)
     GO TO DISPATCH.
 
+*> ---- user objects and static properties (src/objects.cob) ----------------
+L-DECLCLASS.
+    CALL "vm_declclass" USING va
+    GO TO DISPATCH.
+
+L-DECLSPROP.
+    CALL "vm_declsprop" USING va vb
+    GO TO DISPATCH.
+
+L-PROPGET.
+    CALL "vm_propget" USING va
+    GO TO DISPATCH.
+
+L-PROPSET.
+    CALL "vm_propset"
+    GO TO DISPATCH.
+
+L-PROPLOC.
+    CALL "vm_proploc" USING va
+    GO TO DISPATCH.
+
+L-SPROPLOC.
+    CALL "vm_sproploc" USING va
+    GO TO DISPATCH.
+
+L-SPROPGET.
+    CALL "vm_spropget" USING va
+    GO TO DISPATCH.
+
 L-UNSUPPORTED.
     EVALUATE va
         WHEN 1 CALL "unsupported" USING "class declarations\"
@@ -810,6 +862,10 @@ L-THROW.
         MOVE sk-h(g-sp) TO bx
         MOVE g-box(bx) TO g-stk(g-sp)
     END-IF
+    IF sk-t(g-sp) = T-UOBJ
+        CALL "unsupported" USING "throwing an object that is not an exception\"
+        GO TO DISPATCH
+    END-IF
     IF sk-t(g-sp) NOT = T-OBJECT
         CALL "rt_throw" USING "Error\" "Can only throw objects\"
         GO TO DISPATCH
@@ -828,6 +884,61 @@ L-METHOD.
     CALL "vm_method" USING va vb
     GO TO DISPATCH.
 
+*> NEWOBJ a: class number of a user class, b: argument count (see objs.cob)
+L-NEWOBJ.
+    CALL "vm_new_obj" USING va vb
+    GO TO DISPATCH.
+
+*> TAKERET a: 0 = assign by reference from a call, 1 = return by reference
+*> of a call, 2 = return of a non-variable. Binds to the box of a by-reference
+*> return when there is one (g-retbox), else boxes the value with a notice.
+L-TAKERET.
+    IF va NOT = 2 AND g-retbox > 0
+        MOVE T-REF TO sk-t(g-sp)
+        MOVE g-retbox TO sk-h(g-sp)
+        MOVE 0 TO sk-i(g-sp)
+        MOVE 0 TO g-retbox
+    ELSE
+        IF g-silence = 0
+            IF va = 0
+                CALL "rt_message" USING "Notice\"
+                    "Only variables should be assigned by reference\" g-line
+            ELSE
+                CALL "rt_message" USING "Notice\"
+                    "Only variable references should be returned by reference\" g-line
+            END-IF
+        END-IF
+        CALL "vm_box" USING g-stk(g-sp)
+    END-IF
+    GO TO DISPATCH.
+
+L-THROWERR.
+    *> va: constant holding the message of an Error for a by-reference argument
+    MOVE SPACES TO ref-msg
+    MOVE kn-i(va) TO l
+    IF l > 0 AND l < 256
+        MOVE g-heap(kn-h(va):l) TO ref-msg(1:l)
+    END-IF
+    MOVE "\" TO ref-msg(l + 1:1)
+    CALL "rt_throw" USING "Error\" ref-msg
+    GO TO DISPATCH.
+
+L-OBJCLASS.
+    *> $obj::class: the top value becomes the class name of the object
+    IF sk-t(g-sp) = T-REF
+        MOVE sk-h(g-sp) TO bx
+        MOVE g-box(bx) TO g-stk(g-sp)
+    END-IF
+    IF sk-t(g-sp) NOT = T-OBJECT
+        CALL "rt_throw" USING "Error\" "Cannot use ::class on a non-object\"
+        GO TO DISPATCH
+    END-IF
+    MOVE sk-h(g-sp) TO h
+    MOVE SPACES TO nm
+    CALL "exc_name" USING x-class(h) nm l
+    CALL "str_make" USING nm l g-stk(g-sp)
+    GO TO DISPATCH.
+
 L-INSTANCEOF.
     MOVE SPACES TO nm
     MOVE FUNCTION MIN(kn-i(va), 48) TO l
@@ -840,6 +951,10 @@ L-INSTANCEOF.
     IF sk-t(g-sp) = T-OBJECT
         MOVE sk-h(g-sp) TO h
         CALL "exc_isa" USING x-class(h) nm flag
+    END-IF
+    IF sk-t(g-sp) = T-UOBJ
+        MOVE sk-h(g-sp) TO h
+        CALL "obj_instanceof" USING h nm flag
     END-IF
     IF sk-t(g-sp) = T-CLOSURE AND FUNCTION LOWER-CASE(nm) = "closure"
         MOVE 1 TO flag
@@ -894,10 +1009,15 @@ WARN-UNDEF.
     DIVIDE vb BY 4 GIVING k REMAINDER n.
 
 FOREACH-BAD.
-    CALL "val_typename" USING g-stk(g-sp) nm
-    MOVE SPACES TO msg
-    STRING "foreach() argument must be of type array|object, " DELIMITED BY SIZE
-        nm DELIMITED BY "\"
-        " given\" DELIMITED BY SIZE INTO msg
-    CALL "rt_warn" USING msg.
+    IF sk-t(g-sp) = T-UOBJ
+        *> objects are iterable in PHP; not implemented, so stop rather than skip
+        CALL "unsupported" USING "foreach over objects\"
+    ELSE
+        CALL "val_typename" USING g-stk(g-sp) nm
+        MOVE SPACES TO msg
+        STRING "foreach() argument must be of type array|object, " DELIMITED BY SIZE
+            nm DELIMITED BY "\"
+            " given\" DELIMITED BY SIZE INTO msg
+        CALL "rt_warn" USING msg
+    END-IF.
 END PROGRAM vm_run.

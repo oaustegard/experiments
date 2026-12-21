@@ -142,6 +142,9 @@ PROCEDURE DIVISION USING cell.
     MOVE clos TO cl-closure(n)
     MOVE nm TO cl-name(n)
     MOVE 0 TO cl-refmask(n)
+    MOVE g-fp TO cl-fp(n)
+    MOVE g-line TO cl-line(n)
+    MOVE 0 TO cl-argc(n)
     IF kind = 1
         MOVE fn-refmask(fx) TO cl-refmask(n)
     END-IF
@@ -181,22 +184,29 @@ COPY "state.cpy".
 01 ed2    PIC Z(8)9.
 01 ed3    PIC Z(8)9.
 01 word   PIC X(10).
+LOCAL-STORAGE SECTION.
+01 mine   BINARY-LONG.   *> this activation's call entry (vm_invoke recurses)
 LINKAGE SECTION.
 01 p-flags BINARY-LONG.
 PROCEDURE DIVISION USING p-flags.
     IF g-ncl <= 0 GOBACK END-IF
     MOVE g-ncl TO n
-    SUBTRACT 1 FROM g-ncl
     MOVE cl-kind(n) TO kind
     MOVE cl-base(n) TO basev
     COMPUTE argc = g-sp - basev + 1
+    IF kind = 2
+        *> the builtin's entry stays on the call stack while it runs, so
+        *> that a stack trace can show it
+        MOVE argc TO cl-argc(n)
+        MOVE cl-name(n) TO nm
+        MOVE n TO mine
+        CALL "vm_builtin" USING basev argc nm
+        IF g-ncl = mine SUBTRACT 1 FROM g-ncl END-IF
+        GOBACK
+    END-IF
+    SUBTRACT 1 FROM g-ncl
     IF kind NOT = 1
-        IF kind = 2
-            MOVE cl-name(n) TO nm
-            CALL "vm_builtin" USING basev argc nm
-        ELSE
-            MOVE basev TO g-sp
-        END-IF
+        MOVE basev TO g-sp
         GOBACK
     END-IF
     MOVE cl-func(n) TO fx
@@ -225,6 +235,7 @@ PROCEDURE DIVISION USING p-flags.
     MOVE g-line TO fr-line(g-fp)
     MOVE p-flags TO fr-flags(g-fp)
     MOVE clos TO fr-closure(g-fp)
+    MOVE nl TO fr-nl(g-fp)
     IF fn-variad(fx) = 1
         *> the last parameter collects the remaining arguments
         CALL "arr_alloc" USING h
@@ -358,6 +369,7 @@ PROCEDURE DIVISION USING p-base p-argc p-name.
             p-name DELIMITED BY SPACE "()\" DELIMITED BY SIZE INTO msg
         CALL "rt_throw" USING "Error\" msg
     END-IF
+    MOVE BI-BASE TO my-base
     MOVE BI-RESULT TO g-stk(my-base)
     MOVE my-base TO g-sp
     GOBACK.
@@ -514,6 +526,10 @@ PROCEDURE DIVISION USING p-name p-argc.
     MOVE SPACES TO nm
     MOVE FUNCTION MIN(kn-i(p-name), 48) TO l
     IF l > 0 MOVE g-heap(kn-h(p-name):l) TO nm(1:l) END-IF
+    IF sk-t(base-v) = T-UOBJ
+        CALL "unsupported" USING "method call on an object of a user class\"
+        GOBACK
+    END-IF
     IF sk-t(base-v) NOT = T-OBJECT
         CALL "val_typename" USING g-stk(base-v) tn
         MOVE SPACES TO msg

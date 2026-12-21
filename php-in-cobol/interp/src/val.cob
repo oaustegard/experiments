@@ -61,7 +61,7 @@ PROCEDURE DIVISION USING a flag.
         WHEN T-ARRAY
             MOVE a-h TO n
             IF a-n(n) = 0 MOVE 0 TO flag ELSE MOVE 1 TO flag END-IF
-        WHEN T-OBJECT WHEN T-CLOSURE MOVE 1 TO flag
+        WHEN T-OBJECT WHEN T-CLOSURE WHEN T-UOBJ MOVE 1 TO flag
         WHEN OTHER MOVE 0 TO flag
     END-EVALUATE
     GOBACK.
@@ -76,6 +76,9 @@ COPY "defs.cpy".
 COPY "state.cpy".
 01 ed    PIC -(19)9.
 01 buf   PIC X(64).
+01 cn    PIC X(48).
+01 cnl   BINARY-LONG.
+01 msg   PIC X(160).
 01 l     BINARY-LONG.
 01 st    BINARY-LONG.
 01 prec  BINARY-LONG.
@@ -113,6 +116,15 @@ PROCEDURE DIVISION USING a o.
             CALL "str_make" USING buf l o
         WHEN T-OBJECT
             CALL "exc_string" USING a-h o
+        WHEN T-UOBJ
+            CALL "obj_class_name" USING a-h cn cnl
+            MOVE SPACES TO msg
+            STRING "Object of class " DELIMITED BY SIZE
+                cn(1:cnl) DELIMITED BY SIZE
+                " could not be converted to string\" DELIMITED BY SIZE INTO msg
+            CALL "rt_throw" USING "Error\" msg
+            MOVE 0 TO l
+            CALL "str_make" USING buf l o
         WHEN T-CLOSURE
             CALL "rt_throw" USING "Error\" "Object of class Closure could not be converted to string\"
             MOVE 0 TO l
@@ -329,6 +341,10 @@ PROCEDURE DIVISION USING a out.
             MOVE a-h TO n
             IF a-n(n) = 0 MOVE 0 TO out ELSE MOVE 1 TO out END-IF
         WHEN T-OBJECT WHEN T-CLOSURE MOVE 1 TO out
+        WHEN T-UOBJ
+            *> PHP warns here: not done yet
+            CALL "unsupported" USING "object to int conversion\"
+            MOVE 1 TO out
         WHEN OTHER MOVE 0 TO out
     END-EVALUATE
     GOBACK.
@@ -362,6 +378,9 @@ LINKAGE SECTION.
 PROCEDURE DIVISION USING a out.
     EVALUATE a-t
         WHEN T-FLOAT MOVE a-u TO out
+        WHEN T-UOBJ
+            CALL "unsupported" USING "object to float conversion\"
+            MOVE 0 TO out
         WHEN T-STRING
             CALL "val_numstr" USING a t st
             IF t-t = T-FLOAT
@@ -473,7 +492,7 @@ PROCEDURE DIVISION USING a b flag.
                 END-IF
             END-PERFORM
             MOVE 1 TO flag
-        WHEN T-CLOSURE WHEN T-OBJECT
+        WHEN T-CLOSURE WHEN T-OBJECT WHEN T-UOBJ
             IF a-h = b-h MOVE 1 TO flag END-IF
         WHEN OTHER
             MOVE 1 TO flag
@@ -530,6 +549,10 @@ LINKAGE SECTION.
 01 res BINARY-LONG.
 PROCEDURE DIVISION USING a b res.
     MOVE 0 TO res
+    IF a-t = T-UOBJ OR b-t = T-UOBJ
+        CALL "obj_cmp" USING a b res
+        GOBACK
+    END-IF
     IF a-t = T-INT AND b-t = T-INT
         IF a-i < b-i MOVE -1 TO res END-IF
         IF a-i > b-i MOVE 1 TO res END-IF

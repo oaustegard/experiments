@@ -15,6 +15,7 @@
 78 T-LOC     VALUE 11.
 78 T-APPEND  VALUE 12.
 78 T-ITER    VALUE 13.
+78 T-UOBJ   VALUE 14.   *> user class instance (h = index in g-uo)
 
 *> token types
 78 TK-EOF    VALUE 0.
@@ -110,6 +111,7 @@
 78 S-GOTO     VALUE 124.
 78 S-LABEL    VALUE 125.
 78 S-DECLARE  VALUE 126.
+78 S-PROPDECL VALUE 127.   *> static property of a class: n-a name, n-b default, n-v 1 static
 
 *> binary and unary operator codes (N-BIN/N-COMPOUND/N-UN n-v)
 78 B-ADD     VALUE 1.
@@ -223,3 +225,19 @@
 78 OP-NEWEXC     VALUE 81.
 78 OP-METHOD     VALUE 82.
 78 OP-INSTANCEOF VALUE 83.
+78 OP-TAKERET    VALUE 84.
+78 OP-THROWERR  VALUE 85.
+78 OP-OBJCLASS  VALUE 86.
+78 OP-NEWOBJ     VALUE 87.   *> a: class index, b: argument count; push a new object
+78 OP-DECLCLASS VALUE 88.   *> a: class index; the class statement runs
+78 OP-DECLSPROP VALUE 89.   *> a: class index, b: name constant; pops the default
+78 OP-PROPGET   VALUE 90.   *> a: 1 quiet; pops name, object; pushes the property
+78 OP-PROPSET   VALUE 91.   *> pops value, name, object; pushes the value
+78 OP-PROPLOC   VALUE 92.   *> pops name, object; pushes a location (T-LOC) of the property
+78 OP-SPROPLOC  VALUE 93.   *> a: class index; pops name; pushes a location of the static
+78 OP-SPROPGET  VALUE 94.   *> a: class index; pops name; pushes the static's value
+
+*> user class kinds (uc-kind)
+78 CK-PLAIN    VALUE 0.   *> empty class: declared with no body, can be created
+78 CK-BAD      VALUE 1.   *> anything else, or a duplicate name: fails when used
+78 CK-DATETIME VALUE 2.   *> built-in DateTime

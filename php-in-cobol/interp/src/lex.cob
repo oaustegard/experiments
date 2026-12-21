@@ -48,23 +48,52 @@ COPY "state.cpy".
 01 hd-now   BINARY-LONG.
 01 code1     BINARY-LONG.
 01 digit    BINARY-LONG.
+01 oct-bad  BINARY-LONG.
 01 ks       BINARY-LONG.
 01 byte1    BINARY-CHAR UNSIGNED.
 01 byte1x   REDEFINES byte1 PIC X.
+01 bad-msg   PIC X(128).
+01 hexdig    PIC X(16) VALUE "0123456789ABCDEF".
+*> brackets open at this point: the parser reports a bad one (see CHECK-BRACKET)
+01 bk-n      BINARY-LONG.
+01 bk-stk.
+   05 bk-ent OCCURS 1000 TIMES.
+      10 bk-ch   PIC X.
+      10 bk-line BINARY-LONG.
+01 bk-stop   BINARY-LONG.   *> 1 once a closing bracket is bad: lexing ends there
+01 bk-num    PIC Z(8)9.
 
 PROCEDURE DIVISION.
     MOVE 1 TO p ln
     MOVE g-srclen TO n
+    MOVE 0 TO g-brerr-tok bk-n bk-stop
     MOVE 1 TO msp
     MOVE 1 TO md-kind(1)
+    *> PHP CLI skips a first line that starts with "#!" (shebang), newline included
+    IF n >= 2 AND g-src(1:2) = "#!"
+        MOVE 1 TO i
+        PERFORM UNTIL i > n OR g-src(i:1) = x"0A"
+            ADD 1 TO i
+        END-PERFORM
+        IF i <= n
+            ADD 1 TO i
+            ADD 1 TO ln
+        END-IF
+        MOVE i TO p
+    END-IF
     PERFORM UNTIL p > n AND md-kind(msp) NOT = 3
         EVALUATE md-kind(msp)
             WHEN 1 PERFORM LEX-HTML
             WHEN 3 PERFORM LEX-STRBODY
             WHEN OTHER PERFORM LEX-PHP
         END-EVALUATE
-        IF g-halt NOT = 0 EXIT PERFORM END-IF
+        IF g-halt NOT = 0 OR bk-stop NOT = 0 EXIT PERFORM END-IF
     END-PERFORM
+    IF g-halt = 0 AND bk-stop = 0 AND bk-n > 0
+        *> a bracket still open at the end: the parser fails at the end of input
+        COMPUTE g-brerr-tok = g-ntok + 1
+        PERFORM BUILD-UNCLOSED
+    END-IF
     MOVE TK-EOF TO em-type
     MOVE 1 TO em-off
     MOVE 0 TO em-len
@@ -301,6 +330,17 @@ LEX-PHP.
             END-IF
         END-IF
     END-IF
+    IF chr1 < x"20" OR chr1 = x"7F"
+        *> a control character is no token: PHP's "unexpected character"
+        MOVE chr1n TO code1
+        DIVIDE code1 BY 16 GIVING digit REMAINDER ks
+        MOVE SPACES TO bad-msg
+        STRING "syntax error, unexpected character 0x"
+               hexdig(digit + 1:1) hexdig(ks + 1:1) "\"
+               DELIMITED BY SIZE INTO bad-msg
+        CALL "err_parse_msg" USING ln bad-msg
+        EXIT PARAGRAPH
+    END-IF
     EVALUATE TRUE
         WHEN c3 = "===" OR c3 = "!==" OR c3 = "<=>" OR c3 = "**=" OR c3 = "??="
                 OR c3 = "<<=" OR c3 = ">>=" OR c3 = "..." OR c3 = "?->"
@@ -355,6 +395,18 @@ LEX-NUMBER.
             MOVE g-src(p:1) TO chr1
             IF chr1 = "+" OR chr1 = "-" PERFORM LIT-ADD ADD 1 TO p END-IF
             PERFORM SCAN-DIGITS
+        END-IF
+    END-IF
+    *> a decimal integer with a leading 0 is octal: 8 and 9 are not digits there
+    IF em-type = TK-INT AND litn > 1 AND lit(1:1) = "0"
+            AND lit(2:1) >= "0" AND lit(2:1) <= "9"
+        MOVE 0 TO oct-bad
+        INSPECT lit(1:litn) TALLYING oct-bad FOR ALL "8" ALL "9"
+        IF oct-bad > 0
+            CALL "rt_message" USING "Parse error\" "Invalid numeric literal\" ln
+            MOVE 1 TO g-halt
+            MOVE 255 TO g-exit
+            EXIT PARAGRAPH
         END-IF
     END-IF
     PERFORM LIT-TEXT
@@ -697,14 +749,31 @@ LEX-ESCAPE.
             IF g-src(p:1) = "{"
                 ADD 1 TO p
                 MOVE 0 TO code1
+                MOVE 0 TO j
                 PERFORM UNTIL p > n OR g-src(p:1) = "}"
                     MOVE g-src(p:1) TO chr1
                     PERFORM HEXVAL
-                    IF digit >= 0 COMPUTE code1 = code1 * 16 + digit END-IF
+                    IF digit < 0 EXIT PERFORM END-IF
+                    IF code1 <= 1114111
+                        COMPUTE code1 = code1 * 16 + digit
+                    END-IF
                     ADD 1 TO p
+                    ADD 1 TO j
                 END-PERFORM
-                ADD 1 TO p
-                PERFORM PUT-UTF8
+                IF j = 0 OR p > n
+                    PERFORM BAD-UTF8
+                ELSE
+                    IF g-src(p:1) NOT = "}"
+                        PERFORM BAD-UTF8
+                    ELSE
+                        IF code1 > 1114111
+                            PERFORM BAD-TOOBIG
+                        ELSE
+                            ADD 1 TO p
+                            PERFORM PUT-UTF8
+                        END-IF
+                    END-IF
+                END-IF
             ELSE
                 MOVE "\" TO chr1 PERFORM LIT-ADD
                 MOVE "u" TO chr1 PERFORM LIT-ADD
@@ -732,6 +801,18 @@ LEX-ESCAPE.
                 IF nx = x"0A" ADD 1 TO ln END-IF
             END-IF
     END-EVALUATE.
+
+*> invalid \u{...}: PHP's parse error, then stop as err_parse does
+BAD-UTF8.
+    CALL "rt_message" USING "Parse error\" "Invalid UTF-8 codepoint escape sequence\" ln
+    MOVE 1 TO g-halt
+    MOVE 255 TO g-exit.
+
+BAD-TOOBIG.
+    CALL "rt_message" USING "Parse error\"
+        "Invalid UTF-8 codepoint escape sequence: Codepoint too large\" ln
+    MOVE 1 TO g-halt
+    MOVE 255 TO g-exit.
 
 PUT-UTF8.
     IF code1 < 128
@@ -818,7 +899,69 @@ EMIT-OP.
     MOVE op-text(1:op-len) TO g-heap(g-htop:op-len)
     ADD op-len TO g-htop
     MOVE TK-OP TO em-type
-    PERFORM EMIT.
+    PERFORM EMIT
+    IF op-len = 1 PERFORM CHECK-BRACKET END-IF.
+
+*> Brackets must nest: an opening one is pushed; a closing one must match the
+*> innermost open one. PHP reports the bad bracket where the parser stops, so
+*> the first bad one (or one still open at the end) is kept as g-brerr-tok, and
+*> g-brmsg says what is wrong. Lexing stops after a bad closing bracket.
+CHECK-BRACKET.
+    EVALUATE op-text(1:1)
+        WHEN "(" WHEN "[" WHEN "{"
+            IF bk-n >= 1000
+                CALL "unsupported" USING "brackets nested too deeply\"
+                EXIT PARAGRAPH
+            END-IF
+            ADD 1 TO bk-n
+            MOVE op-text(1:1) TO bk-ch(bk-n)
+            MOVE ln TO bk-line(bk-n)
+        WHEN ")" WHEN "]" WHEN "}"
+            EVALUATE TRUE
+                WHEN bk-n = 0
+                    PERFORM BUILD-UNMATCHED
+                    PERFORM SET-BAD
+                WHEN bk-ch(bk-n) = "(" AND op-text(1:1) = ")"
+                    SUBTRACT 1 FROM bk-n
+                WHEN bk-ch(bk-n) = "[" AND op-text(1:1) = "]"
+                    SUBTRACT 1 FROM bk-n
+                WHEN bk-ch(bk-n) = "{" AND op-text(1:1) = "}"
+                    SUBTRACT 1 FROM bk-n
+                WHEN OTHER
+                    PERFORM BUILD-MISMATCH
+                    PERFORM SET-BAD
+            END-EVALUATE
+    END-EVALUATE.
+
+*> the closing bracket just emitted is the bad token
+SET-BAD.
+    MOVE g-ntok TO g-brerr-tok
+    MOVE 1 TO bk-stop.
+
+BUILD-UNMATCHED.
+    MOVE SPACES TO g-brmsg
+    STRING "Unmatched '" op-text(1:1) "'\" DELIMITED BY SIZE INTO g-brmsg.
+
+BUILD-UNCLOSED.
+    MOVE SPACES TO g-brmsg
+    IF bk-line(bk-n) = ln
+        STRING "Unclosed '" bk-ch(bk-n) "'\" DELIMITED BY SIZE INTO g-brmsg
+    ELSE
+        MOVE bk-line(bk-n) TO bk-num
+        STRING "Unclosed '" bk-ch(bk-n) "' on line " FUNCTION TRIM(bk-num) "\"
+            DELIMITED BY SIZE INTO g-brmsg
+    END-IF.
+
+BUILD-MISMATCH.
+    MOVE SPACES TO g-brmsg
+    IF bk-line(bk-n) = ln
+        STRING "Unclosed '" bk-ch(bk-n) "' does not match '" op-text(1:1) "'\"
+            DELIMITED BY SIZE INTO g-brmsg
+    ELSE
+        MOVE bk-line(bk-n) TO bk-num
+        STRING "Unclosed '" bk-ch(bk-n) "' on line " FUNCTION TRIM(bk-num)
+            " does not match '" op-text(1:1) "'\" DELIMITED BY SIZE INTO g-brmsg
+    END-IF.
 
 EMIT.
     IF g-ntok >= 299999

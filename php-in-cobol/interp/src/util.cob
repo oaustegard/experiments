@@ -368,14 +368,46 @@ END PROGRAM rt_message.
 
 *> rt_warn msg: E_WARNING at the current line
 IDENTIFICATION DIVISION.
-PROGRAM-ID. rt_warn.
+PROGRAM-ID. rt_warn IS RECURSIVE.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
+LOCAL-STORAGE SECTION.
+COPY "cell.cpy" REPLACING ==:X:== BY ==hres==.
+01 hargs.
+   05 ha OCCURS 4 TIMES.
+      10 ha-t BINARY-LONG.
+      10 ha-h BINARY-LONG.
+      10 ha-i BINARY-DOUBLE SIGNED.
+01 ml BINARY-LONG.
+01 nargs BINARY-LONG.
 LINKAGE SECTION.
 01 msg PIC X(4096).
 PROCEDURE DIVISION USING msg.
+    IF g-errh-on = 1 AND g-errh-busy = 0
+        *> call the user error handler (E_WARNING, message, file, line)
+        MOVE 0 TO ml
+        PERFORM UNTIL ml >= 4000 OR msg(ml + 1:1) = "\"
+            ADD 1 TO ml
+        END-PERFORM
+        MOVE T-INT TO ha-t(1)
+        MOVE 0 TO ha-h(1)
+        MOVE 2 TO ha-i(1)
+        MOVE T-STRING TO ha-t(2)
+        CALL "str_make" USING msg ml ha(2)
+        MOVE T-STRING TO ha-t(3)
+        CALL "str_make" USING g-filepath g-filelen ha(3)
+        MOVE T-INT TO ha-t(4)
+        MOVE 0 TO ha-h(4)
+        MOVE g-line TO ha-i(4)
+        MOVE 4 TO nargs
+        MOVE 1 TO g-errh-busy
+        CALL "vm_call" USING g-errh nargs hargs hres
+        MOVE 0 TO g-errh-busy
+        IF g-halt NOT = 0 GOBACK END-IF
+        IF hres-t NOT = T-FALSE GOBACK END-IF
+    END-IF
     IF g-silence = 0
         CALL "rt_message" USING "Warning\" msg g-line
     END-IF
@@ -460,14 +492,37 @@ COPY "state.cpy".
 LINKAGE SECTION.
 01 lineno BINARY-LONG.
 PROCEDURE DIVISION USING lineno.
-    IF g-halt = 0
-        CALL "rt_message" USING "Parse error\" "syntax error, unexpected token\" lineno
+    IF g-halt = 0 AND g-evalp = 0
         DISPLAY "UNSUPPORTED: parse error at line " lineno UPON SYSERR
     END-IF
+    CALL "err_parse_msg" USING lineno "syntax error, unexpected token\"
+    GOBACK.
+END PROGRAM err_parse.
+
+*> err_parse_msg lineno msg: a syntax error with its message (msg ends with a
+*> backslash). A script stops with "Parse error"; code from eval throws a
+*> catchable ParseError instead, with the line inside the eval'd code.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. err_parse_msg.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY "defs.cpy".
+COPY "state.cpy".
+LINKAGE SECTION.
+01 lineno BINARY-LONG.
+01 msg    PIC X(128).
+PROCEDURE DIVISION USING lineno msg.
+    IF g-halt NOT = 0 GOBACK END-IF
+    IF g-evalp NOT = 0
+        MOVE lineno TO g-line
+        CALL "rt_throw" USING "ParseError\" msg
+        GOBACK
+    END-IF
+    CALL "rt_message" USING "Parse error\" msg lineno
     MOVE 1 TO g-halt
     MOVE 255 TO g-exit
     GOBACK.
-END PROGRAM err_parse.
+END PROGRAM err_parse_msg.
 
 *> unsupported "what\": a missing interpreter feature. Reports on stderr (the
 *> test runner clusters failures by this) and stops.

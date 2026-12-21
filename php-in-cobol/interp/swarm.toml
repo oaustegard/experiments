@@ -1,0 +1,44 @@
+project = "phpcob"
+
+[tests]
+command = ["python3", "tests/run.py", "--suite", "{suites}", "--jobs", "{jobs}", "--json", "{out}", "--quiet", "--skip-oop"]
+filter_args = ["--filter", "{glob}"]
+filter_escape = "fnmatch"
+suites = ["local", "lang", "zend", "strings", "array", "math", "general"]
+suites_dir = "tests/suites"      # none: any change under tests/ is a full refresh
+tests_tree = "tests"
+link_untracked = []
+source_root = "tests/manifest"
+
+[paths]
+code = ["src/", "copy/"]
+allowed = ["docs/CONTRACT.md"]
+forbidden = ["tests/", "build.py", "swarm.toml", "swarm/"]
+
+[queue]
+ladder = [["local", 6], ["lang", 5], ["strings", 4], ["array", 4], ["zend", 3], ["math", 3], ["general", 3]]
+feature_after = 2
+
+[gate]
+always_suites = ["local"]
+cheap_suites = ["local"]
+batch = 4
+sample = 100000                  # no sampling: every passing test is rerun
+sweep_lag = 0
+quick_every = 0
+
+[worker]
+system_prompt = "swarm/worker_prompt.md"
+model = "haiku"
+timeout = 900
+per_task_usd = 0.15
+feature_timeout = 1800
+feature_usd = 0.60
+effort_ladder = ["", "high", "xhigh"]
+deny = ["Bash(php:*)", "Bash(curl:*)", "Bash(wget:*)", "Bash(git commit:*)", "Bash(git push:*)", "Bash(git checkout:*)", "Bash(git reset:*)", "Bash(git stash:*)", "Bash(git clean:*)"]
+repro_command = "python3 tests/run.py --show '{test}'"
+preflight_files = ["tests/run.py", "docs/CONTRACT.md"]
+
+[run]
+concurrency = 10
+idle_max = 120

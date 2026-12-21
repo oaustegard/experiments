@@ -79,6 +79,9 @@
    05 filler PIC X(32) VALUE "unhandledmatcherror".
    05 filler PIC X(32) VALUE "UnhandledMatchError".
    05 filler PIC 9(4) VALUE 3.
+   05 filler PIC X(32) VALUE "assertionerror".
+   05 filler PIC X(32) VALUE "AssertionError".
+   05 filler PIC 9(4) VALUE 3.
    05 filler PIC X(32) VALUE "".
    05 filler PIC X(32) VALUE "".
    05 filler PIC 9(4) VALUE 0.

@@ -58,9 +58,17 @@ COPY "tk.cpy".
 01 alt   BINARY-LONG.
 01 depth BINARY-LONG.
 01 save-pos BINARY-LONG.
+01 cnode   BINARY-LONG.
+01 cbad    BINARY-LONG.
+01 mstat   BINARY-LONG.
+01 item    BINARY-LONG.
 01 cidx  BINARY-LONG.
 01 tl    BINARY-LONG.
 01 catch-types PIC X(256).
+01 ck      BINARY-LONG.
+01 cnl     BINARY-LONG.
+01 clsn    BINARY-LONG.
+01 cname   PIC X(48).
 LINKAGE SECTION.
 01 out-node BINARY-LONG.
 PROCEDURE DIVISION USING out-node.
@@ -549,17 +557,107 @@ PS-TRY.
     END-IF.
 
 PS-CLASS.
-    *> classes are not supported yet: skip the whole declaration
+    *> class Name { static $p = expr; ... }: the class is registered when its
+    *> header has been read (cls_add), so `new` can name it anywhere. A body with
+    *> only static property declarations is CK-PLAIN (cg_classdecl declares them);
+    *> anything else is CK-BAD: its declaration and its `new` are refused.
+    *> S-CLASS: n-v = class index, n-b = first static property declaration
+    *> (S-PROPDECL, linked by n-next).
     MOVE S-CLASS TO new-kind PERFORM NEW-NODE MOVE new-idx TO me
     MOVE me TO out-node
+    MOVE me TO cnode
+    MOVE 0 TO ck cnl cbad clsn prevn n-v(me) n-b(me)
+    MOVE SPACES TO cname
     PERFORM UNTIL cur-type = TK-EOF OR (cur-type = TK-OP AND cur-text = "{")
+        IF cur-type = TK-IDENT
+            EVALUATE TRUE
+                WHEN cur-text = "final" CONTINUE
+                WHEN cur-text = "class" AND cnl = 0
+                    PERFORM TK-NEXT
+                    IF cur-type = TK-IDENT AND cur-len <= 48
+                        MOVE cur-len TO cnl
+                        MOVE g-heap(cur-off:cur-len) TO cname(1:cur-len)
+                    ELSE
+                        MOVE 1 TO ck
+                    END-IF
+                WHEN OTHER MOVE 1 TO ck
+            END-EVALUATE
+        END-IF
         PERFORM TK-NEXT
     END-PERFORM
+    PERFORM TK-NEXT
+    PERFORM UNTIL cur-type = TK-EOF OR (cur-type = TK-OP AND cur-text = "}")
+        PERFORM PS-MEMBER
+    END-PERFORM
+    MOVE "}" TO want PERFORM EXPECT
+    IF ck = 0 AND cbad = 0
+        CALL "cls_add" USING cname cnl CK-PLAIN clsn
+    ELSE
+        CALL "cls_add" USING cname cnl CK-BAD clsn
+    END-IF
+    MOVE clsn TO n-v(me).
+
+*> one member of a class body: static $p = expr, [, $q ...]; is kept.
+*> Anything else in the body makes the class CK-BAD (cbad).
+PS-MEMBER.
+    MOVE 0 TO mstat
+    PERFORM UNTIL cur-type NOT = TK-IDENT
+        MOVE FUNCTION LOWER-CASE(cur-text) TO kw
+        IF kw = "static" MOVE 1 TO mstat END-IF
+        IF kw NOT = "public" AND kw NOT = "private" AND kw NOT = "protected"
+                AND kw NOT = "static" AND kw NOT = "var" AND kw NOT = "readonly"
+            EXIT PERFORM
+        END-IF
+        PERFORM TK-NEXT
+    END-PERFORM
+    IF cur-type = TK-VAR
+        IF mstat = 0 MOVE 1 TO cbad END-IF
+        PERFORM UNTIL cur-type NOT = TK-VAR
+            MOVE S-PROPDECL TO new-kind PERFORM NEW-NODE MOVE new-idx TO item
+            CALL "const_str" USING g-heap(cur-off:1) cur-len n-a(item)
+            MOVE mstat TO n-v(item)
+            PERFORM TK-NEXT
+            IF cur-type = TK-OP AND cur-text = "="
+                PERFORM TK-NEXT
+                CALL "ps_expr" USING 0 e1
+                PERFORM TK-LOAD
+                MOVE e1 TO n-b(item)
+            END-IF
+            IF prevn = 0
+                MOVE item TO n-b(cnode)
+            ELSE
+                MOVE item TO n-next(prevn)
+            END-IF
+            MOVE item TO prevn
+            IF cur-type = TK-OP AND cur-text = ","
+                PERFORM TK-NEXT
+            ELSE
+                EXIT PERFORM
+            END-IF
+        END-PERFORM
+        PERFORM END-STMT
+    ELSE
+        *> methods, constants, traits: not supported; skip the member
+        MOVE 1 TO cbad
+        PERFORM SKIP-MEMBER
+    END-IF.
+
+SKIP-MEMBER.
     MOVE 0 TO depth
-    PERFORM WITH TEST AFTER UNTIL depth = 0 OR cur-type = TK-EOF
+    PERFORM UNTIL cur-type = TK-EOF
         IF cur-type = TK-OP AND cur-text = "{" ADD 1 TO depth END-IF
-        IF cur-type = TK-OP AND cur-text = "}" SUBTRACT 1 FROM depth END-IF
-        IF cur-type = TK-PSTART ADD 0 TO depth END-IF
+        IF cur-type = TK-OP AND cur-text = "}"
+            IF depth = 0 EXIT PERFORM END-IF
+            SUBTRACT 1 FROM depth
+            IF depth = 0
+                PERFORM TK-NEXT
+                EXIT PERFORM
+            END-IF
+        END-IF
+        IF cur-type = TK-OP AND cur-text = ";" AND depth = 0
+            PERFORM TK-NEXT
+            EXIT PERFORM
+        END-IF
         PERFORM TK-NEXT
     END-PERFORM.
 

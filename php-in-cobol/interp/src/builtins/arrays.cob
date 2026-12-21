@@ -140,6 +140,59 @@ PROCEDURE DIVISION USING BI-CALL.
     GOBACK.
 END PROGRAM bi_array_push.
 
+*> arr_relink handle: after an in-place shift or unshift, renumber the integer
+*> keys from 0 in slot order and rebuild the hash chains. Slots keep their
+*> places (deleted ones stay), so slot indexes held by iterators stay valid.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. arr_relink.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY "defs.cpy".
+COPY "state.cpy".
+01 i    BINARY-LONG.
+01 slot BINARY-LONG.
+01 b    BINARY-LONG.
+01 nxt  BINARY-DOUBLE SIGNED.
+01 k.
+   05 k-t BINARY-LONG.
+   05 k-h BINARY-LONG.
+   05 k-i BINARY-DOUBLE SIGNED.
+LINKAGE SECTION.
+01 h BINARY-LONG.
+PROCEDURE DIVISION USING h.
+    IF a-flags(h) >= 2 SUBTRACT 2 FROM a-flags(h) END-IF
+    PERFORM VARYING i FROM 0 BY 1 UNTIL i >= a-cap(h)
+        MOVE 0 TO g-bkt(a-base(h) + i)
+    END-PERFORM
+    MOVE 0 TO nxt
+    PERFORM VARYING i FROM 0 BY 1 UNTIL i >= a-used(h)
+        COMPUTE slot = a-base(h) + i
+        IF e-kt(slot) = 1
+            MOVE nxt TO e-ki(slot)
+            ADD 1 TO nxt
+        END-IF
+    END-PERFORM
+    MOVE nxt TO a-next(h)
+    PERFORM VARYING i FROM 0 BY 1 UNTIL i >= a-used(h)
+        COMPUTE slot = a-base(h) + i
+        IF e-kt(slot) NOT = 0
+            IF e-kt(slot) = 1
+                MOVE T-INT TO k-t
+                MOVE 0 TO k-h
+            ELSE
+                MOVE T-STRING TO k-t
+                MOVE e-kh(slot) TO k-h
+            END-IF
+            MOVE e-ki(slot) TO k-i
+            CALL "arr_hash" USING k a-cap(h) b
+            ADD a-base(h) TO b
+            MOVE g-bkt(b) TO e-next(slot)
+            MOVE slot TO g-bkt(b)
+        END-IF
+    END-PERFORM
+    GOBACK.
+END PROGRAM arr_relink.
+
 *> array_pop (mode 1) and array_shift (mode 2)
 IDENTIFICATION DIVISION.
 PROGRAM-ID. array_take.
@@ -181,28 +234,20 @@ PROCEDURE DIVISION USING BI-CALL p-mode.
         CALL "arr_del" USING h kv
         MOVE 0 TO a-pos(h)
     ELSE
-        *> shift renumbers the integer keys
-        CALL "arr_alloc" USING h2
+        *> shift works in place and keeps the slot positions, so a by-ref
+        *> foreach over this array carries on at the next element
         MOVE 0 TO taken
-        PERFORM VARYING i FROM 0 BY 1 UNTIL i >= a-used(h)
+        PERFORM VARYING i FROM 0 BY 1 UNTIL i >= a-used(h) OR taken = 1
             COMPUTE slot = a-base(h) + i
             IF e-kt(slot) NOT = 0
-                IF taken = 0
-                    MOVE 1 TO taken
-                    CALL "val_deref" USING e-val(slot) v
-                ELSE
-                    IF e-kt(slot) = 1
-                        CALL "arr_append" USING h2 e-val(slot) st
-                    ELSE
-                        CALL "arr_key" USING slot kv
-                        CALL "arr_find" USING h2 kv st
-                        CALL "arr_insert" USING h2 kv st
-                        MOVE e-val(slot) TO e-val(st)
-                    END-IF
-                END-IF
+                MOVE 1 TO taken
+                CALL "val_deref" USING e-val(slot) v
+                CALL "arr_key" USING slot kv
+                CALL "arr_del" USING h kv
             END-IF
         END-PERFORM
-        MOVE h2 TO arr-h
+        CALL "arr_relink" USING h
+        MOVE 0 TO a-pos(h)
     END-IF
     MOVE v TO BI-RESULT
     GOBACK.

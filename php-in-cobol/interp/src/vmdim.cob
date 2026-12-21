@@ -137,11 +137,18 @@ STRING-OFFSET.
     MOVE 0 TO st
     IF q-t = T-STRING
         CALL "val_numstr" USING keyc ns st
-        IF st NOT = 0 OR ns-t NOT = T-INT
+        IF st = 1 AND ns-t = T-INT
+            *> leading-numeric key ("0idx"): warning, then use the integer
             IF p-quiet = 0
-                CALL "rt_throw" USING "TypeError\" "Cannot access offset of type string on string\"
+                CALL "rt_warn" USING "Illegal string offset\"
             END-IF
-            EXIT PARAGRAPH
+        ELSE
+            IF st NOT = 0 OR ns-t NOT = T-INT
+                IF p-quiet = 0
+                    CALL "rt_throw" USING "TypeError\" "Cannot access offset of type string on string\"
+                END-IF
+                EXIT PARAGRAPH
+            END-IF
         END-IF
         MOVE ns-i TO ofs
     ELSE
@@ -406,7 +413,7 @@ STRING-SET.
     IF sk-t(ki) = T-STRING
         CALL "val_numstr" USING g-stk(ki) ns st
         IF st NOT = 0 OR ns-t NOT = T-INT
-            CALL "rt_throw" USING "TypeError\" "Cannot access offset of type string on string\"
+            CALL "rt_warn" USING "Illegal string offset\"
             EXIT PARAGRAPH
         END-IF
         MOVE ns-i TO ofs
@@ -551,6 +558,10 @@ PROCEDURE DIVISION USING cell p-mode p-out.
             ELSE
                 IF opc = B-ADD
                     CALL "vm_str_inc" USING cell
+                ELSE
+                    IF c-i > 0
+                        CALL "rt_deprecated" USING "Decrement on non-numeric string has no effect and is deprecated\"
+                    END-IF
                 END-IF
             END-IF
         WHEN T-ARRAY WHEN T-CLOSURE
@@ -790,11 +801,16 @@ PROCEDURE DIVISION USING p-nkeys.
         MOVE c-h TO sk-h(loc)
         MOVE 0 TO sk-i(loc)
     ELSE
-        CALL "val_typename" USING cell tn
-        MOVE SPACES TO msg
-        STRING "foreach() argument must be of type array|object, " DELIMITED BY SIZE
-            tn DELIMITED BY "\" " given\" DELIMITED BY SIZE INTO msg
-        CALL "rt_warn" USING msg
+        IF c-t = T-UOBJ
+            *> objects are iterable in PHP; not implemented, so stop rather than skip
+            CALL "unsupported" USING "foreach over objects\"
+        ELSE
+            CALL "val_typename" USING cell tn
+            MOVE SPACES TO msg
+            STRING "foreach() argument must be of type array|object, " DELIMITED BY SIZE
+                tn DELIMITED BY "\" " given\" DELIMITED BY SIZE INTO msg
+            CALL "rt_warn" USING msg
+        END-IF
         MOVE T-NULL TO sk-t(loc)
     END-IF
     GOBACK.

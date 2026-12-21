@@ -38,7 +38,7 @@ PROCEDURE DIVISION USING BI-CALL p-code.
             IF v-t = T-INT OR v-t = T-FLOAT OR v-t = T-STRING OR v-t = T-TRUE OR v-t = T-FALSE
                 MOVE 1 TO flag
             END-IF
-        WHEN 9 IF v-t = T-CLOSURE OR v-t = T-OBJECT MOVE 1 TO flag END-IF
+        WHEN 9 IF v-t = T-CLOSURE OR v-t = T-OBJECT OR v-t = T-UOBJ MOVE 1 TO flag END-IF
     END-EVALUATE
     CALL "bi_ret_bool" USING BI-CALL flag
     GOBACK.

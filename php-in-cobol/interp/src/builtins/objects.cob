@@ -22,6 +22,8 @@ PROCEDURE DIVISION USING BI-CALL.
     EVALUATE v-t
         WHEN T-OBJECT
             CALL "exc_name" USING x-class(v-h) nm l
+        WHEN T-UOBJ
+            CALL "obj_class_name" USING v-h nm l
         WHEN T-CLOSURE
             MOVE "Closure" TO nm
             MOVE 7 TO l

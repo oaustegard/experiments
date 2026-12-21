@@ -127,6 +127,17 @@ COPY "state.cpy".
 01 ln-ed PIC Z(9)9.
 01 lnl   BINARY-LONG.
 01 ed    PIC X(10).
+COPY "cell.cpy" REPLACING ==:X:== BY ==exh==.
+01 ex-argc BINARY-LONG VALUE 1.
+01 ex-args.
+   05 ex-arg OCCURS 16 TIMES.
+      10 ex-arg-t BINARY-LONG.
+      10 ex-arg-h BINARY-LONG.
+      10 ex-arg-i BINARY-DOUBLE SIGNED.
+01 ex-res.
+   05 ex-res-t BINARY-LONG.
+   05 ex-res-h BINARY-LONG.
+   05 ex-res-i BINARY-DOUBLE SIGNED.
 LINKAGE SECTION.
 01 p-h BINARY-LONG.
 PROCEDURE DIVISION USING p-h.
@@ -136,12 +147,41 @@ PROCEDURE DIVISION USING p-h.
         MOVE 2 TO g-halt
         GOBACK
     END-IF
+    IF g-exh-set NOT = 0
+        *> uncaught with a user handler: call it with the object, then stop
+        MOVE g-exh-t TO exh-t
+        MOVE g-exh-h TO exh-h
+        MOVE g-exh-i TO exh-i
+        MOVE T-OBJECT TO ex-arg-t(1)
+        MOVE p-h TO ex-arg-h(1)
+        MOVE 0 TO ex-arg-i(1)
+        MOVE 1 TO ex-argc
+        CALL "vm_call" USING exh ex-argc ex-args ex-res
+        IF g-halt = 0
+            MOVE 1 TO g-halt
+            MOVE 255 TO g-exit
+        END-IF
+        GOBACK
+    END-IF
     CALL "exc_name" USING x-class(p-h) nm nl
     MOVE xm-i(p-h) TO ml
     MOVE x-line(p-h) TO ln-ed
     MOVE FUNCTION TRIM(ln-ed) TO ed
     MOVE 0 TO lnl
     INSPECT ed TALLYING lnl FOR CHARACTERS BEFORE INITIAL SPACE
+    IF nm(1:nl) = "ParseError"
+        *> an uncaught ParseError is printed as a parse error
+        CALL "out_text" USING x"0A" & "Parse error: \"
+        CALL "out_str" USING x-msg(p-h)
+        CALL "out_text" USING " in \"
+        CALL "out_bytes" USING g-filepath g-filelen
+        CALL "out_text" USING " on line \"
+        CALL "out_bytes" USING ed lnl
+        CALL "out_text" USING x"0A" & "\"
+        MOVE 1 TO g-halt
+        MOVE 255 TO g-exit
+        GOBACK
+    END-IF
     CALL "out_text" USING x"0A" & "Fatal error: Uncaught \"
     CALL "out_bytes" USING nm nl
     IF ml > 0
@@ -152,7 +192,9 @@ PROCEDURE DIVISION USING p-h.
     CALL "out_bytes" USING g-filepath g-filelen
     CALL "out_text" USING ":\"
     CALL "out_bytes" USING ed lnl
-    CALL "out_text" USING x"0A" & "Stack trace:" & x"0A" & "#0 {main}" & x"0A" & "  thrown in \"
+    CALL "out_text" USING x"0A" & "Stack trace:" & x"0A" & "\"
+    CALL "exc_trace"
+    CALL "out_text" USING "  thrown in \"
     CALL "out_bytes" USING g-filepath g-filelen
     CALL "out_text" USING " on line \"
     CALL "out_bytes" USING ed lnl

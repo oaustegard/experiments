@@ -166,6 +166,11 @@ TWO-NUMBERS.
     CALL "val_num" USING x nx sx
     CALL "val_num" USING y ny sy
     IF sx >= 2 OR sy >= 2
+        IF x-t = T-UOBJ OR y-t = T-UOBJ
+            *> the message would need the class name: not done yet
+            CALL "unsupported" USING "arithmetic on an object of a user class\"
+            EXIT PARAGRAPH
+        END-IF
         CALL "val_typename" USING x tn1
         CALL "val_typename" USING y tn2
         PERFORM SET-OPSYM
@@ -518,7 +523,11 @@ PROCEDURE DIVISION USING p-op cell.
         WHEN U-NEG WHEN U-PLUS
             CALL "val_num" USING cell n st
             IF st >= 2
-                CALL "rt_throw" USING "TypeError\" "Unsupported operand types\"
+                IF c-t = T-UOBJ
+                    CALL "unsupported" USING "arithmetic on an object of a user class\"
+                ELSE
+                    CALL "rt_throw" USING "TypeError\" "Unsupported operand types\"
+                END-IF
             END-IF
             IF st = 1 CALL "rt_warn" USING "A non-numeric value encountered\" END-IF
             MOVE n TO cell
@@ -607,6 +616,11 @@ PROCEDURE DIVISION USING p-type cell.
         WHEN T-ARRAY
             IF c-t NOT = T-ARRAY
                 MOVE cell TO v
+                IF v-t = T-UOBJ OR v-t = T-OBJECT
+                    *> an object becomes its properties in PHP: not done yet
+                    CALL "unsupported" USING "object to array cast\"
+                    GOBACK
+                END-IF
                 CALL "arr_alloc" USING h
                 IF v-t NOT = T-NULL
                     CALL "arr_append" USING h v st

@@ -367,12 +367,33 @@ DO-ARROW.
             CALL "ps_primary" USING a
             MOVE a TO n-b(item)
         ELSE
-            MOVE "{" TO want PERFORM EXPECT
-            MOVE 0 TO bp
-            CALL "ps_expr" USING bp a
+            IF cur-type = TK-OP AND cur-text = "$"
+                *> $obj->${expr}: the $ is a token of its own, and the name is the
+                *> value of the variable named by expr (a variable variable)
+                PERFORM TK-NEXT
+                IF cur-type = TK-VAR
+                    *> $obj->$$n is $obj->${$n}
+                    CALL "ps_primary" USING a
+                    PERFORM TK-LOAD
+                ELSE
+                    MOVE "{" TO want PERFORM EXPECT
+                    MOVE 0 TO bp
+                    CALL "ps_expr" USING bp a
+                    PERFORM TK-LOAD
+                    MOVE "}" TO want PERFORM EXPECT
+                END-IF
+                MOVE N-VARVAR TO new-kind PERFORM NEW-NODE
+                MOVE a TO n-a(new-idx)
+                MOVE new-idx TO a
+            ELSE
+                *> $obj->{expr}
+                MOVE "{" TO want PERFORM EXPECT
+                MOVE 0 TO bp
+                CALL "ps_expr" USING bp a
+                PERFORM TK-LOAD
+                MOVE "}" TO want PERFORM EXPECT
+            END-IF
             MOVE a TO n-b(item)
-            PERFORM TK-LOAD
-            MOVE "}" TO want PERFORM EXPECT
         END-IF
     END-IF
     PERFORM TK-LOAD
@@ -393,9 +414,28 @@ DO-DOUBLE-COLON.
         CALL "const_str" USING g-heap(cur-off:1) cur-len n-v(item)
         PERFORM TK-NEXT
     ELSE
-        IF cur-type = TK-IDENT
-            CALL "const_str" USING g-heap(cur-off:1) cur-len n-v(item)
+        IF cur-type = TK-OP AND cur-text = "$"
+            *> C::${expr}: the static property name is computed (n-b)
+            MOVE N-SPROP TO n-kind(item)
             PERFORM TK-NEXT
+            IF cur-type = TK-VAR
+                *> C::$$n is C::${$n}: the name is the value of $n
+                CALL "ps_primary" USING a
+                MOVE a TO n-b(item)
+                PERFORM TK-LOAD
+            ELSE
+                MOVE "{" TO want PERFORM EXPECT
+                MOVE 0 TO bp
+                CALL "ps_expr" USING bp a
+                MOVE a TO n-b(item)
+                PERFORM TK-LOAD
+                MOVE "}" TO want PERFORM EXPECT
+            END-IF
+        ELSE
+            IF cur-type = TK-IDENT
+                CALL "const_str" USING g-heap(cur-off:1) cur-len n-v(item)
+                PERFORM TK-NEXT
+            END-IF
         END-IF
     END-IF
     IF cur-type = TK-OP AND cur-text = "("
