@@ -84,6 +84,8 @@ COPY "state.cpy".
 01 two-n BINARY-LONG VALUE 2.
 01 ok    BINARY-LONG.
 01 h     BINARY-LONG.
+01 total BINARY-LONG.
+COPY "cell.cpy" REPLACING ==:X:== BY ==m==.
 LINKAGE SECTION.
 COPY "bicall.cpy".
 PROCEDURE DIVISION USING BI-CALL.
@@ -92,6 +94,19 @@ PROCEDURE DIVISION USING BI-CALL.
     IF ok = 0 GOBACK END-IF
     CALL "bi_array_arg" USING BI-CALL one-n h ok
     IF ok = 0 GOBACK END-IF
+    IF BI-ARGC >= 2
+        CALL "bi_arg" USING BI-CALL two-n m
+        IF m-t = T-INT AND m-i NOT = 0 AND m-i NOT = 1
+            CALL "rt_throw" USING "ValueError\" "count(): Argument #2 ($mode) must be either COUNT_NORMAL or COUNT_RECURSIVE\"
+            GOBACK
+        END-IF
+        IF (m-t = T-INT AND m-i = 1) OR m-t = T-TRUE
+            MOVE 0 TO total
+            CALL "bi_count_rec" USING h total
+            CALL "bi_ret_len" USING BI-CALL total
+            GOBACK
+        END-IF
+    END-IF
     CALL "bi_ret_len" USING BI-CALL a-n(h)
     GOBACK.
 END PROGRAM bi_count.
@@ -300,23 +315,55 @@ COPY "cell.cpy" REPLACING ==:X:== BY ==v==.
 01 slot  BINARY-LONG.
 01 ok    BINARY-LONG.
 01 st    BINARY-LONG.
+COPY "cell.cpy" REPLACING ==:X:== BY ==needle==.
+COPY "cell.cpy" REPLACING ==:X:== BY ==sv==.
+01 two-n   BINARY-LONG VALUE 2.
+01 three-n BINARY-LONG VALUE 3.
+01 strict-f BINARY-LONG.
+01 srch-on   BINARY-LONG.
+01 hit      BINARY-LONG.
+01 scanned  BINARY-LONG.
 LINKAGE SECTION.
 COPY "bicall.cpy".
 01 p-mode BINARY-LONG.
 PROCEDURE DIVISION USING BI-CALL p-mode.
     CALL "bi_array_arg" USING BI-CALL one-n h ok
     IF ok = 0 GOBACK END-IF
+    *> array_keys($a, $srch-on, $strict): keep only the keys whose value matches
+    MOVE 0 TO srch-on
+    IF p-mode = 1 AND BI-ARGC >= 2
+        MOVE 1 TO srch-on
+        CALL "bi_arg" USING BI-CALL two-n needle
+        MOVE 0 TO strict-f
+        IF BI-ARGC >= 3
+            CALL "bi_arg" USING BI-CALL three-n sv
+            CALL "val_bool" USING sv strict-f
+        END-IF
+    END-IF
     CALL "arr_alloc" USING h2
+    MOVE 0 TO scanned
     PERFORM VARYING i FROM 0 BY 1 UNTIL i >= a-used(h)
         COMPUTE slot = a-base(h) + i
         IF e-kt(slot) NOT = 0
-            IF p-mode = 1
-                CALL "arr_key" USING slot v
-            ELSE
+            MOVE 1 TO hit
+            IF srch-on = 1
                 CALL "val_deref" USING e-val(slot) v
-                CALL "arr_share" USING v
+                IF strict-f = 1
+                    CALL "val_ident" USING needle v hit
+                ELSE
+                    CALL "val_eq" USING needle v hit
+                END-IF
             END-IF
-            CALL "arr_append" USING h2 v st
+            IF hit = 1
+                IF p-mode = 1
+                    CALL "arr_key" USING slot v
+                ELSE
+                    *> a reference with another holder is kept, so var_dump shows &
+                    CALL "arr_elem_val" USING slot h v scanned
+                    CALL "arr_share" USING v
+                END-IF
+                CALL "arr_append" USING h2 v st
+            END-IF
         END-IF
     END-PERFORM
     MOVE T-ARRAY TO R-T
@@ -471,6 +518,15 @@ COPY "cell.cpy" REPLACING ==:X:== BY ==v==.
 01 cres  BINARY-LONG.
 01 isf   BINARY-LONG.
 01 sign-up BINARY-LONG.
+COPY "cell.cpy" REPLACING ==:X:== BY ==ck==.
+COPY "cell.cpy" REPLACING ==:X:== BY ==sx==.
+01 ck-n    BINARY-LONG.
+01 ck-nd   PIC 9.
+01 ck-nm   PIC X(8).
+01 ck-bits BINARY-DOUBLE UNSIGNED.
+01 ck-q    BINARY-DOUBLE UNSIGNED.
+01 ck-e    BINARY-LONG.
+01 ck-msg  PIC X(200).
 LINKAGE SECTION.
 COPY "bicall.cpy".
 PROCEDURE DIVISION USING BI-CALL.
@@ -485,6 +541,20 @@ PROCEDURE DIVISION USING BI-CALL.
     CALL "arr_alloc" USING h
     MOVE T-ARRAY TO R-T
     MOVE h TO R-H
+    *> an empty start is cast to 0 with a warning; a single-byte end then
+    *> cannot pair with it, so the end is cast to 0 as well
+    IF a-t = T-STRING AND a-i = 0
+        CALL "rt_warn" USING "range(): Argument #1 ($start) must not be empty, casted to 0\"
+        MOVE T-INT TO a-t
+        MOVE 0 TO a-h
+        MOVE 0 TO a-i
+        IF b-t = T-STRING AND b-i = 1
+            CALL "rt_warn" USING "range(): Argument #1 ($start) must be a single byte string if argument #2 ($end) is a single byte string, argument #2 ($end) converted to 0\"
+            MOVE T-INT TO b-t
+            MOVE 0 TO b-h
+            MOVE 0 TO b-i
+        END-IF
+    END-IF
     *> single character ranges such as range('a', 'e')
     IF a-t = T-STRING AND b-t = T-STRING AND a-i >= 1 AND b-i >= 1
         CALL "val_numstr" USING a na st
@@ -527,6 +597,11 @@ INT-RANGE.
     MOVE na-i TO lo
     MOVE nb-i TO hi
     MOVE nc-i TO stp
+    *> the magnitude of PHP_INT_MIN does not fit in an int step
+    IF stp = -9223372036854775807 - 1
+        CALL "rt_throw" USING "ValueError\" "range(): Argument #3 ($step) must be greater than 0\"
+        EXIT PARAGRAPH
+    END-IF
     IF stp < 0 COMPUTE stp = 0 - stp END-IF
     IF stp = 0
         CALL "rt_throw" USING "ValueError\" "range(): Argument #3 ($step) cannot be 0\"
@@ -542,12 +617,46 @@ INT-RANGE.
         CALL "arr_append" USING h v st
         ADD stp TO cur
         ADD 1 TO n
-        IF n > 500000
-            CALL "rt_fatal_msg" USING "Allowed memory size exhausted\"
-        END-IF
     END-PERFORM.
 
+*> INF and NAN are not finite: range() throws for them
+FINITE-CHECK.
+    IF ck-t NOT = T-FLOAT EXIT PARAGRAPH END-IF
+    CALL "val_float" USING ck ck-bits
+    DIVIDE ck-bits BY 4503599627370496 GIVING ck-q
+    COMPUTE ck-e = FUNCTION MOD(ck-q, 2048)
+    IF ck-e NOT = 2047 EXIT PARAGRAPH END-IF
+    EVALUATE ck-n
+        WHEN 1 MOVE "$start" TO ck-nm
+        WHEN 2 MOVE "$end" TO ck-nm
+        WHEN OTHER MOVE "$step" TO ck-nm
+    END-EVALUATE
+    MOVE ck-n TO ck-nd
+    CALL "val_str" USING ck sx
+    MOVE SPACES TO ck-msg
+    STRING "range(): Argument #" DELIMITED BY SIZE
+        ck-nd DELIMITED BY SIZE
+        " (" DELIMITED BY SIZE
+        ck-nm DELIMITED BY SPACE
+        ") must be a finite number, " DELIMITED BY SIZE
+        g-heap(sx-h:sx-i) DELIMITED BY SIZE
+        " provided\" DELIMITED BY SIZE
+        INTO ck-msg
+    CALL "rt_throw" USING "ValueError\" ck-msg.
+
 FLOAT-RANGE.
+    MOVE na TO ck
+    MOVE 1 TO ck-n
+    PERFORM FINITE-CHECK
+    IF g-halt NOT = 0 EXIT PARAGRAPH END-IF
+    MOVE nb TO ck
+    MOVE 2 TO ck-n
+    PERFORM FINITE-CHECK
+    IF g-halt NOT = 0 EXIT PARAGRAPH END-IF
+    MOVE nc TO ck
+    MOVE 3 TO ck-n
+    PERFORM FINITE-CHECK
+    IF g-halt NOT = 0 EXIT PARAGRAPH END-IF
     CALL "val_float" USING na fa
     CALL "val_float" USING nb fb
     CALL "val_float" USING nc fs
@@ -814,7 +923,9 @@ PROCEDURE DIVISION USING BI-CALL.
     GOBACK.
 END PROGRAM bi_call_user_func_array.
 
-*> array_map(callback, array) with one array; keys are preserved for one array
+*> array_map(callback, array [, array...]). One array keeps its keys; several
+*> arrays are walked together by position (shorter ones padded with NULL) and
+*> the result is a list. A NULL callback with several arrays gives a list of rows.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. bi_array_map IS RECURSIVE.
 DATA DIVISION.
@@ -825,38 +936,64 @@ LOCAL-STORAGE SECTION.
 COPY "cell.cpy" REPLACING ==:X:== BY ==f==.
 COPY "cell.cpy" REPLACING ==:X:== BY ==kv==.
 COPY "cell.cpy" REPLACING ==:X:== BY ==res==.
+COPY "cell.cpy" REPLACING ==:X:== BY ==nc==.
 01 args.
    05 arg OCCURS 16 TIMES.
       10 filler PIC X(16).
 01 one-n BINARY-LONG.
 01 two-n BINARY-LONG.
+01 fn-nm PIC X(32).
 01 h     BINARY-LONG.
 01 h2    BINARY-LONG.
 01 ok    BINARY-LONG.
 01 i     BINARY-LONG.
 01 slot  BINARY-LONG.
+01 nar   BINARY-LONG.
+01 k     BINARY-LONG.
+01 nk    BINARY-LONG.
+01 more  BINARY-LONG.
+01 st    BINARY-LONG.
+01 tup   BINARY-LONG.
+01 scanned BINARY-LONG.
+01 hs.
+   05 hk  BINARY-LONG OCCURS 16 TIMES.
+   05 cur BINARY-LONG OCCURS 16 TIMES.
 LINKAGE SECTION.
 COPY "bicall.cpy".
 PROCEDURE DIVISION USING BI-CALL.
     IF BI-MODE = 1 GOBACK END-IF
     MOVE 1 TO one-n
     MOVE 2 TO two-n
-    CALL "bi_argc" USING BI-CALL two-n two-n ok
+    CALL "bi_argc" USING BI-CALL two-n -1 ok
     IF ok = 0 GOBACK END-IF
     CALL "bi_arg" USING BI-CALL one-n f
+    MOVE "array_map" TO fn-nm
+    CALL "cb_check_callable" USING f fn-nm one-n ok 1
+    IF ok = 0 GOBACK END-IF
+    IF BI-ARGC > 2
+        PERFORM MAP-MULTI
+        GOBACK
+    END-IF
+    CALL "bi_argc" USING BI-CALL two-n two-n ok
+    IF ok = 0 GOBACK END-IF
     CALL "bi_array_arg" USING BI-CALL two-n h ok
     IF ok = 0 GOBACK END-IF
+    IF f-t = T-NULL
+        *> array_map(null, $a) is a copy of $a: the same array, shared, as in
+        *> PHP, so a reference that leads back to $a is *RECURSION* in var_dump
+        MOVE T-ARRAY TO R-T
+        MOVE h TO R-H
+        MOVE 0 TO R-I
+        CALL "arr_share" USING BI-RESULT
+        GOBACK
+    END-IF
     CALL "arr_alloc" USING h2
     PERFORM VARYING i FROM 0 BY 1 UNTIL i >= a-used(h) OR g-halt NOT = 0
         COMPUTE slot = a-base(h) + i
         IF e-kt(slot) NOT = 0
             CALL "arr_key" USING slot kv
-            IF f-t = T-NULL
-                CALL "val_deref" USING e-val(slot) res
-            ELSE
-                CALL "val_deref" USING e-val(slot) arg(1)
-                CALL "vm_call" USING f one-n args res
-            END-IF
+            CALL "val_deref" USING e-val(slot) arg(1)
+            CALL "vm_call" USING f one-n args res
             CALL "arr_share" USING res
             CALL "arr_set" USING h2 kv res
         END-IF
@@ -864,6 +1001,61 @@ PROCEDURE DIVISION USING BI-CALL.
     MOVE T-ARRAY TO R-T
     MOVE h2 TO R-H
     GOBACK.
+
+*> several arrays: argument 2 .. BI-ARGC, walked position by position
+MAP-MULTI.
+    COMPUTE nar = BI-ARGC - 1
+    PERFORM VARYING k FROM 1 BY 1 UNTIL k > nar OR ok = 0
+        COMPUTE nk = k + 1
+        CALL "bi_array_arg" USING BI-CALL nk hk(k) ok
+        MOVE 0 TO cur(k)
+        IF ok NOT = 0
+            CALL "arr_next" USING hk(k) cur(k)
+        END-IF
+    END-PERFORM
+    IF ok = 0 EXIT PARAGRAPH END-IF
+    CALL "arr_alloc" USING h2
+    MOVE 0 TO scanned
+    PERFORM UNTIL g-halt NOT = 0
+        MOVE 0 TO more
+        PERFORM VARYING k FROM 1 BY 1 UNTIL k > nar
+            IF cur(k) >= 0
+                COMPUTE slot = a-base(hk(k)) + cur(k)
+                IF f-t = T-NULL
+                    *> a NULL callback keeps each row's references
+                    CALL "arr_elem_val" USING slot hk(k) arg(k) scanned
+                    CALL "arr_share" USING arg(k)
+                ELSE
+                    CALL "val_deref" USING e-val(slot) arg(k)
+                END-IF
+                MOVE 1 TO more
+                COMPUTE nk = cur(k) + 1
+                CALL "arr_next" USING hk(k) nk
+                MOVE nk TO cur(k)
+            ELSE
+                MOVE T-NULL TO nc-t
+                MOVE 0 TO nc-h
+                MOVE 0 TO nc-i
+                MOVE nc TO arg(k)
+            END-IF
+        END-PERFORM
+        IF more = 0 EXIT PERFORM END-IF
+        IF f-t = T-NULL
+            CALL "arr_alloc" USING tup
+            PERFORM VARYING k FROM 1 BY 1 UNTIL k > nar
+                CALL "arr_append" USING tup arg(k) st
+            END-PERFORM
+            MOVE T-ARRAY TO res-t
+            MOVE tup TO res-h
+            MOVE 0 TO res-i
+        ELSE
+            CALL "vm_call" USING f nar args res
+        END-IF
+        CALL "arr_share" USING res
+        CALL "arr_append" USING h2 res st
+    END-PERFORM
+    MOVE T-ARRAY TO R-T
+    MOVE h2 TO R-H.
 END PROGRAM bi_array_map.
 
 *> array_filter(array [, callback [, mode]]), keys preserved
@@ -884,6 +1076,7 @@ COPY "cell.cpy" REPLACING ==:X:== BY ==res==.
 01 one-n BINARY-LONG.
 01 two-n BINARY-LONG.
 01 three-n BINARY-LONG.
+01 fn-nm PIC X(32).
 01 h     BINARY-LONG.
 01 h2    BINARY-LONG.
 01 ok    BINARY-LONG.
@@ -904,6 +1097,9 @@ PROCEDURE DIVISION USING BI-CALL.
     CALL "bi_array_arg" USING BI-CALL one-n h ok
     IF ok = 0 GOBACK END-IF
     CALL "bi_arg" USING BI-CALL two-n f
+    MOVE "array_filter" TO fn-nm
+    CALL "cb_check_callable" USING f fn-nm two-n ok 1
+    IF ok = 0 GOBACK END-IF
     CALL "bi_int" USING BI-CALL three-n how
     CALL "arr_alloc" USING h2
     PERFORM VARYING i FROM 0 BY 1 UNTIL i >= a-used(h) OR g-halt NOT = 0
@@ -931,7 +1127,8 @@ PROCEDURE DIVISION USING BI-CALL.
             END-IF
             IF flag = 1
                 CALL "arr_share" USING v
-                CALL "arr_set" USING h2 kv v
+                *> keep the reference itself, so var_dump shows &
+                CALL "arr_set" USING h2 kv e-val(slot)
             END-IF
         END-IF
     END-PERFORM
@@ -955,18 +1152,34 @@ COPY "cell.cpy" REPLACING ==:X:== BY ==kv==.
 01 n     BINARY-LONG.
 01 st    BINARY-LONG.
 01 slot  BINARY-LONG.
+01 total BINARY-DOUBLE SIGNED.
+01 scanned BINARY-LONG.
 LINKAGE SECTION.
 COPY "bicall.cpy".
 PROCEDURE DIVISION USING BI-CALL.
     IF BI-MODE = 1 GOBACK END-IF
+    *> first pass: validate the arguments and count the total elements
+    MOVE 0 TO total
+    PERFORM VARYING n FROM 1 BY 1 UNTIL n > BI-ARGC
+        CALL "bi_array_arg" USING BI-CALL n h ok
+        IF ok = 0 GOBACK END-IF
+        ADD a-n(h) TO total
+    END-PERFORM
+    IF total >= 2147483648
+        CALL "rt_throw" USING "Error\"
+            "The total number of elements must be lower than 2147483648\"
+        GOBACK
+    END-IF
     CALL "arr_alloc" USING h2
+    MOVE 0 TO scanned
     PERFORM VARYING n FROM 1 BY 1 UNTIL n > BI-ARGC
         CALL "bi_array_arg" USING BI-CALL n h ok
         IF ok = 0 GOBACK END-IF
         PERFORM VARYING i FROM 0 BY 1 UNTIL i >= a-used(h)
             COMPUTE slot = a-base(h) + i
             IF e-kt(slot) NOT = 0
-                CALL "val_deref" USING e-val(slot) v
+                *> a reference with another holder is kept, so var_dump shows &
+                CALL "arr_elem_val" USING slot h v scanned
                 CALL "arr_share" USING v
                 IF e-kt(slot) = 1
                     CALL "arr_append" USING h2 v st

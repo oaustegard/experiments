@@ -1,0 +1,31 @@
+>>SOURCE FORMAT IS FREE
+IDENTIFICATION DIVISION.
+PROGRAM-ID. bi_chr.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY "defs.cpy".
+COPY "state.cpy".
+COPY "cell.cpy" REPLACING ==:X:== BY ==a==.
+01 one-n BINARY-LONG VALUE 1.
+01 ok    BINARY-LONG.
+01 n     BINARY-DOUBLE SIGNED.
+01 b     BINARY-LONG.
+01 o     BINARY-LONG.
+LINKAGE SECTION.
+COPY "bicall.cpy".
+PROCEDURE DIVISION USING BI-CALL.
+    IF BI-MODE = 1 GOBACK END-IF
+    CALL "bi_argc" USING BI-CALL one-n one-n ok
+    IF ok = 0 GOBACK END-IF
+    CALL "bi_arg" USING BI-CALL one-n a
+    CALL "op_intloss" USING a
+    CALL "bi_int" USING BI-CALL one-n n
+    COMPUTE b = FUNCTION MOD(n, 256)
+    MOVE g-htop TO o
+    MOVE FUNCTION CHAR(b + 1) TO g-heap(g-htop:1)
+    ADD 1 TO g-htop
+    MOVE T-STRING TO R-T
+    MOVE o TO R-H
+    MOVE 1 TO R-I
+    GOBACK.
+END PROGRAM bi_chr.

@@ -58,7 +58,7 @@ PROCEDURE DIVISION USING out-node.
     PERFORM TK-NEXT
     CALL "ps_params" USING fx n-a(me)
     PERFORM TK-LOAD
-    CALL "ps_rettype"
+    CALL "ps_rettype" USING fx 1
     CALL "ps_stmt" USING n-b(me)
     PERFORM TK-LOAD
     GOBACK.
@@ -84,6 +84,7 @@ COPY "tk.cpy".
 01 a     BINARY-LONG.
 01 bp    BINARY-LONG.
 01 body  BINARY-LONG.
+01 cl-exp PIC X(120).
 LINKAGE SECTION.
 01 out-node BINARY-LONG.
 PROCEDURE DIVISION USING out-node.
@@ -111,6 +112,12 @@ PROCEDURE DIVISION USING out-node.
         MOVE 1 TO fn-retref(fx)
         PERFORM TK-NEXT
     END-IF
+    IF NOT (cur-type = TK-OP AND cur-text = "(")
+        *> a closure needs its parameter list: "function die" names a keyword
+        MOVE """(""\" TO cl-exp
+        CALL "tk_expect" USING g-pos cur-line cl-exp
+        GOBACK
+    END-IF
     CALL "ps_params" USING fx n-a(fnode)
     PERFORM TK-LOAD
     IF cur-type = TK-IDENT AND cur-text = "use"
@@ -132,7 +139,7 @@ PROCEDURE DIVISION USING out-node.
         MOVE ")" TO want PERFORM EXPECT
         MOVE head TO n-a(me)
     END-IF
-    CALL "ps_rettype"
+    CALL "ps_rettype" USING fx 0
     PERFORM TK-LOAD
     IF is-arrow = 1
         MOVE "=>" TO want PERFORM EXPECT
@@ -188,6 +195,10 @@ PROCEDURE DIVISION USING fx out-head.
             IF cur-type = TK-IDENT AND n-c(item) = 0
                 CALL "const_str" USING g-heap(cur-off:1) cur-len n-c(item)
             END-IF
+            *> a union type has no single class to check: mark it
+            IF cur-type = TK-OP AND cur-text = "|"
+                MOVE -1 TO n-c(item)
+            END-IF
             PERFORM TK-NEXT
         END-PERFORM
         IF cur-type = TK-OP AND cur-text = "&"
@@ -241,14 +252,54 @@ WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
 COPY "tk.cpy".
-PROCEDURE DIVISION.
+01 ntok  BINARY-LONG.
+01 isstr BINARY-LONG.
+01 n-arr BINARY-LONG.
+01 n-it  BINARY-LONG.
+LINKAGE SECTION.
+01 rt-fx BINARY-LONG.
+01 rt-decl BINARY-LONG.
+PROCEDURE DIVISION USING rt-fx rt-decl.
     PERFORM TK-LOAD
     IF cur-type = TK-OP AND cur-text = ":"
         PERFORM TK-NEXT
+        MOVE 0 TO ntok isstr n-arr n-it
         PERFORM UNTIL cur-type = TK-EOF OR (cur-type = TK-OP AND (cur-text = "{" OR cur-text = "=>"
                 OR cur-text = ";"))
+            ADD 1 TO ntok
+            IF ntok = 1 AND cur-type = TK-IDENT AND cur-text = "string"
+                MOVE 1 TO isstr
+            END-IF
+            *> array and iterable together (or twice) in a union are redundant
+            IF cur-type = TK-IDENT AND cur-len > 0
+                IF FUNCTION LOWER-CASE(g-heap(cur-off:cur-len)) = "array"
+                    ADD 1 TO n-arr
+                END-IF
+                IF FUNCTION LOWER-CASE(g-heap(cur-off:cur-len)) = "iterable"
+                    ADD 1 TO n-it
+                END-IF
+            END-IF
+            *> a plain function (rt-decl = 1) is outside any class
+            IF ntok = 1 AND cur-type = TK-IDENT AND rt-decl = 1
+                IF cur-text = "parent"
+                    CALL "rt_fatal_msg" USING "Cannot use ""parent"" when no class scope is active\"
+                END-IF
+                IF cur-text = "self"
+                    CALL "rt_fatal_msg" USING "Cannot use ""self"" when no class scope is active\"
+                END-IF
+                IF cur-text = "static"
+                    CALL "rt_fatal_msg" USING "Cannot use ""static"" when no class scope is active\"
+                END-IF
+            END-IF
             PERFORM TK-NEXT
         END-PERFORM
+        IF n-arr + n-it >= 2
+            CALL "rt_fatal_msg" USING "Duplicate type array is redundant\"
+        END-IF
+        *> only a plain "string" return type coerces the returned value
+        IF ntok = 1 AND isstr = 1 AND rt-fx > 0
+            MOVE 1 TO fn-rstr(rt-fx)
+        END-IF
     END-IF
     GOBACK.
 COPY "tkp.cpy".

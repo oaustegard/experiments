@@ -47,6 +47,13 @@ PROCEDURE DIVISION USING p-const p-slot.
     MOVE g-compfn TO f
     MOVE kn-h(p-const) TO o
     MOVE kn-i(p-const) TO l
+    *> $this is the first parameter of a method only (fn-flags 8); a closure or
+    *> a function that uses it is not supported (no binding): fail when reached
+    IF l = 4
+        IF g-heap(o:4) = "this" AND fn-flags(f) NOT = 8
+            CALL "emit" USING OP-UNSUPPORTED 3 0
+        END-IF
+    END-IF
     PERFORM VARYING i FROM 1 BY 1 UNTIL i > fn-nlocals(f)
         COMPUTE v = fn-vars(f) + i - 1
         IF vn-len(v) = l
@@ -65,6 +72,7 @@ PROCEDURE DIVISION USING p-const p-slot.
     ADD 1 TO g-nvn
     MOVE o TO vn-off(g-nvn)
     MOVE l TO vn-len(g-nvn)
+    MOVE 0 TO vn-tc(g-nvn)
     ADD 1 TO fn-nlocals(f)
     MOVE fn-nlocals(f) TO p-slot
     GOBACK.
@@ -88,6 +96,26 @@ PROCEDURE DIVISION USING p-slot.
     MOVE fn-nlocals(g-compfn) TO p-slot
     GOBACK.
 END PROGRAM cg_temp.
+
+*> cg_gcheck node: $GLOBALS itself is not a writable variable; emit the fatal
+IDENTIFICATION DIVISION.
+PROGRAM-ID. cg_gcheck.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY "defs.cpy".
+COPY "state.cpy".
+LINKAGE SECTION.
+01 p-node BINARY-LONG.
+PROCEDURE DIVISION USING p-node.
+    IF n-kind(p-node) = N-VAR
+        IF kn-i(n-v(p-node)) = 7
+            IF g-heap(kn-h(n-v(p-node)):7) = "GLOBALS"
+                CALL "emit" USING OP-UNSUPPORTED 10 0
+            END-IF
+        END-IF
+    END-IF
+    GOBACK.
+END PROGRAM cg_gcheck.
 
 *> cg_int value const: integer constant (deduplicated for 0..63)
 IDENTIFICATION DIVISION.
@@ -180,6 +208,7 @@ PROCEDURE DIVISION USING p-root.
         ELSE
             CALL "cg_func" USING f
         END-IF
+        CALL "cg_stmt" USING zero-n
     END-PERFORM
     GOBACK.
 
@@ -214,6 +243,10 @@ COPY "state.cpy".
 01 k      BINARY-LONG.
 01 jpatch BINARY-LONG.
 01 st     BINARY-LONG.
+01 v      BINARY-LONG.
+01 tl     BINARY-LONG.
+01 tix    BINARY-LONG.
+01 tname  PIC X(48).
 LINKAGE SECTION.
 01 f      BINARY-LONG.
 PROCEDURE DIVISION USING f.
@@ -224,6 +257,7 @@ PROCEDURE DIVISION USING f.
     MOVE n-a(nd) TO item
     PERFORM UNTIL item = 0
         CALL "cg_slot" USING n-a(item) slot
+        PERFORM PARAM-TYPE
         MOVE n-next(item) TO item
     END-PERFORM
     *> defaults run when the argument was not passed
@@ -252,6 +286,23 @@ PROCEDURE DIVISION USING f.
     END-IF
     CALL "emit" USING OP-RETNULL 0 0.
     GOBACK.
+
+*> the parameter in slot is typed with a class that is declared in this
+*> file: keep the type so that vm_invoke can check the argument
+PARAM-TYPE.
+    COMPUTE v = fn-vars(f) + slot - 1
+    MOVE 0 TO vn-tc(v)
+    IF n-c(item) > 0
+        MOVE SPACES TO tname
+        MOVE kn-i(n-c(item)) TO tl
+        IF tl > 0 AND tl <= 48
+            MOVE g-heap(kn-h(n-c(item)):tl) TO tname(1:tl)
+            CALL "cls_find" USING tname tix
+            IF tix > 0
+                MOVE n-c(item) TO vn-tc(v)
+            END-IF
+        END-IF
+    END-IF.
 END PROGRAM cg_func.
 
 *> cg_stmts first: compile a statement list
@@ -291,6 +342,29 @@ COPY "state.cpy".
       10 pt-at    BINARY-LONG.
       10 pt-level BINARY-LONG.
       10 pt-cont  BINARY-LONG.
+*> goto labels (per function: lb-fn = g-compfn) and the gotos still waiting for one
+01 w-nlab    BINARY-LONG VALUE 0.
+01 lab-tab.
+   05 lab-ent OCCURS 2000 TIMES.
+      10 lb-fn    BINARY-LONG.
+      10 lb-name  PIC X(64).
+      10 lb-pc    BINARY-LONG.
+      10 lb-depth BINARY-LONG.
+01 w-ngoto    BINARY-LONG VALUE 0.
+01 goto-tab.
+   05 goto-ent OCCURS 2000 TIMES.
+      10 gt-fn    BINARY-LONG.
+      10 gt-name  PIC X(64).
+      10 gt-at    BINARY-LONG.
+      10 gt-done  BINARY-LONG.
+01 lab-save-tab.
+   05 lab-save BINARY-LONG OCCURS 65 TIMES.
+01 lb-cur  PIC X(64).
+01 lb-l    BINARY-LONG.
+01 lb-c    BINARY-LONG.
+01 lb-i    BINARY-LONG.
+01 lb-hit  BINARY-LONG.
+01 lb-buf  PIC X(4096).
 *> static declarations seen so far: (function, local slot) pairs
 01 w-nsdecl  BINARY-LONG VALUE 0.
 01 sdecl-tab.
@@ -332,6 +406,7 @@ LOCAL-STORAGE SECTION.
 01 mode-v BINARY-LONG.
 01 mode-d BINARY-LONG.
 01 zero-n BINARY-LONG.
+01 subj-top BINARY-LONG VALUE -1.
 01 clause  BINARY-LONG.
 01 fin-at  BINARY-LONG.
 01 unwind-to BINARY-LONG.
@@ -343,7 +418,11 @@ LINKAGE SECTION.
 01 p-node BINARY-LONG.
 PROCEDURE DIVISION USING p-node.
     MOVE p-node TO me
-    IF me = 0 GOBACK END-IF
+    IF me = 0
+        *> called with 0 after a function: a goto left without its label is an error
+        PERFORM CHECK-GOTOS
+        GOBACK
+    END-IF
     MOVE n-line(me) TO g-lineref
     MOVE 0 TO mode-v zero-n
     MOVE 2 TO mode-d
@@ -452,8 +531,16 @@ PROCEDURE DIVISION USING p-node.
                             CALL "cg_expr" USING n-a(me) mode-v
                             CALL "emit" USING OP-TAKERET 2 0
                     END-EVALUATE
+                    IF fn-rstr(g-compfn) = 1
+                        *> a ": string" return type coerces the referenced value
+                        CALL "emit" USING OP-CAST T-STRING 0
+                    END-IF
                 ELSE
                     CALL "cg_expr" USING n-a(me) mode-v
+                    IF fn-rstr(g-compfn) = 1
+                        *> a declared ": string" return type converts the value
+                        CALL "emit" USING OP-CAST T-STRING 0
+                    END-IF
                 END-IF
             END-IF
             IF w-nfin > 0
@@ -541,6 +628,7 @@ PROCEDURE DIVISION USING p-node.
             PERFORM UNTIL item = 0
                 EVALUATE n-kind(item)
                     WHEN N-VAR
+                        CALL "cg_gcheck" USING item
                         CALL "cg_slot" USING n-v(item) slot
                         CALL "emit" USING OP-UNSETVAR slot 0
                     WHEN N-DIM
@@ -550,6 +638,15 @@ PROCEDURE DIVISION USING p-node.
                             ADD 1 TO n
                             CALL "emit" USING OP-UNSETDIM n 0
                         END-IF
+                    WHEN N-VARVAR
+                        *> unset($$x) and unset(${'x'}): the variable's location, no keys
+                        CALL "cg_lval" USING item n
+                        CALL "emit" USING OP-UNSETDIM n 0
+                    WHEN N-PROP
+                        *> unset($o->p): the object, then the name
+                        CALL "cg_expr" USING n-a(item) mode-v
+                        CALL "cg_member" USING item
+                        CALL "emit" USING OP-UNSETPROP 0 0
                     WHEN OTHER
                         CALL "unsupported" USING "unset of this expression\"
                 END-EVALUATE
@@ -569,10 +666,10 @@ PROCEDURE DIVISION USING p-node.
         WHEN S-CLASS
             *> a plain class declares itself (cg_classdecl); anything else is unsupported
             CALL "cg_classdecl" USING me
-        WHEN S-GOTO WHEN S-LABEL
-            IF n-kind(me) = S-GOTO
-                CALL "emit" USING OP-UNSUPPORTED 2 0
-            END-IF
+        WHEN S-LABEL
+            PERFORM DO-LABEL
+        WHEN S-GOTO
+            PERFORM DO-GOTO
         WHEN S-FUNC WHEN S-NOP WHEN S-DECLARE
             CONTINUE
         WHEN OTHER
@@ -685,7 +782,10 @@ RUN-FINALLY.
         MOVE fin-node(w-nfin) TO fin-at
         MOVE fin-tab TO saved-fin
         SUBTRACT 1 FROM w-nfin
+        *> each copy of a finally block is a scope of its own: its labels are dropped after it
+        MOVE w-nlab TO lab-save(w-nfin + 1)
         CALL "cg_stmt" USING fin-at
+        MOVE lab-save(w-nfin + 1) TO w-nlab
         ADD 1 TO w-nfin
         MOVE saved-fin TO fin-tab
     END-IF.
@@ -695,6 +795,94 @@ JUMP-TO-END.
         CALL "emit" USING OP-JMP 0 0
         ADD 1 TO nend
         MOVE g-ncode TO end-jmps(nend)
+    END-IF.
+
+*> lb-cur, lb-l: the name of the label or goto whose constant is lb-c
+LABEL-NAME.
+    MOVE kn-i(lb-c) TO lb-l
+    IF lb-l > 64 MOVE 64 TO lb-l END-IF
+    MOVE SPACES TO lb-cur
+    IF lb-l > 0
+        MOVE g-heap(kn-h(lb-c):lb-l) TO lb-cur(1:lb-l)
+    END-IF.
+
+*> lb-hit: index in lab-tab of label lb-cur of this function, or 0
+FIND-LABEL.
+    MOVE 0 TO lb-hit
+    PERFORM VARYING lb-i FROM 1 BY 1 UNTIL lb-i > w-nlab OR lb-hit NOT = 0
+        IF lb-fn(lb-i) = g-compfn AND lb-name(lb-i) = lb-cur
+            MOVE lb-i TO lb-hit
+        END-IF
+    END-PERFORM.
+
+DO-LABEL.
+    MOVE n-v(me) TO lb-c
+    PERFORM LABEL-NAME
+    PERFORM FIND-LABEL
+    IF lb-hit NOT = 0
+        MOVE SPACES TO lb-buf
+        STRING "Label '" DELIMITED BY SIZE
+               lb-cur(1:lb-l) DELIMITED BY SIZE
+               "' already defined" DELIMITED BY SIZE
+               "\" DELIMITED BY SIZE
+          INTO lb-buf
+        MOVE n-line(me) TO g-line
+        CALL "rt_fatal_msg" USING lb-buf
+        EXIT PARAGRAPH
+    END-IF
+    IF w-nlab < 2000
+        ADD 1 TO w-nlab
+        MOVE g-compfn TO lb-fn(w-nlab)
+        MOVE lb-cur TO lb-name(w-nlab)
+        COMPUTE lb-pc(w-nlab) = g-ncode + 1
+        MOVE w-depth TO lb-depth(w-nlab)
+    END-IF
+    *> gotos that came before this label jump here now
+    PERFORM VARYING lb-i FROM 1 BY 1 UNTIL lb-i > w-ngoto
+        IF gt-done(lb-i) = 0 AND gt-fn(lb-i) = g-compfn AND gt-name(lb-i) = lb-cur
+            COMPUTE c-a(gt-at(lb-i)) = g-ncode + 1
+            MOVE 1 TO gt-done(lb-i)
+        END-IF
+    END-PERFORM.
+
+DO-GOTO.
+    MOVE n-v(me) TO lb-c
+    PERFORM LABEL-NAME
+    PERFORM FIND-LABEL
+    IF lb-hit NOT = 0
+        *> backward jump: drop the iterators of the loops being left
+        PERFORM VARYING i FROM w-depth BY -1 UNTIL i <= lb-depth(lb-hit)
+            IF loop-holds(i) = 1 CALL "emit" USING OP-POP 0 0 END-IF
+        END-PERFORM
+        CALL "emit" USING OP-JMP lb-pc(lb-hit) 0
+    ELSE
+        *> forward jump: patched when the label is defined
+        CALL "emit" USING OP-JMP 0 0
+        IF w-ngoto < 2000
+            ADD 1 TO w-ngoto
+            MOVE g-compfn TO gt-fn(w-ngoto)
+            MOVE lb-cur TO gt-name(w-ngoto)
+            MOVE g-ncode TO gt-at(w-ngoto)
+            MOVE 0 TO gt-done(w-ngoto)
+        END-IF
+    END-IF.
+
+*> after a function: report the first goto of it that has no label
+CHECK-GOTOS.
+    MOVE 0 TO lb-hit
+    PERFORM VARYING lb-i FROM 1 BY 1 UNTIL lb-i > w-ngoto OR lb-hit NOT = 0
+        IF gt-done(lb-i) = 0 AND gt-fn(lb-i) = g-compfn
+            MOVE lb-i TO lb-hit
+        END-IF
+    END-PERFORM
+    IF lb-hit NOT = 0
+        MOVE SPACES TO lb-buf
+        STRING "'goto' to undefined label '" DELIMITED BY SIZE
+               gt-name(lb-hit) DELIMITED BY SPACE
+               "'" DELIMITED BY SIZE
+               "\" DELIMITED BY SIZE
+          INTO lb-buf
+        CALL "rt_fatal_msg" USING lb-buf
     END-IF.
 
 DO-BREAK.
@@ -728,12 +916,19 @@ DO-FOREACH.
             CALL "rt_fatal_msg" USING "Key element cannot be a reference\"
         END-IF
     END-IF
-    IF n-v(me) = 1
-        CALL "cg_lval" USING n-a(me) n
-        CALL "emit" USING OP-FERESETREF n 0
-    ELSE
+    IF n-v(me) = 1 AND n-kind(n-a(me)) = N-CALL
+        *> foreach by reference over a call: the result is on top of the
+        *> stack, and a by-reference return iterates the box it names
         CALL "cg_expr" USING n-a(me) mode-v
-        CALL "emit" USING OP-FERESET 0 0
+        CALL "emit" USING OP-FERESETREF subj-top 0
+    ELSE
+        IF n-v(me) = 1
+            CALL "cg_lval" USING n-a(me) n
+            CALL "emit" USING OP-FERESETREF n 0
+        ELSE
+            CALL "cg_expr" USING n-a(me) mode-v
+            CALL "emit" USING OP-FERESET 0 0
+        END-IF
     END-IF
     MOVE g-ncode TO j2
     COMPUTE top-at = g-ncode + 1
@@ -749,6 +944,7 @@ DO-FOREACH.
     MOVE n-c(me) TO e1
     IF n-v(me) = 1
         IF n-kind(e1) = N-VAR
+            CALL "cg_gcheck" USING e1
             CALL "cg_slot" USING n-v(e1) slot
             CALL "emit" USING OP-BINDREF slot 0
             CALL "emit" USING OP-POP 0 0
@@ -757,6 +953,7 @@ DO-FOREACH.
         END-IF
     ELSE
         IF n-kind(e1) = N-VAR
+            CALL "cg_gcheck" USING e1
             CALL "cg_slot" USING n-v(e1) slot
             CALL "emit" USING OP-STOREP slot 0
         ELSE
@@ -768,6 +965,7 @@ DO-FOREACH.
     IF keyvar = 1
         MOVE n-b(me) TO e1
         IF n-kind(e1) = N-VAR
+            CALL "cg_gcheck" USING e1
             CALL "cg_slot" USING n-v(e1) slot
             CALL "emit" USING OP-STOREP slot 0
         ELSE
@@ -972,6 +1170,7 @@ PROCEDURE DIVISION USING p-target p-value p-temp p-mode.
     MOVE 2 TO mode-d
     EVALUATE n-kind(me)
         WHEN N-VAR
+            CALL "cg_gcheck" USING me
             PERFORM PUSH-VALUE
             CALL "cg_slot" USING n-v(me) slot
             IF p-mode = 2
@@ -1330,6 +1529,7 @@ DO-ARRAY.
 DO-ASSIGNREF.
     MOVE n-a(me) TO sub
     IF n-kind(sub) = N-VAR
+        CALL "cg_gcheck" USING sub
         IF n-kind(n-b(me)) = N-CALL OR n-kind(n-b(me)) = N-NEW
             CALL "cg_expr" USING n-b(me) mode-v
             IF n-kind(n-b(me)) = N-CALL
@@ -1441,6 +1641,14 @@ DO-CONST.
         WHEN "__FILE__"
             CALL "const_str" USING g-filepath g-filelen kc
             CALL "emit" USING OP-CONST kc 0
+        WHEN "__COMPILER_HALT_OFFSET__"
+            IF g-hc-set = 1
+                MOVE g-hc-off TO t
+                CALL "cg_int" USING t kc
+                CALL "emit" USING OP-CONST kc 0
+            ELSE
+                CALL "emit" USING OP-CONSTFETCH n-v(me) 0
+            END-IF
         WHEN "__DIR__"
             MOVE g-filelen TO i
             PERFORM UNTIL i <= 1 OR g-filepath(i:1) = "/"
@@ -1618,6 +1826,7 @@ LOCAL-STORAGE SECTION.
 01 l      BINARY-LONG.
 01 kc     BINARY-LONG.
 01 nm     PIC X(48).
+01 cfx    BINARY-LONG.
 LINKAGE SECTION.
 01 p-node BINARY-LONG.
 PROCEDURE DIVISION USING p-node.
@@ -1638,6 +1847,13 @@ PROCEDURE DIVISION USING p-node.
             END-IF
         END-IF
     END-IF
+    *> an anonymous class: its index is in n-d (ps_expr, NEW-ANON)
+    IF n-d(me) NOT = 0
+        MOVE n-d(me) TO ucls
+        IF uc-kind(ucls) = CK-BAD
+            MOVE 0 TO ucls
+        END-IF
+    END-IF
     *> 1 is the Throwable interface
     IF idx <= 1 AND ucls = 0
         CALL "emit" USING OP-UNSUPPORTED 3 0
@@ -1645,6 +1861,29 @@ PROCEDURE DIVISION USING p-node.
         CALL "cg_atom" USING idx l
         CALL "emit" USING OP-CONST l 0
         GOBACK
+    END-IF
+    IF ucls NOT = 0
+        MOVE SPACES TO nm
+        MOVE "__construct" TO nm(1:11)
+        CALL "meth_find" USING ucls nm cfx
+        IF cfx NOT = 0
+            *> the object is made without arguments; __construct runs on a copy
+            *> of it (OP-METHOD), and the copy's result is dropped
+            CALL "emit" USING OP-NEWOBJ ucls 0
+            CALL "emit" USING OP-DUP 0 0
+            MOVE n-b(me) TO item
+            PERFORM UNTIL item = 0
+                MOVE item TO arg
+                IF n-kind(item) = N-ARG MOVE n-a(item) TO arg END-IF
+                CALL "cg_expr" USING arg mode-v
+                ADD 1 TO nargs
+                MOVE n-next(item) TO item
+            END-PERFORM
+            CALL "const_str" USING nm 11 kc
+            CALL "emit" USING OP-METHOD kc nargs
+            CALL "emit" USING OP-POP 0 0
+            GOBACK
+        END-IF
     END-IF
     MOVE n-b(me) TO item
     PERFORM UNTIL item = 0
@@ -1706,6 +1945,7 @@ LOCAL-STORAGE SECTION.
 01 fx     BINARY-LONG.
 01 kind-v BINARY-LONG.
 01 refmask BINARY-LONG.
+01 prefer  BINARY-LONG.
 01 dynamic-v BINARY-LONG.
 01 i      BINARY-LONG.
 01 l      BINARY-LONG.
@@ -1726,11 +1966,26 @@ LOCAL-STORAGE SECTION.
 01 rm-j    BINARY-LONG.
 01 rm-kc   BINARY-LONG.
 01 rm-num  PIC Z(4)9.
+01 anynamed BINARY-LONG.
+01 slot-node BINARY-LONG OCCURS 16.
+01 nq      BINARY-LONG.
+01 np-p    BINARY-LONG.
+01 argpos  BINARY-LONG.
+01 maxpos  BINARY-LONG.
+01 npos    BINARY-LONG.
+01 nk      BINARY-LONG.
+01 nm      PIC X(16).
+01 pname   PIC X(16).
+01 pnl     BINARY-LONG.
+01 pdef    PIC X(8).
+01 pdl     BINARY-LONG.
+01 pok     BINARY-LONG.
+01 dkc2    BINARY-LONG.
 LINKAGE SECTION.
 01 p-node BINARY-LONG.
 PROCEDURE DIVISION USING p-node.
     MOVE p-node TO me
-    MOVE 0 TO mode-v refmask dynamic-v variadic-at
+    MOVE 0 TO mode-v refmask dynamic-v variadic-at prefer
     IF n-a(me) NOT = 0
         MOVE 1 TO dynamic-v
         CALL "cg_expr" USING n-a(me) mode-v
@@ -1760,13 +2015,14 @@ PROCEDURE DIVISION USING p-node.
             MOVE SPACES TO w-prog
             STRING "bi_" DELIMITED BY SIZE w-name DELIMITED BY SPACE INTO w-prog
             MOVE 1 TO BI-MODE
-            MOVE 0 TO BI-REFMASK BI-ARGC
+            MOVE 0 TO BI-REFMASK BI-ARGC BI-PREFER
             MOVE w-name TO BI-NAME
             MOVE 0 TO miss
             CALL w-prog USING BI-CALL
                 ON EXCEPTION MOVE 0 TO BI-REFMASK MOVE 1 TO miss
             END-CALL
             MOVE BI-REFMASK TO refmask
+            MOVE BI-PREFER TO prefer
             IF miss = 0
                 CALL "emit" USING OP-INITF n-v(me) 1
             ELSE
@@ -1780,6 +2036,13 @@ PROCEDURE DIVISION USING p-node.
             END-IF
         END-IF
     END-IF
+    PERFORM NAMED-SCAN
+    IF anynamed = 1 AND fx = 0 AND miss = 0 AND dynamic-v = 0
+        *> named arguments of a builtin: bind them to their positions
+        PERFORM NAMED-ARGS
+        CALL "emit" USING OP-DOCALL 0 0
+        GOBACK
+    END-IF
     MOVE n-b(me) TO item
     MOVE 0 TO argno
     PERFORM UNTIL item = 0
@@ -1790,8 +2053,16 @@ PROCEDURE DIVISION USING p-node.
             CALL "emit" USING OP-UNSUPPORTED 9 0
         END-IF
         IF n-kind(item) = N-ARG AND n-v(item) = 2
-            CALL "cg_expr" USING arg mode-v
-            CALL "emit" USING OP-SENDSPREAD 0 0
+            IF n-kind(arg) = N-VAR AND refmask NOT = 0 AND dynamic-v = 0
+                *> a variable spread into by-reference parameters: pass a
+                *> reference so the elements can be bound (vb >= 1000)
+                CALL "cg_ref" USING arg
+                COMPUTE dkc = 1000 + variadic-at
+                CALL "emit" USING OP-SENDSPREAD argno dkc
+            ELSE
+                CALL "cg_expr" USING arg mode-v
+                CALL "emit" USING OP-SENDSPREAD argno 0
+            END-IF
         ELSE
             PERFORM SEND-ARG
         END-IF
@@ -1799,6 +2070,74 @@ PROCEDURE DIVISION USING p-node.
     END-PERFORM
     CALL "emit" USING OP-DOCALL 0 0
     GOBACK.
+
+NAMED-SCAN.
+    MOVE 0 TO anynamed
+    MOVE n-b(me) TO item
+    PERFORM UNTIL item = 0
+        IF n-kind(item) = N-ARG AND n-c(item) NOT = 0
+            MOVE 1 TO anynamed
+        END-IF
+        MOVE n-next(item) TO item
+    END-PERFORM.
+
+*> the arguments of a builtin call in parameter order: a named argument goes
+*> to the position of its name, a skipped position gets its default value
+NAMED-ARGS.
+    PERFORM VARYING np-p FROM 1 BY 1 UNTIL np-p > 16
+        MOVE 0 TO slot-node(np-p)
+    END-PERFORM
+    MOVE 0 TO maxpos argpos
+    MOVE n-b(me) TO item
+    PERFORM UNTIL item = 0
+        IF n-kind(item) = N-ARG AND n-c(item) NOT = 0
+            MOVE n-c(item) TO nk
+            MOVE SPACES TO nm
+            MOVE kn-i(nk) TO dkc2
+            IF dkc2 > 16 MOVE 16 TO dkc2 END-IF
+            IF dkc2 > 0 MOVE g-heap(kn-h(nk):dkc2) TO nm(1:dkc2) END-IF
+            MOVE 0 TO npos
+            PERFORM VARYING nq FROM 1 BY 1 UNTIL nq > 16 OR npos NOT = 0
+                CALL "np_lookup" USING w-name nq pname pnl pdef pdl pok
+                IF pok = 0 EXIT PERFORM END-IF
+                IF pname = nm MOVE nq TO npos END-IF
+            END-PERFORM
+            IF npos = 0
+                CALL "emit" USING OP-UNSUPPORTED 9 0
+            ELSE
+                MOVE item TO slot-node(npos)
+                IF npos > maxpos MOVE npos TO maxpos END-IF
+            END-IF
+        ELSE
+            ADD 1 TO argpos
+            IF argpos > 16
+                CALL "emit" USING OP-UNSUPPORTED 9 0
+            ELSE
+                MOVE item TO slot-node(argpos)
+                IF argpos > maxpos MOVE argpos TO maxpos END-IF
+            END-IF
+        END-IF
+        MOVE n-next(item) TO item
+    END-PERFORM
+    PERFORM VARYING np-p FROM 1 BY 1 UNTIL np-p > maxpos
+        MOVE np-p TO argno
+        IF slot-node(np-p) NOT = 0
+            MOVE slot-node(np-p) TO item
+            MOVE item TO arg
+            IF n-kind(item) = N-ARG MOVE n-a(item) TO arg END-IF
+            PERFORM SEND-ARG
+        ELSE
+            *> a skipped parameter: its default value
+            MOVE np-p TO nq
+            CALL "np_lookup" USING w-name nq pname pnl pdef pdl pok
+            IF pok = 0 OR pdl = 0
+                CALL "emit" USING OP-UNSUPPORTED 9 0
+            ELSE
+                CALL "const_str" USING pdef pdl dkc2
+                CALL "emit" USING OP-CONST dkc2 0
+            END-IF
+        END-IF
+    END-PERFORM.
 
 SEND-ARG.
     MOVE 0 TO by-ref
@@ -1840,7 +2179,7 @@ SEND-ARG.
             CALL "cg_ref" USING n-a(arg)
             CALL "emit" USING OP-SENDREF 0 0
         ELSE
-            IF by-ref = 1 AND fx NOT = 0 AND dynamic-v = 0
+            IF by-ref = 1 AND dynamic-v = 0
                AND (n-kind(arg) = N-ASSIGN OR n-kind(arg) = N-COMPOUND
                     OR n-kind(arg) = N-INT OR n-kind(arg) = N-FLOAT
                     OR n-kind(arg) = N-STR OR n-kind(arg) = N-TRUE
@@ -1848,10 +2187,14 @@ SEND-ARG.
                     OR n-kind(arg) = N-BIN OR n-kind(arg) = N-UN
                     OR n-kind(arg) = N-ARRAY OR n-kind(arg) = N-INTERP
                     OR n-kind(arg) = N-CONST)
-                PERFORM REF-ERROR
+                IF fx NOT = 0
+                    PERFORM REF-ERROR
+                ELSE
+                    PERFORM BI-REF-ERROR
+                END-IF
             END-IF
             CALL "cg_expr" USING arg mode-v
-            IF by-ref = 1 AND n-kind(arg) = N-CALL
+            IF by-ref = 1 AND n-kind(arg) = N-CALL AND prefer = 0
                 *> a function result passed to a by-reference parameter: notice at run time
                 CALL "emit" USING OP-SENDVAL 1 0
             ELSE
@@ -1877,6 +2220,27 @@ REF-ERROR.
             FUNCTION TRIM(rm-num) DELIMITED BY SIZE
             " ($" DELIMITED BY SIZE
             g-heap(kn-h(rm-kc):kn-i(rm-kc)) DELIMITED BY SIZE
+            ") could not be passed by reference" DELIMITED BY SIZE
+            INTO rm-text WITH POINTER rm-ptr
+        END-STRING
+        SUBTRACT 1 FROM rm-ptr GIVING rm-j
+        CALL "const_str" USING rm-text rm-j rm-kc
+        CALL "emit" USING OP-THROWERR rm-kc 0
+    END-IF.
+
+*> the same for a builtin: its parameter name comes from np_lookup, and when
+*> the table does not know it the call is compiled as before
+BI-REF-ERROR.
+    CALL "np_lookup" USING w-name i pname pnl pdef pdl pok
+    IF pok NOT = 0 AND pnl > 0
+        MOVE SPACES TO rm-text
+        MOVE 1 TO rm-ptr
+        MOVE i TO rm-num
+        STRING FUNCTION TRIM(w-name) DELIMITED BY SIZE
+            "(): Argument #" DELIMITED BY SIZE
+            FUNCTION TRIM(rm-num) DELIMITED BY SIZE
+            " ($" DELIMITED BY SIZE
+            pname(1:pnl) DELIMITED BY SIZE
             ") could not be passed by reference" DELIMITED BY SIZE
             INTO rm-text WITH POINTER rm-ptr
         END-STRING

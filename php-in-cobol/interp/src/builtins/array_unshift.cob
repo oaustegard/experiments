@@ -22,6 +22,7 @@ COPY "cell.cpy" REPLACING ==:X:== BY ==v==.
 01 nb    BINARY-LONG.
 01 ok    BINARY-LONG.
 01 st    BINARY-LONG.
+01 snap  BINARY-LONG.
 01 p     USAGE POINTER.
 LINKAGE SECTION.
 COPY "bicall.cpy".
@@ -40,6 +41,11 @@ PROCEDURE DIVISION USING BI-CALL.
     CALL "arr_alloc" USING h2
     PERFORM VARYING i FROM 2 BY 1 UNTIL i > BI-ARGC
         CALL "bi_arg" USING BI-CALL i v
+        IF v-t = T-ARRAY AND v-h = h
+            *> the array is its own new value: store a copy of it as it is now
+            CALL "arr_clone" USING h snap
+            MOVE snap TO v-h
+        END-IF
         CALL "arr_share" USING v
         CALL "arr_append" USING h2 v st
     END-PERFORM

@@ -861,6 +861,24 @@ WORKING-STORAGE SECTION.
 01 k    BINARY-LONG.
 01 trunc-f BINARY-LONG.
 01 q    BINARY-LONG.
+01 lbs.
+   05 lb BINARY-DOUBLE SIGNED OCCURS 120 TIMES.
+01 nlb   BINARY-LONG.
+01 bexp  BINARY-LONG.
+01 bstk  BINARY-LONG.
+01 bj    BINARY-LONG.
+01 bk    BINARY-LONG.
+01 bsh   BINARY-LONG.
+01 bst   BINARY-LONG.
+01 bmul  BINARY-DOUBLE SIGNED.
+01 bdiv  BINARY-DOUBLE SIGNED.
+01 bcar  BINARY-DOUBLE SIGNED.
+01 bt    BINARY-DOUBLE SIGNED.
+01 bcur  BINARY-DOUBLE SIGNED.
+01 brem  BINARY-DOUBLE SIGNED.
+01 bn    BINARY-LONG.
+01 bq    PIC 9(38).
+01 zero-n BINARY-LONG VALUE 0.
 LINKAGE SECTION.
 01 txt  PIC X(65536).
 01 tlen BINARY-LONG.
@@ -936,7 +954,12 @@ PROCEDURE DIVISION USING txt tlen r.
         IF s = 1 MOVE 9223372036854775808 TO r END-IF
         GOBACK
     END-IF
-    *> exact when the mantissa fits 53 bits and |exponent| <= 22; else close
+    *> exact when the mantissa fits 53 bits and |exponent| <= 22 (one operation);
+    *> otherwise the exact big-integer path rounds correctly
+    IF dexp > 22 OR dexp < -22 OR mant >= 9007199254740992
+        PERFORM BIG-PARSE
+        GOBACK
+    END-IF
     MOVE dexp TO k
     IF k < 0 COMPUTE k = 0 - k END-IF
     PERFORM UNTIL k = 0
@@ -965,5 +988,82 @@ POW10.
     MOVE ten TO fp10
     PERFORM VARYING i FROM 2 BY 1 UNTIL i > q
         CALL "fp_mul" USING fp10 ten fp10
+    END-PERFORM.
+
+*> exact: value = mant * 10**dexp as a big binary integer lb (base 2**16,
+*> little end first) times 2**bexp; the low limbs are dropped into bstk
+BIG-PARSE.
+    MOVE 0 TO bstk nlb bexp
+    MOVE mant TO bt
+    PERFORM UNTIL bt = 0
+        ADD 1 TO nlb
+        DIVIDE bt BY 65536 GIVING bt REMAINDER lb(nlb)
+    END-PERFORM
+    IF dexp >= 0
+        MOVE dexp TO bj
+        PERFORM UNTIL bj = 0
+            IF bj >= 13 MOVE 13 TO bst ELSE MOVE bj TO bst END-IF
+            COMPUTE bmul = 5 ** bst
+            PERFORM BIG-MUL
+            SUBTRACT bst FROM bj
+        END-PERFORM
+        MOVE dexp TO bexp
+    ELSE
+        COMPUTE bj = 0 - dexp
+        COMPUTE bsh = (233 * bj) / 100 + 60
+        COMPUTE bexp = 0 - bsh - bj
+        MOVE bsh TO bk
+        PERFORM UNTIL bk = 0
+            IF bk >= 16 MOVE 16 TO bst ELSE MOVE bk TO bst END-IF
+            COMPUTE bmul = 2 ** bst
+            PERFORM BIG-MUL
+            SUBTRACT bst FROM bk
+        END-PERFORM
+        PERFORM UNTIL bj = 0
+            IF bj >= 13 MOVE 13 TO bst ELSE MOVE bj TO bst END-IF
+            COMPUTE bdiv = 5 ** bst
+            PERFORM BIG-DIV
+            SUBTRACT bst FROM bj
+        END-PERFORM
+    END-IF
+    IF trunc-f = 1 MOVE 1 TO bstk END-IF
+    PERFORM UNTIL nlb <= 7
+        IF lb(1) NOT = 0 MOVE 1 TO bstk END-IF
+        PERFORM VARYING bn FROM 1 BY 1 UNTIL bn >= nlb
+            MOVE lb(bn + 1) TO lb(bn)
+        END-PERFORM
+        SUBTRACT 1 FROM nlb
+        ADD 16 TO bexp
+    END-PERFORM
+    MOVE 0 TO bq
+    PERFORM VARYING bn FROM nlb BY -1 UNTIL bn < 1
+        COMPUTE bq = bq * 65536 + lb(bn)
+    END-PERFORM
+    COMPUTE bexp = bexp + 1078
+    CALL "fp_pack" USING zero-n bexp bq bstk r
+    IF s = 1 ADD 9223372036854775808 TO r END-IF.
+
+*> lb = lb * bmul
+BIG-MUL.
+    MOVE 0 TO bcar
+    PERFORM VARYING bn FROM 1 BY 1 UNTIL bn > nlb
+        COMPUTE bt = lb(bn) * bmul + bcar
+        DIVIDE bt BY 65536 GIVING bcar REMAINDER lb(bn)
+    END-PERFORM
+    PERFORM UNTIL bcar = 0
+        ADD 1 TO nlb
+        DIVIDE bcar BY 65536 GIVING bcar REMAINDER lb(nlb)
+    END-PERFORM.
+
+*> lb = lb / bdiv (truncated); a nonzero remainder sets bstk
+BIG-DIV.
+    MOVE 0 TO brem
+    PERFORM VARYING bn FROM nlb BY -1 UNTIL bn < 1
+        COMPUTE bcur = brem * 65536 + lb(bn)
+        DIVIDE bcur BY bdiv GIVING lb(bn) REMAINDER brem
+    END-PERFORM
+    IF brem NOT = 0 MOVE 1 TO bstk END-IF
+    PERFORM UNTIL nlb = 0 OR lb(nlb) NOT = 0
+        SUBTRACT 1 FROM nlb
     END-PERFORM.
 END PROGRAM fp_parse.

@@ -32,6 +32,9 @@ PROCEDURE DIVISION USING p-name p-out p-found.
 
 CASE-SENSITIVE.
     EVALUATE p-name
+        WHEN "STDIN" MOVE T-RES TO p-out-t MOVE 1 TO p-out-h
+        WHEN "STDOUT" MOVE T-RES TO p-out-t MOVE 2 TO p-out-h
+        WHEN "STDERR" MOVE T-RES TO p-out-t MOVE 3 TO p-out-h
         WHEN "PHP_EOL" CALL "str_make" USING nl-ch one-l p-out
         WHEN "DIRECTORY_SEPARATOR" CALL "str_make" USING slash one-l p-out
         WHEN "PATH_SEPARATOR" CALL "str_make" USING colon one-l p-out
@@ -45,6 +48,19 @@ CASE-SENSITIVE.
         WHEN "PHP_OUTPUT_HANDLER_CONT" MOVE 0 TO p-out-i
         WHEN "PHP_OUTPUT_HANDLER_END" MOVE 8 TO p-out-i
         WHEN "PHP_INT_SIZE" MOVE 8 TO p-out-i
+        WHEN "FILE_APPEND" MOVE 8 TO p-out-i
+        WHEN "LOCK_EX" MOVE 2 TO p-out-i
+        WHEN "INI_SCANNER_NORMAL" MOVE 0 TO p-out-i
+        WHEN "INI_SCANNER_RAW" MOVE 1 TO p-out-i
+        WHEN "INI_SCANNER_TYPED" MOVE 2 TO p-out-i
+        WHEN "SORT_ASC" MOVE 4 TO p-out-i
+        WHEN "SORT_DESC" MOVE 3 TO p-out-i
+        WHEN "SORT_REGULAR" MOVE 0 TO p-out-i
+        WHEN "SORT_NUMERIC" MOVE 1 TO p-out-i
+        WHEN "SORT_STRING" MOVE 2 TO p-out-i
+        WHEN "SORT_NATURAL" MOVE 6 TO p-out-i
+        WHEN "SORT_FLAG_CASE" MOVE 8 TO p-out-i
+        WHEN "SORT_LOCALE_STRING" MOVE 5 TO p-out-i
         WHEN "PHP_FLOAT_EPSILON"
             MOVE T-FLOAT TO p-out-t
             MOVE 4372995238176751616 TO p-out-i
@@ -64,6 +80,13 @@ CASE-SENSITIVE.
         WHEN "M_PI"
             MOVE T-FLOAT TO p-out-t
             MOVE 4614256656552045848 TO p-out-i
+        WHEN "LC_CTYPE" MOVE 0 TO p-out-i
+        WHEN "LC_NUMERIC" MOVE 1 TO p-out-i
+        WHEN "LC_TIME" MOVE 2 TO p-out-i
+        WHEN "LC_COLLATE" MOVE 3 TO p-out-i
+        WHEN "LC_MONETARY" MOVE 4 TO p-out-i
+        WHEN "LC_MESSAGES" MOVE 5 TO p-out-i
+        WHEN "LC_ALL" MOVE 6 TO p-out-i
         WHEN "E_ERROR" MOVE 1 TO p-out-i
         WHEN "E_WARNING" MOVE 2 TO p-out-i
         WHEN "E_PARSE" MOVE 4 TO p-out-i
@@ -80,8 +103,44 @@ CASE-SENSITIVE.
         WHEN "E_DEPRECATED" MOVE 8192 TO p-out-i
         WHEN "E_USER_DEPRECATED" MOVE 16384 TO p-out-i
         WHEN "E_ALL" MOVE 30719 TO p-out-i
+        WHEN "EXTR_OVERWRITE" MOVE 0 TO p-out-i
+        WHEN "EXTR_SKIP" MOVE 1 TO p-out-i
+        WHEN "EXTR_PREFIX_SAME" MOVE 2 TO p-out-i
+        WHEN "EXTR_PREFIX_ALL" MOVE 3 TO p-out-i
+        WHEN "EXTR_PREFIX_INVALID" MOVE 4 TO p-out-i
+        WHEN "EXTR_PREFIX_IF_EXISTS" MOVE 5 TO p-out-i
+        WHEN "EXTR_IF_EXISTS" MOVE 6 TO p-out-i
+        WHEN "EXTR_REFS" MOVE 256 TO p-out-i
+        WHEN "COUNT_NORMAL" MOVE 0 TO p-out-i
+        WHEN "COUNT_RECURSIVE" MOVE 1 TO p-out-i
+        WHEN "CASE_LOWER" MOVE 0 TO p-out-i
+        WHEN "CASE_UPPER" MOVE 1 TO p-out-i
+        WHEN "PHP_URL_SCHEME" MOVE 0 TO p-out-i
+        WHEN "PHP_URL_HOST" MOVE 1 TO p-out-i
+        WHEN "PHP_URL_PORT" MOVE 2 TO p-out-i
+        WHEN "PHP_URL_USER" MOVE 3 TO p-out-i
+        WHEN "PHP_URL_PASS" MOVE 4 TO p-out-i
+        WHEN "PHP_URL_PATH" MOVE 5 TO p-out-i
+        WHEN "PHP_URL_QUERY" MOVE 6 TO p-out-i
+        WHEN "PHP_URL_FRAGMENT" MOVE 7 TO p-out-i
+        WHEN "HTML_SPECIALCHARS" MOVE 0 TO p-out-i
+        WHEN "HTML_ENTITIES" MOVE 1 TO p-out-i
+        WHEN "ENT_HTML401" MOVE 0 TO p-out-i
+        WHEN "ENT_NOQUOTES" MOVE 0 TO p-out-i
+        WHEN "ENT_COMPAT" MOVE 2 TO p-out-i
+        WHEN "ENT_QUOTES" MOVE 3 TO p-out-i
+        WHEN "ENT_IGNORE" MOVE 4 TO p-out-i
+        WHEN "ENT_SUBSTITUTE" MOVE 8 TO p-out-i
+        WHEN "ENT_XML1" MOVE 16 TO p-out-i
+        WHEN "ENT_XHTML" MOVE 32 TO p-out-i
+        WHEN "ENT_HTML5" MOVE 48 TO p-out-i
+        WHEN "ENT_DISALLOWED" MOVE 128 TO p-out-i
+        *> the standard streams are resources numbered 1 to 3, as in PHP
+        *> (not stream numbers: a resource id less than 5 is never a stream)
+        WHEN "STDIN" MOVE T-RES TO p-out-t MOVE 1 TO p-out-h
+        WHEN "STDOUT" MOVE T-RES TO p-out-t MOVE 2 TO p-out-h
+        WHEN "STDERR" MOVE T-RES TO p-out-t MOVE 3 TO p-out-h
         WHEN OTHER
-            MOVE 0 TO p-found
-            MOVE T-NULL TO p-out-t
+            CALL "const_json" USING p-name p-out p-found
     END-EVALUATE.
 END PROGRAM const_builtin.

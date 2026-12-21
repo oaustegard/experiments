@@ -169,6 +169,7 @@ DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
+01 vis BINARY-LONG.
 01 j    BINARY-LONG.
 01 o    BINARY-LONG.
 01 slot BINARY-LONG.
@@ -191,6 +192,12 @@ PROCEDURE DIVISION USING p-rmw.
         GOBACK
     END-IF
     MOVE sk-h(j) TO o
+    *> a declared property that is not public is unsupported (no scope yet)
+    CALL "prop_vis" USING uo-cls(o) sk-h(g-sp) sk-i(g-sp) vis
+    IF vis NOT = 1
+        CALL "unsupported" USING "property that is not public\"
+        GOBACK
+    END-IF
     IF uo-props(o) = 0
         CALL "arr_alloc" USING uo-props(o)
     END-IF
@@ -223,9 +230,11 @@ DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
+01 vis BINARY-LONG.
 01 j    BINARY-LONG.
 01 o    BINARY-LONG.
 01 slot BINARY-LONG.
+01 bx   BINARY-LONG.
 PROCEDURE DIVISION.
     COMPUTE j = g-sp - 2
     IF sk-t(j) NOT = T-UOBJ
@@ -237,6 +246,12 @@ PROCEDURE DIVISION.
         GOBACK
     END-IF
     MOVE sk-h(j) TO o
+    *> a declared property that is not public is unsupported (no scope yet)
+    CALL "prop_vis" USING uo-cls(o) sk-h(g-sp - 1) sk-i(g-sp - 1) vis
+    IF vis NOT = 1
+        CALL "unsupported" USING "property that is not public\"
+        GOBACK
+    END-IF
     IF uo-props(o) = 0
         CALL "arr_alloc" USING uo-props(o)
     END-IF
@@ -247,7 +262,13 @@ PROCEDURE DIVISION.
     IF sk-t(g-sp) = T-ARRAY
         CALL "arr_share" USING g-stk(g-sp)
     END-IF
-    MOVE g-stk(g-sp) TO e-val(slot)
+    IF e-t(slot) = T-REF
+        *> a property that is a reference (foreach by reference): write its box
+        MOVE e-h(slot) TO bx
+        MOVE g-stk(g-sp) TO g-box(bx)
+    ELSE
+        MOVE g-stk(g-sp) TO e-val(slot)
+    END-IF
     MOVE g-stk(g-sp) TO g-stk(j)
     SUBTRACT 2 FROM g-sp
     GOBACK.
@@ -261,11 +282,16 @@ DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
+01 vis BINARY-LONG.
 01 j    BINARY-LONG.
 01 o    BINARY-LONG.
 01 slot BINARY-LONG.
 01 bx   BINARY-LONG.
 01 msg  PIC X(4096).
+01 gt-nm PIC X(48).
+01 gt-fx BINARY-LONG.
+01 gt-bx BINARY-LONG.
+01 gt-zero BINARY-LONG VALUE 0.
 LINKAGE SECTION.
 01 p-quiet BINARY-LONG.
 PROCEDURE DIVISION USING p-quiet.
@@ -297,12 +323,26 @@ PROCEDURE DIVISION USING p-quiet.
         GOBACK
     END-IF
     MOVE sk-h(j) TO o
+    *> a declared property that is not public is unsupported (no scope yet)
+    CALL "prop_vis" USING uo-cls(o) sk-h(g-sp) sk-i(g-sp) vis
+    IF vis NOT = 1
+        CALL "unsupported" USING "property that is not public\"
+        GOBACK
+    END-IF
     MOVE 0 TO slot
     IF uo-props(o) NOT = 0
         CALL "arr_find" USING uo-props(o) g-stk(g-sp) slot
     END-IF
     IF slot = 0
         IF p-quiet = 0
+            *> an absent property goes to the class's __get, if it has one:
+            *> a call with the object and the name (stack: object, name)
+            MOVE "__get" TO gt-nm
+            CALL "meth_find" USING uo-cls(o) gt-nm gt-fx
+            IF gt-fx NOT = 0
+                PERFORM CALL-GET
+                GOBACK
+            END-IF
             MOVE SPACES TO msg
             STRING 'Undefined property: ' DELIMITED BY SIZE
                 uc-name(uo-cls(o))(1:uc-nlen(uo-cls(o))) DELIMITED BY SIZE
@@ -314,10 +354,33 @@ PROCEDURE DIVISION USING p-quiet.
         MOVE T-NULL TO sk-t(j)
         MOVE 0 TO sk-h(j) sk-i(j)
     ELSE
-        MOVE e-val(slot) TO g-stk(j)
+        IF e-t(slot) = T-REF
+            MOVE e-h(slot) TO bx
+            MOVE g-box(bx) TO g-stk(j)
+        ELSE
+            MOVE e-val(slot) TO g-stk(j)
+        END-IF
     END-IF
     SUBTRACT 1 FROM g-sp
     GOBACK.
+
+*> the __get method call: a user call whose base is the object cell j, with
+*> the name above it as argument 1. Its RETURN leaves the value at j, as a read does
+CALL-GET.
+    IF g-ncl >= 4999
+        CALL "rt_fatal_msg" USING "Call stack too deep\"
+        GOBACK
+    END-IF
+    ADD 1 TO g-ncl
+    MOVE g-ncl TO gt-bx
+    MOVE j TO cl-base(gt-bx)
+    MOVE 1 TO cl-kind(gt-bx)
+    MOVE gt-fx TO cl-func(gt-bx)
+    MOVE 0 TO cl-closure(gt-bx) cl-refmask(gt-bx) cl-argc(gt-bx)
+    MOVE g-fp TO cl-fp(gt-bx)
+    MOVE g-line TO cl-line(gt-bx)
+    MOVE gt-nm TO cl-name(gt-bx)
+    CALL "vm_invoke" USING gt-zero.
 END PROGRAM vm_propget.
 
 *> vm_sproploc cls: pops the name, pushes a location of static property name

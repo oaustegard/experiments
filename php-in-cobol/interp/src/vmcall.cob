@@ -184,6 +184,7 @@ COPY "state.cpy".
 01 ed2    PIC Z(8)9.
 01 ed3    PIC Z(8)9.
 01 word   PIC X(10).
+01 gv     PIC X(8).
 LOCAL-STORAGE SECTION.
 01 mine   BINARY-LONG.   *> this activation's call entry (vm_invoke recurses)
 LINKAGE SECTION.
@@ -280,9 +281,47 @@ PROCEDURE DIVISION USING p-flags.
     IF clos NOT = 0
         PERFORM BIND-CLOSURE
     END-IF
+    *> a scalar passed to a class-typed parameter is a TypeError (the frame
+    *> is already pushed, so the trace shows this function)
+    PERFORM VARYING j FROM 1 BY 1 UNTIL j > np OR g-halt NOT = 0
+        COMPUTE v = fn-vars(fx) + j - 1
+        IF vn-tc(v) > 0 AND (fn-variad(fx) = 0 OR j < np)
+            COMPUTE slot = basev + j - 1
+            PERFORM TYPE-CHECK
+        END-IF
+    END-PERFORM
+    IF g-halt NOT = 0
+        GOBACK
+    END-IF
     COMPUTE g-sp = basev + nl - 1
     MOVE fn-entry(fx) TO g-pc
     GOBACK.
+
+TYPE-CHECK.
+    MOVE SPACES TO gv
+    EVALUATE sk-t(slot)
+        WHEN T-INT MOVE "int" TO gv
+        WHEN T-FLOAT MOVE "float" TO gv
+        WHEN T-STRING MOVE "string" TO gv
+        WHEN T-TRUE MOVE "bool" TO gv
+        WHEN T-FALSE MOVE "bool" TO gv
+        WHEN T-ARRAY MOVE "array" TO gv
+    END-EVALUATE
+    IF gv = SPACES EXIT PARAGRAPH END-IF
+    MOVE j TO ed1
+    MOVE SPACES TO msg
+    STRING FUNCTION TRIM(fn-orig(fx)) DELIMITED BY SIZE
+        "(): Argument #" DELIMITED BY SIZE
+        FUNCTION TRIM(ed1) DELIMITED BY SIZE
+        " ($" DELIMITED BY SIZE
+        g-heap(vn-off(v):vn-len(v)) DELIMITED BY SIZE
+        ") must be of type " DELIMITED BY SIZE
+        g-heap(kn-h(vn-tc(v)):kn-i(vn-tc(v))) DELIMITED BY SIZE
+        ", " DELIMITED BY SIZE
+        FUNCTION TRIM(gv) DELIMITED BY SIZE
+        " given\" DELIMITED BY SIZE INTO msg
+    MOVE fn-line(fx) TO g-line
+    CALL "rt_throw" USING "TypeError\" msg.
 
 BIND-CLOSURE.
     MOVE co-bound(clos) TO bound
@@ -320,12 +359,21 @@ TOO-FEW.
         MOVE "at least" TO word
     END-IF
     MOVE SPACES TO msg
-    STRING "Too few arguments to function " DELIMITED BY SIZE
-        fn-orig(fx) DELIMITED BY SPACE
-        "(), " FUNCTION TRIM(ed1) " passed in " g-filepath(1:g-filelen)
-        " on line " FUNCTION TRIM(ed3) " and " DELIMITED BY SIZE
-        FUNCTION TRIM(word) DELIMITED BY SIZE
-        " " FUNCTION TRIM(ed2) " expected\" DELIMITED BY SIZE INTO msg
+    IF p-flags = 1
+        *> called from a builtin (vm_call): PHP gives no call site
+        STRING "Too few arguments to function " DELIMITED BY SIZE
+            fn-orig(fx) DELIMITED BY SPACE
+            "(), " FUNCTION TRIM(ed1) " passed and " DELIMITED BY SIZE
+            FUNCTION TRIM(word) DELIMITED BY SIZE
+            " " FUNCTION TRIM(ed2) " expected\" DELIMITED BY SIZE INTO msg
+    ELSE
+        STRING "Too few arguments to function " DELIMITED BY SIZE
+            fn-orig(fx) DELIMITED BY SPACE
+            "(), " FUNCTION TRIM(ed1) " passed in " g-filepath(1:g-filelen)
+            " on line " FUNCTION TRIM(ed3) " and " DELIMITED BY SIZE
+            FUNCTION TRIM(word) DELIMITED BY SIZE
+            " " FUNCTION TRIM(ed2) " expected\" DELIMITED BY SIZE INTO msg
+    END-IF
     MOVE fn-line(fx) TO g-line
     CALL "rt_throw" USING "ArgumentCountError\" msg.
 END PROGRAM vm_invoke.
@@ -388,6 +436,9 @@ LOCAL-STORAGE SECTION.
 01 i      BINARY-LONG.
 01 kind   BINARY-LONG.
 01 save-line BINARY-LONG.
+01 bn     BINARY-LONG.
+01 bk     BINARY-LONG.
+01 bf     BINARY-LONG.
 LINKAGE SECTION.
 01 p-callable.
    05 filler PIC X(16).
@@ -408,7 +459,19 @@ PROCEDURE DIVISION USING p-callable p-argc p-args p-result.
     IF g-halt NOT = 0 GOBACK END-IF
     PERFORM VARYING i FROM 1 BY 1 UNTIL i > p-argc
         ADD 1 TO g-sp
-        MOVE p-arg(i) TO g-stk(g-sp)
+        *> a reference argument reaches a by-value parameter as its value;
+        *> a by-reference parameter (or one past bit 31) keeps the reference
+        MOVE 1 TO bf
+        IF i <= 31
+            COMPUTE bn = 2 ** (i - 1)
+            DIVIDE cl-refmask(g-ncl) BY bn GIVING bk
+            DIVIDE bk BY 2 GIVING bk REMAINDER bf
+        END-IF
+        IF bf = 1
+            MOVE p-arg(i) TO g-stk(g-sp)
+        ELSE
+            CALL "val_deref" USING p-arg(i) g-stk(g-sp)
+        END-IF
         CALL "arr_share" USING g-stk(g-sp)
     END-PERFORM
     MOVE cl-kind(g-ncl) TO kind
@@ -427,6 +490,10 @@ PROCEDURE DIVISION USING p-callable p-argc p-args p-result.
 END PROGRAM vm_call.
 
 *> vm_send_spread: replace the array on top with its elements
+*> va = argument number of the first element; vb = 0: by value.
+*> vb >= 1000: the top is a T-REF to the array (spread of a variable into a
+*> function with by-reference parameters); vb - 1000 = variadic parameter
+*> number (0 if none). By-reference positions get their elements boxed.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. vm_send_spread.
 DATA DIVISION.
@@ -436,7 +503,20 @@ COPY "state.cpy".
 01 h    BINARY-LONG.
 01 i    BINARY-LONG.
 01 slot BINARY-LONG.
-PROCEDURE DIVISION.
+01 bx   BINARY-LONG.
+01 pz   BINARY-LONG.
+01 q    BINARY-LONG.
+01 n    BINARY-LONG.
+01 k    BINARY-LONG.
+01 flag BINARY-LONG.
+LINKAGE SECTION.
+01 p-va BINARY-LONG.
+01 p-vb BINARY-LONG.
+PROCEDURE DIVISION USING p-va p-vb.
+    IF p-vb >= 1000
+        PERFORM SEND-SPREAD-REF
+        GOBACK
+    END-IF
     IF sk-t(g-sp) NOT = T-ARRAY
         CALL "rt_throw" USING "Error\" "Only arrays and Traversables can be unpacked\"
         GOBACK
@@ -452,6 +532,43 @@ PROCEDURE DIVISION.
         END-IF
     END-PERFORM
     GOBACK.
+
+*> the top is a T-REF to the array: separate it, then push its elements,
+*> boxing each element whose parameter is by reference
+SEND-SPREAD-REF.
+    MOVE sk-h(g-sp) TO bx
+    SUBTRACT 1 FROM g-sp
+    IF bx-t(bx) NOT = T-ARRAY
+        CALL "rt_throw" USING "Error\" "Only arrays and Traversables can be unpacked\"
+        GOBACK
+    END-IF
+    CALL "arr_sep" USING g-box(bx)
+    MOVE bx-h(bx) TO h
+    MOVE p-va TO pz
+    PERFORM VARYING i FROM 0 BY 1 UNTIL i >= a-used(h)
+        COMPUTE slot = a-base(h) + i
+        IF e-kt(slot) NOT = 0
+            MOVE pz TO q
+            IF p-vb - 1000 > 0 AND q > p-vb - 1000
+                COMPUTE q = p-vb - 1000
+            END-IF
+            MOVE 0 TO flag
+            IF q >= 1 AND q <= 31
+                COMPUTE n = 2 ** (q - 1)
+                DIVIDE cl-refmask(g-ncl) BY n GIVING k
+                DIVIDE k BY 2 GIVING k REMAINDER flag
+            END-IF
+            ADD 1 TO g-sp
+            IF flag = 1
+                CALL "vm_box" USING e-val(slot)
+                MOVE e-val(slot) TO g-stk(g-sp)
+            ELSE
+                CALL "val_deref" USING e-val(slot) g-stk(g-sp)
+                CALL "arr_share" USING g-stk(g-sp)
+            END-IF
+            ADD 1 TO pz
+        END-IF
+    END-PERFORM.
 END PROGRAM vm_send_spread.
 
 *> vm_new_exc class argc: new Exception(message, code, previous)
@@ -514,6 +631,9 @@ COPY "state.cpy".
 01 tn     PIC X(16).
 01 msg    PIC X(160).
 01 res    PIC X(16).
+01 mfx    BINARY-LONG.
+01 lnm    PIC X(48).
+01 zero-v BINARY-LONG VALUE 0.
 LINKAGE SECTION.
 01 p-name BINARY-LONG.
 01 p-argc BINARY-LONG.
@@ -527,7 +647,7 @@ PROCEDURE DIVISION USING p-name p-argc.
     MOVE FUNCTION MIN(kn-i(p-name), 48) TO l
     IF l > 0 MOVE g-heap(kn-h(p-name):l) TO nm(1:l) END-IF
     IF sk-t(base-v) = T-UOBJ
-        CALL "unsupported" USING "method call on an object of a user class\"
+        PERFORM UOBJ-METHOD
         GOBACK
     END-IF
     IF sk-t(base-v) NOT = T-OBJECT
@@ -548,4 +668,38 @@ PROCEDURE DIVISION USING p-name p-argc.
     MOVE base-v TO g-sp
     MOVE res TO g-stk(g-sp)
     GOBACK.
+
+*> $obj->name(args) on a user class object: the object is the cell just below
+*> the arguments (base-v), and it becomes $this, the method's first parameter.
+*> The pending call starts at base-v and vm_invoke enters the method.
+UOBJ-METHOD.
+    MOVE FUNCTION LOWER-CASE(nm) TO lnm
+    MOVE sk-h(base-v) TO h
+    CALL "meth_find" USING uo-cls(h) lnm mfx
+    IF mfx = 0
+        MOVE SPACES TO msg
+        STRING "Call to undefined method " DELIMITED BY SIZE
+            uc-name(uo-cls(h)) DELIMITED BY SPACE "::" DELIMITED BY SIZE
+            nm DELIMITED BY SPACE "()" DELIMITED BY SIZE INTO msg
+        CALL "rt_throw" USING "Error\" msg
+        GOBACK
+    END-IF
+    IF fn-refmask(mfx) NOT = 0
+        CALL "unsupported" USING "a method with by-reference parameters\"
+        GOBACK
+    END-IF
+    IF g-ncl >= 4999
+        CALL "rt_fatal_msg" USING "Call stack too deep\"
+        GOBACK
+    END-IF
+    ADD 1 TO g-ncl
+    MOVE g-ncl TO bx
+    COMPUTE cl-base(bx) = base-v
+    MOVE 1 TO cl-kind(bx)
+    MOVE mfx TO cl-func(bx)
+    MOVE 0 TO cl-closure(bx) cl-refmask(bx) cl-argc(bx)
+    MOVE g-fp TO cl-fp(bx)
+    MOVE g-line TO cl-line(bx)
+    MOVE nm TO cl-name(bx)
+    CALL "vm_invoke" USING zero-v.
 END PROGRAM vm_method.

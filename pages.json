@@ -2,6 +2,13 @@
   "_doc": "Pages published to https://experiments.austegard.com/ (the site's Experiments page; austegard.com has no other list of them) by .github/workflows/pages.yml. Opt-in: an experiment's HTML is served only when listed here. `path` is a file or a directory (a directory ships its web files: html, js, css, json, images, fonts, wasm, bin). `url` instead links a page hosted elsewhere. Built by _lib/pages_site.py, which fails on a missing path. Every experiment `web` directory with an HTML file is either listed here or named under `unlisted` with the reason it is not a page for readers; the build warns about the rest and test_every_web_dir_is_listed fails. `added` (YYYY-MM-DD, the day the page first shipped) orders the page newest first.",
   "pages": [
     {
+      "title": "PHP in COBOL: a PHP interpreter written in COBOL, in your browser",
+      "experiment": "php-in-cobol",
+      "added": "2026-12-21",
+      "path": "php-in-cobol/web",
+      "blurb": "Type a PHP script and run it on an interpreter written in GnuCOBOL, compiled to WebAssembly so that it runs in the tab. A lexer, parser, bytecode compiler and virtual machine in COBOL, grown by a swarm of small coding agents working through PHP's own test files. Covers the core language and most string, array and math functions; classes you declare yourself are mostly missing. About 0.8 MB to download"
+    },
+    {
       "title": "ilogs-web: compress text with a language model on your GPU",
       "experiment": "ilogs-web",
       "added": "2026-12-16",

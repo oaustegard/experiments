@@ -16,6 +16,8 @@
 78 T-APPEND  VALUE 12.
 78 T-ITER    VALUE 13.
 78 T-UOBJ   VALUE 14.   *> user class instance (h = index in g-uo)
+78 T-OITER  VALUE 15.   *> foreach over a user object: h = index in g-uo, i = position
+78 T-RES    VALUE 16.   *> resource (h = resource id, i = 0; fopen)
 
 *> token types
 78 TK-EOF    VALUE 0.
@@ -236,6 +238,7 @@
 78 OP-PROPLOC   VALUE 92.   *> pops name, object; pushes a location (T-LOC) of the property
 78 OP-SPROPLOC  VALUE 93.   *> a: class index; pops name; pushes a location of the static
 78 OP-SPROPGET  VALUE 94.   *> a: class index; pops name; pushes the static's value
+78 OP-UNSETPROP VALUE 95.   *> pops name, object; unsets the property (unset($o->p))
 
 *> user class kinds (uc-kind)
 78 CK-PLAIN    VALUE 0.   *> empty class: declared with no body, can be created

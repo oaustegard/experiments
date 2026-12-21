@@ -1,0 +1,72 @@
+*> from src/vm.cob, the virtual machine (excerpt)
+DISPATCH.
+    IF g-halt NOT = 0 GO TO L-HALTED END-IF
+    MOVE g-pc TO pcv
+    ADD 1 TO g-pc
+    MOVE c-a(pcv) TO va
+    MOVE c-b(pcv) TO vb
+    IF c-line(pcv) NOT = 0 MOVE c-line(pcv) TO g-line END-IF
+    MOVE c-op(pcv) TO vop
+    GO TO L-CONST L-LOAD L-LOADQ L-STORE L-STOREP L-POP L-DUP L-BIN L-UN L-JMP
+          L-JMPF L-JMPT L-JMPFK L-JMPTK L-JMPNNK L-BOOL L-ECHO L-CAST L-NEWARR
+          L-APPENDLIT L-SETLIT L-SPREADLIT L-FETCHDIM L-FETCHDIMQ L-BASEL
+          L-ASSIGNDIM L-OPDIM L-INCDECDIM L-UNSETDIM L-REFDIM L-APPENDKEY
+          L-LOADREF L-BINDREF L-ASSIGNREFDIM L-INCDEC L-CONCATL L-INITF
+          L-INITDYN L-SENDVAL L-SENDVAR L-SENDREF L-SENDSPREAD L-CHKREF
+          L-DOCALL L-RET L-RETNULL L-RECVDEF L-STATICCHK L-STATICSET
+          L-STATICBIND L-GLOBALBIND L-FERESET L-FEFETCH L-FERESETREF
+          L-FEFETCHREF L-ISSET L-EMPTY L-UNSETVAR L-SILENCE L-UNSILENCE L-EXIT
+          L-CONSTFETCH L-CLOSURE L-BINDUSE L-LOADVV L-BASEVV L-CASEEQ
+          L-MATCHERR L-DECLFUNC L-DECLCONST L-LISTFETCH L-HALT L-BASEG
+          L-LOADGLOBALS L-UNSUPPORTED L-TRYBEGIN L-TRYEND L-CATCHTEST
+          L-RETHROW L-THROW L-NEWEXC L-METHOD L-INSTANCEOF L-TAKERET
+          L-THROWERR L-OBJCLASS L-NEWOBJ L-DECLCLASS L-DECLSPROP L-PROPGET
+          L-PROPSET L-PROPLOC L-SPROPLOC L-SPROPGET L-UNSETPROP
+        DEPENDING ON vop
+    GO TO DISPATCH.
+
+L-BIN.
+    COMPUTE j = g-sp - 1
+    IF sk-t(j) = T-INT AND sk-t(g-sp) = T-INT
+        EVALUATE va
+            WHEN B-LT
+                IF sk-i(j) < sk-i(g-sp) MOVE T-TRUE TO sk-t(j) ELSE MOVE T-FALSE TO sk-t(j) END-IF
+                MOVE 0 TO sk-i(j)
+                SUBTRACT 1 FROM g-sp
+                GO TO DISPATCH
+            WHEN B-LE
+                IF sk-i(j) <= sk-i(g-sp) MOVE T-TRUE TO sk-t(j) ELSE MOVE T-FALSE TO sk-t(j) END-IF
+                MOVE 0 TO sk-i(j)
+                SUBTRACT 1 FROM g-sp
+                GO TO DISPATCH
+            WHEN B-ADD
+                *> fast path only for small values, which cannot overflow
+                IF sk-i(j) < 1000000000000000 AND sk-i(j) > -1000000000000000
+                        AND sk-i(g-sp) < 1000000000000000 AND sk-i(g-sp) > -1000000000000000
+                    ADD sk-i(g-sp) TO sk-i(j)
+                    SUBTRACT 1 FROM g-sp
+                    GO TO DISPATCH
+                END-IF
+            WHEN B-SUB
+                IF sk-i(j) < 1000000000000000 AND sk-i(j) > -1000000000000000
+                        AND sk-i(g-sp) < 1000000000000000 AND sk-i(g-sp) > -1000000000000000
+                    SUBTRACT sk-i(g-sp) FROM sk-i(j)
+                    SUBTRACT 1 FROM g-sp
+                    GO TO DISPATCH
+                END-IF
+        END-EVALUATE
+    END-IF
+    CALL "op_binary" USING va g-stk(j) g-stk(g-sp) g-stk(j)
+    SUBTRACT 1 FROM g-sp
+    GO TO DISPATCH.
+
+L-ECHO.
+    IF sk-t(g-sp) = T-STRING
+        CALL "out_str" USING g-stk(g-sp)
+    ELSE
+        CALL "val_str" USING g-stk(g-sp) tmp
+        CALL "out_str" USING tmp
+    END-IF
+    SUBTRACT 1 FROM g-sp
+    GO TO DISPATCH.
+

@@ -43,6 +43,13 @@ PROCEDURE DIVISION USING min-bp out-node.
                 MOVE 1 TO assignable
             END-IF
         END-IF
+        *> PHP refuses, at compile time, to assign to the result of a call
+        IF lhs NOT = 0 AND cur-type = TK-OP AND cur-text = "="
+                AND n-kind(lhs) = N-CALL
+            MOVE cur-line TO g-line
+            CALL "rt_fatal_msg" USING "Can't use function return value in write context\"
+            EXIT PERFORM
+        END-IF
         IF assignable = 1 AND cur-type = TK-OP
             MOVE -1 TO bop
             EVALUATE cur-text
@@ -466,6 +473,7 @@ COPY "tk.cpy".
 01 kidx   BINARY-LONG.
 01 args   BINARY-LONG.
 01 nargs  BINARY-LONG.
+01 anoncls BINARY-LONG.
 01 st     BINARY-LONG.
 01 head   BINARY-LONG.
 01 tail   BINARY-LONG.
@@ -679,18 +687,22 @@ DO-IDENT.
         WHEN "new"
             MOVE N-NEW TO new-kind PERFORM NEW-NODE MOVE new-idx TO me
             PERFORM TK-NEXT
-            IF cur-type = TK-IDENT
-                CALL "const_str" USING g-heap(cur-off:1) cur-len n-v(me)
-                PERFORM TK-NEXT
+            IF cur-type = TK-IDENT AND cur-text = "class"
+                PERFORM NEW-ANON
             ELSE
-                CALL "ps_primary" USING a
-                MOVE a TO n-a(me)
-                PERFORM TK-LOAD
-            END-IF
-            IF cur-type = TK-OP AND cur-text = "("
-                CALL "ps_args" USING args nargs
-                MOVE args TO n-b(me)
-                MOVE nargs TO n-c(me)
+                IF cur-type = TK-IDENT
+                    CALL "const_str" USING g-heap(cur-off:1) cur-len n-v(me)
+                    PERFORM TK-NEXT
+                ELSE
+                    CALL "ps_primary" USING a
+                    MOVE a TO n-a(me)
+                    PERFORM TK-LOAD
+                END-IF
+                IF cur-type = TK-OP AND cur-text = "("
+                    CALL "ps_args" USING args nargs
+                    MOVE args TO n-b(me)
+                    MOVE nargs TO n-c(me)
+                END-IF
             END-IF
         WHEN "yield"
             MOVE N-YIELD TO new-kind PERFORM NEW-NODE MOVE new-idx TO me
@@ -704,6 +716,25 @@ DO-IDENT.
         WHEN OTHER
             PERFORM DO-NAME
     END-EVALUATE.
+
+*> `new class [(args)] { members }` (the cursor is at "class"): ps_stmt parses
+*> the body as an anonymous class (g-anon-on); the new node keeps its class
+*> index in n-d. Its constructor arguments are in n-b and n-c as usual.
+NEW-ANON.
+    PERFORM TK-NEXT
+    IF cur-type = TK-OP AND cur-text = "("
+        CALL "ps_args" USING args nargs
+        MOVE args TO n-b(me)
+        MOVE nargs TO n-c(me)
+        PERFORM TK-LOAD
+    END-IF
+    MOVE 0 TO anoncls
+    MOVE 1 TO g-anon-on
+    CALL "ps_stmt" USING anoncls
+    PERFORM TK-LOAD
+    IF anoncls > 0
+        MOVE n-v(anoncls) TO n-d(me)
+    END-IF.
 
 *> a bare name: call, class reference or constant
 DO-NAME.
@@ -796,11 +827,12 @@ COPY "tk.cpy".
 01 item BINARY-LONG.
 01 a    BINARY-LONG.
 01 bp   BINARY-LONG.
+01 seen BINARY-LONG.
 LINKAGE SECTION.
 01 out-head BINARY-LONG.
 01 out-n    BINARY-LONG.
 PROCEDURE DIVISION USING out-head out-n.
-    MOVE 0 TO out-head out-n head tail
+    MOVE 0 TO out-head out-n head tail seen
     PERFORM TK-LOAD
     MOVE "(" TO want PERFORM EXPECT
     PERFORM UNTIL (cur-type = TK-OP AND cur-text = ")") OR cur-type = TK-EOF
@@ -811,9 +843,15 @@ PROCEDURE DIVISION USING out-head out-n.
         END-IF
         IF cur-type = TK-IDENT AND g-pos < g-ntok AND tk-type(g-pos + 1) = TK-OP
                 AND tk-len(g-pos + 1) = 1 AND g-heap(tk-off(g-pos + 1):1) = ":"
-            *> named argument: not supported, value kept positionally
+            *> named argument: its name is kept in n-c (bound by cg_call)
             CALL "const_str" USING g-heap(cur-off:1) cur-len n-c(item)
+            MOVE 1 TO seen
             PERFORM TK-NEXT PERFORM TK-NEXT
+        END-IF
+        IF seen = 1 AND n-c(item) = 0 AND g-halt = 0
+            *> PHP refuses, at compile time, a positional argument after a named one
+            MOVE cur-line TO g-line
+            CALL "rt_fatal_msg" USING "Cannot use positional argument after named argument\"
         END-IF
         MOVE 0 TO bp
         CALL "ps_expr" USING bp a

@@ -48,6 +48,17 @@ on arrays after the foundation exists would change this answer.
 
 ## Log
 
+### 2026-12-21: web page
+
+The interpreter now runs in the browser at
+[experiments.austegard.com/php-in-cobol/web/](https://experiments.austegard.com/php-in-cobol/web/):
+cobc's C output and GnuCOBOL's runtime compiled with Emscripten 3.1.6 (`wasm/`), page in `web/`.
+Two porting bugs appeared only under WebAssembly. Cross-compiling, GnuCOBOL's `configure` writes an
+unexpanded `$COB_LI_IS_LL` into `config.h`, which truncated 64-bit numbers. cobc's C also sets one
+temporary field descriptor in two arguments of the same call, which GCC evaluates in a safe order and
+clang does not, so `strtr` silently did nothing. `wasm/build_deps.sh` and `wasm/build_wasm.py` fix
+both.
+
 ### 2026-12-21: pilot
 
 Two launches failed before the real run, for about $0.01 combined. In the first, `cd` was not on the

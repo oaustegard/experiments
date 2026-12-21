@@ -162,7 +162,7 @@ PROCEDURE DIVISION USING p-cls p-argc.
     ADD 1 TO g-nuobj
     MOVE p-cls TO uo-cls(g-nuobj)
     MOVE ts TO uo-ts(g-nuobj)
-    MOVE 0 TO uo-props(g-nuobj)
+    CALL "prop_init" USING g-nuobj
     MOVE base-v TO g-sp
     MOVE T-UOBJ TO sk-t(g-sp)
     MOVE g-nuobj TO sk-h(g-sp)

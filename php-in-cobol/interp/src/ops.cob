@@ -329,6 +329,8 @@ FLOAT-ARITH.
 
 INTOPS.
     PERFORM TWO-NUMBERS
+    CALL "op_intloss" USING nx
+    CALL "op_intloss" USING ny
     CALL "val_int" USING nx ia
     CALL "val_int" USING ny ib
     MOVE T-INT TO r-t
@@ -373,6 +375,8 @@ BITOPS.
         EXIT PARAGRAPH
     END-IF
     PERFORM TWO-NUMBERS
+    CALL "op_intloss" USING nx
+    CALL "op_intloss" USING ny
     CALL "val_int" USING nx ia
     CALL "val_int" USING ny ib
     MOVE T-INT TO r-t
@@ -457,7 +461,7 @@ PROCEDURE DIVISION USING px py pr.
     CALL "fp_to_int" USING py e
     CALL "fp_from_int" USING e back
     CALL "fp_cmp" USING py back cres
-    IF cres = 0 AND e < 2000 AND e > -2000
+    IF cres = 0 AND e < 1000000000000 AND e > -1000000000000
         MOVE e TO m
         IF m < 0 COMPUTE m = 0 - m END-IF
         MOVE px TO basev
@@ -505,6 +509,8 @@ COPY "state.cpy".
 01 flag BINARY-LONG.
 01 b1   PIC X.
 01 b1n  REDEFINES b1 BINARY-CHAR UNSIGNED.
+01 utn  PIC X(16).
+01 umsg PIC X(128).
 LINKAGE SECTION.
 01 p-op BINARY-LONG.
 01 cell.
@@ -526,7 +532,12 @@ PROCEDURE DIVISION USING p-op cell.
                 IF c-t = T-UOBJ
                     CALL "unsupported" USING "arithmetic on an object of a user class\"
                 ELSE
-                    CALL "rt_throw" USING "TypeError\" "Unsupported operand types\"
+                    *> PHP compiles -x as x * -1 and +x as x * 1
+                    CALL "val_typename" USING cell utn
+                    MOVE SPACES TO umsg
+                    STRING "Unsupported operand types: " utn DELIMITED BY "\"
+                           " * int\" DELIMITED BY SIZE INTO umsg
+                    CALL "rt_throw" USING "TypeError\" umsg
                 END-IF
             END-IF
             IF st = 1 CALL "rt_warn" USING "A non-numeric value encountered\" END-IF
@@ -589,6 +600,13 @@ COPY "state.cpy".
 01 flag  BINARY-LONG.
 01 h     BINARY-LONG.
 01 st    BINARY-LONG.
+01 pr    BINARY-LONG.
+01 src   BINARY-LONG.
+01 sl    BINARY-LONG.
+01 sx    BINARY-LONG.
+01 pq    BINARY-LONG.
+COPY "cell.cpy" REPLACING ==:X:== BY ==kc==.
+COPY "cell.cpy" REPLACING ==:X:== BY ==vc==.
 LINKAGE SECTION.
 01 p-type BINARY-LONG.
 01 cell.
@@ -632,6 +650,60 @@ PROCEDURE DIVISION USING p-type cell.
         WHEN T-NULL
             MOVE T-NULL TO c-t
             MOVE 0 TO c-h c-i
+        WHEN T-OBJECT
+            *> (object) array: a stdClass whose properties are the elements.
+            *> Keys "\0Class\0name" and "\0*\0name" become "name".
+            IF c-t = T-UOBJ
+                CONTINUE
+            ELSE
+                IF c-t NOT = T-ARRAY AND c-t NOT = T-NULL
+                    CALL "unsupported" USING "object cast\"
+                    GOBACK
+                END-IF
+                IF g-nuobj >= 300000
+                    CALL "unsupported" USING "more than 300000 objects\"
+                    GOBACK
+                END-IF
+                ADD 1 TO g-nuobj
+                MOVE 2 TO uo-cls(g-nuobj)
+                MOVE 0 TO uo-ts(g-nuobj)
+                CALL "arr_alloc" USING pr
+                IF c-t = T-ARRAY
+                    MOVE c-h TO src
+                    PERFORM VARYING sl FROM 0 BY 1 UNTIL sl >= a-used(src)
+                        COMPUTE sx = a-base(src) + sl
+                        IF e-kt(sx) NOT = 0
+                            IF e-kt(sx) = 1
+                                MOVE T-INT TO kc-t
+                                MOVE 0 TO kc-h
+                                MOVE e-ki(sx) TO kc-i
+                            ELSE
+                                MOVE T-STRING TO kc-t
+                                MOVE e-kh(sx) TO kc-h
+                                MOVE e-ki(sx) TO kc-i
+                                IF kc-i >= 2 AND g-heap(kc-h:1) = X"00"
+                                    MOVE 2 TO pq
+                                    PERFORM UNTIL pq > kc-i
+                                            OR g-heap(kc-h + pq - 1:1) = X"00"
+                                        ADD 1 TO pq
+                                    END-PERFORM
+                                    IF pq < kc-i
+                                        COMPUTE kc-h = kc-h + pq
+                                        COMPUTE kc-i = kc-i - pq
+                                    END-IF
+                                END-IF
+                            END-IF
+                            MOVE e-val(sx) TO vc
+                            CALL "arr_share" USING vc
+                            CALL "arr_set" USING pr kc vc
+                        END-IF
+                    END-PERFORM
+                END-IF
+                MOVE pr TO uo-props(g-nuobj)
+                MOVE T-UOBJ TO c-t
+                MOVE g-nuobj TO c-h
+                MOVE 0 TO c-i
+            END-IF
         WHEN OTHER
             CALL "unsupported" USING "object cast\"
     END-EVALUATE

@@ -56,7 +56,7 @@ PROCEDURE DIVISION.
 INIT-STATE.
     MOVE 1 TO g-htop
     MOVE 1 TO g-nent
-    MOVE 0 TO g-ntok g-nnode g-ncode g-nconst g-nfunc g-nvn
+    MOVE 0 TO g-ntok g-nnode g-ncode g-nconst g-nfunc g-nvn g-nmeth
     MOVE 0 TO g-sp g-fp g-ncl g-narr g-nbox g-nclos g-nstat
     MOVE 0 TO g-halt g-exit g-silence g-oblvl g-obtop g-nq
     CALL "arr_alloc" USING g-constarr

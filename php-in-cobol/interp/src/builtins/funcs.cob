@@ -270,7 +270,7 @@ PROCEDURE DIVISION USING BI-CALL.
     GOBACK.
 END PROGRAM bi_func_get_arg.
 
-*> error_reporting: the level is stored; 0 silences warnings
+*> error_reporting: the level is stored; warnings (E_WARNING = 2 bit) are silenced when that bit is clear
 IDENTIFICATION DIVISION.
 PROGRAM-ID. bi_error_reporting.
 DATA DIVISION.
@@ -280,6 +280,8 @@ COPY "state.cpy".
 01 level-v BINARY-DOUBLE SIGNED VALUE 30719.
 01 one-n BINARY-LONG VALUE 1.
 01 new-v BINARY-DOUBLE SIGNED.
+01 was-s BINARY-LONG.
+01 now-s BINARY-LONG.
 LINKAGE SECTION.
 COPY "bicall.cpy".
 PROCEDURE DIVISION USING BI-CALL.
@@ -287,8 +289,10 @@ PROCEDURE DIVISION USING BI-CALL.
     CALL "bi_ret_int" USING BI-CALL level-v
     IF BI-ARGC >= 1
         CALL "bi_int" USING BI-CALL one-n new-v
-        IF new-v = 0 AND level-v NOT = 0 ADD 1000000 TO g-silence END-IF
-        IF new-v NOT = 0 AND level-v = 0 SUBTRACT 1000000 FROM g-silence END-IF
+        IF FUNCTION MOD(level-v, 4) < 2 MOVE 1 TO was-s ELSE MOVE 0 TO was-s END-IF
+        IF FUNCTION MOD(new-v, 4) < 2 MOVE 1 TO now-s ELSE MOVE 0 TO now-s END-IF
+        IF was-s = 0 AND now-s = 1 ADD 1000000 TO g-silence END-IF
+        IF was-s = 1 AND now-s = 0 SUBTRACT 1000000 FROM g-silence END-IF
         MOVE new-v TO level-v
     END-IF
     GOBACK.

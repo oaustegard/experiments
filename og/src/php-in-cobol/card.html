@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0}
+.c{width:1200px;height:630px;position:relative;overflow:hidden;background:#11130f;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+svg{position:absolute;left:50px;top:28px;filter:drop-shadow(0 14px 22px rgba(0,0,0,.55))}
+.tag{position:absolute;left:50px;bottom:40px;color:#f2ecd8;width:700px}
+.k{font:600 16px/1 ui-monospace,"DejaVu Sans Mono",Menlo,monospace;letter-spacing:2px;color:#a7f3b0;text-transform:uppercase}
+.n{font:800 74px/1 ui-monospace,"DejaVu Sans Mono",Menlo,monospace;margin:14px 0 14px;letter-spacing:-2px}
+.s{font-size:24px;line-height:1.35;color:#cfc9b4}
+.crt{position:absolute;right:50px;bottom:44px;width:350px;height:150px;background:#0c130d;border:2px solid #2c3a2d;border-radius:10px;
+  font:600 26px/1.5 ui-monospace,"DejaVu Sans Mono",Menlo,monospace;color:#a7f3b0;padding:24px 26px;box-sizing:border-box;text-shadow:0 0 8px rgba(167,243,176,.45)}
+.crt span{color:#6fae79}
+</style></head><body><div class="c">
+<svg id="card" width="1100" height="360" viewBox="0 0 1100 360"></svg>
+<div class="tag"><div class="k">experiments · GnuCOBOL · WebAssembly</div><div class="n">PHP in COBOL</div><div class="s">A PHP interpreter written in COBOL,<br>running in your browser</div></div>
+<div class="crt"><span>$ phpcob card.php</span><br>HELLO, COBOL</div>
+</div>
+<script>
+// IBM 029 card code: the rows punched for each character
+const code = {"<":[12,8,4],"?":[0,8,7],"'":[8,5],",":[0,8,3],";":[11,8,6],">":[0,8,6]," ":[]};
+"0123456789".split("").forEach((c,i)=>code[c]=[i]);
+"ABCDEFGHI".split("").forEach((c,i)=>code[c]=[12,i+1]);
+"JKLMNOPQR".split("").forEach((c,i)=>code[c]=[11,i+1]);
+"STUVWXYZ".split("").forEach((c,i)=>code[c]=[0,i+2]);
+// columns 1-6 sequence number, 8 onwards the program, 73-80 the deck name, as on a COBOL card
+const line = ("000100 " + "<?PHP ECHO 'HELLO, COBOL'; ?>").padEnd(72, " ") + "PHPCOB";
+const rows = [12,11,0,1,2,3,4,5,6,7,8,9];
+const x = (col) => 30 + col * 13.05, y = (i) => 62 + i * 23.5;
+const svg = document.getElementById("card"), NS = "http://www.w3.org/2000/svg";
+const add = (tag, attrs, text) => { const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; svg.appendChild(e); };
+add("path", {d:"M38 0 H1088 Q1100 0 1100 12 V348 Q1100 360 1088 360 H12 Q0 360 0 348 V38 Z", fill:"#f1e6c4"});
+for (let col = 0; col < 80; col++) {
+  const ch = line[col] || " ";
+  add("text", {x:x(col)+4, y:40, "font-size":17, "font-weight":700, fill:"#3b3524", "text-anchor":"middle", "font-family":"DejaVu Sans Mono, monospace"}, ch);
+  rows.forEach((r, i) => {
+    const punched = (code[ch] || []).includes(r);
+    if (punched) add("rect", {x:x(col), y:y(i)-12, width:8, height:17, rx:1, fill:"#11130f"});
+    else if (r < 10) add("text", {x:x(col)+4, y:y(i)+2, "font-size":11, fill:"#b7a878", "text-anchor":"middle", "font-family":"DejaVu Sans Mono, monospace"}, String(r));
+  });
+  if ((col + 1) % 8 === 0 || col === 0 || col === 5 || col === 6) add("text", {x:x(col)+4, y:348, "font-size":9, fill:"#8d7f55", "text-anchor":"middle"}, String(col + 1));
+}
+for (const col of [6, 72]) add("line", {x1:x(col)-2.5, y1:46, x2:x(col)-2.5, y2:338, stroke:"#c65b3c", "stroke-width":1.2, opacity:.75});
+</script>
+</body></html>

@@ -24,7 +24,8 @@ PROCEDURE DIVISION USING h.
     END-IF
     ADD 1 TO g-narr
     MOVE g-narr TO h
-    MOVE 0 TO a-n(h) a-used(h) a-next(h) a-pos(h)
+    MOVE 0 TO a-n(h) a-used(h) a-pos(h)
+    MOVE -9223372036854775808 TO a-next(h)
     MOVE 2 TO a-flags(h)
     MOVE 8 TO a-cap(h)
     MOVE g-nent TO a-base(h)
@@ -67,6 +68,8 @@ COPY "state.cpy".
 01 c PIC X.
 01 v PIC S9(38).
 01 isnum BINARY-LONG.
+01 rmsg  PIC X(160).
+01 red   PIC Z(8)9.
 01 bits BINARY-DOUBLE UNSIGNED.
 01 bits-s REDEFINES bits BINARY-DOUBLE SIGNED.
 01 iv BINARY-DOUBLE SIGNED.
@@ -111,6 +114,15 @@ PROCEDURE DIVISION USING a o status-out.
             MOVE a-i TO bits-s
             CALL "fp_to_int" USING bits iv
             MOVE T-INT TO o-t MOVE 0 TO o-h MOVE iv TO o-i
+        WHEN T-RES
+            *> a resource as a key: PHP warns and uses its id as the int key
+            MOVE a-h TO red
+            MOVE SPACES TO rmsg
+            STRING "Resource ID#" DELIMITED BY SIZE FUNCTION TRIM(red) DELIMITED BY SIZE
+                " used as offset, casting to integer (" DELIMITED BY SIZE
+                FUNCTION TRIM(red) DELIMITED BY SIZE ")\" DELIMITED BY SIZE INTO rmsg
+            CALL "rt_warn" USING rmsg
+            MOVE T-INT TO o-t MOVE 0 TO o-h MOVE a-h TO o-i
         WHEN OTHER
             MOVE 1 TO status-out
     END-EVALUATE
@@ -252,6 +264,8 @@ COPY "state.cpy".
 01 nb    BINARY-LONG.
 01 packed BINARY-LONG.
 01 b     BINARY-LONG.
+01 opos   BINARY-LONG.
+01 npos   BINARY-LONG.
 01 k.
    05 k-t BINARY-LONG.
    05 k-h BINARY-LONG.
@@ -261,14 +275,27 @@ LINKAGE SECTION.
 01 newcap BINARY-LONG.
 01 topack BINARY-LONG.
 PROCEDURE DIVISION USING h newcap topack.
-    IF g-nent + newcap >= 2999000
-        CALL "rt_fatal_msg" USING "Allowed memory size exhausted\"
-        GOBACK
+    *> a block at the top of the pool grows in place: compaction only moves
+    *> entries down, so the old block is reused instead of leaking
+    IF a-base(h) + a-cap(h) = g-nent AND a-base(h) + newcap < 2999000
+        MOVE a-base(h) TO nb
+        COMPUTE g-nent = nb + newcap
+    ELSE
+        IF g-nent + newcap >= 2999000
+            CALL "rt_fatal_msg" USING "Allowed memory size exhausted\"
+            GOBACK
+        END-IF
+        MOVE g-nent TO nb
+        ADD newcap TO g-nent
     END-IF
-    MOVE g-nent TO nb
-    ADD newcap TO g-nent
     MOVE nb TO d
+    *> the internal pointer follows its element to the compacted position
+    MOVE a-pos(h) TO opos
+    COMPUTE npos = 0 - 1
     PERFORM VARYING i FROM 0 BY 1 UNTIL i >= a-used(h)
+        IF i = opos
+            COMPUTE npos = d - nb
+        END-IF
         COMPUTE s = a-base(h) + i
         IF e-kt(s) NOT = 0
             MOVE g-ent(s) TO g-ent(d)
@@ -276,6 +303,10 @@ PROCEDURE DIVISION USING h newcap topack.
         END-IF
     END-PERFORM
     COMPUTE a-used(h) = d - nb
+    IF npos < 0
+        COMPUTE npos = d - nb
+    END-IF
+    MOVE npos TO a-pos(h)
     MOVE nb TO a-base(h)
     MOVE newcap TO a-cap(h)
     MOVE topack TO a-flags(h)
@@ -423,7 +454,12 @@ PROCEDURE DIVISION USING h v status-out.
     MOVE 0 TO status-out
     MOVE T-INT TO k-t
     MOVE 0 TO k-h
-    MOVE a-next(h) TO k-i
+    *> next free key; the minimum int64 means no integer key yet (PHP 8.3: append gives 0)
+    IF a-next(h) = -9223372036854775808
+        MOVE 0 TO k-i
+    ELSE
+        MOVE a-next(h) TO k-i
+    END-IF
     IF k-i = 9223372036854775807
         CALL "arr_find" USING h k s
         IF s NOT = 0
@@ -529,10 +565,15 @@ COPY "state.cpy".
    05 k-t BINARY-LONG.
    05 k-h BINARY-LONG.
    05 k-i BINARY-DOUBLE SIGNED.
+01 bx      BINARY-LONG.
+01 bse     BINARY-LONG.
+01 cnt     BINARY-LONG.
+01 scanned BINARY-LONG.
 LINKAGE SECTION.
 01 h   BINARY-LONG.
 01 out BINARY-LONG.
 PROCEDURE DIVISION USING h out.
+    MOVE 0 TO scanned
     CALL "arr_alloc" USING h2
     MOVE a-cap(h) TO nc
     IF nc > 8
@@ -554,6 +595,9 @@ PROCEDURE DIVISION USING h out.
         COMPUTE s = a-base(h) + i
         COMPUTE d = a-base(h2) + i
         MOVE g-ent(s) TO g-ent(d)
+        IF e-t(d) = T-REF
+            PERFORM REF-VALUE
+        END-IF
         IF e-t(d) = T-ARRAY
             CALL "arr_share" USING e-val(d)
         END-IF
@@ -582,7 +626,67 @@ PROCEDURE DIVISION USING h out.
     END-IF
     MOVE h2 TO out
     GOBACK.
+
+*> A reference whose box has no other holder is copied as its value, as
+*> PHP does when it duplicates an array (a reference of refcount 1 is a value).
+*> The holder counts are scanned once per clone, on the first reference.
+*> As in PHP, a box that holds the array being cloned stays a reference.
+REF-VALUE.
+    IF scanned = 0
+        COMPUTE bse = g-sp + 1
+        CALL "rc_begin" USING bse
+        MOVE 1 TO scanned
+    END-IF
+    MOVE e-h(d) TO bx
+    CALL "rc_holders" USING bx cnt
+    IF cnt <= 1
+        IF NOT (bx-t(bx) = T-ARRAY AND bx-h(bx) = h)
+            MOVE g-box(bx) TO e-val(d)
+        END-IF
+    END-IF.
 END PROGRAM arr_clone.
+
+*> arr_elem_val slot h v scanned: v gets element slot of array h, to store in
+*> a new array. A reference whose box has no other holder is copied as its
+*> value, as PHP does (a reference of refcount 1 is a value). A box that holds
+*> the array h itself stays a reference, as in arr_clone. The holders are
+*> scanned when scanned is 0, which this sets to 1: the caller sets it to 0
+*> before a loop that runs no user code, or before each element if it does.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. arr_elem_val.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY "defs.cpy".
+COPY "state.cpy".
+01 bx  BINARY-LONG.
+01 bse BINARY-LONG.
+01 cnt BINARY-LONG.
+LINKAGE SECTION.
+01 slot    BINARY-LONG.
+01 h       BINARY-LONG.
+01 v.
+   05 v-t BINARY-LONG.
+   05 v-h BINARY-LONG.
+   05 v-i BINARY-DOUBLE SIGNED.
+01 scanned BINARY-LONG.
+PROCEDURE DIVISION USING slot h v scanned.
+    MOVE e-val(slot) TO v
+    IF e-t(slot) = T-REF
+        IF scanned = 0
+            COMPUTE bse = g-sp + 1
+            CALL "rc_begin" USING bse
+            MOVE 1 TO scanned
+        END-IF
+        MOVE e-h(slot) TO bx
+        CALL "rc_holders" USING bx cnt
+        IF cnt <= 1
+            IF NOT (bx-t(bx) = T-ARRAY AND bx-h(bx) = h)
+                MOVE g-box(bx) TO v
+            END-IF
+        END-IF
+    END-IF
+    GOBACK.
+END PROGRAM arr_elem_val.
 
 *> arr_sep cell: make the array in this cell private before writing
 IDENTIFICATION DIVISION.

@@ -33,6 +33,11 @@ DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
+01 zero-n BINARY-LONG VALUE 0.
+01 one-n  BINARY-LONG VALUE 1.
+01 two-n  BINARY-LONG VALUE 2.
+01 four-n BINARY-LONG VALUE 4.
+LOCAL-STORAGE SECTION.
 01 pcv    BINARY-LONG.
 01 vop    BINARY-LONG.
 01 va     BINARY-LONG.
@@ -46,10 +51,6 @@ COPY "state.cpy".
 01 n      BINARY-LONG.
 01 slot   BINARY-LONG.
 01 st     BINARY-LONG.
-01 zero-n BINARY-LONG VALUE 0.
-01 one-n  BINARY-LONG VALUE 1.
-01 two-n  BINARY-LONG VALUE 2.
-01 four-n BINARY-LONG VALUE 4.
 01 r64    BINARY-DOUBLE SIGNED.
 01 cp     USAGE POINTER.
 01 tmp.
@@ -64,7 +65,7 @@ COPY "state.cpy".
 01 nm     PIC X(64).
 01 p      BINARY-LONG.
 01 l      BINARY-LONG.
-01 num-ed PIC -(18)9.
+01 num-ed PIC -(20)9.
 01 ref-msg PIC X(256).
 LINKAGE SECTION.
 01 cell.
@@ -94,7 +95,7 @@ DISPATCH.
           L-LOADGLOBALS L-UNSUPPORTED L-TRYBEGIN L-TRYEND L-CATCHTEST
           L-RETHROW L-THROW L-NEWEXC L-METHOD L-INSTANCEOF L-TAKERET
           L-THROWERR L-OBJCLASS L-NEWOBJ L-DECLCLASS L-DECLSPROP L-PROPGET
-          L-PROPSET L-PROPLOC L-SPROPLOC L-SPROPGET
+          L-PROPSET L-PROPLOC L-SPROPLOC L-SPROPGET L-UNSETPROP
         DEPENDING ON vop
     GO TO DISPATCH.
 
@@ -250,7 +251,12 @@ L-ECHO.
     GO TO DISPATCH.
 
 L-CAST.
-    CALL "op_cast" USING va g-stk(g-sp)
+    IF sk-t(g-sp) = T-REF
+        *> a reference (by-reference return): the cast changes the box it names
+        CALL "op_cast" USING va g-box(sk-h(g-sp))
+    ELSE
+        CALL "op_cast" USING va g-stk(g-sp)
+    END-IF
     GO TO DISPATCH.
 
 L-NEWARR.
@@ -446,7 +452,7 @@ L-SENDREF.
     GO TO DISPATCH.
 
 L-SENDSPREAD.
-    CALL "vm_send_spread"
+    CALL "vm_send_spread" USING va vb
     GO TO DISPATCH.
 
 L-CHKREF.
@@ -462,6 +468,9 @@ L-CHKREF.
 
 L-DOCALL.
     CALL "vm_invoke" USING zero-n
+    *> g-retbox names the box of a by-reference return; only the return of
+    *> this call may set it (a callback's return inside a builtin must not)
+    MOVE 0 TO g-retbox
     GO TO DISPATCH.
 
 L-RET.
@@ -536,12 +545,19 @@ L-FERESET.
         MOVE T-ITER TO sk-t(g-sp)
         MOVE 0 TO sk-i(g-sp)
     ELSE
-        PERFORM FOREACH-BAD
-        MOVE vb TO g-pc
+        IF sk-t(g-sp) = T-UOBJ
+            MOVE T-OITER TO sk-t(g-sp)
+        ELSE
+            PERFORM FOREACH-BAD
+            MOVE vb TO g-pc
+        END-IF
     END-IF
     GO TO DISPATCH.
 
 L-FEFETCH.
+    IF sk-t(g-sp) = T-OITER
+        GO TO FEFETCH-OBJ
+    END-IF
     MOVE sk-h(g-sp) TO h
     MOVE sk-i(g-sp) TO n
     IF sk-t(g-sp) NOT = T-ITER
@@ -568,14 +584,64 @@ L-FEFETCH.
     END-IF
     GO TO DISPATCH.
 
+*> foreach over an object (T-OITER: h = object, i = position): the next
+*> public property, as prop_next finds it; then the key (b=1) and the value
+FEFETCH-OBJ.
+    MOVE sk-h(g-sp) TO h
+    MOVE sk-i(g-sp) TO n
+    CALL "prop_next" USING h n slot
+    IF slot < 0
+        MOVE va TO g-pc
+        GO TO DISPATCH
+    END-IF
+    MOVE n TO sk-i(g-sp)
+    IF vb = 1
+        ADD 1 TO g-sp
+        CALL "arr_key" USING slot g-stk(g-sp)
+    END-IF
+    ADD 1 TO g-sp
+    IF e-t(slot) = T-REF
+        MOVE e-h(slot) TO bx
+        MOVE g-box(bx) TO g-stk(g-sp)
+    ELSE
+        MOVE e-val(slot) TO g-stk(g-sp)
+        IF sk-t(g-sp) = T-ARRAY
+            CALL "arr_share" USING g-stk(g-sp)
+        END-IF
+    END-IF
+    GO TO DISPATCH.
+
+*> foreach by reference over an object: the next public property is boxed
+*> in place (as an array element is) and its box is bound
+FEFETCHREF-OBJ.
+    MOVE sk-h(g-sp) TO h
+    MOVE sk-i(g-sp) TO n
+    CALL "prop_next" USING h n slot
+    IF slot < 0
+        MOVE va TO g-pc
+        GO TO DISPATCH
+    END-IF
+    MOVE n TO sk-i(g-sp)
+    IF vb = 1
+        ADD 1 TO g-sp
+        CALL "arr_key" USING slot g-stk(g-sp)
+    END-IF
+    CALL "vm_box" USING e-val(slot)
+    ADD 1 TO g-sp
+    MOVE e-val(slot) TO g-stk(g-sp)
+    GO TO DISPATCH.
+
 L-FERESETREF.
     CALL "vm_fereset_ref" USING va
-    IF sk-t(g-sp) NOT = T-ITER
+    IF sk-t(g-sp) NOT = T-ITER AND sk-t(g-sp) NOT = T-OITER
         MOVE vb TO g-pc
     END-IF
     GO TO DISPATCH.
 
 L-FEFETCHREF.
+    IF sk-t(g-sp) = T-OITER
+        GO TO FEFETCHREF-OBJ
+    END-IF
     MOVE sk-h(g-sp) TO h
     MOVE sk-i(g-sp) TO n
     IF sk-t(g-sp) NOT = T-ITER
@@ -788,6 +854,7 @@ L-UNSUPPORTED.
         WHEN 6 CALL "unsupported" USING "include and require\"
         WHEN 7 CALL "unsupported" USING "generators\"
         WHEN 9 CALL "unsupported" USING "named arguments\"
+        WHEN 10 CALL "rt_fatal_msg" USING "$GLOBALS can only be modified using the $GLOBALS[$name] = $value syntax\"
         WHEN OTHER CALL "unsupported" USING "expression\"
     END-EVALUATE
     GO TO DISPATCH.
@@ -889,6 +956,13 @@ L-NEWOBJ.
     CALL "vm_new_obj" USING va vb
     GO TO DISPATCH.
 
+*> UNSETPROP: stack obj name -> (nothing); unset($o->name)
+L-UNSETPROP.
+    COMPUTE j = g-sp - 1
+    CALL "prop_unset" USING g-stk(j) g-stk(g-sp)
+    SUBTRACT 2 FROM g-sp
+    GO TO DISPATCH.
+
 *> TAKERET a: 0 = assign by reference from a call, 1 = return by reference
 *> of a call, 2 = return of a non-variable. Binds to the box of a by-reference
 *> return when there is one (g-retbox), else boxes the value with a notice.
@@ -920,6 +994,11 @@ L-THROWERR.
         MOVE g-heap(kn-h(va):l) TO ref-msg(1:l)
     END-IF
     MOVE "\" TO ref-msg(l + 1:1)
+    *> no call of this function was made yet: drop the frames that INITF
+    *> pushed for the pending calls (they were pushed by the current function)
+    PERFORM UNTIL g-ncl = 0 OR cl-fp(g-ncl) NOT = g-fp
+        SUBTRACT 1 FROM g-ncl
+    END-PERFORM
     CALL "rt_throw" USING "Error\" ref-msg
     GO TO DISPATCH.
 

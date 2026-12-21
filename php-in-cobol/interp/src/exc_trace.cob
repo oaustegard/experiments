@@ -29,16 +29,25 @@ COPY "cell.cpy" REPLACING ==:X:== BY ==sc==.
 01 found  BINARY-LONG.
 01 s      BINARY-LONG.
 01 slot   BINARY-LONG.
-PROCEDURE DIVISION.
+01 skip-self BINARY-LONG.
+LINKAGE SECTION.
+01 p-mode BINARY-LONG.   *> 0: exception trace; 1: debug_print_backtrace
+PROCEDURE DIVISION USING p-mode.
 MAIN.
     MOVE 0 TO num
+    MOVE p-mode TO skip-self
     MOVE g-ncl TO c
     PERFORM VARYING k FROM g-fp BY -1 UNTIL k < 1
         *> builtins called from frame k run above frame k
         PERFORM UNTIL c < 1
             IF cl-fp(c) < k EXIT PERFORM END-IF
             IF cl-kind(c) = 2
-                PERFORM EMIT-BUILTIN
+                *> mode 1: the calling builtin itself is not shown
+                IF skip-self = 1
+                    MOVE 0 TO skip-self
+                ELSE
+                    PERFORM EMIT-BUILTIN
+                END-IF
             END-IF
             SUBTRACT 1 FROM c
         END-PERFORM
@@ -46,6 +55,9 @@ MAIN.
             PERFORM EMIT-FRAME
         END-IF
     END-PERFORM
+    IF p-mode = 1
+        GOBACK
+    END-IF
     CALL "out_text" USING "#\"
     MOVE num TO vv
     PERFORM PUT-INT

@@ -61,7 +61,7 @@ PROCEDURE DIVISION USING a flag.
         WHEN T-ARRAY
             MOVE a-h TO n
             IF a-n(n) = 0 MOVE 0 TO flag ELSE MOVE 1 TO flag END-IF
-        WHEN T-OBJECT WHEN T-CLOSURE WHEN T-UOBJ MOVE 1 TO flag
+        WHEN T-OBJECT WHEN T-CLOSURE WHEN T-UOBJ WHEN T-RES MOVE 1 TO flag
         WHEN OTHER MOVE 0 TO flag
     END-EVALUATE
     GOBACK.
@@ -69,12 +69,12 @@ END PROGRAM val_bool.
 
 *> val_str in out: string conversion (out may be the same cell as in)
 IDENTIFICATION DIVISION.
-PROGRAM-ID. val_str.
+PROGRAM-ID. val_str IS RECURSIVE.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
-01 ed    PIC -(19)9.
+01 ed    PIC -(20)9.
 01 buf   PIC X(64).
 01 cn    PIC X(48).
 01 cnl   BINARY-LONG.
@@ -114,17 +114,23 @@ PROCEDURE DIVISION USING a o.
             MOVE 5 TO l
             MOVE "Array" TO buf
             CALL "str_make" USING buf l o
+        WHEN T-RES
+            *> "Resource id #N": the number is written after the prefix
+            MOVE a-h TO ed
+            MOVE 1 TO st
+            PERFORM UNTIL ed(st:1) NOT = " "
+                ADD 1 TO st
+            END-PERFORM
+            COMPUTE l = 22 - st
+            MOVE SPACES TO msg
+            STRING "Resource id #" DELIMITED BY SIZE
+                ed(st:l) DELIMITED BY SIZE INTO msg
+            COMPUTE l = 13 + l
+            CALL "str_make" USING msg l o
         WHEN T-OBJECT
             CALL "exc_string" USING a-h o
         WHEN T-UOBJ
-            CALL "obj_class_name" USING a-h cn cnl
-            MOVE SPACES TO msg
-            STRING "Object of class " DELIMITED BY SIZE
-                cn(1:cnl) DELIMITED BY SIZE
-                " could not be converted to string\" DELIMITED BY SIZE INTO msg
-            CALL "rt_throw" USING "Error\" msg
-            MOVE 0 TO l
-            CALL "str_make" USING buf l o
+            CALL "obj_tostring" USING a o
         WHEN T-CLOSURE
             CALL "rt_throw" USING "Error\" "Object of class Closure could not be converted to string\"
             MOVE 0 TO l
@@ -141,7 +147,7 @@ FROM-ED.
     PERFORM UNTIL ed(st:1) NOT = " "
         ADD 1 TO st
     END-PERFORM
-    COMPUTE l = 21 - st
+    COMPUTE l = 22 - st
     CALL "str_make" USING ed(st:l) l o.
 END PROGRAM val_str.
 
@@ -341,6 +347,7 @@ PROCEDURE DIVISION USING a out.
             MOVE a-h TO n
             IF a-n(n) = 0 MOVE 0 TO out ELSE MOVE 1 TO out END-IF
         WHEN T-OBJECT WHEN T-CLOSURE MOVE 1 TO out
+        WHEN T-RES MOVE a-h TO out
         WHEN T-UOBJ
             *> PHP warns here: not done yet
             CALL "unsupported" USING "object to int conversion\"
@@ -492,7 +499,7 @@ PROCEDURE DIVISION USING a b flag.
                 END-IF
             END-PERFORM
             MOVE 1 TO flag
-        WHEN T-CLOSURE WHEN T-OBJECT WHEN T-UOBJ
+        WHEN T-CLOSURE WHEN T-OBJECT WHEN T-UOBJ WHEN T-RES
             IF a-h = b-h MOVE 1 TO flag END-IF
         WHEN OTHER
             MOVE 1 TO flag
@@ -592,6 +599,31 @@ PROCEDURE DIVISION USING a b res.
     END-IF
     IF a-t = T-ARRAY MOVE 1 TO res GOBACK END-IF
     IF b-t = T-ARRAY MOVE -1 TO res GOBACK END-IF
+    IF a-t = T-RES OR b-t = T-RES
+        *> two resources: by id; a resource and a number: the id is the number
+        IF a-t = T-RES AND b-t = T-RES
+            IF a-h < b-h MOVE -1 TO res END-IF
+            IF a-h > b-h MOVE 1 TO res END-IF
+            GOBACK
+        END-IF
+        IF (a-t = T-RES AND (b-t = T-INT OR b-t = T-FLOAT))
+                OR (b-t = T-RES AND (a-t = T-INT OR a-t = T-FLOAT))
+            MOVE a TO x
+            MOVE b TO y
+            IF x-t = T-RES
+                MOVE T-INT TO x-t
+                MOVE a-h TO x-i
+            END-IF
+            IF y-t = T-RES
+                MOVE T-INT TO y-t
+                MOVE b-h TO y-i
+            END-IF
+            PERFORM CMP-NUMS
+            GOBACK
+        END-IF
+        CALL "unsupported" USING "comparing a resource with a string or an object\"
+        GOBACK
+    END-IF
     IF a-t = T-STRING
         CALL "val_numstr" USING a x xs
         IF xs NOT = 0
@@ -798,6 +830,7 @@ PROCEDURE DIVISION USING a name-out.
         WHEN T-STRING MOVE "string\" TO name-out
         WHEN T-ARRAY MOVE "array\" TO name-out
         WHEN T-CLOSURE MOVE "Closure\" TO name-out
+        WHEN T-RES MOVE "resource\" TO name-out
         WHEN OTHER MOVE "object\" TO name-out
     END-EVALUATE
     GOBACK.

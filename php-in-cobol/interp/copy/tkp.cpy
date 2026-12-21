@@ -32,7 +32,7 @@ SYNTAX-ERROR.
             *> the lexer found a bad bracket at or before this token
             CALL "err_parse_msg" USING cur-line g-brmsg
         ELSE
-            CALL "err_parse" USING cur-line
+            CALL "tk_syntax" USING g-pos cur-line
         END-IF
     END-IF
     MOVE g-ntok TO g-pos

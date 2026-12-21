@@ -127,6 +127,7 @@ COPY "state.cpy".
 01 ln-ed PIC Z(9)9.
 01 lnl   BINARY-LONG.
 01 ed    PIC X(10).
+01 tr-zero BINARY-LONG VALUE 0.
 COPY "cell.cpy" REPLACING ==:X:== BY ==exh==.
 01 ex-argc BINARY-LONG VALUE 1.
 01 ex-args.
@@ -193,7 +194,7 @@ PROCEDURE DIVISION USING p-h.
     CALL "out_text" USING ":\"
     CALL "out_bytes" USING ed lnl
     CALL "out_text" USING x"0A" & "Stack trace:" & x"0A" & "\"
-    CALL "exc_trace"
+    CALL "exc_trace" USING tr-zero
     CALL "out_text" USING "  thrown in \"
     CALL "out_bytes" USING g-filepath g-filelen
     CALL "out_text" USING " on line \"

@@ -135,6 +135,14 @@ PROCEDURE DIVISION USING p p-hold.
                     END-IF
                 END-PERFORM
             END-IF
+        WHEN T-UOBJ
+            *> an object's properties are an array: walk it as one
+            IF uo-props(p-h) NOT = 0
+                MOVE T-ARRAY TO tmp-t
+                MOVE uo-props(p-h) TO tmp-h
+                MOVE 0 TO tmp-i
+                CALL "rc_cell" USING tmp one-n
+            END-IF
         WHEN T-CLOSURE
             MOVE p-h TO h
             IF mk-clos(h) NOT = mk-gen

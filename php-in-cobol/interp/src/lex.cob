@@ -11,6 +11,8 @@ COPY "state.cpy".
 01 p        BINARY-LONG.
 01 q        BINARY-LONG.
 01 r        BINARY-LONG.
+01 hc-ok   BINARY-LONG.
+01 hc-end  BINARY-LONG.
 01 n        BINARY-LONG.
 01 ln       BINARY-LONG.
 01 sl       BINARY-LONG.
@@ -230,6 +232,33 @@ LEX-PHP.
                 ADD 1 TO q
             END-IF
         END-PERFORM
+        IF q > p + 1 AND g-src(q - 1:1) = "\"
+            *> a group prefix (Foo\Bar\{...}): the last name, then the separator
+            COMPUTE j = q - 2
+            MOVE j TO i
+            PERFORM UNTIL i <= p
+                IF g-src(i - 1:1) = "\" EXIT PERFORM END-IF
+                SUBTRACT 1 FROM i
+            END-PERFORM
+            IF j >= i
+                MOVE i TO p
+                COMPUTE sl = j - i + 1
+                MOVE TK-IDENT TO em-type
+                PERFORM SRC-TEXT
+                PERFORM EMIT
+            END-IF
+            MOVE "\" TO op-text  MOVE 1 TO op-len
+            PERFORM EMIT-OP
+            MOVE q TO p
+            EXIT PARAGRAPH
+        END-IF
+        IF q = p + 1 AND g-src(p:1) = "\"
+            *> a namespace separator with no name after it: an operator token
+            MOVE "\" TO op-text  MOVE 1 TO op-len
+            PERFORM EMIT-OP
+            ADD 1 TO p
+            EXIT PARAGRAPH
+        END-IF
         *> strip a leading namespace separator, keep only the last segment
         PERFORM VARYING i FROM q BY -1 UNTIL i <= p
             IF g-src(i - 1:1) = "\" EXIT PERFORM END-IF
@@ -238,6 +267,16 @@ LEX-PHP.
             MOVE i TO p
         END-IF
         COMPUTE sl = q - p
+        IF sl = 15 AND FUNCTION UPPER-CASE(g-src(p:sl)) = "__HALT_COMPILER"
+            PERFORM FIND-HALT-END
+            IF hc-ok = 1
+                *> the script ends here: what follows is data for the program
+                MOVE 1 TO g-hc-set
+                COMPUTE g-hc-off = hc-end - 1
+                COMPUTE p = n + 1
+                EXIT PARAGRAPH
+            END-IF
+        END-IF
         IF sl > 0
             MOVE TK-IDENT TO em-type
             PERFORM SRC-TEXT
@@ -357,6 +396,31 @@ LEX-PHP.
     PERFORM EMIT-OP
     ADD op-len TO p.
 
+*> __HALT_COMPILER ( ) ; with blanks allowed: hc-end is the byte after the ;
+FIND-HALT-END.
+    MOVE 0 TO hc-ok
+    MOVE q TO r
+    PERFORM SKIP-BLANKS-R
+    IF g-src(r:1) = "("
+        ADD 1 TO r
+        PERFORM SKIP-BLANKS-R
+        IF g-src(r:1) = ")"
+            ADD 1 TO r
+            PERFORM SKIP-BLANKS-R
+            IF g-src(r:1) = ";"
+                ADD 1 TO r
+                MOVE r TO hc-end
+                MOVE 1 TO hc-ok
+            END-IF
+        END-IF
+    END-IF.
+
+SKIP-BLANKS-R.
+    PERFORM UNTIL r > n OR (g-src(r:1) NOT = " " AND g-src(r:1) NOT = x"09"
+            AND g-src(r:1) NOT = x"0A" AND g-src(r:1) NOT = x"0D")
+        ADD 1 TO r
+    END-PERFORM.
+
 LEX-NUMBER.
     MOVE 0 TO litn
     MOVE TK-INT TO em-type
@@ -371,7 +435,13 @@ LEX-NUMBER.
                     OR (chr1 >= "A" AND chr1 <= "F")
                 PERFORM LIT-ADD
                 ADD 1 TO p
-            ELSE IF chr1 = "_" ADD 1 TO p
+            ELSE IF chr1 = "_" AND (g-src(p - 1:1) >= "0" AND g-src(p - 1:1) <= "9"
+                    OR g-src(p - 1:1) >= "a" AND g-src(p - 1:1) <= "f"
+                    OR g-src(p - 1:1) >= "A" AND g-src(p - 1:1) <= "F")
+                    AND (g-src(p + 1:1) >= "0" AND g-src(p + 1:1) <= "9"
+                    OR g-src(p + 1:1) >= "a" AND g-src(p + 1:1) <= "f"
+                    OR g-src(p + 1:1) >= "A" AND g-src(p + 1:1) <= "F")
+                ADD 1 TO p
             ELSE EXIT PERFORM
             END-IF END-IF
         END-PERFORM
@@ -418,7 +488,9 @@ SCAN-DIGITS.
         IF chr1 >= "0" AND chr1 <= "9"
             PERFORM LIT-ADD
             ADD 1 TO p
-        ELSE IF chr1 = "_" ADD 1 TO p
+        ELSE IF chr1 = "_" AND g-src(p - 1:1) >= "0" AND g-src(p - 1:1) <= "9"
+                AND g-src(p + 1:1) >= "0" AND g-src(p + 1:1) <= "9"
+            ADD 1 TO p
         ELSE EXIT PERFORM
         END-IF END-IF
     END-PERFORM.
@@ -712,6 +784,12 @@ SIMPLE-INTERP.
     MOVE 0 TO litn.
 
 LEX-ESCAPE.
+    *> a backslash that ends a heredoc body is literal (the next byte is outside it)
+    IF md-quote(msp) = 2 AND p + 1 >= md-end(msp)
+        MOVE "\" TO chr1 PERFORM LIT-ADD
+        ADD 1 TO p
+        EXIT PARAGRAPH
+    END-IF
     MOVE g-src(p + 1:1) TO nx
     ADD 2 TO p
     EVALUATE nx
@@ -891,7 +969,9 @@ LIT-TEXT.
     IF litn > 0
         MOVE lit(1:litn) TO g-heap(g-htop:litn)
         ADD litn TO g-htop
-    END-IF.
+    END-IF
+    *> the buffer is consumed: later literal text must not repeat it
+    MOVE 0 TO litn.
 
 EMIT-OP.
     MOVE g-htop TO em-off

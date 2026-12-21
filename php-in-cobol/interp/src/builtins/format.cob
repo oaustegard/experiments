@@ -19,7 +19,7 @@ WORKING-STORAGE SECTION.
 01 j      BINARY-LONG.
 01 rnd    BINARY-LONG.
 01 rest   BINARY-LONG.
-01 kbuf   PIC X(1600).
+01 kbuf   PIC X(2600).
 01 kn     BINARY-LONG.
 01 ipos   BINARY-LONG.
 01 nonzero BINARY-LONG.
@@ -27,7 +27,7 @@ WORKING-STORAGE SECTION.
 LINKAGE SECTION.
 01 p-bits BINARY-DOUBLE UNSIGNED.
 01 p-ndec BINARY-LONG.
-01 p-out  PIC X(1600).
+01 p-out  PIC X(2600).
 01 p-len  BINARY-LONG.
 PROCEDURE DIVISION USING p-bits p-ndec p-out p-len.
     CALL "fp_unpack" USING p-bits s e m
@@ -168,7 +168,7 @@ COPY "cell.cpy" REPLACING ==:X:== BY ==v==.
 01 iv      BINARY-DOUBLE SIGNED.
 01 uv      REDEFINES iv BINARY-DOUBLE UNSIGNED.
 01 fv      BINARY-DOUBLE UNSIGNED.
-01 ed      PIC -(18)9.
+01 ed      PIC -(20)9.
 01 radix   BINARY-LONG.
 01 q       BINARY-DOUBLE UNSIGNED.
 01 r       BINARY-LONG.
@@ -186,15 +186,38 @@ COPY "cell.cpy" REPLACING ==:X:== BY ==v==.
 01 cres    BINARY-LONG.
 01 e-ed    PIC -(5)9.
 01 total   BINARY-LONG.
+01 nargs   BINARY-LONG.
+01 acnt    BINARY-LONG.
+01 aslot   BINARY-LONG.
+01 aseen   BINARY-LONG.
+01 awant   BINARY-LONG.
+01 miss-n  BINARY-LONG.
+01 miss-max BINARY-LONG.
+01 e-req   PIC -(5)9.
+01 e-giv   PIC -(5)9.
+01 emsg    PIC X(4096).
+COPY "cell.cpy" REPLACING ==:X:== BY ==av==.
 LINKAGE SECTION.
 COPY "bicall.cpy".
 01 p-first BINARY-LONG.
 COPY "cell.cpy" REPLACING ==:X:== BY ==p-out==.
-PROCEDURE DIVISION USING BI-CALL p-first p-out.
+01 p-arr   BINARY-LONG.
+PROCEDURE DIVISION USING BI-CALL p-first p-out p-arr.
     CALL "bi_str" USING BI-CALL p-first f
     MOVE f-i TO fl
-    MOVE 0 TO bl i
+    MOVE 0 TO bl i miss-n miss-max
     COMPUTE next-arg = p-first + 1
+    *> p-arr >= 0: the arguments are the elements of that array (vprintf),
+    *> counted from p-first; p-arr < 0: they are the stack arguments
+    IF p-arr >= 0
+        MOVE 0 TO acnt
+        PERFORM VARYING aslot FROM 0 BY 1 UNTIL aslot >= a-used(p-arr)
+            IF e-kt(a-base(p-arr) + aslot) NOT = 0 ADD 1 TO acnt END-IF
+        END-PERFORM
+        COMPUTE nargs = p-first + acnt
+    ELSE
+        MOVE BI-ARGC TO nargs
+    END-IF
     PERFORM UNTIL i >= fl OR g-halt NOT = 0
         MOVE g-heap(f-h + i:1) TO c1
         ADD 1 TO i
@@ -204,6 +227,21 @@ PROCEDURE DIVISION USING BI-CALL p-first p-out.
             PERFORM SPEC
         END-IF
     END-PERFORM
+    IF miss-n = 1
+        *> "N arguments are required, M given": N = last stack index used
+        MOVE miss-max TO e-req
+        MOVE nargs TO e-giv
+        MOVE SPACES TO emsg
+        STRING FUNCTION TRIM(e-req) DELIMITED BY SIZE
+               " arguments are required, " DELIMITED BY SIZE
+               FUNCTION TRIM(e-giv) DELIMITED BY SIZE
+               " given" DELIMITED BY SIZE
+               FUNCTION CHAR(93) DELIMITED BY SIZE
+               INTO emsg
+        END-STRING
+        CALL "rt_throw" USING "ArgumentCountError\" emsg
+        GOBACK
+    END-IF
     CALL "str_make" USING buf bl p-out
     GOBACK.
 
@@ -226,6 +264,10 @@ SPEC.
     MOVE 0 TO use-arg width left-f plus-f
     MOVE -1 TO prec
     MOVE " " TO padc
+    IF i >= fl
+        CALL "rt_throw" USING "ValueError\" "Missing format specifier at end of string\"
+        EXIT PARAGRAPH
+    END-IF
     PERFORM NEXT-CH
     IF c1 = "%"
         ADD 1 TO bl
@@ -249,6 +291,10 @@ SPEC.
                 WHEN " " MOVE " " TO padc
                 WHEN "0" MOVE "0" TO padc
                 WHEN "'"
+                    IF i >= fl
+                        CALL "rt_throw" USING "ValueError\" "Missing padding character\"
+                        EXIT PARAGRAPH
+                    END-IF
                     PERFORM NEXT-CH
                     MOVE c1 TO padc
             END-EVALUATE
@@ -267,13 +313,17 @@ SPEC.
         MOVE next-arg TO use-arg
         ADD 1 TO next-arg
     END-IF
-    IF use-arg > BI-ARGC
-        MOVE BI-ARGC TO total
-        SUBTRACT p-first FROM total
-        CALL "rt_throw" USING "ArgumentCountError\" "Too few arguments for format string\"
+    IF use-arg > nargs
+        *> PHP scans the whole format and reports once, after the loop
+        MOVE 1 TO miss-n
+        IF use-arg > miss-max MOVE use-arg TO miss-max END-IF
         EXIT PARAGRAPH
     END-IF
-    CALL "bi_arg" USING BI-CALL use-arg v
+    IF p-arr >= 0
+        PERFORM GET-ELEM
+    ELSE
+        CALL "bi_arg" USING BI-CALL use-arg v
+    END-IF
     MOVE 0 TO pl is-num long-str
     EVALUATE c1
         WHEN "s"
@@ -287,7 +337,7 @@ SPEC.
             END-IF
         WHEN "d" WHEN "i"
             MOVE 1 TO is-num
-            CALL "val_int" USING v iv
+            CALL "val_int_cast" USING v iv
             MOVE iv TO ed
             MOVE FUNCTION TRIM(ed) TO piece
             MOVE 0 TO pl
@@ -300,7 +350,7 @@ SPEC.
             END-IF
         WHEN "u" WHEN "x" WHEN "X" WHEN "o" WHEN "b"
             MOVE 1 TO is-num
-            CALL "val_int" USING v iv
+            CALL "val_int_cast" USING v iv
             EVALUATE c1
                 WHEN "u" MOVE 10 TO radix
                 WHEN "o" MOVE 8 TO radix
@@ -313,9 +363,9 @@ SPEC.
             END-IF
         WHEN "f" WHEN "F"
             MOVE 1 TO is-num
-            CALL "val_float" USING v fv
+            CALL "val_float_cast" USING v fv
             IF prec < 0 MOVE 6 TO prec END-IF
-            IF prec > 53 MOVE 53 TO prec END-IF
+            PERFORM CLAMP-PREC
             CALL "fp_fixed" USING fv prec piece pl
             IF plus-f = 1 AND piece(1:1) NOT = "-"
                 MOVE piece(1:pl) TO buf(bl + 2:pl)
@@ -325,21 +375,48 @@ SPEC.
             END-IF
         WHEN "e" WHEN "E"
             MOVE 1 TO is-num
-            CALL "val_float" USING v fv
+            CALL "val_float_cast" USING v fv
             IF prec < 0 MOVE 6 TO prec END-IF
-            IF prec > 53 MOVE 53 TO prec END-IF
+            PERFORM CLAMP-PREC
             PERFORM SCIENTIFIC
+        WHEN "%"
+            *> a modifier before % ("% %") still takes an argument, as PHP does
+            MOVE "%" TO piece(1:1)
+            MOVE 1 TO pl
         WHEN "c"
-            CALL "val_int" USING v iv
+            CALL "val_int_cast" USING v iv
             DIVIDE uv BY 256 GIVING q REMAINDER r
             MOVE FUNCTION CHAR(r + 1) TO piece(1:1)
             MOVE 1 TO pl
             MOVE 0 TO width
         WHEN OTHER
-            CALL "rt_throw" USING "ValueError\" "Unknown format specifier\"
+            MOVE SPACES TO emsg
+            STRING "Unknown format specifier " DELIMITED BY SIZE
+                   FUNCTION CHAR(35) DELIMITED BY SIZE
+                   c1 DELIMITED BY SIZE
+                   FUNCTION CHAR(35) DELIMITED BY SIZE
+                   FUNCTION CHAR(93) DELIMITED BY SIZE
+                   INTO emsg
+            END-STRING
+            CALL "rt_throw" USING "ValueError\" emsg
             EXIT PARAGRAPH
     END-EVALUATE
     PERFORM APPEND-PIECE.
+
+*> a float precision above 53 is cut to 53 with a Notice (PHP's maximum)
+CLAMP-PREC.
+    IF prec > 53
+        MOVE prec TO e-req
+        MOVE SPACES TO emsg
+        STRING "sprintf(): Requested precision of " DELIMITED BY SIZE
+               FUNCTION TRIM(e-req) DELIMITED BY SIZE
+               " digits was truncated to PHP maximum of 53 digits" DELIMITED BY SIZE
+               FUNCTION CHAR(93) DELIMITED BY SIZE
+               INTO emsg
+        END-STRING
+        CALL "rt_message" USING "Notice\" emsg g-line
+        MOVE 53 TO prec
+    END-IF.
 
 TO-RADIX.
     MOVE uv TO q
@@ -433,6 +510,20 @@ PAD-OUT.
         ADD 1 TO bl
         MOVE padc TO buf(bl:1)
     END-PERFORM.
+
+*> the (use-arg - p-first)th live element of array p-arr into v
+GET-ELEM.
+    COMPUTE awant = use-arg - p-first
+    MOVE 0 TO aseen
+    PERFORM VARYING aslot FROM 0 BY 1 UNTIL aslot >= a-used(p-arr)
+        IF e-kt(a-base(p-arr) + aslot) NOT = 0
+            ADD 1 TO aseen
+            IF aseen = awant
+                CALL "val_deref" USING e-val(a-base(p-arr) + aslot) v
+                EXIT PERFORM
+            END-IF
+        END-IF
+    END-PERFORM.
 END PROGRAM format_run.
 
 IDENTIFICATION DIVISION.
@@ -448,7 +539,7 @@ PROCEDURE DIVISION USING BI-CALL.
     IF BI-MODE = 1 GOBACK END-IF
     CALL "bi_argc" USING BI-CALL one-n big-n ok
     IF ok = 0 GOBACK END-IF
-    CALL "format_run" USING BI-CALL one-n BI-RESULT
+    CALL "format_run" USING BI-CALL one-n BI-RESULT big-n
     GOBACK.
 END PROGRAM bi_sprintf.
 
@@ -456,6 +547,8 @@ IDENTIFICATION DIVISION.
 PROGRAM-ID. bi_printf.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
+COPY "defs.cpy".
+COPY "state.cpy".
 COPY "cell.cpy" REPLACING ==:X:== BY ==v==.
 01 one-n BINARY-LONG VALUE 1.
 01 big-n BINARY-LONG VALUE -1.
@@ -467,9 +560,39 @@ PROCEDURE DIVISION USING BI-CALL.
     IF BI-MODE = 1 GOBACK END-IF
     CALL "bi_argc" USING BI-CALL one-n big-n ok
     IF ok = 0 GOBACK END-IF
-    CALL "format_run" USING BI-CALL one-n v
+    CALL "format_run" USING BI-CALL one-n v big-n
+    IF g-halt NOT = 0 GOBACK END-IF
     CALL "out_str" USING v
     MOVE v-i TO l
     CALL "bi_ret_len" USING BI-CALL l
     GOBACK.
 END PROGRAM bi_printf.
+
+*> vprintf(format, array): printf with the array's elements as arguments
+IDENTIFICATION DIVISION.
+PROGRAM-ID. bi_vprintf.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY "defs.cpy".
+COPY "state.cpy".
+COPY "cell.cpy" REPLACING ==:X:== BY ==v==.
+01 one-n BINARY-LONG VALUE 1.
+01 two-n BINARY-LONG VALUE 2.
+01 ok    BINARY-LONG.
+01 h     BINARY-LONG.
+01 l     BINARY-LONG.
+LINKAGE SECTION.
+COPY "bicall.cpy".
+PROCEDURE DIVISION USING BI-CALL.
+    IF BI-MODE = 1 GOBACK END-IF
+    CALL "bi_argc" USING BI-CALL two-n two-n ok
+    IF ok = 0 GOBACK END-IF
+    CALL "bi_array_arg" USING BI-CALL two-n h ok
+    IF ok = 0 GOBACK END-IF
+    CALL "format_run" USING BI-CALL one-n v h
+    IF g-halt NOT = 0 GOBACK END-IF
+    CALL "out_str" USING v
+    MOVE v-i TO l
+    CALL "bi_ret_len" USING BI-CALL l
+    GOBACK.
+END PROGRAM bi_vprintf.

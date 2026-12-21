@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>PHP in COBOL: run PHP on an interpreter written in COBOL</title>
+<meta name="description" content="Run PHP scripts in your browser on a PHP interpreter written in COBOL, compiled to WebAssembly with GnuCOBOL and Emscripten.">
+<script src="https://austegard.com/web-utilities/agent-log.js"></script>
+<script src="../../gpu-bridge/web/relay.js"></script>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "preact": "./vendor/preact.module.js",
+    "preact/hooks": "./vendor/hooks.module.js",
+    "@preact/signals-core": "./vendor/signals-core.mjs",
+    "@preact/signals": "./vendor/signals.mjs",
+    "htm": "./vendor/htm.module.js"
+  }
+}
+</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="card">
+  <p class="columns" aria-hidden="true">000100 IDENTIFICATION DIVISION.    000200 PROGRAM-ID. PHPCOB.</p>
+  <h1>PHP, run by an interpreter written in COBOL</h1>
+  <p>Type a PHP script and press <b>Run</b>. The interpreter is COBOL, translated to C by GnuCOBOL and compiled to
+  WebAssembly, so the script runs in your browser and nothing is sent to a server.</p>
+</header>
+<main id="app"><p class="loading">Loading the page…</p></main>
+<section class="notes">
+  <h2>What it supports</h2>
+  <p id="support">Variables, arrays, strings, functions, closures, references, PHP's built-in exceptions, and most of the
+  string, array and math functions. Classes you declare yourself are mostly missing, as are generators and the
+  database, network and other extensions. A script that needs something missing stops with a message naming it.</p>
+  <p id="scores"></p>
+  <h2>How it was built</h2>
+  <p>A lexer, parser, bytecode compiler and virtual machine in GnuCOBOL. One agent wrote the core, then several hundred
+  small coding agents each took one group of failing tests from PHP's own test suite and tried to fix it. A change was
+  merged only if no passing test started failing.
+  <a href="https://github.com/oaustegard/experiments/tree/main/php-in-cobol">Source, tests and write-up</a>.</p>
+  <details id="cobol">
+    <summary>Show some of the COBOL</summary>
+    <pre><code id="excerpt">Loading…</code></pre>
+  </details>
+  <p class="small">The WebAssembly file includes the GnuCOBOL runtime (LGPL-3.0-or-later) and GMP (LGPL-3.0-or-later or
+  GPL-2.0-or-later). <a href="NOTICE.txt">Licences and how to rebuild it</a>.</p>
+</section>
+</body>
+</html>

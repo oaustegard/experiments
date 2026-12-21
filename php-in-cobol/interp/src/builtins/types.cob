@@ -199,8 +199,9 @@ COPY "defs.cpy".
 COPY "cell.cpy" REPLACING ==:X:== BY ==v==.
 01 one-n BINARY-LONG VALUE 1.
 01 ok    BINARY-LONG.
-01 nm    PIC X(16).
+01 nm    PIC X(20).
 01 l     BINARY-LONG.
+01 open-f BINARY-LONG.
 LINKAGE SECTION.
 COPY "bicall.cpy".
 PROCEDURE DIVISION USING BI-CALL.
@@ -215,10 +216,18 @@ PROCEDURE DIVISION USING BI-CALL.
         WHEN T-TRUE WHEN T-FALSE MOVE "boolean" TO nm
         WHEN T-ARRAY MOVE "array" TO nm
         WHEN T-NULL MOVE "NULL" TO nm
+        WHEN T-RES MOVE "resource" TO nm
         WHEN OTHER MOVE "object" TO nm
     END-EVALUATE
     MOVE 0 TO l
     INSPECT nm TALLYING l FOR CHARACTERS BEFORE INITIAL SPACE
+    IF v-t = T-RES
+        CALL "stream_open" USING v-h open-f
+        IF open-f = 0
+            MOVE "resource (closed)" TO nm
+            MOVE 17 TO l
+        END-IF
+    END-IF
     CALL "str_make" USING nm l BI-RESULT
     GOBACK.
 END PROGRAM bi_gettype.

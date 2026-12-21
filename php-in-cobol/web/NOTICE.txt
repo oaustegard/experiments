@@ -1,0 +1,24 @@
+phpcob.wasm and phpcob.js on this page are built from:
+
+1. The PHP interpreter written in COBOL in
+   https://github.com/oaustegard/experiments/tree/main/php-in-cobol/interp
+
+2. GnuCOBOL 3.1.2 runtime library (libcob), Copyright Free Software Foundation,
+   GNU Lesser General Public License version 3 or later.
+   Source: https://gnucobol.sourceforge.io/ (built from Ubuntu's gnucobol3
+   3.1.2-5.1ubuntu1 source package).
+
+3. GNU Multiple Precision Arithmetic Library (GMP) 6.3.0, Copyright Free
+   Software Foundation, GNU LGPL version 3 or later, or GNU GPL version 2 or
+   later. Source: https://gmplib.org/ (built from Ubuntu's gmp source package).
+
+4. Emscripten's C library and JavaScript runtime (MIT / University of Illinois
+   NCSA licences). https://emscripten.org/
+
+The complete build, from those sources to this WebAssembly, is in
+https://github.com/oaustegard/experiments/tree/main/php-in-cobol/wasm
+(build_deps.sh, then build_wasm.py). To use a modified copy of libcob or GMP,
+change the source in build_deps.sh's download folder and rebuild.
+
+Preact, @preact/signals and HTM are vendored in vendor/ under the MIT and
+Apache-2.0 licences.

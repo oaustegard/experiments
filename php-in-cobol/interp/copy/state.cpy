@@ -142,10 +142,12 @@
       10 fn-retref  BINARY-LONG.
       10 fn-line    BINARY-LONG.
       10 fn-flags   BINARY-LONG.  *> 1 declared, 2 closure, 4 arrow
+      10 fn-rstr    BINARY-LONG.  *> 1 when the return type is exactly "string"
 01 g-varnames EXTERNAL.
    05 g-vn OCCURS 100000 TIMES.
       10 vn-off BINARY-LONG.
       10 vn-len BINARY-LONG.
+      10 vn-tc  BINARY-LONG.   *> parameter's class type (const index), 0 if none
 
 *> ---- call frames and pending calls --------------------------------------
 01 g-frames EXTERNAL.
@@ -233,6 +235,8 @@
       10 uc-kind  BINARY-LONG.    *> CK-*
       10 uc-decl  BINARY-LONG.    *> 1 once the class statement has run (objects.cob)
       10 uc-sp    BINARY-LONG.    *> array handle: static property name -> value
+      10 uc-pfirst BINARY-LONG.   *> CK-PLAIN: first declared property (g-dprop)
+      10 uc-pnum  BINARY-LONG.    *> CK-PLAIN: number of declared properties
 01 g-uobjs EXTERNAL.
    05 g-nuobj BINARY-LONG.        *> objects created (never freed)
    05 g-uo OCCURS 300000 TIMES.
@@ -240,7 +244,50 @@
       10 uo-ts  BINARY-DOUBLE SIGNED. *> payload: DateTime timestamp
       10 uo-props BINARY-LONG.    *> array handle: property name -> value (0 until first set)
 
+*> ---- declared properties of user classes (props.cob) ----------------------
+01 g-dprops EXTERNAL.
+   05 g-ndprop BINARY-LONG.       *> declarations made (1-based)
+   05 g-dprop OCCURS 5000 TIMES.
+      10 dp-cls BINARY-LONG.      *> class index in g-uc
+      10 dp-h   BINARY-LONG.      *> name: heap offset
+      10 dp-l   BINARY-LONG.      *> name: length
+      10 dp-vis BINARY-LONG.      *> 1 public, 2 protected, 3 private
+      10 dp-t   BINARY-LONG.      *> default value cell
+      10 dp-vh  BINARY-LONG.
+      10 dp-vi  BINARY-DOUBLE SIGNED.
+
+*> ---- anonymous classes: ps_expr hands `new class {...}` to ps_stmt -----------
+01 g-anonc EXTERNAL.
+   05 g-anon-on BINARY-LONG.      *> 1 while the next ps_stmt call parses a class body
+
+*> ---- methods of user classes (methods.cob): class index, lower-case name, function
+01 g-methods EXTERNAL.
+   05 g-nmeth BINARY-LONG.        *> methods registered (1-based)
+   05 g-mt OCCURS 2000 TIMES.
+      10 mt-cls  BINARY-LONG.     *> class index in g-uc
+      10 mt-name PIC X(48).       *> lower case method name
+      10 mt-fn   BINARY-LONG.     *> function index in g-func (fn-flags 8)
+
 *> ---- default time zone (date_default_timezone_set) -------------------------
 01 g-tzone EXTERNAL.
    05 g-tz-len BINARY-LONG.       *> 0 = not set (UTC)
    05 g-tz     PIC X(64).
+
+*> ---- __HALT_COMPILER (lex.cob): the script's data after it ------------------
+01 g-hc EXTERNAL.
+   05 g-hc-set BINARY-LONG.       *> 1 when __HALT_COMPILER(); was lexed
+   05 g-hc-off BINARY-LONG.       *> byte offset just after its semicolon
+
+*> ---- file streams (src/builtins/f*.cob): whole files read into the heap -----
+01 g-streams EXTERNAL.
+   05 g-nstm BINARY-LONG.         *> streams opened (ids are 1-based)
+   05 g-stm OCCURS 256 TIMES.
+      10 sm-h    BINARY-LONG.     *> heap offset of the contents
+      10 sm-len  BINARY-LONG.     *> bytes in the file
+      10 sm-pos  BINARY-LONG.     *> read position, 0-based
+      10 sm-open BINARY-LONG.     *> 1 while open
+      10 sm-eof  BINARY-LONG.     *> 1 once a read asked for more than was left
+      10 sm-dir  BINARY-LONG.     *> 1 for a directory handle (opendir): no contents
+      10 sm-write BINARY-LONG.    *> 1 for a write stream (fopen w/a): writes append to the file
+      10 sm-ph    BINARY-LONG.     *> write stream: heap offset of the file path
+      10 sm-plen  BINARY-LONG.     *> write stream: length of the file path

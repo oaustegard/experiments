@@ -39,6 +39,7 @@ Do not use `php`: the expected output shown by `--show` is the specification.
 | `src/objs.cob` | user classes (the class table, registered at parse time) and their objects: `new`, identity, comparison |
 | `src/objects.cob` | static properties of a class (`C::$p`, `C::$p[k]`) and properties of an object (`$o->p`, `stdClass`); the class statement (`cg_classdecl`, `vm_declclass`) |
 | `src/datetime.cob` | the built-in `DateTime` constructor: string to timestamp |
+| `src/streams.cob` | stream resources: `stream_open` (is a resource an open stream), `stream_id` (its stream number; unsupported for a non-resource, a closed stream or a directory handle from `opendir`, which has `sm-dir` 1 and no contents) |
 | `src/builtins/*.cob` | PHP functions |
 
 ## Data
@@ -56,6 +57,7 @@ Do not use `php`: the expected output shown by `--show` is the specification.
 | T-CLOSURE | index in `g-clos` | 0 |
 | T-OBJECT | index in `g-exc` (built-in exceptions only) | 0 |
 | T-UOBJ | index in `g-uo` (user class instances, `objs.cob`) | 0 |
+| T-RES | resource id: stream number + 4 (fopen; `streams.cob` maps it back) | 0 |
 
 **Strings** are immutable bytes in `g-heap`, appended at `g-htop`, never freed.
 Make one with `CALL "str_make" USING data len cell`. A zero-length reference
@@ -158,7 +160,7 @@ value cells (`bi_array_map`, in the same file, shows it).
 
 ## Not implemented
 
-User classes beyond an empty class (`class X {}`, `new X()` and `new stdClass` work; with static properties (`static $p = expr;`, no other member) a class is also declared, and `C::$p`, `C::$p[k]`, `$o->p` and `$o->p[k]` read and write; methods, instance property declarations, `extends`, `static::` do not; objects with properties cannot be compared, looped over or printed by print_r; a `DateTime` only from a string in a UTC, GMT or numeric-offset zone, since there is no zone database),
+User classes beyond an empty class (`class X {}`, `new X()` and `new stdClass` work; a class whose body holds only properties (`static $p = expr;` and instance `[public|protected|private|var] $p [= literal];`) is also declared: `C::$p`, `C::$p[k]`, `$o->p` and `$o->p[k]` read and write, `unset($o->p)` and `foreach` over the object work (public properties only, as from outside the class; a protected or private property is unsupported where it is used, but var_dump shows it); methods, `extends`, `static::` do not; objects with properties cannot be compared or printed by print_r; a `DateTime` only from a string in a UTC, GMT or numeric-offset zone, since there is no zone database),
 generators, `include`/`require`, `goto`, named arguments, `eval`, `sprintf`
 padding beyond the common cases, most of the standard library.
 

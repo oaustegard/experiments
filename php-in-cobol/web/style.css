@@ -1,0 +1,123 @@
+/* A punched card for the header, a green terminal screen for the output. */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#e9e4d6, #11130f);
+  --card: light-dark(#f6efd9, #23241c);
+  --card-edge: light-dark(#cdbf94, #4a4a37);
+  --ink: light-dark(#1f1d17, #e8e3d2);
+  --faint: light-dark(#6b6551, #a49f8b);
+  --panel: light-dark(#fffdf6, #1a1c16);
+  --line: light-dark(#cfc7b0, #3b3e32);
+  --accent: light-dark(#1d4e9e, #93b8ff);
+  --accent-ink: light-dark(#ffffff, #0d1524);
+  --screen: #0c130d;
+  --phosphor: #a7f3b0;
+  --warn: #ffd27a;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  accent-color: var(--accent);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 1rem clamp(0.75rem, 3vw, 2rem) 3rem;
+  background: var(--page);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+header, main, .notes { max-width: 76rem; margin-inline: auto; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--card-edge);
+  padding: 0.75rem 1.25rem 1rem 2.25rem;
+  /* the clipped corner of an IBM card */
+  clip-path: polygon(1.5rem 0, 100% 0, 100% 100%, 0 100%, 0 1.5rem);
+  margin-bottom: 1rem;
+}
+.columns {
+  font: 0.7rem/1.2 var(--mono);
+  color: var(--faint);
+  letter-spacing: 0.12em;
+  white-space: pre-wrap;
+  margin: 0 0 0.5rem;
+}
+h1 { font: 700 clamp(1.35rem, 3.4vw, 2rem)/1.2 var(--mono); margin: 0 0 0.35rem; text-wrap: balance; }
+.card p:last-child { margin: 0; max-width: 62ch; }
+h2 { font: 700 1.1rem/1.3 var(--mono); margin: 1.75rem 0 0.35rem; }
+
+main {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+  gap: 1rem;
+  align-items: stretch;
+}
+.pane { display: flex; flex-direction: column; min-width: 0; gap: 0.5rem; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-height: 2.5rem; }
+.bar label { display: flex; align-items: center; gap: 0.4rem; }
+.status { margin-left: auto; color: var(--faint); font: 0.85rem var(--mono); }
+
+button, select {
+  font: inherit;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+  padding: 0.35rem 0.8rem;
+  min-height: 2.25rem;
+}
+button { cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+button:disabled { opacity: 0.55; cursor: progress; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+textarea, .screen, iframe {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  min-height: 22rem;
+  max-height: 70vh;
+  margin: 0;
+}
+textarea {
+  field-sizing: content;
+  height: auto;
+  resize: vertical;
+  padding: 0.75rem;
+  background: var(--panel);
+  color: var(--ink);
+  font: 0.85rem/1.45 var(--mono);
+  tab-size: 4;
+}
+@supports not (field-sizing: content) {
+  textarea { height: 32rem; }
+}
+.screen {
+  overflow: auto;
+  padding: 0.75rem;
+  background: var(--screen);
+  color: var(--phosphor);
+  font: 0.85rem/1.45 var(--mono);
+  white-space: pre;
+  flex: 1;
+}
+.screen .stderr { display: block; color: var(--warn); white-space: pre-wrap; margin-top: 0.5rem; }
+iframe { background: #fff; flex: 1; height: 32rem; }
+.hint { margin: 0; color: var(--faint); font-size: 0.85rem; }
+.loading { color: var(--faint); }
+
+.notes p { max-width: 70ch; }
+.small { font-size: 0.85rem; color: var(--faint); }
+a { color: var(--accent); }
+summary { cursor: pointer; }
+#cobol pre {
+  overflow: auto;
+  max-height: 28rem;
+  background: var(--card);
+  border: 1px solid var(--card-edge);
+  border-radius: 0.35rem;
+  padding: 0.75rem;
+  font: 0.8rem/1.4 var(--mono);
+}

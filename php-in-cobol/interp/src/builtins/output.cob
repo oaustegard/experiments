@@ -6,12 +6,13 @@ IDENTIFICATION DIVISION.
 PROGRAM-ID. dump_value IS RECURSIVE.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
+01 open-f BINARY-LONG.
 COPY "defs.cpy".
 COPY "state.cpy".
 01 spaces-buf PIC X(512) VALUE SPACES.
 01 num-buf    PIC X(64).
 01 num-len    BINARY-LONG.
-01 ed         PIC -(18)9.
+01 ed         PIC -(20)9.
 01 short-p    BINARY-LONG VALUE -1.
 01 long-p     BINARY-LONG VALUE 14.
 01 bits       BINARY-DOUBLE UNSIGNED.
@@ -19,6 +20,12 @@ COPY "state.cpy".
 01 nl-ch      PIC X VALUE x"0A".
 01 one-l      BINARY-LONG VALUE 1.
 01 three-l    BINARY-LONG VALUE 3.
+01 twelve-l   BINARY-LONG VALUE 12.
+01 nul-txt    PIC X(12) VALUE X"27202E20225C3022202E2027".
+*> arrays being dumped, outermost first: a nested array already on this path is *RECURSION*
+01 dv-tab.
+   05 dv-path BINARY-LONG OCCURS 256.
+01 dv-depth   BINARY-LONG VALUE 0.
 LOCAL-STORAGE SECTION.
 01 v.
    05 v-t BINARY-LONG.
@@ -37,6 +44,11 @@ LOCAL-STORAGE SECTION.
 01 sty   BINARY-LONG.
 01 amp   BINARY-LONG.
 01 hold-n BINARY-LONG.
+01 vis    BINARY-LONG.
+01 kj     BINARY-LONG.
+01 pk     BINARY-LONG.
+01 onp    BINARY-LONG.
+01 dpush  BINARY-LONG.
 LINKAGE SECTION.
 COPY "cell.cpy" REPLACING ==:X:== BY ==cell==.
 01 p-indent BINARY-LONG.
@@ -63,6 +75,7 @@ PROCEDURE DIVISION USING cell p-indent p-style.
     END-IF
     EVALUATE sty
         WHEN 1 PERFORM VAR-DUMP
+        WHEN 4 PERFORM VAR-DUMP
         WHEN 2 PERFORM PRINT-R
         WHEN OTHER PERFORM VAR-EXPORT
     END-EVALUATE
@@ -90,9 +103,24 @@ ADD-POINT.
         ADD 2 TO num-len
     END-IF.
 
+*> is the array in v already being dumped by an enclosing level? sets onp
+ON-PATH.
+    MOVE 0 TO onp
+    PERFORM VARYING pk FROM 1 BY 1 UNTIL pk > dv-depth OR onp = 1
+        IF dv-path(pk) = v-h MOVE 1 TO onp END-IF
+    END-PERFORM.
+
 VAR-DUMP.
     MOVE ind TO ind2
     PERFORM PAD
+    IF v-t = T-ARRAY
+        PERFORM ON-PATH
+        IF onp = 1
+            CALL "out_text" USING "*RECURSION*\"
+            CALL "out_bytes" USING nl-ch one-l
+            EXIT PARAGRAPH
+        END-IF
+    END-IF
     IF amp = 1 CALL "out_text" USING "&\" END-IF
     EVALUATE v-t
         WHEN T-INT
@@ -115,6 +143,8 @@ VAR-DUMP.
             CALL "out_bytes" USING ') "' three-l
             CALL "out_str" USING v
             CALL "out_bytes" USING '"' one-l
+            *> debug_zval_dump (style 4) marks strings; literals are taken as interned
+            IF sty = 4 CALL "out_text" USING " interned\" END-IF
         WHEN T-TRUE CALL "out_text" USING "bool(true)\"
         WHEN T-FALSE CALL "out_text" USING "bool(false)\"
         WHEN T-ARRAY
@@ -125,8 +155,18 @@ VAR-DUMP.
             INSPECT num-buf TALLYING num-len FOR CHARACTERS BEFORE INITIAL SPACE
             CALL "out_text" USING "array(\"
             CALL "out_bytes" USING num-buf num-len
-            CALL "out_text" USING ") {\"
+            IF sty = 4
+                CALL "out_text" USING ") refcount(2){\"
+            ELSE
+                CALL "out_text" USING ") {\"
+            END-IF
             CALL "out_bytes" USING nl-ch one-l
+            MOVE 0 TO dpush
+            IF dv-depth < 256
+                ADD 1 TO dv-depth
+                MOVE h TO dv-path(dv-depth)
+                MOVE 1 TO dpush
+            END-IF
             COMPUTE ind2 = ind + 2
             PERFORM VARYING i FROM 0 BY 1 UNTIL i >= a-used(h)
                 COMPUTE slot = a-base(h) + i
@@ -152,6 +192,9 @@ VAR-DUMP.
                     CALL "dump_value" USING e-val(slot) ind2 sty
                 END-IF
             END-PERFORM
+            IF dpush = 1
+                SUBTRACT 1 FROM dv-depth
+            END-IF
             MOVE ind TO ind2
             PERFORM PAD
             CALL "out_text" USING "}\"
@@ -190,7 +233,19 @@ VAR-DUMP.
                             CALL "arr_key" USING slot kv
                             CALL "out_text" USING '["\'
                             CALL "out_str" USING kv
-                            CALL "out_text" USING '"]=>\'
+                            *> a declared property shows its visibility (protected, private)
+                            MOVE 1 TO vis
+                            IF kv-t = T-STRING
+                                CALL "prop_vis" USING uo-cls(v-h) kv-h kv-i vis
+                            END-IF
+                            EVALUATE vis
+                                WHEN 2 CALL "out_text" USING '":protected]=>\'
+                                WHEN 3
+                                    CALL "out_text" USING '":"\'
+                                    CALL "out_bytes" USING uc-name(uo-cls(v-h)) uc-nlen(uo-cls(v-h))
+                                    CALL "out_text" USING '":private]=>\'
+                                WHEN OTHER CALL "out_text" USING '"]=>\'
+                            END-EVALUATE
                             CALL "out_bytes" USING nl-ch one-l
                             COMPUTE ind2 = ind + 2
                             CALL "dump_value" USING e-val(slot) ind2 sty
@@ -200,6 +255,19 @@ VAR-DUMP.
                 MOVE ind TO ind2
                 PERFORM PAD
                 CALL "out_text" USING "}\"
+            END-IF
+        WHEN T-RES
+            MOVE v-h TO ed
+            MOVE FUNCTION TRIM(ed) TO num-buf
+            MOVE 0 TO num-len
+            INSPECT num-buf TALLYING num-len FOR CHARACTERS BEFORE INITIAL SPACE
+            CALL "out_text" USING "resource(\"
+            CALL "out_bytes" USING num-buf num-len
+            CALL "stream_open" USING v-h open-f
+            IF open-f = 1
+                CALL "out_text" USING ") of type (stream)\"
+            ELSE
+                CALL "out_text" USING ") of type (Unknown)\"
             END-IF
         WHEN T-CLOSURE
             MOVE v-h TO ed
@@ -258,8 +326,13 @@ PRINT-R.
 VAR-EXPORT.
     EVALUATE v-t
         WHEN T-INT
-            PERFORM INT-TEXT
-            CALL "out_bytes" USING num-buf num-len
+            IF v-i = -9223372036854775808
+                *> PHP writes the minimum int this way: a bare literal would parse as a float
+                CALL "out_text" USING "-9223372036854775807-1\"
+            ELSE
+                PERFORM INT-TEXT
+                CALL "out_bytes" USING num-buf num-len
+            END-IF
         WHEN T-FLOAT
             PERFORM FLOAT-TEXT-SHORT
             PERFORM ADD-POINT
@@ -267,10 +340,17 @@ VAR-EXPORT.
         WHEN T-STRING
             CALL "out_text" USING "'\"
             PERFORM VARYING i FROM 0 BY 1 UNTIL i >= v-i
-                IF g-heap(v-h + i:1) = "'" OR g-heap(v-h + i:1) = "\"
+                IF g-heap(v-h + i:1) = x"00"
+                    *> PHP writes each NUL byte as ' . "\0" . '
+                    CALL "out_text" USING "' . ""\"
                     CALL "out_bytes" USING "\" one-l
+                    CALL "out_text" USING "0"" . '\"
+                ELSE
+                    IF g-heap(v-h + i:1) = "'" OR g-heap(v-h + i:1) = "\"
+                        CALL "out_bytes" USING "\" one-l
+                    END-IF
+                    CALL "out_bytes" USING g-heap(v-h + i:1) one-l
                 END-IF
-                CALL "out_bytes" USING g-heap(v-h + i:1) one-l
             END-PERFORM
             CALL "out_text" USING "'\"
         WHEN T-TRUE CALL "out_text" USING "true\"
@@ -285,10 +365,26 @@ VAR-EXPORT.
                     COMPUTE ind2 = ind + 2
                     PERFORM PAD
                     CALL "arr_key" USING slot kv
-                    CALL "dump_value" USING kv ind2 sty
+                    IF kv-t = T-STRING
+                        *> a string key: a NUL byte is written as ' . "\0" . '
+                        CALL "out_text" USING "'\"
+                        PERFORM VARYING kj FROM 0 BY 1 UNTIL kj >= kv-i
+                            IF g-heap(kv-h + kj:1) = "'" OR g-heap(kv-h + kj:1) = "\"
+                                CALL "out_bytes" USING "\" one-l
+                            END-IF
+                            IF g-heap(kv-h + kj:1) = x"00"
+                                CALL "out_bytes" USING nul-txt twelve-l
+                            ELSE
+                                CALL "out_bytes" USING g-heap(kv-h + kj:1) one-l
+                            END-IF
+                        END-PERFORM
+                        CALL "out_text" USING "'\"
+                    ELSE
+                        CALL "dump_value" USING kv ind2 sty
+                    END-IF
                     CALL "out_text" USING " => \"
                     CALL "val_deref" USING e-val(slot) kv
-                    IF kv-t = T-ARRAY
+                    IF kv-t = T-ARRAY OR kv-t = T-UOBJ
                         CALL "out_bytes" USING nl-ch one-l
                         COMPUTE ind2 = ind + 2
                         PERFORM PAD
@@ -303,7 +399,40 @@ VAR-EXPORT.
             PERFORM PAD
             CALL "out_text" USING ")\"
         WHEN T-UOBJ
-            CALL "unsupported" USING "dumping an object of a user class\"
+            IF uo-cls(v-h) NOT = 2
+                CALL "unsupported" USING "dumping an object of a user class\"
+            ELSE
+                *> (object) array( 'name' => value, ... ) for stdClass (class 2)
+                MOVE uo-props(v-h) TO h
+                CALL "out_text" USING "(object) array(\"
+                CALL "out_bytes" USING nl-ch one-l
+                IF h NOT = 0
+                    PERFORM VARYING i FROM 0 BY 1 UNTIL i >= a-used(h)
+                        COMPUTE slot = a-base(h) + i
+                        IF e-kt(slot) NOT = 0
+                            COMPUTE ind2 = ind + 3
+                            PERFORM PAD
+                            CALL "arr_key" USING slot kv
+                            CALL "val_str" USING kv kv
+                            CALL "dump_value" USING kv ind2 sty
+                            CALL "out_text" USING " => \"
+                            CALL "val_deref" USING e-val(slot) kv
+                            IF kv-t = T-ARRAY OR kv-t = T-UOBJ
+                                CALL "out_bytes" USING nl-ch one-l
+                                COMPUTE ind2 = ind + 2
+                                PERFORM PAD
+                            END-IF
+                            COMPUTE ind2 = ind + 2
+                            CALL "dump_value" USING e-val(slot) ind2 sty
+                            CALL "out_text" USING ",\"
+                            CALL "out_bytes" USING nl-ch one-l
+                        END-IF
+                    END-PERFORM
+                END-IF
+                MOVE ind TO ind2
+                PERFORM PAD
+                CALL "out_text" USING ")\"
+            END-IF
         WHEN T-CLOSURE
             CALL "out_text" USING "Closure::__set_state(array(\"
             CALL "out_bytes" USING nl-ch one-l

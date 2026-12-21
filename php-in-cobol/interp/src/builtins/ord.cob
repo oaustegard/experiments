@@ -1,0 +1,27 @@
+>>SOURCE FORMAT IS FREE
+IDENTIFICATION DIVISION.
+PROGRAM-ID. bi_ord.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY "defs.cpy".
+COPY "state.cpy".
+COPY "cell.cpy" REPLACING ==:X:== BY ==s==.
+01 one-n BINARY-LONG VALUE 1.
+01 ok    BINARY-LONG.
+01 b     BINARY-LONG.
+01 v     BINARY-DOUBLE SIGNED.
+LINKAGE SECTION.
+COPY "bicall.cpy".
+PROCEDURE DIVISION USING BI-CALL.
+    IF BI-MODE = 1 GOBACK END-IF
+    CALL "bi_argc" USING BI-CALL one-n one-n ok
+    IF ok = 0 GOBACK END-IF
+    CALL "bi_str" USING BI-CALL one-n s
+    MOVE 0 TO v
+    IF s-i > 0
+        MOVE FUNCTION ORD(g-heap(s-h:1)) TO b
+        COMPUTE v = b - 1
+    END-IF
+    CALL "bi_ret_int" USING BI-CALL v
+    GOBACK.
+END PROGRAM bi_ord.

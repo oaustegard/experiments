@@ -59,7 +59,7 @@ COPY "state.cpy".
 01 l     BINARY-LONG.
 01 one-l BINARY-LONG VALUE 1.
 01 msg   PIC X(256).
-01 ed    PIC -(18)9.
+01 ed    PIC -(20)9.
 01 tn    PIC X(16).
 01 ns.
    05 ns-t BINARY-LONG.
@@ -200,7 +200,7 @@ COPY "state.cpy".
    05 nul-i BINARY-DOUBLE SIGNED.
 01 cp    USAGE POINTER.
 01 msg   PIC X(256).
-01 ed    PIC -(18)9.
+01 ed    PIC -(20)9.
 01 l     BINARY-LONG.
 LINKAGE SECTION.
 01 p-loc    BINARY-LONG.
@@ -373,7 +373,7 @@ COPY "state.cpy".
    05 ns-h BINARY-LONG.
    05 ns-i BINARY-DOUBLE SIGNED.
 01 msg    PIC X(128).
-01 ed     PIC -(18)9.
+01 ed     PIC -(20)9.
 01 one-ch PIC X.
 LINKAGE SECTION.
 01 p-nkeys BINARY-LONG.
@@ -550,6 +550,8 @@ PROCEDURE DIVISION USING cell p-mode p-out.
         WHEN T-NULL
             IF opc = B-ADD
                 MOVE one TO cell
+            ELSE
+                CALL "rt_warn" USING "Decrement on type null has no effect, this will change in the next major version of PHP\"
             END-IF
         WHEN T-STRING
             CALL "val_numstr" USING cell ns st
@@ -685,13 +687,33 @@ COPY "defs.cpy".
 COPY "state.cpy".
 01 loc     BINARY-LONG.
 01 st      BINARY-LONG.
+01 ki      BINARY-LONG.
 01 three-n BINARY-LONG VALUE 3.
 01 cp      USAGE POINTER.
 LINKAGE SECTION.
 01 p-nkeys BINARY-LONG.
+01 cell.
+   05 c-t BINARY-LONG.
+   05 c-h BINARY-LONG.
+   05 c-i BINARY-DOUBLE SIGNED.
 PROCEDURE DIVISION USING p-nkeys.
     COMPUTE loc = g-sp - p-nkeys
-    CALL "vm_path" USING loc p-nkeys three-n cp st
+    IF p-nkeys = 0
+        *> no keys: the location is a variable (unset($$x)), a stack slot (sk-h 1)
+        *> or a dynamic entry (3). It becomes undefined in its own cell, so a
+        *> reference variable only drops its link to the box (vm_path would follow it)
+        MOVE sk-i(loc) TO ki
+        IF sk-h(loc) = 1
+            SET cp TO ADDRESS OF g-stk(ki)
+        ELSE
+            SET cp TO ADDRESS OF e-val(ki)
+        END-IF
+        SET ADDRESS OF cell TO cp
+        MOVE T-UNDEF TO c-t
+        MOVE 0 TO c-h c-i
+    ELSE
+        CALL "vm_path" USING loc p-nkeys three-n cp st
+    END-IF
     COMPUTE g-sp = loc - 1
     GOBACK.
 END PROGRAM vm_unset_dim.
@@ -782,8 +804,22 @@ LINKAGE SECTION.
    05 c-h BINARY-LONG.
    05 c-i BINARY-DOUBLE SIGNED.
 PROCEDURE DIVISION USING p-nkeys.
-    COMPUTE loc = g-sp - p-nkeys
-    CALL "vm_path" USING loc p-nkeys four-n cp st
+    IF p-nkeys < 0
+        *> a call result on top of the stack (p-nkeys -1): a by-reference
+        *> return names the box to iterate (g-retbox), else the value is a temp
+        MOVE g-sp TO loc
+        MOVE 0 TO st
+        IF g-retbox > 0
+            MOVE g-retbox TO b
+            MOVE 0 TO g-retbox
+            SET cp TO ADDRESS OF g-box(b)
+        ELSE
+            SET cp TO ADDRESS OF g-stk(g-sp)
+        END-IF
+    ELSE
+        COMPUTE loc = g-sp - p-nkeys
+        CALL "vm_path" USING loc p-nkeys four-n cp st
+    END-IF
     MOVE loc TO g-sp
     IF st NOT = 0
         MOVE T-NULL TO sk-t(loc)
@@ -795,22 +831,24 @@ PROCEDURE DIVISION USING p-nkeys.
         SET cp TO ADDRESS OF g-box(b)
         SET ADDRESS OF cell TO cp
     END-IF
+    IF c-t = T-UOBJ
+        *> the properties are walked in place (T-OITER)
+        MOVE T-OITER TO sk-t(loc)
+        MOVE c-h TO sk-h(loc)
+        MOVE 0 TO sk-i(loc)
+        GOBACK
+    END-IF
     IF c-t = T-ARRAY
         CALL "arr_sep" USING cell
         MOVE T-ITER TO sk-t(loc)
         MOVE c-h TO sk-h(loc)
         MOVE 0 TO sk-i(loc)
     ELSE
-        IF c-t = T-UOBJ
-            *> objects are iterable in PHP; not implemented, so stop rather than skip
-            CALL "unsupported" USING "foreach over objects\"
-        ELSE
-            CALL "val_typename" USING cell tn
-            MOVE SPACES TO msg
-            STRING "foreach() argument must be of type array|object, " DELIMITED BY SIZE
-                tn DELIMITED BY "\" " given\" DELIMITED BY SIZE INTO msg
-            CALL "rt_warn" USING msg
-        END-IF
+        CALL "val_typename" USING cell tn
+        MOVE SPACES TO msg
+        STRING "foreach() argument must be of type array|object, " DELIMITED BY SIZE
+            tn DELIMITED BY "\" " given\" DELIMITED BY SIZE INTO msg
+        CALL "rt_warn" USING msg
         MOVE T-NULL TO sk-t(loc)
     END-IF
     GOBACK.

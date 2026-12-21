@@ -94,6 +94,7 @@ PROCEDURE DIVISION USING p-f.
         ADD 1 TO g-nvn
         MOVE vn-off(v) TO vn-off(g-nvn)
         MOVE vn-len(v) TO vn-len(g-nvn)
+        MOVE vn-tc(v) TO vn-tc(g-nvn)
     END-PERFORM
     GOBACK.
 END PROGRAM eval_reloc.
