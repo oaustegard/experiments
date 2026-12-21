@@ -86,6 +86,11 @@ JOB_ID = r"[0-9a-f]{12}"
 # falls below reserveTokens, so the reserve must exceed MAX_OUT or a long conversation sends a
 # request whose input plus max_tokens is over the 131072-token window, which vLLM rejects.
 MAX_OUT = 32768
+# Lanes that run pi at once on the one GPU; the rest wait as "queued". At 18 lanes the KV cache
+# sat at 86-99% with preemptions, generation fell to 10-20 tokens/s per lane, and all 20 lanes of
+# benchmark round 2 hit their timeout while still working (2026-12-21). A lane's timeout starts
+# when it gets a slot, so waiting does not use it up.
+MAX_LANES = 8
 # Thinking per reply is capped by vLLM's thinking_token_budget (pi sends the budget of the
 # thinking level; vLLM forces </think> when it is spent). Without the cap Cascade-3 planned whole
 # solutions in thinking until a reply hit MAX_OUT with no tool call, which ended pi's run. When
@@ -289,7 +294,8 @@ Workflow (every input and output goes by git reference; never paste code into an
    check="<test command, e.g. python -m pytest -q tests/test_x.py>", attempts=1).
    Name the files or tests in each task. The server adds standing rules (minimal change, run
    tests, no commit). Use attempts=2-3 when unsure; each attempt is an independent lane.
-3. wait_all(job_ids) until "running" is empty; each call waits up to 55 s. A row has result
+3. wait_all(job_ids) until "running" is empty; each call waits up to 55 s. At most 8 lanes run
+   at once; the rest wait as "queued", and a lane's timeout starts only when it runs. A row has result
    (pass/fail from your check, else the model's own claim), summary, sha, diffstat, files and a
    `fetch` command.
 4. For a row you want, run its `fetch` command (it needs PI_LANES_TOKEN in the environment, or
@@ -536,23 +542,27 @@ class Lanes:
             ch = await asyncio.create_subprocess_exec("chown", "-R", "lane:lane", work)
             await ch.wait()
 
-            job["status"] = "running"
-            await self.save(job_id)
-            env = {"PATH": os.environ["PATH"], "HOME": work, "PI_CODING_AGENT_DIR": PI_DIR, "LANG": "C.UTF-8"}
-            cmd = ["pi", "--mode", "json", "--no-session", "-e", f"{EXT_DIR}/lane_ext.js",
-                   "--provider", "lane", "--model", "nemotron-cascade-3",
-                   "--thinking", "medium" if spec.get("thinking", True) else "off", "--tools", ROLES[role]["tools"],
-                   build_prompt(role, task, context)]
-            p = await asyncio.create_subprocess_exec(*cmd, cwd=cwd, env=env, user="lane", group="lane",
-                                                     stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
-                                                     start_new_session=True)
-            out, err, timed_out = await run_capturing(p, spec.get("timeout_s", 1200))
-            job["exit_code"] = None if timed_out else p.returncode
-            if timed_out:
-                job["timed_out"] = True
-            job.update(summarize_events(out.decode(errors="replace").splitlines()))
-            job["result"], job["summary"] = parse_result(job["final_message"])
-            job["stderr_tail"] = tail(err.decode(errors="replace"), 30, 1500)
+            if getattr(self, "slots", None) is None:
+                self.slots = asyncio.Semaphore(MAX_LANES)
+            async with self.slots:
+                job["queued_s"] = round(time.time() - job["started"], 1)
+                job["status"] = "running"
+                await self.save(job_id)
+                env = {"PATH": os.environ["PATH"], "HOME": work, "PI_CODING_AGENT_DIR": PI_DIR, "LANG": "C.UTF-8"}
+                cmd = ["pi", "--mode", "json", "--no-session", "-e", f"{EXT_DIR}/lane_ext.js",
+                       "--provider", "lane", "--model", "nemotron-cascade-3",
+                       "--thinking", "medium" if spec.get("thinking", True) else "off", "--tools", ROLES[role]["tools"],
+                       build_prompt(role, task, context)]
+                p = await asyncio.create_subprocess_exec(*cmd, cwd=cwd, env=env, user="lane", group="lane",
+                                                         stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+                                                         start_new_session=True)
+                out, err, timed_out = await run_capturing(p, spec.get("timeout_s", 1200))
+                job["exit_code"] = None if timed_out else p.returncode
+                if timed_out:
+                    job["timed_out"] = True
+                job.update(summarize_events(out.decode(errors="replace").splitlines()))
+                job["result"], job["summary"] = parse_result(job["final_message"])
+                job["stderr_tail"] = tail(err.decode(errors="replace"), 30, 1500)
 
             writes = ROLES[role]["writes"]
             if writes != "all":
@@ -715,9 +725,9 @@ def write_log(job_id, out, err, check_out, job):
 
 
 # Row fields, in the order a caller reads them. Every row has these when they are set.
-KEEP = ("role", "target", "status", "result", "summary", "check_tail", "stop_reason", "error_message", "exit_code",
-        "timed_out", "turns", "tool_calls", "tool_errors", "stop_reasons", "compactions", "usage", "branch", "sha",
-        "diffstat", "files", "reverted", "stray_files", "note", "seconds", "bundle_error", "error", "log_error")
+KEEP = ("role", "target", "status", "queued_s", "result", "summary", "check_tail", "stop_reason", "error_message",
+        "exit_code", "timed_out", "turns", "tool_calls", "tool_errors", "stop_reasons", "compactions", "usage", "branch",
+        "sha", "diffstat", "files", "reverted", "stray_files", "note", "seconds", "bundle_error", "error", "log_error")
 # Diagnostics added to a row that looks wrong, and always to get_task.
 DIAG = ("stderr_tail", "last_tool_error")
 READ_ONLY_REPORT = 8000
@@ -832,7 +842,8 @@ def front():
         out = {"done": [row(j, v, state["base_url"]) for j, v in jobs.items() if v and j not in pending],
                "running": pending, "unknown": [j for j, v in jobs.items() if v is None]}
         if pending and all(jobs[j]["status"] == "queued" for j in pending):
-            out["note"] = "queued: the GPU starts 3-4 minutes after an idle period"
+            out["note"] = ("queued: the GPU starts 3-4 minutes after an idle period, and at most "
+                           f"{MAX_LANES} lanes run at once")
         return json.dumps(out)
 
     @mcp.tool()

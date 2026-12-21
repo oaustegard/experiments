@@ -599,3 +599,11 @@ def test_row_of_lane_that_passed_after_timeout_stays_visible():
     r = lanes.row("0123456789ab", job, "https://h")
     assert r["result"] == "pass" and r["timed_out"] is True and r["note"].startswith("passed after timeout")
     assert "fetch" in r and not lanes.looks_wrong(job)
+
+
+def test_lane_cap_is_stated_where_callers_read_it():
+    import lanes
+
+    assert lanes.MAX_LANES == 8
+    assert f"At most {lanes.MAX_LANES} lanes run" in " ".join(lanes.INSTRUCTIONS.split())
+    assert "queued_s" in lanes.KEEP
