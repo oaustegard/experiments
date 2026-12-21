@@ -31,6 +31,11 @@ default) edits anything; test may only leave changes under test paths (the harne
 rest); review, security and ideate get read-only tools and return a report instead of a commit.
 `target` (a lane job id, or a git ref) is checked out for the lane to read.
 
+ship_task runs test, implement, review and fix lanes for one task (see ship()). A check, or the
+pipeline's tests, gates an implement lane: pi_ext/lane_ext.js runs it before the lane may stop.
+The lanes of a team share a mailbox and notes. The image has Playwright and Chromium, so a gate
+can load a page.
+
 Failure feedback: each row carries the exit code, the stop reason of the last model reply
 (`length` means a reply hit maxTokens), tool-call and tool-error counts, and the last 20 lines of
 the check. Every lane's pi JSONL event stream, plus a closing `pi_lanes_harness` record with the
@@ -47,7 +52,9 @@ Deploy, from this directory, through claude-workspace's relay:
 import json
 import os
 import re
+import shlex
 import time
+import uuid
 from pathlib import Path
 
 import modal
@@ -64,6 +71,9 @@ image = (
         "curl -fsSL https://deb.nodesource.com/setup_22.x | bash -",
         "apt-get install -y nodejs",
         "npm install -g --ignore-scripts @earendil-works/pi-coding-agent",
+        # a headless browser for gates that load the page: lanes cannot apt-get or download one
+        "npm install -g playwright",
+        "PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers playwright install --with-deps chromium",
         "useradd --create-home --shell /bin/bash lane",
         "git config --system --add safe.directory '*'",
     )
@@ -105,6 +115,10 @@ THINK_BUDGET = 4096
 SETTINGS_JSON = ('{"compaction": {"reserveTokens": 40960}, "thinkingBudgets": '
                  f'{{"minimal": 1024, "low": 2048, "medium": {THINK_BUDGET}, "high": 16384}}}}\n')
 EXT_DIR = "/opt/pi-ext"
+TEAMS = "/tmp/teams"
+TEAM_TOOLS = "mail_send,remember"
+# What a lane needs to require("playwright") and launch the image's Chromium.
+BROWSER_ENV = {"NODE_PATH": "/usr/lib/node_modules", "PLAYWRIGHT_BROWSERS_PATH": "/opt/pw-browsers"}
 MODELS_JSON = """{
   "providers": {
     "lane": {
@@ -295,7 +309,7 @@ def tail(text, lines=20, chars=1500):
 #   "w4a16"  QubridAI's int4 copy of the same model (compressed-tensors, group 64; 18 GB), on the
 #            weights volume at W4 (tune.py::fetch_w4a16 downloads it; weights only, no code).
 #            1.3-1.4x faster per lane and a 3.1M-token KV cache. Served since benchmark round 4
-#            (2026-12-21): 13 of 20 lanes against 11 of 20 for "fp8", the whole feature included.
+#            (2026-12-21): 10 of 20 lanes verified against 8 of 20 for "fp8"; neither built the whole feature.
 MODEL = "w4a16"
 W4 = "/weights/cascade3-w4a16"
 WEIGHTS = {
@@ -339,6 +353,10 @@ Workflow (every input and output goes by git reference; never paste code into an
 4. For a row you want, run its `fetch` command (it needs PI_LANES_TOKEN in the environment, or
    a proxy that adds the token), review `git diff HEAD lanes/<job_id>`, then merge. Among passing
    attempts, prefer the smallest diffstat.
+
+For a whole task, ship_task(repo, task, ref, check) runs the steps itself: a test lane writes
+acceptance tests, implement lanes work until they pass, a review lane reads the result and one fix
+lane answers it. Still review the diff before merging: the tests were written by the same model.
 
 Roles: start_tasks(role=...) picks a prompt and a tool set. implement (default) edits anything.
 test may only leave changes under test paths; the rest is reverted and listed in `reverted`.
@@ -582,14 +600,25 @@ class Lanes:
 
             if getattr(self, "slots", None) is None:
                 self.slots = asyncio.Semaphore(MAX_LANES)
+            env = {"PATH": os.environ["PATH"], "HOME": work, "PI_CODING_AGENT_DIR": PI_DIR, "LANG": "C.UTF-8"} | BROWSER_ENV
+            tools = ROLES[role]["tools"]
+            gate = spec.get("gate") or (check if ROLES[role]["writes"] == "all" else "")
+            if gate:
+                env["PI_LANES_GATE"] = gate
+            if spec.get("team"):
+                teamdir = os.path.join(TEAMS, spec["team"])
+                os.makedirs(teamdir, exist_ok=True)
+                shutil.chown(TEAMS, "lane", "lane")
+                shutil.chown(teamdir, "lane", "lane")
+                env |= {"PI_LANES_TEAM_DIR": teamdir, "PI_LANES_NAME": f"{role}-{job_id[:4]}"}
+                tools += "," + TEAM_TOOLS
             async with self.slots:
                 job["queued_s"] = round(time.time() - job["started"], 1)
                 job["status"] = "running"
                 await self.save(job_id)
-                env = {"PATH": os.environ["PATH"], "HOME": work, "PI_CODING_AGENT_DIR": PI_DIR, "LANG": "C.UTF-8"}
                 cmd = ["pi", "--mode", "json", "--no-session", "-e", f"{EXT_DIR}/lane_ext.js",
                        "--provider", "lane", "--model", "nemotron-cascade-3",
-                       "--thinking", thinking_level(spec.get("thinking", True)), "--tools", ROLES[role]["tools"],
+                       "--thinking", thinking_level(spec.get("thinking", True)), "--tools", tools,
                        build_prompt(role, task, context)]
                 p = await asyncio.create_subprocess_exec(*cmd, cwd=cwd, env=env, user="lane", group="lane",
                                                          stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
@@ -680,6 +709,21 @@ class Lanes:
         return len(jobs)
 
     @modal.method()
+    async def run_ship(self, spec: dict) -> None:
+        """The whole pipeline for one task; see ship()."""
+        async def lane(job):
+            await jobs_dict.put.aio(job["job_id"], queued_record(job))
+            self.jobs[job["job_id"]] = queued_record(job)
+            await self.run_job(job)
+            return self.jobs[job["job_id"]]
+
+        async def save(record):
+            self.jobs[spec["job_id"]] = record
+            await self.save(spec["job_id"])
+
+        await ship(spec, lane, save)
+
+    @modal.method()
     def ping(self) -> dict:
         return {"ready_s": self.ready_s, "jobs": len(self.jobs), "private_clone_token": bool(self.gh_token)}
 
@@ -712,6 +756,97 @@ def make_sandbox():
                 ["git", "-C", seed, "push", "-q", path, "main"]):
         subprocess.run(cmd, check=True, env=git_env(""))
     return path
+
+
+def gate_command(tests_sha, test_files, check):
+    """The command an implementer may not stop against: the test lane's files put back as that lane
+    wrote them (so editing them does not help), run by the caller's check, or by pytest or node."""
+    q = [shlex.quote(f) for f in test_files]
+    restore = f"git checkout -q {tests_sha} -- {' '.join(q)}" if q else "true"
+    if check:
+        return f"{restore} && {{ {check}; }}"
+    py = [f for f in q if f.strip("'").endswith(".py")]
+    js = [f for f in q if re.search(r"\.[cm]?js'?$", f)]
+    runs = ([f"python -m pytest -q {' '.join(py)}"] if py else []) + ([f"node --test {' '.join(js)}"] if js else [])
+    return " && ".join([restore, *runs])
+
+
+def passed(job):
+    return job.get("status") == "done" and job.get("result") == "pass" and bool(job.get("branch"))
+
+
+def diff_size(job):
+    return sum(int(n) for n in re.findall(r"(\d+) (?:insertion|deletion)", job.get("diffstat") or ""))
+
+
+async def ship(spec, lane, save):
+    """One task from start to verified commit: a test lane writes acceptance tests from the task
+    alone; `attempts` implement lanes build on its commit, each gated on those tests; a review lane
+    reads the smallest passing one; a failing review gets one fix lane, gated the same way.
+    `lane(job)` runs one job and returns its record; `save(record)` stores the pipeline's row."""
+    import asyncio
+
+    task, check = spec["task"], spec.get("check") or ""
+    record = queued_record(spec) | {"status": "running", "stages": {}}
+    keep = {k: spec[k] for k in ("thinking", "timeout_s", "started")}
+
+    def job(role, task, **fields):
+        return keep | {"job_id": uuid.uuid4().hex[:12], "role": role, "task": task, "check": "",
+                       "repo": spec["repo"], "ref": spec["ref"], "team": spec["job_id"]} | fields
+
+    def on(done):
+        fields, problem = resolve_target(done["job_id"], "", "", lambda _: done["record"])
+        if problem:
+            raise RuntimeError(problem)
+        return fields
+
+    async def stage(name, jobs):
+        record["stages"][name] = [j["job_id"] for j in jobs]
+        await save(record)
+        return [{"job_id": j["job_id"], "record": r} for j, r in zip(jobs, await asyncio.gather(*map(lane, jobs)))]
+
+    try:
+        (tests,) = await stage("test", [job("test", (
+            "Write acceptance tests for this task, which other agents will implement afterwards: they must "
+            f"fail on the current code and pass once the task is done. Test behavior, not wording. Task: {task}"))])
+        t = tests["record"]
+        base, files, gate = {}, [], check
+        if t.get("branch"):
+            base, files = on(tests), t["files"]
+            gate = gate_command(t["sha"], files, check)
+        note = f" Acceptance tests are in {', '.join(files)}; do not edit them." if files else ""
+        impls = await stage("implement", [job("implement", task + note, gate=gate, check=gate, **base)
+                                          for _ in range(max(1, min(spec.get("attempts") or 2, MAX_LANES)))])
+        good = sorted((i for i in impls if passed(i["record"])), key=lambda i: diff_size(i["record"]))
+        if not good:
+            raise RuntimeError("no implement lane passed the gate")
+        best = good[0]
+        chain = ([tests["job_id"]] if base else []) + [best["job_id"]]
+        (review,) = await stage("review", [job("review", f"Review the change made for this task: {task}", **on(best))])
+        verdict = review["record"]
+        record["review"] = (verdict.get("final_message") or "")[-4000:]
+        if verdict.get("result") == "fail":
+            (fix,) = await stage("fix", [job("implement", (
+                f"A reviewer found blocking problems in the change for this task: {task}\nFix them. "
+                f"The review:\n{record['review']}"), gate=gate, check=gate, **on(best))])
+            if passed(fix["record"]):
+                best = fix
+                chain.append(fix["job_id"])
+            else:
+                record["note"] = "the review failed and the fix lane did not pass; this is the unfixed change"
+        won = best["record"]
+        record.update({"result": "pass", "winner": best["job_id"], "fetch_order": chain,
+                       "sha": won.get("sha"), "files": won.get("files"), "diffstat": won.get("diffstat"),
+                       "summary": won.get("summary")})
+        if not base:
+            record["note"] = "the test lane left no tests, so the gate was only the caller's check"
+        if not gate:
+            record["result"] = "none"
+        record["status"] = "done"
+    except Exception as e:  # noqa: BLE001 -- the pipeline reports its own failure
+        record.update({"status": "error", "error": repr(e), "result": "fail"})
+    record["seconds"] = round(time.time() - spec["started"], 1)
+    await save(record)
 
 
 def queued_record(spec):
@@ -765,7 +900,7 @@ def write_log(job_id, out, err, check_out, job):
 # Row fields, in the order a caller reads them. Every row has these when they are set.
 KEEP = ("role", "target", "status", "queued_s", "result", "summary", "check_tail", "stop_reason", "error_message",
         "exit_code", "timed_out", "turns", "tool_calls", "tool_errors", "stop_reasons", "compactions", "usage", "branch",
-        "sha", "diffstat", "files", "reverted", "stray_files", "note", "seconds", "bundle_error", "error", "log_error")
+        "sha", "diffstat", "files", "reverted", "stray_files", "note", "seconds", "bundle_error", "error", "log_error", "stages", "winner", "fetch_order", "review")
 # Diagnostics added to a row that looks wrong, and always to get_task.
 DIAG = ("stderr_tail", "last_tool_error")
 READ_ONLY_REPORT = 8000
@@ -819,7 +954,6 @@ def front():
     import asyncio
     import json
     import secrets as pysecrets
-    import uuid
 
     from mcp.server.mcpserver import MCPServer
     from mcp.server.transport_security import TransportSecuritySettings
@@ -832,7 +966,7 @@ def front():
     @mcp.tool()
     async def start_tasks(repo: str, tasks: list[str], ref: str = "", attempts: int = 1, check: str = "",
                           thinking: bool | str = True, timeout_s: int = LANE_TIMEOUT_S, role: str = "implement",
-                          target: str = "") -> str:
+                          target: str = "", team: bool = False) -> str:
         """Start pi coding-agent lanes on Cascade-3; returns job ids at once.
 
         repo: an https git URL ("" for an empty repository; a sandbox_repo path for trials).
@@ -847,6 +981,9 @@ def front():
         its lane starts (default 3600); a lane killed at it still commits and checks its work. target: a lane
         job id whose commit the lane reads (repo and ref then come from that lane), or a branch
         or SHA of repo to check out and read, diffed against ref when ref is given.
+        team: true lets these lanes mail each other and share notes (mail_send, remember); use it
+        when the tasks are parts of one job, not for independent attempts. A check also gates an
+        implement lane: it may not stop while the check fails (up to 6 rounds).
         Collect results with wait_all.
         """
         if role not in ROLES:
@@ -860,12 +997,32 @@ def front():
                 "role": role, "started": now} | tgt
         jobs = [base | {"job_id": uuid.uuid4().hex[:12], "task": t}
                 for t in tasks for _ in range(max(1, min(attempts, 8)))]
+        if team:
+            jobs = [j | {"team": jobs[0]["job_id"]} for j in jobs]
         for j in jobs:
             await jobs_dict.put.aio(j["job_id"], queued_record(j))
         index = await jobs_dict.get.aio("__index__", default=[])
         await jobs_dict.put.aio("__index__", (index + [j["job_id"] for j in jobs])[-500:])
         await worker.run_batch.spawn.aio(jobs)
         return json.dumps({"job_ids": [j["job_id"] for j in jobs]})
+
+    @mcp.tool()
+    async def ship_task(repo: str, task: str, ref: str = "", check: str = "", attempts: int = 2,
+                        thinking: bool | str = True, timeout_s: int = LANE_TIMEOUT_S) -> str:
+        """Hand off one whole task: a test lane writes acceptance tests, `attempts` implement lanes
+        work until those tests (and check) pass, a review lane reads the smallest passing change and
+        one fix lane answers a failing review. Returns one job id; wait_all on it gives the winning
+        sha, the stages' job ids and fetch_order (fetch those lanes' bundles in that order).
+        check: a shell command that must exit 0, e.g. one that runs a test you wrote, or loads the
+        page with require("playwright"); it is the strongest gate there is."""
+        spec = {"job_id": uuid.uuid4().hex[:12], "task": task, "repo": repo, "ref": ref, "check": check,
+                "attempts": attempts, "thinking": thinking, "timeout_s": timeout_s, "role": "ship",
+                "started": time.time()}
+        await jobs_dict.put.aio(spec["job_id"], queued_record(spec))
+        index = await jobs_dict.get.aio("__index__", default=[])
+        await jobs_dict.put.aio("__index__", (index + [spec["job_id"]])[-500:])
+        await worker.run_ship.spawn.aio(spec)
+        return json.dumps({"job_id": spec["job_id"]})
 
     @mcp.tool()
     async def wait_all(job_ids: list[str], wait_s: int = 50) -> str:

@@ -16,6 +16,9 @@ SCRIPT = [
     {"text": "All done.", "finish": "stop"},
     {"text": "Checked again.\nRESULT: pass - changed a.txt and wrote b.txt", "finish": "stop"},
 ]
+if len(sys.argv) > 3:
+    with open(sys.argv[3]) as fh:
+        SCRIPT = json.load(fh)
 state = {"n": 0}
 
 

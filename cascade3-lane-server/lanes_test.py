@@ -645,3 +645,119 @@ def test_lane_timeout_default_is_one_hour_everywhere():
     assert lanes.LANE_TIMEOUT_S == 3600
     assert "timeout_s: int = LANE_TIMEOUT_S" in src and 'spec.get("timeout_s", LANE_TIMEOUT_S)' in src
     assert "(default 3600)" in src  # the start_tasks docstring callers read
+
+
+def test_gate_and_team_with_real_pi(tmp_path):
+    """A lane that claims success while the gate fails is sent back with the gate's output; unread mail
+    reaches it in a tool result; it can mail a teammate and save a note."""
+    import shutil
+    import socket
+    import subprocess
+    import sys
+    import time
+
+    import pytest
+
+    import lanes
+
+    if not shutil.which("pi"):
+        pytest.skip("pi is not installed (npm install -g @earendil-works/pi-coding-agent@1.10.0)")
+    here = Path(__file__).resolve().parent
+    script = [
+        {"text": "RESULT: pass - nothing to do", "finish": "stop"},
+        {"call": ["edit", {"path": "a.txt", "oldText": "hello", "newText": "bye"}], "finish": "tool_calls"},
+        {"call": ["mail_send", {"to": "tester", "text": "a.txt now says bye"}], "finish": "tool_calls"},
+        {"call": ["remember", {"note": "the gate greps a.txt"}], "finish": "tool_calls"},
+        {"text": "RESULT: pass - fixed", "finish": "stop"},
+    ]
+    (tmp_path / "script.json").write_text(json.dumps(script))
+    teamdir = tmp_path / "team"
+    (teamdir / "mail").mkdir(parents=True)
+    (teamdir / "mail" / "tester.jsonl").write_text("")
+    (teamdir / "mail" / "builder.jsonl").write_text(json.dumps({"from": "tester", "text": "use the word bye"}) + "\n")
+    with socket.socket() as so:
+        so.bind(("127.0.0.1", 0))
+        port = so.getsockname()[1]
+    reqs = tmp_path / "requests.jsonl"
+    srv = subprocess.Popen([sys.executable, str(here / "pi_ext" / "fake_server.py"), str(port), str(reqs),
+                            str(tmp_path / "script.json")])
+    try:
+        agent = tmp_path / "agent"
+        agent.mkdir()
+        (agent / "models.json").write_text(lanes.MODELS_JSON.replace("127.0.0.1:8000", f"127.0.0.1:{port}"))
+        (agent / "settings.json").write_text(lanes.SETTINGS_JSON)
+        work = tmp_path / "repo"
+        work.mkdir()
+        (work / "a.txt").write_text("hello world\n")
+        time.sleep(0.5)
+        env = {"PATH": os.environ["PATH"], "HOME": str(tmp_path), "PI_CODING_AGENT_DIR": str(agent),
+               "PI_LANES_GATE": "grep -q bye a.txt || { echo 'a.txt still says hello'; exit 1; }",
+               "PI_LANES_TEAM_DIR": str(teamdir), "PI_LANES_NAME": "builder"}
+        p = subprocess.run(["pi", "--mode", "json", "--no-session", "-e", str(here / "pi_ext" / "lane_ext.js"),
+                            "--provider", "lane", "--model", "nemotron-cascade-3", "--thinking", "medium",
+                            "--tools", lanes.WRITE_TOOLS + ",mail_send,remember", "do the task"],
+                           cwd=work, env=env, capture_output=True, text=True, timeout=120)
+    finally:
+        srv.kill()
+    assert p.returncode == 0, p.stderr[-2000:]
+    bodies = [json.loads(ln) for ln in reqs.read_text().splitlines()]
+    s = lanes.summarize_events(p.stdout.splitlines())
+    assert len(bodies) == 5, (len(bodies), s, p.stderr[-1500:])
+    assert not s["tool_errors"], s
+    assert "a.txt still says hello" in json.dumps(bodies[1]["messages"])
+    assert "You are lane 'builder'" in json.dumps(bodies[0]["messages"])
+    assert "[mail from tester] use the word bye" in json.dumps(bodies[0]["messages"])
+    assert "a.txt now says bye" in (teamdir / "mail" / "tester.jsonl").read_text()
+    assert "the gate greps a.txt" in (teamdir / "notes.jsonl").read_text()
+
+
+def _fake_lanes(results):
+    """lane() and save() for ship(): each role returns its next scripted record."""
+    seen, saved = [], []
+
+    async def lane(job):
+        seen.append(job)
+        r = results[job["role"]].pop(0)
+        return {"status": "done", "branch": f"lanes/{job['job_id']}", "base_sha": "b" * 40, "sha": "c" * 40,
+                "repo": job["repo"], "files": ["a.py"], "diffstat": "1 file changed, 2 insertions(+)",
+                "result": "pass"} | r
+
+    async def save(record):
+        saved.append(json.loads(json.dumps(record)))
+
+    return lane, save, seen, saved
+
+
+def _ship(results, **spec):
+    import asyncio
+
+    import lanes
+
+    lane, save, seen, saved = _fake_lanes(results)
+    base = {"job_id": "0123456789ab", "task": "add f", "repo": "https://x/r.git", "ref": "main", "check": "",
+            "attempts": 2, "thinking": True, "timeout_s": 60, "role": "ship", "started": 0.0}
+    asyncio.run(lanes.ship(base | spec, lane, save))
+    return seen, saved[-1]
+
+
+def test_ship_gates_implementers_on_the_test_lanes_files_and_picks_the_smallest_pass():
+    seen, out = _ship({"test": [{"files": ["tests/test_f.py"], "result": "fail"}],
+                       "implement": [{"diffstat": "1 file changed, 90 insertions(+)"}, {}], "review": [{}]})
+    impl = seen[1]
+    assert impl["target_bundle"].endswith(f"{seen[0]['job_id']}.bundle")
+    assert impl["gate"] == f"git checkout -q {'c' * 40} -- tests/test_f.py && python -m pytest -q tests/test_f.py"
+    assert out["winner"] == seen[2]["job_id"] and out["fetch_order"] == [seen[0]["job_id"], seen[2]["job_id"]]
+    assert out["result"] == "pass" and len(seen) == 4 and {j["team"] for j in seen} == {"0123456789ab"}
+
+
+def test_ship_runs_one_fix_lane_after_a_failing_review():
+    seen, out = _ship({"test": [{"files": ["tests/test_f.py"]}], "implement": [{}, {}],
+                       "review": [{"result": "fail", "final_message": "a.py:1 wrong"}]}, attempts=1, check="make t")
+    fix = seen[3]
+    assert "a.py:1 wrong" in fix["task"] and fix["gate"].endswith("&& { make t; }")
+    assert out["winner"] == fix["job_id"] and len(out["fetch_order"]) == 3
+
+
+def test_ship_reports_when_no_implementer_passes():
+    seen, out = _ship({"test": [{}], "implement": [{"result": "fail"}, {"result": "fail"}]})
+    assert out["status"] == "error" and out["result"] == "fail" and len(seen) == 3
