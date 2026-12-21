@@ -571,6 +571,9 @@ class Lanes:
                     c.kill()
                     job["result"] = "fail"
                     job["check_tail"] = "check timed out after 600 s"
+                if job.get("timed_out") and job["result"] == "pass":
+                    job["note"] = ("passed after timeout: the agent was killed at timeout_s, and the check "
+                                   "passed on what it had left")
                 if writes == "none":  # the check may have left files too
                     await enforce_writes(self.git, cwd, writes)
 
@@ -714,7 +717,7 @@ def write_log(job_id, out, err, check_out, job):
 # Row fields, in the order a caller reads them. Every row has these when they are set.
 KEEP = ("role", "target", "status", "result", "summary", "check_tail", "stop_reason", "error_message", "exit_code",
         "timed_out", "turns", "tool_calls", "tool_errors", "stop_reasons", "compactions", "usage", "branch", "sha",
-        "diffstat", "files", "reverted", "stray_files", "seconds", "bundle_error", "error", "log_error")
+        "diffstat", "files", "reverted", "stray_files", "note", "seconds", "bundle_error", "error", "log_error")
 # Diagnostics added to a row that looks wrong, and always to get_task.
 DIAG = ("stderr_tail", "last_tool_error")
 READ_ONLY_REPORT = 8000
@@ -723,7 +726,8 @@ READ_ONLY_REPORT = 8000
 def looks_wrong(job):
     """True when a lane's row should carry its diagnostics: it failed, errored, was cut off or
     killed, or ended without a word."""
-    return (job.get("status") == "error" or job.get("result") in ("fail", "unknown") or job.get("timed_out")
+    return (job.get("status") == "error" or job.get("result") in ("fail", "unknown")
+            or (job.get("timed_out") and job.get("result") != "pass")
             or job.get("exit_code") not in (0, None) or job.get("stop_reason") in ("length", "error", "aborted")
             or not job.get("final_message"))
 

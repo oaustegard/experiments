@@ -588,3 +588,14 @@ def test_run_capturing_keeps_output_of_a_killed_process():
     assert timed_out and out.split() == [b"one", b"two"] and err.strip() == b"e"
     out, err, timed_out = asyncio.run(go("echo done", 10))
     assert not timed_out and out.strip() == b"done"
+
+
+def test_row_of_lane_that_passed_after_timeout_stays_visible():
+    import lanes
+
+    job = _failed_job(result="pass", timed_out=True, exit_code=None, stop_reason="toolUse",
+                      final_message="RESULT: pass - wrote it", note="passed after timeout: ...",
+                      files=["monsters_move.js"], branch="lanes/0123456789ab")
+    r = lanes.row("0123456789ab", job, "https://h")
+    assert r["result"] == "pass" and r["timed_out"] is True and r["note"].startswith("passed after timeout")
+    assert "fetch" in r and not lanes.looks_wrong(job)
