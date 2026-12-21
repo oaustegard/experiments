@@ -1,0 +1,903 @@
+>>SOURCE FORMAT IS FREE
+*> Stack machine. Locals of frame f are the cells fr-base(f) .. and the
+*> operand stack grows above them. A cell of type T-REF holds a box index in
+*> its handle field.
+
+*> vm_main: set up the main frame and run the program
+IDENTIFICATION DIVISION.
+PROGRAM-ID. vm_main.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY "defs.cpy".
+COPY "state.cpy".
+01 i BINARY-LONG.
+PROCEDURE DIVISION.
+    MOVE 1 TO g-fp
+    MOVE 1 TO fr-func(1) fr-base(1)
+    MOVE 0 TO fr-retpc(1) fr-argc(1) fr-extra(1) fr-dyn(1) fr-flags(1) fr-closure(1)
+    PERFORM VARYING i FROM 1 BY 1 UNTIL i > fn-nlocals(1)
+        MOVE T-UNDEF TO sk-t(i)
+        MOVE 0 TO sk-h(i) sk-i(i)
+    END-PERFORM
+    MOVE fn-nlocals(1) TO g-sp
+    MOVE 0 TO g-ncl
+    MOVE fn-entry(1) TO g-pc
+    CALL "vm_run"
+    GOBACK.
+END PROGRAM vm_main.
+
+*> ---------------------------------------------------------------------------
+IDENTIFICATION DIVISION.
+PROGRAM-ID. vm_run IS RECURSIVE.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY "defs.cpy".
+COPY "state.cpy".
+01 pcv    BINARY-LONG.
+01 vop    BINARY-LONG.
+01 va     BINARY-LONG.
+01 vb     BINARY-LONG.
+01 ix     BINARY-LONG.
+01 j      BINARY-LONG.
+01 k      BINARY-LONG.
+01 bx     BINARY-LONG.
+01 flag   BINARY-LONG.
+01 h      BINARY-LONG.
+01 n      BINARY-LONG.
+01 slot   BINARY-LONG.
+01 st     BINARY-LONG.
+01 zero-n BINARY-LONG VALUE 0.
+01 one-n  BINARY-LONG VALUE 1.
+01 two-n  BINARY-LONG VALUE 2.
+01 four-n BINARY-LONG VALUE 4.
+01 r64    BINARY-DOUBLE SIGNED.
+01 cp     USAGE POINTER.
+01 tmp.
+   05 tmp-t BINARY-LONG.
+   05 tmp-h BINARY-LONG.
+   05 tmp-i BINARY-DOUBLE SIGNED.
+01 kv.
+   05 kv-t BINARY-LONG.
+   05 kv-h BINARY-LONG.
+   05 kv-i BINARY-DOUBLE SIGNED.
+01 msg    PIC X(256).
+01 nm     PIC X(64).
+01 p      BINARY-LONG.
+01 l      BINARY-LONG.
+01 num-ed PIC -(18)9.
+LINKAGE SECTION.
+01 cell.
+   05 c-t BINARY-LONG.
+   05 c-h BINARY-LONG.
+   05 c-i BINARY-DOUBLE SIGNED.
+PROCEDURE DIVISION.
+DISPATCH.
+    IF g-halt NOT = 0 GO TO L-HALTED END-IF
+    MOVE g-pc TO pcv
+    ADD 1 TO g-pc
+    MOVE c-a(pcv) TO va
+    MOVE c-b(pcv) TO vb
+    IF c-line(pcv) NOT = 0 MOVE c-line(pcv) TO g-line END-IF
+    MOVE c-op(pcv) TO vop
+    GO TO L-CONST L-LOAD L-LOADQ L-STORE L-STOREP L-POP L-DUP L-BIN L-UN L-JMP
+          L-JMPF L-JMPT L-JMPFK L-JMPTK L-JMPNNK L-BOOL L-ECHO L-CAST L-NEWARR
+          L-APPENDLIT L-SETLIT L-SPREADLIT L-FETCHDIM L-FETCHDIMQ L-BASEL
+          L-ASSIGNDIM L-OPDIM L-INCDECDIM L-UNSETDIM L-REFDIM L-APPENDKEY
+          L-LOADREF L-BINDREF L-ASSIGNREFDIM L-INCDEC L-CONCATL L-INITF
+          L-INITDYN L-SENDVAL L-SENDVAR L-SENDREF L-SENDSPREAD L-CHKREF
+          L-DOCALL L-RET L-RETNULL L-RECVDEF L-STATICCHK L-STATICSET
+          L-STATICBIND L-GLOBALBIND L-FERESET L-FEFETCH L-FERESETREF
+          L-FEFETCHREF L-ISSET L-EMPTY L-UNSETVAR L-SILENCE L-UNSILENCE L-EXIT
+          L-CONSTFETCH L-CLOSURE L-BINDUSE L-LOADVV L-BASEVV L-CASEEQ
+          L-MATCHERR L-DECLFUNC L-DECLCONST L-LISTFETCH L-HALT L-BASEG
+          L-LOADGLOBALS L-UNSUPPORTED L-TRYBEGIN L-TRYEND L-CATCHTEST
+          L-RETHROW L-THROW L-NEWEXC L-METHOD L-INSTANCEOF
+        DEPENDING ON vop
+    GO TO DISPATCH.
+
+L-CONST.
+    ADD 1 TO g-sp
+    MOVE g-const(va) TO g-stk(g-sp)
+    GO TO DISPATCH.
+
+L-LOAD.
+    COMPUTE ix = fr-base(g-fp) + va - 1
+    ADD 1 TO g-sp
+    EVALUATE sk-t(ix)
+        WHEN T-REF
+            MOVE sk-h(ix) TO bx
+            MOVE g-box(bx) TO g-stk(g-sp)
+        WHEN T-UNDEF
+            PERFORM WARN-UNDEF
+            MOVE T-NULL TO sk-t(g-sp)
+            MOVE 0 TO sk-h(g-sp) sk-i(g-sp)
+        WHEN OTHER
+            MOVE g-stk(ix) TO g-stk(g-sp)
+    END-EVALUATE
+    GO TO DISPATCH.
+
+L-LOADQ.
+    COMPUTE ix = fr-base(g-fp) + va - 1
+    ADD 1 TO g-sp
+    EVALUATE sk-t(ix)
+        WHEN T-REF
+            MOVE sk-h(ix) TO bx
+            MOVE g-box(bx) TO g-stk(g-sp)
+        WHEN T-UNDEF
+            MOVE T-NULL TO sk-t(g-sp)
+            MOVE 0 TO sk-h(g-sp) sk-i(g-sp)
+        WHEN OTHER
+            MOVE g-stk(ix) TO g-stk(g-sp)
+    END-EVALUATE
+    GO TO DISPATCH.
+
+L-STORE.
+    PERFORM STORE-LOCAL
+    GO TO DISPATCH.
+
+L-STOREP.
+    PERFORM STORE-LOCAL
+    SUBTRACT 1 FROM g-sp
+    GO TO DISPATCH.
+
+L-POP.
+    SUBTRACT 1 FROM g-sp
+    GO TO DISPATCH.
+
+L-DUP.
+    MOVE g-stk(g-sp) TO g-stk(g-sp + 1)
+    ADD 1 TO g-sp
+    GO TO DISPATCH.
+
+L-BIN.
+    COMPUTE j = g-sp - 1
+    IF sk-t(j) = T-INT AND sk-t(g-sp) = T-INT
+        EVALUATE va
+            WHEN B-LT
+                IF sk-i(j) < sk-i(g-sp) MOVE T-TRUE TO sk-t(j) ELSE MOVE T-FALSE TO sk-t(j) END-IF
+                MOVE 0 TO sk-i(j)
+                SUBTRACT 1 FROM g-sp
+                GO TO DISPATCH
+            WHEN B-LE
+                IF sk-i(j) <= sk-i(g-sp) MOVE T-TRUE TO sk-t(j) ELSE MOVE T-FALSE TO sk-t(j) END-IF
+                MOVE 0 TO sk-i(j)
+                SUBTRACT 1 FROM g-sp
+                GO TO DISPATCH
+            WHEN B-ADD
+                *> fast path only for small values, which cannot overflow
+                IF sk-i(j) < 1000000000000000 AND sk-i(j) > -1000000000000000
+                        AND sk-i(g-sp) < 1000000000000000 AND sk-i(g-sp) > -1000000000000000
+                    ADD sk-i(g-sp) TO sk-i(j)
+                    SUBTRACT 1 FROM g-sp
+                    GO TO DISPATCH
+                END-IF
+            WHEN B-SUB
+                IF sk-i(j) < 1000000000000000 AND sk-i(j) > -1000000000000000
+                        AND sk-i(g-sp) < 1000000000000000 AND sk-i(g-sp) > -1000000000000000
+                    SUBTRACT sk-i(g-sp) FROM sk-i(j)
+                    SUBTRACT 1 FROM g-sp
+                    GO TO DISPATCH
+                END-IF
+        END-EVALUATE
+    END-IF
+    CALL "op_binary" USING va g-stk(j) g-stk(g-sp) g-stk(j)
+    SUBTRACT 1 FROM g-sp
+    GO TO DISPATCH.
+
+L-UN.
+    CALL "op_unary" USING va g-stk(g-sp)
+    GO TO DISPATCH.
+
+L-JMP.
+    MOVE va TO g-pc
+    GO TO DISPATCH.
+
+L-JMPF.
+    PERFORM TOP-BOOL
+    SUBTRACT 1 FROM g-sp
+    IF flag = 0 MOVE va TO g-pc END-IF
+    GO TO DISPATCH.
+
+L-JMPT.
+    PERFORM TOP-BOOL
+    SUBTRACT 1 FROM g-sp
+    IF flag = 1 MOVE va TO g-pc END-IF
+    GO TO DISPATCH.
+
+L-JMPFK.
+    PERFORM TOP-BOOL
+    IF flag = 0
+        MOVE va TO g-pc
+    ELSE
+        SUBTRACT 1 FROM g-sp
+    END-IF
+    GO TO DISPATCH.
+
+L-JMPTK.
+    PERFORM TOP-BOOL
+    IF flag = 1
+        MOVE va TO g-pc
+    ELSE
+        SUBTRACT 1 FROM g-sp
+    END-IF
+    GO TO DISPATCH.
+
+L-JMPNNK.
+    IF sk-t(g-sp) = T-NULL OR sk-t(g-sp) = T-UNDEF
+        SUBTRACT 1 FROM g-sp
+    ELSE
+        MOVE va TO g-pc
+    END-IF
+    GO TO DISPATCH.
+
+L-BOOL.
+    PERFORM TOP-BOOL
+    IF flag = 1 MOVE T-TRUE TO sk-t(g-sp) ELSE MOVE T-FALSE TO sk-t(g-sp) END-IF
+    MOVE 0 TO sk-h(g-sp) sk-i(g-sp)
+    GO TO DISPATCH.
+
+L-ECHO.
+    IF sk-t(g-sp) = T-STRING
+        CALL "out_str" USING g-stk(g-sp)
+    ELSE
+        CALL "val_str" USING g-stk(g-sp) tmp
+        CALL "out_str" USING tmp
+    END-IF
+    SUBTRACT 1 FROM g-sp
+    GO TO DISPATCH.
+
+L-CAST.
+    CALL "op_cast" USING va g-stk(g-sp)
+    GO TO DISPATCH.
+
+L-NEWARR.
+    ADD 1 TO g-sp
+    CALL "arr_new_cell" USING g-stk(g-sp)
+    GO TO DISPATCH.
+
+L-APPENDLIT.
+    COMPUTE j = g-sp - 1
+    MOVE sk-h(j) TO h
+    PERFORM SHARE-TOP
+    CALL "arr_append" USING h g-stk(g-sp) st
+    SUBTRACT 1 FROM g-sp
+    GO TO DISPATCH.
+
+L-SETLIT.
+    COMPUTE j = g-sp - 2
+    COMPUTE k = g-sp - 1
+    MOVE sk-h(j) TO h
+    PERFORM SHARE-TOP
+    CALL "arr_norm_key" USING g-stk(k) kv st
+    IF st NOT = 0
+        CALL "rt_throw" USING "TypeError\" "Illegal offset type\"
+    ELSE
+        CALL "arr_set" USING h kv g-stk(g-sp)
+    END-IF
+    SUBTRACT 2 FROM g-sp
+    GO TO DISPATCH.
+
+L-SPREADLIT.
+    CALL "vm_spread" USING va
+    GO TO DISPATCH.
+
+L-FETCHDIM.
+    COMPUTE j = g-sp - 1
+    CALL "vm_fetch" USING g-stk(j) g-stk(g-sp) zero-n g-stk(j)
+    SUBTRACT 1 FROM g-sp
+    GO TO DISPATCH.
+
+L-FETCHDIMQ.
+    COMPUTE j = g-sp - 1
+    CALL "vm_fetch" USING g-stk(j) g-stk(g-sp) one-n g-stk(j)
+    SUBTRACT 1 FROM g-sp
+    GO TO DISPATCH.
+
+L-BASEL.
+    COMPUTE ix = fr-base(g-fp) + va - 1
+    ADD 1 TO g-sp
+    MOVE T-LOC TO sk-t(g-sp)
+    MOVE 1 TO sk-h(g-sp)
+    MOVE ix TO sk-i(g-sp)
+    GO TO DISPATCH.
+
+L-ASSIGNDIM.
+    CALL "vm_assign_dim" USING va
+    GO TO DISPATCH.
+
+L-OPDIM.
+    CALL "vm_op_dim" USING va vb
+    GO TO DISPATCH.
+
+L-INCDECDIM.
+    CALL "vm_incdec_dim" USING va vb
+    GO TO DISPATCH.
+
+L-UNSETDIM.
+    CALL "vm_unset_dim" USING va
+    GO TO DISPATCH.
+
+L-REFDIM.
+    CALL "vm_ref_dim" USING va
+    GO TO DISPATCH.
+
+L-APPENDKEY.
+    ADD 1 TO g-sp
+    MOVE T-APPEND TO sk-t(g-sp)
+    MOVE 0 TO sk-h(g-sp) sk-i(g-sp)
+    GO TO DISPATCH.
+
+L-LOADREF.
+    COMPUTE ix = fr-base(g-fp) + va - 1
+    CALL "vm_box" USING g-stk(ix)
+    ADD 1 TO g-sp
+    MOVE g-stk(ix) TO g-stk(g-sp)
+    GO TO DISPATCH.
+
+L-BINDREF.
+    COMPUTE ix = fr-base(g-fp) + va - 1
+    IF sk-t(g-sp) NOT = T-REF
+        CALL "vm_box" USING g-stk(g-sp)
+    END-IF
+    MOVE g-stk(g-sp) TO g-stk(ix)
+    MOVE sk-h(ix) TO bx
+    MOVE g-box(bx) TO g-stk(g-sp)
+    GO TO DISPATCH.
+
+L-ASSIGNREFDIM.
+    CALL "vm_assign_ref_dim" USING va
+    GO TO DISPATCH.
+
+L-INCDEC.
+    COMPUTE ix = fr-base(g-fp) + va - 1
+    DIVIDE vb BY 4 GIVING k REMAINDER n
+    IF sk-t(ix) = T-REF
+        MOVE sk-h(ix) TO bx
+        SET cp TO ADDRESS OF g-box(bx)
+    ELSE
+        SET cp TO ADDRESS OF g-stk(ix)
+    END-IF
+    SET ADDRESS OF cell TO cp
+    IF c-t = T-UNDEF
+        PERFORM WARN-UNDEF
+        MOVE T-NULL TO c-t
+    END-IF
+    ADD 1 TO g-sp
+    CALL "vm_incdec" USING cell n g-stk(g-sp)
+    IF k = 1 SUBTRACT 1 FROM g-sp END-IF
+    GO TO DISPATCH.
+
+L-CONCATL.
+    COMPUTE ix = fr-base(g-fp) + va - 1
+    IF sk-t(ix) = T-REF
+        MOVE sk-h(ix) TO bx
+        SET cp TO ADDRESS OF g-box(bx)
+    ELSE
+        SET cp TO ADDRESS OF g-stk(ix)
+    END-IF
+    SET ADDRESS OF cell TO cp
+    IF c-t = T-UNDEF
+        PERFORM WARN-UNDEF
+        MOVE T-NULL TO c-t
+    END-IF
+    IF c-t NOT = T-STRING
+        CALL "val_str" USING cell cell
+    END-IF
+    IF sk-t(g-sp) NOT = T-STRING
+        CALL "val_str" USING g-stk(g-sp) g-stk(g-sp)
+    END-IF
+    CALL "str_concat" USING cell g-stk(g-sp) cell
+    IF vb = 1
+        SUBTRACT 1 FROM g-sp
+    ELSE
+        MOVE cell TO g-stk(g-sp)
+    END-IF
+    GO TO DISPATCH.
+
+L-INITF.
+    IF g-ncl >= 4999
+        CALL "rt_fatal_msg" USING "Call stack too deep\"
+        GO TO DISPATCH
+    END-IF
+    ADD 1 TO g-ncl
+    COMPUTE cl-base(g-ncl) = g-sp + 1
+    MOVE 0 TO cl-closure(g-ncl)
+    IF vb = 0
+        MOVE 1 TO cl-kind(g-ncl)
+        MOVE va TO cl-func(g-ncl)
+        MOVE fn-refmask(va) TO cl-refmask(g-ncl)
+    ELSE
+        MOVE 2 TO cl-kind(g-ncl)
+        MOVE 0 TO cl-func(g-ncl)
+        CALL "vm_builtin_name" USING g-const(va) cl-name(g-ncl) cl-refmask(g-ncl)
+    END-IF
+    GO TO DISPATCH.
+
+L-INITDYN.
+    MOVE g-stk(g-sp) TO tmp
+    SUBTRACT 1 FROM g-sp
+    CALL "vm_pending" USING tmp
+    GO TO DISPATCH.
+
+L-SENDVAL.
+L-SENDVAR.
+    IF sk-t(g-sp) = T-ARRAY AND cl-kind(g-ncl) = 1
+        PERFORM SHARE-TOP
+    END-IF
+    GO TO DISPATCH.
+
+L-SENDREF.
+    GO TO DISPATCH.
+
+L-SENDSPREAD.
+    CALL "vm_send_spread"
+    GO TO DISPATCH.
+
+L-CHKREF.
+    *> va = argument number; jump to vb when that parameter is by value
+    MOVE 0 TO flag
+    IF va <= 31
+        COMPUTE n = 2 ** (va - 1)
+        DIVIDE cl-refmask(g-ncl) BY n GIVING k
+        DIVIDE k BY 2 GIVING k REMAINDER flag
+    END-IF
+    IF flag = 0 MOVE vb TO g-pc END-IF
+    GO TO DISPATCH.
+
+L-DOCALL.
+    CALL "vm_invoke" USING zero-n
+    GO TO DISPATCH.
+
+L-RET.
+    PERFORM UNTIL g-nhnd = 0
+        IF hn-fp(g-nhnd) < g-fp EXIT PERFORM END-IF
+        SUBTRACT 1 FROM g-nhnd
+    END-PERFORM
+    IF sk-t(g-sp) = T-REF
+        MOVE sk-h(g-sp) TO bx
+        MOVE g-box(bx) TO g-stk(g-sp)
+    END-IF
+    MOVE g-stk(g-sp) TO tmp
+    IF g-fp = 1
+        GOBACK
+    END-IF
+    MOVE fr-flags(g-fp) TO flag
+    MOVE fr-base(g-fp) TO ix
+    MOVE fr-retpc(g-fp) TO g-pc
+    MOVE fr-line(g-fp) TO g-line
+    SUBTRACT 1 FROM g-fp
+    MOVE tmp TO g-stk(ix)
+    MOVE ix TO g-sp
+    IF flag = 1 GOBACK END-IF
+    GO TO DISPATCH.
+
+L-RETNULL.
+    ADD 1 TO g-sp
+    MOVE T-NULL TO sk-t(g-sp)
+    MOVE 0 TO sk-h(g-sp) sk-i(g-sp)
+    GO TO L-RET.
+
+L-RECVDEF.
+    COMPUTE ix = fr-base(g-fp) + va - 1
+    IF sk-t(ix) NOT = T-UNDEF MOVE vb TO g-pc END-IF
+    GO TO DISPATCH.
+
+L-STATICCHK.
+    IF g-stat(va) NOT = 0 MOVE vb TO g-pc END-IF
+    GO TO DISPATCH.
+
+L-STATICSET.
+    PERFORM SHARE-TOP
+    CALL "vm_box" USING g-stk(g-sp)
+    MOVE sk-h(g-sp) TO g-stat(va)
+    SUBTRACT 1 FROM g-sp
+    GO TO DISPATCH.
+
+L-STATICBIND.
+    COMPUTE ix = fr-base(g-fp) + va - 1
+    MOVE T-REF TO sk-t(ix)
+    MOVE g-stat(vb) TO sk-h(ix)
+    MOVE 0 TO sk-i(ix)
+    GO TO DISPATCH.
+
+L-GLOBALBIND.
+    COMPUTE j = fr-base(1) + vb - 1
+    CALL "vm_box" USING g-stk(j)
+    COMPUTE ix = fr-base(g-fp) + va - 1
+    MOVE g-stk(j) TO g-stk(ix)
+    GO TO DISPATCH.
+
+L-FERESET.
+    IF sk-t(g-sp) = T-ARRAY
+        PERFORM SHARE-TOP
+        MOVE T-ITER TO sk-t(g-sp)
+        MOVE 0 TO sk-i(g-sp)
+    ELSE
+        PERFORM FOREACH-BAD
+        MOVE vb TO g-pc
+    END-IF
+    GO TO DISPATCH.
+
+L-FEFETCH.
+    MOVE sk-h(g-sp) TO h
+    MOVE sk-i(g-sp) TO n
+    IF sk-t(g-sp) NOT = T-ITER
+        MOVE va TO g-pc
+        GO TO DISPATCH
+    END-IF
+    CALL "arr_next" USING h n
+    IF n < 0
+        MOVE va TO g-pc
+        GO TO DISPATCH
+    END-IF
+    COMPUTE slot = a-base(h) + n
+    COMPUTE sk-i(g-sp) = n + 1
+    IF vb = 1
+        ADD 1 TO g-sp
+        CALL "arr_key" USING slot g-stk(g-sp)
+    END-IF
+    ADD 1 TO g-sp
+    IF e-t(slot) = T-REF
+        MOVE e-h(slot) TO bx
+        MOVE g-box(bx) TO g-stk(g-sp)
+    ELSE
+        MOVE e-val(slot) TO g-stk(g-sp)
+    END-IF
+    GO TO DISPATCH.
+
+L-FERESETREF.
+    CALL "vm_fereset_ref" USING va
+    IF sk-t(g-sp) NOT = T-ITER
+        MOVE vb TO g-pc
+    END-IF
+    GO TO DISPATCH.
+
+L-FEFETCHREF.
+    MOVE sk-h(g-sp) TO h
+    MOVE sk-i(g-sp) TO n
+    IF sk-t(g-sp) NOT = T-ITER
+        MOVE va TO g-pc
+        GO TO DISPATCH
+    END-IF
+    CALL "arr_next" USING h n
+    IF n < 0
+        MOVE va TO g-pc
+        GO TO DISPATCH
+    END-IF
+    COMPUTE slot = a-base(h) + n
+    COMPUTE sk-i(g-sp) = n + 1
+    IF vb = 1
+        ADD 1 TO g-sp
+        CALL "arr_key" USING slot g-stk(g-sp)
+    END-IF
+    CALL "vm_box" USING e-val(slot)
+    ADD 1 TO g-sp
+    MOVE e-val(slot) TO g-stk(g-sp)
+    GO TO DISPATCH.
+
+L-ISSET.
+    IF sk-t(g-sp) = T-NULL OR sk-t(g-sp) = T-UNDEF
+        MOVE T-FALSE TO sk-t(g-sp)
+    ELSE
+        MOVE T-TRUE TO sk-t(g-sp)
+    END-IF
+    MOVE 0 TO sk-h(g-sp) sk-i(g-sp)
+    GO TO DISPATCH.
+
+L-EMPTY.
+    PERFORM TOP-BOOL
+    IF flag = 1 MOVE T-FALSE TO sk-t(g-sp) ELSE MOVE T-TRUE TO sk-t(g-sp) END-IF
+    MOVE 0 TO sk-h(g-sp) sk-i(g-sp)
+    GO TO DISPATCH.
+
+L-UNSETVAR.
+    COMPUTE ix = fr-base(g-fp) + va - 1
+    MOVE T-UNDEF TO sk-t(ix)
+    MOVE 0 TO sk-h(ix) sk-i(ix)
+    GO TO DISPATCH.
+
+L-SILENCE.
+    ADD 1 TO g-silence
+    GO TO DISPATCH.
+
+L-UNSILENCE.
+    IF g-silence > 0 SUBTRACT 1 FROM g-silence END-IF
+    GO TO DISPATCH.
+
+L-EXIT.
+    IF va = 1
+        IF sk-t(g-sp) = T-INT
+            DIVIDE sk-i(g-sp) BY 256 GIVING r64 REMAINDER g-exit
+        ELSE
+            CALL "val_str" USING g-stk(g-sp) tmp
+            CALL "out_str" USING tmp
+        END-IF
+    END-IF
+    MOVE 1 TO g-halt
+    GOBACK.
+
+L-CONSTFETCH.
+    ADD 1 TO g-sp
+    CALL "vm_const" USING g-const(va) g-stk(g-sp)
+    GO TO DISPATCH.
+
+L-CLOSURE.
+    IF g-nclos >= 99999
+        CALL "rt_fatal_msg" USING "Allowed memory size exhausted\"
+        GO TO DISPATCH
+    END-IF
+    ADD 1 TO g-nclos
+    MOVE va TO co-func(g-nclos)
+    MOVE 0 TO co-bound(g-nclos)
+    ADD 1 TO g-sp
+    MOVE T-CLOSURE TO sk-t(g-sp)
+    MOVE g-nclos TO sk-h(g-sp)
+    MOVE 0 TO sk-i(g-sp)
+    GO TO DISPATCH.
+
+L-BINDUSE.
+    COMPUTE j = g-sp - 1
+    MOVE sk-h(j) TO h
+    PERFORM SHARE-TOP
+    IF co-bound(h) = 0
+        CALL "arr_alloc" USING co-bound(h)
+    END-IF
+    CALL "arr_set" USING co-bound(h) g-const(va) g-stk(g-sp)
+    SUBTRACT 1 FROM g-sp
+    GO TO DISPATCH.
+
+L-LOADVV.
+    CALL "vm_varvar" USING va
+    GO TO DISPATCH.
+
+L-BASEVV.
+    CALL "vm_varvar" USING two-n
+    GO TO DISPATCH.
+
+L-BASEG.
+    CALL "vm_varvar" USING four-n
+    GO TO DISPATCH.
+
+L-CASEEQ.
+    COMPUTE j = g-sp - 1
+    IF va = 1
+        CALL "val_ident" USING g-stk(j) g-stk(g-sp) flag
+    ELSE
+        CALL "val_eq" USING g-stk(j) g-stk(g-sp) flag
+    END-IF
+    IF flag = 1 MOVE T-TRUE TO sk-t(g-sp) ELSE MOVE T-FALSE TO sk-t(g-sp) END-IF
+    MOVE 0 TO sk-h(g-sp) sk-i(g-sp)
+    GO TO DISPATCH.
+
+L-MATCHERR.
+    MOVE SPACES TO msg
+    EVALUATE sk-t(g-sp)
+        WHEN T-INT
+            MOVE sk-i(g-sp) TO num-ed
+            STRING "Unhandled match case " FUNCTION TRIM(num-ed) "\"
+                DELIMITED BY SIZE INTO msg
+        WHEN T-STRING
+            MOVE sk-i(g-sp) TO l
+            IF l > 100 MOVE 100 TO l END-IF
+            IF l > 0
+                STRING "Unhandled match case '" g-heap(sk-h(g-sp):l) "'\"
+                    DELIMITED BY SIZE INTO msg
+            ELSE
+                MOVE "Unhandled match case ''\" TO msg
+            END-IF
+        WHEN OTHER
+            CALL "val_typename" USING g-stk(g-sp) nm
+            STRING "Unhandled match case of type " DELIMITED BY SIZE
+                nm DELIMITED BY "\" "\" DELIMITED BY SIZE INTO msg
+    END-EVALUATE
+    CALL "rt_throw" USING "UnhandledMatchError\" msg
+    GO TO DISPATCH.
+
+L-DECLFUNC.
+    GO TO DISPATCH.
+
+L-DECLCONST.
+    PERFORM SHARE-TOP
+    CALL "arr_find" USING g-constarr g-const(va) slot
+    IF slot = 0
+        CALL "arr_set" USING g-constarr g-const(va) g-stk(g-sp)
+    ELSE
+        CALL "rt_warn" USING "Constant already defined\"
+    END-IF
+    SUBTRACT 1 FROM g-sp
+    GO TO DISPATCH.
+
+L-LISTFETCH.
+    COMPUTE j = g-sp - 1
+    IF sk-t(j) = T-ARRAY
+        CALL "vm_fetch" USING g-stk(j) g-stk(g-sp) zero-n g-stk(j)
+    ELSE
+        MOVE T-NULL TO sk-t(j)
+        MOVE 0 TO sk-h(j) sk-i(j)
+    END-IF
+    SUBTRACT 1 FROM g-sp
+    GO TO DISPATCH.
+
+L-HALT.
+    GOBACK.
+
+L-LOADGLOBALS.
+    ADD 1 TO g-sp
+    CALL "vm_globals" USING g-stk(g-sp)
+    GO TO DISPATCH.
+
+L-UNSUPPORTED.
+    EVALUATE va
+        WHEN 1 CALL "unsupported" USING "class declarations\"
+        WHEN 2 CALL "unsupported" USING "goto\"
+        WHEN 3 CALL "unsupported" USING "objects\"
+        WHEN 4 CALL "unsupported" USING "assignment target\"
+        WHEN 5 CALL "unsupported" USING "exceptions\"
+        WHEN 6 CALL "unsupported" USING "include and require\"
+        WHEN 7 CALL "unsupported" USING "generators\"
+        WHEN 9 CALL "unsupported" USING "named arguments\"
+        WHEN OTHER CALL "unsupported" USING "expression\"
+    END-EVALUATE
+    GO TO DISPATCH.
+
+*> ---- exceptions -----------------------------------------------------------
+L-HALTED.
+    *> 2 = unwinding: resume at the innermost try if this vm_run opened it
+    IF g-halt NOT = 2 OR g-nhnd = 0 GOBACK END-IF
+    IF hn-depth(g-nhnd) NOT = g-vmdepth GOBACK END-IF
+    MOVE hn-target(g-nhnd) TO g-pc
+    MOVE hn-fp(g-nhnd) TO g-fp
+    MOVE hn-sp(g-nhnd) TO g-sp
+    MOVE hn-ncl(g-nhnd) TO g-ncl
+    MOVE hn-silence(g-nhnd) TO g-silence
+    SUBTRACT 1 FROM g-nhnd
+    ADD 1 TO g-sp
+    MOVE T-OBJECT TO sk-t(g-sp)
+    MOVE g-excobj TO sk-h(g-sp)
+    MOVE 0 TO sk-i(g-sp)
+    MOVE 0 TO g-halt
+    GO TO DISPATCH.
+
+L-TRYBEGIN.
+    IF g-nhnd >= 10000
+        CALL "rt_fatal_msg" USING "Too many nested try blocks\"
+        GO TO DISPATCH
+    END-IF
+    ADD 1 TO g-nhnd
+    MOVE va TO hn-target(g-nhnd)
+    MOVE g-fp TO hn-fp(g-nhnd)
+    MOVE g-sp TO hn-sp(g-nhnd)
+    MOVE g-ncl TO hn-ncl(g-nhnd)
+    MOVE g-vmdepth TO hn-depth(g-nhnd)
+    MOVE g-silence TO hn-silence(g-nhnd)
+    GO TO DISPATCH.
+
+L-TRYEND.
+    IF g-nhnd > 0 SUBTRACT 1 FROM g-nhnd END-IF
+    GO TO DISPATCH.
+
+L-CATCHTEST.
+    *> va: constant "TypeA|TypeB"; vb: where to go when none matches
+    MOVE sk-h(g-sp) TO h
+    MOVE kn-h(va) TO j
+    COMPUTE k = kn-h(va) + kn-i(va)
+    MOVE 0 TO flag
+    PERFORM UNTIL j >= k OR flag = 1
+        MOVE SPACES TO nm
+        MOVE 0 TO l
+        PERFORM UNTIL j >= k
+            IF g-heap(j:1) = "|" EXIT PERFORM END-IF
+            IF l < 48
+                ADD 1 TO l
+                MOVE g-heap(j:1) TO nm(l:1)
+            END-IF
+            ADD 1 TO j
+        END-PERFORM
+        ADD 1 TO j
+        CALL "exc_isa" USING x-class(h) nm flag
+    END-PERFORM
+    IF flag = 0 MOVE vb TO g-pc END-IF
+    GO TO DISPATCH.
+
+L-RETHROW.
+    MOVE sk-h(g-sp) TO h
+    SUBTRACT 1 FROM g-sp
+    CALL "vm_throw" USING h
+    GO TO DISPATCH.
+
+L-THROW.
+    IF sk-t(g-sp) = T-REF
+        MOVE sk-h(g-sp) TO bx
+        MOVE g-box(bx) TO g-stk(g-sp)
+    END-IF
+    IF sk-t(g-sp) NOT = T-OBJECT
+        CALL "rt_throw" USING "Error\" "Can only throw objects\"
+        GO TO DISPATCH
+    END-IF
+    MOVE sk-h(g-sp) TO h
+    CALL "vm_throw" USING h
+    GO TO DISPATCH.
+
+L-NEWEXC.
+    *> va: class number, vb: argument count; arguments are on the stack
+    CALL "vm_new_exc" USING va vb
+    GO TO DISPATCH.
+
+L-METHOD.
+    *> va: method name constant, vb: argument count; object below the args
+    CALL "vm_method" USING va vb
+    GO TO DISPATCH.
+
+L-INSTANCEOF.
+    MOVE SPACES TO nm
+    MOVE FUNCTION MIN(kn-i(va), 48) TO l
+    IF l > 0 MOVE g-heap(kn-h(va):l) TO nm(1:l) END-IF
+    IF sk-t(g-sp) = T-REF
+        MOVE sk-h(g-sp) TO bx
+        MOVE g-box(bx) TO g-stk(g-sp)
+    END-IF
+    MOVE 0 TO flag
+    IF sk-t(g-sp) = T-OBJECT
+        MOVE sk-h(g-sp) TO h
+        CALL "exc_isa" USING x-class(h) nm flag
+    END-IF
+    IF sk-t(g-sp) = T-CLOSURE AND FUNCTION LOWER-CASE(nm) = "closure"
+        MOVE 1 TO flag
+    END-IF
+    IF flag = 1
+        MOVE T-TRUE TO sk-t(g-sp)
+    ELSE
+        MOVE T-FALSE TO sk-t(g-sp)
+    END-IF
+    MOVE 0 TO sk-h(g-sp) sk-i(g-sp)
+    GO TO DISPATCH.
+
+*> ---- helpers --------------------------------------------------------------
+STORE-LOCAL.
+    PERFORM SHARE-TOP
+    COMPUTE ix = fr-base(g-fp) + va - 1
+    IF sk-t(ix) = T-REF
+        MOVE sk-h(ix) TO bx
+        MOVE g-stk(g-sp) TO g-box(bx)
+    ELSE
+        MOVE g-stk(g-sp) TO g-stk(ix)
+    END-IF.
+
+SHARE-TOP.
+    IF sk-t(g-sp) = T-ARRAY
+        MOVE sk-h(g-sp) TO n
+        IF a-flags(n) = 0 OR a-flags(n) = 2
+            ADD 1 TO a-flags(n)
+        END-IF
+    END-IF.
+
+TOP-BOOL.
+    EVALUATE sk-t(g-sp)
+        WHEN T-TRUE MOVE 1 TO flag
+        WHEN T-FALSE MOVE 0 TO flag
+        WHEN OTHER CALL "val_bool" USING g-stk(g-sp) flag
+    END-EVALUATE.
+
+*> va is the slot number of the current function
+WARN-UNDEF.
+    MOVE fr-func(g-fp) TO n
+    COMPUTE k = fn-vars(n) + va - 1
+    MOVE vn-len(k) TO l
+    IF l > 200 MOVE 200 TO l END-IF
+    MOVE SPACES TO msg
+    IF l > 0
+        STRING "Undefined variable $" g-heap(vn-off(k):l) "\" DELIMITED BY SIZE INTO msg
+    ELSE
+        MOVE "Undefined variable\" TO msg
+    END-IF
+    CALL "rt_warn" USING msg
+    DIVIDE vb BY 4 GIVING k REMAINDER n.
+
+FOREACH-BAD.
+    CALL "val_typename" USING g-stk(g-sp) nm
+    MOVE SPACES TO msg
+    STRING "foreach() argument must be of type array|object, " DELIMITED BY SIZE
+        nm DELIMITED BY "\"
+        " given\" DELIMITED BY SIZE INTO msg
+    CALL "rt_warn" USING msg.
+END PROGRAM vm_run.
