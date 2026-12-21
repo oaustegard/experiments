@@ -42,6 +42,7 @@ past 2026-12-07, change the cut in the second line and relabel only the new turn
   $5). Run `build`, `run`, `score`. Decide on `low_minus_control` in `results/replay_effort.json`: if low is materially
   worse more often than the second high answer is, by an interval that excludes 0, set routine back to medium in the
   mod's `EFFORT` table and in its README. At 40 turns only a large gap (about 15 points or more) will show.
+  It covers short turns only: 38% of routine turns, 5% of their output tokens. Long go-aheads need task 4.
   This replaces the before-and-after check on corrections, which would need 668 labelled turns a side and is mixed up
   with the move to Opus 5.6 (RESULTS finding 9).
 - [x] **2. Persist the escalator's decisions.** Done in claude-code-mods d2eb9ac: a transcript row named
@@ -58,8 +59,8 @@ past 2026-12-07, change the cut in the second line and relabel only the new turn
 - [ ] **4. Counterfactual outcomes for routing.** The labels a tier router needs are "did the cheaper tier succeed".
   Pick archived tasks that have a check (tests, a grader), re-run a sample on two tiers or efforts, and record
   pass/fail. Quote the cost first (claude-workspace CLAUDE.md: paid batches over $5 need Oskar's go-ahead).
-  `swe-ladder` is the prior art. Its Haiku and Sonnet runs are from the 5.5 models. Long tool-using turns, which hold most
-  of the tokens, can only be tested this way: the replay in task 1 leaves them out.
+  `swe-ladder` is the prior art. Its Haiku and Sonnet runs are from the 5.5 models. Long tool-using turns, which hold nearly
+  all the output tokens, can only be tested this way: the replay in task 1 leaves them out.
 - [ ] **5. Model advisor blind rule.** Optional: replace `floor_tier` (P >= 0.75) in claude-workspace
   `scripts/model_advisor.py` and mods `model-advisor` with the median tier, scored with `session_eval.py` first.
   Session-start evidence is weak (94 sessions), so only do it if it does not under-call more than the current rule.

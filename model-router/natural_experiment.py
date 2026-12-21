@@ -25,13 +25,16 @@ def median(p):
 
 rng = np.random.default_rng(0)
 rows = [dict(r=median(esc[t["id"]]), e=t["first_effort"], sid=t["sid"], y=cor.get(t["id"]), out=t["out_tokens"],
-             desc=t["idx"] == 0, month=t["ts"][:7]) for t in rd("turns.jsonl")
+             short=t["n_tools"] <= 3) for t in rd("turns.jsonl")
         if t["id"] in esc and any("opus" in m for m in t["models"]) and t["first_effort"]]
 res = {"n_opus_turns": len(rows)}
 n, tok = collections.Counter(r["r"] for r in rows), collections.Counter()
 for r in rows:
     tok[r["r"]] += r["out"]
 res["share_by_rating"] = {k: {"turns": n[k] / len(rows), "output_tokens": tok[k] / sum(tok.values())} for k in R}
+rt = [r for r in rows if r["r"] == "routine"]   # what replay_effort.py can reach: routine turns with at most three tool calls
+res["short_routine"] = {"share_of_routine_turns": float(np.mean([r["short"] for r in rt])),
+                        "share_of_routine_output_tokens": sum(r["out"] for r in rt if r["short"]) / sum(r["out"] for r in rt)}
 lab = [r for r in rows if r["y"] is not None]
 res["corrected"] = {k: {e: {"n": len(v), "rate": float(np.mean(v)) if v else None}
                         for e in ("low", "medium", "high", "xhigh") for v in [[r["y"] for r in lab if r["r"] == k and r["e"] == e]]} for k in R}
