@@ -24,7 +24,7 @@ enough for 8 full-length lanes, so none is evicted, and the prefix
 cache served 0.944 of all prompt tokens. <!-- @evidence[[results/bench_r3.json#score.cached_share]] -->
 
 Speed is what limits it. A lane generated about 42 tokens per second <!-- @evidence[[results/bench_r3.json#score.lane_out_tok_s_mean]] -->
-and wrote a median of 66,685 tokens per task, mostly thinking, <!-- @evidence[[results/bench_r3.json#score.output_tokens_per_lane.median]] -->
+and wrote a median of 66,685 tokens per task, <!-- @evidence[[results/bench_r3.json#score.output_tokens_per_lane.median]] -->
 so most lanes ran until their timeout, and multi-file tasks never passed. The 20 lanes took
 76.5 minutes. <!-- @evidence[[results/bench_r3.json#score.wall_min]] -->
 
@@ -47,9 +47,9 @@ if its answers hold up; it has not run the benchmark.
    Lane logs show long replies, most of them thinking, and whole files rewritten several times.
    The server's default timeout per lane is 3,600 s; the benchmark sets its own. (`results/bench_r3.json`)
 3. **The thinking cap per reply did not change the outcome.** vLLM ends a reply's thinking after
-   a set number of tokens. Lanes capped at 2,048 passed 4/10, those at 4,096 passed 5/10, <!-- @evidence[[results/bench_r3.json#score.by_thinking_level.medium]] -->
-   and both wrote about the same total (means 62,025 and 63,427 tokens), <!-- @evidence[[results/bench_r3.json#score.output_tokens_mean_by_level.medium]] -->
-   spread over more turns at the smaller cap. (`results/bench_r3.json`)
+   a set number of tokens. Under the original checks, lanes capped at 2,048 passed 4/10 and those at 4,096 passed 5/10, <!-- @evidence[[results/bench_r3.json#score.by_thinking_level.medium]] -->
+   and both wrote about the same total (means 62,025 and 63,427 tokens) in about as many turns. <!-- @evidence[[results/bench_r3.json#score.output_tokens_mean_by_level.medium]] -->
+   (`results/bench_r3.json`)
 4. **On the L40S, the Marlin kernels for the experts, and an int4 checkpoint, decode faster than
    vLLM's default FP8 path.** Per-lane decode at 8 lanes with 35K-token prompts:
    48.2 tokens per second with vLLM's default FP8 experts (Triton kernels), <!-- @evidence[[results/tune.json#variants.fp8.decode.8.per_lane_tok_s]] -->
@@ -69,7 +69,7 @@ if its answers hold up; it has not run the benchmark.
    server holds no credential that can write to GitHub. The caller's own output stays small:
    five lanes cost it 451 characters of tool arguments. <!-- @evidence[[results/branches_test_3.json#caller_sent_chars]] -->
    (`results/branches_test_3.json`)
-8. **Reading prompts is fast on an L40S.** First turns at 16 lanes read
+8. **Reading prompts is fast on an L40S.** In the first benchmark, before the tune, first turns at 16 lanes read
    44,467.3 prompt tokens per second in total. <!-- @evidence[[results/bench.json#/agent/16/turn1_prefill_tok_s_aggregate]] -->
    (`results/bench.json`)
 
@@ -89,7 +89,7 @@ README and `lanes.py` describe them.
 
 Benchmark (`bench/lantern-monsters.json`, `bench_run.py`): 10 tasks from the Lantern Maze
 "monsters" feature in this repo (`lantern-maze/`), from the whole feature down to one new file or
-one edit, each with a shell check and a timeout of 1,500 to 2,400 s; two lanes per task, so 20
+one edit, each with a shell check and a timeout of 900 to 2,400 s; two lanes per task, so 20
 lanes per round. A lane passes when its check exits 0 after the agent stops or is killed at the
 timeout. Round 2 ran every lane at once; round 3 ran the server described above. The Log also
 records the feature's first run (2 of 22 lanes, with different attempt counts) and round 1.
@@ -111,7 +111,7 @@ vLLM 0.35.0 exited at startup: `unrecognized arguments: --mamba-cache-mode align
 
 ### Run 2, 2026-12-20
 
-Completed; the numbers above. Turn-1 cache hits at 8 and 16 lanes (0.13, 0.43) come from the
+Completed; the numbers in `results/bench.json`. Turn-1 cache hits at 8 and 16 lanes (0.13, 0.43) come from the
 shared system prompt and sessions whose file orders begin alike.
 
 ### Run 3, 2026-12-20: the pi MCP server
