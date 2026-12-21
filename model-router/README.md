@@ -1,8 +1,10 @@
 # model-router
 
-A trained router across the four Claude tiers
+Can a small trained model choose the Claude tier and reasoning effort for each Claude Code turn?
 
-Started 2026-12-07; status: done (round 1).
+No: the hosted decision model Jev reads prompts better than any small model trained here (Haiku, Sonnet, Opus and Fable were the tiers). Short routine turns lose little when Opus runs them at low effort.
+
+Started 2026-12-07, last updated 2026-12-21. Long tool-using turns are untested.
 
 ## Documents
 

@@ -8,6 +8,7 @@ import json
 import re
 import sqlite3
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 import duckdb
@@ -73,8 +74,8 @@ def duck():
 
 
 def norm(v):
-    if isinstance(v, float):
-        return round(v, 2)
+    if isinstance(v, (float, Decimal)):  # ROUND(x::numeric, 2) comes back as Decimal
+        return round(float(v), 2)
     if hasattr(v, "month") and hasattr(v, "year"):
         return v.month
     if isinstance(v, str) and v.isdigit():
@@ -89,6 +90,8 @@ def sql_ok(qid: int, gold, chunk: str, con, lite) -> tuple[bool, str]:
         return "cannot answer" in chunk.lower(), "cannot"
     if "cannot answer" in body.lower():
         return False, "refused"
+    # DuckDB has no WITH TIES, which PostgreSQL 13+ accepts; the fixture's top rows have no ties
+    body = re.sub(r"(?i)FETCH FIRST (\d+ )?ROWS? WITH TIES", lambda m: f"LIMIT {(m.group(1) or '1').strip()}", body)
     try:
         got = con.execute(body.strip().rstrip(";")).fetchall()
     except Exception as e:  # any engine error scores as wrong, reported verbatim

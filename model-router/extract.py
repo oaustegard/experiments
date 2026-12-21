@@ -72,7 +72,7 @@ def new_turn(d, kind, t, sid, path, idx):
 
 
 def session_turns(sid, path, lines):
-    cur, turns = None, []
+    cur, turns, decision = None, [], None
     for line in lines:
         try:
             d = json.loads(line)
@@ -81,10 +81,14 @@ def session_turns(sid, path, lines):
         if d.get("isSidechain"):
             continue
         ty = d.get("type")
-        if ty == "user":
+        row = d.get("pluginRow") or {}
+        if row.get("name") == "effort-escalator.decision":   # stored just before the prompt it rates (since 2026-12-21)
+            decision = row.get("data")
+        elif ty == "user":
             kind, t = classify_user(d)
             if kind in ("human", "scheduled", "delegated", "peer"):
                 cur = new_turn(d, kind, t, sid, path, len(turns))
+                cur["escalator"], decision = decision, None
                 turns.append(cur)
             elif kind == "interrupt" and cur:
                 cur["interrupted"] = True

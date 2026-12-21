@@ -1,15 +1,14 @@
-# model-router: handoff plan (2026-12-21)
+# model-router: plan (updated 2026-12-21, round 4)
 
-Read `RESULTS.md` first: `## Answer` and `## Findings` hold the current state; the Log has rounds 1 to 3.
+Read `RESULTS.md` first: `## Answer` and `## Findings` hold the current state; the Log has rounds 1 to 4.
 
 ## Where things stand
 
-- **Deployed.** The effort-escalator mod (oaustegard/claude-code-mods, `effort-escalator/hooks/policy.ts`, commit
-  ce117f9) rates each prompt by the median of Jev's four ratings. Measured against the hindsight judges it cuts
-  under-called turns from 0.318 to 0.137 at a medium default. Round 3 found that the user's corrections do not track
-  those under-calls, so the benefit is unconfirmed by outcomes. Revert = restore the old `decide()` (top rating at
-  >= 0.8, else none).
-- **Not deployed.** The model advisor is unchanged. Its blind-session rule (P(tier or above) >= 0.75) is the worst
+- **Deployed.** The effort-escalator mod (oaustegard/claude-code-mods, `effort-escalator/hooks/policy.ts`) rates each
+  prompt by the median of Jev's four ratings (ce117f9) and looks the effort up in a table per model. The Opus row is
+  low / low / high / xhigh for trivial / routine / moderate / hard (f959874), read off published Opus 5.6 benchmarks,
+  tested on short routine turns only (task 1). Every decision is stored in the session transcript (d2eb9ac), and `extract.py` reads it.
+- **Not deployed.** The model advisor's rule is unchanged (its Fable tier is gone). Its blind-session rule (P(tier or above) >= 0.75) is the worst
   tier reader measured; a logistic calibrator over Jev is better per turn (0.665 vs 0.578 exact) but no better than
   "always Opus" at session start.
 - **Negative.** Trained Ettin-17m routers stay below Jev (AUROC 0.62-0.66 vs 0.762). Weight soups lose to prediction
@@ -26,7 +25,7 @@ in a CCotw session that has claude-workspace (with its `transcripts` branch) and
 ```bash
 cd model-router && mkdir -p data out
 python3 extract.py data/turns_all.jsonl                 # ~4 min; all sessions to date
-python3 -c "import json;w=open('data/turns.jsonl','w');[w.write(l) for l in open('data/turns_all.jsonl') if json.loads(l)['kind']=='human' and (json.loads(l)['ts'] or '')<'2026-12-07T12']"   # the rounds-1-2 window (1,084 turns)
+python3 -c "import json;w=open('data/turns.jsonl','w');[w.write(l) for l in open('data/turns_all.jsonl') if json.loads(l)['kind']=='human' and (json.loads(l)['ts'] or '')<'2026-12-07T12']"   # the rounds-1-2 window (1,084 turns); drop the date cut for natural_experiment.py and replay_effort.py
 python3 label.py opus 8 4 & python3 label.py sonnet 8 4 & wait   # hindsight labels, ~$17 list via claude -p, ~15 min
 python3 jev_baseline.py; python3 escalator_replay.py   # Jev replays, ~3,300 calls
 python3 outcomes.py; python3 outcome_label.py          # dispatch + correction outcomes, ~2,250 Jev calls
@@ -38,14 +37,12 @@ past 2026-12-07, change the cut in the second line and relabel only the new turn
 
 ## Tasks, in priority order
 
-- [ ] **1. Re-check the deployed escalator rule against outcomes.** After a few hundred new turns run under the median
-  rule (it went live 2026-12-21), rerun `extract.py`, `outcome_label.py` and a split of `outcome_eval.py` by date:
-  is the correction rate after ce117f9 different from before? Also read the mod's log on several sessions
-  (`/tmp/effort-escalator.log`, lost per container) for how often turns are raised. Decide keep or revert.
-- [ ] **2. Persist the escalator's decisions.** The mod logs to `/tmp/effort-escalator.log`, which dies with the
-  container. Write each decision (Jev probabilities, chosen level, default) somewhere that survives, e.g. into the
-  transcript (an `additionalContext` line the extractor can parse) or claude-workspace `.supervisor/`. Without it,
-  task 1 has to reconstruct decisions by replaying Jev.
+- [x] **1. Run the paired replay: routine turns at low against high.** Done: 0 of 40 low answers materially worse, 17
+  slightly worse against 8 for a repeated high answer. Routine stays at low. It covers short turns only (38% of routine
+  turns, 5% of their output tokens); long go-aheads need task 4.
+- [x] **2. Persist the escalator's decisions.** Done in claude-code-mods d2eb9ac: a transcript row named
+  `effort-escalator.decision` just before each rated prompt. Turns before that commit have to be replayed through Jev
+  with `escalator_replay.py`.
 - [ ] **3. Local decision model for Claude Code Desktop (Oskar's question).** Route 1 first: run jev-mlx
   (Qwen3.5-0.8B / 4B letter readout, `~/Projects/fm/jev-mlx` on Oskar's Mac) zero-shot on the escalator's exact
   question over the 1,084 turns, through the GPU Bridge native runner (`scripts/gpu_bridge.py submit-py`, see
@@ -57,7 +54,8 @@ past 2026-12-07, change the cut in the second line and relabel only the new turn
 - [ ] **4. Counterfactual outcomes for routing.** The labels a tier router needs are "did the cheaper tier succeed".
   Pick archived tasks that have a check (tests, a grader), re-run a sample on two tiers or efforts, and record
   pass/fail. Quote the cost first (claude-workspace CLAUDE.md: paid batches over $5 need Oskar's go-ahead).
-  `swe-ladder` is the prior art.
+  `swe-ladder` is the prior art. Its Haiku and Sonnet runs are from the 5.5 models. Long tool-using turns, which hold nearly
+  all the output tokens, can only be tested this way: the replay in task 1 leaves them out.
 - [ ] **5. Model advisor blind rule.** Optional: replace `floor_tier` (P >= 0.75) in claude-workspace
   `scripts/model_advisor.py` and mods `model-advisor` with the median tier, scored with `session_eval.py` first.
   Session-start evidence is weak (94 sessions), so only do it if it does not under-call more than the current rule.
@@ -70,5 +68,5 @@ past 2026-12-07, change the cut in the second line and relabel only the new turn
   dispatches; structural redo-by-similarity flags templated pipelines (METHODS.md).
 - `evaluate.py` scores every `out/ettin_*_e*.json` it finds; the table gets long.
 - GPU Bridge can train: WebGPU LoRA for Ettin-17m (`ettin-wgsl-train`) and PyTorch-MPS via `submit-py`.
-- The CCotw effort default moves (high on 2026-12-15, medium on 2026-12-21): check with claude-workspace
+- The CCotw effort default moves (high on 2026-12-15; medium in one session and high in another on 2026-12-21): check with claude-workspace
   `scripts/effort_probe.py` before reasoning about the escalator.

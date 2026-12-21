@@ -682,23 +682,37 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
   that survives review is the one made by the baseline with no knob.
   (`spd-hungarian-decoder/adversarial.py`)
 
-- **Ablate a few-shot prompt three ways, not two: with examples, rules only, and
-  bare.** Stripping the examples from a distilled Haiku 5.5 prompt and keeping its
-  rules scored 15/24 on judgment items, below the bare prompt with no rules at all
-  (20/24) and the prompt as shipped (22/24); rule-determined items were 40/40 either
-  way. Rules written next to examples get read literally once the examples are
-  gone. A with/without comparison credits the examples with work that is really
-  undoing their own rules. Split the test items into rule-determined and
-  example-settled before reading any score. (`downskill-shots/RESULTS.md`)
+- **Before concluding that a prompt needs an example, test a rule that says the same
+  thing.** Ablating the examples from a prompt shows what is lost without them, but
+  the loss may be information that a rule could carry. In `downskill-shots`, removing
+  the examples cost Sonnet 5.6 21 of 96 judgment calls. One added rule per close call
+  between two labels scored 96/96 with no examples, against 93/96 with them. Test new wording too, and include items just
+  outside each rule to catch one applied too widely. (`downskill-shots/RESULTS.md`)
+
+- **Check every example in a prompt for a choice it makes without saying so.** A SQL
+  example filtered to completed orders with no comment. Sonnet 5.6 and Opus 5.6
+  also applied the filter to two questions the example does not cover, in 11 of 12
+  runs; Haiku 5.5 never applied it, even to the question the example mirrors. Nothing
+  in the prompt says whether that extension is wanted. With one rule stating where
+  the filter applies, all three models used it there and on no other question. Read
+  the queries as well as the scores: filtering "revenue by category" returned the
+  same top category, so the score did not show it. (`downskill-shots/RESULTS.md`)
+
+- **DuckDB standing in for PostgreSQL marks some correct SQL as wrong.** It cannot
+  parse `FETCH FIRST n ROWS WITH TIES`, and `ROUND(x::numeric, 2)` returns a
+  `Decimal` that a float-only comparison does not match. Sonnet 5.6 and Opus 5.6
+  write both. Rewrite the first to `LIMIT n` if the
+  fixture has no ties, convert the second to float, and read
+  every miss before believing the score. (`downskill-shots/grade.py` does both)
 
 - **A fact list in the prompt is a content filter, in both directions; test the
-  step it belongs to by removing it.** A "list the source's facts first" step was
-  credited with keeping Haiku 5.5 from inventing in rewrites; with the step hidden,
-  visible, supplied or absent, 0 of 64 rewrites invented anything, so the step was
-  doing nothing there. What it did change was content: a list the model writes
+  step it belongs to by removing it.** Haiku 5.5 rewrites were run with
+  a "list the source's facts first" step hidden, visible, supplied or absent. None
+  of the 64 invented a technical detail, so the step does not prevent invention. It
+  does add and drop content: a list the model writes
   itself counts the source's self-description as fact and the rewrite repeats it
-  (8/8), while a list supplied in the prompt is followed so closely that a fact it
-  omitted dropped out of 2 of 8 rewrites. Before keeping a process step, run the arm
+  (16 of 16, against 12 of 16 with no list), while a list supplied in the prompt can carry its omissions over: one that left
+  out "it is launching" gave 2 of 8 rewrites that call the product "in beta". Before keeping a process step, run the arm
   without it; before supplying a list, check it against the source.
   (`downskill-shots/RESULTS.md`, round 3)
 
@@ -4096,6 +4110,17 @@ notifications, peer messages). Two traps when labelling subagent outcomes the sa
 first text after the result (for a background agent, after the completion that names its agentId), and leave out
 review, audit and fresh-eyes dispatches, whose findings being acted on reads as rejection.
 (`model-router/RESULTS.md` round 3)
+
+### Put a same-setting repeat in any judged comparison of effort levels, and do not read effort effects off logs (model-router)
+
+Logged turns do not show what reasoning effort does. On 946 Opus turns, those run at high effort were corrected by the
+user 5 points more often than those at medium with the same difficulty rating, probably because effort is raised on turns
+that are already going badly and because the default moved over the months along with the work. A paired replay avoids that, but a blind judge finds
+differences between any two answers: in a two-turn pilot it preferred one of two answers from the same setting both
+times. Answer each prompt twice at the reference setting and report the other setting's rate minus the repeat's.
+Sending the repeat right after the first makes it read the prompt cache (about $0.03 against $0.10 on 30K characters).
+A setting's cost is mostly input on such turns, so one judge call that compares both answers with the reference halves
+the judging cost. (`model-router/RESULTS.md` round 4)
 
 ## Cache and measurement hygiene
 
