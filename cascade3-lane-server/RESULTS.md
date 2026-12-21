@@ -13,67 +13,72 @@ from one turn to the next.
 
 ## Answer
 
-It is usable for well-specified tasks, run at most 8 lanes at a time on QubridAI's int4
-(W4A16) copy of the model with all free GPU memory given to the cache. On 10 Lantern Maze tasks (a browser game;
-two lanes each), that setup
-passed 13 of 20 lanes <!-- @evidence[[results/bench_r4.json#score.passed]] -->
-and 8 of the 10 tasks at least once, the whole feature included, <!-- @evidence[[results/bench_r4.json#score.tasks_passed]] -->
-against 11 of 20 for NVIDIA's weights in 8-bit floats (FP8) under the same settings <!-- @evidence[[results/bench_r3.json#score_fixed_check.passed]] -->
-and 5 of 20 for FP8 with all 20 lanes at once and a cache of 889K tokens. <!-- @evidence[[results/bench_r2.json#score_fixed_check.passed]] -->
-The int4 cache holds 3,107,280 tokens, <!-- @evidence[[results/tune.json#variants.w4a16.kv_tokens]] -->
-room for every lane, and the prefix cache
-served 0.947 of all prompt tokens. <!-- @evidence[[results/bench_r4.json#score.cached_share]] -->
+Not yet for handing over a whole feature. It does small, tightly specified jobs that have an
+independent test. On 10 Lantern Maze tasks (a browser game; two lanes each) the best setup, 8
+lanes at once on QubridAI's int4 (W4A16) copy of the model with all free GPU memory given to the
+cache, passed 10 of 20 lanes <!-- @evidence[[results/bench_r4.json#score_verified.passed]] -->
+and 6 of the 10 tasks at least once, <!-- @evidence[[results/bench_r4.json#score_verified.tasks_passed]] -->
+against 8 of 20 for NVIDIA's weights in 8-bit floats (FP8) <!-- @evidence[[results/bench_r3.json#score_verified.passed]] -->
+and 3 of 20 for FP8 running all 20 lanes at once. <!-- @evidence[[results/bench_r2.json#score_verified.passed]] -->
 
-Speed is what limits it. A lane generated about 56.1 tokens per second <!-- @evidence[[results/bench_r4.json#score.lane_out_tok_s_mean]] -->
-and wrote a median of 78,179 tokens per task, <!-- @evidence[[results/bench_r4.json#score.output_tokens_per_lane.median]] -->
-so most lanes ran until their timeout, where their work is committed and checked anyway; the 20
-lanes took 83.5 minutes. <!-- @evidence[[results/bench_r4.json#score.wall_min]] -->
+The tasks' own checks had reported 13 of 20, the whole feature included. <!-- @evidence[[results/bench_r4.json#score.passed]] -->
+In a browser, of 15 passing lanes that edited the game it was broken in 7, <!-- @evidence[[results/verify.json#game_js_lanes_broken]] -->
+both whole-feature builds among them: their main shader does not compile.
+"Passed" here still means only that the build loads and its task check succeeds, not that the
+feature behaves as specified.
 
-What would change this: more lanes at once, which the int4 cache has room for; untested.
+Speed is the other limit: a lane generated about 56.1 tokens per second <!-- @evidence[[results/bench_r4.json#score.lane_out_tok_s_mean]] -->
+and most ran out of time.
+
+What would change this: a gate the lane cannot write itself (tests from a separate lane, a
+browser load), fed back to it until it passes; not built yet.
 
 ## Findings
 
-1. **The int4 model passed more than FP8, not fewer.** On identical settings it passed
-   13 of 20 lanes against 11 of 20, <!-- @evidence[[results/bench_r4.json#score.passed]] -->
-   decoding at 56.1 tokens per second per lane against 42.0. <!-- @evidence[[results/bench_r4.json#score.lane_out_tok_s_mean]] -->
-   Its gain is speed: QubridAI reports a small loss on MMLU-Pro, and on this benchmark the extra
-   turns outweighed it. (Log, run 10)
-2. **Running at most 8 lanes on the full cache took the benchmark from 5 to 11 of 20 lanes.**
-   With FP8 weights, 8 lanes at a time and a cache of 1.27M tokens passed 11 of 20, <!-- @evidence[[results/bench_r3.json#score_fixed_check.passed]] -->
-   against 5 of 20 with all 20 lanes at once on a cache of 889K tokens, <!-- @evidence[[results/bench_r2.json#score_fixed_check.passed]] -->
+1. **The benchmark's checks passed broken code.** Seven of the ten tasks' checks are a syntax
+   check, a search for names, or a test the lane wrote itself. Of 15 passing lanes that edited
+   the game, 7 would not run in a browser; <!-- @evidence[[results/verify.json#game_js_lanes_broken]] -->
+   one passing test-writing lane's test fails on its own typo and still exits 0. The lane box has
+   no browser, so a lane cannot see this. (`results/verify.json`, Log, run 11)
+2. **Running at most 8 lanes on the full cache took the benchmark from 3 to 8 of 20 lanes.**
+   With FP8 weights, 8 lanes at a time and a cache of 1.27M tokens passed 8 of 20 verified, <!-- @evidence[[results/bench_r3.json#score_verified.passed]] -->
+   against 3 of 20 with all 20 lanes at once on a cache of 889K tokens, <!-- @evidence[[results/bench_r2.json#score_verified.passed]] -->
    where every lane hit its timeout still working. Tasks, checks and timeouts were the same.
-   The 11-of-20 setup also ran the experts on Marlin (finding 5, about 8% faster) and the model
+   The 8-of-20 setup also ran the experts on Marlin (finding 6, about 8% faster) and the model
    card's sampling, so not all of the gain is the lane cap and the cache. (Log, runs 7 to 9)
-3. **Lanes are slow because the model writes a great deal.** A lane wrote 28,088 to 98,050 <!-- @evidence[[results/bench_r3.json#score.output_tokens_per_lane.max]] -->
+3. **The int4 model did no worse than FP8.** Verified, it passed 10 of 20 lanes against 8, <!-- @evidence[[results/bench_r4.json#score_verified.passed]] -->
+   decoding at 56.1 tokens per second per lane against 42.0. <!-- @evidence[[results/bench_r4.json#score.lane_out_tok_s_mean]] -->
+   With two lanes per task, a difference of two lanes is within noise.
+4. **Lanes are slow because the model writes a great deal.** A lane wrote 28,088 to 98,050 <!-- @evidence[[results/bench_r3.json#score.output_tokens_per_lane.max]] -->
    tokens per task at about 42 per second. <!-- @evidence[[results/bench_r3.json#score.lane_out_tok_s_mean]] -->
    A lane killed at its timeout still has its work committed and checked, and of the 9 lanes that
    passed the checks as first written, 6 had been killed that way. <!-- @evidence[[results/bench_r3.json#score.passed_after_timeout]] -->
    Lane logs show long replies, most of them thinking, and whole files rewritten several times.
    The server's default timeout per lane is 3,600 s; the benchmark sets its own. (`results/bench_r3.json`)
-4. **The thinking cap per reply did not change the outcome.** vLLM ends a reply's thinking after
+5. **The thinking cap per reply did not change the outcome.** vLLM ends a reply's thinking after
    a set number of tokens. Under the original checks, lanes capped at 2,048 passed 4/10 and those at 4,096 passed 5/10, <!-- @evidence[[results/bench_r3.json#score.by_thinking_level.medium]] -->
    and both wrote about the same total (means 62,025 and 63,427 tokens) in about as many turns. <!-- @evidence[[results/bench_r3.json#score.output_tokens_mean_by_level.medium]] -->
    (`results/bench_r3.json`)
-5. **On the L40S, the Marlin kernels for the experts, and an int4 checkpoint, decode faster than
+6. **On the L40S, the Marlin kernels for the experts, and an int4 checkpoint, decode faster than
    vLLM's default FP8 path.** Per-lane decode at 8 lanes with 35K-token prompts:
    48.2 tokens per second with vLLM's default FP8 experts (Triton kernels), <!-- @evidence[[results/tune.json#variants.fp8.decode.8.per_lane_tok_s]] -->
    52.3 with Marlin kernels (FP8 weights, bf16 arithmetic), <!-- @evidence[[results/tune.json#variants.fp8_marlin.decode.8.per_lane_tok_s]] -->
    68.2 with QubridAI's int4 (W4A16) copy of the model, <!-- @evidence[[results/tune.json#variants.w4a16.decode.8.per_lane_tok_s]] -->
    whose smaller weights leave a cache of 3,107,280 tokens. <!-- @evidence[[results/tune.json#variants.w4a16.kv_tokens]] -->
    (`results/tune.json`)
-6. **Prefix caching works for this Mamba-attention model in vLLM 0.35** when the cache holds
+7. **Prefix caching works for this Mamba-attention model in vLLM 0.35** when the cache holds
    every running lane: 0.944 of the benchmark's prompt tokens came from cache, <!-- @evidence[[results/bench_r3.json#score.cached_share]] -->
    and 0.866 on turns 2 to 4 of synthetic four-turn conversations. <!-- @evidence[[results/tune.json#variants.fp8_marlin.turns.cached_share_turns_2_4]] -->
    (`results/bench_r3.json`, `results/tune.json`)
-7. **One benchmark task was impossible as first written.** Its spec allowed an empty answer for
+8. **One benchmark task was impossible as first written.** Its spec allowed an empty answer for
    two of the mazes the check used, and the check refused one. Scores here use the corrected
    check. (Log, run 9)
-8. **Lanes take a git ref and return a git bundle.** The caller reads a short row per lane and
+9. **Lanes take a git ref and return a git bundle.** The caller reads a short row per lane and
    fetches the work as branch `lanes/<job_id>` with one command, so it never types code, and the
    server holds no credential that can write to GitHub. The caller's own output stays small:
    five lanes cost it 451 characters of tool arguments. <!-- @evidence[[results/branches_test_3.json#caller_sent_chars]] -->
    (`results/branches_test_3.json`)
-9. **Reading prompts is fast on an L40S.** In the first benchmark, before the tune, first turns at 16 lanes read
+10. **Reading prompts is fast on an L40S.** In the first benchmark, before the tune, first turns at 16 lanes read
    44,467.3 prompt tokens per second in total. <!-- @evidence[[results/bench.json#/agent/16/turn1_prefill_tok_s_aggregate]] -->
    (`results/bench.json`)
 
@@ -98,6 +103,10 @@ lanes per round. A lane passes when its check exits 0 after the agent stops or i
 timeout. Rounds 1 to 3 used FP8 weights: round 2 ran every lane at once, round 3 at most 8 at a time;
 round 4 is the int4 server described above. Log runs 7 to 10 hold rounds 1 to 4. The Log also
 records the feature's first run (2 of 22 lanes, with different attempt counts) and round 1.
+
+Verification (`load_check.mjs`, `results/verify.json`): each passing lane that edited the game was
+loaded in headless Chromium in both modes, and each passing test-writing lane's test was run
+against the reference solution's modules. Scores marked verified drop the lanes that failed this.
 
 Serving tune (`tune.py`): one container starts vLLM in three settings in turn (FP8 with vLLM's
 default experts, FP8 with Marlin experts, the int4 checkpoint) and measures the cache size from
@@ -294,3 +303,21 @@ with 8 lanes running (about 320 in round 3) and used about 17% of the cache. Lan
 little difference (6/10 at `low`, 7/10 at `medium`). With two lanes per task the per-task changes
 are noise; the total and the first passes of whole-feature are the reading. `lanes.py` now serves
 the int4 model. Cost about $4 (83.5 minutes of the L40S container).
+
+### Run 11, 2026-12-21: loading the passing lanes in a browser
+
+Asked how the lanes could develop, test and verify before handing back, the first question was
+what a pass had verified. The whole-feature check runs the test file the lane wrote. Both passing
+whole-feature builds of round 4 failed to compile their display shader (`it.w === 1` in one, an
+assignment to a `let` in the other). Then every passing lane of rounds 2 to 4 that edited
+`game.js` was loaded, with the two unedited base refs as controls (both load clean), and every
+passing new-file-test lane's test was run against the reference modules.
+
+| round | checks' score | verified | lanes dropped |
+|---|---|---|---|
+| 2 | 5/20 | 3/20 | `022140b814df` (shader), `7818786f6834` (test never fails) |
+| 3 | 11/20 | 8/20 | `3bf594c2691d` (undefined `rng`), `b27dac8c6e77` (buffer usage), `56d2437796ef` (shader) |
+| 4 | 13/20 | 10/20 | `3200584f13aa`, `762839f0d1a4` (shaders), `8273fe28c917` (script error) |
+
+`node --check` passed all of them: WGSL sits in template strings, and it parses these `.js` files
+as scripts rather than modules. Cost: nothing on Modal.
