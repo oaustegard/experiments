@@ -870,3 +870,5 @@ def test_gate_command_that_would_run_nothing_is_empty():
 
     assert lanes.gate_command("a" * 40, ["tests/data.json"], "") == ""
     assert lanes.gate_command("a" * 40, ["tests/data.json"], "make t").endswith("&& { make t; }")
+    # a caller's check does not replace the test lane's tests: both must pass
+    assert "python -m pytest -q tests/test_f.py && { make t; }" in lanes.gate_command("a" * 40, ["tests/test_f.py"], "make t")

@@ -753,14 +753,15 @@ def make_sandbox():
 
 def gate_command(tests_sha, test_files, check):
     """The command an implementer may not stop against: the test lane's files put back as that lane
-    wrote them (so editing them does not help), run by the caller's check, or by pytest or node."""
+    wrote them (so editing them does not help), run with pytest or node, then the caller's check.
+    "" when there is nothing to run."""
     q = [shlex.quote(f) for f in test_files]
     restore = f"git checkout -q {tests_sha} -- {' '.join(q)}" if q else "true"
-    if check:
-        return f"{restore} && {{ {check}; }}"
     py = [f for f in q if f.strip("'").endswith(".py")]
     js = [f for f in q if re.search(r"\.[cm]?js'?$", f)]
     runs = ([f"python -m pytest -q {' '.join(py)}"] if py else []) + ([f"node --test {' '.join(js)}"] if js else [])
+    if check:
+        runs.append(f"{{ {check}; }}")
     return " && ".join([restore, *runs]) if runs else ""
 
 
