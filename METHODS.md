@@ -685,33 +685,34 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
 - **Before concluding that a prompt needs an example, test a rule that says the same
   thing.** Ablating the examples from a prompt shows what is lost without them, but
   the loss may be information that a rule could carry. In `downskill-shots`, removing
-  the examples cost Sonnet 5.6 21 of 96 judgment calls, and a first draft concluded
-  that judgment needs examples. One rule per boundary then scored 96/96 with no
-  examples, against 93/96 with them. Test new wording too, and include items just
+  the examples cost Sonnet 5.6 21 of 96 judgment calls. One added rule per close call
+  between two labels scored 96/96 with no examples, against 93/96 with them. Test new wording too, and include items just
   outside each rule to catch one applied too widely. (`downskill-shots/RESULTS.md`)
 
 - **Check every example in a prompt for a choice it makes without saying so.** A SQL
   example filtered to completed orders with no comment. Sonnet 5.6 and Opus 5.6
   also applied the filter to two questions the example does not cover, in 11 of 12
-  runs; Haiku 5.5 never applied it, even to the question the example mirrors. One
-  rule stating the choice and where it stops fixed all three models. Look at the
-  query as well as the score: one of the two filtered answers was graded correct
-  because it returned the same row. (`downskill-shots/RESULTS.md`)
+  runs; Haiku 5.5 never applied it, even to the question the example mirrors. Nothing
+  in the prompt says whether that extension is wanted. With one rule stating where
+  the filter applies, all three models used it there and on no other question. Read
+  the queries as well as the scores: filtering "revenue by category" returned the
+  same top category, so the score did not show it. (`downskill-shots/RESULTS.md`)
 
 - **DuckDB standing in for PostgreSQL marks some correct SQL as wrong.** It cannot
   parse `FETCH FIRST n ROWS WITH TIES`, and `ROUND(x::numeric, 2)` returns a
   `Decimal` that a float-only comparison does not match. Sonnet 5.6 and Opus 5.6
-  write both. Rewrite the first to `LIMIT n`, convert the second to float, and read
+  write both. Rewrite the first to `LIMIT n` if the
+  fixture has no ties, convert the second to float, and read
   every miss before believing the score. (`downskill-shots/grade.py` does both)
 
 - **A fact list in the prompt is a content filter, in both directions; test the
   step it belongs to by removing it.** Haiku 5.5 rewrites were run with
   a "list the source's facts first" step hidden, visible, supplied or absent. None
   of the 64 invented a technical detail, so the step does not prevent invention. It
-  does change content: a list the model writes
+  does add and drop content: a list the model writes
   itself counts the source's self-description as fact and the rewrite repeats it
-  (8/8), while a list supplied in the prompt is followed so closely that a fact it
-  omitted dropped out of 2 of 8 rewrites. Before keeping a process step, run the arm
+  (16 of 16, against 12 of 16 with no list), while a list supplied in the prompt can carry its omissions over: one that left
+  out "it is launching" gave 2 of 8 rewrites that call the product "in beta". Before keeping a process step, run the arm
   without it; before supplying a list, check it against the source.
   (`downskill-shots/RESULTS.md`, round 3)
 

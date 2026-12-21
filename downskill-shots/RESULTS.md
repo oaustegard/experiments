@@ -45,7 +45,7 @@ The work ran in four rounds, described under Method. Findings are from round 4 u
 6. Sonnet 5.6 and Opus 5.6 extend an example's unexplained choice. The SQL example for "top customers by
    spending" keeps only completed orders and does not say so. Sonnet, in 7/8 runs <!-- @evidence[[round4/summary.json#sonnet-5-6.sql_full_filters_q5]] -->,
    and Opus, in 4/4 <!-- @evidence[[round4/summary.json#opus-5-6.sql_full_filters_q5]] -->, used the filter on that question and also on revenue by category and
-   average order value. Neither used it to count orders. Haiku 5.5 never used it at all.
+   average order value. Nothing in the prompt says whether that is wanted. Neither used it to count orders. Haiku 5.5 never used it at all.
 7. Stating the choice and its limit fixes both faults. As a rule, in three versions of the prompt, it was
    followed on every question about orders in all 60 runs. As a `<reasoning>` line without the rule, it stopped the
    spread on Sonnet and Opus, but Haiku still missed the spending question in 3 of 8 runs
