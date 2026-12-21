@@ -8,6 +8,7 @@ Arms, per task, from the down-skilling skill's own distilled prompts:
 import random
 import re
 import sqlite3
+import subprocess
 import sys
 from pathlib import Path
 
@@ -15,14 +16,16 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import fixture as F  # noqa: E402
 
-SKILL = Path("/home/user/claude-skills/down-skilling/examples")  # skill checkout, d854510..66d1719
+SKILL_REPO = "/home/user/claude-skills"  # needs history back to SKILL_REV
+SKILL_REV = "66d1719"  # the prompts as round 1 ran them; later versions changed sql-generation.md
 # Runs are Agent-tool subagents that read this file; the header keeps them from using tools on the task.
 NO_TOOLS = ("These are your complete task instructions. Use no tools beyond having read this file. "
             "Reply with only the requested output, nothing before or after it.\n\n")
 
 
 def shipped(name: str) -> str:
-    lines = (SKILL / f"{name}.md").read_text().splitlines()
+    lines = subprocess.run(["git", "-C", SKILL_REPO, "show", f"{SKILL_REV}:down-skilling/examples/{name}.md"],
+                           capture_output=True, text=True, check=True).stdout.splitlines()
     start = lines.index("```xml") + 1
     end = next(i for i in range(len(lines)) if lines[i].startswith("## Why it works")) - 1
     while not lines[end].startswith("```"):
