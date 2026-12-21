@@ -9,14 +9,17 @@
 //    tool call (the whole budget went to thinking), ends the run with an empty final message.
 //    Here a cut reply that made no call is dropped from the context and replaced with a note
 //    that asks for action; a cut reply whose calls were lost gets a note to write in parts.
+//    A reply that stops with no text and no call (the model closed it right after vLLM ended its
+//    thinking at the budget) is replaced by a note that quotes its thinking and asks it to act:
+//    pi would otherwise leave that thinking out of the next request.
 // 3. A run that ends without the RESULT line the prompt asks for gets one note asking it to
 //    finish the task or report, so a lane does not stop silently halfway.
 // Limits come from the environment so the harness can tune them without a rebuild.
 import { createEditToolDefinition, createReadToolDefinition, createWriteToolDefinition } from "@earendil-works/pi-coding-agent";
 
-const MAX_CUT_RETRIES = Number(process.env.PI_LANES_MAX_CUT_RETRIES || 4);
+const MAX_CUT_RETRIES = Number(process.env.PI_LANES_MAX_CUT_RETRIES || 8);
 const MAX_SETTLE_NUDGES = Number(process.env.PI_LANES_MAX_SETTLE_NUDGES || 1);
-const PATH_KEYS = ["file_path", "filePath", "filepath", "file", "filename", "path_to_file"];
+const PATH_KEYS = ["file_path", "filePath", "filepath", "file path", "file", "filename", "path_to_file"];
 
 export function aliasArgs(args) {
   if (!args || typeof args !== "object" || Array.isArray(args)) return args;
@@ -61,6 +64,17 @@ export const CUT_NOTE =
 export const LOST_CALL_NOTE =
   "Your previous reply was cut off at the token limit, so its tool call was incomplete and was not run. " +
   "Repeat it in smaller pieces: write a long file as a first part, then add the rest with further edit calls.";
+export const EMPTY_NOTE =
+  "You finished thinking but your reply had no text and no tool call, so nothing happened. " +
+  "Carry out your plan now: make the next tool call.";
+const PLAN_CHARS = Number(process.env.PI_LANES_PLAN_CHARS || 20000);
+const thinkingOf = (m) => (m?.content || []).filter((c) => c?.type === "thinking").map((c) => c.thinking || "").join("");
+export function emptyNote(thinking) {
+  const t = (thinking || "").trim();
+  if (!t) return EMPTY_NOTE;
+  const kept = t.length > PLAN_CHARS ? "..." + t.slice(-PLAN_CHARS) : t;
+  return `${EMPTY_NOTE}\n\nThis was your thinking in that reply:\n<your-thinking>\n${kept}\n</your-thinking>`;
+}
 export const SETTLE_NOTE =
   "You stopped without the RESULT line. If the task is not finished, continue working on it now with tool calls. " +
   "If it is finished, run the relevant check once more and end with the RESULT line.";
@@ -75,7 +89,20 @@ export default function (pi) {
 
   pi.on("turn_end", async (event) => {
     const m = event.message;
-    if (event.outcome !== "completed" || m?.role !== "assistant" || m.stopReason !== "length") return;
+    if (event.outcome !== "completed" || m?.role !== "assistant") return;
+    if (m.stopReason === "stop" && callsOf(m).length === 0 && !textOf(m).trim()) {
+      // the thinking budget ran out and the model closed its reply. pi leaves a reply with only
+      // thinking out of the next request, so its plan goes into the note instead.
+      if (cutRetries >= MAX_CUT_RETRIES) return;
+      cutRetries++;
+      return {
+        entries: [...event.entries,
+          { type: "context_edit", targetId: event.messageEntryId, replacement: null },
+          { type: "custom_message", customType: "pi-lanes-empty", content: emptyNote(thinkingOf(m)), display: false }],
+        continue: true,
+      };
+    }
+    if (m.stopReason !== "length") return;
     if (callsOf(m).length === 0) {
       if (cutRetries >= MAX_CUT_RETRIES) return;
       cutRetries++;

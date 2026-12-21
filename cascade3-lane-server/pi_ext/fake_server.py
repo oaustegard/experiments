@@ -9,6 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 SCRIPT = [
     {"reasoning": "planning the whole thing " * 50, "finish": "length"},
+    {"reasoning": "a plan", "finish": "stop"},
     {"reasoning": "read it", "call": ("read", {"file_path": "a.txt"}), "finish": "tool_calls"},
     {"call": ("edit", {"filePath": "a.txt", "old_string": "hello", "new_string": "bye"}), "finish": "tool_calls"},
     {"call": ("write", {"file_path": "b.txt", "content": "new file\n"}), "finish": "tool_calls"},

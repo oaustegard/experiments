@@ -1,0 +1,1010 @@
+{
+ "label": "r1",
+ "started": 1797817311.8688817,
+ "attempts": 2,
+ "url": "https://oaustegard--pi-lanes-front.us-east.modal.run",
+ "tasks": [
+  {
+   "name": "whole-feature",
+   "job_ids": [
+    "829165405145",
+    "43da2b75fc84"
+   ]
+  },
+  {
+   "name": "pure-logic",
+   "job_ids": [
+    "180b8bd3e889",
+    "42694f2b9fa1"
+   ]
+  },
+  {
+   "name": "extract-maze",
+   "job_ids": [
+    "bee0f5fb704e",
+    "c0b3e7f78668"
+   ]
+  },
+  {
+   "name": "pure-logic-v2",
+   "job_ids": [
+    "0e35abaeea0a",
+    "941c8955d18a"
+   ]
+  },
+  {
+   "name": "new-file-place",
+   "job_ids": [
+    "3c167dc86178",
+    "40d58d4ca971"
+   ]
+  },
+  {
+   "name": "new-file-move",
+   "job_ids": [
+    "4a6de33026d0",
+    "a9c23b4dcfbf"
+   ]
+  },
+  {
+   "name": "new-file-test",
+   "job_ids": [
+    "470194be271a",
+    "80a4a9e6eabf"
+   ]
+  },
+  {
+   "name": "edit-shader-items",
+   "job_ids": [
+    "9e10fb0d9f68",
+    "818255c72a82"
+   ]
+  },
+  {
+   "name": "edit-probe-pass",
+   "job_ids": [
+    "cc595d9c7489",
+    "5c05d2d920ec"
+   ]
+  },
+  {
+   "name": "edit-wiring",
+   "job_ids": [
+    "c4bb8069c65a",
+    "e7689edac607"
+   ]
+  }
+ ],
+ "rows": {
+  "829165405145": {
+   "job_id": "829165405145",
+   "role": "implement",
+   "status": "done",
+   "result": "fail",
+   "summary": "piezas: update game.js \u2014 import maze.js, pass OPEN; bump MAX_ITEMS and BUILD; add probe import; wire monsters.",
+   "check_tail": "node:internal/modules/cjs/loader:1433\n  throw err;\n  ^\n\nError: Cannot find module '/tmp/lane-829165405145-i1aeisxe/repo/lantern-maze/run/monsters_test.mjs'\n    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)\n    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)\n    at Function._load (node:internal/modules/cjs/loader:1216:25)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)\n    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:36:49 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v22.24.0",
+   "stop_reason": "toolUse",
+   "timed_out": true,
+   "turns": 50,
+   "tool_calls": {
+    "read": 16,
+    "bash": 34,
+    "write": 5,
+    "edit": 3
+   },
+   "tool_errors": {
+    "edit": 1
+   },
+   "stop_reasons": {
+    "toolUse": 50
+   },
+   "compactions": 2,
+   "usage": {
+    "input": 2511209,
+    "output": 106549
+   },
+   "branch": "lanes/829165405145",
+   "sha": "d0547f857995f855236e24a63812bd37dbbcc135",
+   "diffstat": "5 files changed, 269 insertions(+), 1 deletion(-)",
+   "files": [
+    "draw5b",
+    "imperial.sha256",
+    "lantern-maze/web/game.js",
+    "lantern-maze/web/maze.js",
+    "lantern-maze/web/monsters.js"
+   ],
+   "seconds": 2690.2,
+   "stderr_tail": "",
+   "last_tool_error": "edit: Could not edit file: path>\n/tmp/lane-829165405145-i1aeisxe/repo/lantern-maze/web/monsters.js. Error code: ENOENT.",
+   "exit_code": null,
+   "fetch": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/829165405145.bundle https://oaustegard--pi-lanes-front.us-east.modal.run/bundle/829165405145 && git fetch /tmp/829165405145.bundle lanes/829165405145:lanes/829165405145",
+   "log": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/829165405145.jsonl https://oaustegard--pi-lanes-front.us-east.modal.run/log/829165405145",
+   "final_message": " piezas: update game.js \u2014 import maze.js, pass OPEN; bump MAX_ITEMS and BUILD; add probe import; wire monsters.\n\n",
+   "log_stats": {
+    "replies": 50,
+    "length_stops": 0,
+    "max_reply_out": 8509,
+    "last": {
+     "stop": "toolUse",
+     "out": 307,
+     "tools": [
+      "bash"
+     ],
+     "text_chars": 0,
+     "thinking_chars": 806
+    }
+   }
+  },
+  "43da2b75fc84": {
+   "job_id": "43da2b75fc84",
+   "role": "implement",
+   "status": "done",
+   "result": "fail",
+   "summary": "I've read the key files. Now let me look at the shapes/raster helpers to understand the item buffer encoding (the `.w` code channel).",
+   "check_tail": "node:internal/modules/cjs/loader:1433\n  throw err;\n  ^\n\nError: Cannot find module '/tmp/lane-43da2b75fc84-qqcj4x8x/repo/lantern-maze/run/monsters_test.mjs'\n    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)\n    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)\n    at Function._load (node:internal/modules/cjs/loader:1216:25)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)\n    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:36:49 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v22.24.0",
+   "stop_reason": "stop",
+   "exit_code": 0,
+   "turns": 13,
+   "tool_calls": {
+    "ls": 1,
+    "read": 13,
+    "bash": 3
+   },
+   "stop_reasons": {
+    "toolUse": 11,
+    "stop": 2
+   },
+   "usage": {
+    "input": 360507,
+    "output": 18448
+   },
+   "seconds": 1169.2,
+   "stderr_tail": "",
+   "last_tool_error": "",
+   "log": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/43da2b75fc84.jsonl https://oaustegard--pi-lanes-front.us-east.modal.run/log/43da2b75fc84",
+   "final_message": "I've read the key files. Now let me look at the shapes/raster helpers to understand the item buffer encoding (the `.w` code channel).\n\n",
+   "log_stats": {
+    "replies": 13,
+    "length_stops": 0,
+    "max_reply_out": 8194,
+    "last": {
+     "stop": "stop",
+     "out": 8194,
+     "tools": [],
+     "text_chars": 0,
+     "thinking_chars": 27976
+    }
+   }
+  },
+  "180b8bd3e889": {
+   "job_id": "180b8bd3e889",
+   "role": "implement",
+   "status": "done",
+   "result": "fail",
+   "summary": "(copying repo to /tmp for scratch, untouched)",
+   "check_tail": "node:internal/modules/cjs/loader:1433\n  throw err;\n  ^\n\nError: Cannot find module '/tmp/lane-180b8bd3e889-oyxammzv/repo/lantern-maze/run/monsters_test.mjs'\n    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)\n    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)\n    at Function._load (node:internal/modules/cjs/loader:1216:25)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)\n    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:36:49 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v22.24.0",
+   "stop_reason": "toolUse",
+   "timed_out": true,
+   "turns": 23,
+   "tool_calls": {
+    "read": 10,
+    "bash": 20
+   },
+   "tool_errors": {
+    "bash": 3
+   },
+   "stop_reasons": {
+    "toolUse": 23
+   },
+   "usage": {
+    "input": 1066290,
+    "output": 37691
+   },
+   "seconds": 2074.0,
+   "stderr_tail": "",
+   "last_tool_error": "bash: file:///tmp/scratch/web_game.mjs:55\n  const c = 1 / n, t = WT, b = 1.6 * WT, rects = [];\n                       ^\n\nReferenceError: WT is not defined\n    at Module.make (file:///tmp/scratch/web_game.mjs:55:24)\n    at [eval]:9:19\n\nNode.js v22.24.0\n\n\nCommand exited with code 1",
+   "exit_code": null,
+   "log": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/180b8bd3e889.jsonl https://oaustegard--pi-lanes-front.us-east.modal.run/log/180b8bd3e889",
+   "final_message": "(copying repo to /tmp for scratch, untouched)\n\n",
+   "log_stats": {
+    "replies": 23,
+    "length_stops": 0,
+    "max_reply_out": 8385,
+    "last": {
+     "stop": "toolUse",
+     "out": 8270,
+     "tools": [
+      "read"
+     ],
+     "text_chars": 0,
+     "thinking_chars": 29224
+    }
+   }
+  },
+  "42694f2b9fa1": {
+   "job_id": "42694f2b9fa1",
+   "role": "implement",
+   "status": "done",
+   "result": "fail",
+   "check_tail": "node:internal/modules/cjs/loader:1433\n  throw err;\n  ^\n\nError: Cannot find module '/tmp/lane-42694f2b9fa1-rn_81ubd/repo/lantern-maze/run/monsters_test.mjs'\n    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)\n    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)\n    at Function._load (node:internal/modules/cjs/loader:1216:25)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)\n    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:36:49 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v22.24.0",
+   "stop_reason": "stop",
+   "exit_code": 0,
+   "turns": 11,
+   "tool_calls": {
+    "bash": 5,
+    "read": 6
+   },
+   "stop_reasons": {
+    "toolUse": 9,
+    "stop": 2
+   },
+   "usage": {
+    "input": 224012,
+    "output": 26180
+   },
+   "seconds": 1536.6,
+   "stderr_tail": "",
+   "last_tool_error": "",
+   "log": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/42694f2b9fa1.jsonl https://oaustegard--pi-lanes-front.us-east.modal.run/log/42694f2b9fa1",
+   "final_message": "",
+   "log_stats": {
+    "replies": 11,
+    "length_stops": 0,
+    "max_reply_out": 8336,
+    "last": {
+     "stop": "stop",
+     "out": 8194,
+     "tools": [],
+     "text_chars": 0,
+     "thinking_chars": 30885
+    }
+   }
+  },
+  "bee0f5fb704e": {
+   "job_id": "bee0f5fb704e",
+   "role": "implement",
+   "status": "done",
+   "result": "fail",
+   "summary": "Let me view the exact lines of the maze section and check for any tests directory.",
+   "check_tail": "node:internal/modules/esm/resolve:275\n    throw new ERR_MODULE_NOT_FOUND(\n          ^\n\nError [ERR_MODULE_NOT_FOUND]: Cannot find module '/tmp/lane-bee0f5fb704e-l06vvz84/repo/lantern-maze/web/maze.js' imported from /tmp/lane-bee0f5fb704e-l06vvz84/repo/[eval]\n    at finalizeResolution (node:internal/modules/esm/resolve:275:11)\n    at moduleResolve (node:internal/modules/esm/resolve:865:10)\n    at defaultResolve (node:internal/modules/esm/resolve:989:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:747:20)\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:724:38)\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:320:38)\n    at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:680:36)\n    at TracingChannel.tracePromise (node:diagnostics_channel:350:14)\n    at ModuleLoader.import (node:internal/modules/esm/loader:679:21)\n    at importModuleDynamically (node:internal/process/execution:381:33) {\n  code: 'ERR_MODULE_NOT_FOUND',\n  url: 'file:///tmp/lane-bee0f5fb704e-l06vvz84/repo/lantern-maze/web/maze.js'\n}\n\nNode.js v22.24.0",
+   "stop_reason": "toolUse",
+   "timed_out": true,
+   "turns": 7,
+   "tool_calls": {
+    "glob": 1,
+    "read": 3,
+    "bash": 7,
+    "grep": 2
+   },
+   "tool_errors": {
+    "glob": 1,
+    "read": 1
+   },
+   "stop_reasons": {
+    "toolUse": 7
+   },
+   "usage": {
+    "input": 67685,
+    "output": 10553
+   },
+   "seconds": 1189.7,
+   "stderr_tail": "",
+   "last_tool_error": "read: EISDIR: illegal operation on a directory, read",
+   "exit_code": null,
+   "log": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/bee0f5fb704e.jsonl https://oaustegard--pi-lanes-front.us-east.modal.run/log/bee0f5fb704e",
+   "final_message": "Let me view the exact lines of the maze section and check for any tests directory.\n\n\n",
+   "log_stats": {
+    "replies": 7,
+    "length_stops": 0,
+    "max_reply_out": 8385,
+    "last": {
+     "stop": "toolUse",
+     "out": 8385,
+     "tools": [
+      "read",
+      "bash"
+     ],
+     "text_chars": 85,
+     "thinking_chars": 26203
+    }
+   }
+  },
+  "c0b3e7f78668": {
+   "job_id": "c0b3e7f78668",
+   "role": "implement",
+   "status": "done",
+   "result": "fail",
+   "check_tail": "node:internal/modules/esm/resolve:275\n    throw new ERR_MODULE_NOT_FOUND(\n          ^\n\nError [ERR_MODULE_NOT_FOUND]: Cannot find module '/tmp/lane-c0b3e7f78668-bc20mpe9/repo/lantern-maze/web/maze.js' imported from /tmp/lane-c0b3e7f78668-bc20mpe9/repo/[eval]\n    at finalizeResolution (node:internal/modules/esm/resolve:275:11)\n    at moduleResolve (node:internal/modules/esm/resolve:865:10)\n    at defaultResolve (node:internal/modules/esm/resolve:989:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:747:20)\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:724:38)\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:320:38)\n    at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:680:36)\n    at TracingChannel.tracePromise (node:diagnostics_channel:350:14)\n    at ModuleLoader.import (node:internal/modules/esm/loader:679:21)\n    at importModuleDynamically (node:internal/process/execution:381:33) {\n  code: 'ERR_MODULE_NOT_FOUND',\n  url: 'file:///tmp/lane-c0b3e7f78668-bc20mpe9/repo/lantern-maze/web/maze.js'\n}\n\nNode.js v22.24.0",
+   "stop_reason": "toolUse",
+   "timed_out": true,
+   "turns": 20,
+   "tool_calls": {
+    "bash": 18,
+    "read": 2,
+    "glob": 1
+   },
+   "tool_errors": {
+    "glob": 1,
+    "bash": 1
+   },
+   "stop_reasons": {
+    "toolUse": 20
+   },
+   "usage": {
+    "input": 474275,
+    "output": 13707
+   },
+   "seconds": 1188.4,
+   "stderr_tail": "",
+   "last_tool_error": "bash: // Renders game states to results/*.png in headless Chromium (SwiftShader WebGPU), from the page itself.\n//   python3 -m http.server 8765 --bind 127.0.0.1 --directory <experiments repo root> &\n//   NODE_PATH=$(npm root -g) node lantern-maze/run/still.mjs [N=256] [res=640]\nimport { createRequire } from \"node:module\";\nimport { mkdirSync, writeFileSync } from \"node:fs\";\nimport { fileURLToPath } from \"node:url\";\nimport { dirname, join } from \"node:path\";\nconst { chromium } = createRequire(impo",
+   "exit_code": null,
+   "log": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/c0b3e7f78668.jsonl https://oaustegard--pi-lanes-front.us-east.modal.run/log/c0b3e7f78668",
+   "final_message": "",
+   "log_stats": {
+    "replies": 20,
+    "length_stops": 0,
+    "max_reply_out": 4540,
+    "last": {
+     "stop": "toolUse",
+     "out": 279,
+     "tools": [
+      "bash"
+     ],
+     "text_chars": 0,
+     "thinking_chars": 518
+    }
+   }
+  },
+  "0e35abaeea0a": {
+   "job_id": "0e35abaeea0a",
+   "role": "implement",
+   "status": "done",
+   "result": "fail",
+   "summary": "My replacement dropped `function paintWalls(maze, pe, ps) {`. Restoring it:",
+   "check_tail": "node:internal/modules/cjs/loader:1433\n  throw err;\n  ^\n\nError: Cannot find module '/tmp/lane-0e35abaeea0a-xq2pvrpi/repo/lantern-maze/run/monsters_test.mjs'\n    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)\n    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)\n    at Function._load (node:internal/modules/cjs/loader:1216:25)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)\n    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:36:49 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v22.24.0",
+   "stop_reason": "toolUse",
+   "timed_out": true,
+   "turns": 27,
+   "tool_calls": {
+    "bash": 13,
+    "read": 11,
+    "edit": 4
+   },
+   "tool_errors": {
+    "read": 1
+   },
+   "stop_reasons": {
+    "toolUse": 26,
+    "stop": 1
+   },
+   "usage": {
+    "input": 1039266,
+    "output": 48484
+   },
+   "branch": "lanes/0e35abaeea0a",
+   "sha": "1c0afc4ffd084ad29bc61650e5d27e5960f017e7",
+   "diffstat": "1 file changed, 3 insertions(+), 74 deletions(-)",
+   "files": [
+    "lantern-maze/web/game.js"
+   ],
+   "seconds": 2089.4,
+   "stderr_tail": "",
+   "last_tool_error": "read: ENOENT: no such file or directory, access '/tmp/lane-0e35abaeea0a-xq2pvrpi/repo/lantern-maze/index.html'",
+   "exit_code": null,
+   "fetch": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/0e35abaeea0a.bundle https://oaustegard--pi-lanes-front.us-east.modal.run/bundle/0e35abaeea0a && git fetch /tmp/0e35abaeea0a.bundle lanes/0e35abaeea0a:lanes/0e35abaeea0a",
+   "log": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/0e35abaeea0a.jsonl https://oaustegard--pi-lanes-front.us-east.modal.run/log/0e35abaeea0a",
+   "final_message": "My replacement dropped `function paintWalls(maze, pe, ps) {`. Restoring it:\n\n",
+   "log_stats": {
+    "replies": 27,
+    "length_stops": 0,
+    "max_reply_out": 8365,
+    "last": {
+     "stop": "toolUse",
+     "out": 262,
+     "tools": [
+      "edit"
+     ],
+     "text_chars": 77,
+     "thinking_chars": 331
+    }
+   }
+  },
+  "941c8955d18a": {
+   "job_id": "941c8955d18a",
+   "role": "implement",
+   "status": "done",
+   "result": "fail",
+   "summary": "Requirements are clear. Now let me verify the maze corner facts empirically (diameters, dead-ends far out) before writing generators.",
+   "check_tail": "node:internal/modules/cjs/loader:1433\n  throw err;\n  ^\n\nError: Cannot find module '/tmp/lane-941c8955d18a-7pxsaut9/repo/lantern-maze/run/monsters_test.mjs'\n    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)\n    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)\n    at Function._load (node:internal/modules/cjs/loader:1216:25)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)\n    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:36:49 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v22.24.0",
+   "stop_reason": "toolUse",
+   "timed_out": true,
+   "turns": 13,
+   "tool_calls": {
+    "bash": 13,
+    "read": 9
+   },
+   "tool_errors": {
+    "read": 1,
+    "bash": 1
+   },
+   "stop_reasons": {
+    "toolUse": 13
+   },
+   "usage": {
+    "input": 381340,
+    "output": 44636
+   },
+   "seconds": 2075.4,
+   "stderr_tail": "",
+   "last_tool_error": "bash: [eval]:24\n  const de=[...Array(n*n).keys()].filter(k=>Math.floor(k/n)!==undefined&& (()=>{const x=k%n,y=Math.floor(k/n);let c=0;if(x<n-1&&!(m.walls[k]&1))c++;if(x>0&&!(m.walls[k-1]&1))c++;if(y<n-1&&!(m.walls[k]&2))c++;if(y>0&&!(m.walls[k-n]&2))c++;return c===1})());const far=m.dist[e];\n                                                                                                                                                                                                               ",
+   "exit_code": null,
+   "log": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/941c8955d18a.jsonl https://oaustegard--pi-lanes-front.us-east.modal.run/log/941c8955d18a",
+   "final_message": "Requirements are clear. Now let me verify the maze corner facts empirically (diameters, dead-ends far out) before writing generators.\n\n",
+   "log_stats": {
+    "replies": 13,
+    "length_stops": 0,
+    "max_reply_out": 9226,
+    "last": {
+     "stop": "toolUse",
+     "out": 951,
+     "tools": [
+      "bash"
+     ],
+     "text_chars": 0,
+     "thinking_chars": 0
+    }
+   }
+  },
+  "3c167dc86178": {
+   "job_id": "3c167dc86178",
+   "role": "implement",
+   "status": "done",
+   "result": "fail",
+   "summary": "I can't read more directly. Let me probe the sibling lanes to see if any already has monsters_place.js \u2014 they look like the same task, but I'll treat them as read-only evidence only.",
+   "check_tail": "node:internal/modules/esm/resolve:275\n    throw new ERR_MODULE_NOT_FOUND(\n          ^\n\nError [ERR_MODULE_NOT_FOUND]: Cannot find module '/tmp/lane-3c167dc86178-r0y0j3j9/repo/lantern-maze/web/monsters_place.js' imported from /tmp/lane-3c167dc86178-r0y0j3j9/repo/[eval1]\n    at finalizeResolution (node:internal/modules/esm/resolve:275:11)\n    at moduleResolve (node:internal/modules/esm/resolve:865:10)\n    at defaultResolve (node:internal/modules/esm/resolve:989:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:747:20)\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:724:38)\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:320:38)\n    at ModuleJob._link (node:internal/modules/esm/module_job:182:49) {\n  code: 'ERR_MODULE_NOT_FOUND',\n  url: 'file:///tmp/lane-3c167dc86178-r0y0j3j9/repo/lantern-maze/web/monsters_place.js'\n}\n\nNode.js v22.24.0",
+   "stop_reason": "toolUse",
+   "timed_out": true,
+   "turns": 13,
+   "tool_calls": {
+    "read": 6,
+    "bash": 13
+   },
+   "tool_errors": {
+    "bash": 1
+   },
+   "stop_reasons": {
+    "toolUse": 13
+   },
+   "usage": {
+    "input": 275817,
+    "output": 27634
+   },
+   "seconds": 1790.5,
+   "stderr_tail": "",
+   "last_tool_error": "bash: (no output)\n\nCommand exited with code 2",
+   "exit_code": null,
+   "log": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/3c167dc86178.jsonl https://oaustegard--pi-lanes-front.us-east.modal.run/log/3c167dc86178",
+   "final_message": "I can't read more directly. Let me probe the sibling lanes to see if any already has monsters_place.js \u2014 they look like the same task, but I'll treat them as read-only evidence only.\n\n",
+   "log_stats": {
+    "replies": 13,
+    "length_stops": 0,
+    "max_reply_out": 8336,
+    "last": {
+     "stop": "toolUse",
+     "out": 8319,
+     "tools": [
+      "bash"
+     ],
+     "text_chars": 184,
+     "thinking_chars": 29559
+    }
+   }
+  },
+  "40d58d4ca971": {
+   "job_id": "40d58d4ca971",
+   "role": "implement",
+   "status": "done",
+   "result": "fail",
+   "check_tail": "node:internal/modules/esm/resolve:275\n    throw new ERR_MODULE_NOT_FOUND(\n          ^\n\nError [ERR_MODULE_NOT_FOUND]: Cannot find module '/tmp/lane-40d58d4ca971-4_jvjlk5/repo/lantern-maze/web/monsters_place.js' imported from /tmp/lane-40d58d4ca971-4_jvjlk5/repo/[eval1]\n    at finalizeResolution (node:internal/modules/esm/resolve:275:11)\n    at moduleResolve (node:internal/modules/esm/resolve:865:10)\n    at defaultResolve (node:internal/modules/esm/resolve:989:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:747:20)\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:724:38)\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:320:38)\n    at ModuleJob._link (node:internal/modules/esm/module_job:182:49) {\n  code: 'ERR_MODULE_NOT_FOUND',\n  url: 'file:///tmp/lane-40d58d4ca971-4_jvjlk5/repo/lantern-maze/web/monsters_place.js'\n}\n\nNode.js v22.24.0",
+   "stop_reason": "toolUse",
+   "timed_out": true,
+   "turns": 10,
+   "tool_calls": {
+    "read": 10,
+    "bash": 5
+   },
+   "tool_errors": {
+    "read": 1
+   },
+   "stop_reasons": {
+    "toolUse": 10
+   },
+   "usage": {
+    "input": 167262,
+    "output": 25094
+   },
+   "seconds": 1785.9,
+   "stderr_tail": "",
+   "last_tool_error": "read: EISDIR: illegal operation on a directory, read",
+   "exit_code": null,
+   "log": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/40d58d4ca971.jsonl https://oaustegard--pi-lanes-front.us-east.modal.run/log/40d58d4ca971",
+   "final_message": "",
+   "log_stats": {
+    "replies": 10,
+    "length_stops": 0,
+    "max_reply_out": 8309,
+    "last": {
+     "stop": "toolUse",
+     "out": 6612,
+     "tools": [
+      "bash"
+     ],
+     "text_chars": 0,
+     "thinking_chars": 22677
+    }
+   }
+  },
+  "4a6de33026d0": {
+   "job_id": "4a6de33026d0",
+   "role": "implement",
+   "status": "done",
+   "result": "fail",
+   "summary": "Now I'll write `monsters_move.js` in two parts. Part 1: helpers and constants.",
+   "check_tail": "file:///tmp/lane-4a6de33026d0-w62vmgso/repo/[eval1]:11\nM.stepMonsters(lit, m, 0, [1.0], 0.5, 1, R);\n  ^\n\nTypeError: M.stepMonsters is not a function\n    at file:///tmp/lane-4a6de33026d0-w62vmgso/repo/[eval1]:11:3\n    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:282:26)\n    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:278:20)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)\n\nNode.js v22.24.0",
+   "stop_reason": "toolUse",
+   "timed_out": true,
+   "turns": 11,
+   "tool_calls": {
+    "read": 7,
+    "bash": 8
+   },
+   "stop_reasons": {
+    "toolUse": 10,
+    "stop": 1
+   },
+   "usage": {
+    "input": 163521,
+    "output": 27436
+   },
+   "branch": "lanes/4a6de33026d0",
+   "sha": "4083ee8e7550f828f614e8f45fd1ea8aa50bd0a9",
+   "diffstat": "1 file changed, 42 insertions(+)",
+   "files": [
+    "lantern-maze/web/monsters_move.js"
+   ],
+   "seconds": 1791.3,
+   "stderr_tail": "",
+   "last_tool_error": "",
+   "exit_code": null,
+   "fetch": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/4a6de33026d0.bundle https://oaustegard--pi-lanes-front.us-east.modal.run/bundle/4a6de33026d0 && git fetch /tmp/4a6de33026d0.bundle lanes/4a6de33026d0:lanes/4a6de33026d0",
+   "log": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/4a6de33026d0.jsonl https://oaustegard--pi-lanes-front.us-east.modal.run/log/4a6de33026d0",
+   "final_message": "Now I'll write `monsters_move.js` in two parts. Part 1: helpers and constants.\n\n",
+   "log_stats": {
+    "replies": 11,
+    "length_stops": 0,
+    "max_reply_out": 8295,
+    "last": {
+     "stop": "toolUse",
+     "out": 739,
+     "tools": [
+      "bash"
+     ],
+     "text_chars": 80,
+     "thinking_chars": 357
+    }
+   }
+  },
+  "a9c23b4dcfbf": {
+   "job_id": "a9c23b4dcfbf",
+   "role": "implement",
+   "status": "done",
+   "result": "fail",
+   "check_tail": "node:internal/modules/esm/resolve:275\n    throw new ERR_MODULE_NOT_FOUND(\n          ^\n\nError [ERR_MODULE_NOT_FOUND]: Cannot find module '/tmp/lane-a9c23b4dcfbf-p34x8clv/repo/lantern-maze/web/monsters_move.js' imported from /tmp/lane-a9c23b4dcfbf-p34x8clv/repo/[eval1]\n    at finalizeResolution (node:internal/modules/esm/resolve:275:11)\n    at moduleResolve (node:internal/modules/esm/resolve:865:10)\n    at defaultResolve (node:internal/modules/esm/resolve:989:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:747:20)\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:724:38)\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:320:38)\n    at ModuleJob._link (node:internal/modules/esm/module_job:182:49) {\n  code: 'ERR_MODULE_NOT_FOUND',\n  url: 'file:///tmp/lane-a9c23b4dcfbf-p34x8clv/repo/lantern-maze/web/monsters_move.js'\n}\n\nNode.js v22.24.0",
+   "stop_reason": "toolUse",
+   "timed_out": true,
+   "turns": 11,
+   "tool_calls": {
+    "read": 6,
+    "bash": 12
+   },
+   "tool_errors": {
+    "read": 2
+   },
+   "stop_reasons": {
+    "toolUse": 10,
+    "stop": 1
+   },
+   "usage": {
+    "input": 152171,
+    "output": 24451
+   },
+   "seconds": 1783.2,
+   "stderr_tail": "",
+   "last_tool_error": "read: ENOENT: no such file or directory, access '/tmp/lane-a9c23b4dcfbf-p34x8clv/repo/lantern-maze/web/monsters_place.js'",
+   "exit_code": null,
+   "log": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/a9c23b4dcfbf.jsonl https://oaustegard--pi-lanes-front.us-east.modal.run/log/a9c23b4dcfbf",
+   "final_message": "",
+   "log_stats": {
+    "replies": 11,
+    "length_stops": 0,
+    "max_reply_out": 8194,
+    "last": {
+     "stop": "toolUse",
+     "out": 5279,
+     "tools": [
+      "bash"
+     ],
+     "text_chars": 0,
+     "thinking_chars": 18546
+    }
+   }
+  },
+  "470194be271a": {
+   "job_id": "470194be271a",
+   "role": "implement",
+   "status": "done",
+   "result": "fail",
+   "summary": "Test style for the repo is `run/ui_test.mjs` using `node:assert`-free `ok`-helper logging; the task instead requires a plain node:assert test in `run/monsters_test.mjs`. Let me check the parser/node context, then look at the remaining two runner files for house style.",
+   "check_tail": "node:internal/modules/cjs/loader:1433\n  throw err;\n  ^\n\nError: Cannot find module '/tmp/lane-470194be271a-ren4anga/repo/lantern-maze/run/monsters_test.mjs'\n    at node:internal/modules/cjs/loader:1430:15\n    at node:internal/main/check_syntax:33:20 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v22.24.0",
+   "stop_reason": "toolUse",
+   "timed_out": true,
+   "turns": 10,
+   "tool_calls": {
+    "bash": 7,
+    "read": 7
+   },
+   "tool_errors": {
+    "read": 1
+   },
+   "stop_reasons": {
+    "toolUse": 9,
+    "stop": 1
+   },
+   "usage": {
+    "input": 115720,
+    "output": 23472
+   },
+   "seconds": 1786.2,
+   "stderr_tail": "",
+   "last_tool_error": "read: EISDIR: illegal operation on a directory, read",
+   "exit_code": null,
+   "log": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/470194be271a.jsonl https://oaustegard--pi-lanes-front.us-east.modal.run/log/470194be271a",
+   "final_message": "Test style for the repo is `run/ui_test.mjs` using `node:assert`-free `ok`-helper logging; the task instead requires a plain node:assert test in `run/monsters_test.mjs`. Let me check the parser/node context, then look at the remaining two runner files for house style.\n\n\n",
+   "log_stats": {
+    "replies": 10,
+    "length_stops": 0,
+    "max_reply_out": 8405,
+    "last": {
+     "stop": "toolUse",
+     "out": 8405,
+     "tools": [
+      "bash",
+      "bash"
+     ],
+     "text_chars": 271,
+     "thinking_chars": 30005
+    }
+   }
+  },
+  "80a4a9e6eabf": {
+   "job_id": "80a4a9e6eabf",
+   "role": "implement",
+   "status": "done",
+   "result": "fail",
+   "summary": "Let me look at the reciprocal-hrc-wgsl scenes.js PAINT_N import and game.js's level config, and test the maze module locally to understand its data (dist/far/pickups):",
+   "check_tail": "node:internal/modules/cjs/loader:1433\n  throw err;\n  ^\n\nError: Cannot find module '/tmp/lane-80a4a9e6eabf-khz60zd2/repo/lantern-maze/run/monsters_test.mjs'\n    at node:internal/modules/cjs/loader:1430:15\n    at node:internal/main/check_syntax:33:20 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v22.24.0",
+   "stop_reason": "toolUse",
+   "timed_out": true,
+   "turns": 7,
+   "tool_calls": {
+    "read": 3,
+    "bash": 9
+   },
+   "stop_reasons": {
+    "toolUse": 7
+   },
+   "usage": {
+    "input": 91870,
+    "output": 27028
+   },
+   "seconds": 1786.9,
+   "stderr_tail": "",
+   "last_tool_error": "",
+   "exit_code": null,
+   "log": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/80a4a9e6eabf.jsonl https://oaustegard--pi-lanes-front.us-east.modal.run/log/80a4a9e6eabf",
+   "final_message": "Let me look at the reciprocal-hrc-wgsl scenes.js PAINT_N import and game.js's level config, and test the maze module locally to understand its data (dist/far/pickups):\n\n",
+   "log_stats": {
+    "replies": 7,
+    "length_stops": 0,
+    "max_reply_out": 8618,
+    "last": {
+     "stop": "toolUse",
+     "out": 8618,
+     "tools": [
+      "bash"
+     ],
+     "text_chars": 169,
+     "thinking_chars": 28507
+    }
+   }
+  },
+  "9e10fb0d9f68": {
+   "job_id": "9e10fb0d9f68",
+   "role": "implement",
+   "status": "done",
+   "result": "fail",
+   "stop_reason": "toolUse",
+   "timed_out": true,
+   "turns": 19,
+   "tool_calls": {
+    "bash": 16,
+    "read": 3
+   },
+   "tool_errors": {
+    "read": 2,
+    "bash": 1
+   },
+   "stop_reasons": {
+    "toolUse": 19
+   },
+   "usage": {
+    "input": 532996,
+    "output": 20544
+   },
+   "seconds": 1788.7,
+   "stderr_tail": "",
+   "last_tool_error": "bash: killing /proc/3146\nkilling /proc/3298\n\n\nCommand exited with code 143",
+   "exit_code": null,
+   "log": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/9e10fb0d9f68.jsonl https://oaustegard--pi-lanes-front.us-east.modal.run/log/9e10fb0d9f68",
+   "final_message": "",
+   "log_stats": {
+    "replies": 19,
+    "length_stops": 0,
+    "max_reply_out": 8284,
+    "last": {
+     "stop": "toolUse",
+     "out": 190,
+     "tools": [
+      "bash"
+     ],
+     "text_chars": 0,
+     "thinking_chars": 0
+    }
+   }
+  },
+  "818255c72a82": {
+   "job_id": "818255c72a82",
+   "role": "implement",
+   "status": "done",
+   "result": "fail",
+   "summary": "Continuing \u2014 I need the details of the file and its dependencies. Let me inspect the key constants and the related display shader in the shared project.",
+   "stop_reason": "toolUse",
+   "timed_out": true,
+   "turns": 6,
+   "tool_calls": {
+    "bash": 6,
+    "read": 5
+   },
+   "stop_reasons": {
+    "toolUse": 5,
+    "stop": 1
+   },
+   "usage": {
+    "input": 89229,
+    "output": 22057
+   },
+   "seconds": 1785.1,
+   "stderr_tail": "",
+   "last_tool_error": "",
+   "exit_code": null,
+   "log": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/818255c72a82.jsonl https://oaustegard--pi-lanes-front.us-east.modal.run/log/818255c72a82",
+   "final_message": "Continuing \u2014 I need the details of the file and its dependencies. Let me inspect the key constants and the related display shader in the shared project.\n\n\n",
+   "log_stats": {
+    "replies": 6,
+    "length_stops": 0,
+    "max_reply_out": 8194,
+    "last": {
+     "stop": "toolUse",
+     "out": 7319,
+     "tools": [
+      "bash",
+      "bash"
+     ],
+     "text_chars": 155,
+     "thinking_chars": 22107
+    }
+   }
+  },
+  "cc595d9c7489": {
+   "job_id": "cc595d9c7489",
+   "role": "implement",
+   "status": "done",
+   "result": "fail",
+   "stop_reason": "toolUse",
+   "timed_out": true,
+   "turns": 12,
+   "tool_calls": {
+    "bash": 11,
+    "read": 9
+   },
+   "tool_errors": {
+    "bash": 1
+   },
+   "stop_reasons": {
+    "toolUse": 12
+   },
+   "usage": {
+    "input": 450838,
+    "output": 25972
+   },
+   "seconds": 1786.8,
+   "stderr_tail": "",
+   "last_tool_error": "bash: none            512G   26G  487G   5% /\nHTTP/2 200 \r\ndate: Mon, 21 Dec 2026 02:08:40 GMT\r\ncontent-type: application/json\r\nHTTP/2 200 \r\nserver: gunicorn\r\netag: \"VWKiR3hR3B4YrCC94yV6Bw\"\r\n\n\nCommand exited with code 2",
+   "exit_code": null,
+   "log": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/cc595d9c7489.jsonl https://oaustegard--pi-lanes-front.us-east.modal.run/log/cc595d9c7489",
+   "final_message": "",
+   "log_stats": {
+    "replies": 12,
+    "length_stops": 0,
+    "max_reply_out": 8308,
+    "last": {
+     "stop": "toolUse",
+     "out": 204,
+     "tools": [
+      "bash"
+     ],
+     "text_chars": 0,
+     "thinking_chars": 582
+    }
+   }
+  },
+  "5c05d2d920ec": {
+   "job_id": "5c05d2d920ec",
+   "role": "implement",
+   "status": "done",
+   "result": "fail",
+   "summary": "Let me check the moon main.js and build.json, plus index.html for how the page is wired:",
+   "stop_reason": "toolUse",
+   "timed_out": true,
+   "turns": 21,
+   "tool_calls": {
+    "bash": 16,
+    "read": 5
+   },
+   "stop_reasons": {
+    "toolUse": 21
+   },
+   "usage": {
+    "input": 804455,
+    "output": 23292
+   },
+   "branch": "lanes/5c05d2d920ec",
+   "sha": "f4980ee70e7c93999a8e307e79d52b1e5c62c35b",
+   "diffstat": "2 files changed, 0 insertions(+), 0 deletions(-)",
+   "files": [
+    "greenlet-3.5.6-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+    "playwright-1.66.1-py3-none-manylinux1_x86_64.whl"
+   ],
+   "seconds": 1794.3,
+   "stderr_tail": "",
+   "last_tool_error": "",
+   "exit_code": null,
+   "fetch": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/5c05d2d920ec.bundle https://oaustegard--pi-lanes-front.us-east.modal.run/bundle/5c05d2d920ec && git fetch /tmp/5c05d2d920ec.bundle lanes/5c05d2d920ec:lanes/5c05d2d920ec",
+   "log": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/5c05d2d920ec.jsonl https://oaustegard--pi-lanes-front.us-east.modal.run/log/5c05d2d920ec",
+   "final_message": "Let me check the moon main.js and build.json, plus index.html for how the page is wired:\n\n",
+   "log_stats": {
+    "replies": 21,
+    "length_stops": 0,
+    "max_reply_out": 8345,
+    "last": {
+     "stop": "toolUse",
+     "out": 8345,
+     "tools": [
+      "bash"
+     ],
+     "text_chars": 90,
+     "thinking_chars": 29558
+    }
+   }
+  },
+  "c4bb8069c65a": {
+   "job_id": "c4bb8069c65a",
+   "role": "implement",
+   "status": "done",
+   "result": "fail",
+   "summary": "The upstream `origin/main` commit has the partner implementation. Let me study the full diff so my wiring can match the documented API.",
+   "stop_reason": "toolUse",
+   "timed_out": true,
+   "turns": 16,
+   "tool_calls": {
+    "read": 10,
+    "bash": 15
+   },
+   "tool_errors": {
+    "read": 3,
+    "bash": 2
+   },
+   "stop_reasons": {
+    "toolUse": 15,
+    "stop": 1
+   },
+   "usage": {
+    "input": 473634,
+    "output": 25535
+   },
+   "seconds": 1789.2,
+   "stderr_tail": "",
+   "last_tool_error": "bash: fatal: ambiguous argument 'bench/lantern-monsters-2': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'\n\n\nCommand exited with code 128",
+   "exit_code": null,
+   "log": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/c4bb8069c65a.jsonl https://oaustegard--pi-lanes-front.us-east.modal.run/log/c4bb8069c65a",
+   "final_message": "The upstream `origin/main` commit has the partner implementation. Let me study the full diff so my wiring can match the documented API.\n\n",
+   "log_stats": {
+    "replies": 16,
+    "length_stops": 0,
+    "max_reply_out": 8194,
+    "last": {
+     "stop": "toolUse",
+     "out": 3350,
+     "tools": [
+      "bash"
+     ],
+     "text_chars": 137,
+     "thinking_chars": 11710
+    }
+   }
+  },
+  "e7689edac607": {
+   "job_id": "e7689edac607",
+   "role": "implement",
+   "status": "done",
+   "result": "fail",
+   "stop_reason": "toolUse",
+   "timed_out": true,
+   "turns": 11,
+   "tool_calls": {
+    "bash": 6,
+    "read": 11,
+    "grep": 1
+   },
+   "tool_errors": {
+    "read": 1
+   },
+   "stop_reasons": {
+    "toolUse": 10,
+    "stop": 1
+   },
+   "usage": {
+    "input": 212922,
+    "output": 21670
+   },
+   "seconds": 1788.8,
+   "stderr_tail": "",
+   "last_tool_error": "read: ENOENT: no such file or directory, access '/tmp/lane-e7689edac607-_px2jfje/repo/lantern-maze/run/monsters_test.mjs'",
+   "exit_code": null,
+   "log": "curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/e7689edac607.jsonl https://oaustegard--pi-lanes-front.us-east.modal.run/log/e7689edac607",
+   "final_message": "",
+   "log_stats": {
+    "replies": 11,
+    "length_stops": 0,
+    "max_reply_out": 8381,
+    "last": {
+     "stop": "toolUse",
+     "out": 8381,
+     "tools": [
+      "bash",
+      "read"
+     ],
+     "text_chars": 0,
+     "thinking_chars": 27976
+    }
+   }
+  }
+ },
+ "table": "| task | baseline | this run | turns | seconds | length stops |\n|---|---|---|---|---|---|\n| whole-feature | 0/3 | 0/2 | 50, 13 | 2690, 1169 | 0, 0 |\n| pure-logic | 0/5 | 0/2 | 23, 11 | 2074, 1537 | 0, 0 |\n| extract-maze | 1/1 | 0/2 | 7, 20 | 1190, 1188 | 0, 0 |\n| pure-logic-v2 | 0/1 | 0/2 | 27, 13 | 2089, 2075 | 0, 0 |\n| new-file-place | 0/2 | 0/2 | 13, 10 | 1790, 1786 | 0, 0 |\n| new-file-move | 1/2 | 0/2 | 11, 11 | 1791, 1783 | 0, 0 |\n| new-file-test | 0/2 | 0/2 | 10, 7 | 1786, 1787 | 0, 0 |\n| edit-shader-items | 0/2 | 0/2 | 19, 6 | 1789, 1785 | 0, 0 |\n| edit-probe-pass | 0/2 | 0/2 | 12, 21 | 1787, 1794 | 0, 0 |\n| edit-wiring | 0/2 | 0/2 | 16, 11 | 1789, 1789 | 0, 0 |\n| **total** | 2/22 | 0/20 | | | |",
+ "score": {
+  "passed": 0,
+  "lanes": 20,
+  "baseline_passed": 2,
+  "baseline_lanes": 22
+ }
+}

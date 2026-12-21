@@ -44,6 +44,7 @@ environment variables, never on a command line.
 Deploy, from this directory, through claude-workspace's relay:
   python3 /home/user/claude-workspace/scripts/modal_relay.py --dir . -- deploy lanes.py
 """
+import json
 import os
 import re
 import time
@@ -87,8 +88,11 @@ JOB_ID = r"[0-9a-f]{12}"
 MAX_OUT = 32768
 # Thinking per reply is capped by vLLM's thinking_token_budget (pi sends the budget of the
 # thinking level; vLLM forces </think> when it is spent). Without the cap Cascade-3 planned whole
-# solutions in thinking until a reply hit MAX_OUT with no tool call, which ended pi's run.
-THINK_BUDGET = 8192
+# solutions in thinking until a reply hit MAX_OUT with no tool call, which ended pi's run. When
+# the budget runs out vLLM appends THINK_END; a bare </think> made the model end its reply at once
+# with no text and no call, so the string carries a turn toward acting.
+THINK_END = "\n\nI have thought enough. Now I will act on this plan with my next tool call.\n</think>"
+THINK_BUDGET = 4096
 SETTINGS_JSON = ('{"compaction": {"reserveTokens": 40960}, "thinkingBudgets": '
                  f'{{"minimal": 1024, "low": 2048, "medium": {THINK_BUDGET}, "high": 16384}}}}\n')
 EXT_DIR = "/opt/pi-ext"
@@ -119,7 +123,9 @@ PARTS_RULE = f"""- Write a file longer than about 200 lines in parts: create it 
   append the rest with bash (`cat >> FILE <<'EOF'`) or edit calls. One reply, thinking included,
   is cut off at {MAX_OUT} tokens, and a tool call cut off that way is lost.
 - Keep your thinking short and act: read what you need, then write code and run it. Plans made
-  only in thinking are lost when a reply is cut off."""
+  only in thinking are lost when a reply is cut off.
+- Put scratch files and downloads under /tmp, not in the repository: the harness commits every
+  file left in the working tree."""
 READ_ONLY_RULE = """- You can read files and run commands, but do not change, create or delete any file, with
   bash or otherwise; anything you leave in the working tree is discarded."""
 WRITE_TOOLS = "read,bash,edit,write,grep,find,ls"
@@ -266,6 +272,7 @@ SERVE = [
     "--trust-remote-code", "--enable-auto-tool-choice", "--tool-call-parser", "qwen3_coder",
     "--reasoning-parser", "nano_v3", "--reasoning-parser-plugin", f"{MP}/scripts/nano_v3_reasoning_parser.py",
     "--generation-config", "vllm",
+    "--reasoning-config", json.dumps({"reasoning_start_str": "<think>", "reasoning_end_str": THINK_END}),
 ]
 INSTRUCTIONS = """pi-lanes runs coding tasks in parallel "lanes": each is a pi coding agent on
 Nemotron-Labs Cascade-3 (an open 30B mixture-of-experts model; NVIDIA reports 75.7 on
@@ -625,6 +632,18 @@ class Lanes:
     def ping(self) -> dict:
         return {"ready_s": self.ready_s, "jobs": len(self.jobs), "private_clone_token": bool(self.gh_token)}
 
+    @modal.method()
+    def status(self, lines: int = 40, grep: str = "") -> dict:
+        """The worker's state and the last lines of the vLLM server log (throughput, KV cache use,
+        errors), optionally only lines containing `grep`."""
+        with open("/tmp/vllm.log", errors="replace") as f:
+            log = f.read().splitlines()
+        if grep:
+            log = [ln for ln in log if grep in ln]
+        running = [j for j, v in self.jobs.items() if v.get("status") in ("queued", "running")]
+        return {"ready_s": self.ready_s, "uptime_s": round(time.time() - self.t0), "running": running,
+                "vllm_log": "\n".join(log[-max(1, min(lines, 400)):])[-20000:]}
+
 
 def make_sandbox():
     import subprocess
@@ -845,6 +864,12 @@ def front():
             await cool_down.spawn.aio(min(hours, 12))
         await worker.ping.spawn.aio()
         return json.dumps({"starting": True, "keep_warm_hours": min(hours, 12) if hours > 0 else 0})
+
+    @mcp.tool()
+    async def server_status(lines: int = 40, grep: str = "") -> str:
+        """The GPU worker's uptime, running jobs and the tail of its vLLM log (throughput, KV cache
+        use, errors); grep keeps only lines containing that text. Starts the GPU if it is off."""
+        return json.dumps(await worker.status.remote.aio(lines, grep))
 
     @mcp.tool()
     async def sandbox_repo() -> str:

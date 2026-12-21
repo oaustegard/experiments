@@ -521,7 +521,7 @@ def test_settings_json_parses_with_thinking_budgets():
 
 def test_extension_with_real_pi(tmp_path):
     """Run the real pi CLI with pi_ext/lane_ext.js against pi_ext/fake_server.py's scripted replies:
-    a reply cut off in thinking, then read, edit and write calls with other harnesses' argument
+    a reply cut off in thinking, an empty reply, then read, edit and write calls with other harnesses' argument
     names, then a final message without the RESULT line, then one with it."""
     import shutil
     import socket
@@ -560,14 +560,16 @@ def test_extension_with_real_pi(tmp_path):
     assert p.returncode == 0, p.stderr[-2000:]
     s = lanes.summarize_events(p.stdout.splitlines())
     bodies = [json.loads(ln) for ln in reqs.read_text().splitlines()]
-    assert len(bodies) == 6, (len(bodies), s, p.stderr[-1500:])
+    assert len(bodies) == 7, (len(bodies), s, p.stderr[-1500:])
     assert all(b.get("thinking_token_budget") == lanes.THINK_BUDGET for b in bodies), bodies[0].keys()
     assert all(b.get("max_tokens") == lanes.MAX_OUT for b in bodies)
     second = json.dumps(bodies[1]["messages"])
     assert "planning the whole thing" not in second and "ran out of tokens" in second
     assert (work / "a.txt").read_text() == "bye world\n" and (work / "b.txt").read_text() == "new file\n"
     assert not s["tool_errors"], s
-    assert "You stopped without the RESULT line" in json.dumps(bodies[5]["messages"])
+    third = json.dumps(bodies[2]["messages"])
+    assert "a plan" in third and "your reply had no text and no tool call" in third
+    assert "You stopped without the RESULT line" in json.dumps(bodies[6]["messages"])
     assert lanes.parse_result(s["final_message"])[0] == "pass"
 
 
