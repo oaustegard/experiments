@@ -85,12 +85,20 @@ def start(a):
     for t in bench["tasks"]:
         if only and t["name"] not in only:
             continue
-        r = call("start_tasks", {"repo": REPO, "ref": t["ref"], "tasks": [t["task"]], "check": t["check"],
-                                 "attempts": a.attempts, "timeout_s": t.get("timeout_s", 1500)})
-        if "job_ids" not in r:
-            sys.exit(f"{t['name']}: {r}")
-        run["tasks"].append({"name": t["name"], "job_ids": r["job_ids"]})
-        print(t["name"], r["job_ids"], flush=True)
+        entry = {"name": t["name"], "job_ids": [], "levels": []}
+        # one start_tasks call per thinking level (--levels low,medium), else `attempts` lanes at the default
+        for level in (a.levels.split(",") if a.levels else [None]):
+            args = {"repo": REPO, "ref": t["ref"], "tasks": [t["task"]], "check": t["check"],
+                    "attempts": 1 if level else a.attempts, "timeout_s": a.timeout or t.get("timeout_s", 1500)}
+            if level:
+                args["thinking"] = level
+            r = call("start_tasks", args)
+            if "job_ids" not in r:
+                sys.exit(f"{t['name']}: {r}")
+            entry["job_ids"] += r["job_ids"]
+            entry["levels"] += [level or "medium"] * len(r["job_ids"])
+        run["tasks"].append(entry)
+        print(t["name"], entry["job_ids"], entry["levels"], flush=True)
     out = HERE / "results" / f"bench_{a.label}.json"
     out.write_text(json.dumps(run, indent=1))
     print("wrote", out)
@@ -118,8 +126,10 @@ def collect(a):
         r.pop("final_message", None) if len(r.get("final_message", "")) > 1500 else None
         rows[j] = r
     run["rows"] = rows
-    lines = ["| task | baseline | this run | turns | seconds | length stops |", "|---|---|---|---|---|---|"]
+    lines = ["| task | baseline | this run | turns | run s | queued s | out tok/s | cached |",
+             "|---|---|---|---|---|---|---|---|"]
     passed = total = base_pass = base_total = 0
+    ends, outs, run_s = [], [], []
     for t in run["tasks"]:
         b = bench[t["name"]]["baseline"]
         bp = sum(x["result"].startswith("pass") for x in b)
@@ -127,14 +137,38 @@ def collect(a):
         rs = [rows[j] for j in t["job_ids"]]
         p = sum(r.get("result") == "pass" for r in rs)
         passed, total = passed + p, total + len(rs)
-        lines.append(f"| {t['name']} | {bp}/{len(b)} | {p}/{len(rs)} | {', '.join(str(r.get('turns', '-')) for r in rs)} "
-                     f"| {', '.join(str(round(r.get('seconds') or 0)) for r in rs)} "
-                     f"| {', '.join(str((r.get('log_stats') or {}).get('length_stops', '-')) for r in rs)} |")
-    lines.append(f"| **total** | {base_pass}/{base_total} | {passed}/{total} | | | |")
+        cells = {"turns": [], "run": [], "queued": [], "rate": [], "cached": []}
+        for r in rs:
+            u = r.get("usage") or {}
+            ran = max(0.0, (r.get("seconds") or 0) - (r.get("queued_s") or 0))
+            run_s.append(ran)
+            outs.append(u.get("output", 0))
+            prompt = (u.get("input", 0) or 0) + (u.get("cacheRead", 0) or 0)
+            cells["turns"].append(str(r.get("turns", "-")))
+            cells["run"].append(str(round(ran)))
+            cells["queued"].append(str(round(r.get("queued_s") or 0)))
+            cells["rate"].append(f"{u.get('output', 0) / ran:.0f}" if ran else "-")
+            cells["cached"].append(f"{(u.get('cacheRead', 0) or 0) / prompt:.2f}" if prompt else "-")
+            if r.get("seconds"):
+                ends.append(r["seconds"])
+        lines.append(f"| {t['name']} | {bp}/{len(b)} | {p}/{len(rs)} | " + " | ".join(", ".join(cells[k]) for k in cells) + " |")
+    lines.append(f"| **total** | {base_pass}/{base_total} | {passed}/{total} | | | | | |")
+    by_level = {}
+    for t in run["tasks"]:
+        for j, lv in zip(t["job_ids"], t.get("levels") or ["medium"] * len(t["job_ids"])):
+            d = by_level.setdefault(lv, [0, 0])
+            d[0] += rows[j].get("result") == "pass"
+            d[1] += 1
+    wall_min = max(ends, default=0) / 60  # lanes start together, so the last to finish sets the wall
     run["table"] = "\n".join(lines)
-    run["score"] = {"passed": passed, "lanes": total, "baseline_passed": base_pass, "baseline_lanes": base_total}
+    run["score"] = {"passed": passed, "lanes": total, "baseline_passed": base_pass, "baseline_lanes": base_total,
+                    "wall_min": round(wall_min, 1),
+                    "gpu_min_per_pass": round(wall_min / passed, 1) if passed else None,
+                    "lane_out_tok_s_mean": round(sum(outs) / sum(run_s), 1) if sum(run_s) else None,
+                    "by_thinking_level": {k: f"{v[0]}/{v[1]}" for k, v in by_level.items()}}
     path.write_text(json.dumps(run, indent=1))
     print(run["table"])
+    print(json.dumps(run["score"]))
 
 
 if __name__ == "__main__":
@@ -144,6 +178,8 @@ if __name__ == "__main__":
     s.add_argument("--label", required=True)
     s.add_argument("--attempts", type=int, default=2)
     s.add_argument("--only", default="")
+    s.add_argument("--levels", default="", help="thinking levels, one lane each per task, e.g. low,medium")
+    s.add_argument("--timeout", type=int, default=0, help="per-lane timeout_s for every task (default: the task's)")
     c = sub.add_parser("collect")
     c.add_argument("--label", required=True)
     c.add_argument("--wait", action="store_true")

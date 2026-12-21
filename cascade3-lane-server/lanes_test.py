@@ -308,7 +308,7 @@ def test_summarize_events_records_stops_errors_and_tools():
     assert s["stop_reason"] == "error" and s["error_message"] == "400 context too long"
     assert s["stop_reasons"] == {"toolUse": 1, "length": 1, "error": 1}
     assert s["compactions"] == 1
-    assert s["usage"] == {"input": 30, "output": 32773}
+    assert s["usage"] == {"input": 30, "cacheRead": 0, "output": 32773}
     assert s["final_message"] == "looking"
 
 
@@ -607,3 +607,31 @@ def test_lane_cap_is_stated_where_callers_read_it():
     assert lanes.MAX_LANES == 8
     assert f"At most {lanes.MAX_LANES} lanes run" in " ".join(lanes.INSTRUCTIONS.split())
     assert "queued_s" in lanes.KEEP
+
+
+def test_thinking_level_maps_start_tasks_argument():
+    import lanes
+
+    assert lanes.thinking_level(True) == "medium" and lanes.thinking_level(None) == "medium"
+    assert lanes.thinking_level(False) == "off"
+    assert lanes.thinking_level("LOW") == "low" and lanes.thinking_level("bogus") == "medium"
+
+
+def test_thinking_budgets_named_in_start_tasks_docstring_match_settings():
+    import inspect
+
+    import lanes
+
+    budgets = json.loads(lanes.SETTINGS_JSON)["thinkingBudgets"]
+    src = " ".join(inspect.getsource(lanes).split())
+    for level in ("minimal", "low", "medium", "high"):
+        assert f"{level} {budgets[level]}" in src, level
+
+
+def test_serve_uses_full_kv_cache_and_card_sampling():
+    import lanes
+
+    cmd = " ".join(lanes.SERVE)
+    assert "--gpu-memory-utilization" not in cmd  # vLLM 0.35's extensible KV cache sizes itself
+    assert '"top_p": 0.95' in cmd and "--enable-prompt-tokens-details" in cmd
+    assert lanes.MODEL in lanes.WEIGHTS and lanes.WEIGHTS[lanes.MODEL][0] in lanes.SERVE

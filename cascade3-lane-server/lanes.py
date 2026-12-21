@@ -266,17 +266,51 @@ async def enforce_writes(git, cwd, writes):
     return {}
 
 
+THINKING_LEVELS = ("off", "minimal", "low", "medium", "high")
+
+
+def thinking_level(thinking):
+    """pi's --thinking level for start_tasks' thinking argument: True is medium (THINK_BUDGET
+    tokens of thinking per reply), False is off, or a level name (budgets in SETTINGS_JSON)."""
+    if thinking is True or thinking is None:
+        return "medium"
+    if thinking is False:
+        return "off"
+    level = str(thinking).strip().lower()
+    return level if level in THINKING_LEVELS else "medium"
+
+
 def tail(text, lines=20, chars=1500):
     """The last `lines` lines of text, at most `chars` characters."""
     return "\n".join((text or "").strip().splitlines()[-lines:])[-chars:]
+# Weights served (tune.py measured the variants on this GPU, results/tune.json):
+#   "fp8"    NVIDIA's bf16 checkpoint quantized to FP8 as it loads (31 GB of weights), with the
+#            experts run by Marlin as weight-only FP8 (bf16 activations): 8% faster per lane than
+#            the default Triton W8A8 experts, which have no tuned config for the L40S. KV cache
+#            1.27M tokens, so 8 lanes fit at the full 131,072-token context.
+#   "w4a16"  QubridAI's int4 copy of the same model (compressed-tensors, group 64; 18 GB), on the
+#            weights volume at W4 (tune.py::fetch_w4a16 downloads it; weights only, no code).
+#            1.3-1.4x faster per lane and a 3.1M-token KV cache, at an unmeasured cost in quality
+#            for agent work (Qubrid reports MMLU-Pro 64.8 against 67.3).
+MODEL = "fp8"
+W4 = "/weights/cascade3-w4a16"
+WEIGHTS = {
+    "fp8": [MP, "--dtype", "bfloat16", "--quantization", "fp8", "--trust-remote-code", "--moe-backend", "marlin"],
+    "w4a16": [W4, "--dtype", "bfloat16"],
+}
+# No --gpu-memory-utilization: vLLM 0.35 sizes its extensible KV cache from the memory measured
+# after warmup, and the old 0.90 left 11.87 GiB free while the cache got 6.15 GiB (509 blocks).
+# Sampling follows the model card (temperature 1.0, top_p 0.95); pi sends neither.
 SERVE = [
-    "vllm", "serve", MP, "--served-model-name", "nemotron-cascade-3", "--host", "127.0.0.1", "--port", "8000",
-    "--dtype", "bfloat16", "--quantization", "fp8", "--gpu-memory-utilization", "0.90",
-    "--max-model-len", "131072", "--enable-prefix-caching", "--enable-mamba-shared-prefix-checkpoint",
-    "--mamba-ssm-cache-dtype", "float32", "--max-num-batched-tokens", "16384", "--max-num-seqs", "64",
-    "--trust-remote-code", "--enable-auto-tool-choice", "--tool-call-parser", "qwen3_coder",
+    "vllm", "serve", *WEIGHTS[MODEL], "--served-model-name", "nemotron-cascade-3", "--host", "127.0.0.1",
+    "--port", "8000", "--max-model-len", "131072", "--enable-prefix-caching",
+    "--enable-mamba-shared-prefix-checkpoint", "--mamba-ssm-cache-dtype", "float32",
+    "--max-num-batched-tokens", "16384", "--max-num-seqs", "64",
+    "--enable-auto-tool-choice", "--tool-call-parser", "qwen3_coder",
     "--reasoning-parser", "nano_v3", "--reasoning-parser-plugin", f"{MP}/scripts/nano_v3_reasoning_parser.py",
     "--generation-config", "vllm",
+    "--override-generation-config", json.dumps({"temperature": 1.0, "top_p": 0.95, "top_k": -1}),
+    "--enable-prompt-tokens-details",
     "--reasoning-config", json.dumps({"reasoning_start_str": "<think>", "reasoning_end_str": THINK_END}),
 ]
 INSTRUCTIONS = """pi-lanes runs coding tasks in parallel "lanes": each is a pi coding agent on
@@ -329,7 +363,7 @@ def summarize_events(lines):
     last tool error and the final assistant text."""
     import json
 
-    turns, tools, errs, final, usage = 0, {}, {}, "", {"input": 0, "output": 0}
+    turns, tools, errs, final, usage = 0, {}, {}, "", {"input": 0, "cacheRead": 0, "output": 0}
     stops, stop, err_msg, tool_err, compactions = {}, "", "", "", 0
     for ln in lines:
         try:
@@ -426,7 +460,7 @@ def git_env(token):
     return env
 
 
-@app.cls(image=image, gpu="L40S", cpu=8, memory=65536, timeout=3600, volumes={"/weights": weights, BUNDLES: bundle_vol},
+@app.cls(image=image, gpu="L40S", cpu=8, memory=65536, timeout=4 * 3600, volumes={"/weights": weights, BUNDLES: bundle_vol},
          secrets=[modal.Secret.from_name("pi-lanes-github")],
          scaledown_window=900, max_containers=1)
 @modal.concurrent(max_inputs=100)
@@ -551,7 +585,7 @@ class Lanes:
                 env = {"PATH": os.environ["PATH"], "HOME": work, "PI_CODING_AGENT_DIR": PI_DIR, "LANG": "C.UTF-8"}
                 cmd = ["pi", "--mode", "json", "--no-session", "-e", f"{EXT_DIR}/lane_ext.js",
                        "--provider", "lane", "--model", "nemotron-cascade-3",
-                       "--thinking", "medium" if spec.get("thinking", True) else "off", "--tools", ROLES[role]["tools"],
+                       "--thinking", thinking_level(spec.get("thinking", True)), "--tools", ROLES[role]["tools"],
                        build_prompt(role, task, context)]
                 p = await asyncio.create_subprocess_exec(*cmd, cwd=cwd, env=env, user="lane", group="lane",
                                                          stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
@@ -793,7 +827,7 @@ def front():
 
     @mcp.tool()
     async def start_tasks(repo: str, tasks: list[str], ref: str = "", attempts: int = 1, check: str = "",
-                          thinking: bool = True, timeout_s: int = 1200, role: str = "implement",
+                          thinking: bool | str = True, timeout_s: int = 1200, role: str = "implement",
                           target: str = "") -> str:
         """Start pi coding-agent lanes on Cascade-3; returns job ids at once.
 
@@ -802,8 +836,10 @@ def front():
         `git push origin HEAD:wip/<name>` and pass that branch. tasks: one short sentence each;
         the server adds standing rules. attempts: independent lanes per task (max 8). check: a
         shell command run after the agent finishes (e.g. `python -m pytest -q`); its exit code
-        sets result to pass or fail. role: implement (default), test (changes only under test
-        paths), or review, security, ideate (read-only tools; a report, no commit). target: a lane
+        sets result to pass or fail. thinking: true (medium), false (off), or a level, which caps
+        the thinking tokens of each reply: minimal 1024, low 2048, medium 4096, high 16384.
+        role: implement (default), test (changes only under test paths), or review, security,
+        ideate (read-only tools; a report, no commit). target: a lane
         job id whose commit the lane reads (repo and ref then come from that lane), or a branch
         or SHA of repo to check out and read, diffed against ref when ref is given.
         Collect results with wait_all.

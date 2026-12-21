@@ -1,0 +1,616 @@
+{
+ "started": 1797828200.966071,
+ "fetch_w4a16": {
+  "gb": 19.15,
+  "seconds": 0.0
+ },
+ "variants": {
+  "fp8": {
+   "ready": true,
+   "ready_s": 162.1,
+   "log": [
+    "x_model_len': 131072, 'quantization': 'fp8', 'served_model_name': ['nemotron-cascade-3'], 'generation_config': 'vllm', 'reasoning_parser': 'nano_v3', 'reasoning_parser_plugin': '/weights/cascade3/scripts/nano_v3_reasoning_parser.py', 'enable_prefix_caching': True, 'mamba_ssm_cache_dtype': 'float32', 'enable_mamba_shared_prefix_checkpoint': True, 'max_num_batched_tokens': 16384, 'max_num_seqs': 64}",
+    "(APIServer pid=4) WARNING 12-21 04:43:56 [weight_utils.py:348] --quantization fp8 is deprecated for online quantization; use --quantization fp8_per_tensor instead.",
+    "_segmented_attn_autotune=False, enable_rocm_aiter_gemm_warmup=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, monokernel=False, moe_backend='auto', step5_attention_backend='native', sparse_indexer_topk_backend='auto', flashinfer_sparse_mla_kernel='auto', linear_backend='auto', linear_backend_per_quant=None, rdna_hybrid_w4a16_prefill_dequant='disable', b12x_moe_uncompressed_scales=False)",
+    "(from moe: fp8_per_tensor_static); mixer.in_proj: 23 (from linear: fp8_per_tensor_static); mixer.o_proj: 6 (from linear: fp8_per_tensor_static); mixer.out_proj: 23 (from linear: fp8_per_tensor_static); mixer.qkv_proj: 6 (from linear: fp8_per_tensor_static); mixer.shared_experts.down_proj: 23 (from linear: fp8_per_tensor_static); mixer.shared_experts.up_proj: 23 (from linear: fp8_per_tensor_static)",
+    "(EngineCore pid=75) INFO 12-21 04:44:10 [base.py:396] Using MoEPrepareAndFinalizeNoDPEPModular",
+    "(EngineCore pid=75) INFO 12-21 04:44:33 [default_loader.py:572] Loading weights took 24.29 seconds",
+    "(EngineCore pid=75) INFO 12-21 04:44:34 [base_loader.py:261] Online quantization as part of model loading took 0.35 seconds",
+    "(EngineCore pid=75) INFO 12-21 04:44:34 [utils.py:415]   linear    |    25 | unquantized [w=bfloat16]                         | model.embed_tokens, model.layers.[0-50 (23)].mixer.conv1d, lm_head",
+    "(EngineCore pid=75) INFO 12-21 04:44:34 [utils.py:415]   linear    |    23 | unquantized [w=float32]                          | model.layers.[1-51 (23)].mixer.gate",
+    "(EngineCore pid=75) INFO 12-21 04:44:34 [utils.py:415]   moe       |    23 | TritonExperts [w=float8_e4m3fn, a=float8_e4m3fn] | model.layers.[1-51 (23)].mixer.experts.routed_experts",
+    "(EngineCore pid=75) INFO 12-21 04:44:34 [model_runner.py:461] Model loading took 30.19 GiB memory and 25.700306 seconds",
+    "(EngineCore pid=75) WARNING 12-21 04:44:34 [topk_topp_sampler.py:126] FlashInfer top-p/top-k sampling unavailable: FlashInfer kernels are disabled; falling back. Set VLLM_USE_FLASHINFER_SAMPLER=0 to silence.",
+    "(EngineCore pid=75) WARNING 12-21 04:44:34 [torch_utils.py:290] OMP_NUM_THREADS=8 is set; leaving Torch threads at 8 for serving. Multi-threaded torch CPU ops during serving can degrade performance through spin-wait contention and cgroup CPU-quota throttling.",
+    "(EngineCore pid=75) INFO 12-21 04:44:34 [interface.py:1206] Setting attention block size to 2112 tokens to ensure that attention page size is >= mamba page size.",
+    "(EngineCore pid=75) INFO 12-21 04:44:34 [utils.py:428] Using LBNHC KV cache layout.",
+    "(EngineCore pid=75) WARNING 12-21 04:44:34 [kv_cache_planning.py:390] Add 1 padding layers, may waste at most 4.35% KV cache memory",
+    "(EngineCore pid=75) WARNING 12-21 04:45:45 [fused_moe.py:1350] Using default MoE config. Performance might be sub-optimal! Config file not found at /usr/local/lib/python3.12/site-packages/vllm/model_executor/layers/fused_moe/configs/E=128,N=1856,device_name=NVIDIA_L40S,dtype=fp8_w8a8.json",
+    "(EngineCore pid=75) INFO 12-21 04:45:52 [gpu_worker.py:866] Available KV cache memory: 11.62 GiB",
+    "(EngineCore pid=75) INFO 12-21 04:45:52 [kv_cache_utils.py:909] kv lcm block sizes 2112",
+    "(EngineCore pid=75) WARNING 12-21 04:45:56 [mamba_ssm.py:103] Using default Mamba SSU config. Performance might be sub-optimal! Config file not found at /usr/local/lib/python3.12/site-packages/vllm/model_executor/layers/mamba/ops/configs/selective_state_update/headdim=64,dstate=128,device_name=NVIDIA_L40S,cache_dtype=float32.json",
+    "(EngineCore pid=75) INFO 12-21 04:46:10 [extensible_kv_cache.py:710] Memory after warmup: 11.87 GiB free, 0.02 GiB committed to the KV cache, 1.82 GiB kept for transient activations (1.22 GiB allocated at peak, 1.82 GiB of torch reservation growth); 750 KV cache blocks (9.06 GiB) fit within the requested 44.44 GiB. Torch may reserve up to 33.87 GiB.",
+    "(EngineCore pid=75) INFO 12-21 04:46:10 [kv_cache_utils.py:1218] GPU KV cache size: 1,310,720 tokens, Maximum concurrency for 131,072 tokens per request: 10.00x",
+    "(EngineCore pid=75) INFO 12-21 04:46:10 [extensible_kv_cache.py:546] Extended KV cache to 750 blocks (9.07 GiB).",
+    "(EngineCore pid=75) INFO 12-21 04:46:10 [core.py:445] init engine (profile, create kv cache, warmup model) took 96.05 s (compilation: 15.40 s)"
+   ],
+   "decode": {
+    "1": {
+     "prompt_tokens_mean": 39919,
+     "prefill_s": 2.29,
+     "per_lane_tok_s": 136.4,
+     "aggregate_tok_s": 128.0,
+     "ttft_max_s": 0.19,
+     "wall_s": 3.0,
+     "preemptions": 0.0,
+     "errors": []
+    },
+    "4": {
+     "prompt_tokens_mean": 34670,
+     "prefill_s": 4.41,
+     "per_lane_tok_s": 70.6,
+     "aggregate_tok_s": 264.6,
+     "ttft_max_s": 0.42,
+     "wall_s": 5.81,
+     "preemptions": 0.0,
+     "errors": []
+    },
+    "8": {
+     "prompt_tokens_mean": 34908,
+     "prefill_s": 6.46,
+     "per_lane_tok_s": 48.2,
+     "aggregate_tok_s": 302.5,
+     "ttft_max_s": 2.19,
+     "wall_s": 10.16,
+     "preemptions": 0.0,
+     "errors": []
+    },
+    "12": {
+     "prompt_tokens_mean": 34998,
+     "prefill_s": 6.84,
+     "per_lane_tok_s": 37.2,
+     "aggregate_tok_s": 415.7,
+     "ttft_max_s": 0.92,
+     "wall_s": 11.08,
+     "preemptions": 0.0,
+     "errors": []
+    },
+    "16": {
+     "prompt_tokens_mean": 35788,
+     "prefill_s": 7.7,
+     "per_lane_tok_s": 30.6,
+     "aggregate_tok_s": 456.1,
+     "ttft_max_s": 1.25,
+     "wall_s": 13.47,
+     "preemptions": 0.0,
+     "errors": []
+    }
+   },
+   "turns": {
+    "conversations": [
+     [
+      {
+       "prompt": 13287,
+       "cached": 0,
+       "out": 700,
+       "ttft": 0.69
+      },
+      {
+       "prompt": 15707,
+       "cached": 12672,
+       "out": 592,
+       "ttft": 0.2
+      },
+      {
+       "prompt": 18384,
+       "cached": 14784,
+       "out": 611,
+       "ttft": 0.23
+      },
+      {
+       "prompt": 20753,
+       "cached": 16896,
+       "out": 700,
+       "ttft": 0.25
+      }
+     ],
+     [
+      {
+       "prompt": 13092,
+       "cached": 0,
+       "out": 700,
+       "ttft": 1.23
+      },
+      {
+       "prompt": 16284,
+       "cached": 12672,
+       "out": 700,
+       "ttft": 0.56
+      },
+      {
+       "prompt": 19252,
+       "cached": 16896,
+       "out": 700,
+       "ttft": 0.19
+      },
+      {
+       "prompt": 21774,
+       "cached": 19008,
+       "out": 700,
+       "ttft": 0.22
+      }
+     ],
+     [
+      {
+       "prompt": 14875,
+       "cached": 0,
+       "out": 700,
+       "ttft": 1.81
+      },
+      {
+       "prompt": 17957,
+       "cached": 14784,
+       "out": 700,
+       "ttft": 0.55
+      },
+      {
+       "prompt": 20474,
+       "cached": 16896,
+       "out": 700,
+       "ttft": 0.45
+      },
+      {
+       "prompt": 22930,
+       "cached": 19008,
+       "out": 700,
+       "ttft": 0.5
+      }
+     ],
+     [
+      {
+       "prompt": 18574,
+       "cached": 0,
+       "out": 700,
+       "ttft": 2.47
+      },
+      {
+       "prompt": 21008,
+       "cached": 19008,
+       "out": 700,
+       "ttft": 0.54
+      },
+      {
+       "prompt": 23309,
+       "cached": 21120,
+       "out": 700,
+       "ttft": 0.45
+      },
+      {
+       "prompt": 25822,
+       "cached": 23232,
+       "out": 700,
+       "ttft": 0.5
+      }
+     ]
+    ],
+    "hit_rate_all": 0.682,
+    "cached_share_turns_2_4": 0.849
+   },
+   "tool": {
+    "calls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"src/app.py\"}"
+     }
+    ],
+    "text": "",
+    "error": null
+   },
+   "seconds": 279.8
+  },
+  "w4a16": {
+   "ready": true,
+   "ready_s": 124.1,
+   "log": [
+    "_segmented_attn_autotune=False, enable_rocm_aiter_gemm_warmup=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, monokernel=False, moe_backend='auto', step5_attention_backend='native', sparse_indexer_topk_backend='auto', flashinfer_sparse_mla_kernel='auto', linear_backend='auto', linear_backend_per_quant=None, rdna_hybrid_w4a16_prefill_dequant='disable', b12x_moe_uncompressed_scales=False)",
+    "(EngineCore pid=427) INFO 12-21 04:48:39 [compressed_tensors_moe.py:139] Using CompressedTensorsWNA16MoEMethod",
+    "(EngineCore pid=427) INFO 12-21 04:48:48 [default_loader.py:572] Loading weights took 7.71 seconds",
+    "(EngineCore pid=427) INFO 12-21 04:48:48 [base.py:396] Using MoEPrepareAndFinalizeNoDPEPModular",
+    "(EngineCore pid=427) INFO 12-21 04:48:49 [utils.py:415]   linear    |    71 | unquantized [w=bfloat16]       | model.embed_tokens, model.layers.[0-50 (23)].mixer.{conv1d,in_proj,out_proj}, lm_head",
+    "(EngineCore pid=427) INFO 12-21 04:48:49 [utils.py:415]   linear    |    23 | unquantized [w=float32]        | model.layers.[1-51 (23)].mixer.gate",
+    "(EngineCore pid=427) INFO 12-21 04:48:49 [utils.py:415]   linear    |    58 | MarlinLinearKernel             | model.layers.[1-51 (23)].mixer.shared_experts.{up_proj,down_proj}, model.layers.[5-42 (6)].mixer.{qkv_proj,o_proj}",
+    "(EngineCore pid=427) INFO 12-21 04:48:49 [utils.py:415]   moe       |    23 | MarlinExperts [w=int4, a=none] | model.layers.[1-51 (23)].mixer.experts.routed_experts",
+    "(EngineCore pid=427) INFO 12-21 04:48:49 [model_runner.py:461] Model loading took 18.0 GiB memory and 10.131137 seconds",
+    "(EngineCore pid=427) WARNING 12-21 04:48:49 [topk_topp_sampler.py:126] FlashInfer top-p/top-k sampling unavailable: FlashInfer kernels are disabled; falling back. Set VLLM_USE_FLASHINFER_SAMPLER=0 to silence.",
+    "(EngineCore pid=427) WARNING 12-21 04:48:49 [torch_utils.py:290] OMP_NUM_THREADS=8 is set; leaving Torch threads at 8 for serving. Multi-threaded torch CPU ops during serving can degrade performance through spin-wait contention and cgroup CPU-quota throttling.",
+    "(EngineCore pid=427) INFO 12-21 04:48:49 [interface.py:1206] Setting attention block size to 2112 tokens to ensure that attention page size is >= mamba page size.",
+    "(EngineCore pid=427) INFO 12-21 04:48:49 [utils.py:428] Using LBNHC KV cache layout.",
+    "(EngineCore pid=427) WARNING 12-21 04:48:49 [kv_cache_planning.py:390] Add 1 padding layers, may waste at most 4.35% KV cache memory",
+    "(EngineCore pid=427) INFO 12-21 04:50:00 [gpu_worker.py:866] Available KV cache memory: 24.07 GiB",
+    "(EngineCore pid=427) INFO 12-21 04:50:00 [kv_cache_utils.py:909] kv lcm block sizes 2112",
+    "(EngineCore pid=427) WARNING 12-21 04:50:02 [mamba_ssm.py:103] Using default Mamba SSU config. Performance might be sub-optimal! Config file not found at /usr/local/lib/python3.12/site-packages/vllm/model_executor/layers/mamba/ops/configs/selective_state_update/headdim=64,dstate=128,device_name=NVIDIA_L40S,cache_dtype=float32.json",
+    "(EngineCore pid=427) INFO 12-21 04:50:13 [extensible_kv_cache.py:710] Memory after warmup: 24.34 GiB free, 0.02 GiB committed to the KV cache, 1.86 GiB kept for transient activations (1.22 GiB allocated at peak, 1.86 GiB of torch reservation growth); 1778 KV cache blocks (21.49 GiB) fit within the requested 44.44 GiB. Torch may reserve up to 21.72 GiB.",
+    "(EngineCore pid=427) INFO 12-21 04:50:13 [kv_cache_utils.py:1218] GPU KV cache size: 3,107,280 tokens, Maximum concurrency for 131,072 tokens per request: 23.71x",
+    "(EngineCore pid=427) INFO 12-21 04:50:13 [extensible_kv_cache.py:546] Extended KV cache to 1778 blocks (21.49 GiB).",
+    "(EngineCore pid=427) INFO 12-21 04:50:13 [core.py:445] init engine (profile, create kv cache, warmup model) took 83.81 s (compilation: 10.46 s)"
+   ],
+   "decode": {
+    "1": {
+     "prompt_tokens_mean": 39919,
+     "prefill_s": 2.25,
+     "per_lane_tok_s": 152.0,
+     "aggregate_tok_s": 141.9,
+     "ttft_max_s": 0.18,
+     "wall_s": 2.71,
+     "preemptions": 0.0,
+     "errors": []
+    },
+    "4": {
+     "prompt_tokens_mean": 34670,
+     "prefill_s": 5.47,
+     "per_lane_tok_s": 92.7,
+     "aggregate_tok_s": 339.9,
+     "ttft_max_s": 0.44,
+     "wall_s": 4.52,
+     "preemptions": 0.0,
+     "errors": []
+    },
+    "8": {
+     "prompt_tokens_mean": 34908,
+     "prefill_s": 8.04,
+     "per_lane_tok_s": 68.2,
+     "aggregate_tok_s": 387.3,
+     "ttft_max_s": 2.3,
+     "wall_s": 7.93,
+     "preemptions": 0.0,
+     "errors": []
+    },
+    "12": {
+     "prompt_tokens_mean": 34998,
+     "prefill_s": 8.48,
+     "per_lane_tok_s": 52.2,
+     "aggregate_tok_s": 561.1,
+     "ttft_max_s": 1.05,
+     "wall_s": 8.21,
+     "preemptions": 0.0,
+     "errors": []
+    },
+    "16": {
+     "prompt_tokens_mean": 35788,
+     "prefill_s": 9.5,
+     "per_lane_tok_s": 43.4,
+     "aggregate_tok_s": 624.8,
+     "ttft_max_s": 1.4,
+     "wall_s": 9.83,
+     "preemptions": 0.0,
+     "errors": []
+    }
+   },
+   "turns": {
+    "conversations": [
+     [
+      {
+       "prompt": 13287,
+       "cached": 0,
+       "out": 700,
+       "ttft": 0.82
+      },
+      {
+       "prompt": 15707,
+       "cached": 12672,
+       "out": 700,
+       "ttft": 0.23
+      },
+      {
+       "prompt": 18493,
+       "cached": 14784,
+       "out": 700,
+       "ttft": 0.81
+      },
+      {
+       "prompt": 20952,
+       "cached": 19008,
+       "out": 700,
+       "ttft": 0.54
+      }
+     ],
+     [
+      {
+       "prompt": 13092,
+       "cached": 0,
+       "out": 700,
+       "ttft": 1.51
+      },
+      {
+       "prompt": 16283,
+       "cached": 12672,
+       "out": 699,
+       "ttft": 0.69
+      },
+      {
+       "prompt": 19248,
+       "cached": 14784,
+       "out": 700,
+       "ttft": 0.81
+      },
+      {
+       "prompt": 21770,
+       "cached": 19008,
+       "out": 700,
+       "ttft": 0.54
+      }
+     ],
+     [
+      {
+       "prompt": 14875,
+       "cached": 0,
+       "out": 700,
+       "ttft": 2.25
+      },
+      {
+       "prompt": 17956,
+       "cached": 14784,
+       "out": 698,
+       "ttft": 0.68
+      },
+      {
+       "prompt": 20470,
+       "cached": 16896,
+       "out": 700,
+       "ttft": 0.25
+      },
+      {
+       "prompt": 22926,
+       "cached": 19008,
+       "out": 700,
+       "ttft": 0.28
+      }
+     ],
+     [
+      {
+       "prompt": 18574,
+       "cached": 0,
+       "out": 700,
+       "ttft": 3.09
+      },
+      {
+       "prompt": 21008,
+       "cached": 19008,
+       "out": 700,
+       "ttft": 0.67
+      },
+      {
+       "prompt": 23309,
+       "cached": 21120,
+       "out": 657,
+       "ttft": 0.8
+      },
+      {
+       "prompt": 25778,
+       "cached": 23232,
+       "out": 648,
+       "ttft": 0.21
+      }
+     ]
+    ],
+    "hit_rate_all": 0.681,
+    "cached_share_turns_2_4": 0.849
+   },
+   "tool": {
+    "calls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"src/app.py\"}"
+     }
+    ],
+    "text": "",
+    "error": null
+   },
+   "seconds": 227.5
+  },
+  "fp8_marlin": {
+   "ready": true,
+   "ready_s": 128.1,
+   "log": [
+    "antization': 'fp8', 'served_model_name': ['nemotron-cascade-3'], 'generation_config': 'vllm', 'reasoning_parser': 'nano_v3', 'reasoning_parser_plugin': '/weights/cascade3/scripts/nano_v3_reasoning_parser.py', 'enable_prefix_caching': True, 'mamba_ssm_cache_dtype': 'float32', 'enable_mamba_shared_prefix_checkpoint': True, 'max_num_batched_tokens': 16384, 'max_num_seqs': 64, 'moe_backend': 'marlin'}",
+    "(APIServer pid=702) WARNING 12-21 04:52:09 [weight_utils.py:348] --quantization fp8 is deprecated for online quantization; use --quantization fp8_per_tensor instead.",
+    "egmented_attn_autotune=False, enable_rocm_aiter_gemm_warmup=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, monokernel=False, moe_backend='marlin', step5_attention_backend='native', sparse_indexer_topk_backend='auto', flashinfer_sparse_mla_kernel='auto', linear_backend='auto', linear_backend_per_quant=None, rdna_hybrid_w4a16_prefill_dequant='disable', b12x_moe_uncompressed_scales=False)",
+    "(EngineCore pid=752) WARNING 12-21 04:52:21 [quant_utils.py:388] MarlinExperts runs QuantKey(f8e4m3fn,scale(f32,dynamic,per_tensor),symmetric) activations as unquantized. Set VLLM_STRICT_QUANT_SCHEME=1 to forbid this fallback.",
+    "(from moe: fp8_per_tensor_static); mixer.in_proj: 23 (from linear: fp8_per_tensor_static); mixer.o_proj: 6 (from linear: fp8_per_tensor_static); mixer.out_proj: 23 (from linear: fp8_per_tensor_static); mixer.qkv_proj: 6 (from linear: fp8_per_tensor_static); mixer.shared_experts.down_proj: 23 (from linear: fp8_per_tensor_static); mixer.shared_experts.up_proj: 23 (from linear: fp8_per_tensor_static)",
+    "(EngineCore pid=752) WARNING 12-21 04:52:23 [marlin_utils_fp8.py:222] Your GPU does not have native support for FP8 computation but FP8 quantization is being used. Weight-only FP8 compression will be used leveraging the Marlin kernel. This may degrade performance for compute-heavy workloads.",
+    "(EngineCore pid=752) INFO 12-21 04:52:23 [base.py:396] Using MoEPrepareAndFinalizeNoDPEPModular",
+    "(EngineCore pid=752) INFO 12-21 04:52:34 [default_loader.py:572] Loading weights took 11.64 seconds",
+    "(EngineCore pid=752) INFO 12-21 04:52:34 [base_loader.py:261] Online quantization as part of model loading took 0.90 seconds",
+    "(EngineCore pid=752) INFO 12-21 04:52:34 [utils.py:415]   linear    |    25 | unquantized [w=bfloat16]                | model.embed_tokens, model.layers.[0-50 (23)].mixer.conv1d, lm_head",
+    "(EngineCore pid=752) INFO 12-21 04:52:34 [utils.py:415]   linear    |    23 | unquantized [w=float32]                 | model.layers.[1-51 (23)].mixer.gate",
+    "(EngineCore pid=752) INFO 12-21 04:52:34 [utils.py:415]   moe       |    23 | MarlinExperts [w=float8_e4m3fn, a=none] | model.layers.[1-51 (23)].mixer.experts.routed_experts",
+    "(EngineCore pid=752) INFO 12-21 04:52:34 [model_runner.py:461] Model loading took 30.22 GiB memory and 12.961885 seconds",
+    "(EngineCore pid=752) WARNING 12-21 04:52:34 [topk_topp_sampler.py:126] FlashInfer top-p/top-k sampling unavailable: FlashInfer kernels are disabled; falling back. Set VLLM_USE_FLASHINFER_SAMPLER=0 to silence.",
+    "(EngineCore pid=752) WARNING 12-21 04:52:34 [torch_utils.py:290] OMP_NUM_THREADS=8 is set; leaving Torch threads at 8 for serving. Multi-threaded torch CPU ops during serving can degrade performance through spin-wait contention and cgroup CPU-quota throttling.",
+    "(EngineCore pid=752) INFO 12-21 04:52:34 [interface.py:1206] Setting attention block size to 2112 tokens to ensure that attention page size is >= mamba page size.",
+    "(EngineCore pid=752) INFO 12-21 04:52:34 [utils.py:428] Using LBNHC KV cache layout.",
+    "(EngineCore pid=752) WARNING 12-21 04:52:34 [kv_cache_planning.py:390] Add 1 padding layers, may waste at most 4.35% KV cache memory",
+    "(EngineCore pid=752) INFO 12-21 04:53:51 [gpu_worker.py:866] Available KV cache memory: 11.41 GiB",
+    "(EngineCore pid=752) INFO 12-21 04:53:51 [kv_cache_utils.py:909] kv lcm block sizes 2112",
+    "(EngineCore pid=752) WARNING 12-21 04:53:53 [mamba_ssm.py:103] Using default Mamba SSU config. Performance might be sub-optimal! Config file not found at /usr/local/lib/python3.12/site-packages/vllm/model_executor/layers/mamba/ops/configs/selective_state_update/headdim=64,dstate=128,device_name=NVIDIA_L40S,cache_dtype=float32.json",
+    "(EngineCore pid=752) INFO 12-21 04:54:05 [extensible_kv_cache.py:710] Memory after warmup: 11.59 GiB free, 0.02 GiB committed to the KV cache, 1.82 GiB kept for transient activations (1.22 GiB allocated at peak, 1.82 GiB of torch reservation growth); 726 KV cache blocks (8.77 GiB) fit within the requested 44.44 GiB. Torch may reserve up to 34.2 GiB.",
+    "(EngineCore pid=752) INFO 12-21 04:54:05 [kv_cache_utils.py:1218] GPU KV cache size: 1,268,776 tokens, Maximum concurrency for 131,072 tokens per request: 9.68x",
+    "(EngineCore pid=752) INFO 12-21 04:54:05 [extensible_kv_cache.py:546] Extended KV cache to 726 blocks (8.78 GiB).",
+    "(EngineCore pid=752) INFO 12-21 04:54:05 [core.py:445] init engine (profile, create kv cache, warmup model) took 90.39 s (compilation: 15.58 s)"
+   ],
+   "decode": {
+    "1": {
+     "prompt_tokens_mean": 39919,
+     "prefill_s": 2.11,
+     "per_lane_tok_s": 145.2,
+     "aggregate_tok_s": 135.7,
+     "ttft_max_s": 0.18,
+     "wall_s": 2.83,
+     "preemptions": 0.0,
+     "errors": []
+    },
+    "4": {
+     "prompt_tokens_mean": 34670,
+     "prefill_s": 5.12,
+     "per_lane_tok_s": 75.6,
+     "aggregate_tok_s": 281.4,
+     "ttft_max_s": 0.43,
+     "wall_s": 5.46,
+     "preemptions": 0.0,
+     "errors": []
+    },
+    "8": {
+     "prompt_tokens_mean": 34908,
+     "prefill_s": 7.51,
+     "per_lane_tok_s": 52.3,
+     "aggregate_tok_s": 320.4,
+     "ttft_max_s": 2.24,
+     "wall_s": 9.59,
+     "preemptions": 0.0,
+     "errors": []
+    },
+    "12": {
+     "prompt_tokens_mean": 34998,
+     "prefill_s": 7.9,
+     "per_lane_tok_s": 40.3,
+     "aggregate_tok_s": 444.2,
+     "ttft_max_s": 1.02,
+     "wall_s": 10.37,
+     "preemptions": 0.0,
+     "errors": []
+    },
+    "16": {
+     "prompt_tokens_mean": 35788,
+     "prefill_s": 8.93,
+     "per_lane_tok_s": 33.1,
+     "aggregate_tok_s": 487.7,
+     "ttft_max_s": 1.36,
+     "wall_s": 12.6,
+     "preemptions": 0.0,
+     "errors": []
+    }
+   },
+   "turns": {
+    "conversations": [
+     [
+      {
+       "prompt": 13287,
+       "cached": 0,
+       "out": 700,
+       "ttft": 0.78
+      },
+      {
+       "prompt": 15707,
+       "cached": 12672,
+       "out": 700,
+       "ttft": 0.2
+      },
+      {
+       "prompt": 18493,
+       "cached": 14784,
+       "out": 700,
+       "ttft": 0.23
+      },
+      {
+       "prompt": 20952,
+       "cached": 19008,
+       "out": 700,
+       "ttft": 0.18
+      }
+     ],
+     [
+      {
+       "prompt": 13092,
+       "cached": 0,
+       "out": 700,
+       "ttft": 1.39
+      },
+      {
+       "prompt": 16284,
+       "cached": 12672,
+       "out": 700,
+       "ttft": 0.63
+      },
+      {
+       "prompt": 19252,
+       "cached": 16896,
+       "out": 700,
+       "ttft": 0.65
+      },
+      {
+       "prompt": 21774,
+       "cached": 19008,
+       "out": 696,
+       "ttft": 0.45
+      }
+     ],
+     [
+      {
+       "prompt": 14875,
+       "cached": 0,
+       "out": 700,
+       "ttft": 2.08
+      },
+      {
+       "prompt": 17956,
+       "cached": 14784,
+       "out": 700,
+       "ttft": 0.62
+      },
+      {
+       "prompt": 20473,
+       "cached": 16896,
+       "out": 683,
+       "ttft": 0.65
+      },
+      {
+       "prompt": 22912,
+       "cached": 21120,
+       "out": 700,
+       "ttft": 0.17
+      }
+     ],
+     [
+      {
+       "prompt": 18574,
+       "cached": 0,
+       "out": 700,
+       "ttft": 2.87
+      },
+      {
+       "prompt": 21008,
+       "cached": 19008,
+       "out": 700,
+       "ttft": 0.61
+      },
+      {
+       "prompt": 23308,
+       "cached": 21120,
+       "out": 700,
+       "ttft": 0.65
+      },
+      {
+       "prompt": 25819,
+       "cached": 23232,
+       "out": 700,
+       "ttft": 0.45
+      }
+     ]
+    ],
+    "hit_rate_all": 0.695,
+    "cached_share_turns_2_4": 0.866
+   },
+   "tool": {
+    "calls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"src/app.py\"}"
+     }
+    ],
+    "text": "",
+    "error": null
+   },
+   "seconds": 243.4
+  }
+ }
+}
