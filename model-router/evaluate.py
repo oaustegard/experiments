@@ -137,6 +137,13 @@ for name, P in arms.items():
         hit = (pick == y).astype(float)
         row[f] = {"n": len(k), "exact": hit.mean(), "exact_ci": boot_ci(lambda s: hit[s].mean(), len(k)),
                   "under": (pick < y).mean(), "over": (pick > y).mean(), "within1": (abs(pick - y) <= 1).mean()}
+        pp = np.clip(p / p.sum(1, keepdims=True), 1e-6, 1)
+        oh = np.eye(4)[y]
+        row[f]["nll"] = float(-np.log(pp[np.arange(len(y)), y]).mean())
+        row[f]["rps"] = float(((pp.cumsum(1) - oh.cumsum(1))[:, :-1] ** 2).sum(1).mean())
+        conf = pp.max(1); bins = np.minimum((conf * 10).astype(int), 9)
+        row[f]["ece"] = float(sum(abs(hit[bins == b].mean() - conf[bins == b].mean()) * (bins == b).mean()
+                                  for b in range(10) if (bins == b).any()))
         for cut in (1, 2):
             if np.ptp(p[:, cut:].sum(1)) > 0:
                 s = p[:, cut:].sum(1)
@@ -154,14 +161,14 @@ json.dump(res, open(HERE / "results" / "test.json", "w"), indent=1, default=floa
 fmt = lambda v: "  -  " if v is None else f"{v:.3f}"
 for f, lv in LV.items():
     print(f"\n{f} (gold n = {next(iter(res['arms'].values()))[f]['n']})")
-    print(f"{'arm':46s} exact  [95% CI]        under  over   auc>={lv[2]:5s} auc>={lv[1]:6s} exact-jev [95% CI]")
+    print(f"{'arm':46s} exact  [95% CI]        under  over   auc>={lv[2]:5s} auc>={lv[1]:6s} exact-jev [95% CI]          nll    rps    ece")
     for name, row in res["arms"].items():
         if f not in row:
             continue
         x = row[f]
         d = f"{x['exact_minus_jev']:+.3f} [{x['exact_minus_jev_ci'][0]:+.3f},{x['exact_minus_jev_ci'][1]:+.3f}]" if "exact_minus_jev" in x else ""
         print(f"{name:46s} {x['exact']:.3f}  [{x['exact_ci'][0]:.3f},{x['exact_ci'][1]:.3f}]  {x['under']:.3f}  {x['over']:.3f}  "
-              f"{fmt(x.get('auc_ge_' + lv[2]))}      {fmt(x.get('auc_ge_' + lv[1]))}       {d}")
+              f"{fmt(x.get('auc_ge_' + lv[2]))}      {fmt(x.get('auc_ge_' + lv[1]))}       {d:27s} {x['nll']:.3f}  {x['rps']:.3f}  {x['ece']:.3f}")
 
 # ---- the effort-escalator's decision: raise this turn above the default, yes or no ----
 E = lambda ts: np.array([[t["jev"]["effort"][x] for x in ("low", "high", "xhigh")] for t in ts])

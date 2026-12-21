@@ -1,22 +1,48 @@
 # model-router: a trained router across the four Claude tiers
 
-Oskar asked whether a small trained model can route Claude Code work between Haiku, Sonnet, Opus and Fable. Run 2026-12-07 by Muninn in a Claude Code on the web session, on Oskar's archive of his own sessions.
+Oskar asked whether a small trained model can route Claude Code work between Haiku, Sonnet, Opus and Fable, and pick the reasoning effort for each turn. Two Claude Code mods make these calls today with Jev, a hosted decision model: the model advisor (which tier a session needs) and the effort-escalator (how hard each prompt's work is). Fable is the tier above Opus. Every number here comes from Oskar's archive of his own sessions. Gold is the label two models (Opus and Sonnet) gave after seeing how each turn went, kept only where they agree. Round 1 ran 2026-12-07; round 2, on 2026-12-21, tried two training ideas from jina-decision-v1 (arXiv 2612.23866) and scored the escalator's decision rule.
 
 ## Answer
 
-No, with the labels that exist. On 270 held-out turns, a hand-written non-neural model and an Ettin-17m LoRA spike both pick the judged tier less often than always answering "Opus" (0.48 and 0.51 against 0.52). Jev, the decision model the two current advisors already call, reads the prompt better than either. Its own top pick scores 0.535, and a 13-weight logistic layer over its outputs scores 0.604 and halves the under-calls (0.233 to 0.114); the gain in exact matches is +0.069 with a 95% interval of -0.010 to +0.144.
+Two ideas from jina-decision-v1 do not lift a small trained model past Jev. On 279 held-out turns, Ettin-17m adapters rank turns that need Opus at AUROC 0.58 <!-- @evidence[[results/r2_summary.json#/merges/soup-17m-ce4/tier/auc_ge_opus]] --> to 0.66 <!-- @evidence[[results/r2_summary.json#/merges/ens-17m-ord4/tier/auc_ge_opus]] -->, against 0.762 for Jev's own probabilities <!-- @evidence[[results/test.json#/arms/jev, top pick (incumbent read)/tier/auc_ge_opus]] -->. A distance-aware loss moved the seed mean by 0.014 AUROC, and weight-averaging four runs did worse than averaging their predictions.
 
-Two checks limit what any of these numbers are worth. On 295 SWE-bench tasks where the outcome is known, no score computed from the issue text predicts which 39 tasks Haiku 5.5 failed. And turns judged to need only Haiku or Sonnet hold 8% of the archive's output tokens, so perfect routing downward would save about 4% against running everything on Opus.
+Reading Jev's probabilities as an ordered scale does help. The effort-escalator acts only when one rating reaches 0.8; the median rating instead, on 211 held-out turns at a medium default, cuts turns run below the effort they needed from 0.318 <!-- @evidence[[results/escalator.json#/rules/medium | current: argmax if p >= 0.8/under]] --> to 0.137 <!-- @evidence[[results/escalator.json#/rules/medium | median rating/under]] -->, and raises exact matches from 0.455 <!-- @evidence[[results/escalator.json#/rules/medium | current: argmax if p >= 0.8/exact]] --> to 0.540 <!-- @evidence[[results/escalator.json#/rules/medium | median rating/exact]] -->. Over-calls rise from 0.227 <!-- @evidence[[results/escalator.json#/rules/medium | current: argmax if p >= 0.8/over]] --> to 0.322 <!-- @evidence[[results/escalator.json#/rules/medium | median rating/over]] -->, which spends more reasoning tokens; it needs no training. Outcome labels could change the trained-model answer.
 
-One change is supported: the effort-escalator's firing rule misses most turns that needed high effort, and a one-line change to the rule raises recall from 0.28 to 0.46 at nearly the same precision.
+## Findings
 
-## Data
+1. **The median of Jev's effort ratings beats the escalator's 0.8 rule.** At a medium default, exact +0.085 <!-- @evidence[[results/escalator.json#/rules/medium | median rating/exact_minus_current]] --> (95% interval +0.009 to +0.166) and under-calls -0.180 <!-- @evidence[[results/escalator.json#/rules/medium | median rating/under_minus_current]] --> (-0.237 to -0.133), paired against the current rule. A logistic calibrator over Jev's seven outputs adds a little more (exact 0.583 <!-- @evidence[[results/escalator.json#/rules/medium | calibrated, argmax/exact]] -->) but needs fitted weights; a cumulative bar at 0.6 matches more often (0.564) but under-calls more (0.190). The rules were compared on the same held-out turns they are reported on, and the median's lower interval bound is +0.009, so the gain may be smaller on new turns. At a high default the current rule under-calls less (0.047), so the gain depends on the default being medium, as a CCotw session's requests showed it to be on 2026-12-21 (`results/escalator.json` has both defaults; round 2).
+2. **A logistic calibrator over Jev's outputs is the best tier reader.** Exact 0.665 <!-- @evidence[[results/test.json#/arms/jev + calibrator/tier/exact]] --> against 0.578 <!-- @evidence[[results/test.json#/arms/jev, top pick (incumbent read)/tier/exact]] --> for Jev's top pick, with ECE 0.055 <!-- @evidence[[results/test.json#/arms/jev + calibrator/tier/ece]] --> against 0.159 <!-- @evidence[[results/test.json#/arms/jev, top pick (incumbent read)/tier/ece]] --> (rounds 1 and 2). The model advisor's blind-session rule, P(tier or above) >= 0.75, is the worst arm at 0.495 <!-- @evidence[[results/test.json#/arms/jev, advisor rule (P>=0.75)/tier/exact]] -->.
+3. **Ettin-17m adapters stay below Jev whatever the recipe.** Seed means over four runs: cross-entropy AUROC 0.619 <!-- @evidence[[results/r2_summary.json#/seed_means/17m_ce_all/tier/auc_ge_opus]] -->, cross-entropy plus ranked-probability loss 0.633 <!-- @evidence[[results/r2_summary.json#/seed_means/17m_ord_all/tier/auc_ge_opus]] --> (round 2).
+4. **Averaging predictions helped more than averaging weights.** Over four ordinal-loss runs, the prediction ensemble reached AUROC 0.661 <!-- @evidence[[results/r2_summary.json#/merges/ens-17m-ord4/tier/auc_ge_opus]] --> and the weight soup 0.623 <!-- @evidence[[results/r2_summary.json#/merges/soup-17m-ord4/tier/auc_ge_opus]] -->; for cross-entropy runs 0.646 <!-- @evidence[[results/r2_summary.json#/merges/ens-17m-ce4/tier/auc_ge_opus]] --> and 0.578 <!-- @evidence[[results/r2_summary.json#/merges/soup-17m-ce4/tier/auc_ge_opus]] -->. The paper found the reverse on a 26B model whose adapters shared a starting stage (round 2).
+5. **Ettin adds little on top of Jev.** Calibrated on the same validation fifth, Jev alone scores 0.628 <!-- @evidence[[results/test.json#/arms/jev + calibrator, fit on val only/tier/exact]] --> and the best of nine Ettin-plus-Jev arms 0.642 <!-- @evidence[[results/test.json#/arms/ettin + jev, calibrated on val (ens-17m-ord4)/tier/exact]] -->, a difference picked as the best of nine (round 2).
+6. **At session start nothing clearly beats answering Opus.** Over 94 test sessions the calibrator is right on 0.638 and always-Opus on 0.628; Jev's top pick under-calls 0.287 of sessions and the calibrator 0.138 (`results/session.json`, round 2).
+7. **No prompt-only score predicts which SWE-bench tasks Haiku 5.5 fails** (AUROC 0.47 to 0.56, every interval includes 0.5; round 1).
+
+## Method
+
+**Data.** `extract.py` reads the claude-workspace transcript archive and writes one record per human-typed prompt. Round 2 rebuilt it, keeping turns before 2026-12-07 12:00 UTC: 1,084 turns in 414 sessions. Turns before 2026-11-20 train (805) and later ones test (279). The data is transcript-derived and stays out of the repo.
+
+**Gold.** Opus 5.5 and Sonnet 5.5 label every turn in hindsight, seeing the prompt and what the turn did, through headless `claude -p` (`label.py`, `rubric.md`). Gold is the label both gave: 218 of 279 test turns for tier, 211 for effort. Agreement filters toward clearer turns. Models train on Opus's labels. Round 2 relabelled from scratch, so its numbers differ slightly from round 1's.
+
+**Metrics.** Exact is the share of turns where the pick equals gold; under and over are the shares picked below and above it. AUROC for "needs Opus" ranks turns by P(Opus or Fable). NLL is the mean negative log probability of the gold label, and ECE the gap between confidence and accuracy over ten bins.
+
+**Readers.** Jev is replayed with each hook's own request: the model advisor's tier question (`jev_baseline.py`) and the effort-escalator's current four-rating question (`escalator_replay.py`, copied from claude-code-mods at 0fbc2f1). Calibrators are logistic regressions over Jev's probabilities, fit on the training period or on its last fifth.
+
+**Ettin arms (round 2, `ettin2.py`).** Ettin is a family of small text encoders; the arms use stock `jhu-clsp/ettin-encoder-17m` with a rank-8 LoRA adapter, trained on the first four fifths of the training period (644 turns), one [MASK] per option, five questions per turn, four epochs, on 4 CPUs. The two recipes are cross-entropy alone, and cross-entropy plus 0.85 times a ranked probability score on ordinal questions (multiclass Brier on the rest). Each recipe has four seeds that share the head's initial weights, plus attention-only and MLP-only adapters. `soup.py` averages the dense B·A deltas and heads, with a shrink factor picked on validation tier cross-entropy, or averages final-epoch probabilities. Single runs are scored at their best validation epoch; merges use final-epoch weights.
+
+**Escalator rules (`escalator_eval.py`).** Each rule maps Jev's four rating probabilities (trivial, routine, moderate, hard) to a rating; the median is the hardest rating whose probability plus those above it reaches 0.5, and the calibrator also reads the three probabilities of Jev's second question, whether the person asked for more or less effort. The mod's own plan then maps the rating to an effort level on Opus and applies it from the session default. Scores are exact match and under-call against gold effort, with paired bootstrap intervals against the current rule.
+
+## Log
+
+### Round 1 (2026-12-07)
+
+#### Data
 
 `extract.py` reads the `transcripts` branch of `oaustegard/claude-workspace` and writes one record per human-typed prompt: 1,078 turns in 412 sessions, 2026-09-10 to 2026-12-07. Each record holds what a hook sees when the prompt arrives (the prompt, its position in the session, the previous exchange) and what the turn turned out to be (requests, tool calls, errors, output tokens, files edited, subagents, final reply, next prompt). The data is transcript-derived and is not in the repo.
 
 Turns before 2026-11-20 are the training period (805 turns). Turns from that date on are the test period (270 turns). The split date was fixed before any model was scored, and every choice below was made on the training period.
 
-## Labels
+#### Labels
 
 Opus 5.5 and Sonnet 5.5 each labelled every turn in hindsight, seeing the prompt and the outcome, through headless `claude -p` in batches of 8 (`label.py`, prompt in `rubric.md`). They labelled the tier the work needed, the effort it needed, its kind, and whether it ran into trouble. The model that ran the turn and the current advisors' own verdict lines were removed from what the judges saw.
 
@@ -29,7 +55,7 @@ Opus 5.5 and Sonnet 5.5 each labelled every turn in hindsight, seeing the prompt
 
 Gold is the label both judges gave: 826 turns for tier, 202 of them in the test period. Models train on Opus's labels.
 
-## Arms
+#### Arms
 
 All arms see only what is known when the prompt arrives.
 
@@ -40,7 +66,7 @@ All arms see only what is known when the prompt arrives.
 - **Ettin spike.** Stock `jhu-clsp/ettin-encoder-17m`, frozen, with a rank-8 LoRA (245,761 trainable weights) in the decision format of `browser-decider` and `adapter-library`. It trains on five decisions per turn, three from the hindsight labels and two that distil Jev (`ettin.py`). The epoch with the lowest validation loss is scored; that was the third of 12 epochs, after which the spike overfits.
 - **Haiku 5.5.** One call per turn at low effort, as a hook would make it (`haiku_foresight.py`).
 
-## Tier on the held-out period
+#### Tier on the held-out period
 
 202 gold turns. Intervals are 95% bootstrap; the last column is a paired difference in exact matches against Jev's top pick.
 
@@ -61,7 +87,7 @@ The two models trained on 805 turns rank turns worse than either zero-shot reade
 
 In cross-validation on the training period the calibrator's gain was larger (0.546 to 0.651 exact). Session-history features and features of the turn's first 1 to 20 tool calls added nothing on top of Jev there. The one in-flight signal is that the turn is still running: 38% of all turns were judged to need high effort, 63% of turns that reached 10 tool calls, and 77% of those that reached 20. The judges saw the tool count, so that relation is partly built into the label.
 
-## Effort
+#### Effort
 
 169 gold turns; 36% need high or xhigh by both judges.
 
@@ -74,11 +100,11 @@ In cross-validation on the training period the calibrator's gain was larger (0.5
 
 The current rule asks one level to reach 0.8, so a turn Jev splits between high and xhigh does not fire. Summing the two levels fires on those turns and needs no trained weights. Jev's AUROC for "needs high or more" is 0.834; Haiku's pick gives 0.712 and the Ettin spike 0.688.
 
-## The session-start decision
+#### The session-start decision
 
 The model advisor acts once, on the first prompt, and the model then serves the whole session. `session_eval.py` scores that decision: from the first prompt, predict the strongest tier any turn of the session was judged to need. On the 92 sessions that started in the test period, always answering "Opus" is right 63% of the time, Jev's top pick 57% and the calibrator 55%. Jev's AUROC for picking out the 12 Fable-level sessions is 0.77, with an interval of 0.61 to 0.91.
 
-## Outcome check on SWE-bench tasks
+#### Outcome check on SWE-bench tasks
 
 The labels above are judges' opinions. `swe-ladder` has outcomes: on 295 SWE-bench Verified tasks, Haiku 5.5 resolved 256 on its first attempt. `swe_eval.py` asks whether anything computed from the issue text scores the 39 failures higher.
 
@@ -93,7 +119,7 @@ The labels above are judges' opinions. `swe-ladder` has outcomes: on 295 SWE-ben
 
 Every interval includes 0.5. Jev's top pick is above Haiku for 293 of the 295 tasks; Haiku resolved 87% of them. Where a test decides correctness, the tier a reader assigns to a task says little about whether the cheap model will pass.
 
-## Token share by tier
+#### Token share by tier
 
 | tier Opus judged the turn to need | share of turns | share of output tokens |
 |---|---|---|
@@ -104,7 +130,7 @@ Every interval includes 0.5. Jev's top pick is above Haiku for 293 of the 295 ta
 
 Pricing each turn's output tokens at list ratios (Haiku 0.1, Sonnet 2, Opus 4, Fable 10), a router that sent every turn to its judged tier but never above Opus would spend 0.958 of what always-Opus spends. The archive has 17 turns judged Opus-level that ran on Sonnet; the user corrected 18% of them against 11% of the 368 that ran on Opus, too few to separate.
 
-## Recommendations
+#### Recommendations
 
 1. **Change the effort-escalator's rule** to fire on P(high) + P(xhigh). The weights of the calibrated version are in `results/test.json` under `escalate.calibrator`, though the plain sum does as well.
 2. **Keep Jev as the reader.** Neither local model trained on 805 turns approaches it. Haiku 5.5 matches it on tier at $0.0003 and about 4 seconds a call and is the fallback when Jev is unavailable.
@@ -113,7 +139,7 @@ Pricing each turn's output tokens at list ratios (Haiku 0.1, Sonnet 2, Opus 4, F
 
 Published results point the same way: prompt-only routers sit within about a point of each other and well under the oracle, and the agentic-coding routers that beat the strongest single model used a signal the first prompt does not carry, such as a partial trajectory or a verifier.
 
-## Limits
+#### Limits
 
 - Gold is two models' agreement. A judge sees the tool count and length of the turn, so "needed" follows "happened". The effort-advisor study of 2026-11-15 found hindsight judges and replays disagree about effort.
 - A fresh reader of `rubric.md` found overlaps: "look up" appears under both chat and mechanical, "trouble" includes what "corrected" measures, and effort's "per step" is undefined. The file is left as the judges received it.
@@ -122,11 +148,11 @@ Published results point the same way: prompt-only routers sit within about a poi
 - Cost shares use output tokens only.
 - The SWE-bench check covers test-checked coding in two repositories, and Haiku against the rest. It says nothing about Opus against Fable.
 
-## Costs
+#### Costs
 
 The hindsight labels cost $8.95 on Opus and $4.50 on Sonnet at list price, the Haiku reader $0.13, and the Jev arms took about 2,450 calls. The Ettin spike trained on 4 CPUs in 26 minutes.
 
-## Files
+#### Files
 
 - `extract.py`, `digest.py`: turns and the two views of a turn.
 - `label.py`, `rubric.md`, `llm.py`: hindsight labels.
@@ -134,3 +160,41 @@ The hindsight labels cost $8.95 on Opus and $4.50 on Sonnet at list price, the H
 - `nonneural.py`, `feats.py`, `ettin.py`: trained arms.
 - `devlib.py`: cross-validation on the training period.
 - `evaluate.py`, `session_eval.py`, `swe_check.py`, `swe_eval.py`: the tables above, written to `results/`.
+
+### Round 2 (2026-12-21)
+
+**Asked.** Oskar read jina-decision-v1 (arXiv 2612.23866), a 26B decision model, and asked to test two of its ideas on our small models: (1) averaging the weights of several adapter runs, and (2) a distance-aware auxiliary loss for ordered answers. Ettin-68m, or a non-Ettin model, was acceptable if 17m fell short. He then asked to continue until something was worth deploying.
+
+**Ran.** Rebuilt the data, labels and Jev replays, then trained ten Ettin-17m runs (`run_r2.sh`) and three merges. Replayed the effort-escalator's current question and scored eight decision rules (five in the table below, all eight in `results/escalator.json`).
+
+**Prediction.** The distance-aware loss would cut under-calls, and the weight soup would beat both single runs and the prediction ensemble, as in the paper. Neither held.
+
+| arm (tier, 218 gold turns) | exact | under | AUROC needs Opus | NLL |
+|---|---|---|---|---|
+| Jev, top pick | 0.578 | 0.202 | 0.762 | 1.129 |
+| Jev + calibrator (training period) | 0.665 | 0.092 | 0.812 | 0.800 |
+| Jev + calibrator (validation fifth) | 0.628 | 0.083 | 0.786 | 0.910 |
+| Ettin CE, mean of 4 seeds | 0.533 | 0.177 | 0.619 | 0.964 |
+| Ettin CE + RPS, mean of 4 seeds | 0.532 | 0.175 | 0.633 | 0.975 |
+| ensemble of 4 CE runs | 0.514 | 0.234 | 0.646 | 0.977 |
+| soup of 4 CE runs (shrink 0.5) | 0.491 | 0.353 | 0.578 | 0.982 |
+| ensemble of 4 CE + RPS runs | 0.541 | 0.211 | 0.661 | 0.972 |
+| soup of 4 CE + RPS runs (shrink 0.75) | 0.541 | 0.252 | 0.623 | 0.969 |
+| soup of all/attention/MLP adapters (shrink 0.75) | 0.486 | 0.344 | 0.610 | 0.988 |
+| Ettin + Jev, best arm (ensemble CE + RPS) | 0.642 | 0.073 | 0.766 | 0.912 |
+
+| effort-escalator rule (211 gold turns, default medium) | exact | under | exact vs current | under vs current |
+|---|---|---|---|---|
+| current: top rating if p >= 0.8 | 0.455 | 0.318 | | |
+| current rule at 0.6 | 0.521 | 0.204 | +0.066 [+0.005, +0.128] | -0.114 [-0.161, -0.071] |
+| median rating | 0.540 | 0.137 | +0.085 [+0.009, +0.166] | -0.180 [-0.237, -0.133] |
+| P(rating or harder) >= 0.6 | 0.564 | 0.190 | +0.109 [+0.028, +0.190] | -0.128 [-0.185, -0.071] |
+| calibrated, argmax | 0.583 | 0.128 | +0.128 [+0.047, +0.209] | -0.190 [-0.246, -0.137] |
+
+**Reading.** Weight averaging pulls the merged adapter toward the base model. The validation-chosen shrink of 0.5 to 0.75 made the soup more conservative, so it under-called more, while averaging probabilities kept each run's spread. The paper's arms started from a shared trained stage on a 26B model; here every run starts from the stock encoder and fits 644 turns, so the runs' updates disagree more than they agree. The ranked-probability loss did not reduce under-calls (0.175 against 0.177).
+
+Ettin-68m was not trained. An epoch took 292 s on these CPUs on a fifth of the data, about 40 minutes per run. The 17m recipes sit 0.10 to 0.14 AUROC below Jev, and round 1 traced the gap to 805 training turns, not to model size. A larger encoder on the same labels is unlikely to close it.
+
+**Deployable.** A change to `decide()` in claude-code-mods `effort-escalator/hooks/policy.ts` returns the median rating; its 17 tests pass. Users would see more turns raised to `high` and some trivial ones lowered to `low`; reverting the one function restores the old rule. It awaits Oskar's go-ahead to push. This session's requests showed the CCotw default at medium (`scripts/effort_probe.py`), which is the condition the gain was measured under.
+
+**Costs.** Relabelling cost $11.47 on Opus and $5.82 on Sonnet at list price through `claude -p`; the Jev replays took about 3,250 calls. Training took about 60 minutes on 4 CPUs.

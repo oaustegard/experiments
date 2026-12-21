@@ -4071,6 +4071,16 @@ previous version: a new MCP tool did not appear in `tools/list` 30 s after a dep
 reported success. Stopping the container (`modal container stop --yes <id>`, ids from
 `modal container list`) made the next request start the new version.
 
+### Read an ordinal decision model's answer as a median, not as a top pick over a confidence bar (model-router)
+
+When a decision model returns probabilities over ordered options (effort ratings, model tiers), pick the hardest
+option whose probability plus those above it reaches 0.5. The effort-escalator moved a turn only when one rating
+reached 0.8, which left split answers at the default; on 211 held-out Claude Code turns at a medium default that
+rule ran 32% of turns below the effort two hindsight judges said they needed, and the median 14%, with exact
+matches 0.455 against 0.540. It needs no training. A calibrator over the same probabilities did slightly better
+(0.583). The same reading fixes a cumulative floor rule set too high: P(tier or above) >= 0.75 was the worst tier
+reader at 0.495. (`model-router/RESULTS.md` round 2)
+
 ## Cache and measurement hygiene
 
 - **A byte-matching decompilation runner has to compare relocations by target, and has to be
@@ -5198,6 +5208,17 @@ quoted, not the rating. (`meta2-paperwatch/README.md`)
 ### Rainflow with Miner's rule cannot rank load orders; a cycle-by-cycle crack model can (circular-differences)
 
 To find the most damaging order of a fixed set of load levels, do not score orders with rainflow counting and Miner's rule. Rainflow re-pairs split swings into nested cycles, so 384 of the 40,320 orders of nine levels tie for maximum damage. Under Paris-law crack growth that counts each valley-to-next-peak excursion as a cycle, those tied orders range from 690 to 1,103 blocks to failure with no retardation, and from 865 to 2,448 with Wheeler exponent 3. The most damaging order rises from the minimum through a middle level to the maximum and then zig-zags inward, so its swings are the nested ranges themselves. Supnick's tour maximizes every finite difference, yet lasts 1.03 to 1.29 times as long as that order. (`circular-differences/crack.py`)
+
+### Averaging the weights of small LoRA runs trained from a stock encoder did worse than averaging their predictions (model-router)
+
+jina-decision-v1 (arXiv 2612.23866) reports that merging LoRA arms as task vectors beats each arm and beats an
+ensemble of their outputs. On Ettin-17m with rank-8 LoRAs, four seeds sharing the head's initial weights and trained
+on 644 turns, the soup of dense B·A deltas and heads (shrink 0.5 to 0.75, picked on validation) ranked held-out
+turns at AUROC 0.578 and 0.623, against 0.646 and 0.661 for the prediction ensembles and 0.619 and 0.633 for the
+mean single run. The shrunk soup is pulled toward the stock encoder and under-calls more (0.25 to 0.35 against
+0.18). A ranked-probability auxiliary loss moved the mean single run by 0.014 AUROC. The paper's arms share a
+trained starting stage on a 26B model; independent small runs do not average into a better one.
+(`model-router/RESULTS.md` round 2)
 
 ## Shared code — `_lib/`
 
