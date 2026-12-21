@@ -4097,6 +4097,17 @@ first text after the result (for a background agent, after the completion that n
 review, audit and fresh-eyes dispatches, whose findings being acted on reads as rejection.
 (`model-router/RESULTS.md` round 3)
 
+### Put a same-setting repeat in any judged comparison of effort levels, and do not read effort effects off logs (model-router)
+
+Logged turns do not show what reasoning effort does. On 946 Opus turns, those run at high effort were corrected by the
+user 5 points more often than those at medium with the same difficulty rating, probably because effort is raised on turns
+that are already going badly and because the default moved over the months along with the work. A paired replay avoids that, but a blind judge finds
+differences between any two answers: in a two-turn pilot it preferred one of two answers from the same setting both
+times. Answer each prompt twice at the reference setting and report the other setting's rate minus the repeat's.
+Sending the repeat right after the first makes it read the prompt cache (about $0.03 against $0.10 on 30K characters).
+A setting's cost is mostly input on such turns, so one judge call that compares both answers with the reference halves
+the judging cost. (`model-router/RESULTS.md` round 4)
+
 ## Cache and measurement hygiene
 
 - **A byte-matching decompilation runner has to compare relocations by target, and has to be

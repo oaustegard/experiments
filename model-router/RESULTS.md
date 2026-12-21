@@ -1,12 +1,14 @@
-# model-router: a trained router across the four Claude tiers
+# model-router: choosing the model and the reasoning effort for each Claude Code turn
 
-Oskar asked whether a small trained model can route Claude Code work between Haiku, Sonnet, Opus and Fable, and pick the reasoning effort for each turn. Two Claude Code mods make these calls today with Jev, a hosted decision model: the model advisor (which tier a session needs) and the effort-escalator (how hard each prompt's work is). Fable is the tier above Opus. Every number here comes from Oskar's archive of his own sessions. Gold is the label two models (Opus and Sonnet) gave after seeing how each turn went, kept only where they agree. Round 1 ran 2026-12-07; round 2, on 2026-12-21, tried two training ideas from jina-decision-v1 (arXiv 2612.23866) and scored the escalator's decision rule.
+Oskar asked whether a small trained model can route Claude Code work between Haiku, Sonnet, Opus and Fable, and pick the reasoning effort for each turn. Two Claude Code mods make these calls today with Jev, a hosted decision model: the model advisor (which tier a session needs) and the effort-escalator (how hard each prompt's work is, and so what effort the turn runs at). Every number comes from Oskar's archive of his own sessions. Gold is the label two models (Opus and Sonnet) gave after seeing how each turn went, kept only where they agree. Rounds 1 to 3 describe Opus 5.5 and earlier. Opus 5.6 arrived on 2026-12-21, during round 4, and the Fable tier was dropped that day.
 
 ## Answer
 
-Two ideas from jina-decision-v1 do not lift a small trained model past Jev. On 279 held-out turns, Ettin-17m adapters rank turns that need Opus at AUROC 0.58 <!-- @evidence[[results/r2_summary.json#/merges/soup-17m-ce4/tier/auc_ge_opus]] --> to 0.66 <!-- @evidence[[results/r2_summary.json#/merges/ens-17m-ord4/tier/auc_ge_opus]] -->, against 0.762 for Jev's own probabilities <!-- @evidence[[results/test.json#/arms/jev, top pick (incumbent read)/tier/auc_ge_opus]] -->. A distance-aware loss moved the seed mean by 0.014 AUROC, and weight-averaging four runs did worse than averaging their predictions.
+No small trained model beats Jev here. On 279 held-out turns, Ettin-17m adapters rank turns that need Opus at AUROC 0.58 <!-- @evidence[[results/r2_summary.json#/merges/soup-17m-ce4/tier/auc_ge_opus]] --> to 0.66 <!-- @evidence[[results/r2_summary.json#/merges/ens-17m-ord4/tier/auc_ge_opus]] -->, against 0.762 for Jev <!-- @evidence[[results/test.json#/arms/jev, top pick (incumbent read)/tier/auc_ge_opus]] -->.
 
-The effort-escalator acts only when one rating reaches 0.8; the median rating instead, on 211 held-out turns at a medium default, cuts turns run below the effort they needed from 0.318 <!-- @evidence[[results/escalator.json#/rules/medium | current: argmax if p >= 0.8/under]] --> to 0.137 <!-- @evidence[[results/escalator.json#/rules/medium | median rating/under]] -->, and raises exact matches from 0.455 <!-- @evidence[[results/escalator.json#/rules/medium | current: argmax if p >= 0.8/exact]] --> to 0.540 <!-- @evidence[[results/escalator.json#/rules/medium | median rating/exact]] -->. Over-calls rise from 0.227 <!-- @evidence[[results/escalator.json#/rules/medium | current: argmax if p >= 0.8/over]] --> to 0.322 <!-- @evidence[[results/escalator.json#/rules/medium | median rating/over]] -->, which spends more reasoning tokens; it needs no training. Outcome labels from the archive (round 3) neither confirm nor refute it (finding 7).
+Whether moving a turn's effort by Jev's rating helps is still unknown. Two hindsight judges prefer the escalator's median rule, but the user's corrections do not confirm it, and the archive cannot settle it: the share of Opus turns the user corrected was 0.050 higher at high effort than at medium for the same rating <!-- @evidence[[results/natural_experiment.json#/high_minus_medium/diff]] -->, which probably reflects which turns got high effort, not harm from it.
+
+The open question is the escalator's current effort table, set on 2026-12-21 from published Opus 5.6 benchmarks. It runs routine turns at low effort. Those are 0.538 <!-- @evidence[[results/natural_experiment.json#/share_by_rating/routine/turns]] --> of Opus turns and 0.302 <!-- @evidence[[results/natural_experiment.json#/share_by_rating/routine/output_tokens]] --> of output tokens, and no measurement on Oskar's own turns supports or contradicts it. `replay_effort.py` would test it by answering 40 routine turns at both efforts and judging them blind. It is built and tried on two turns, and the full run waits for approval of about $13.
 
 ## Findings
 
@@ -18,7 +20,8 @@ The effort-escalator acts only when one rating reaches 0.8; the median rating in
 6. **At session start nothing clearly beats answering Opus.** Over 94 test sessions the calibrator is right on 0.638 and always-Opus on 0.628; Jev's top pick under-calls 0.287 of sessions and the calibrator 0.138 (`results/session.json`, round 2).
 7. **A Jev yes/no read of the user's next prompt is a cheap, valid correction label, and nothing at prompt time predicts it.** It agrees with the judges' own `corrected` flag at AUROC 0.878 <!-- @evidence[[results/outcomes.json#agree_judge_corrected.auroc]] -->; 0.157 <!-- @evidence[[results/outcomes.json#corrected_rate.rate]] --> of 1,188 turns were corrected. The escalator's P(moderate or harder) predicts a correction at AUROC 0.541 <!-- @evidence[[results/outcomes.json#escalator_predicts_correction.auroc]] -->, and turns run below the judged effort were not corrected more often (round 3).
 8. **Subagent dispatches are rarely rejected, so they make a thin routing label.** Of 1,058 worker dispatches, Haiku's were rejected, redone or errored on 0.086 <!-- @evidence[[results/outcomes.json#dispatch_by_model.haiku.rate]] -->, mostly for launch or infrastructure failures rather than wrong work (round 3).
-9. **No prompt-only score predicts which SWE-bench tasks Haiku 5.5 fails** (AUROC 0.47 to 0.56, every interval includes 0.5; round 1).
+9. **Corrections are too rare to check an effort change quickly.** At the archive's rate of 0.147 <!-- @evidence[[results/natural_experiment.json#/corrected_rate]] --> on Opus turns, seeing a 5-point drop needs 668 <!-- @evidence[[results/natural_experiment.json#/turns_per_arm_for_drop_of/0.05]] --> labelled turns before and after, over three weeks of use each. A before-and-after comparison around 2026-12-21 would also mix the rule change with the move to Opus 5.6 and two effort-table changes on the same day (round 4).
+10. **No prompt-only score predicts which SWE-bench tasks Haiku 5.5 fails** (AUROC 0.47 to 0.56, every interval includes 0.5; round 1).
 
 ## Method
 
@@ -230,3 +233,28 @@ Opus's higher rate comes from one experiment's reference runs (type `default`, r
 **Reading.** The correction label is real and cheap: about 1,200 labelled turns now, growing with every session, at one Jev call each. It does not yet tell a router anything, because nothing known at prompt time predicts it, and the judges' effort under-calls do not show up as corrections. That leaves the round-2 escalator change resting on judges' opinions: it moves turns toward the effort the judges named, and these outcomes neither confirm nor refute that this matters. The dispatch labels are too rare and too mixed with infrastructure failures to route on; their main finding is that Haiku subagents, as the main loop already chooses them, are accepted about 91% of the time.
 
 **Costs.** About 2,250 Jev calls.
+
+### Round 4 (2026-12-21): after Opus 5.6
+
+**Asked.** Oskar asked to continue from `PLAN.md`. Between the plan and this round, claude-code-mods changed the escalator's effort table twice for Opus 5.6 (40e7099, then f959874: trivial and routine at low, moderate at high, hard at xhigh) and removed Fable from both mods.
+
+**Ran.**
+
+- The escalator now stores each decision in the session transcript (claude-code-mods d2eb9ac): Jev's probabilities, the rating, the session default, the table row in force and the move, null when the turn stays put. `extract.py` reads it into each turn's `escalator` field. Checked in a live child session and by four mod tests.
+- `natural_experiment.py`: Jev's rating of all 1,734 interactive turns to date, of which 1,447 ran on Opus, crossed with the effort each turn ran at and whether the next prompt corrected it.
+- `replay_effort.py`: a paired replay, tried on two turns.
+
+| corrected by the next prompt (Opus turns) | medium | high |
+|---|---|---|
+| trivial | 0.100 (n 40) | 0.074 (n 27) |
+| routine | 0.113 (n 328) | 0.180 (n 222) |
+| moderate | 0.145 (n 110) | 0.170 (n 182) |
+| hard | 0.105 (n 19) | 0.222 (n 18) |
+
+High minus medium, averaged over ratings: +0.050 [0.003, 0.092], resampling sessions. Only 18 labelled turns ran at low, too few to compare.
+
+**Reading.** Higher effort going with more corrections is probably confounding, though this was not tested: the default changed over the months along with the work, and effort may be raised on turns that are already going badly. So neither the archive nor a before-and-after check can say whether an effort level helps, and task 1 of the plan is replaced by the replay. The table's risk sits in routine turns, which include go-aheads for multi-step work and average 31 transcript records of model output each. The published saving on the Artificial Analysis index is small: low costs 10% less per task than medium and 33% less than high.
+
+**The replay.** Each sampled turn (rated routine, at most three tool calls, none that change anything, one per session) is answered from its rendered conversation at high, at high again, and at low. One judge call compares the low answer and the second high answer with the first high answer, without knowing the efforts. The second high answer shows how often the judge sees a difference where the effort is the same. The pilot used an earlier form with medium as the reference and cost $0.57 a turn; the current form costs $0.31 a turn at the pilot's context length and about $0.34 at the sample's. It cannot speak to long tool-using turns, which hold most of the tokens.
+
+**Costs.** $1.37 at list price for the pilot, and about 3,000 Jev calls.
