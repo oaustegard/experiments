@@ -2163,6 +2163,13 @@ the result.
   limit counts jobs, not GPUs: a third push waits until one finishes. Do not copy the data into `/kaggle/working`; `pull` returns it all.
   (`tool-output-skimmer/run/train.py`, `run/kaggle_job.py`)
 
+- **In WebGL 2, clear every shadow map once at start-up, even if the first frame needs no shadows.** three.js binds a plain
+  colour texture for a `DepthTexture` that has never been rendered to. A `sampler2DShadow` uniform pointing at it makes every draw of
+  that material fail with `GL_INVALID_OPERATION: Mismatch between texture format and sampler type`, even when the shader
+  branches around the lookup. `bergen` was nearly black when opened at night or in rain, where no shadow pass runs. Screenshots had
+  missed it because the test rig loaded the page by day and then changed the hour. Fix: `setRenderTarget(rt); clear()` per map. Test
+  each start-up state by loading straight into it, and fail the check on any WebGL warning (2026-12-22).
+
 ## Numerical / ML gotchas
 
 - **Check that a search's winner is a legal starting state, in code, before reporting its score.** In `snooker-break/`

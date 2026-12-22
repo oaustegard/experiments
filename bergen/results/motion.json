@@ -29,46 +29,45 @@
   0.08
  ],
  "frame": {
-  "note": "960x540, detail tier 'high minus one', software renderer; triangles in millions summed over shadow, mirror and main passes; the lower figure is 2 frames of 3",
+  "note": "960x540, detail tier 'high minus one', software renderer; triangles in millions summed over shadow, mirror and main passes, every shadow map redrawn",
   "vagen": {
-   "calls": [
-    838,
-    980
-   ],
-   "mtris": [
-    5.98,
-    7.97
-   ]
+   "calls": 1022,
+   "mtris": 8.11
   },
   "bryggen": {
-   "calls": [
-    685,
-    835
-   ],
-   "mtris": [
-    5.1,
-    7.17
-   ]
+   "calls": 839,
+   "mtris": 7.1
   },
   "skansen": {
-   "calls": [
-    736,
-    875
-   ],
-   "mtris": [
-    5.9,
-    7.92
-   ]
+   "calls": 932,
+   "mtris": 8.04
   },
   "lungegard": {
-   "calls": [
-    765,
-    907
-   ],
-   "mtris": [
-    5.68,
-    7.67
-   ]
+   "calls": 946,
+   "mtris": 7.83
+  },
+  "torgallmenningen_winter": {
+   "calls": 771,
+   "mtris": 4.33
+  },
+  "nordhordlandsbrua": {
+   "calls": 929,
+   "mtris": 2.69
+  }
+ },
+ "street_lamps": {
+  "note": "check_lamps.js; 'before' counts the candidate positions of the first version, tested against the same map of street edges",
+  "before": {
+   "positions": 2136,
+   "in_carriageway": 344
+  },
+  "bergen": {
+   "standing": 1777,
+   "in_carriageway": 0
+  },
+  "flatoy": {
+   "standing": 527,
+   "in_carriageway": 0
   }
  }
 }

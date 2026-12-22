@@ -2,6 +2,7 @@
 import io, json, sys, time, urllib.parse, urllib.request
 import numpy as np, rasterio
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import grid
 from common import *
 
 HD = "https://hoydedata.no/arcgis/rest/services/%s/ImageServer/exportImage?"
@@ -69,8 +70,10 @@ def main():
     ras += raster_jobs("NHM_DOM_25832", "dom1", MID, 1, 1000)
     ras += raster_jobs("NHM_DTM_25832", "dtm1", MID, 1, 1000)
     ras += raster_jobs("NHM_DTM_25832", "dtm20", FAR, 20, 500)
-    ras += raster_jobs("NHM_DTM_TOPOBATHY_25832", "bathy2", MID, 2, 1000)
+    if AREA == "bergen": ras += raster_jobs("NHM_DTM_TOPOBATHY_25832", "bathy2", MID, 2, 1000)
+    else: ras += [j for n in ("domx025", "domm025") for j in raster_jobs("Prosjekt_DOM", n, grid.SPEC[n][0], 0.25, 1600)]
     jobs = []
+    if AREA != "bergen": return run(jobs, ras)     # its map data comes from osm_api.py
     s, w, n, e = OSM_BBOX
     b = f"({s},{w},{n},{e})"
     ov = {
@@ -86,6 +89,9 @@ def main():
     jobs.append(("https://kart.bergen.kommune.no/arcgis/rest/services/Bymiljoetaten/Bytr%C3%A6r/MapServer/0/query?"
                  + urllib.parse.urlencode(dict(where="1=1", geometry=f"{ORIGIN[0]+CORE[0]},{ORIGIN[1]+CORE[1]},{ORIGIN[0]+CORE[2]},{ORIGIN[1]+CORE[3]}",
                    geometryType="esriGeometryEnvelope", inSR=EPSG, outSR=EPSG, outFields="ART,Omkrets,TH,KB,KF,TRE_TYP", f="json", resultRecordCount=2000)), RAW / "citytrees.json"))
+    run(jobs, ras)
+
+def run(jobs, ras):
     print(len(jobs), len(ras), "jobs", flush=True)
     t = time.time()
     with ThreadPoolExecutor(3) as e1, ThreadPoolExecutor(8) as e2:

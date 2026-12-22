@@ -13,17 +13,19 @@ export function texture(img, { mip = true, wrap = T.ClampToEdgeWrapping, aniso =
 // ---- ground ---------------------------------------------------------------------------------------------------------
 const GVS = /* glsl */`in vec3 position; in vec2 nrm; out vec3 vR; out vec3 vN; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vR = w.xyz - cameraPosition; vN = vec3(nrm, sqrt(max(1. - dot(nrm, nrm), .02))); gl_Position = project(vR); }`;
 const GFS = /* glsl */`
-in vec3 vR; in vec3 vN; uniform sampler2D uGA, uMid, uFar; uniform float uLevel; uniform vec4 uPort[6];
+in vec3 vR; in vec3 vN; uniform sampler2D uGA, uMid, uFar; uniform float uLevel; uniform vec4 uPort[6], uMidB, uHole;
 vec3 img(sampler2D t, vec2 u){ vec3 c = texture(t, u).rgb; return c * c * .25; }
 void main(){
   vec3 w = vR + cameraPosition; clipLow(w.z); vec3 N = normalize(vN), V = -normalize(vR); float d = length(vR), ao = 1., gl = 0.;
+  if (uLevel > 1.5 && all(greaterThan(w.xy, uHole.xy)) && all(lessThan(w.xy, uHole.zw))) discard;
   if (uLevel < .5) for (int i = 0; i < 6; i++) { vec2 r = w.xy - uPort[i].xy, e = vec2(cos(uPort[i].w), sin(uPort[i].w)); float al = dot(r, e), ac = dot(r, vec2(-e.y, e.x)), up = w.z - uPort[i].z - al * .36 * sign(cos(uPort[i].w)); if (al > -3. && al < 14. && abs(ac) < 2.68 && up > -1.2 && length(vec2(ac, max(up - 1.7, 0.))) < 2.85) discard; }
-  vec2 fu = vec2(w.x + 20000., 20000. - w.y) / 40000., mu = vec2((w.x + 3000.) / 8000., (3500. - w.y) / 7500.), cu = coreUV(w.xy);
+  vec2 fu = vec2(w.x + 20000., 20000. - w.y) / 40000., mu = vec2(w.x - uMidB.x, uMidB.y - w.y) / uMidB.zw, cu = coreUV(w.xy);
   float g1 = texture(uNoise, w.xy * .43).g, g2 = texture(uNoise, w.xy * .037).r, g3 = texture(uNoise, w.xy * .0061).r;
   vec3 far = img(uFar, fu), alb = far; float em = 0.;
   if (uLevel < 1.5) { vec2 e = min(mu, 1. - mu); alb = mix(far, img(uMid, mu), smoothstep(0., .02, min(e.x, e.y))); }
   float veg = smoothstep(.0, .035, alb.g - alb.r * .92);
   alb *= mix(1., .55 + .9 * g2, .5) * mix(1., .75 + .5 * g1, exp(-d / 400.));
+  if (uFall > .5) { float bright = smoothstep(.035, .085, alb.g); alb = mix(alb, alb.g * mix(vec3(1.75, 1.12, .30), vec3(1.75, .62, .24), smoothstep(.42, .6, g2)), veg * (.25 + .5 * bright) * smoothstep(.25, .6, g3 + .35 * g2)); }
   float rock = smoothstep(.80, .62, N.z) ; alb = mix(alb, vec3(.16, .155, .145) * (.5 + g2 + .4 * g1), rock * .8);
   vec2 ce = min(cu, 1. - cu); float core = smoothstep(0., .02, min(ce.x, ce.y));
   if (core > 0.) {
@@ -38,9 +40,10 @@ void main(){
     vec3 pave = vec3(.27, .262, .25) * (.75 + .28 * hash(floor(sl)) * near + .4 * g2) * (1. - .45 * joint);
     vec2 st = q / vec2(.2, .125); st.x += .5 * floor(mod(st.y, 2.)); vec2 tf = abs(fract(st) - .5); float sj = smoothstep(.34, .5, max(tf.x, tf.y)) * (1. - smoothstep(.03, .12, fs));
     vec3 cob = vec3(.215, .205, .195) * (.62 + .5 * mix(.5, hash(floor(st)), 1. - smoothstep(.03, .16, fs)) + .32 * g2) * (1. - .6 * sj);
-    vec3 grass = mix(vec3(.075, .115, .028), vec3(.12, .14, .045), g2) * (.65 + .7 * mix(.5, g1, near)); grass = mix(grass, alb, .3);
+    vec3 grass = mix(vec3(.075, .115, .028), vec3(.12, .14, .045), g2) * (.65 + .7 * mix(.5, g1, near)); grass = mix(grass, alb, .3); if (uWinter > .5) grass *= vec3(1.02, .84, .8);
+    vec3 litter = mix(vec3(.05, .055, .025), vec3(.09, .075, .04), g1) * (.6 + g2); if (uFall > .5) { vec2 lp = w.xy * 6.; float lh = hash(floor(lp)), ls = step(length(fract(lp) - .5), .36); vec3 lc = lh > .965 ? vec3(.25, .13, .02) : lh > .93 ? vec3(.2, .055, .015) : vec3(.1, .05, .02); grass = mix(grass, lc, step(.9, lh) * ls * near * smoothstep(.4, .62, g2)); litter = mix(litter, mix(vec3(.15, .07, .02), vec3(.09, .045, .02), g1), .6); }
     vec3 asph = vec3(.062, .063, .067) * (.8 + .4 * g2 + .5 * (g1 - .5) * near); 
-    c = mix(c, grass, green); c = mix(c, mix(vec3(.05, .055, .025), vec3(.09, .075, .04), g1) * (.6 + g2), forest * (1. - paved) * (1. - road)); c = mix(c, pave, paved); c = mix(c, asph, road);
+    c = mix(c, grass, green); c = mix(c, litter, forest * (1. - paved) * (1. - road)); c = mix(c, pave, paved); c = mix(c, asph, road);
     c = mix(c, cob, sett * max(road, paved)); float kerb = (1. - smoothstep(.1, .22 + px, abs(a.r + .12))) * (1. - green) * exp(-d / 160.); c = mix(c, vec3(.3, .295, .285), kerb * .75);
     float hard = max(road, paved); c = mix(c, vec3(.16, .155, .145) * (.5 + g2 + .4 * g1), rock * (1. - hard)); alb = mix(alb, c, core);
     gl = uWet * hard * (.18 + .55 * smoothstep(.42, .62, g2)); alb *= 1. - .5 * uWet * hard;
@@ -54,17 +57,20 @@ void main(){
 const DVS = /* glsl */`in vec3 position; void main(){ gl_Position = project((modelMatrix * vec4(position, 1.)).xyz - cameraPosition); }`;
 export const plainDepth = depthMat(DVS);
 
-export function terrain(D, tex, ports, track) {
+// `box` is the middle square; returns the coarse height field of the outer tiles and the hole that a second area cuts in them.
+export function terrain(D, tex, ports, track, box) {
+  const hole = new T.Vector4(0, 0, 0, 0), midB = new T.Vector4(box[0], box[3], box[2] - box[0], box[3] - box[1]), far = new Float32Array(400 * 400);
   // The railway lies in a shallow cutting: ground near the open track is held below the rails.
   const near = new Map(); for (const q of track) if (q[3] < .5) for (let a = -8; a <= 8; a += 4) for (let b = -8; b <= 8; b += 4) { const k = Math.round((q[0] + a) / 8) * 4096 + Math.round((q[1] + b) / 8); (near.get(k) || near.set(k, new Set()).get(k)).add(q); }
   const cut = (x, y, z, l, raw, s, oz) => { if (l) return raw; const S = near.get(Math.round(x / 8) * 4096 + Math.round(y / 8)); if (!S) return raw; let m = z; for (const q of S) { const d = Math.hypot(q[0] - x, q[1] - y); if (d < 9) m = Math.min(m, q[2] - .3 + Math.max(0, d - 4.6) * 1.1); } return m < z ? (m - oz) / s : raw; };
-  const P = join16(D.p), nv = P.length / 3, I = join32(D.i), mats = [0, 1, 2].map((l) => mat(GVS, GFS, { uGA: { value: tex.ga }, uMid: { value: tex.mid }, uFar: { value: tex.far }, uLevel: { value: l }, uPort: { value: Array.from({ length: 6 }, (_, i) => new T.Vector4(...(ports[i] || [1e6, 1e6, 0, 0]))) } }));
+  const P = join16(D.p), nv = P.length / 3, I = join32(D.i), mats = [0, 1, 2].map((l) => mat(GVS, GFS, { uGA: { value: tex.ga }, uMid: { value: tex.mid }, uFar: { value: tex.far }, uLevel: { value: l }, uHole: { value: hole }, uMidB: { value: midB }, uPort: { value: Array.from({ length: 6 }, (_, i) => new T.Vector4(...(ports[i] || [1e6, 1e6, 0, 0]))) } }));
   for (const [l, ox, oy, oz, s, v0, vc, i0, ic, z0, z1] of D.meta.tiles) {
     const p = new Int16Array(vc * 4), n = new Int8Array(vc * 4); for (let i = 0; i < vc; i++) { p[i * 4] = P[v0 + i]; p[i * 4 + 1] = P[v0 + nv + i]; p[i * 4 + 2] = cut(P[v0 + i] * s + ox, P[v0 + nv + i] * s + oy, P[v0 + 2 * nv + i] * s + oz, l, P[v0 + 2 * nv + i], s, oz); n[i * 4] = D.n[v0 + i]; n[i * 4 + 1] = D.n[v0 + nv + i]; }
     const g = new T.BufferGeometry(); g.setAttribute("position", attr(p, 4)); g.setAttribute("nrm", attr(n, 4, true)); const ix = cumsum(I.slice(i0, i0 + ic)); g.setIndex(attr(vc < 65536 ? new Uint16Array(ix) : new Uint32Array(ix), 1)); let r = 0; for (let i = 0; i < vc; i++) r = Math.max(r, Math.hypot(p[i * 4], p[i * 4 + 1], p[i * 4 + 2])); g.boundingSphere = new T.Sphere(new T.Vector3(), r);
     const m = fixed(new T.Mesh(g, mats[l]), [ox, oy, oz], s); scene.add(m); if (l < 2 || Math.hypot(ox, oy) < 9000) cast(m, plainDepth);
+    if (l > 1) for (let i = 0; i < ic; i += 3) { const q = [0, 1, 2].map((k) => { const v = ix[i + k] * 4; return [p[v] * s + ox, p[v + 1] * s + oy, p[v + 2] * s + oz]; }), z = Math.max(q[0][2], q[1][2], q[2][2]), c0 = Math.floor(Math.min(q[0][0], q[1][0], q[2][0]) / 100) + 200, c1 = Math.floor(Math.max(q[0][0], q[1][0], q[2][0]) / 100) + 200, r0 = Math.floor(Math.min(q[0][1], q[1][1], q[2][1]) / 100) + 200, r1 = Math.floor(Math.max(q[0][1], q[1][1], q[2][1]) / 100) + 200; for (let r = Math.max(0, r0); r <= Math.min(399, r1); r++) for (let c = Math.max(0, c0); c <= Math.min(399, c1); c++) if (far[r * 400 + c] < z) far[r * 400 + c] = z; }
   }
-  quays(D.coast);
+  quays(D.coast); return { hole, far };
 }
 // Quay faces under every stretch of shore, with the painted timber beam along harbour edges.
 function quays(C) {
@@ -153,19 +159,25 @@ void main(){
     a *= .78 + .42 * g2 + .15 * (g1 - .5) * exp(-d / 80.); a = mix(a, vec3(.05, .06, .025), smoothstep(.58, .78, g2) * .35 * step(pitch, .8)); }
   outC = finish(lit(a, N, w, V, .93, gl, vZ), vR); }`;
 // `fronts` are the photographed gables: anything surveyed that pokes out in front of one is pushed back behind it. `track` points cut openings.
-export function buildings(D, fronts, track) {
+// `gone` are points inside buildings that a hand-built model replaces, `paint` recolours a few whose roofs told us little about their walls.
+export function buildings(D, fronts, track, gone = [], paint = [], mid = [0, 0]) {
   const FR = fronts.map((f) => { const dx = f.b[0] - f.a[0], dy = f.b[1] - f.a[1], L = Math.hypot(dx, dy); return { x: f.a[0], y: f.a[1], tx: dx / L, ty: dy / L, nx: dy / L, ny: -dx / L, L }; }), back = (q, ox, oy, k) => { const x = q[k] / 80 + ox, y = q[k + 1] / 80 + oy; for (const f of FR) { const t = (x - f.x) * f.tx + (y - f.y) * f.ty, n = (x - f.x) * f.nx + (y - f.y) * f.ny; if (t > -.3 && t < f.L + .3 && n > -.05 && n < 3.5) { q[k] -= (n + .05) * f.nx * 80; q[k + 1] -= (n + .05) * f.ny * 80; return; } } };
   const opens = (x0, y0, x1, y1) => { const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, L = Math.hypot(x1 - x0, y1 - y0) || 1; for (const [x, y] of track) { if (Math.abs(x - mx) > 20 || Math.abs(y - my) > 20) continue; const t = ((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / L, n = Math.abs((x - x0) * (y1 - y0) - (y - y0) * (x1 - x0)) / L; if (t > -1.6 && t < L + 1.6 && n < 2.2) return true; } return false; };
   const nb = D.zb.length, bt = new Float32Array(2048 * Math.ceil(nb / 512) * 4), sq = (v) => (v / 255) ** 2;
   for (let b = 0; b < nb; b++) { const o = (Math.floor(b / 512) * 512 + b % 512) * 16; for (let k = 0; k < 3; k++) { bt[o + k] = sq(D.wall[k * nb + b]); bt[o + 4 + k] = sq(D.roof[k * nb + b]); } bt[o + 3] = D.style[b]; bt[o + 7] = (b * .61803399) % 1; bt[o + 8] = D.zb[b] / 20; bt[o + 9] = D.zmin[b] / 20; bt[o + 10] = D.zt[b] / 20; bt[o + 11] = D.fh[b] / 40; }
+  const P = join16(D.p), nv = P.length / 3, I = join32(D.i), Bi = cumsum(join32(D.b)), Wl = join16(D.w), nw = Wl.length / 8, Wb = cumsum(join32(D.wb));
+  // the buildings whose roofs cover a point
+  const under = (pts) => { const hit = pts.map(() => new Set()); for (const [ox, oy, , v0, , i0, ic] of D.meta.tiles) { const L = pts.map((p, i) => [(p[0] - ox) * 80, (p[1] - oy) * 80, i]).filter((q) => Math.abs(q[0]) < 32767 && Math.abs(q[1]) < 32767); if (!L.length || !ic) continue; const ix = cumsum(I.slice(i0, i0 + ic)); for (let i = 0; i < ic; i += 3) { const a = v0 + ix[i], b = v0 + ix[i + 1], c = v0 + ix[i + 2], x = P[a], y = P[nv + a], x1 = P[b], y1 = P[nv + b], x2 = P[c], y2 = P[nv + c]; for (const [u, v, j] of L) { const s = (x1 - x) * (v - y) - (y1 - y) * (u - x), t = (x2 - x1) * (v - y1) - (y2 - y1) * (u - x1), w = (x - x2) * (v - y2) - (y - y2) * (u - x2); if ((s >= 0 && t >= 0 && w >= 0) || (s <= 0 && t <= 0 && w <= 0)) hit[j].add(Bi[a]); } } } return hit; };
+  const lost = new Set(under(gone).flatMap((s) => [...s])); under(paint.map((q) => q.at)).forEach((s, i) => { for (const b of s) { const o = (Math.floor(b / 512) * 512 + b % 512) * 16, q = paint[i]; for (let k = 0; k < 3; k++) { if (q.wall) bt[o + k] = q.wall[k]; if (q.roof) bt[o + 4 + k] = q.roof[k]; } if (q.style !== undefined) bt[o + 3] = q.style; } });
+  const tall = new Float32Array(1000 * 1000), mark = (x, y, z) => { const c = Math.floor((x - mid[0]) / 8) + 500, r = Math.floor((y - mid[1]) / 8) + 500, i = r * 1000 + c; if (c >= 0 && r >= 0 && c < 1000 && r < 1000 && tall[i] < z) tall[i] = z; };
   const t = new T.DataTexture(bt, 2048, Math.ceil(nb / 512), T.RGBAFormat, T.FloatType); t.needsUpdate = true; const own = { uB: { value: t } };
-  const wm = mat(WVS, WFS, own, { side: T.DoubleSide }), rm = mat(RVS, RFS, own, { side: T.DoubleSide }), P = join16(D.p), nv = P.length / 3, I = join32(D.i), Bi = cumsum(join32(D.b)), Wl = join16(D.w), nw = Wl.length / 8, Wb = cumsum(join32(D.wb));
+  const wm = mat(WVS, WFS, own, { side: T.DoubleSide }), rm = mat(RVS, RFS, own, { side: T.DoubleSide });
   for (const [ox, oy, oz, v0, vc, i0, ic, w0, wc, z0, z1] of D.meta.tiles) {
     const bs = new T.Sphere(new T.Vector3(0, 0, ((z0 + z1) / 2 - oz) * 80), Math.hypot(260 * 1.15, 260 * 1.15, (z1 - z0) / 2) * 80);
     const near = ox > -120 && ox < 420 && oy > -60 && oy < 460;
     if (ic) {
-      const p = new Int16Array(vc * 4); for (let i = 0; i < vc; i++) { p[i * 4] = P[v0 + i]; p[i * 4 + 1] = P[v0 + nv + i]; p[i * 4 + 2] = P[v0 + 2 * nv + i]; p[i * 4 + 3] = Bi[v0 + i]; if (near) back(p, ox, oy, i * 4); }
-      const ix = cumsum(I.slice(i0, i0 + ic)), n = new Float32Array(vc * 3); for (let i = 0; i < ic; i += 3) { const a = ix[i] * 4, b = ix[i + 1] * 4, c = ix[i + 2] * 4, x1 = p[b] - p[a], y1 = p[b + 1] - p[a + 1], z_1 = p[b + 2] - p[a + 2], x2 = p[c] - p[a], y2 = p[c + 1] - p[a + 1], z2 = p[c + 2] - p[a + 2]; let nx = y1 * z2 - z_1 * y2, ny = z_1 * x2 - x1 * z2, nz = x1 * y2 - y1 * x2; if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; } for (const k of [ix[i], ix[i + 1], ix[i + 2]]) { n[k * 3] += nx; n[k * 3 + 1] += ny; n[k * 3 + 2] += nz; } }
+      const p = new Int16Array(vc * 4); for (let i = 0; i < vc; i++) { p[i * 4] = P[v0 + i]; p[i * 4 + 1] = P[v0 + nv + i]; p[i * 4 + 2] = P[v0 + 2 * nv + i]; p[i * 4 + 3] = Bi[v0 + i]; mark(ox + p[i * 4] / 80, oy + p[i * 4 + 1] / 80, oz + p[i * 4 + 2] / 80); if (near) back(p, ox, oy, i * 4); }
+      const ix = cumsum(I.slice(i0, i0 + ic)), n = new Float32Array(vc * 3); for (let i = 0; i < ic; i += 3) { const a = ix[i] * 4, b = ix[i + 1] * 4, c = ix[i + 2] * 4, x1 = p[b] - p[a], y1 = p[b + 1] - p[a + 1], z_1 = p[b + 2] - p[a + 2], x2 = p[c] - p[a], y2 = p[c + 1] - p[a + 1], z2 = p[c + 2] - p[a + 2]; let nx = y1 * z2 - z_1 * y2, ny = z_1 * x2 - x1 * z2, nz = x1 * y2 - y1 * x2; if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; } if (lost.has(p[a + 3])) { ix[i + 1] = ix[i + 2] = ix[i]; continue; } for (const k of [ix[i], ix[i + 1], ix[i + 2]]) { n[k * 3] += nx; n[k * 3 + 1] += ny; n[k * 3 + 2] += nz; } }
       const n8 = new Int8Array(vc * 4); for (let i = 0; i < vc; i++) { const l = Math.hypot(n[i * 3], n[i * 3 + 1], n[i * 3 + 2]) || 1; for (let k = 0; k < 3; k++) n8[i * 4 + k] = n[i * 3 + k] / l * 127; }
       const g = new T.BufferGeometry(); g.setAttribute("position", attr(p, 4)); g.setAttribute("nrm", attr(n8, 4, true)); g.setIndex(attr(vc < 65536 ? new Uint16Array(ix) : new Uint32Array(ix), 1)); g.boundingSphere = bs; scene.add(cast(fixed(new T.Mesh(g, rm), [ox, oy, oz], 1 / 80), plainDepth));
     }
@@ -173,10 +185,11 @@ export function buildings(D, fronts, track) {
     for (let i = 0; i < wc; i++) {
       const k = w0 + i, x0 = Wl[k], y0 = Wl[k + nw], x1 = Wl[k + 2 * nw], y1 = Wl[k + 3 * nw], t0 = Wl[k + 4 * nw], t1 = Wl[k + 5 * nw], u0 = Wl[k + 6 * nw], W = Wl[k + 7 * nw], b = Wb[k], L = Math.hypot(x1 - x0, y1 - y0), bot = Math.max(-32000, (D.zmin[b] / 20 - oz) * 80), nx = (y1 - y0) / (L || 1) * 127, ny = -(x1 - x0) / (L || 1) * 127, sl = Math.max(-8, Math.min(8, (t1 - t0) / (L || 1))) * 3000;
       const put = (j, x, y, z, u, top) => { const o = (i * 4 + j) * 4; p[o] = x; p[o + 1] = y; p[o + 2] = z; p[o + 3] = b; fa[o] = Math.min(32000, u); fa[o + 1] = W; fa[o + 2] = top; fa[o + 3] = sl; nr[o] = nx; nr[o + 1] = ny; };
-      const e = [x0, y0, x1, y1]; if (near) { back(e, ox, oy, 0); back(e, ox, oy, 2); } if (opens(e[0] / 80 + ox, e[1] / 80 + oy, e[2] / 80 + ox, e[3] / 80 + oy)) continue; put(0, e[0], e[1], bot, u0, t0); put(1, e[2], e[3], bot, u0 + L, t1); put(2, e[2], e[3], t1, u0 + L, t1); put(3, e[0], e[1], t0, u0, t0); ix.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6);
+      if (lost.has(b)) continue; const e = [x0, y0, x1, y1]; if (near) { back(e, ox, oy, 0); back(e, ox, oy, 2); } if (opens(e[0] / 80 + ox, e[1] / 80 + oy, e[2] / 80 + ox, e[3] / 80 + oy)) continue; put(0, e[0], e[1], bot, u0, t0); put(1, e[2], e[3], bot, u0 + L, t1); put(2, e[2], e[3], t1, u0 + L, t1); put(3, e[0], e[1], t0, u0, t0); ix.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6);
     }
     const g = new T.BufferGeometry(); g.setAttribute("position", attr(p, 4)); g.setAttribute("fac", attr(fa, 4)); g.setAttribute("nrm", attr(nr, 4, true)); g.setIndex(attr(ix, 1)); g.boundingSphere = bs; scene.add(cast(fixed(new T.Mesh(g, wm), [ox, oy, oz], 1 / 80), plainDepth));
   }
+  return tall;
 }
 // Five-cornered panels carrying the photographed gables, a hand's breadth in front of the surveyed walls.
 export function facades(F, img) {

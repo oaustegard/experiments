@@ -3,12 +3,12 @@ import * as T from "../vendor/three-lite.js";
 const v3 = (x = 0, y = 0, z = 0) => ({ value: new T.Vector3(x, y, z) }), f = (v = 0) => ({ value: v }), tex = () => ({ value: null });
 export const U = {
   uTime: f(), uNight: f(), uWet: f(), uExp: f(1), uClip: f(-1e4), uCloud: f(.4), uFog: f(4e-5), uSun: v3(0, 0, 1), uSunC: v3(1, 1, 1), uAmbU: v3(), uAmbD: v3(), uHaze: v3(),
-  uSky: tex(), uNoise: tex(), uLamp: tex(), uGB: tex(), uS0: tex(), uS1: tex(), uS2: tex(), uM0: { value: new T.Matrix4() }, uM1: { value: new T.Matrix4() }, uM2: { value: new T.Matrix4() }, uShadowOn: f(1), uRaw: f(0), uWinter: f(0),
+  uSky: tex(), uNoise: tex(), uLamp: tex(), uGB: tex(), uCore: v3(-1500, 1500, 3200), uS0: tex(), uS1: tex(), uS2: tex(), uM0: { value: new T.Matrix4() }, uM1: { value: new T.Matrix4() }, uM2: { value: new T.Matrix4() }, uShadowOn: f(1), uRaw: f(0), uWinter: f(0), uFall: f(0), uSpring: f(0), uAA: f(1),
 };
 export const HEAD = /* glsl */`
 precision highp float; precision highp int; precision highp sampler2DShadow;
 uniform mat4 viewMatrix, projectionMatrix, modelMatrix; uniform vec3 cameraPosition;
-uniform float uTime, uNight, uWet, uExp, uClip, uCloud, uFog, uShadowOn, uRaw, uWinter; uniform vec3 uSun, uSunC, uAmbU, uAmbD, uHaze;
+uniform float uTime, uNight, uWet, uExp, uClip, uCloud, uFog, uShadowOn, uRaw, uWinter, uFall, uSpring, uAA; uniform vec3 uSun, uSunC, uAmbU, uAmbD, uHaze;
 #define PI 3.14159265
 float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float hash3(vec3 p){ return hash(p.xy + p.z * 17.17); }
@@ -17,7 +17,7 @@ export const VERT = HEAD + /* glsl */`
 vec4 project(vec3 rel){ return projectionMatrix * vec4(mat3(viewMatrix) * rel, 1.); }
 `;
 export const FRAG = HEAD + /* glsl */`
-uniform sampler2D uSky, uNoise, uLamp, uGB; uniform sampler2DShadow uS0, uS1, uS2; uniform mat4 uM0, uM1, uM2;
+uniform sampler2D uSky, uNoise, uLamp, uGB; uniform vec3 uCore; uniform sampler2DShadow uS0, uS1, uS2; uniform mat4 uM0, uM1, uM2;
 out vec4 outC;
 vec3 sky(vec3 d){
   float e = clamp(d.z, 0., 1.), a = acos(clamp(dot(normalize(d.xy + 1e-5), normalize(uSun.xy + 1e-5)), -1., 1.)) / PI;
@@ -37,7 +37,8 @@ float shadow(vec3 w, vec3 N){
   return 1.;
 }
 float cloudShade(vec3 w){ vec2 p = w.xy + uSun.xy / max(uSun.z, .18) * 900.; return 1. - uCloud * .8 * smoothstep(.42, .66, texture(uNoise, p / 3100. + uTime * .0012).r); }
-vec2 coreUV(vec2 p){ return vec2((p.x + 1500.) / 3200., (1500. - p.y) / 3200.); }
+// Place in the detailed square of the area the camera is in: its west edge, north edge and size.
+vec2 coreUV(vec2 p){ return vec2(p.x - uCore.x, uCore.y - p.y) / uCore.z; }
 vec3 lamps(vec2 p, float h){ if (uNight < .01) return vec3(0); vec2 u = coreUV(p); if (any(greaterThan(abs(u - .5), vec2(.5)))) return vec3(0); return texture(uLamp, u).r * vec3(1., .62, .3) * uNight * .42 * exp(-max(h, 0.) * .16); }
 // albedo, normal, world position, direction to the eye, sky visibility, gloss 0..1, height above the ground
 vec3 lit(vec3 alb, vec3 N, vec3 w, vec3 V, float ao, float gloss, float h){

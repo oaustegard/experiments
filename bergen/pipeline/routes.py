@@ -3,7 +3,7 @@ import json, pickle, urllib.request
 import numpy as np, shapely
 from shapely.geometry import LineString, Point, box
 from shapely.ops import linemerge, unary_union
-import grid, osm, ground
+import grid, osm, ground, spans
 from common import *
 
 def entur():
@@ -40,7 +40,7 @@ def smooth(a, k):
 def bridges():
     out = []
     for e, t, c in osm.lines("way"):
-        if t.get("bridge") not in ("yes", "viaduct", "cantilever") or not ("highway" in t or t.get("railway") in ("rail", "light_rail", "tram")): continue
+        if e["id"] in spans.WAYS or AREA != "bergen" and t.get("highway") == "proposed" or t.get("bridge") not in ("yes", "viaduct", "cantilever") or not ("highway" in t or t.get("railway") in ("rail", "light_rail", "tram")): continue
         g = LineString(c)
         if not box(*CORE).contains(g) or g.length < 6: continue
         w = ground.WID.get(t.get("highway"), ground.FOOT.get(t.get("highway"), 3.5))
@@ -63,8 +63,8 @@ def with_deck(xy, B, tol=5.0):
     z = np.where(k & run, np.maximum(z, P[i, 2]), z)
     return smooth(z[:, None], 3)[:, 0] if len(z) > 9 else z
 
-def main():
-    R = {}; B = bridges(); pickle.dump(B, open(WORK / "bridges.pkl", "wb")); print("bridges", len(B))
+def city(R, B):
+    """Lines that only the city centre has."""
     area = box(-900, -1350, 1250, 1450); seen = {}
     tun = unary_union([LineString(c).buffer(4) for e, t, c in osm.lines("way") if "highway" in t and t.get("tunnel") == "yes" and t["highway"] in ground.WID and LineString(c).length > 60])
     for q in entur()["data"]["quaysByBbox"]:
@@ -129,31 +129,42 @@ def main():
     # Beffen across the harbour
     bf = linemerge(unary_union([LineString(c) for e, t, c in osm.lines("way") if t.get("name") == "Beffen"])); bf = max(getattr(bf, "geoms", [bf]), key=lambda g: g.length)
     R["beffen"] = np.round(resample(np.array(bf.coords), 6), 1).tolist()
+
+def main():
+    R = {}; B = bridges(); pickle.dump(B, open(WORK / "bridges.pkl", "wb")); print("bridges", len(B)); S = spans.load()
+    if AREA == "bergen": city(R, B)
+    else: R.update(bus=[], funicular=[], cable={}, tram=[], beffen=[], lanes={})
+    decks = B + [dict(p=np.array(d["p"]), kind="trunk") for d in S]
     # general traffic: long merged road runs
     cars = []
-    by = {}
-    for e, t, c, h in ground.roads():
-        if h in ("motorway", "trunk", "primary", "secondary", "trunk_link", "tertiary") and box(*CORE).buffer(-15).contains(LineString(c)): by.setdefault((h in ("motorway", "trunk", "trunk_link"), t.get("oneway") == "yes"), []).append(LineString(c))
+    by = {}; BIG = ("motorway", "trunk", "primary", "secondary", "trunk_link", "tertiary")
+    if AREA == "bergen": runs = [(t, h, LineString(c)) for e, t, c, h in ground.roads() if h in BIG and box(*CORE).buffer(-15).contains(LineString(c))]
+    else:       # roads are cut at the edge instead, and the long bridge keeps its south end
+        A = unary_union([box(*CORE).buffer(-15), box(*APPROACH).buffer(20, join_style="mitre").intersection(box(-1e5, APPROACH[1] + 5, 1e5, 1e5))]); runs = [(t, h, g) for e, t, c in osm.lines("way") for h in [t.get("highway")] if h in BIG and t.get("tunnel") != "yes" for q in [LineString(c).intersection(A)] for g in getattr(q, "geoms", [q]) if g.geom_type == "LineString" and g.length > 1]
+    for t, h, g in runs: by.setdefault((h in ("motorway", "trunk", "trunk_link"), t.get("oneway") == "yes"), []).append(g)
     for (fast, one), ls in by.items():
         m = linemerge(ls)
         for l in getattr(m, "geoms", [m]):
             if l.length < 160: continue
-            p = smooth(resample(np.array(l.coords), 5), 1); z = with_deck(p, B)
+            p = smooth(resample(np.array(l.coords), 5), 1); z = with_deck(p, decks)
             cars.append(dict(fast=fast, one=one, p=np.round(np.column_stack([p, z]), 2).tolist()))
     R["roads"] = cars; print("road runs", len(cars), round(sum(len(c["p"]) for c in cars) * 5 / 1000, 1), "km")
     # walkers: pedestrian streets and paved footways near the harbour and Torgallmenningen
     solid = np.load(WORK / "solid1.npy"); W = []
     for e, t, c in osm.lines("way"):
         h = t.get("highway")
-        if h not in ("footway", "pedestrian", "living_street", "steps") or ground.is_lowered(t) or t.get("bridge") == "yes": continue
+        if h not in (("footway", "pedestrian", "living_street", "steps") if AREA == "bergen" else ("footway", "cycleway", "pedestrian", "living_street")) or ground.is_lowered(t) or t.get("bridge") == "yes": continue
         g = LineString(c)
-        if g.length < 18 or Point(170, 60).distance(g) > 560 and not box(1130, -230, 1260, -30).intersects(g): continue
+        if AREA != "bergen":
+            if g.length < 18 or not box(*CORE).buffer(-5).contains(g): continue
+        elif g.length < 18 or Point(170, 60).distance(g) > 560 and not box(1130, -230, 1260, -30).intersects(g): continue
         p = resample(c, 3); r = (CORE[3] - p[:, 1]).astype(int); q = (p[:, 0] - CORE[0]).astype(int)
         if solid[r, q].mean() > .15: continue
         W.append(np.round(np.column_stack([p, zed(p)]), 2).tolist())
     R["walk"] = W; print("walk paths", len(W), round(sum(len(w) for w in W) * 3 / 1000, 1), "km")
     lamps = [(p[0], p[1]) for e, t, p in osm.nodes("node") if t.get("highway") == "street_lamp" and box(*CORE).contains(Point(p))]
-    R["lamps"] = np.round(np.column_stack([lamps, zed(np.array(lamps))]), 2).tolist()
+    R["lamps"] = np.round(np.column_stack([lamps, zed(np.array(lamps))]), 2).tolist() if lamps else []
+    if AREA != "bergen": json.dump(R, open(WORK / "routes.json", "w")); return
     stops = [(p[0], p[1], t.get("name", "")) for e, t, p in osm.nodes("node") if t.get("highway") == "bus_stop" and box(-300, -300, 500, 700).contains(Point(p))]
     R["stops"] = [[round(x, 1), round(y, 1), round(float(H1.at(x, y)[0]), 2), n] for x, y, n in stops]
     json.dump(R, open(WORK / "routes.json", "w"))

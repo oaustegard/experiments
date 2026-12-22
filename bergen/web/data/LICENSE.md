@@ -11,3 +11,7 @@
 
 `buildings.bin.gz` and `scene.json` combine several sources. Anyone reusing one of them whole should credit every source listed for
 it. The OpenStreetMap-derived data in them is a derived database, shared under the ODbL.
+
+The folder `flatoy/` holds the same kinds of file for Flatøy and Nordhordlandsbrua. They come from Kartverket, OpenStreetMap and Copernicus
+Sentinel only, under the licences above; the bridge measurements in its `scene.json` were read off Kartverket's surface model. Its wall
+colours are made up, not recorded.

@@ -5,6 +5,7 @@ from scipy import ndimage as ni
 from common import *
 
 SPEC = {"dom025": (CORE, .25), "dtm05": (CORE, .5), "dom1": (MID, 1), "dtm1": (MID, 1), "bathy2": (MID, 2), "dtm20": (FAR, 20)}
+if AREA == "flatoy": SPEC = {k: v for k, v in SPEC.items() if k != "bathy2"} | {"domx025": (APPROACH, .25), "domm025": (MARINA, .25)}
 
 class Grid:
     def __init__(s, a, box, res):
@@ -26,6 +27,8 @@ def load(name):
     if not p.exists():
         H, W = round((box[3] - box[1]) / res), round((box[2] - box[0]) / res)
         a = np.full((H, W), np.nan, "f4")
+        if name == "domm025" and not any(RAW.glob("domm025_*.npy")):       # the server was down: enlarge the 1 m model, which still shows most boats
+            import cv2; print("domm025 not downloaded, using dom1"); a = cv2.resize(np.array(load("dom1").window(*box)[0]), (W, H), interpolation=cv2.INTER_CUBIC)
         for f in RAW.glob(f"{name}_*.npy"):
             x, y = map(int, re.match(rf"{name}_(-?\d+)_(-?\d+)", f.stem).groups())
             t = np.load(f); c = round((x - box[0]) / res); r1 = H - round((y - box[1]) / res)

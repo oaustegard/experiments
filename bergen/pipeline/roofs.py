@@ -12,7 +12,7 @@ from rasterio import features
 from rasterio.transform import from_origin
 from scipy import ndimage as ni
 from shapely.geometry import Polygon, box
-import grid, osm
+import grid, osm, spans
 from common import *
 
 @njit(cache=True)
@@ -136,7 +136,7 @@ def _build(oid, tags, poly, fine):
     rings = [np.array(poly.exterior.coords)[:-1]] + [np.array(i.coords)[:-1] for i in poly.interiors if Polygon(i).area > 4]
     poly = Polygon(rings[0], rings[1:])
     g = ground(np.vstack(rings)); zb = float(np.median(g)); zmin = float(g.min())
-    ctr = poly.centroid; near = fine and np.hypot(ctr.x - 60, ctr.y - 180) < 620
+    ctr = poly.centroid; near = fine and np.hypot(ctr.x - SHARP[0], ctr.y - SHARP[1]) < SHARP[2]
     dg = G["dom"] if fine else G["dom1"]; res = dg.res
     x0, y0, x1, y1 = poly.bounds
     a, b = dg.window(x0 - 1.5, y0 - 1.5, x1 + 1.5, y1 + 1.5)
@@ -212,10 +212,11 @@ def _build(oid, tags, poly, fine):
                 planes=len(pl), slope=float(np.median(np.hypot(pl[lab[m], 0], pl[lab[m], 1]) / res)) if m.any() else 0)
 
 def jobs():
-    C, M = box(*CORE), box(*MID)
+    C, M = box(*CORE), box(*MID) if AREA == "bergen" else box(*MID).buffer(-105); deck = spans.clear() if AREA != "bergen" else None
     for e, t, g in osm.areas("bld"):
         if "building" not in t or t["building"] in ("no", "ruins", "construction") or not M.intersects(g): continue
         if t.get("location") == "underground" or t.get("layer", "0").startswith("-"): continue
+        if deck is not None and deck.intersects(g): print("left out, under a bridge:", e["id"], t); continue
         for i, p in enumerate(osm.polys(g)):
             yield (f'{e["type"][0]}{e["id"]}' + (f"_{i}" if i else ""), t, p, C.contains(p))
 
@@ -223,7 +224,7 @@ if __name__ == "__main__":
     J = list(jobs()); print(len(J), "footprints", flush=True); t0 = time.time()
     if len(sys.argv) > 1: J = J[::int(sys.argv[1])]
     init()
-    with Pool(4, init) as p: R = p.map(build, J, chunksize=40)
+    with Pool(4 if AREA == "bergen" else 3, init) as p: R = p.map(build, J, chunksize=40)
     err = [r for r in R if r and "err" in r]; R = [r for r in R if r and "err" not in r]
     print(f"{time.time()-t0:.0f}s ok {len(R)} err {len(err)}", err[:3])
     for fine in (True, False):

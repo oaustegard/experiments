@@ -67,7 +67,9 @@ def main():
     r0 = (FAR[3]-CORE[3]) // 10; c0 = (CORE[0]-FAR[0]) // 10
     ndc = cv2.resize(nd[r0:r0+320, c0:c0+320], (W, H), interpolation=cv2.INTER_CUBIC)
     grn = (green | wood | (ndc > .48)) & ~car & ~paved & ~gravel
-    paved2 = (paved | ((ndc < .30) & ~grn)) & ~car
+    if AREA == "bergen": paved2 = (paved | ((ndc < .30) & ~grn)) & ~car
+    else:       # bare ground here is an asphalted yard on works and shop sites, and gravel elsewhere
+        car |= R([g for _, t, g in osm.areas("area") if t.get("landuse") in ("industrial", "commercial", "retail", "harbour", "port", "railway", "garages") and C.intersects(g)]) & (ndc < .33) & ~grn & ~paved; paved2 = paved & ~car
     def sdf(m, clip=5.3):
         m = m.astype("u1"); k = clip * s
         d = np.minimum(cv2.distanceTransform(m, cv2.DIST_L2, 5), k); d -= np.minimum(cv2.distanceTransform(1 - m, cv2.DIST_L2, 5), k)
@@ -112,7 +114,7 @@ def colour(s2):
     rgb = np.clip(s2[..., :3] / 10000., 0, 1)
     # drop low red glare, keep reflectance; encode sqrt at scale 0.25
     enc = lambda a: (np.sqrt(np.clip(a / .25, 0, 1)) * 255).astype("u1")[..., ::-1]
-    cv2.imwrite(str(OUT / "far.jpg"), cv2.resize(enc(rgb), (2048, 2048), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 88])
+    if AREA == "bergen": cv2.imwrite(str(OUT / "far.jpg"), cv2.resize(enc(rgb), (2048, 2048), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 88])
     r0 = (FAR[3]-MID[3]) // 10; c0 = (MID[0]-FAR[0]) // 10
     m = rgb[r0:r0+750, c0:c0+800]; cv2.imwrite(str(OUT / "mid.jpg"), cv2.resize(enc(m), (2048, 1920), interpolation=cv2.INTER_CUBIC), [cv2.IMWRITE_JPEG_QUALITY, 90])
 if __name__ == "__main__":

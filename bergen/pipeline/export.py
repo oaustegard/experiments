@@ -3,7 +3,7 @@ import gzip, json, pickle
 import cv2, numpy as np, shapely
 from scipy.spatial import cKDTree
 from shapely.geometry import box
-import grid, osm
+import grid, osm, spans
 from common import *
 
 def pack(name, arrays, meta=None):
@@ -23,6 +23,8 @@ def reorder(V, F):
     c = V[F].mean(1); q = ((c[:, :2] - V[:, :2].min(0)) / 12).astype(int); o = np.lexsort((q[:, 0] * (1 - 2 * (q[:, 1] % 2)), q[:, 1])); F = F[o]
     u, first, inv = np.unique(F.ravel(), return_index=True, return_inverse=True); rank = np.argsort(np.argsort(first))
     return u[np.argsort(first)], rank[inv].reshape(-1, 3)
+
+saved = lambda n, empty: json.loads((WORK / n).read_text()) if AREA == "bergen" else empty     # photographs were only read for the centre
 
 def terrain():
     T = np.load(WORK / "terrain.npz"); V, N, F = T["v"].astype("f8"), T["n"], T["f"].astype(int); cen = V[F].mean(1)
@@ -55,8 +57,32 @@ def named(s):
     if s.startswith("#") and len(s) == 7: v = np.array([int(s[i:i+2], 16) for i in (1, 3, 5)]) / 255; return tuple(np.where(v <= .04045, v / 12.92, ((v + .055) / 1.055) ** 2.4))
     return NAMED.get(s)
 
+# Linear reflectance and share. Nobody has recorded colours at Flatøy, so a made-up but steady mix of what such islands are painted.
+TONES = dict(white=(.76, .75, .71), offwhite=(.68, .64, .54), ochre=(.58, .37, .11), yellow=(.68, .53, .25), red=(.31, .05, .032), grey=(.3, .31, .31), pale=(.52, .53, .52), blue=(.2, .27, .33), black=(.045, .045, .047), brown=(.15, .08, .043), green=(.2, .26, .17), wood=(.3, .24, .18))
+MIX = dict(house=dict(white=46, offwhite=9, ochre=8, yellow=9, red=11, grey=8, blue=3, black=3, brown=2, green=1), cabin=dict(red=24, brown=20, white=22, black=8, grey=12, ochre=8, wood=6), boat=dict(red=40, white=22, grey=16, wood=12, brown=5, ochre=5), barn=dict(red=60, white=28, grey=12), works=dict(pale=42, white=26, blue=20, grey=12), block=dict(white=42, offwhite=20, grey=16, pale=14, ochre=8))
+KIND = dict(boathouse="boat", cabin="cabin", hut="cabin", barn="barn", farm_auxiliary="barn", industrial="works", warehouse="works", hangar="works", transportation="works", greenhouse="works", parking="works", apartments="block", office="block", school="block", retail="block", commercial="block", civic="block", kindergarten="block", hotel="block")
+def paint(B, st, c, s2, red, wall, roof, hw, hr):
+    """Wall and roof colours where neither photographs nor map tags give any."""
+    rng = np.random.default_rng(11); kind = np.array([KIND.get(b["tags"].get("building"), "house") for b in B]); small = np.array([b["tags"].get("building") in ("garage", "garages", "shed", "carport", "service", "roof", "yes") and b["poly"].area < 90 for b in B]); area = np.array([b["poly"].area for b in B]); kind[(kind == "house") & (st == 3) & (area > 900)] = "works"
+    for i in np.nonzero(~hw)[0]:
+        m = MIX[kind[i]]; w = np.array(list(m.values()), float); wall[i] = np.array(TONES[list(m)[rng.choice(len(m), p=w / w.sum())]]) * rng.uniform(.9, 1.08)
+        if kind[i] == "works" and st[i] == 4: wall[i] = TONES["white"]
+    wall[~hw & (st == 4)] = TONES["white"]
+    # a garage or shed takes the colour of the house it stands by, and the houses of one terrace share theirs
+    row = np.array([b["tags"].get("building") in ("terrace", "semidetached_house") for b in B]); own = np.nonzero(~small)[0]; tr = cKDTree(c[own]); d, n = tr.query(c[small], distance_upper_bound=45); k = np.isfinite(d) & (rng.random(len(d)) < .85); wall[np.nonzero(small)[0][k]] = wall[own[n[k]]]
+    ids = np.nonzero(row)[0]; q = shapely.STRtree([B[i]["poly"].buffer(.6) for i in ids]); a, b = q.query([B[i]["poly"] for i in ids], predicate="intersects"); from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    lab = connected_components(coo_matrix((np.ones(len(a)), (a, b)), shape=(len(ids),) * 2))[1]; first = {}
+    for i, l in zip(ids, lab): wall[i] = wall[first.setdefault(l, i)]
+    # roofs: big ones fill whole satellite pixels and show their own colour; the rest are dark tiles or slate, red where the satellite sees more red than blue
+    pit = np.array([b["slope"] > .2 for b in B]); hot = red + rng.normal(0, .05, len(B)); lim = np.quantile(hot[pit], .74); u = rng.uniform(.75, 1.25, (len(B), 1))
+    roof[:] = np.where((hot > lim)[:, None], np.array([.24, .075, .04]), np.array([.075, .078, .085])) * u; roof[~pit] = (np.array([.13, .135, .14]) * u)[~pit]
+    for i in np.nonzero(area > 700)[0]:
+        x0, y0, x1, y1 = B[i]["poly"].bounds; X, Y = np.meshgrid(np.arange(np.floor(x0 / 10) * 10 + 5, x1, 10), np.arange(np.floor(y0 / 10) * 10 + 5, y1, 10)); g = B[i]["poly"].buffer(-6); k = shapely.contains_xy(g, X, Y)
+        if k.sum() >= 2: roof[i] = np.median(s2[((FAR[3] - Y[k]) / 10).astype(int), ((X[k] - FAR[0]) / 10).astype(int), :3], axis=0) / 1e4 * .95
+    hw[:] = True; hr[:] = True
+
 def buildings():
-    B = pickle.load(open(WORK / "buildings.pkl", "rb")); C = json.load(open(WORK / "colours.json")); rng = np.random.default_rng(7)
+    B = pickle.load(open(WORK / "buildings.pkl", "rb")); C = saved("colours.json", {}); rng = np.random.default_rng(7)
     land = pickle.load(open(WORK / "land.pkl", "rb"))
     B = [b for b in B if b["poly"].area > 9]
     c = np.array([b["poly"].centroid.coords[0] for b in B]); st = np.array([style(b) for b in B])
@@ -72,9 +98,11 @@ def buildings():
         elif named(b["tags"].get("roof:colour")): roof[i] = named(b["tags"]["roof:colour"]); hr[i] = True
     # walls seen nearly edge-on or in shadow come out too dark: lift to a floor that keeps the hue
     y = wall @ [.21, .72, .07]; k = hw & (y < .12); wall[k] *= (.12 / np.maximum(y[k], .01))[:, None] ** .6
-    fac = {f["id"]: f["paint"] for f in json.load(open(WORK / "facades.json"))}
+    fac = {f["id"]: f["paint"] for f in saved("facades.json", [])}
     for i, b in enumerate(B):
         if b["id"] in fac: wall[i] = (np.array(fac[b["id"]]) / 255) ** 2.2 * 1.25; hw[i] = True
+    print("walls with a recorded colour %.0f%% of core" % (100 * hw[[b["fine"] for b in B]].mean()))
+    if AREA != "bergen": paint(B, st, c, s2, red, wall, roof, hw, hr)
     wall = np.clip(wall, .02, .82); roof = np.clip(roof, .015, .5)
     # unseen buildings borrow from a random nearby seen one of the same style
     for s in range(6):
@@ -87,7 +115,7 @@ def buildings():
     roof[tile] = np.array([.33, .1, .05]) * rng.uniform(.75, 1.2, (tile.sum(), 1)); sl = pit & ~tile; roof[sl] = np.array([.1, .105, .115]) * rng.uniform(.7, 1.5, (sl.sum(), 1))
     # small unseen wooden houses: Bergen paints most of them white
     w = ~hw & (st == 0); u = rng.random(len(B)); wall[w & (u < .62)] = np.array([.74, .73, .7])
-    print("wall colour from photo or tag %.0f%% of core" % (100 * hw[[b["fine"] for b in B]].mean()), "styles", np.bincount(st))
+    print("styles", np.bincount(st))
     fh = np.array([2.75, 3.5, 3.45, 4.5, 6, 3])[st]
     zb = np.array([b["zb"] for b in B]); zmin = np.array([b["zmin"] for b in B]); zt = np.array([b["zt"] for b in B])
     wet = np.array([not land.contains(shapely.Point(p)) for p in c]); zmin = np.where(wet, -2.5, zmin - .8)
@@ -124,29 +152,34 @@ def heights():
 def objects():
     O = pickle.load(open(WORK / "objects.pkl", "rb")); H1 = grid.Grid(np.load(WORK / "core_height1.npy"), CORE, 1); rng = np.random.default_rng(3)
     t = O["trees"]; z = H1.at(t[:, 0], t[:, 1]); s2 = np.load(RAW / "s2.npy").astype("f4"); r = ((FAR[3] - t[:, 1]) / 10).astype(int); q = ((t[:, 0] - FAR[0]) / 10).astype(int); nir = s2[r, q, 3]
-    hill = z > 45; con = hill & (nir < np.percentile(nir[hill], 45)) & (t[:, 2] > 6) | hill & (rng.random(len(t)) < .12) & (t[:, 2] > 6)
+    hill = z > 45
+    if AREA != "bergen": w = shapely.unary_union([g for _, t, g in osm.areas("area") if (t.get("natural") == "wood" or t.get("landuse") == "forest") and t.get("leaf_type") != "broadleaved" and box(*CORE).intersects(g)]); shapely.prepare(w); hill = shapely.contains_xy(w, t[:, 0], t[:, 1])
+    con = hill & (nir < np.percentile(nir[hill], 45)) & (t[:, 2] > 6) | hill & (rng.random(len(t)) < .12) & (t[:, 2] > 6)
     rad = np.where(con, np.minimum(t[:, 3], .2 * t[:, 2] + .6), t[:, 3]); o = np.lexsort((t[:, 0], np.floor(t[:, 1] / 100), np.floor(t[:, 0] / 100)))
-    q4 = np.column_stack([t[:, 0] * 10, t[:, 1] * 10, z * 20, t[:, 2] * 10, rad * 100, con])[o]; pack("trees", dict(t=split(np.round(q4).astype("i2").T.copy())), dict(n=len(t), conifers=int(con.sum())))
+    mv = [0, 0] if AREA == "bergen" else [(CORE[0] + CORE[2]) / 2, (CORE[1] + CORE[3]) / 2]      # decimetres in 16 bits reach 3.2 km: farther areas count from their own middle, given as meta.origin
+    q4 = np.column_stack([(t[:, 0] - mv[0]) * 10, (t[:, 1] - mv[1]) * 10, z * 20, t[:, 2] * 10, rad * 100, con])[o]; assert np.abs(q4).max() < 32767; pack("trees", dict(t=split(np.round(q4).astype("i2").T.copy())), dict(n=len(t), conifers=int(con.sum())) | ({} if AREA == "bergen" else dict(origin=mv)))
     return O
 def main():
     terrain(); buildings(); heights(); O = objects(); R = json.load(open(WORK / "routes.json"))
     H1 = grid.Grid(np.load(WORK / "core_height1.npy"), CORE, 1); rd = lambda v, n=2: [round(float(x), n) for x in v]
-    near = lambda c: np.hypot(c[0] - 100, c[1] - 50) < 1500
+    near = lambda c: np.hypot(c[0] - 100, c[1] - 50) < 1500 or AREA != "bergen"
+    around = box(*CORE) if AREA == "bergen" else shapely.union(box(*CORE), box(*MARINA)); dom = grid.load("dom025"); D2 = dom if AREA == "bergen" else grid.load("domm025")
     R["parked"] = [rd([c[0], c[1], H1.at(c[0], c[1])[0], c[4], c[2], c[5]]) for c in O["cars"] + [c for c in O["cars_other"] if c[6] > .74 and 3.7 < c[2] < 5.4 and 1.6 < c[3] < 2.4] if near(c)]
     from shapely.geometry import Point
-    piers = [g for _, t, g in osm.areas("area") if t.get("man_made") == "pier" and box(*CORE).intersects(g)]
-    pl = [shapely.LineString(c).buffer(1.3, cap_style="flat") for _, t, c in osm.lines("way") if t.get("man_made") == "pier" and not (len(c) > 3 and np.allclose(c[0], c[-1])) and box(*CORE).intersects(shapely.LineString(c))]
-    dom = grid.load("dom025"); P = []; land = pickle.load(open(WORK / "land.pkl", "rb"))
+    piers = [g for _, t, g in osm.areas("area") if t.get("man_made") == "pier" and around.intersects(g)]
+    pl = [shapely.LineString(c).buffer(1.3, cap_style="flat") for _, t, c in osm.lines("way") if t.get("man_made") == "pier" and not (len(c) > 3 and np.allclose(c[0], c[-1])) and around.intersects(shapely.LineString(c))]
+    P = []; land = pickle.load(open(WORK / "land.pkl", "rb"))
     for g in piers + pl:
         for p in osm.polys(g.difference(land.buffer(-.5))):
             p = p.simplify(.15)
             if p.area < 5: continue
-            q = np.array([p.representative_point().coords[0]] + [p.exterior.interpolate(s, normalized=True).coords[0] for s in np.linspace(0, 1, 12)]); z = float(np.clip(np.nanmedian(dom.at(q[:, 0], q[:, 1])), .5, 3.2)); P.append(dict(z=round(z, 2), r=np.round(np.array(p.exterior.coords)[:-1], 2).tolist(), h=[np.round(np.array(i.coords)[:-1], 2).tolist() for i in p.interiors]))
+            q = np.array([p.representative_point().coords[0]] + [p.exterior.interpolate(s, normalized=True).coords[0] for s in np.linspace(0, 1, 12)]); z = float(np.clip(np.nanmedian((dom if q[0, 0] > CORE[0] else D2).at(q[:, 0], q[:, 1])), .5, 3.2)); P.append(dict(z=round(z, 2), r=np.round(np.array(p.exterior.coords)[:-1], 2).tolist(), h=[np.round(np.array(i.coords)[:-1], 2).tolist() for i in p.interiors]))
     R["piers"] = P
-    R["boats"] = [rd(b[:6]) for b in O["boats"] if b[6] > .5 and 1.7 < b[2] / b[3] < 7 and .7 < b[5] < 28 and b[2] < 130 and not (b[0] < -600 and b[1] > 480) and near(b)]
+    R["boats"] = [rd(b[:6]) for b in O["boats"] if b[6] > .5 and 1.7 < b[2] / b[3] < 7 and .7 < b[5] < 28 and b[2] < 130 and not (AREA == "bergen" and b[0] < -600 and b[1] > 480) and near(b)]
     R["bridges"] = [dict(w=round(float(b["w"]), 1), k=b["kind"], p=np.round(b["p"], 2).tolist(), g=np.round(b["ground"], 1).tolist()) for b in pickle.load(open(WORK / "bridges.pkl", "rb"))]
     R["lakes"] = [dict(z=round(max(z, .7) + .1, 2), r=np.round(np.array(p.simplify(.6).exterior.coords)[:-1], 1).tolist(), h=[np.round(np.array(i.coords)[:-1], 1).tolist() for i in p.interiors]) for g, z in pickle.load(open(WORK / "lakes.pkl", "rb")) for p in osm.polys(g)]
-    R["facades"] = [{k: v for k, v in f.items() if k not in ("id", "paint", "photo_h", "survey_h")} for f in json.load(open(WORK / "facades.json"))]
+    R["facades"] = [{k: v for k, v in f.items() if k not in ("id", "paint", "photo_h", "survey_h")} for f in saved("facades.json", [])]
+    if AREA != "bergen": R["spans"] = spans.load()
     R["origin"] = ORIGIN; R["core"] = CORE; R["mid"] = MID; R["far"] = FAR
     (OUT / "scene.json").write_text(json.dumps(R, separators=(",", ":"), ensure_ascii=False)); print("scene.json", (OUT / "scene.json").stat().st_size / 1e6, "parked", len(R["parked"]), "boats", len(R["boats"]), "piers", len(P), "lakes", len(R["lakes"]))
     for n, q in (("groundA", 84), ("groundB", 82)):

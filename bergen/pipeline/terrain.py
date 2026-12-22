@@ -2,14 +2,14 @@
 
 Writes work/terrain.npz (v: x,y,z; n: nx,ny; f; zone) and work/height2.npy, the 2 m walking height field.
 """
-import pickle, time
+import gzip, json, pickle, time
 import numpy as np, shapely, triangle, cv2
 from pydelatin import Delatin
 from rasterio import features
 from rasterio.transform import from_origin
 from scipy import ndimage as ni
 from shapely.geometry import box
-import grid, osm
+import grid, osm, spans
 from common import *
 
 def rast(geoms, g, val=1):
@@ -36,6 +36,31 @@ def tin(a, box_, res, err, zfloor=None):
     v = np.array(t.vertices).reshape(-1, 3); H = a.shape[0]
     return np.column_stack([box_[0] + (v[:, 0] + .5) * res, box_[1] + (v[:, 1] + .5) * res, v[:, 2]])
 
+def meet_horizon(m, mm, band=100):
+    """Bend the outermost ground to the coarse hills in the city's terrain file, so that the two meshes meet along the edge of MID."""
+    raw = gzip.decompress((ROOT / "web/data/terrain.bin.gz").read_bytes()); n = int.from_bytes(raw[:4], "little"); h = json.loads(raw[4:4 + n]); p, i = h["arrays"]["p"], h["arrays"]["i"]
+    P = np.frombuffer(raw, "u1", np.prod(p[1]), 4 + n + p[2]).reshape(2, -1).T.copy().view("<i2").reshape(3, -1); I = np.frombuffer(raw, "u1", np.prod(i[1]), 4 + n + i[2]).reshape(4, -1).T.copy().view("<i4").ravel()
+    H, W = m.shape; s = 5; z = np.full((H // s, W // s), np.nan, "f4")
+    for l, ox, oy, oz, k, v0, vc, i0, ic, *_ in h["meta"]["tiles"]:
+        if l < 2: continue
+        v = P[:, v0:v0 + vc].T * k + [ox, oy, oz]; t = v[np.cumsum(I[i0:i0 + ic]).reshape(-1, 3)]; lo, hi = t.min(1), t.max(1)
+        for a, b, c in t[(hi[:, 0] > MID[0]) & (lo[:, 0] < MID[2]) & (hi[:, 1] > MID[1]) & (lo[:, 1] < MID[3])]:
+            q = np.array([a, b, c]); c0, c1 = np.clip([(q[:, 0].min() - MID[0]) // s, (q[:, 0].max() - MID[0]) // s + 1], 0, W // s).astype(int); r0, r1 = np.clip([(MID[3] - q[:, 1].max()) // s, (MID[3] - q[:, 1].min()) // s + 1], 0, H // s).astype(int)
+            x, y = MID[0] + (np.arange(c0, c1) + .5) * s, (MID[3] - (np.arange(r0, r1) + .5) * s)[:, None]; d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+            if abs(d) < 1e-6: continue
+            u = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (y - c[1])) / d; w = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (y - c[1])) / d; k_ = (u > -1e-3) & (w > -1e-3) & (u + w < 1.001); z[r0:r1, c0:c1][k_] = (u * a[2] + w * b[2] + (1 - u - w) * c[2])[k_]
+    print("horizon mesh missing under MID: %.4f" % np.isnan(z).mean()); z = cv2.resize(fill(z), (W, H), interpolation=cv2.INTER_LINEAR)
+    x, y = np.arange(W) + .5, (np.arange(H) + .5)[:, None]; d = np.minimum(np.minimum(x, W - x), np.minimum(y, H - y)); w = np.clip(1 - d / band, 0, 1); w = (w * w * (3 - 2 * w)).astype("f4")
+    return np.where(mm, np.maximum(m * (1 - w) + z * w, .7), m)
+
+def under_decks(a, b):
+    """Keep the ground a little below the bridge decks where the two meet, so that it does not break through."""
+    for d in spans.load():
+        p = np.array(d["p"]); q = [v for s in d["sections"].values() for v in s["edges"]]; l = shapely.LineString(p[:, :2]); g = l.buffer(-min(q) + .5, cap_style="flat").union(l.buffer(max(q) + .5, cap_style="flat")); x0, y0, x1, y1 = g.bounds
+        c0, c1 = np.clip([int(x0 - b[0]), int(x1 - b[0]) + 1], 0, a.shape[1]); r0, r1 = np.clip([int(b[3] - y1), int(b[3] - y0) + 1], 0, a.shape[0]); y, x = np.mgrid[r0:r1, c0:c1]; x = b[0] + x + .5; y = b[3] - y - .5; k = shapely.contains_xy(g, x, y); s = np.append(0, np.cumsum(np.hypot(*np.diff(p[:, :2], axis=0).T)))
+        a[r0:r1, c0:c1][k] = np.minimum(a[r0:r1, c0:c1][k], np.interp(shapely.line_locate_point(l, shapely.points(x[k], y[k])), s, p[:, 2]) - .35)
+    return a
+
 def main():
     t0 = time.time(); land = pickle.load(open(WORK / "land.pkl", "rb"))
     lakes = [g for _, t, g in osm.areas("area") if t.get("natural") == "water" and t.get("water") not in ("drain", "stream") and g.area > 400 and box(*MID).intersects(g)]
@@ -43,6 +68,7 @@ def main():
     # core at 1 m
     c, _ = clean(core, land, 2.0)
     m1 = grid.Grid(np.array(mid.a), MID, 1); m, mm = clean(m1, land, 2.0)
+    if AREA != "bergen": m = meet_horizon(m, mm)
     bad = ~np.isfinite(np.asarray(core.a))
     r0 = int(MID[3] - CORE[3]); c0 = int(CORE[0] - MID[0]); n = CORE[2] - CORE[0]
     cm = m[r0:r0 + n, c0:c0 + n]
@@ -50,6 +76,7 @@ def main():
     c1 = cv2.resize(ni.gaussian_filter(c, 1.2), (n, n), interpolation=cv2.INTER_AREA)
     land1 = mm[r0:r0 + n, c0:c0 + n]
     c1 = np.where(land1, np.maximum(c1, .7), c1)
+    if AREA != "bergen": c1 = under_decks(c1, CORE); m = under_decks(m, MID)
     # flat lakes
     lake_out = []
     for g in lakes:
@@ -58,24 +85,29 @@ def main():
     m[r0:r0 + n, c0:c0 + n] = c1
     np.save(WORK / "core_height1.npy", c1.astype("f4")); np.save(WORK / "mid_height1.npy", m.astype("f4")); np.save(WORK / "land1.npy", mm)
     pickle.dump(lake_out, open(WORK / "lakes.pkl", "wb"))
+    ins = lambda v, b, p: (v[:, 0] > b[0] - p) & (v[:, 0] < b[2] + p) & (v[:, 1] > b[1] - p) & (v[:, 1] < b[3] + p)
+    win = lambda b: np.s_[MID[3] - b[3]:MID[3] - b[1], b[0] - MID[0]:b[2] - MID[0]]
     # vertices from three nested greedy meshes; sea floor flattened so no budget goes there
     sea = lambda a, k: np.where(k, a, -3.0)
     sc = sea(ni.gaussian_filter(c1, .8), land1)
     vc = tin(ni.gaussian_filter(sc, 1.0) * land1 + sc * ~land1, CORE, 1, 1.0)
-    T0 = (-1000, -1250, 800, 1000)
-    vt = tin(sc[CORE[3] - T0[3]:CORE[3] - T0[1], T0[0] - CORE[0]:T0[2] - CORE[0]], T0, 1, .24)
+    T0 = DENSE
+    vt = tin(sc[CORE[3] - T0[3]:CORE[3] - T0[1], T0[0] - CORE[0]:T0[2] - CORE[0]], T0, 1, DENSE_ERR)
     dom = fill(np.array(grid.load("dom1").a)); wood = rast([g for _, t, g in osm.areas("area") if t.get("natural") == "wood" or t.get("landuse") == "forest"], m1).astype(bool)
     canopy = np.where(wood & mm, np.clip(ni.gaussian_filter(dom - m, 1.5), 0, 22), 0)
+    if AREA != "bergen": canopy[win(APPROACH)] = 0; canopy[~np.isfinite(grid.load("dom1").a)] = 0
     mc = m + canopy; mc[r0:r0 + n, c0:c0 + n] = m[r0:r0 + n, c0:c0 + n]
     m2 = cv2.resize(sea(mc, mm).astype("f4"), (mc.shape[1] // 4, mc.shape[0] // 4), interpolation=cv2.INTER_AREA)
-    vm = tin(m2, MID, 4, 3.6)
-    f = np.array(far.a); f = np.where(f < .8, -8, f)
-    vf = tin(f, FAR, 20, 15)
-    ins = lambda v, b, p: (v[:, 0] > b[0] - p) & (v[:, 0] < b[2] + p) & (v[:, 1] > b[1] - p) & (v[:, 1] < b[3] + p)
+    vm = tin(m2, MID, 4, MID_ERR)
+    if AREA == "bergen":
+        f = np.array(far.a); f = np.where(f < .8, -8, f)
+        vf = tin(f, FAR, 20, 15); rim, edge = 5, -5
+    else:       # the city's file has the hills beyond; this mesh ends in a straight edge at MID, at their height
+        a = APPROACH; vm = np.vstack([vm[~ins(vm, a, 3)], tin(sea(ni.gaussian_filter(m[win(a)], .8), mm[win(a)]), a, 1, DENSE_ERR)]); vf = np.zeros((0, 3)); rim, edge = 0, 1
     V = np.vstack([vt[ins(vt, T0, -.6)], vc[ins(vc, CORE, -.6) & ~ins(vc, T0, 1)], vm[~ins(vm, CORE, 4) & ins(vm, MID, -3)], vf[~ins(vf, MID, 25)]])
     print("points", len(vt), len(vc), len(vm), len(vf), f"{time.time()-t0:.0f}s", flush=True)
     # coast and lake shore constraints inside MID
-    clip = box(MID[0] + 5, MID[1] + 5, MID[2] - 5, MID[3] - 5); C = box(*CORE)
+    clip = box(MID[0] + rim, MID[1] + rim, MID[2] - rim, MID[3] - rim); C = box(*CORE)
     seg_v, seg_e = [], []
     lines = []
     for p in osm.polys(land.intersection(clip)):
@@ -96,7 +128,7 @@ def main():
     T = triangle.triangulate(dict(vertices=P, segments=se), "pc")
     tv, tf = T["vertices"], T["triangles"]
     # keep land triangles inside MID, everything outside it
-    cen = tv[tf].mean(1); im = ins(cen, MID, -5)
+    cen = tv[tf].mean(1); im = ins(cen, MID, edge)
     keep = np.ones(len(tf), bool); keep[im] = shapely.contains_xy(land, cen[im, 0], cen[im, 1])
     tf = tf[keep]
     H1 = grid.Grid(c1, CORE, 1); HM = grid.Grid(mc.astype("f4"), MID, 1); HF = grid.Grid(np.array(far.a), FAR, 20)

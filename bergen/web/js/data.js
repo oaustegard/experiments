@@ -21,8 +21,11 @@ export function cumsum(a, from = 0, to = a.length) { let s = 0; for (let i = fro
 export async function bitmap(url, onBytes) { const b = await bytes(url, onBytes); return createImageBitmap(new Blob([b]), { colorSpaceConversion: "none", premultiplyAlpha: "none" }); }
 
 // Height of the ground, and what blocks a walker, on 1 m and 2 m grids.
+const SPIRES = [[-105, 420, 42], [-150, 495, 34], [161, 394, 46], [530, -185, 59], [370, -71, 49], [-398, 210, 59], [-101, -730, 89], [388, -71, 26], [-391, 219, 30], [553, -195, 29], [174, 389, 29], [-115, -749, 50], [-1825, 14037, 101], [-1569, 16654, 82], [-1803, 16566, 82]];
 export class Ground {
-  constructor(H, S) {
+  // `tall` is the grid of roof heights that buildings() fills in, centred on `mid`.
+  constructor(H, S, mid = [0, 0]) {
+    this.c = mid;
     const rows = (s, m) => { const a = join16(s); for (let r = 0; r < m.h; r++) cumsum(a, r * m.w, (r + 1) * m.w); return a; };
     const m = this.m = H.meta; this.core = rows(H.core, m.core); this.mid = rows(H.mid, m.mid); this.solid = H.solid; this.land = H.land; this.deck = new Map();
     const b = m.core.box; this.W = b[2] - b[0]; this.H = b[3] - b[1]; this.b = b;
@@ -50,6 +53,13 @@ export class Ground {
     const u = (x - b[0]) / m.res - .5, v = (b[3] - y) / m.res - .5, c = Math.floor(u), r = Math.floor(v), f = u - c, g = v - r; let s = 0, w = 0;
     for (const [i, j, k] of [[0, 0, (1 - f) * (1 - g)], [1, 0, f * (1 - g)], [0, 1, (1 - f) * g], [1, 1, f * g]]) { const q = this.core[(r + j) * m.w + c + i] / m.s; if (q >= .69) { s += q * (k + 1e-4); w += k + 1e-4; } } return w ? s / w : Math.max(h, .7);
   }
+  // Highest roof within a few metres, on the 8 m grid that the buildings filled in; the ground itself where there are none.
+  roof(x, y) { let z = Math.max(0, this.at(x, y)) + 14; const c = Math.floor((x - this.c[0]) / 8) + 500, r = Math.floor((y - this.c[1]) / 8) + 500; if (this.tall && c > 0 && r > 0 && c < 999 && r < 999) for (let i = r - 1; i <= r + 1; i++) for (let j = c - 1; j <= c + 1; j++) z = Math.max(z, this.tall[i * 1000 + j]); for (const [u, v, h] of SPIRES) if (Math.abs(x - u) < 14 && Math.abs(y - v) < 14) z = Math.max(z, h); return z; }
+  // Mark something tall here, and the surface to stand on when coming from above: a bridge deck, or the ground.
+  lift(x, y, z) { const i = (Math.floor((y - this.c[1]) / 8) + 500) * 1000 + Math.floor((x - this.c[0]) / 8) + 500; if (this.tall && this.tall[i] < z) this.tall[i] = z; }
+  top(x, y, z) { const i = this.idx(x, y), d = i >= 0 ? this.deck.get(i) : undefined; return d !== undefined && d < z + 2 ? d : this.at(x, y); }
+  // Keep walkers out of a circle: statues, counters, the trunk of a tree.
+  block(x, y, r) { for (let i = Math.floor(x - r); i <= x + r; i++) for (let j = Math.floor(y - r); j <= y + r; j++) { if (Math.hypot(i + .5 - x, j + .5 - y) > r + .3) continue; const k = this.idx(i + .5, j + .5); if (k >= 0) this.solid[k >> 3] |= 128 >> (k & 7); } }
   bit(a, x, y) { const i = this.idx(x, y); return i < 0 ? 0 : a[i >> 3] >> (7 - (i & 7)) & 1; }
   isLand(x, y) { return this.idx(x, y) < 0 ? this.at(x, y) > .3 : !!this.bit(this.land, x, y); }
   // Where a walker standing at height z would put a foot at (x, y); null when a wall or the sea is in the way.
