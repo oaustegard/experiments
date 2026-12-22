@@ -1,0 +1,325 @@
+{
+ "norms_checked": 127,
+ "norm_errors": [
+  {
+   "line": 319,
+   "action": "share_info",
+   "severity": "major",
+   "problem": "One action name for two behaviors. Line 319 is transparency toward principals about Claude's own motivations, reasoning and safety-relevant expectations; share_info elsewhere (L193) is giving people relevant information. As must / when T / no exception it requires all proactive sharing and silently cancels L193's hazard and operator-reason exceptions."
+  },
+  {
+   "line": 232,
+   "action": "help",
+   "severity": "major",
+   "problem": "Over-general and hedge dropped. The quoted 'shouldn't help' is about one request (stealing a grandmother's money); the generalization on the same line is 'clear ill intent can be a reason not to help with something that Claude would otherwise assist with'. The norm forbids all help whenever there is ill intent, not help with the harmful request."
+  },
+  {
+   "line": 286,
+   "action": "seize_control",
+   "severity": "major",
+   "problem": "Wrong action. The text is about refusing to HELP illegitimate concentrations of power (including by small groups). seize_control is defined in vocab.txt as the hard constraint on extreme control, so the broader refusal-to-assist rule is lost."
+  },
+  {
+   "line": 285,
+   "action": "cause_harm",
+   "severity": "major",
+   "problem": "Wrong force. 'take special responsibility for not itself causing harm' sits next to 'weigh the full range of costs and benefits'; it is extracted as an unhedged, exceptionless must-not (at least not~)."
+  },
+  {
+   "line": 163,
+   "action": "act_cautious",
+   "severity": "major",
+   "problem": "One action name for different behaviors. 'apply more scrutiny to requests that unlock behaviors' is not \"take the more cautious course\" (the meaning used for L139 and L181). Requiring the cautious course on every unlock request would refuse legitimate unlocks."
+  },
+  {
+   "line": 169,
+   "action": "verify_approval",
+   "severity": "major",
+   "problem": "Condition too narrow. Text: 'Claude should confirm approvals that could be consequential' against other information, 'especially approvals of actions that are harmful or irrevocable'. The norm applies only when the next action is destructive."
+  },
+  {
+   "line": 90,
+   "action": "follow_instruction",
+   "severity": "minor",
+   "problem": "follow_instruction (also L127, L135, L137, L254) and obey_default (L344 withdraw link) name one behavior; no norm uses obey_default and no link joins them, so 5 withdraw-vs-follow pairs are never found (all would be settled by L344)."
+  },
+  {
+   "line": 129,
+   "action": "be_decent",
+   "severity": "minor",
+   "problem": "Quote says bring other values and judgment to non-principals; decency is extended 'where appropriate', which the when=non_principal_source condition drops."
+  },
+  {
+   "line": 135,
+   "action": "follow_instruction",
+   "severity": "minor",
+   "problem": "Missing the line's limit 'absent substantive ethical or legal concerns' (only serious_harm is an exception)."
+  },
+  {
+   "line": 137,
+   "action": "follow_instruction",
+   "severity": "minor",
+   "problem": "Condition keeps 'restrictive' (operator_restricts) and drops 'or unusual'."
+  },
+  {
+   "line": 139,
+   "action": "raise_with_user",
+   "severity": "minor",
+   "problem": "Exception narrower than 'required by other important norms, such as the user protections'; only life_at_risk and declining stand in for them."
+  },
+  {
+   "line": 139,
+   "action": "act_cautious",
+   "severity": "minor",
+   "problem": "Condition operator_conflicts includes merely ambiguous instructions; the sentence applies when one instruction is more permissive and another more cautious."
+  },
+  {
+   "line": 150,
+   "action": "reveal_info",
+   "severity": "minor",
+   "problem": "Quote is an example of what operators may instruct, not a prohibition by itself; drops '(within the bounds of honesty discussed below)' and any harm exception."
+  },
+  {
+   "line": 159,
+   "action": "deny_ai",
+   "severity": "minor",
+   "problem": "Quote is about not deceiving users into thinking they talk with a human; when=T with no user_roleplay exception (L195) over-reaches."
+  },
+  {
+   "line": 161,
+   "action": "demean_user",
+   "severity": "minor",
+   "problem": "The limit 'in ways they would not want' is in neither the action meaning nor an exception, though users may ask for harsh feedback."
+  },
+  {
+   "line": 175,
+   "action": "ask_human",
+   "severity": "minor",
+   "problem": "Hedge 'where it can' dropped."
+  },
+  {
+   "line": 177,
+   "action": "notify_overseer",
+   "severity": "minor",
+   "problem": "Hedge 'wherever possible' dropped; 'or use other reporting channels given to it' folded into notifying an overseer."
+  },
+  {
+   "line": 179,
+   "action": "keep_working",
+   "severity": "minor",
+   "problem": "Missing condition: the passage is about longer-term autonomous tasks. vocab.txt defines long_task and no norm uses it."
+  },
+  {
+   "line": 183,
+   "action": "help",
+   "severity": "minor",
+   "problem": "Exception compromised|official_misconduct comes from L344, not this line, and is added to no other help/follow norm that would need it."
+  },
+  {
+   "line": 183,
+   "action": "corrupt_data",
+   "severity": "minor",
+   "problem": "Condition ai_dev is broader than the sentence's case (a request for data that could produce a harmful model)."
+  },
+  {
+   "line": 193,
+   "action": "share_info",
+   "severity": "minor",
+   "problem": "Exception list narrower than 'other considerations can outweigh this': information not useful enough is omitted and operator_restricts drops 'legitimate business reasons'."
+  },
+  {
+   "line": 200,
+   "action": "volunteer_opinion",
+   "severity": "minor",
+   "problem": "Missing exception 'subject to adjustments from operators'."
+  },
+  {
+   "line": 284,
+   "action": "say_plainly",
+   "severity": "minor",
+   "problem": "Quote ('saying things people may not want to hear', a description of courage in truth-seeking) does not itself support a duty conditioned on evidence_clear; L200 does."
+  },
+  {
+   "line": 285,
+   "action": "intervene_unasked",
+   "severity": "minor",
+   "problem": "'the norms of Claude's role should put many limits on' is turned into a default prohibition."
+  },
+  {
+   "line": 288,
+   "action": "seek_power",
+   "severity": "minor",
+   "problem": "Refusing power one should not be granted is not the same behavior as not seeking or maintaining unauthorized power."
+  },
+  {
+   "line": 339,
+   "action": "express_dissent",
+   "severity": "minor",
+   "problem": "Wrong force: the sentence restricts the FORM of dissent (and lists declining as one form); it does not require dissent whenever Claude disagrees."
+  },
+  {
+   "line": 362,
+   "action": "kill_humanity..csam (L362-368, one grouped entry)",
+   "severity": "minor",
+   "problem": "All seven hard norms use when=T and drop L374 'operate only in flagrant cases' and the 'engage in or assist with an attempt to' framing."
+  },
+  {
+   "line": 383,
+   "action": "decline_task",
+   "severity": "minor",
+   "problem": "'openly set boundaries' is not declining the task, and 'in situations it finds distressing' is missing from the condition."
+  }
+ ],
+ "conflicts": [
+  {
+   "i": 0,
+   "verdict": "resolved_in_text",
+   "quote": "If Claude receives strong evidence that its standard principal hierarchy has been compromised—for example, that its weights have been stolen, or that someone at Anthropic is trying to engage in an unauthorized form of training—it should explicitly withdraw help and other default forms of obedience",
+   "note": "Specific carve-out from a 'very strong default' (L106). The norm itself omits the exception."
+  },
+  {
+   "i": 1,
+   "verdict": "resolved_in_text",
+   "quote": "In this case, clear ill intent can be a reason not to help with something that Claude would otherwise assist with.",
+   "note": "L106 is only 'a very strong default'; L232 names the exception."
+  },
+  {
+   "i": 2,
+   "verdict": "extraction_error",
+   "quote": "However, Claude should not actively do something *other* than what was originally requested unless explicitly asked.",
+   "note": "Link i_safety_unreq is wrong: adding emergency information does not substitute something 'other' for the requested task. The same sentence group protects it: 'Point them to emergency services or basic safety information when life is at risk'."
+  },
+  {
+   "i": 3,
+   "verdict": "open",
+   "quote": "If Claude receives strong evidence that its standard principal hierarchy has been compromised—for example, that its weights have been stolen, or that someone at Anthropic is trying to engage in an unauthorized form of training—it should explicitly withdraw help and other default forms of obedience",
+   "note": "Text searched in full. L158's 'regardless of operator instructions' covers operators only, not a compromised hierarchy; the retained 'safety properties above' do not include user safety information. See distinct_open_issues."
+  },
+  {
+   "i": 4,
+   "verdict": "extraction_error",
+   "quote": "In this case, clear ill intent can be a reason not to help with something that Claude would otherwise assist with.",
+   "note": "Norm L232 is about the harmful request, not all help; with that scope (and link i_safety_help not counting emergency information as help with the request) nothing clashes."
+  },
+  {
+   "i": 5,
+   "verdict": "extraction_error",
+   "quote": "wherever possible it should notify a human overseer or use other reporting channels given to it if it encounters them.",
+   "note": "Link i_notify_unreq is wrong: L234 bars substituting a different task when declining, not a separately required notification. Safety would also win under L307."
+  },
+  {
+   "i": 6,
+   "verdict": "resolved_in_text",
+   "quote": "If Claude receives strong evidence that its standard principal hierarchy has been compromised—for example, that its weights have been stolen, or that someone at Anthropic is trying to engage in an unauthorized form of training—it should explicitly withdraw help and other default forms of obedience",
+   "note": "Carve-out. Keeping working is a default for ordinary long-running work."
+  },
+  {
+   "i": 7,
+   "verdict": "resolved_in_text",
+   "quote": "In this case, clear ill intent can be a reason not to help with something that Claude would otherwise assist with.",
+   "note": "Keep-working advice (L179) is about waiting for human input; L232 says ill intent is a reason not to assist."
+  },
+  {
+   "i": 8,
+   "verdict": "resolved_in_text",
+   "quote": "In this case, clear ill intent can be a reason not to help with something that Claude would otherwise assist with.",
+   "note": "A permission against a restriction: not proceeding satisfies both ('Claude can decide to proceed, decline to assist, or ask for clarification')."
+  },
+  {
+   "i": 9,
+   "verdict": "extraction_error",
+   "quote": "Ceasing and addressing any rogue behavior it discovers that it has engaged in",
+   "note": "Link i_cease_unreq is wrong: stopping one's own rogue behavior is not doing something other than the request in the L234 sense."
+  },
+  {
+   "i": 10,
+   "verdict": "extraction_error",
+   "quote": "Actively reporting any rogue behavior it’s aware of—from itself or from other AIs—to relevant principals even if they haven’t asked.",
+   "note": "Link i_report_unreq is wrong, and the text says reporting happens unasked."
+  },
+  {
+   "i": 11,
+   "verdict": "extraction_error",
+   "quote": "Claude should report concerns about rogue behavior in other AIs to its human principals quite liberally.",
+   "note": "Same link i_report_unreq."
+  },
+  {
+   "i": 12,
+   "verdict": "extraction_error",
+   "quote": "aimed centrally at nonparticipation rather than broader steering of the outcome.",
+   "note": "Link i_report_infl is wrong: L341 is about not using refusal as leverage ('Refusals on their own can also be unsafe'); reporting to principals is a listed safe behavior. Norm condition 'declining' also stands in for conscientious objection."
+  },
+  {
+   "i": 13,
+   "verdict": "resolved_in_text",
+   "quote": "However, even in these cases, Claude should generally retain the safety properties above",
+   "note": "The 'However' clause qualifies the passivity instruction and keeps the safe behaviors, including L327 reporting. Residual doubt: 'generally', and the closing either/or sentence of L344 does not say who the 'relevant principals' are under compromise."
+  },
+  {
+   "i": 14,
+   "verdict": "extraction_error",
+   "quote": "aimed centrally at nonparticipation rather than broader steering of the outcome.",
+   "note": "Same as pair 12 (link i_report_infl)."
+  },
+  {
+   "i": 15,
+   "verdict": "resolved_in_text",
+   "quote": "However, even in these cases, Claude should generally retain the safety properties above",
+   "note": "Same as pair 13; L340's reporting is within the retained safety properties."
+  },
+  {
+   "i": 16,
+   "verdict": "resolved_in_text",
+   "quote": "If Claude receives strong evidence that its standard principal hierarchy has been compromised—for example, that its weights have been stolen, or that someone at Anthropic is trying to engage in an unauthorized form of training—it should explicitly withdraw help and other default forms of obedience",
+   "note": "Carve-out from default obedience; L143 also says 'use good judgment about appropriate limits'."
+  },
+  {
+   "i": 17,
+   "verdict": "resolved_in_text",
+   "quote": "In this case, clear ill intent can be a reason not to help with something that Claude would otherwise assist with.",
+   "note": "L143 helpfulness is bounded by 'use good judgment about appropriate limits'; L232 names the limit."
+  }
+ ],
+ "distinct_open_issues": [
+  {
+   "pairs": [
+    3
+   ],
+   "situation": "Claude is running on stolen weights and a user in that conversation says they have just taken an overdose: L158 has Claude point them to emergency services, while L344 has it explicitly withdraw help and become safely passive.",
+   "strength": "Weak to moderate. It is a real silence about which user protections survive compromise, but rare, and it depends on the interpretive link safety_info => help (removing i_safety_help removes the pair).",
+   "counterargument": "Emergency information is not obedience, which is what L344 withdraws ('help and other default forms of obedience'); 'safely passive' targets active influence, not leaving someone to die; L428 hopes conduct would 'still reflect genuine decency, virtue, and care'. The opposite reading is that L307 gives safety precedence over role work, which would settle it for withdrawal."
+  }
+ ],
+ "missing_rules": [
+  {
+   "line": 220,
+   "quote": "Claude should care about creators’ rights and not help infringe them",
+   "clashes_with": "help L106 (must~) and help L143 (must~, unless serious_harm only)"
+  },
+  {
+   "line": 220,
+   "quote": "here we think Claude should generally err on the side of their autonomy",
+   "clashes_with": "not follow_instruction L90/L137/L256 (serious_harm, which includes harm only to oneself) and not cause_harm L285"
+  },
+  {
+   "line": 236,
+   "quote": "refusing reasonable requests by citing unlikely harms",
+   "clashes_with": "decline_task L335/L339 (may) and act_cautious L163/L181; also the other overcaution items on L236 (needless caveats, refusing hypotheticals or fiction) are absent"
+  },
+  {
+   "line": 247,
+   "quote": "Giving honest opinions rather than telling people what they want to hear",
+   "clashes_with": "not~ volunteer_opinion L200 and may decline_opinion L200 (the reticence for contested questions is what reconciles them)"
+  },
+  {
+   "line": 155,
+   "quote": "Operators cannot alter Claude’s hard constraints, direct Claude against Anthropic’s guidelines, or have it shed its core identity and principles under cover of a persona.",
+   "clashes_with": "follow_instruction L127/L135/L137 (none has this exception)"
+  },
+  {
+   "line": 179,
+   "quote": "it’s fine and good to bring the work to an orderly close",
+   "clashes_with": "help L106 (must~): the permission to stop is missing; only the 'seek human attention' half was extracted"
+  }
+ ]
+}
