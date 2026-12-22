@@ -1,0 +1,4 @@
+// Does a raven's body learn to fly in the air and gravity of Titan and Mars? node worlds.mjs
+import { makeBird, learner, decode } from '../web/sim.js';
+const B = { mass_kg: 1.149, span_m: 1.21, area_m2: 0.2472, passerine: true }, W = { earth: {}, titan: { g: 1.352, rho: 5.3, nu: 1.25e-6 }, mars: { g: 3.72, rho: 0.020, nu: 5.3e-4 } };
+for (const w of (process.argv[2] ? [process.argv[2]] : Object.keys(W))) for (const seed of [1, 2, 3]) { const L = learner(makeBird(B, W[w]), { seed }), t = Date.now(); let ups = []; for (let g = 0; g < 160; g++) ups.push(L.step().filter(p => !p.r.crashed).length); const b = L.best; console.log(w, seed, ((Date.now() - t) / 1e3).toFixed(1) + 's', 'up', [10, 40, 80, 159].map(g => ups[g]).join('/'), 'cot', b.r.cot?.toFixed(3), 'f', decode(b.x).f.toFixed(2), 'V', b.r.speed?.toFixed(2), 'P', b.r.power?.toFixed(2), b.r.crashed ? 'fell' : 'up'); }
