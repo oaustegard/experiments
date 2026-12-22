@@ -1,5 +1,6 @@
 """Shared constants. Local frame: x = east, y = north, z = up, metres, EPSG:25832 minus ORIGIN.
-The environment variable AREA picks what is built: unset (or "bergen") for the city centre, "flatoy" for Flatøy and Nordhordlandsbrua."""
+The environment variable AREA picks what is built: unset (or "bergen") for the city centre, "flatoy" for Flatøy and Nordhordlandsbrua,
+"region" for everything else between them and in Alver municipality (region.py)."""
 import os, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -32,8 +33,10 @@ if AREA == "flatoy":
     HILL = (-4060, 16620, -2540, 17560)        # Håøy, the hill in the north-west of the island, half of it outside CORE: finer ground, every tree
     TOP = (-3680, 17040, -3540, 17180)         # its summit, at half a metre
     MARINA = (-3760, 16040, -3300, 16500)      # the large marina on the west side of the sound, also outside CORE
+elif AREA == "region":
+    RAW, WORK, OUT = RAW / AREA, WORK / AREA, OUT / AREA   # the 2 km cells of region.py
 elif AREA != "bergen":
-    raise SystemExit(f"unknown AREA {AREA!r}: use bergen or flatoy")
+    raise SystemExit(f"unknown AREA {AREA!r}: use bergen, flatoy or region")
 for d in (RAW, WORK, OUT):
     d.mkdir(parents=True, exist_ok=True)
 UA = "geodata-fetch/1.0"

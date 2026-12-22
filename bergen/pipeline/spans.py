@@ -9,10 +9,12 @@ from shapely.geometry import LineString, Point, Polygon
 import grid, osm
 from common import *
 
-BRIDGES = [] if AREA != "flatoy" else [
+ALL = [
     dict(name="Nordhordlandsbrua", road=(1000512744, 197346061), walk=419087132, on=("trunk",), reach=230),
     dict(name="Gamle Hagelsundbrua", road=(4054558,), walk=1000512745, on=("trunk",)),
     dict(name="Krossnessundbrua", road=(4596706,), walk=747120765, on=("primary",))]
+BRIDGES = ALL if AREA == "flatoy" else []
+DRAWN = {i for b in ALL for i in (*b["road"], b["walk"])}      # these ways are left out everywhere else
 NAMES = {b["name"] for b in BRIDGES}; WAYS = {i for b in BRIDGES for i in (*b["road"], b["walk"])}
 load = lambda: json.loads((WORK / "spans.json").read_text()) if BRIDGES else []
 

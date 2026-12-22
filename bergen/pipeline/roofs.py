@@ -194,7 +194,7 @@ def _build(oid, tags, poly, fine):
         S += [(first + i, first + (i + 1) % nn) for i in range(nn)]
     V = np.array(V); Z = np.array(Z)
     if len(np.unique(lab[m])) > 1 or np.abs(pl[:, :2]).max() > .02:
-        t = Delatin(np.ascontiguousarray(zz.astype("f4")), max_error=(.14 if near else .24) if fine else .5, max_points=1500 if near else 500)
+        t = Delatin(np.ascontiguousarray(zz.astype("f4")), max_error=(.14 if near else G.get("err", .24)) if fine else .5, max_points=1500 if near else 500)
         tv = np.array(t.vertices).reshape(-1, 3)
         # Delatin puts row 0 at y = H-1
         px = b[0] + (tv[:, 0] + .5) * res; py = b[3] - ((H - 1 - tv[:, 1]) + .5) * res

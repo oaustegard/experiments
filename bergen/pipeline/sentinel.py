@@ -16,4 +16,4 @@ def main():
     cv2.imwrite(str(WORK / "s2.jpg"), cv2.resize((rgb[..., ::-1] * 255).astype("u1"), (1400, 1400), interpolation=cv2.INTER_AREA))
     c = a[1300:2700, 1400:2900]; rgb = np.clip(c[..., :3].astype("f4") / 1800, 0, 1) ** (1/2.2)
     cv2.imwrite(str(WORK / "s2c.jpg"), (rgb[..., ::-1] * 255).astype("u1"))
-main()
+if __name__ == "__main__": main()

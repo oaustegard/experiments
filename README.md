@@ -26,7 +26,7 @@ under five minutes. `remex-vs-higgs-ablation/` has all three.
 
 | Experiment | Started | Status | Results | Origin |
 |---|---|---|---|---|
-| [`bergen/`](bergen/RESULTS.md) | 2026-12-22 | **done — a page to walk and fly through central Bergen, Norway, with the funicular, cable car, buses, tall ship, cruise ships and harbour boats. The island of Flatøy, 15 km north, and its floating bridge are in it too. It has five guided tours, four seasons, and links that open on a chosen view. In the middle of both areas, open survey data gives the roofs and trees at 25 cm resolution and the ground at 50 cm. Openly licensed street-level photographs exist for few house fronts, so only the 17 gables of Bryggen, the old wharf front, are real pictures. One central building in eight has a wall colour sampled from a photograph, and most others borrow a neighbour's. Run only on a CPU so far, so its speed on a graphics card is unknown** | [`RESULTS.md`](bergen/RESULTS.md) + `results/build.json`, `results/build_flatoy.json`, `results/motion.json`; [live](https://experiments.austegard.com/bergen/web/) | Oskar: can you scour up enough public photography and geodata for a navigable rendering of central Bergen? |
+| [`bergen/`](bergen/RESULTS.md) | 2026-12-22 | **done — a page to walk, fly and ride through Bergen, Norway, and the coast north of it, with the funicular, cable car, buses, trains, tall ship, cruise ships and harbour boats. It covers the city, Åsane and all of Alver municipality as far as Mongstad, 50 km north, with 80,354 buildings, and it opens in the weather of the moment. It has six guided tours, four bus trips on real routes, four seasons, and links that open on a chosen view. In the centre of Bergen and around Flatøy, open survey data gives the roofs and trees at 25 cm resolution and the ground at 50 cm; elsewhere both are at 1 m, apart from the distant hills. Openly licensed street-level photographs exist for few house fronts, so only the 17 gables of Bryggen, the old wharf front, are textured from a photograph. Run only on a CPU so far, so its speed on ordinary computers and phones is not known** | [`RESULTS.md`](bergen/RESULTS.md) + `results/build_region.json`, `results/build.json`, `results/build_flatoy.json`, `results/motion.json`, `results/rail.json`, `results/trips.json`, [`results/buses.md`](bergen/results/buses.md); [live](https://austegard.com/fun-and-games/bergen/) | Oskar: can you scour up enough public photography and geodata for a navigable rendering of central Bergen? Could we shoot for all of Alver Kommune? |
 | [`raven-first-flight/`](raven-first-flight/RESULTS.md) | 2026-12-22 | **done, [live](https://experiments.austegard.com/raven-first-flight/web/) — simulated ravens learn to fly from scratch in the browser, from a raven's weight and wings alone, against a sunrise over the sea. The best cruises at 14.3 m/s, the speed radar measured for real ravens, but over 27 species the median error is 24% and one constant speed for every bird does better (14%). Energy barely prefers any wingbeat between 3 and 8 beats a second** | [`RESULTS.md`](raven-first-flight/RESULTS.md), [`PREREG.md`](raven-first-flight/PREREG.md) | Oskar, on the eve of Muninn's first birthday: "as a birthday treat to yourself, build something marvelous, something that gives you "joy" (per your definition)" |
 | [`rule-extraction-checks/`](rule-extraction-checks/RESULTS.md) | 2026-12-22 | **done — a model writes out a policy document's rules and the Z3 logic solver finds contradictions among them; which checks catch the model's mistakes? None improved the rules much (best 36 wrong down to 29, with a small model). Comparing two passes, or testing solver-written situations, flagged more mistakes than a reviewing model, mostly by flagging far more sentences** | [`RESULTS.md`](rule-extraction-checks/RESULTS.md) + `results/report.txt`, `results/hard/report.txt`, `results/raw/` | Oskar, on the constitution-z3 post: can adversarial passes make such a check more accurate? |
 | [`constitution-z3/`](constitution-z3/RESULTS.md) | 2026-12-22 | **done — do the rules in Claude's constitution (December 2026 version) contradict each other? A Claude model wrote them out as must / must-not / may statements with quotes, and the Z3 solver listed the pairs that cannot both be followed. After one round of corrections a second-opinion agent judged 18 such pairs: 8 were the model's misreadings, 9 are settled by the document, and 1 is a weak candidate for a gap** | [`RESULTS.md`](constitution-z3/RESULTS.md) + `results/summary.json`, `results/adjudication.json`, `results/rejudge.json`, `results/plants.json` | Oskar: run the nda-z3-review method on the Claude constitution, with Claude reading it |
@@ -2689,28 +2689,28 @@ NFCorpus, above Shimmer and the highest of any single model. See [`RESULTS.md`](
 (`recipe.py build` and `search`); with no labelled queries it uses the alias list at row weight 1, which scores
 0.812 on MSD (+0.189) and changes SciFact and NFCorpus by +0.012 and +0.001.
 
-### `bergen/` — central Bergen from open survey data, to walk and fly through
+### `bergen/` — Bergen and Alver from open survey data, to walk and fly through
 
-A three.js page with 18,861 buildings. Most roofs are meshed from Kartverket's laser survey, at 25 cm resolution in the
-centre and 1 m around it. It also has 44,000
-surveyed trees and the terrain out to 20 km. Flatøy, 15 km north, adds 7,561 buildings and the floating bridge Nordhordlandsbrua, and is
-fetched only on a visit there. The seventeen gables of Bryggen come from one photograph; other walls have
-generated windows. Buses follow the real routes of Skyss, the local operator, and the Fløibanen funicular and Ulriksbanen cable car follow their
-mapped tracks. `pipeline/` rebuilds the data from the public sources in the order given in
+A three.js page with 80,354 buildings, from the centre of Bergen to Mongstad, 50 km north. The roofs, trees and ground come from
+Kartverket's laser survey. In a square around the centre of Bergen and another around Flatøy, the roofs and trees are at 25 cm
+resolution and the ground at 50 cm. Elsewhere both are at 1 m, apart from the distant hills. Each of those two squares loads whole.
+The rest of the land is cut into 343 squares of 2 km that load as the visitor comes near. The seventeen gables of Bryggen come from one
+photograph. Eight landmark buildings have windows modelled after photographs, and all other walls have generated ones. Buses follow the real routes of Skyss, the local operator, and the Fløibanen funicular and Ulriksbanen cable car follow their
+mapped tracks. The page opens in the weather that MET Norway gives for Flatøy. The scripts in `pipeline/` rebuild the data from the public sources in the order given in
 [`RESULTS.md`](bergen/RESULTS.md). `export.py` rewrites `scene.json`, so run `lanes.py` after it. To try the page
-locally, serve the root of `oaustegard.github.io`, which holds the page in `fun-and-games/bergen/`. `AREA=flatoy` makes the same
-pipeline build the Flatøy data.
+locally, serve the root of `oaustegard.github.io`, which holds the page in `fun-and-games/bergen/`. `AREA=flatoy` makes the
+pipeline build the Flatøy data, and `AREA=region` the rest. [`results/buses.md`](bergen/results/buses.md) has every bus route from Flatøy.
 
 The address bar always describes the view, and these parameters can also be written by hand:
 
 | Parameter | Values |
 |---|---|
-| `at` | a named place, such as `bryggen`, `torget` or `nordhordlandsbrua` |
+| `at` | a named place, such as `bryggen`, `torget`, `nordhordlandsbrua` or `mongstad` |
 | `cam`, `walk` | a free camera `x,y,z,heading,pitch` in metres and degrees; `walk=1` puts it on foot |
-| `ride` | `fun0` and `fun1` (the funicular's two cars), `cab0` (cable car), `bus`, `beffen` (harbour ferry), `sail`, `express` or `nhb` (a bus over Nordhordlandsbrua) |
-| `outside`, `look`, `run` | with `ride`: `outside=1` follows the vehicle from outside; `look=heading,pitch` in degrees is where the passenger looks; `run` is seconds into the trip, for the funicular and the cable car |
-| `tour`, `stop` | `harbour`, `peaks`, `centre`, `flatoy` or `winter`, and the stop, counted from 1 |
-| `hour`, `season`, `weather`, `live` | 0 to 23.99; `spring` to `winter`; `fair`, `overcast` or `rain`; `live=1` follows the real sun |
-| `speed` | 0.5, 1, 2, 4 or 8 times the normal walking and flying speed |
+| `ride` | `fun0` and `fun1` (the funicular's two cars), `cab0` (cable car), `bus`, `beffen` (harbour ferry), `sail`, `express`, `nhb` (a bus over Nordhordlandsbrua), or a bus trip: `bus-flatoy`, `bus-austmarka`, `bus-skjelanger`, `bus-adland` |
+| `outside`, `look`, `run` | with `ride`: `outside=1` follows the vehicle from outside; `look=heading,pitch` in degrees is where the passenger looks; `run` is seconds into the trip, for the funicular, the cable car and the bus trips |
+| `tour`, `stop` | `harbour`, `peaks`, `centre`, `flatoy`, `alver` or `winter`, and the stop, counted from 1 |
+| `hour`, `season`, `weather`, `live` | 0 to 23.99; `spring` to `winter`; `now` (the weather of the moment), `fair`, `overcast`, `rain` or `snow`; `live=1` follows the real sun |
+| `speed` | 0.5, 1, 2, 4 or 8 times the normal walking and flying speed; on a bus trip, that many times the real speed of the bus |
 | `paused`, `t` | `paused=1` stops the city; `t` sets its clock, in seconds |
 | `ui`, `detail` | `ui=0` hides the controls; `detail` is `low` or `high`, the lowest or highest of four levels, instead of the automatic choice |

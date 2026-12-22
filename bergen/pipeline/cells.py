@@ -1,0 +1,478 @@
+"""The 2 km cells of region.py, from the 1 m survey models and the map. Needs AREA=region, region.py, osm_pbf.py and trim.py first.
+
+  python3 cells.py features         read the map once: work/region/features.pkl
+  python3 cells.py build [i,j ...]  geometry of every cell, or of the ones named: work/region/cells/I_J.pkl
+  python3 cells.py paint            house colours, decided over the whole region: work/region/paint.pkl
+  python3 cells.py pack             data/region/I_J.bin.gz, one file per cell, and data/region/index.json
+
+Neighbouring cells, and a cell and a detailed square, share the vertices along their common border, so that no gap can open between them."""
+import json, pickle, sys, time
+from multiprocessing import Pool
+import cv2, numpy as np, shapely, shapely.affinity
+from pydelatin import Delatin
+from rasterio import features
+from rasterio.transform import from_origin
+from scipy import ndimage as ni
+from scipy.spatial import Delaunay, cKDTree
+from shapely.geometry import LineString, Point, Polygon, box
+from shapely.ops import polygonize, unary_union
+import grid, osm, region
+from common import *
+from region import C, HEROES, WIDE
+
+Q = 32              # vertices sit on a grid of 1/32 m
+Z0 = 480            # and their heights are counted from here
+PAD = 48            # metres read around a window, more than any filter below reaches
+OBJ = unary_union([HEROES, box(-3760, 16040, -3300, 16500)])     # piers and boats in here belong to the detailed squares
+ERR = (2., .8)      # largest height error of the ground in metres: in open country, and by roads and houses
+G = {}
+
+# ---- heights ---------------------------------------------------------------------------------------------------------
+def raw(n, w):
+    """1 m raster `n` over the window w = (x0, y0, x1, y1), whole metres; NaN where there is no cell."""
+    x0, y0, x1, y1 = w; a = np.full((y1 - y0, x1 - x0), np.nan, "f4")
+    for i in range(x0 // C, (x1 - 1) // C + 1):
+        for j in range(y0 // C, (y1 - 1) // C + 1):
+            p = RAW / f"{n}_{i}_{j}.npy"
+            if not p.exists(): continue
+            u0, u1, v0, v1 = max(x0, i * C), min(x1, i * C + C), max(y0, j * C), min(y1, j * C + C)
+            a[y1 - v1:y1 - v0, u0 - x0:u1 - x0] = np.load(p, mmap_mode="r")[j * C + C - v1:j * C + C - v0, u0 - i * C:u1 - i * C]
+    return a
+def burn(gs, w, res=1.):
+    gs = [g for g in gs if g is not None and not g.is_empty]; s = (round((w[3] - w[1]) / res), round((w[2] - w[0]) / res))
+    return features.rasterize(gs, s, transform=from_origin(w[0], w[3], res, res)).astype(bool) if gs else np.zeros(s, bool)
+def hits(k, g):
+    """Features of kind k that touch the geometry g."""
+    t, v = G[k]; return [v[i] for i in np.sort(t.query(g, predicate="intersects"))]
+def fill(a):
+    bad = ~np.isfinite(a)
+    if bad.all(): return np.zeros_like(a)
+    if bad.any(): i = ni.distance_transform_edt(bad, return_distances=False, return_indices=True); a = a[i[0], i[1]]
+    return a
+def height(w):
+    """Bare ground over a window: carried level out to the coastline, lakes sunk a little below their surface. Also the land mask."""
+    p = (w[0] - PAD, w[1] - PAD, w[2] + PAD, w[3] + PAD); b = box(*p); a = fill(raw("dtm", p)); m = burn(hits("land", b), p)
+    inner = ni.binary_erosion(m, iterations=2, border_value=1) & (a > .5)
+    if inner.any():
+        d, i = ni.distance_transform_edt(~inner, return_indices=True); ext = a[i[0], i[1]]
+        a = np.where(m & ~inner & (d < 14), np.maximum(a, np.minimum(ext, 6)), a)
+    a = np.where(m, np.maximum(a, .7), a)
+    for g, z in hits("lake", b):
+        k = burn([g], p)
+        if k.any(): a = np.where(k, z - np.minimum(cv2.distanceTransform(k.astype("u1"), cv2.DIST_L2, 5) * .4, 1.6), a)
+    s = np.s_[PAD:-PAD, PAD:-PAD]; return a[s].astype("f4"), m[s]
+
+def rdp(s, z, tol, gap):
+    keep = {0, len(s) - 1}; st = [(0, len(s) - 1)]
+    while st:
+        a, b = st.pop()
+        if b - a < 2: continue
+        d = np.abs(z[a + 1:b] - np.interp(s[a + 1:b], [s[a], s[b]], [z[a], z[b]])); i = int(d.argmax())
+        if d[i] > tol or s[b] - s[a] > gap: i = i + a + 1 if d[i] > tol else (a + b) // 2; keep.add(i); st += [(a, i), (i, b)]
+    return sorted(keep)
+def edge(ax, c, o):
+    """The shared border x = c (ax 0) or y = c (ax 1) from o to o + 2000: positions along it and heights, the same whichever side asks."""
+    w = (c - 3, o - 2, c + 3, o + C + 2) if ax == 0 else (o - 2, c - 3, o + C + 2, c + 3); h, _ = height(w)
+    s = np.arange(0, C + 1); H = grid.Grid(cv2.GaussianBlur(h, (0, 0), .8), w, 1); z = H.at(np.full(len(s), c), o + s) if ax == 0 else H.at(o + s, np.full(len(s), c))
+    k = rdp(s, z, .3, 80); return o + s[k].astype(float), np.maximum(z[k], -5)
+
+# ---- ground mesh -----------------------------------------------------------------------------------------------------
+def tin(a, w, err):
+    t = Delatin(np.ascontiguousarray(a), max_error=err); v = np.array(t.vertices).reshape(-1, 3)
+    return np.column_stack([w[0] + v[:, 0] + .5, w[1] + v[:, 1] + .5, v[:, 2]])      # Delatin's row 0 is the south edge
+def lines_of(i, j):
+    """Border lines a cell may have vertices on: (axis, value, positions, heights), the detailed squares first."""
+    x0, y0 = i * C, j * C; L = [l for l in G["hero"]]
+    return L + [(0, x0, *edge(0, x0, y0)), (0, x0 + C, *edge(0, x0 + C, y0)), (1, y0, *edge(1, y0, x0)), (1, y0 + C, *edge(1, y0 + C, x0))]
+def mesh(i, j, H, wet, L):
+    """Vertices only: the page triangulates them itself (Delaunay), which costs no bytes. That works because the outline is split until each of
+    its pieces is an edge of that triangulation. Outline vertices come first, ring by ring, with the land on the left."""
+    x0, y0 = i * C, j * C; w = (x0, y0, x0 + C, y0 + C); D = box(*w).difference(HEROES); land = unary_union(hits("land", box(*w))).intersection(D); P = [shapely.geometry.polygon.orient(p) for p in osm.polys(land) if p.area > 25]
+    if not P: return None
+    HG = grid.Grid(H, w, 1); rings = []
+    def border(p):      # the border line a point lies on, and the height there
+        for ax, c, s, z in L:
+            if abs(p[ax] - c) < .02 and s[0] - .02 <= p[1 - ax] <= s[-1] + .02: return float(np.interp(p[1 - ax], s, z))
+    def shared(p, q):
+        for l in L:
+            ax, c, s, z = l
+            if abs(p[ax] - c) < .02 and abs(q[ax] - c) < .02 and s[0] - .02 <= (p[1 - ax] + q[1 - ax]) / 2 <= s[-1] + .02: return l
+    qz = lambda p: np.round(np.asarray(p) * Q).astype(int)
+    for poly in P:
+        for r in [poly.exterior, *poly.interiors]:
+            q = np.array(r.coords)[:-1]; R = []
+            for a, b in zip(q, np.roll(q, -1, 0)):
+                l = shared(a, b); d = b - a
+                if l is not None:
+                    ax, c, s, z = l; k = (s > min(a[1 - ax], b[1 - ax]) + .06) & (s < max(a[1 - ax], b[1 - ax]) - .06); t, u = s[k], z[k]
+                    if d[1 - ax] < 0: t, u = t[::-1], u[::-1]
+                    pts = [a, *np.column_stack([np.full(len(t), c), t] if ax == 0 else [t, np.full(len(t), c)])]; zz = [None, *u]
+                else: n = max(1, int(np.hypot(*d) / 30)); pts = [a + d * k / n for k in range(n)]; zz = [None] * n
+                for p, h in zip(pts, zz):
+                    if h is None: h = border(p)
+                    p = qz(p); h = max(float(HG.at(*(p / Q))[0]) if h is None else h, .7)
+                    if not R or (R[-1][0], R[-1][1]) != tuple(p): R.append((int(p[0]), int(p[1]), h, l is None))
+                    else: R[-1] = (*R[-1][:3], l is None)
+            while len(R) > 1 and R[0][:2] == R[-1][:2]: R.pop()
+            if len(R) > 2: rings.append(R)
+    if not rings: return None
+    # inside: fine ground by roads and houses, coarser elsewhere
+    a = H.copy()
+    if wet.any(): f = ni.distance_transform_edt(wet, return_distances=False, return_indices=True); a = a[f[0], f[1]]
+    a = cv2.GaussianBlur(a, (0, 0), .8); near = burn([LineString(c).buffer(16) for _, c in hits("road", box(*w))] + [g.buffer(14) for _, _, g in hits("bld", box(*w))], w)
+    A, B = tin(a, w, ERR[0]), tin(a, w, ERR[1]); at = lambda v: near[np.clip((w[3] - v[:, 1]).astype(int), 0, C - 1), np.clip((v[:, 0] - w[0]).astype(int), 0, C - 1)]
+    I = np.vstack([A[~at(A)], B[at(B)]])[:, :2]; I = np.unique(np.round(I * 4).astype(int) * (Q // 4), axis=0); shapely.prepare(land)
+    def segments(): return np.array([(*R[k][:2], *R[(k + 1) % len(R)][:2]) for R in rings for k in range(len(R))], float)
+    s = segments(); ln = shapely.multilinestrings([shapely.linestrings(s.reshape(-1, 2, 2))])[0]; pt = shapely.points(I / Q); I = I[shapely.contains(land, pt) & (shapely.distance(shapely.affinity.scale(ln, 1 / Q, 1 / Q, origin=(0, 0)), pt) > 2)]
+    # nothing may stand inside the circle on an outline piece
+    T = cKDTree(I); m, r = (s[:, :2] + s[:, 2:]) / 2, np.hypot(*(s[:, 2:] - s[:, :2]).T) / 2; dead = np.unique(np.concatenate([np.array(q, int) for q in T.query_ball_point(m, r + 8)])) if len(I) else []; I = np.delete(I, dead, 0)
+    for turn in range(14):
+        V = np.array([p[:2] for R in rings for p in R] + I.tolist()); u, inv = np.unique(V, axis=0, return_inverse=True); inv = inv.ravel(); f = Delaunay(u - u[0]).simplices; E = np.sort(np.vstack([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), 1); E = set((E[:, 0].astype("i8") * len(u) + E[:, 1]).tolist()); k = 0; miss = 0; out = []
+        for R in rings:
+            S = []
+            for q in range(len(R)):
+                p, n = R[q], R[(q + 1) % len(R)]; a, b = sorted((inv[k + q], inv[k + (q + 1) % len(R)])); S.append(p)
+                if a * len(u) + b in E or a == b: continue
+                c = ((p[0] + n[0]) // 2, (p[1] + n[1]) // 2); miss += 1
+                if c not in (p[:2], n[:2]): S.append((*c, float(HG.at(c[0] / Q, c[1] / Q)[0]) if p[3] else (p[2] + n[2]) / 2, p[3]))
+            k += len(R); out.append(S)
+        rings = out
+        if not miss: break
+    z = HG.at(I[:, 0] / Q, I[:, 1] / Q); o = np.array([x0 + C // 2, y0 + C // 2])
+    m = lambda x, y: sum(((x >> b & 1) << 2 * b | (y >> b & 1) << 2 * b + 1) for b in range(12)); g = np.argsort(m((I[:, 0] // Q - x0) // 12, (I[:, 1] // Q - y0) // 12), kind="stable"); I, z = I[g], z[g]
+    return dict(rings=[np.array([(p[0] - o[0] * Q, p[1] - o[1] * Q, round((max(p[2], .7) - Z0) * Q), p[3]) for p in R]) for R in rings], inner=np.column_stack([(I - o * Q) // (Q // 4), np.round((z - Z0) * 8)]).astype(int), missed=miss, area=float(sum(p.area for p in P)))
+
+# ---- what lies on the ground -------------------------------------------------------------------------------------------
+GREEN = dict(leisure=("park", "garden", "pitch", "playground", "golf_course"), landuse=("grass", "cemetery", "village_green", "recreation_ground", "allotments", "meadow", "farmland", "orchard", "farmyard"), natural=("grassland",))
+YARD = ("industrial", "commercial", "retail", "harbour", "port", "railway", "garages", "quarry")
+SD = 24.
+def width(t):
+    from ground import WID, FOOT
+    h = t.get("highway")
+    if h in WID:
+        try: n = float(t.get("lanes", 0))
+        except ValueError: n = 0
+        return max(3.2 if h == "service" else WID[h], n * 3.3)
+    return FOOT.get(h, 0)
+def sample(a, b, w, n):
+    """Satellite band `a`, which covers the box b at 10 m, over the window w as n x n pixels."""
+    k = 3; c0, r0 = (w[0] - b[0]) / 10 - k, (b[3] - w[3]) / 10 - k; m = round((w[2] - w[0]) / 10) + 2 * k; r0, c0 = int(r0), int(c0)
+    q = a[max(r0, 0):r0 + m, max(c0, 0):c0 + m].astype("f4")
+    if q.shape[:2] != (m, m): q = np.pad(q, [(max(-r0, 0), 0), (max(-c0, 0), 0)] + [(0, 0)] * (q.ndim - 2), mode="edge"); q = np.pad(q, [(0, m - q.shape[0]), (0, m - q.shape[1])] + [(0, 0)] * (q.ndim - 2), mode="edge")
+    s = n / (m - 2 * k); M = np.float32([[1 / s, 0, k - .5 + .5 / s], [0, 1 / s, k - .5 + .5 / s]]); return cv2.warpAffine(q, M, (n, n), flags=cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
+def ndvi(a): return (a[..., 3] - a[..., 0]) / (a[..., 3] + a[..., 0] + 1)
+def cover(w, sat):
+    """Signed distances to the edges of carriageways, paving and grass as one 1024 px picture."""
+    from ground import WID
+    b = box(*w).buffer(10); n = 4096; res = (w[2] - w[0]) / n; car, paved, green, gravel = [], [], [], []
+    for t, c in hits("road", b):
+        g = LineString(c); h = t["highway"]; k = width(t)
+        if t.get("bridge") in ("yes", "viaduct") or not k: continue
+        if h in WID:
+            if t.get("area") == "yes": continue
+            car.append(g.buffer(k / 2))
+            if t.get("sidewalk") in ("both", "left", "right", "yes"): paved.append(g.buffer(k / 2 + 1.9))
+        else: (gravel if t.get("surface") in ("ground", "fine_gravel", "gravel", "dirt", "compacted", "earth", "rock", "wood", "grass", "unpaved") or h in ("path", "track") else paved).append(g.buffer(k / 2))
+    yard = []
+    for t, g in hits("area", b):
+        if t.get("highway") in ("pedestrian", "footway", "platform") or t.get("place") == "square" or t.get("area:highway") or t.get("man_made") == "quay": paved.append(g)
+        elif t.get("amenity") == "parking" and t.get("parking") in (None, "surface", "street_side"): car.append(g)
+        elif any(t.get(k) in v for k, v in GREEN.items()) and t.get("surface") not in ("asphalt", "paving_stones", "sett", "gravel", "fine_gravel"): green.append(g)
+        elif t.get("landuse") in YARD: yard.append(g)
+    R = lambda gs: burn(gs, w, res); car, paved, green, gravel, yard = map(R, (car, paved, green, gravel, yard)); nd = cv2.resize(sat, (n, n), interpolation=cv2.INTER_LINEAR)
+    grass = (green | (nd > .5)) & ~car & ~paved & ~gravel; car |= yard & (nd < .33) & ~grass & ~paved; paved &= ~car
+    def sdf(m):
+        m = m.astype("u1"); d = np.minimum(cv2.distanceTransform(m, cv2.DIST_L2, 5), 5.3 / res) - np.minimum(cv2.distanceTransform(1 - m, cv2.DIST_L2, 5), 5.3 / res)
+        return np.clip(128 + cv2.resize(d * res, (n // 4, n // 4), interpolation=cv2.INTER_AREA) * SD, 0, 255).astype("u1")
+    return np.dstack([sdf(grass), sdf(paved), sdf(car)]), car      # blue, green, red: OpenCV's order
+
+TREE = 6.25         # metres: one tree at most in each square of this size
+def woods(w, can, bare):
+    """For each square: height of its tallest treetop in metres (0: none) and kind (0 leafy, 1 spruce, 2 pine); and where in the square it stands, for trees at the edge of a wood or alone."""
+    n = round(C / TREE); sm = cv2.GaussianBlur(can, (0, 0), 1.); pk = (sm == cv2.dilate(sm, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))) & (sm > 1.8) & (can > 2)
+    r, c = np.nonzero(pk); h = np.minimum(cv2.dilate(can, np.ones((3, 3)))[r, c], 40); o = np.argsort(h); r, c, h = r[o], c[o], h[o]; R, K = ((r + .5) / TREE).astype(int), ((c + .5) / TREE).astype(int)
+    H = np.zeros((n, n), "f4"); P = np.zeros((n, n), int); H[R, K] = h; P[R, K] = ((r + .5) / TREE % 1 * 8).astype(int) * 8 + ((c + .5) / TREE % 1 * 8).astype(int)     # the tallest is written last
+    ever, spring = bare; rng = np.random.default_rng(5); e = ever + rng.normal(0, .02, (n, n)) > 0; kind = np.where(e, np.where((spring + rng.normal(0, .015, (n, n)) > .785) & (H > 8), 1, 2), 0)
+    t = H > 0; H = np.where(t & (spring < .3) & (H < 5), 0, H); t = H > 0      # low things on bare ground are not trees
+    dense = ni.uniform_filter(t.astype("f4"), 3) > .5; code = np.where(t, np.clip(np.round(H), 2, 63).astype(int) | kind << 6, 0).astype("u1"); return code, P[t & ~dense].astype("u1"), dense
+
+def boats(w, H, wet):
+    """Moored boats: small things that stand up from the water within 26 m of a pier. The 1 m model is enlarged four times first."""
+    from objects import comps
+    b = box(*w); near = [g for g in hits("pier", b)]
+    if not near: return []
+    out = []; house = [g.buffer(1) for _, _, g in hits("bld", b.buffer(60))]; deck = [LineString(c).buffer(width(t) / 2 + 4) for t, c in hits("road", b.buffer(60)) if t.get("bridge")]
+    for q in osm.polys(unary_union([g.buffer(27) for g in near])):
+        x0, y0, x1, y1 = [int(v) for v in q.bounds]; W = (x0 - 12, y0 - 12, x1 + 13, y1 + 13)
+        if (W[2] - W[0]) * (W[3] - W[1]) > 1.2e6: continue
+        a = np.nan_to_num(raw("dom", W), nan=-1); a = cv2.resize(a, (a.shape[1] * 4, a.shape[0] * 4), interpolation=cv2.INTER_CUBIC); B = lambda gs: burn(gs, W, .25)
+        land = B(hits("land", box(*W))); off = B([g.buffer(.7) for g in hits("pier", box(*W))] + house + deck); top = a - cv2.morphologyEx(a, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (29, 29)))
+        d = cv2.distanceTransform((~land).astype("u1"), cv2.DIST_L2, 5) * .25; m = (top > .4) & ~land & ~off & (d > 1.2) & B([q]); m = cv2.morphologyEx(m.astype("u1"), cv2.MORPH_OPEN, np.ones((4, 4), "u1")).astype(bool)
+        for c in comps(m, a, 60, W):
+            if 4 < c[2] < 26 and 1.4 < c[3] < 7 and 1.6 < c[2] / c[3] < 5.5 and c[6] > .55 and c[5] + .9 < .7 * c[2] and b.contains(Point(c[0], c[1])) and not OBJ.contains(Point(c[0], c[1])): out.append([*c[:5], max(c[5] + .9, 1.4)])
+    return out
+def piers(w):
+    b = box(*w); out = []
+    for g in hits("pier", b):
+        for p in osm.polys(g.difference(unary_union(hits("land", g)).buffer(-.5))):
+            p = p.simplify(.2); c = p.representative_point()
+            if p.area < 5 or not b.contains(c) or OBJ.contains(c): continue
+            q = np.array([c.coords[0]] + [p.exterior.interpolate(s, normalized=True).coords[0] for s in np.linspace(0, 1, 12)]); W = (int(q[:, 0].min()) - 2, int(q[:, 1].min()) - 2, int(q[:, 0].max()) + 3, int(q[:, 1].max()) + 3)
+            z = grid.Grid(np.nan_to_num(raw("dom", W)), W, 1).at(q[:, 0], q[:, 1]); out.append(dict(z=round(float(np.clip(np.median(z), .5, 3.2)), 2), r=np.round(np.array(p.exterior.coords)[:-1], 2).tolist(), h=[np.round(np.array(i.coords)[:-1], 2).tolist() for i in p.interiors]))
+    return out
+def smooth(a, k):
+    for _ in range(k): a[1:-1] = (a[:-2] + 2 * a[1:-1] + a[2:]) / 4
+    return a
+def resample(c, step):
+    l = LineString(c); n = max(2, int(l.length / step) + 1); return np.array([l.interpolate(s, normalized=True).coords[0] for s in np.linspace(0, 1, n)])
+def deck(z, step):
+    """A deck is stiff: the smooth line closest to most of the survey, so that a gap in it (water below) or a lorry on it leaves no mark."""
+    n = len(z)
+    if n < 4: return np.linspace(z[0], z[-1], n)
+    D = np.diff(np.eye(n), 2, axis=0); D = D.T @ D * (45 / step) ** 4 * .02; q = np.linspace(np.median(z[:3]), np.median(z[-3:]), n) if n < 8 else ni.median_filter(z, 7, mode="nearest")
+    for _ in range(40): r = z - q; q = np.linalg.solve(np.diag(1 / np.maximum(np.abs(r), .05) ** 1.4 * .05 ** .4 + 1e-6) + D * .05, z / np.maximum(np.abs(r), .05) ** 1.4 * .05 ** .4 + 1e-6 * z)
+    return q
+def bridges(w):
+    """Bridge decks at the height of the surface model. A bridge belongs to the cell its middle is in."""
+    out = []; b = box(*w)
+    for t, c in hits("bridge", b):
+        g = LineString(c)
+        if not b.contains(g.interpolate(.5, normalized=True)) or HEROES.contains(g) or g.length < 6: continue
+        k = width(t) or 3.5; p = resample(c, 4); d = np.gradient(p, axis=0); n = np.column_stack([-d[:, 1], d[:, 0]]) / np.maximum(np.linalg.norm(d, axis=1), 1e-6)[:, None]; W = (int(p[:, 0].min()) - 12, int(p[:, 1].min()) - 12, int(p[:, 0].max()) + 13, int(p[:, 1].max()) + 13)
+        D = grid.Grid(np.nan_to_num(raw("dom", W)), W, 1); z = np.percentile(np.stack([D.at(*(p + n * o).T) for o in np.linspace(-k * .3, k * .3, 5)]), 25, axis=0)
+        z = deck(z, 4)
+        h, m = height(W); g0 = np.where(grid.Grid(m.astype("f4"), W, 1).at(*p.T) > .5, grid.Grid(h, W, 1).at(*p.T), 0); z = np.maximum(z, g0 + .02)
+        out.append(dict(w=round(float(k), 1), k=t.get("highway", "rail"), p=np.round(np.column_stack([p, z]), 2).tolist(), g=np.round(g0, 1).tolist()))
+    return out
+def lamps(w, car):
+    """Street lamps every 38 m along roads mapped as lit, or that run between houses."""
+    from ground import WID
+    b = box(*w); T = G["bld"][0]; out = []; n = car.shape[0]; res = C / n
+    for t, c in hits("road", b):
+        h = t["highway"]
+        if h not in WID or t.get("lit") == "no" or t.get("tunnel") or t.get("bridge") or h in ("service", "motorway_link"): continue
+        g = LineString(c)
+        if g.length < 25: continue
+        s = np.arange(12, g.length, 38.); p = shapely.get_coordinates(shapely.line_interpolate_point(g, s)); q = shapely.get_coordinates(shapely.line_interpolate_point(g, s + 1)); d = q - p; l = np.hypot(*d.T); k = l > .1; p, d, l = p[k], d[k], l[k]
+        if t.get("lit") != "yes" and len(p):
+            m = np.bincount(T.query(shapely.points(p), predicate="dwithin", distance=70)[0], minlength=len(p)); p, d, l = p[m > 4], d[m > 4], l[m > 4]
+        for i, (a, e, r) in enumerate(zip(p, d, l)):
+            o = (width(t) / 2 + 1.3) * (1 if h not in ("motorway", "trunk") or i % 2 else -1); x, y = a[0] - e[1] / r * o, a[1] + e[0] / r * o
+            if not (w[0] < x < w[2] and w[1] < y < w[3]) or HEROES.contains(Point(x, y)) or car[int((w[3] - y) / res), int((x - w[0]) / res)] or len(T.query(Point(x, y), predicate="intersects")): continue
+            out.append((x, y, np.arctan2(-(x - a[0]), (y - a[1])) + np.pi / 2))
+    out = np.array(out).reshape(-1, 3)
+    if len(out) < 2: return out
+    dead = set(); [dead.add(max(q)) for q in cKDTree(out[:, :2]).query_pairs(14)]; return np.delete(out, list(dead), 0)
+
+# ---- one cell ----------------------------------------------------------------------------------------------------------
+def spring(w, n):
+    """How evergreen the ground cover is (above 0: evergreen) and its vegetation index in early spring, over w as n x n pixels."""
+    b = region.BOX; r0, c0 = (b[3] - w[3]) // 10, (w[0] - b[0]) // 10; m = (w[2] - w[0]) // 10; a = np.array(G["bare"][:, :, r0:r0 + m, c0:c0 + m]).astype("f4"); ok = ~np.isin(a[:, 2], (0, 1, 3, 8, 9, 10))
+    with np.errstate(all="ignore"):
+        import warnings; warnings.simplefilter("ignore"); med = lambda v: np.nan_to_num(np.nanmedian(np.where(ok, v, np.nan), 0)); nd = med((a[:, 1] - a[:, 0]) / (a[:, 1] + a[:, 0] + 1)); e = nd - med(a[:, 1]) / 8700 - .417
+    return [cv2.resize(v, (n, n), interpolation=cv2.INTER_LINEAR) for v in (e, nd)]
+def sacred(t): return t.get("building") in ("church", "chapel") or t.get("amenity") == "place_of_worship"
+def church(oid, t, g, dtm):
+    """Churches are the buildings people look for, and a 1 m survey loses their towers: these few get the 25 cm one, like the town centre."""
+    import roofs, fetch
+    p = RAW / "church" / f"{oid}.npz"; p.parent.mkdir(exist_ok=True); x0, y0, x1, y1 = g.bounds; w = (int(x0) - 4, int(y0) - 4, int(x1) + 5, int(y1) + 5)
+    if not p.exists(): np.savez_compressed(p, w=w, z=fetch.tile("NHM_DOM_25832", w[0], w[1], w[2] - w[0], w[3] - w[1], .25))
+    q = np.load(p); roofs.G.update(dom=grid.Grid(q["z"], tuple(int(v) for v in q["w"]), .25), dtm=dtm); roofs.G.setdefault("dom1", None) 
+    best = None, 1e9
+    for e in (.24, .4, .6, .9, 0):        # a cell's format has room for 255 corners; the 1 m survey is a candidate too, and the closest roof wins
+        roofs.G["err"] = e; r = roofs.build((oid, t, g, e > 0))
+        if not r or "err" in r or len(r["v"]) > 255: continue
+        k = r["v"][r["f"]].astype("f8"); s = np.random.default_rng(1).dirichlet([1, 1, 1], 24); m = np.einsum("sk,fkd->fsd", s, k); u, v = k[:, 1, :2] - k[:, 0, :2], k[:, 2, :2] - k[:, 0, :2]; area = np.abs(u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0]); d = np.abs(roofs.G["dom"].at(m[..., 0].ravel(), m[..., 1].ravel()).reshape(m.shape[:2]) - m[..., 2]); off = float((np.nanmean(d, 1) * area).sum() / area.sum())
+        if off < best[1] - .05: best = r, off
+    return best[0]
+def cell(ij):
+    t0 = time.time(); i, j = ij; w = (i * C, j * C, i * C + C, j * C + C); b = box(*w); H, land = height(w)
+    if land.sum() < 40: return None
+    import roofs
+    R = dict(cell=[i, j]); M = mesh(i, j, H, ~land, lines_of(i, j))
+    if M is None: return None
+    R["mesh"] = M; D = b.difference(HEROES); dom = raw("dom", (w[0] - 20, w[1] - 20, w[2] + 20, w[3] + 20)); W = (w[0] - 20, w[1] - 20, w[2] + 20, w[3] + 20); H2, _ = height(W)
+    roofs.G.update(dom1=grid.Grid(dom, W, 1), dtm=grid.Grid(H2, W, 1)); B = []
+    for oid, t, g in hits("bld", b):
+        c = g.centroid
+        if not (w[0] <= c.x < w[2] and w[1] <= c.y < w[3]) or G["inhero"](g): continue
+        q = sacred(t) and church(oid, t, g, roofs.G["dtm"]) or roofs.build((oid, t, g, False))
+        if q and "err" not in q: B.append(q)
+        elif q: print("roof", oid, q["err"])
+    R["bld"] = B
+    s2 = sample(G["s2"], WIDE, w, 200); nd = ndvi(sample(G["s2"], WIDE, w, 1000)); R["ground"], car = cover(w, nd); R["colour"] = s2[..., :3]
+    can = np.nan_to_num(dom)[20:-20, 20:-20] - H; off = burn([g.buffer(1) for _, _, g in hits("bld", b.buffer(5))] + [LineString(c).buffer(width(t) / 2 + 1) for t, c in hits("road", b) if t.get("bridge")] + [g for g, _ in hits("lake", b)] + [g for g in hits("pier", b)], w) | ~land
+    wire = burn([LineString(c).buffer(14 if t["power"] == "line" else 5) for t, c in hits("wire", b)], w); can = np.where(wire, cv2.morphologyEx(np.clip(can, -1, 60).astype("f4"), cv2.MORPH_OPEN, np.ones((3, 3), "u1")), can)
+    can = np.where(off | burn([HEROES], w), 0, np.clip(can, 0, 40)).astype("f4"); n = round(C / TREE); R["trees"], R["spot"], dense = woods(w, can, spring(w, n))
+    R["top"] = cv2.resize(np.where(land, H, -4).astype("f4"), (200, 200), interpolation=cv2.INTER_AREA), cv2.resize(can * (ni.uniform_filter((can > 2).astype("f4"), 9) > .45), (200, 200), interpolation=cv2.INTER_AREA)      # for wide.py
+    R["lakes"] = [(p.simplify(.5), z) for g, z in hits("lake", b) for p in osm.polys(g.intersection(D)) if p.area > 60]; R["piers"] = piers(w); R["boats"] = boats(w, H, ~land); R["bridges"] = bridges(w); R["lamps"] = lamps(w, car); R["secs"] = time.time() - t0
+    return R
+def run(ij):
+    try: R = cell(ij)
+    except Exception as e:
+        import traceback; return ij, traceback.format_exc()[-900:]
+    p = WORK / "cells" / f"{ij[0]}_{ij[1]}.pkl"
+    if R is None: p.unlink(missing_ok=True); return ij, None
+    pickle.dump(R, open(p, "wb")); return ij, dict(outline=sum(map(len, R["mesh"]["rings"])), verts=len(R["mesh"]["inner"]), missed=R["mesh"]["missed"], bld=len(R["bld"]), trees=int((R["trees"] > 0).sum()), spots=len(R["spot"]), piers=len(R["piers"]), boats=len(R["boats"]), bridges=len(R["bridges"]), lamps=len(R["lamps"]), secs=round(R["secs"], 1))
+
+# ---- the map, read once ------------------------------------------------------------------------------------------------
+def read():
+    t0 = time.time(); F = {}; B = box(*region.BOX); cells = unary_union([box(i * C, j * C, i * C + C, j * C + C) for i, j in region.candidates()]).buffer(120); shapely.prepare(cells); from ground import is_lowered
+    F["bld"] = [(f'{e["type"][0]}{e["id"]}' + (f"_{k}" if k else ""), t, p) for e, t, g in osm.areas("bld") if "building" in t and t["building"] not in ("no", "ruins", "construction") and t.get("location") != "underground" and not t.get("layer", "0").startswith("-") and cells.intersects(g) for k, p in enumerate(osm.polys(g))]; print("buildings", len(F["bld"]), f"{time.time() - t0:.0f}s", flush=True)
+    F["road"], F["bridge"], F["wire"], F["pier"] = [], [], [], []
+    for e, t, c in osm.lines("way"):
+        if not cells.intersects(LineString(c)): continue
+        h = t.get("highway")
+        if h and not is_lowered(t) and h not in ("proposed", "construction", "razed"): F["road"].append((t, c))
+        if t.get("bridge") in ("yes", "viaduct", "cantilever") and (h and h != "proposed" or t.get("railway") in ("rail", "light_rail", "tram")): F["bridge"].append((t, c, e["id"]))
+        if t.get("power") in ("line", "minor_line"): F["wire"].append((t, c))
+        if t.get("man_made") == "pier" and not (len(c) > 3 and np.allclose(c[0], c[-1])): F["pier"].append(LineString(c).buffer(1.3, cap_style="flat"))
+    F["area"], F["lake"] = [], []
+    for e, t, g in osm.areas("area"):
+        if not cells.intersects(g): continue
+        if t.get("natural") == "water" and t.get("water") not in ("drain", "stream", "river") and g.area > 400: F["lake"].append(g)
+        elif t.get("man_made") == "pier": F["pier"].append(g)
+        elif any(k in t for k in ("landuse", "leisure", "highway", "place", "area:highway", "amenity", "man_made")) or t.get("natural") == "grassland": F["area"].append((t, g))
+    print({k: len(v) for k, v in F.items()}, f"{time.time() - t0:.0f}s", flush=True)
+    # land: faces of the coastline network whose ground stands above the sea. A coastline in OpenStreetMap has land on its left.
+    ls = [LineString(c) for _, _, c in osm.lines("coast")]; net = unary_union([l.intersection(B) for l in ls if l.intersects(B)] + [B.exterior]); faces = list(polygonize(net)); T = shapely.STRtree(faces); left, right = np.zeros(len(faces)), np.zeros(len(faces))
+    for l in ls:
+        c = np.array(l.coords); d = np.diff(c, axis=0); L = np.hypot(*d.T); k = L > .5; m = (c[:-1] + c[1:])[k] / 2; n = np.column_stack([-d[:, 1], d[:, 0]])[k] / L[k, None] * .15
+        for v, s in ((left, 1), (right, -1)):
+            a, f = T.query(shapely.points(m + n * s), predicate="within"); np.add.at(v, f, L[k][a])
+    land = unary_union([f for f, a, b in zip(faces, left, right) if a > b]); land = shapely.make_valid(land.simplify(.8)); F["land"] = [p for p in osm.polys(land) if p.area > 25]; print("faces", len(faces), "land parts", len(F["land"]), "km2 %.0f" % (sum(p.area for p in F["land"]) / 1e6), f"{time.time() - t0:.0f}s", flush=True)
+    # big land polygons are cut into the cells' squares, so that a lookup does not drag a whole island along
+    cut = []
+    for p in F["land"]:
+        x0, y0, x1, y1 = [int(v // C) for v in p.bounds]
+        if (x1 - x0) * (y1 - y0) < 2: cut.append(p); continue
+        shapely.prepare(p)
+        for i in range(x0, x1 + 1):
+            for j in range(y0, y1 + 1):
+                s = box(i * C, j * C, i * C + C, j * C + C)
+                if p.intersects(s): cut += osm.polys(p.intersection(s))
+    F["land"] = cut
+    # a lake's surface is the median survey height well inside it
+    out = []
+    for g in F["lake"]:
+        w = [int(v) for v in g.bounds]; W = (w[0] - 1, w[1] - 1, w[2] + 2, w[3] + 2)
+        if (W[2] - W[0]) * (W[3] - W[1]) > 6e7: continue
+        a = raw("dtm", W); m = burn([g.buffer(-4)], W); m = m if m.sum() > 9 else burn([g], W); v = a[m & np.isfinite(a)]
+        if len(v) > 9 and np.median(v) > .8: out.append((g, float(np.median(v))))
+    F["lake"] = out; pickle.dump(F, open(WORK / "features.pkl", "wb")); print("lakes", len(out), f"{time.time() - t0:.0f}s")
+def ready():
+    import spans
+    F = pickle.load(open(WORK / "features.pkl", "rb")); geo = dict(bld=lambda v: v[2], road=lambda v: LineString(v[1]), bridge=lambda v: LineString(v[1]), wire=lambda v: LineString(v[1]), area=lambda v: v[1], lake=lambda v: v[0], pier=lambda v: v, land=lambda v: v)
+    F["bridge"] = [v[:2] for v in F["bridge"] if v[2] not in spans.DRAWN]
+    for k, f in geo.items(): G[k] = (shapely.STRtree([f(v) for v in F[k]]), F[k])
+    G["s2"] = np.load(RAW / "s2.npy", mmap_mode="r"); G["bare"] = np.load(RAW / "s2_bare.npy", mmap_mode="r"); G["hero"] = pickle.load(open(WORK / "hero_lines.pkl", "rb"))
+    cores = [box(*q[0]) for q in region.HERO.values()]; G["inhero"] = lambda g: any(c.contains(g) for c in cores)
+# ---- colours and files -------------------------------------------------------------------------------------------------
+FLOOR = np.array([2.75, 3.5, 3.45, 4.5, 6, 3])      # storey height by style
+def files(): return sorted((WORK / "cells").glob("*.pkl"))
+def paint():
+    """Styles, walls and roofs of all houses at once: a share of the houses gets each colour, so the shares hold over the region and not cell by cell."""
+    import export
+    B, at = [], []
+    for p in files():
+        for k, b in enumerate(pickle.load(open(p, "rb"))["bld"]): B.append({q: b[q] for q in ("id", "tags", "poly", "zt", "zb", "slope")}); at.append((p.stem, k))
+    c = np.array([b["poly"].centroid.coords[0] for b in B]); st = np.array([export.style(b) for b in B]); s2 = np.load(RAW / "s2.npy", mmap_mode="r"); export.FAR = WIDE; n = len(B); print(n, "buildings", flush=True)
+    q = s2[((WIDE[3] - c[:, 1]) / 10).astype(int), ((c[:, 0] - WIDE[0]) / 10).astype(int)].astype("f4"); red = (q[:, 0] - q[:, 2]) / (q[:, 0] + q[:, 2] + 1); wall, roof, hw, hr = np.zeros((n, 3)), np.zeros((n, 3)), np.zeros(n, bool), np.zeros(n, bool)
+    for i, b in enumerate(B):
+        v = export.named(b["tags"].get("building:colour")); u = export.named(b["tags"].get("roof:colour"))
+        if v: wall[i] = v; hw[i] = True
+        if u: roof[i] = u; hr[i] = True
+    known = roof.copy(), hr.copy(); export.paint(B, st, c, s2, red, wall, roof, hw, hr); roof[known[1]] = known[0][known[1]]
+    # around the centre the page already had colours read off a photograph
+    o = np.load(WORK / "ring_colours.npy"); d, k = cKDTree(o[:, :2]).query(c, distance_upper_bound=4); m = np.isfinite(d); wall[m] = (o[k[m], 2:5] / 255) ** 2; roof[m] = (o[k[m], 5:8] / 255) ** 2; print("kept the photograph's colours for", int(m.sum()))
+    wall, roof = np.clip(wall, .02, .82), np.clip(roof, .015, .5); R = {}
+    for (f, k), s, w, r in zip(at, st, wall, roof): R.setdefault(f, []).append((int(s), np.round(np.sqrt(w) * 255).astype(int), np.round(np.sqrt(r) * 255).astype(int)))
+    pickle.dump(R, open(WORK / "paint.pkl", "wb")); print("styles", np.bincount(st))
+
+SMALL = {"garage", "garages", "shed", "boathouse", "carport", "hut", "greenhouse", "cabin", "roof", "outbuilding", "toilets", "kiosk", "service", "farm_auxiliary"}
+def low(b):
+    """A garage or a hut under a tree got the height of the tree: such small buildings get the height of their kind. None when the survey is believable."""
+    t = b["tags"].get("building"); a = b["poly"].area; h = b["zt"] - b["zb"]
+    if t in SMALL and a < 140: return {"garage": 3., "garages": 3., "carport": 2.8, "shed": 2.8, "farm_auxiliary": 4.}.get(t, 4.2) if h > (7 if t in ("boathouse", "cabin", "farm_auxiliary") else 5.8) else None
+    return 9.5 if a < 70 and h > 11.5 and t not in ("church", "chapel", "tower", "yes", "industrial", "storage_tank", "silo") else None
+def houses(B, col, o, wet):
+    """Roof corners and surfaces; the page puts up the walls from the outline of each roof. Positions in 1/32 m from the middle of the cell."""
+    V, N, F, T, A = [], [], [], [], []
+    for b, (st, w, r) in zip(B, col):
+        W = b["walls"]; n = len(W)        # wall k runs from outline corner k to the next one of its ring
+        v = b["v"]; f = b["f"]; e = v[f].astype("f8"); f = f[np.linalg.norm(np.cross(e[:, 1] - e[:, 0], e[:, 2] - e[:, 0]), axis=1) > 1e-3]
+        if len(v) > 255 or n < 3 or not len(f): SKIP.append(b["id"]); continue
+        # a ring ends where a wall does not start at the end of the last one; a face begins where u0 is 0
+        first = np.r_[0, np.nonzero(np.hypot(*(W[1:, :2] - W[:-1, 2:4]).T) > .02)[0] + 1]; flag = (W[:, 6] < 1e-3).astype(int); flag[first] |= 2
+        q = np.round((v[:, :2] - o) * Q).astype(int); z0 = b["zb"]; cap = low(b) or 250; z = np.clip(np.round((v[:, 2] - z0) * 16), 0, cap * 16).astype(int); z[:n] = np.clip(np.round((W[:, 4] - z0) * 16), 0, cap * 16)
+        V.append(np.column_stack([q, z])); N.append((len(v), n, len(f))); F.append(f.astype("u1")); T.append(flag); sea = wet(b["poly"].centroid); A.append((round(z0 * 16), round((z0 - (-2.5 if sea else b["zmin"] - .8)) * 8), st, *w, *r))
+    if not V: return {}
+    D = np.vstack([np.diff(v, axis=0, prepend=[[0, 0, 0]]) for v in V]); start = np.array([v[0, :2] for v in V]); k = np.cumsum([0] + [len(v) for v in V[:-1]]); D[k, :2] = np.diff(start, axis=0, prepend=[[0, 0]])
+    a = np.array(A); from export import split
+    return dict(hv=split(D.astype("i2").T.copy()), hn=np.array(N).astype("u1").T.copy() if np.max(N) < 256 else np.array(N).astype("<u2").T.copy(), hf=np.concatenate([f.T.ravel() for f in F]), hk=np.concatenate(T).astype("u1"), hz=split(a[:, 0].astype("i2")), hb=np.clip(a[:, 1], 0, 255).astype("u1"), hc=a[:, 2:].astype("u1").T.copy())
+SKIP = []
+def pack_one(p):
+    from export import split
+    import gzip
+    SKIP.clear(); R = pickle.load(open(p, "rb")); i, j = R["cell"]; o = np.array([i * C + C // 2, j * C + C // 2]); M = R["mesh"]; w = (i * C, j * C, i * C + C, j * C + C); land = unary_union(hits("land", box(*w))); shapely.prepare(land); A = {}
+    ring = np.vstack(M["rings"]); A["o"] = split(np.vstack([np.diff(r[:, :3], axis=0, prepend=[[0, 0, 0]]) for r in M["rings"]]).astype("<i4").T.copy()); A["on"] = np.array([len(r) for r in M["rings"]]).astype("<u2"); A["ok"] = np.packbits(ring[:, 3].astype(bool)); A["v"] = split(np.diff(M["inner"], axis=0, prepend=[[0, 0, 0]]).astype("i2").T.copy()) if len(M["inner"]) else np.zeros((2, 0), "u1")
+    A |= houses(R["bld"], PAINT.get(p.stem, []), o, lambda c: not land.contains(c)); A["t"], A["ts"] = R["trees"], R["spot"]
+    im = lambda a, q: np.frombuffer(cv2.imencode(".webp", a, [cv2.IMWRITE_WEBP_QUALITY, q])[1].tobytes(), "u1")
+    g = R["ground"]; A["g"] = im(g, 72)
+    c = sample(G["s2"], WIDE, (w[0] - 20, w[1] - 20, w[2] + 20, w[3] + 20), 204)[..., :3]; A["c"] = im((np.sqrt(np.clip(c / 1e4 * 4, 0, 1)) * 255).astype("u1")[..., ::-1], 84)
+    if len(R["lamps"]): l = np.round((R["lamps"][:, :2] - o) * 8).astype("i2"); A["l"] = split(l.T.copy()); A["la"] = np.round(R["lamps"][:, 2] % (2 * np.pi) / (2 * np.pi) * 255).astype("u1")
+    r1 = lambda c: [round(float(v), 1) for v in np.array(c).ravel()]
+    m = dict(cell=[i, j], lakes=[dict(z=round(z, 2), r=r1(np.array(p.exterior.coords)[:-1] - o), h=[r1(np.array(k.coords)[:-1] - o) for k in p.interiors if Polygon(k).area > 40]) for p, z in R["lakes"] for p in osm.polys(p)], piers=R["piers"], bridges=R["bridges"], boats=[[round(float(v), 2) for v in b] for b in R["boats"]])
+    h, blob = {}, b""
+    for k, a in A.items(): a = np.ascontiguousarray(a); blob += b"\0" * (-len(blob) % 8); h[k] = [str(a.dtype), list(a.shape), len(blob)]; blob += a.tobytes()
+    q = json.dumps(dict(arrays=h, meta=m), separators=(",", ":")).encode(); q += b" " * (-(len(q) + 4) % 8); z = gzip.compress(np.uint32(len(q)).tobytes() + q + blob, 9); (OUT / f"{p.stem}.bin.gz").write_bytes(z)
+    gz = lambda *k: sum(len(gzip.compress(np.ascontiguousarray(A[q]).tobytes(), 9)) for q in k if q in A)
+    return p.stem, dict(kb=round(len(z) / 1e3, 1), ground=gz("o", "on", "ok", "v") / 1e3, houses=gz("hv", "hn", "hf", "hk", "hz", "hb", "hc") / 1e3, trees=gz("t", "ts") / 1e3, cover=len(A["g"]) / 1e3, colour=len(A["c"]) / 1e3, meta=len(gzip.compress(q)) / 1e3, n=len(R["bld"]), area=M["area"], skipped=len(SKIP))
+PAINT = {}
+def pack(names=()):
+    ready(); PAINT.update(pickle.load(open(WORK / "paint.pkl", "rb"))); F = [p for p in files() if not names or p.stem in names]; S = {}
+    with Pool(4) as p:
+        for n, r in p.imap_unordered(pack_one, F, chunksize=4): S[n] = r
+    k = ("kb", "ground", "houses", "trees", "cover", "colour", "meta"); print(len(S), "cells", {q: round(sum(r[q] for r in S.values()) / 1e3, 2) for q in k}, "MB; buildings", sum(r["n"] for r in S.values()), "left out", sum(r["skipped"] for r in S.values()))
+    if len(names) < 12 and names: [print(n, {a: round(b, 1) for a, b in r.items()}) for n, r in S.items()]
+    (WORK / "packed.json").write_text(json.dumps(S))
+
+def churches():
+    """Redo only the churches in cells that are already built."""
+    out = []
+    for p in files():
+        R = pickle.load(open(p, "rb")); k = [n for n, b in enumerate(R["bld"]) if sacred(b["tags"])]
+        if not k: continue
+        i, j = R["cell"]; W = (i * C - 20, j * C - 20, i * C + C + 20, j * C + C + 20); g = grid.Grid(height(W)[0], W, 1); import roofs; roofs.G["dom1"] = grid.Grid(raw("dom", W), W, 1)
+        for n in k:
+            b = R["bld"][n]; q = church(b["id"], b["tags"], hits_id(b["id"], b["poly"]), g)
+            if q: print(p.stem, b["tags"].get("name"), "corners", len(b["v"]), "->", len(q["v"]), "top", round(b["zt"] - b["zb"], 1), "->", round(float(q["v"][:, 2].max()) - q["zb"], 1)); R["bld"][n] = q
+            else: print(p.stem, b["id"], b["tags"].get("name"), "kept as it was")
+        pickle.dump(R, open(p, "wb")); out.append(p.stem)
+    return out
+def decks():
+    """Redo only the bridges in cells that are already built."""
+    out = []
+    for p in files():
+        R = pickle.load(open(p, "rb"))
+        if R["bridges"]: i, j = R["cell"]; R["bridges"] = bridges((i * C, j * C, i * C + C, j * C + C)); pickle.dump(R, open(p, "wb")); out.append(p.stem)
+    return out
+def hits_id(oid, poly): return next((g for o, _, g in hits("bld", poly) if o == oid), poly)
+def main():
+    (WORK / "cells").mkdir(exist_ok=True); cmd = sys.argv[1]
+    if cmd == "features": return read()
+    if cmd == "build":
+        todo = [tuple(map(int, a.split(","))) for a in sys.argv[2:]] or region.candidates(); ready(); t0 = time.time(); S = {}
+        with Pool(4) as p:
+            for k, (ij, r) in enumerate(p.imap_unordered(run, todo)):
+                if isinstance(r, str): print("FAILED", ij, r, flush=True); continue
+                S["%d_%d" % ij] = r
+                if len(todo) < 12 or k % 20 == 0: print(f"{time.time() - t0:.0f}s {k + 1}/{len(todo)}", ij, r, flush=True)
+        if len(sys.argv) == 2: (WORK / "stats.json").write_text(json.dumps(S))
+        return
+    if cmd == "decks": ready(); names = decks(); paint(); return pack(names)
+    if cmd == "churches":
+        ready(); names = churches(); paint(); return pack(names)
+    if cmd == "paint": return paint()
+    if cmd == "pack": pack(sys.argv[2:])
+if __name__ == "__main__": main()

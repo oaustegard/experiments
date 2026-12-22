@@ -1,13 +1,14 @@
-# Central Bergen in the browser, built from open survey data
+# Bergen and Alver in the browser, built from open survey data
 
-This is a web page showing the centre of Bergen, Norway, in 3D, to walk or fly through: <https://austegard.com/fun-and-games/bergen/>.
-It also has Flatøy, an island 15 km to the north, and Nordhordlandsbrua, the floating bridge that leads there.
+This is a web page showing Bergen, Norway, and the coast north of it in 3D, to walk or fly through: <https://austegard.com/fun-and-games/bergen/>.
+It covers the city, Åsane, and the whole municipality of Alver as far as the refinery at Mongstad, 50 km north of the centre. The page
+opens in the weather that MET Norway, the national weather service, gives for the hour at Flatøy, an island 15 km north of the city.
 W, A, S and D move, E and Q go up and down, dragging looks around, and F switches between walking and flying. A touch screen gets an
-on-screen stick. The menus at the bottom offer five guided tours, seventeen viewpoints, eight rides, five speeds, and the hour, season
-and weather. A tour flies from sight to sight and shows a short text at each; the visitor can step, stay or leave at any point.
+on-screen stick. The menus at the bottom offer six guided tours, four bus trips, eight other rides, thirty viewpoints, five speeds, and a choice of hour,
+season and weather. A tour flies from sight to sight and shows a short text at each; the visitor can go back or ahead, stay, or leave at any point.
 Leafy trees turn in autumn and are bare in winter. The address bar always describes the current view, so a copied link opens on
-the same scene; its parameters are listed in the [README](../README.md#bergen--central-bergen-from-open-survey-data-to-walk-and-fly-through).
-The page needs a browser with WebGL 2. The page itself is in the repository of that site, [`oaustegard.github.io`](https://github.com/oaustegard/oaustegard.github.io/tree/main/fun-and-games/bergen).
+the same scene; its parameters are listed in the [README](../README.md#bergen--bergen-and-alver-from-open-survey-data-to-walk-and-fly-through).
+The page needs a browser with WebGL 2. The page's code and data are in the [`oaustegard.github.io`](https://github.com/oaustegard/oaustegard.github.io/tree/main/fun-and-games/bergen) repository.
 To run it locally, serve the root of that repository (`python3 -m http.server`) and open `/fun-and-games/bergen/`.
 
 The question, from Oskar Austegard on 2026-12-22, was whether enough public photography and geodata exists to build such a page,
@@ -20,24 +21,32 @@ with these things in it:
 - smaller vessels on Vågen, the harbour in the middle of the city
 - the best-known buildings and statues, guided tours of them, and trees that follow the seasons
 - Flatøy and Nordhordlandsbrua
+- the land between Bergen and Flatøy, the island of Holsnøy, and the rest of Alver
+- the weather of the moment, as on the front page of austegard.com
+- the railway yard by the station
+- bus trips from Bergen to Flatøy and from Flatøy to places in Alver, at four times the real speed
 
-![Vågen with Statsraad Lehmkuhl and Bryggen](results/gallery/vagen.jpg) ![Bryggen from the quay](results/gallery/bryggen.jpg) ![Fløibanen, half way](results/gallery/floibanen.jpg) ![On board a funicular car](results/gallery/on-board.jpg) ![Ulriksbanen](results/gallery/ulriksbanen.jpg) ![Vågen on a December afternoon](results/gallery/winter-dusk.jpg) ![Nordhordlandsbrua](results/gallery/nordhordlandsbrua.jpg) ![The top of Håøy](results/gallery/haoytoppen.jpg) ![The Sailors' Monument on Torgallmenningen](results/gallery/sailors-monument.jpg) ![Autumn by Lille Lungegårdsvann](results/gallery/autumn.jpg) ![The Christmas tree on Torgallmenningen](results/gallery/christmas-tree.jpg)
+![Vågen with Statsraad Lehmkuhl and Bryggen](results/gallery/vagen.jpg) ![Bryggen from the quay](results/gallery/bryggen.jpg) ![Alversundbrua](results/gallery/alversundbrua.jpg) ![The railway yard](results/gallery/railway-yard.jpg) ![The bus to Flatøy](results/gallery/bus-to-flatoy.jpg) ![Snow at Manger](results/gallery/snow-at-manger.jpg) ![Mongstad](results/gallery/mongstad.jpg) ![Fløibanen, half way](results/gallery/floibanen.jpg) ![On board a funicular car](results/gallery/on-board.jpg) ![Ulriksbanen](results/gallery/ulriksbanen.jpg) ![Vågen on a December afternoon](results/gallery/winter-dusk.jpg) ![Nordhordlandsbrua](results/gallery/nordhordlandsbrua.jpg) ![The top of Håøy](results/gallery/haoytoppen.jpg) ![The Sailors' Monument on Torgallmenningen](results/gallery/sailors-monument.jpg) ![Autumn by Lille Lungegårdsvann](results/gallery/autumn.jpg) ![The Christmas tree on Torgallmenningen](results/gallery/christmas-tree.jpg)
 
 ## Answer
 
-Yes for the shape of the city and of Flatøy, partly for their surfaces. In the middle of both areas, open Norwegian survey data gives
-the roofs and trees at 25 cm resolution and the ground at 50 cm; farther out it is coarser. OpenStreetMap gives footprints, roads
+Yes for the shape of the land and the buildings, partly for their surfaces. In the centre of Bergen and around Flatøy, open Norwegian
+survey data gives the roofs and trees at 25 cm resolution and the ground at 50 cm. Elsewhere in the page it gives both at 1 m, apart from the distant hills. OpenStreetMap gives footprints, roads
 and tracks. Openly licensed, straight-on street photographs are scarce, so only the seventeen gables along Bryggen are textured
-from a photograph. Eight landmark buildings have windows modelled after photographs, and every other wall has generated ones.
+from a photograph. Eight landmark buildings have windows modelled after photographs, and all other walls have generated ones.
 Everything on the list is in the page. It has been run only on a CPU, without a graphics card, so its speed on ordinary
 computers and phones is not known.
 
 ## Findings
 
-The *centre* below is the 3.2 by 3.2 km around the harbour that is modelled in full detail.
+The *centre* below is the square of 3.2 by 3.2 km around the harbour. It is modelled in full detail, and so is an equally large
+square around Flatøy.
 
-1. The model of Bergen has 18,861 buildings, of which 7,324 stand in the centre (`results/build.json`). <!-- @evidence[[results/build.json#buildings]] --> <!-- @evidence[[results/build.json#core_buildings]] -->
-   For 2,118 of all the buildings the survey shows no roof. They are flat blocks with a height from the map or a default. <!-- @evidence[[results/build.json#flat_roofed_blocks]] -->
+1. The page has 80,354 buildings on 952 square kilometres of land (`results/build_region.json`). <!-- @evidence[[results/build_region.json#buildings_in_all]] --> <!-- @evidence[[results/build_region.json#land_km2]] -->
+   7,198 of the buildings stand in the centre and 1,321 at Flatøy. <!-- @evidence[[results/build_region.json#buildings_in_the_centre]] --> <!-- @evidence[[results/build_region.json#buildings_at_flatoy]] -->
+   The rest of the land is cut into 343 squares of 2 km, <!-- @evidence[[results/build_region.json#cells]] -->
+   which the page fetches as the visitor comes near. They hold 6,221,514 trees and 470 bridges. <!-- @evidence[[results/build_region.json#trees]] --> <!-- @evidence[[results/build_region.json#bridges]] -->
+   Where the survey shows no roof, a building is a flat block with a height from the map or a default.
 2. One photograph taken from Fløyen, matched to the survey by solving for the camera's position and angle, gave a wall colour for 12.3% <!-- @evidence[[results/build.json#core_wall_share]] -->
    of the buildings in the centre and a roof colour for 15.0%. <!-- @evidence[[results/build.json#core_roof_share]] -->
    A few more have a colour in OpenStreetMap. The others borrow one from a nearby building, so a given house may well have the wrong colour.
@@ -47,21 +56,28 @@ The *centre* below is the 3.2 by 3.2 km around the harbour that is modelled in f
 4. The survey shows two of the cable car's three towers 10 m and 14 m from where the map has them, and
    29.8 m and 45.2 m tall. The page uses the surveyed positions. <!-- @evidence[[results/build.json#cable_pylon_m.1]] --> <!-- @evidence[[results/build.json#cable_pylon_m.2]] -->
    The third tower could not be told from the trees around it, so its height is a guess.
-5. Over a full round trip the floor of the cable car stays at least 2.9 m above the ground, <!-- @evidence[[results/motion.json#cable_car_lowest_clearance_m.on_the_way]] -->
-   except in the last 50 m below the top station, where the hillside comes within 0.7 m of it. <!-- @evidence[[results/motion.json#cable_car_lowest_clearance_m.within_50_m_of_the_top_station]] -->
+5. Over a full round trip the floor of the cable car stays at least 3.3 m above the ground, <!-- @evidence[[results/motion.json#cable_car_lowest_clearance_m.on_the_way]] -->
+   except in the last 50 m below the top station, where the hillside comes within 2.2 m of it. <!-- @evidence[[results/motion.json#cable_car_lowest_clearance_m.within_50_m_of_the_top_station]] -->
    None of 5,200 boat positions, sampled over about 20 minutes of simulated time, falls on land. <!-- @evidence[[results/motion.json#boat_positions_checked]] -->
-6. The Flatøy model has 7,561 buildings, 1,336 of them on or near the island in full detail. <!-- @evidence[[results/build_flatoy.json#buildings]] --> <!-- @evidence[[results/build_flatoy.json#core_buildings]] -->
-   The survey also shows three large bridges well enough to model them: Nordhordlandsbrua, Hagelsundbrua and Krossnessundbrua. It
+6. At Flatøy the survey shows three large bridges well enough to model them: Nordhordlandsbrua, Hagelsundbrua and Krossnessundbrua. It
    has the line of each deck, the towers, and the ten pontoons that Nordhordlandsbrua floats on. <!-- @evidence[[results/build_flatoy.json#spans.0.pontoons]] -->
    The tower of Nordhordlandsbrua reaches 99 m above the sea in the survey; published descriptions say almost 100 m. <!-- @evidence[[results/build_flatoy.json#spans.0.tower_top_m]] -->
-   The land between Bergen and Flatøy has only coarse terrain, without buildings.
    Håøy, a wooded hill at the north-west end of Flatøy, is 171 m high and a popular walk. Its top is bare rock, and the survey places the
    flagpole, the concrete pillar and the stone with the hill's name that stand there.
-7. The Bergen data is a 22.4 MB download. <!-- @evidence[[results/build.json#data_mb]] -->
-   Flatøy is another 10.5 MB, fetched only when the visitor goes there. <!-- @evidence[[results/build_flatoy.json#data_mb]] -->
-   At 960 × 540 pixels a frame in Bergen takes 4 to 8 million triangles in about 800 to 1,000 draw calls, including the extra passes that draw the
-   shadows and the reflections in the harbour. The page has four levels of detail. This was measured at the second highest,
-   and the page steps down when frames take longer than 27 ms.
+7. The laser survey has gaps under some bridges and in their decks, which at first left notches in the road of Alversundbrua, the
+   suspension bridge to the island of Radøy. The pipeline therefore fits each deck as a stiff line through the points that the survey
+   does have. This also cleaned up about forty other bridges.
+8. The survey also shows what stood on the tracks in the railway yard by Bergen station on the day it was flown: 87 wagons, 48 coaches and 198 containers. <!-- @evidence[[results/rail.json#wagons]] --> <!-- @evidence[[results/rail.json#coaches]] --> <!-- @evidence[[results/rail.json#containers]] -->
+   The page puts them where they stood. The 42.1 km of railway and light rail track come from the map. <!-- @evidence[[results/rail.json#track_km]] -->
+9. Four bus lines call at Flatøy terminal: 300, 300E, 310 and 313. [`results/buses.md`](results/buses.md) lists where every trip from the
+   terminal goes on a weekday, a Saturday and a Sunday. The four bus trips in the page follow the roads of one trip each on these lines and are 15.0 to 26.6 km long. <!-- @evidence[[results/trips.json#bus-austmarka.km]] --> <!-- @evidence[[results/trips.json#bus-skjelanger.km]] -->
+   The trip from Bergen runs through six tunnels. <!-- @evidence[[results/trips.json#bus-flatoy.tunnels]] -->
+10. The opening view is a 22.5 MB download. <!-- @evidence[[results/motion.json#first_view.mb]] -->
+   Flatøy is another 7.0 MB, <!-- @evidence[[results/build_region.json#flatoy_data_mb]] -->
+   and a 2 km square elsewhere is 125 kB at the median and 647 kB at most. <!-- @evidence[[results/build_region.json#cell_kb.median]] --> <!-- @evidence[[results/build_region.json#cell_kb.largest]] -->
+   At 960 × 540 pixels a frame in central Bergen takes 8 to 10 million triangles in about 800 to 1,000 draw calls, and one in Alver 1 to 5 million in 100 to 500, including the extra passes that draw the
+   shadows and the reflections in the harbour. The page has four levels of detail and drops a level when frames take longer than
+   27 ms. These figures are from the second highest level.
 
 These parts are not based on any measurement:
 
@@ -69,21 +85,24 @@ These parts are not based on any measurement:
 - The ships. *Statsraad Lehmkuhl* lies at its mapped berth, but which way its bow points is a guess. The two cruise ships
   resemble no particular vessel.
 - The bus colours, orange and light grey, which were not checked against a source.
-- Every wall colour at Flatøy.
+- Nearly every wall colour away from central Bergen. A few are on the map.
+- The colours of the containers, wagons and coaches, and the train that comes and goes, with its timetable.
+- The bus trips' timing. The bus keeps to the speed limits, slows for bends and stops only at terminals.
 - The insides of the funicular cars, the cable car and the buses, and the hall of the lower funicular station. The real funicular
   cars have a stepped floor, large windows and a glass roof, and so do these. The seats, colours and fittings are made up.
 - Most of the street lamps. OpenStreetMap has 314 in the centre of Bergen. The page adds others along streets and paths, for a
-  total of 1,777 there and 527 at Flatøy. <!-- @evidence[[results/motion.json#street_lamps.bergen.standing]] --> <!-- @evidence[[results/motion.json#street_lamps.flatoy.standing]] -->
+  total of 1,772 there and 527 at Flatøy. <!-- @evidence[[results/motion.json#street_lamps.bergen.standing]] --> <!-- @evidence[[results/motion.json#street_lamps.flatoy.standing]] -->
 - Which individual trees are evergreen in Bergen, and which of the evergreens at Flatøy are spruce or pine. Method has the rules.
-- The people on the hill of Håøy, and the flag there. The flagpole is real, but whether a flag flies from it every day was not checked.
+- The people on the hill of Håøy, and the flag there. The survey shows the flagpole, but whether a flag flies from it every day was not checked.
 - The exact spot of the Christmas tree, which appears in winter on Torgallmenningen, the main square. The city of Bergen does put a
   Christmas tree on that square.
 
 ## Method
 
-The scripts in `pipeline/` build the page's `data/` folder in this order. They write into a checkout of `oaustegard.github.io`,
+The scripts in `pipeline/` build the page's `data/` folder. They write into a checkout of `oaustegard.github.io`,
 which they look for in the folder named by the environment variable `EXPERIMENTS_SPOKES_ROOT`. They need Python with numpy, scipy, shapely, rasterio, OpenCV, numba,
-pyproj and pydelatin. A single run from an empty folder has not been tested.
+pyproj, pydelatin, networkx and osmium. A single run from an empty folder has not been tested. For the centre, the scripts run in the order of
+the table.
 
 | Script | Does |
 |---|---|
@@ -93,37 +112,46 @@ pyproj and pydelatin. A single run from an empty folder has not been tested.
 | `objects.py` | trees, parked cars and moored boats that stand out in the survey; at Flatøy it calls `woods.py` for the tree types |
 | `colours.py pose_floyen_c.npy ../raw/photos/floyen_c_hd.jpg`, `facades.py` | building colours from the Fløyen photograph, whose fitted camera is stored in the `.npy` file; gables from the Bryggen photograph |
 | `routes.py`, `export.py`, `lanes.py` | tracks for everything that moves, the packed files, and the boat lanes |
-| `report.py` | the counts quoted above |
+| `report.py` | the counts for the centre and Flatøy that are quoted above |
 
 The data for Flatøy, in `data/flatoy/`, comes from the same scripts run with `AREA=flatoy` in the environment. Two more scripts
 join them: `osm_api.py` fetches the map from the OpenStreetMap API, and `spans.py` measures the decks, towers, cables and pontoons of
 the three bridges in the survey. The order is `fetch`, `osm_api`, `sentinel`, `land`, `spans`, `terrain`, `roofs`, `ground`, `objects`,
 `routes`, `export`, `report`.
 
+The data for the rest of the land, in `data/region/`, needs `AREA=region` and the finished files of the other two areas. The order is
+`region.py`, `osm_pbf.py` with a downloaded extract of the map, `cells.py features`, `trim.py`, `cells.py build`, `cells.py paint`, `cells.py pack`, then `extras.py` with `wide`, `homes`, `roads`,
+`index` and `report`, `rail.py build`, `rail.py ground`, and `buses.py` with `fetch`, `ways`, `trips` and `table`. The text at the top of `cells.py`, `extras.py` and `rail.py` says what each argument does.
+
 - **Ground and roofs.** Kartverket, the national mapping authority, publishes a terrain model (bare ground) and a surface model
   (with buildings and trees). In the centre of Bergen, and in an equally large square around Flatøy, the page uses
-  roofs at 25 cm resolution and the ground at 50 cm. Around those squares it uses the 1 m models, and for the distant hills 20 m data. Each roof is a simplified mesh of the surface points inside an OpenStreetMap footprint.
+  roofs at 25 cm resolution and the ground at 50 cm. Elsewhere it uses the 1 m models, and for the distant hills 20 m data. Church spires came out flat at 1 m, so outside
+  the two squares 52 of the 63 churches have 25 cm roofs. <!-- @evidence[[results/build_region.json#churches_from_25_cm]] --> <!-- @evidence[[results/build_region.json#churches]] --> Each roof is a simplified mesh of the surface points inside an OpenStreetMap footprint.
 - **Trees.** 44,000 crowns in Bergen and 38,000 at Flatøy were found where the surface model stands above the terrain outside
   buildings. In Bergen, a tree is drawn as an evergreen if it is taller than 6 m, stands more than 45 m above the sea, and is dark in the
-  near infrared in a satellite image, as conifers are. One in eight of the other tall trees up there is made evergreen at random,
+  near infrared in a satellite image, as conifers are. One in eight of the other tall trees that high up is made evergreen at random,
   to mix the woods. At Flatøy the type comes from six Sentinel-2 satellite images taken in March and April, 2019 to 2025, when leafy trees
   are bare: a tree found in the survey is evergreen if its place is green in those images. Evergreens over 8 m tall in the greenest
   places are drawn as spruce and the others as pine, which is an assumption. That gives 18,059 leafy trees, 2,751 spruces and 17,658 pines. <!-- @evidence[[results/build_flatoy.json#trees.leafy]] --> <!-- @evidence[[results/build_flatoy.json#trees.spruce]] --> <!-- @evidence[[results/build_flatoy.json#trees.pine]] -->
-  One satellite pixel is 10 m wide, so single trees in mixed woods can be wrong. For about 5,100 trees that are clearly green or clearly bare in a Google Maps aerial picture
+  In the 2 km squares there is at most one tree in each 6.25 m, and the same early-spring images decide its type. One satellite pixel is 10 m wide, so single trees in mixed woods can be wrong. For about 5,100 trees that are clearly green or clearly bare in a Google Maps aerial picture
   from the leafless season, the type agrees in 80% of cases. <!-- @evidence[[results/flatoy_trees.json#agree_now_percent]] --> The rule was tuned on that picture, so this is not an independent test. All leafy trees lose their leaves in winter.
+- **Colours away from the centre.** The ground takes its colours from a Sentinel-2 image of May 2025 and from the map's roads, fields and woods. Walls and roofs
+  get a colour from the map where it has one. The others get a common house colour drawn at random.
 - **Landmarks.** These are modelled one by one in `js/landmarks.js` and `js/bridges.js`: Rosenkrantz Tower, Håkonshallen,
   Mariakirken, the cathedral, Korskirken, Nykirken, Johanneskirken, Kjøttbasaren, six statues and monuments, the fish market stalls,
-  and the three bridges at Flatøy. Plans, wall lines and heights come from the survey where it shows them. Windows, spires, carvings and
+  the three bridges at Flatøy, and Alversundbrua. Plans, wall lines and heights come from the survey where it shows them. Windows, spires, carvings and
   colours follow published photographs and descriptions, simplified.
 - **Flags.** The flag on Håøy and the flags on the ships follow the Norwegian flag times: up at 08:00, or 09:00 from November to
   February, and down at sunset, by 21:00 at the latest. In midwinter, when the sun rises after 09:00, they go up at sunrise.
-- **Tours.** The text at each of the 45 stops was written from published sources, mostly encyclopedias, museums, the city archive and
+- **Tours.** The text at each of the 54 stops was written from published sources, mostly encyclopedias, museums, the city archive and
   the owners of the buildings ([list](results/tour-sources.md)). Where they disagree or only repeat a tradition, the text says so.
-- **Movement.** Buses follow 22 route patterns of Skyss, the local bus operator, from Entur, the national journey planner. <!-- @evidence[[results/build.json#bus_routes]] -->
+- **Movement.** The city's buses follow 22 route patterns of Skyss, the local bus operator, from Entur, the national journey planner. <!-- @evidence[[results/build.json#bus_routes]] -->
   The funicular and cable car follow their mapped tracks at surveyed heights. The boats follow least-cost paths across the
   harbour, with a higher cost near land, piers and berthed ships. Every position is a function of one clock, so the page can be
   set to any moment and checked. On board a funicular car, the cable car or a bus, the page hides that vehicle's outside and draws
   its inside (`js/inside.js`).
+- **Weather.** The page asks MET Norway's forecast service for the weather at Flatøy and picks fair, overcast, rain or snow from it. The answer is kept
+  for as long as the service says it is good for, usually half an hour. Snow also changes the season to winter. When the service cannot be reached, the page opens in fair weather.
 - **Rendering.** three.js with custom WebGL 2 shaders: a computed sky for any date and hour, three nested shadow maps, and a
   mirrored view of the city for the harbour's reflections.
 - **Checks.** `pipeline/check_motion.js` steps the clock and measures clearances, and `pipeline/check_walk.js` walks into a house
@@ -140,3 +168,5 @@ Sources and licences are in [`data/LICENSE.md`](https://github.com/oaustegard/oa
   Moved street lamps out of the roadway. Fixed a nearly blank page when opened at night or in rain.
 - 2026-12-22: built the insides of the funicular cars, the cable car and the buses, and the lower funicular station.
 - 2026-12-22: corrected the tree types at Flatøy, and built the top of Håøy with its flagpole, a flag that follows the flag times, and people.
+- 2026-12-22: moved the page to austegard.com. Added the land from Bergen to Mongstad with all of Alver, snow, the weather of the moment, the railway yard, a tour of Alver,
+  and four bus trips.

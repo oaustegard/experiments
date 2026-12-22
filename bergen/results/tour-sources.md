@@ -251,3 +251,25 @@
 - <https://www.dezeen.com/2014/12/01/reiulf-ramstad-arkitekter-community-church-knarvik-norway-timber-spire/>
 - <https://en.wikipedia.org/wiki/Osterfjorden>
 - <https://uis.brage.unit.no/uis-xmlui/handle/11250/3087151>
+
+## Alver
+
+- <https://en.wikipedia.org/wiki/Alversund_Bridge>
+- <https://snl.no/S%C3%A6heim_-_i_Alversund>
+- <https://en.wikipedia.org/wiki/Seim,_Vestland>
+- <https://pilegrimsleden.no/en/interest-points/kongshaugen-pa-seim>
+- <https://kringom.no/en/nordhordland/lindas-fra-2020-del-av-nye-alver-kommune/lygra>
+- <https://muho.no/lyngheisenteret/en/about-us>
+- <https://snl.no/Alver>
+- <https://en.wikipedia.org/wiki/Alver_Municipality>
+- <https://snl.no/Mongstad>
+- <https://www.equinor.com/energy/mongstad>
+- <https://snl.no/Salhus_Tricotagefabrik>
+- <https://muho.no/tekstilindustrimuseet/en/about-us>
+- <https://en.wikipedia.org/wiki/Manger_Church>
+- <https://snl.no/Manger>
+- <https://en.wikipedia.org/wiki/Manger_Municipality>
+- <https://folkehogskole.no/school/manger>
+- <https://en.wikipedia.org/wiki/Knarvik>
+- <https://en.wikipedia.org/wiki/Old_%C3%85sane_Church>
+- <https://en.wikipedia.org/wiki/Holsn%C3%B8y>
