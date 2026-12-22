@@ -2166,9 +2166,10 @@ the result.
 - **In WebGL 2, clear every shadow map once at start-up, even if the first frame needs no shadows.** three.js binds a plain
   colour texture for a `DepthTexture` that has never been rendered to. A `sampler2DShadow` uniform pointing at it makes every draw of
   that material fail with `GL_INVALID_OPERATION: Mismatch between texture format and sampler type`, even when the shader
-  branches around the lookup. `bergen` was nearly black when opened at night or in rain, where no shadow pass runs. Screenshots had
-  missed it because the test rig loaded the page by day and then changed the hour. Fix: `setRenderTarget(rt); clear()` per map. Test
-  each start-up state by loading straight into it, and fail the check on any WebGL warning (2026-12-22).
+  branches around the lookup. A page that opens on a night scene, where no shadow pass runs, then
+  comes up nearly black. To clear a map: `renderer.setRenderTarget(rt); renderer.clear()`. Changing the hour on a page that is already
+  running does not show the fault, so load the page straight into each start-up state and fail the check on any WebGL warning
+  (2026-12-22, `bergen/web/js/main.js`).
 
 ## Numerical / ML gotchas
 
