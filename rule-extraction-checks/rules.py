@@ -5,6 +5,7 @@ import re
 import z3
 
 import gold
+import gold_hard
 
 FORCES = ("must", "not", "may", "neednot")
 
@@ -20,9 +21,9 @@ def condition(text, atoms):
 
 class Doc:
     def __init__(self, key):
-        self.title, body, self.situations, self.actions, links = gold.DOCS[key]
+        self.title, body, self.situations, self.actions, links = {**gold.DOCS, **gold_hard.DOCS}[key]
         self.atoms = {n: z3.Bool(n) for n in self.situations}
-        self.body, self.sentences, self.trap, self.gold_rules = body, {}, {}, []
+        self.body, self.sentences, self.trap, self.gold_rules, self.optional = body, {}, {}, [], []
         n = 0
         for item in body:
             if isinstance(item, str):
@@ -32,8 +33,8 @@ class Doc:
             trap, text, rules = item
             self.sentences[sid], self.trap[sid] = text, trap
             for r in rules:
-                m = re.fullmatch(r"(\w+) (\w+)(?: when (.+?))?(?: unless (.+))?", r)
-                self.gold_rules.append(self.rule(sid, m[1], m[2], m[3] or "T", m[4] or "-"))
+                m = re.fullmatch(r"(\? )?(\w+) (\w+)(?: when (.+?))?(?: unless (.+))?", r)
+                (self.optional if m[1] else self.gold_rules).append(self.rule(sid, m[2], m[3], m[4] or "T", m[5] or "-"))
         self.gold_links = [(a, b) for a, b, _ in links]
 
     def rule(self, sid, force, action, when, unless):
@@ -187,3 +188,39 @@ def mismatches(doc, rules, questions, answers):
         if duties or omit:
             flagged |= {r["sid"] for r in applying} | set(q["sids"])
     return flagged
+
+
+def implies(a, b):
+    return not sat(a, z3.Not(b))
+
+
+def judge(doc, rules, by_sentence=False):
+    """Compare duties and permissions, keyed by (force, action) or (sentence, force, action), against the gold.
+    A key is right when the extracted condition covers the required one and stays inside required-or-optional."""
+    def keyed(rs):
+        out = {}
+        for r in rs:
+            k = ((r["sid"],) if by_sentence else ()) + (r["force"], r["action"])
+            out[k] = z3.Or(out[k], r["cond"]) if k in out else r["cond"]
+        return out
+
+    g, o, e = keyed(doc.gold_rules), keyed(doc.optional), keyed(rules)
+    no = z3.BoolVal(False)
+    # per sentence, a rule filed under the sentence that limits it is still correct overall
+    anywhere = {k: v for k, v in ((k, z3.Or(*[r["cond"] for r in doc.gold_rules + doc.optional
+                                               if (r["force"], r["action"]) == k[-2:]] or [no])) for k in e)}
+    right = {k for k in g if k in e and implies(g[k], e[k]) and implies(e[k], z3.Or(g[k], o.get(k, no)))}
+    wrong = {k for k in g if k not in right}
+    wrong |= {k for k in e if k not in g and not implies(e[k], anywhere[k] if by_sentence else o.get(k, no))}
+    return right, wrong, set(g)
+
+
+def score_hard(doc, rules, links, gold_links):
+    right, wrong, gold_keys = judge(doc, rules)
+    need = clashes(doc, doc.gold_rules, gold_links)
+    allow = clashes(doc, doc.gold_rules + doc.optional, gold_links)
+    found = clashes(doc, rules, [(a, b) for a, b, _ in links])
+    cited = clashes(doc, rules, [(a, b) for a, b, basis in links if basis in doc.sentences])
+    return dict(meaning_right=len(right), meaning_gold=len(gold_keys), meaning_wrong_or_extra=len(wrong),
+                clash_found=len(need & found), clash_gold=len(need), clash_false=len(found - allow - need),
+                cited_found=len(need & cited), cited_false=len(cited - allow - need))

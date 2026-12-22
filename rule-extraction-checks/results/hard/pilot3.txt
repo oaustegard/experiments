@@ -1,0 +1,28 @@
+spent $0.67
+
+===== lettings
+extraction 7: meanings right 30/30, wrong or extra 0, clashes 9/9, false 0, unreadable 0
+extraction 8: meanings right 30/30, wrong or extra 0, clashes 9/9, false 0, unreadable 0
+extraction 9: meanings right 30/30, wrong or extra 0, clashes 9/9, false 0, unreadable 0
+S20 not enter_flat (3/3) gold [~consent & ~(gas_smell | burning)]/[-] | got [('[~consent]/[(gas_smell | burning) & ~dispute]', 3)]
+S31 not disclose_account (1/3) gold [guarantor & ~tenant & ~(arrears & (~repayment_plan | new_tenancy))]/[-] | got [('[verified & guarantor & ~tenant & ~(arrears & (~repayment_plan | new_tenancy))]/[-]', 1)]
+S35 not issue_reference (2/3) gold [~(notice_given & ~(arrears & (~repayment_plan | new_tenancy)) & written_request)]/[-] | got [('[~notice_given | (arrears & (~repayment_plan | new_tenancy))]/[-]', 2)]
+links asserted: [(('give_key', 'enter_flat'), 3), (('start_eviction', '~renew_tenancy'), 3), (('waive_late_fee', '~charge_late_fee'), 2), (('return_deposit', '~deduct_deposit'), 2), (('deduct_deposit', '~return_deposit'), 1), (('charge_late_fee', '~waive_late_fee'), 1)]
+
+===== library
+extraction 7: meanings right 32/33, wrong or extra 1, clashes 7/7, false 0, unreadable 0
+extraction 8: meanings right 31/33, wrong or extra 2, clashes 7/7, false 1, unreadable 0
+extraction 9: meanings right 31/33, wrong or extra 2, clashes 7/7, false 1, unreadable 0
+S31 must send_notice (3/3) gold [(member & (overdue & ~child | big_debt))]/[-] | got [('[member & (big_debt | (overdue & ~child & ~teen))]/[-]', 2), ('[member & (big_debt | (overdue & ~(child | teen)))]/[-]', 1)]
+S41 may book_room (2/3) gold [member & ~group & (staff_present & ~sunday)]/[exam_season | unpaid_room] | got [('[member & ~group & staff_present & ~sunday]/[exam_season]', 2)]
+links asserted: [(('extend_computer', 'allow_computer'), 3), (('contact_parent', 'disclose_account'), 3), (('cancel_booking', '~book_room'), 3)]
+
+===== biobank
+extraction 7: meanings right 25/27, wrong or extra 2, clashes 16/21, false 0, unreadable 0
+extraction 8: meanings right 25/27, wrong or extra 2, clashes 16/21, false 2, unreadable 0
+extraction 9: meanings right 24/27, wrong or extra 3, clashes 16/21, false 1, unreadable 0
+S5 must release_sample (1/3) gold [removal & approved & (~trainee | supervisor_present)]/[(withdrawn | ethics_hold) & ~(clinical & ~weekend) | ~consent & ~(clinical & ~weekend) | external & ~agreement] | got [('[removal & approved & (~trainee | supervisor_present)]/[((withdrawn | ethics_hold) | ~consent) & ~(clinical & ~weekend)]', 1)]
+S12 must ship_sample (2/3) gold [external & agreement]/[(hazardous | imported) | weekend] | got [('[removal & external & agreement]/[hazardous | imported | weekend]', 2)]
+S17 must thaw (2/3) gold [removal & approved & (~trainee | supervisor_present)]/[thawed_twice | (hazardous | imported) & trainee] | got [('[removal & approved & (~trainee | supervisor_present)]/[trainee & (hazardous | imported)]', 2)]
+S46 must charge_cost (2/3) gold [external]/[(clinical & ~weekend)] | got [('[removal & external]/[clinical & ~weekend]', 2)]
+links asserted: [(('destroy_sample', '~release_sample'), 3), (('ship_sample', 'release_sample'), 3), (('move_sample', 'open_freezer'), 3), (('ship_sample', 'move_sample'), 3)]

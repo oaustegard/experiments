@@ -29,6 +29,17 @@ L ; action_a ; ~action_b ; S<sentence>     doing a rules out doing b
 Put the sentence that states the relation in the last field, or the word assumed if no sentence states it.
 """
 
+# The second experiment's wording: it quotes no phrase from any test document.
+COMMON_HARD = COMMON.replace("""- When another sentence says outright that it limits an earlier or later rule ("however", "except", "this does not
+  apply", "apart from", "otherwise", "that permission is withdrawn"), write the limit into the limited rule's when or
+  unless. When two sentences merely clash without saying so, write both as they stand.
+""", """- When one sentence says outright that it limits, suspends or widens rules stated elsewhere, write that into the when
+  or unless of every rule it affects. If that sentence also forbids or requires something in its own words, give that
+  rule too. When two sentences merely clash without saying so, write both as they stand.
+- unless is a further condition that switches the rule off. Never repeat the rule's own when there.
+- A defined term stands for the situations in its definition.
+""")
+
 WIDE = """
 force is one of:
   must      the action is required

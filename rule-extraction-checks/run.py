@@ -61,6 +61,8 @@ def call(tag, prompt, model):
 
 
 class Unit:
+    common, review_head, prefix, narrow = make.COMMON, REVIEW, "", True
+
     def __init__(self, key, rep, model):
         self.key, self.rep, self.model = key, rep, model
         self.doc = rules.Doc(key)
@@ -69,11 +71,12 @@ class Unit:
         self.calls, self.bad = {}, {}
 
     def ask(self, name, prompt):
-        rec = call(f"{self.key}/r{self.rep}/{name}", prompt, self.model)
+        rec = call(f"{self.prefix}{self.key}/r{self.rep}/{name}", prompt, self.model)
         self.calls[name] = rec
         return rec["text"]
 
-    def base(self, head=make.COMMON + make.WIDE):
+    def base(self, head=None):
+        head = head or self.common + make.WIDE
         return f"{head}\n--- vocab.txt\n{self.vocab}\n--- doc.md\n{self.text}"
 
     def read(self, name, text):
@@ -98,24 +101,26 @@ class Unit:
 
     def review(self, name, rs, sids=None):
         only = f"\nReport only on these sentences: {', '.join(sorted(sids))}.\n" if sids else ""
-        text = self.ask(name, self.base(REVIEW + only + "\n" + make.COMMON + make.WIDE) + "\n--- their rules\n" + self.lines(rs, sids))
+        text = self.ask(name, self.base(self.review_head + only + "\n" + self.common + make.WIDE) + "\n--- their rules\n" + self.lines(rs, sids))
         return self.flagged(text), text
 
     def run(self):
         ex = {n: self.read(n, self.ask(n, self.base())) for n in ("e1", "e2", "e3")}
-        ex["narrow"] = self.read("narrow", self.ask("narrow", self.base(make.COMMON + make.NARROW)))
+        if self.narrow:
+            ex["narrow"] = self.read("narrow", self.ask("narrow", self.base(self.common + make.NARROW)))
         first, links = ex["e1"]
         arms, detect = {}, {}
 
         def add(arm, rs, ls, calls):
             arms[arm] = (rs, ls, calls)
 
-        add("narrow format", *ex["narrow"], ["narrow"])
+        if self.narrow:
+            add("narrow format", *ex["narrow"], ["narrow"])
         add("single extraction", first, links, ["e1"])
 
         flags, findings = self.review("review", first)
         detect["reviewer"] = flags
-        patched, _ = self.read("patch", self.ask("patch", self.base(PATCH + "\n" + make.COMMON + make.WIDE)
+        patched, _ = self.read("patch", self.ask("patch", self.base(PATCH + "\n" + self.common + make.WIDE)
                                                  + "\n--- your rules\n" + self.lines(first) + "\n--- reviewer\n" + findings))
         add("review, extractor patches", patched, links, ["e1", "review", "patch"])
 
@@ -152,7 +157,7 @@ class Unit:
         detect["two extractions disagree"] = differ
         merged = list(first)
         if differ:
-            text = self.ask("adjudicate", self.base(ADJUDICATE + "\n" + make.COMMON + make.WIDE)
+            text = self.ask("adjudicate", self.base(ADJUDICATE + "\n" + self.common + make.WIDE)
                             + "\n--- version A\n" + self.lines(first, differ) + "\n--- version B\n" + self.lines(second, differ)
                             + f"\n--- sentences: {', '.join(sorted(differ))}\n")
             new, _ = self.read("adjudicate", text)
@@ -171,8 +176,11 @@ class Unit:
         vlinks = [l for l in {l for n in ("e1", "e2", "e3") for l in ex[n][1]} if sum((l[0], l[1]) in p for p in pairs) >= 2]
         add("three extractions, majority vote", vote, vlinks, ["e1", "e2", "e3"])
 
-        out = dict(doc=self.key, rep=self.rep, unreadable=self.bad, questions=len(qs), unanswered=len(qs) - len(asked),
-                   spent=round(sum(c["cost"] for c in self.calls.values()), 4))
+        meta = dict(doc=self.key, rep=self.rep, unreadable=self.bad, questions=len(qs), unanswered=len(qs) - len(asked),
+                    spent=round(sum(c["cost"] for c in self.calls.values()), 4))
+        return self.finish(meta, arms, detect)
+
+    def finish(self, out, arms, detect):
         out["as written"] = self.scored(self.doc, arms, detect, list)
         fair = rules.Doc(self.key)
         rules.adjust(fair, self.key)

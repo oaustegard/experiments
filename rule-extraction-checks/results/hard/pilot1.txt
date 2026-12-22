@@ -1,0 +1,42 @@
+spent $0.64
+
+===== lettings
+extraction 1: meanings right 25/30, wrong or extra 5, clashes 8/8, false 1, unreadable 0
+extraction 2: meanings right 24/30, wrong or extra 7, clashes 7/8, false 1, unreadable 0
+extraction 3: meanings right 23/30, wrong or extra 8, clashes 8/8, false 1, unreadable 0
+S9 must book_contractor (3/3) gold [fault & ~(gas_smell | no_heating & (vulnerable | winter))]/[(arrears & ~repayment_plan) & ~(vulnerable | no_heating & winter) | night] | got [('[fault & ~(gas_smell | (no_heating & (vulnerable | winter)))]/[(tenant & arrears & ~repayment_plan & ~(vulnerable | (no_heating & winter))) | night]', 3)]
+S11 not schedule_inspection (2/3) gold none | got [('[night]/[-]', 2)]
+S20 not enter_flat (1/3) gold [~consent & ~gas_smell]/[-] | got [('[~consent]/[gas_smell & ~dispute]', 1)]
+S31 not disclose_account (2/3) gold [guarantor & ~tenant & ~(arrears & ~repayment_plan)]/[-] | got [('absent', 2)]
+S35 not issue_reference (3/3) gold [~(notice_given & ~(arrears & ~repayment_plan) & written_request)]/[-] | got [('[~(tenant & notice_given & ~(arrears & ~repayment_plan))]/[-]', 2), ('[~(tenant & notice_given & ~(arrears & ~repayment_plan) & written_request)]/[-]', 1)]
+S43 must offer_plan (3/3) gold [(arrears & ~repayment_plan)]/[-] | got [('[tenant & arrears & ~repayment_plan]/[-]', 3)]
+S44 must start_eviction (3/3) gold [(arrears & ~repayment_plan) & manager_approved]/[vulnerable | winter] | got [('[tenant & arrears & ~repayment_plan & manager_approved]/[vulnerable | winter]', 3)]
+S46 must renew_tenancy (1/3) gold [term_ending]/[notice_given] | got [('[term_ending]/[tenant & notice_given]', 1)]
+S48 must return_deposit (3/3) gold [notice_given & ~(arrears & ~repayment_plan)]/[-] | got [('[tenant & notice_given & ~(arrears & ~repayment_plan)]/[-]', 3)]
+links asserted: [(('waive_late_fee', '~charge_late_fee'), 3), (('give_key', 'enter_flat'), 3), (('start_eviction', '~renew_tenancy'), 2), (('return_deposit', '~deduct_deposit'), 2), (('deduct_deposit', '~return_deposit'), 1)]
+
+===== library
+extraction 1: meanings right 29/33, wrong or extra 4, clashes 5/7, false 2, unreadable 0
+extraction 2: meanings right 29/33, wrong or extra 4, clashes 5/7, false 2, unreadable 0
+extraction 3: meanings right 29/33, wrong or extra 4, clashes 5/7, false 2, unreadable 0
+S27 not disclose_history (3/3) gold [parent & child]/[-] | got [('[parent & verified & child]/[-]', 3)]
+S41 may book_room (3/3) gold [member & staff_present]/[exam_season] | got [('[member & ~group & staff_present]/[unpaid_room | exam_season]', 2), ('[staff_present & member & ~group]/[exam_season]', 1)]
+S46 must extend_computer (3/3) gold [access_need]/[-] | got [('[access_need]/[closing | exam_season]', 3)]
+S48 must alert_staff (3/3) gold [noise]/[-] | got [('[noise]/[~staff_present]', 3)]
+S49 must alert_staff (3/3) gold [damaged]/[-] | got [('[damaged]/[~staff_present]', 3)]
+S53 must offer_delivery (3/3) gold [member & home_bound]/[-] | got [('[member & home_bound]/[online]', 3)]
+links asserted: [(('contact_parent', 'disclose_account'), 3), (('extend_computer', 'allow_computer'), 3)]
+
+===== biobank
+extraction 1: meanings right 24/28, wrong or extra 4, clashes 10/12, false 5, unreadable 0
+extraction 2: meanings right 25/28, wrong or extra 3, clashes 12/12, false 4, unreadable 0
+extraction 3: meanings right 21/28, wrong or extra 7, clashes 7/12, false 4, unreadable 0
+S5 must release_sample (3/3) gold [removal & approved & (~trainee | supervisor_present)]/[(withdrawn | ethics_hold) & ~clinical | ~consent & ~clinical | freezer_alarm & ~clinical | external & ~agreement] | got [('[removal & approved & (~trainee | supervisor_present)]/[((withdrawn | ethics_hold | ~consent) & ~clinical) | (external & ~agreement)]', 2), ('[approved & (~trainee | supervisor_present) & removal]/[((withdrawn | ethics_hold | ~consent) & ~clinical) | (external & ~agreement)]', 1)]
+S12 must ship_sample (2/3) gold [external & agreement]/[hazardous & ~officer_approved | weekend] | got [('[removal & external & agreement]/[(hazardous & ~officer_approved) | weekend | ((withdrawn | ethics_hold | ~consent) & ~clinical)]', 1), ('[external & agreement & removal]/[(hazardous & ~officer_approved) | weekend]', 1)]
+S30 not destroy_sample (1/3) gold [mismatch]/[-] | got [('absent', 1)]
+S30 not release_sample (1/3) gold [mismatch]/[-] | got [('absent', 1)]
+S30 not thaw (1/3) gold [mismatch]/[-] | got [('absent', 1)]
+S32 may disclose_identity (2/3) gold [clinical & consent]/[-] | got [('absent', 2)]
+S39 must record_entry (3/3) gold [T]/[-] | got [('absent', 3)]
+S46 must charge_cost (1/3) gold [external]/[clinical] | got [('[external & removal]/[clinical]', 1)]
+links asserted: [(('ship_sample', 'release_sample'), 3), (('ship_sample', 'move_sample'), 3), (('move_sample', 'open_freezer'), 3), (('quarantine', '~thaw'), 2), (('quarantine', '~destroy_sample'), 2), (('quarantine', '~release_sample'), 2), (('destroy_sample', '~release_sample'), 1), (('release_sample', 'open_freezer'), 1)]
