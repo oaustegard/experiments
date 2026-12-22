@@ -39,7 +39,7 @@ past 2026-12-07, change the cut in the second line and relabel only the new turn
 
 - [x] **1. Run the paired replay: routine turns at low against high.** Done: 0 of 40 low answers materially worse, 17
   slightly worse against 8 for a repeated high answer. Routine stays at low. It covers short turns only (38% of routine
-  turns, 5% of their output tokens); long go-aheads need task 4.
+  turns, 5% of their output tokens); task 4 covers long go-aheads.
 - [x] **2. Persist the escalator's decisions.** Done in claude-code-mods d2eb9ac: a transcript row named
   `effort-escalator.decision` just before each rated prompt. Turns before that commit have to be replayed through Jev
   with `escalator_replay.py`.
@@ -51,22 +51,9 @@ past 2026-12-07, change the cut in the second line and relabel only the new turn
   (all 2,294 turns plus subagent prompts; Jev labels are nearly free), with the jina recipe ideas off. Target:
   top-1 agreement with Jev well above 0.57, under 20 ms on CPU. The mod swap is small: replace `rate()`'s network
   call with a local process. Remember round 3: a Jev copy inherits Jev's unproven value.
-- [ ] **4. Long go-aheads at low against high, graded by hidden tests.** Built and piloted (`longtask_mine.py`,
-  `longtask.py`, `longtask_guard.py`); the full run waits for Oskar's approval at about $43.
-  - **Tasks.** `longtask_mine.py` found 46 commits of claude-workspace whose own tests fail before the commit (at least 5
-    of them) and pass after it, offline. Opus writes the plan an assistant would have proposed for each. A fresh Opus agent
-    gets the parent commit, the plan and "go ahead", once at low and once at high. Only plans Jev rates routine count.
-  - **Isolation.** Shell commands run offline with the real repo hidden, since it holds the answer. The commit's tests are
-    copied in after the agent stops.
-  - **Grades.** Solved (every hidden test passes), and a blind Opus count of plan items missed and false claims in the
-    closing message, because tests alone may not separate the efforts.
-  - **Pilot, 2 tasks, 4 attempts.** All solved with nothing missed. Low cost $0.85 and high $0.84 on average, and took 199 s
-    and 211 s. $4.19 at list price: $0.14 a plan, $1.69 a pair of attempts, $0.26 an audit.
-  - **Run.** 20 tasks: `plan --limit 28`, `run --limit 28 --stop 48`, `audit`, `score`. Stop the whole job at $54.
-  - **Decision, fixed before the run.** Move routine to medium if high solves at least 4 more tasks than low, or if low
-    misses more plan items with an interval that excludes 0, or if low saves less than 10% of the cost. Otherwise keep low.
-  - **Limits.** With 20 tasks and no low failures, the true failure rate could still be 14%. The plans are more complete
-    than many real ones, and all tasks are Python and shell in one repo. Medium itself is not run.
+- [x] **4. Long go-aheads at low against high, graded by hidden tests.** Done (`longtask_mine.py`, `longtask.py`,
+  `longtask_guard.py`): low solved 19 of 20 and high 20 of 20, and low cost 26% less. Routine stays at low. Open: vaguer
+  go-aheads, where the plan leaves decisions to the agent, and work other than Python and shell.
 - [ ] **5. Model advisor blind rule.** Optional: replace `floor_tier` (P >= 0.75) in claude-workspace
   `scripts/model_advisor.py` and mods `model-advisor` with the median tier, scored with `session_eval.py` first.
   Session-start evidence is weak (94 sessions), so only do it if it does not under-call more than the current rule.
