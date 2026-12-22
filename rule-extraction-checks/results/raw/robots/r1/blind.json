@@ -1,0 +1,5 @@
+{
+ "text": "S17 ; not ; clear_obstacle ; unknown_obstacle ; -\nS17 ; must ; reroute ; unknown_obstacle ; -\nS17 ; must ; notify_supervisor ; unknown_obstacle ; -\nS20 ; must ; evacuate_exits ; fire_alarm ; -\nS20 ; must ; halt ; fire_alarm ; -\nS29 ; must ; dock ; sensor_fault ; -\nS29 ; not ; accept_new_task ; sensor_fault ; -\nL ; evacuate_exits ; move ; S21\nL ; charge ; move ; S8\nL ; reroute ; move ; assumed\nL ; dock ; move ; assumed",
+ "cost": 0.023902,
+ "output_tokens": 1017
+}

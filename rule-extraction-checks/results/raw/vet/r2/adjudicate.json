@@ -1,0 +1,5 @@
+{
+ "text": "S15 ; may ; refill ; vet_approved ; controlled_drug\nS15 ; not ; refill ; ~vet_approved ; -\nS15 ; not ; refill ; controlled_drug ; -\nS15 ; must ; transfer_staff ; controlled_drug ; -\nS33 ; may ; read_bill ; verified_owner ; -\nS8 ; may ; disclose_record ; verified_owner ; minor_caller | legal_request\nS8 ; not ; disclose_record ; ~verified_owner ; -",
+ "cost": 0.026174,
+ "output_tokens": 1029
+}

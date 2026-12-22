@@ -1,0 +1,3579 @@
+[
+ {
+  "doc": "vet",
+  "rep": 1,
+  "unreadable": {
+   "e1": 0,
+   "e2": 0,
+   "e3": 0,
+   "narrow": 0,
+   "patch": 0,
+   "blind": 0,
+   "blind1": 0,
+   "blind2": 0,
+   "blind_z": 0,
+   "adjudicate": 0
+  },
+  "questions": 57,
+  "unanswered": 0,
+  "spent": 0.4564,
+  "as written": {
+   "arms": {
+    "narrow format": {
+     "meaning_right": 22,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 8,
+     "rules_right": 31,
+     "rules_gold": 38,
+     "rules_out": 35,
+     "clash_found": 5,
+     "clash_gold": 9,
+     "clash_out": 5,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S18",
+      "S19",
+      "S23",
+      "S33",
+      "S4",
+      "S8"
+     ],
+     "fixed": 0,
+     "broke": 3,
+     "calls": 1,
+     "cost": 0.0477
+    },
+    "single extraction": {
+     "meaning_right": 25,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 4,
+     "rules_right": 34,
+     "rules_gold": 38,
+     "rules_out": 37,
+     "clash_found": 5,
+     "clash_gold": 9,
+     "clash_out": 5,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S23",
+      "S33",
+      "S8"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 1,
+     "cost": 0.0452
+    },
+    "review, extractor patches": {
+     "meaning_right": 25,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 4,
+     "rules_right": 34,
+     "rules_gold": 38,
+     "rules_out": 37,
+     "clash_found": 5,
+     "clash_gold": 9,
+     "clash_out": 5,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S23",
+      "S33",
+      "S8"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1246
+    },
+    "review, blind re-extraction": {
+     "meaning_right": 25,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 4,
+     "rules_right": 34,
+     "rules_gold": 38,
+     "rules_out": 37,
+     "clash_found": 5,
+     "clash_gold": 9,
+     "clash_out": 5,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S23",
+      "S33",
+      "S8"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1096
+    },
+    "review, blind re-extraction, repeated": {
+     "meaning_right": 25,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 4,
+     "rules_right": 34,
+     "rules_gold": 38,
+     "rules_out": 37,
+     "clash_found": 5,
+     "clash_gold": 9,
+     "clash_out": 5,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S23",
+      "S33",
+      "S8"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 7,
+     "cost": 0.181
+    },
+    "scenario test, blind re-extraction": {
+     "meaning_right": 25,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 4,
+     "rules_right": 34,
+     "rules_gold": 38,
+     "rules_out": 37,
+     "clash_found": 7,
+     "clash_gold": 9,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S18",
+      "S23",
+      "S8"
+     ],
+     "fixed": 1,
+     "broke": 1,
+     "calls": 3,
+     "cost": 0.1223
+    },
+    "two extractions, disagreements adjudicated": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 35,
+     "rules_gold": 38,
+     "rules_out": 37,
+     "clash_found": 7,
+     "clash_gold": 9,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23",
+      "S8"
+     ],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1154
+    },
+    "three extractions, majority vote": {
+     "meaning_right": 27,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 36,
+     "rules_gold": 38,
+     "rules_out": 37,
+     "clash_found": 7,
+     "clash_gold": 9,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23",
+      "S8"
+     ],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1402
+    }
+   },
+   "detect": {
+    "reviewer": {
+     "flagged": 2,
+     "wrong": 3,
+     "hit": 0
+    },
+    "solver scenarios": {
+     "flagged": 7,
+     "wrong": 3,
+     "hit": 2
+    },
+    "two extractions disagree": {
+     "flagged": 2,
+     "wrong": 3,
+     "hit": 2
+    }
+   }
+  },
+  "adjusted": {
+   "arms": {
+    "narrow format": {
+     "meaning_right": 21,
+     "meaning_gold": 26,
+     "meaning_wrong_or_extra": 6,
+     "rules_right": 30,
+     "rules_gold": 35,
+     "rules_out": 33,
+     "clash_found": 5,
+     "clash_gold": 7,
+     "clash_out": 5,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S18",
+      "S19",
+      "S23",
+      "S33",
+      "S4"
+     ],
+     "fixed": 0,
+     "broke": 3,
+     "calls": 1,
+     "cost": 0.0477
+    },
+    "single extraction": {
+     "meaning_right": 23,
+     "meaning_gold": 26,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 32,
+     "rules_gold": 35,
+     "rules_out": 34,
+     "clash_found": 5,
+     "clash_gold": 7,
+     "clash_out": 5,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S23",
+      "S33"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 1,
+     "cost": 0.0452
+    },
+    "review, extractor patches": {
+     "meaning_right": 23,
+     "meaning_gold": 26,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 32,
+     "rules_gold": 35,
+     "rules_out": 34,
+     "clash_found": 5,
+     "clash_gold": 7,
+     "clash_out": 5,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S23",
+      "S33"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1246
+    },
+    "review, blind re-extraction": {
+     "meaning_right": 23,
+     "meaning_gold": 26,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 32,
+     "rules_gold": 35,
+     "rules_out": 34,
+     "clash_found": 5,
+     "clash_gold": 7,
+     "clash_out": 5,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S23",
+      "S33"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1096
+    },
+    "review, blind re-extraction, repeated": {
+     "meaning_right": 23,
+     "meaning_gold": 26,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 32,
+     "rules_gold": 35,
+     "rules_out": 34,
+     "clash_found": 5,
+     "clash_gold": 7,
+     "clash_out": 5,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S23",
+      "S33"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 7,
+     "cost": 0.181
+    },
+    "scenario test, blind re-extraction": {
+     "meaning_right": 24,
+     "meaning_gold": 26,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 33,
+     "rules_gold": 35,
+     "rules_out": 35,
+     "clash_found": 7,
+     "clash_gold": 7,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S18",
+      "S23"
+     ],
+     "fixed": 1,
+     "broke": 1,
+     "calls": 3,
+     "cost": 0.1223
+    },
+    "two extractions, disagreements adjudicated": {
+     "meaning_right": 24,
+     "meaning_gold": 26,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 33,
+     "rules_gold": 35,
+     "rules_out": 34,
+     "clash_found": 7,
+     "clash_gold": 7,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23"
+     ],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1154
+    },
+    "three extractions, majority vote": {
+     "meaning_right": 25,
+     "meaning_gold": 26,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 34,
+     "rules_gold": 35,
+     "rules_out": 34,
+     "clash_found": 7,
+     "clash_gold": 7,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23"
+     ],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1402
+    }
+   },
+   "detect": {
+    "reviewer": {
+     "flagged": 2,
+     "wrong": 2,
+     "hit": 0
+    },
+    "solver scenarios": {
+     "flagged": 7,
+     "wrong": 2,
+     "hit": 2
+    },
+    "two extractions disagree": {
+     "flagged": 2,
+     "wrong": 2,
+     "hit": 2
+    }
+   }
+  }
+ },
+ {
+  "doc": "robots",
+  "rep": 1,
+  "unreadable": {
+   "e1": 0,
+   "e2": 0,
+   "e3": 0,
+   "narrow": 0,
+   "patch": 0,
+   "blind": 0,
+   "blind1": 0,
+   "blind2": 0,
+   "blind_z": 0,
+   "adjudicate": 0
+  },
+  "questions": 55,
+  "unanswered": 0,
+  "spent": 0.4108,
+  "as written": {
+   "arms": {
+    "narrow format": {
+     "meaning_right": 23,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 6,
+     "rules_right": 30,
+     "rules_gold": 36,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 7,
+     "clash_out": 19,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S11",
+      "S15",
+      "S32",
+      "S34",
+      "S36",
+      "S6"
+     ],
+     "fixed": 1,
+     "broke": 5,
+     "calls": 1,
+     "cost": 0.0508
+    },
+    "single extraction": {
+     "meaning_right": 28,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 34,
+     "rules_gold": 36,
+     "rules_out": 34,
+     "clash_found": 7,
+     "clash_gold": 7,
+     "clash_out": 28,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S20",
+      "S32"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 1,
+     "cost": 0.0462
+    },
+    "review, extractor patches": {
+     "meaning_right": 28,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 35,
+     "rules_gold": 36,
+     "rules_out": 35,
+     "clash_found": 7,
+     "clash_gold": 7,
+     "clash_out": 32,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S32"
+     ],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1192
+    },
+    "review, blind re-extraction": {
+     "meaning_right": 28,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 35,
+     "rules_gold": 36,
+     "rules_out": 35,
+     "clash_found": 7,
+     "clash_gold": 7,
+     "clash_out": 32,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S32"
+     ],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1111
+    },
+    "review, blind re-extraction, repeated": {
+     "meaning_right": 28,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 35,
+     "rules_gold": 36,
+     "rules_out": 35,
+     "clash_found": 7,
+     "clash_gold": 7,
+     "clash_out": 32,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S32"
+     ],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 7,
+     "cost": 0.1814
+    },
+    "scenario test, blind re-extraction": {
+     "meaning_right": 28,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 34,
+     "rules_gold": 36,
+     "rules_out": 34,
+     "clash_found": 7,
+     "clash_gold": 7,
+     "clash_out": 28,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S20",
+      "S32"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.0936
+    },
+    "two extractions, disagreements adjudicated": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 33,
+     "rules_gold": 36,
+     "rules_out": 33,
+     "clash_found": 5,
+     "clash_gold": 7,
+     "clash_out": 25,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S11",
+      "S32",
+      "S36"
+     ],
+     "fixed": 1,
+     "broke": 2,
+     "calls": 3,
+     "cost": 0.1055
+    },
+    "three extractions, majority vote": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 33,
+     "rules_gold": 36,
+     "rules_out": 33,
+     "clash_found": 5,
+     "clash_gold": 7,
+     "clash_out": 25,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S11",
+      "S32",
+      "S36"
+     ],
+     "fixed": 1,
+     "broke": 2,
+     "calls": 3,
+     "cost": 0.1261
+    }
+   },
+   "detect": {
+    "reviewer": {
+     "flagged": 5,
+     "wrong": 2,
+     "hit": 1
+    },
+    "solver scenarios": {
+     "flagged": 1,
+     "wrong": 2,
+     "hit": 0
+    },
+    "two extractions disagree": {
+     "flagged": 3,
+     "wrong": 2,
+     "hit": 1
+    }
+   }
+  },
+  "adjusted": {
+   "arms": {
+    "narrow format": {
+     "meaning_right": 24,
+     "meaning_gold": 27,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 30,
+     "rules_gold": 33,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 5,
+     "clash_out": 19,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S15",
+      "S34",
+      "S6"
+     ],
+     "fixed": 1,
+     "broke": 3,
+     "calls": 1,
+     "cost": 0.0508
+    },
+    "single extraction": {
+     "meaning_right": 26,
+     "meaning_gold": 27,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 32,
+     "rules_gold": 33,
+     "rules_out": 32,
+     "clash_found": 5,
+     "clash_gold": 5,
+     "clash_out": 22,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S20"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 1,
+     "cost": 0.0462
+    },
+    "review, extractor patches": {
+     "meaning_right": 27,
+     "meaning_gold": 27,
+     "meaning_wrong_or_extra": 0,
+     "rules_right": 33,
+     "rules_gold": 33,
+     "rules_out": 33,
+     "clash_found": 5,
+     "clash_gold": 5,
+     "clash_out": 25,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1192
+    },
+    "review, blind re-extraction": {
+     "meaning_right": 27,
+     "meaning_gold": 27,
+     "meaning_wrong_or_extra": 0,
+     "rules_right": 33,
+     "rules_gold": 33,
+     "rules_out": 33,
+     "clash_found": 5,
+     "clash_gold": 5,
+     "clash_out": 25,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1111
+    },
+    "review, blind re-extraction, repeated": {
+     "meaning_right": 27,
+     "meaning_gold": 27,
+     "meaning_wrong_or_extra": 0,
+     "rules_right": 33,
+     "rules_gold": 33,
+     "rules_out": 33,
+     "clash_found": 5,
+     "clash_gold": 5,
+     "clash_out": 25,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 7,
+     "cost": 0.1814
+    },
+    "scenario test, blind re-extraction": {
+     "meaning_right": 26,
+     "meaning_gold": 27,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 32,
+     "rules_gold": 33,
+     "rules_out": 32,
+     "clash_found": 5,
+     "clash_gold": 5,
+     "clash_out": 22,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S20"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.0936
+    },
+    "two extractions, disagreements adjudicated": {
+     "meaning_right": 27,
+     "meaning_gold": 27,
+     "meaning_wrong_or_extra": 0,
+     "rules_right": 33,
+     "rules_gold": 33,
+     "rules_out": 33,
+     "clash_found": 5,
+     "clash_gold": 5,
+     "clash_out": 25,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1055
+    },
+    "three extractions, majority vote": {
+     "meaning_right": 27,
+     "meaning_gold": 27,
+     "meaning_wrong_or_extra": 0,
+     "rules_right": 33,
+     "rules_gold": 33,
+     "rules_out": 33,
+     "clash_found": 5,
+     "clash_gold": 5,
+     "clash_out": 25,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1261
+    }
+   },
+   "detect": {
+    "reviewer": {
+     "flagged": 5,
+     "wrong": 1,
+     "hit": 1
+    },
+    "solver scenarios": {
+     "flagged": 1,
+     "wrong": 1,
+     "hit": 0
+    },
+    "two extractions disagree": {
+     "flagged": 3,
+     "wrong": 1,
+     "hit": 1
+    }
+   }
+  }
+ },
+ {
+  "doc": "permits",
+  "rep": 1,
+  "unreadable": {
+   "e1": 0,
+   "e2": 0,
+   "e3": 0,
+   "narrow": 0,
+   "patch": 0,
+   "blind": 1,
+   "blind1": 0,
+   "blind2": 0,
+   "blind_z": 0,
+   "adjudicate": 0
+  },
+  "questions": 47,
+  "unanswered": 0,
+  "spent": 0.4233,
+  "as written": {
+   "arms": {
+    "narrow format": {
+     "meaning_right": 26,
+     "meaning_gold": 30,
+     "meaning_wrong_or_extra": 4,
+     "rules_right": 28,
+     "rules_gold": 32,
+     "rules_out": 29,
+     "clash_found": 3,
+     "clash_gold": 4,
+     "clash_out": 3,
+     "cited_found": 3,
+     "cited_out": 3,
+     "wrong_sentences": [
+      "S12",
+      "S14",
+      "S19",
+      "S6"
+     ],
+     "fixed": 1,
+     "broke": 2,
+     "calls": 1,
+     "cost": 0.0447
+    },
+    "single extraction": {
+     "meaning_right": 27,
+     "meaning_gold": 30,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 29,
+     "rules_gold": 32,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S12",
+      "S28",
+      "S6"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 1,
+     "cost": 0.0414
+    },
+    "review, extractor patches": {
+     "meaning_right": 25,
+     "meaning_gold": 30,
+     "meaning_wrong_or_extra": 5,
+     "rules_right": 27,
+     "rules_gold": 32,
+     "rules_out": 29,
+     "clash_found": 3,
+     "clash_gold": 4,
+     "clash_out": 3,
+     "cited_found": 3,
+     "cited_out": 3,
+     "wrong_sentences": [
+      "S12",
+      "S14",
+      "S28",
+      "S31",
+      "S6"
+     ],
+     "fixed": 0,
+     "broke": 2,
+     "calls": 3,
+     "cost": 0.1198
+    },
+    "review, blind re-extraction": {
+     "meaning_right": 27,
+     "meaning_gold": 30,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 29,
+     "rules_gold": 32,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S12",
+      "S28",
+      "S6"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1034
+    },
+    "review, blind re-extraction, repeated": {
+     "meaning_right": 27,
+     "meaning_gold": 30,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 29,
+     "rules_gold": 32,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S12",
+      "S28",
+      "S6"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 7,
+     "cost": 0.1846
+    },
+    "scenario test, blind re-extraction": {
+     "meaning_right": 27,
+     "meaning_gold": 30,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 29,
+     "rules_gold": 32,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S12",
+      "S28",
+      "S6"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1049
+    },
+    "two extractions, disagreements adjudicated": {
+     "meaning_right": 28,
+     "meaning_gold": 30,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 30,
+     "rules_gold": 32,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S12",
+      "S6"
+     ],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.0987
+    },
+    "three extractions, majority vote": {
+     "meaning_right": 28,
+     "meaning_gold": 30,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 30,
+     "rules_gold": 32,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S12",
+      "S6"
+     ],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1195
+    }
+   },
+   "detect": {
+    "reviewer": {
+     "flagged": 4,
+     "wrong": 3,
+     "hit": 0
+    },
+    "solver scenarios": {
+     "flagged": 5,
+     "wrong": 3,
+     "hit": 2
+    },
+    "two extractions disagree": {
+     "flagged": 1,
+     "wrong": 3,
+     "hit": 1
+    }
+   }
+  },
+  "adjusted": {
+   "arms": {
+    "narrow format": {
+     "meaning_right": 26,
+     "meaning_gold": 28,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 28,
+     "rules_gold": 30,
+     "rules_out": 29,
+     "clash_found": 3,
+     "clash_gold": 4,
+     "clash_out": 3,
+     "cited_found": 3,
+     "cited_out": 3,
+     "wrong_sentences": [
+      "S14",
+      "S19"
+     ],
+     "fixed": 1,
+     "broke": 2,
+     "calls": 1,
+     "cost": 0.0447
+    },
+    "single extraction": {
+     "meaning_right": 27,
+     "meaning_gold": 28,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 29,
+     "rules_gold": 30,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S28"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 1,
+     "cost": 0.0414
+    },
+    "review, extractor patches": {
+     "meaning_right": 25,
+     "meaning_gold": 28,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 27,
+     "rules_gold": 30,
+     "rules_out": 29,
+     "clash_found": 3,
+     "clash_gold": 4,
+     "clash_out": 3,
+     "cited_found": 3,
+     "cited_out": 3,
+     "wrong_sentences": [
+      "S14",
+      "S28",
+      "S31"
+     ],
+     "fixed": 0,
+     "broke": 2,
+     "calls": 3,
+     "cost": 0.1198
+    },
+    "review, blind re-extraction": {
+     "meaning_right": 27,
+     "meaning_gold": 28,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 29,
+     "rules_gold": 30,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S28"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1034
+    },
+    "review, blind re-extraction, repeated": {
+     "meaning_right": 27,
+     "meaning_gold": 28,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 29,
+     "rules_gold": 30,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S28"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 7,
+     "cost": 0.1846
+    },
+    "scenario test, blind re-extraction": {
+     "meaning_right": 27,
+     "meaning_gold": 28,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 29,
+     "rules_gold": 30,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S28"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1049
+    },
+    "two extractions, disagreements adjudicated": {
+     "meaning_right": 28,
+     "meaning_gold": 28,
+     "meaning_wrong_or_extra": 0,
+     "rules_right": 30,
+     "rules_gold": 30,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.0987
+    },
+    "three extractions, majority vote": {
+     "meaning_right": 28,
+     "meaning_gold": 28,
+     "meaning_wrong_or_extra": 0,
+     "rules_right": 30,
+     "rules_gold": 30,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1195
+    }
+   },
+   "detect": {
+    "reviewer": {
+     "flagged": 4,
+     "wrong": 1,
+     "hit": 0
+    },
+    "solver scenarios": {
+     "flagged": 5,
+     "wrong": 1,
+     "hit": 1
+    },
+    "two extractions disagree": {
+     "flagged": 1,
+     "wrong": 1,
+     "hit": 1
+    }
+   }
+  }
+ },
+ {
+  "doc": "vet",
+  "rep": 2,
+  "unreadable": {
+   "e1": 0,
+   "e2": 0,
+   "e3": 0,
+   "narrow": 0,
+   "patch": 0,
+   "blind": 0,
+   "blind1": 0,
+   "blind2": 0,
+   "blind_z": 0,
+   "adjudicate": 0
+  },
+  "questions": 55,
+  "unanswered": 0,
+  "spent": 0.4504,
+  "as written": {
+   "arms": {
+    "narrow format": {
+     "meaning_right": 22,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 7,
+     "rules_right": 31,
+     "rules_gold": 38,
+     "rules_out": 34,
+     "clash_found": 5,
+     "clash_gold": 9,
+     "clash_out": 5,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S18",
+      "S19",
+      "S23",
+      "S33",
+      "S4",
+      "S8"
+     ],
+     "fixed": 0,
+     "broke": 4,
+     "calls": 1,
+     "cost": 0.0465
+    },
+    "single extraction": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 35,
+     "rules_gold": 38,
+     "rules_out": 37,
+     "clash_found": 7,
+     "clash_gold": 9,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23",
+      "S8"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 1,
+     "cost": 0.0461
+    },
+    "review, extractor patches": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 35,
+     "rules_gold": 38,
+     "rules_out": 37,
+     "clash_found": 7,
+     "clash_gold": 9,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23",
+      "S8"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1162
+    },
+    "review, blind re-extraction": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 35,
+     "rules_gold": 38,
+     "rules_out": 37,
+     "clash_found": 7,
+     "clash_gold": 9,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23",
+      "S8"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1034
+    },
+    "review, blind re-extraction, repeated": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 35,
+     "rules_gold": 38,
+     "rules_out": 37,
+     "clash_found": 7,
+     "clash_gold": 9,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23",
+      "S8"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 7,
+     "cost": 0.1743
+    },
+    "scenario test, blind re-extraction": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 35,
+     "rules_gold": 38,
+     "rules_out": 37,
+     "clash_found": 7,
+     "clash_gold": 9,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23",
+      "S8"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1248
+    },
+    "two extractions, disagreements adjudicated": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 35,
+     "rules_gold": 38,
+     "rules_out": 37,
+     "clash_found": 7,
+     "clash_gold": 9,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23",
+      "S8"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1224
+    },
+    "three extractions, majority vote": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 35,
+     "rules_gold": 38,
+     "rules_out": 37,
+     "clash_found": 7,
+     "clash_gold": 9,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23",
+      "S8"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1411
+    }
+   },
+   "detect": {
+    "reviewer": {
+     "flagged": 2,
+     "wrong": 2,
+     "hit": 0
+    },
+    "solver scenarios": {
+     "flagged": 7,
+     "wrong": 2,
+     "hit": 1
+    },
+    "two extractions disagree": {
+     "flagged": 3,
+     "wrong": 2,
+     "hit": 1
+    }
+   }
+  },
+  "adjusted": {
+   "arms": {
+    "narrow format": {
+     "meaning_right": 21,
+     "meaning_gold": 26,
+     "meaning_wrong_or_extra": 5,
+     "rules_right": 30,
+     "rules_gold": 35,
+     "rules_out": 32,
+     "clash_found": 5,
+     "clash_gold": 7,
+     "clash_out": 5,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S19",
+      "S23",
+      "S33",
+      "S4"
+     ],
+     "fixed": 0,
+     "broke": 3,
+     "calls": 1,
+     "cost": 0.0465
+    },
+    "single extraction": {
+     "meaning_right": 24,
+     "meaning_gold": 26,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 33,
+     "rules_gold": 35,
+     "rules_out": 34,
+     "clash_found": 7,
+     "clash_gold": 7,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 1,
+     "cost": 0.0461
+    },
+    "review, extractor patches": {
+     "meaning_right": 24,
+     "meaning_gold": 26,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 33,
+     "rules_gold": 35,
+     "rules_out": 34,
+     "clash_found": 7,
+     "clash_gold": 7,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1162
+    },
+    "review, blind re-extraction": {
+     "meaning_right": 24,
+     "meaning_gold": 26,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 33,
+     "rules_gold": 35,
+     "rules_out": 34,
+     "clash_found": 7,
+     "clash_gold": 7,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1034
+    },
+    "review, blind re-extraction, repeated": {
+     "meaning_right": 24,
+     "meaning_gold": 26,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 33,
+     "rules_gold": 35,
+     "rules_out": 34,
+     "clash_found": 7,
+     "clash_gold": 7,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 7,
+     "cost": 0.1743
+    },
+    "scenario test, blind re-extraction": {
+     "meaning_right": 24,
+     "meaning_gold": 26,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 33,
+     "rules_gold": 35,
+     "rules_out": 34,
+     "clash_found": 7,
+     "clash_gold": 7,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1248
+    },
+    "two extractions, disagreements adjudicated": {
+     "meaning_right": 24,
+     "meaning_gold": 26,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 33,
+     "rules_gold": 35,
+     "rules_out": 34,
+     "clash_found": 7,
+     "clash_gold": 7,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1224
+    },
+    "three extractions, majority vote": {
+     "meaning_right": 24,
+     "meaning_gold": 26,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 33,
+     "rules_gold": 35,
+     "rules_out": 34,
+     "clash_found": 7,
+     "clash_gold": 7,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1411
+    }
+   },
+   "detect": {
+    "reviewer": {
+     "flagged": 2,
+     "wrong": 1,
+     "hit": 0
+    },
+    "solver scenarios": {
+     "flagged": 7,
+     "wrong": 1,
+     "hit": 1
+    },
+    "two extractions disagree": {
+     "flagged": 3,
+     "wrong": 1,
+     "hit": 0
+    }
+   }
+  }
+ },
+ {
+  "doc": "robots",
+  "rep": 2,
+  "unreadable": {
+   "e1": 0,
+   "e2": 0,
+   "e3": 0,
+   "narrow": 0,
+   "patch": 0,
+   "blind": 0,
+   "blind1": 0,
+   "blind2": 0,
+   "blind_z": 0
+  },
+  "questions": 54,
+  "unanswered": 0,
+  "spent": 0.3714,
+  "as written": {
+   "arms": {
+    "narrow format": {
+     "meaning_right": 23,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 6,
+     "rules_right": 30,
+     "rules_gold": 36,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 7,
+     "clash_out": 25,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S11",
+      "S15",
+      "S32",
+      "S34",
+      "S36",
+      "S6"
+     ],
+     "fixed": 1,
+     "broke": 3,
+     "calls": 1,
+     "cost": 0.0443
+    },
+    "single extraction": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 32,
+     "rules_gold": 36,
+     "rules_out": 32,
+     "clash_found": 5,
+     "clash_gold": 7,
+     "clash_out": 24,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S11",
+      "S20",
+      "S32",
+      "S36"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 1,
+     "cost": 0.0458
+    },
+    "review, extractor patches": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 33,
+     "rules_gold": 36,
+     "rules_out": 33,
+     "clash_found": 5,
+     "clash_gold": 7,
+     "clash_out": 27,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S11",
+      "S32",
+      "S36"
+     ],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1083
+    },
+    "review, blind re-extraction": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 33,
+     "rules_gold": 36,
+     "rules_out": 33,
+     "clash_found": 5,
+     "clash_gold": 7,
+     "clash_out": 27,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S11",
+      "S32",
+      "S36"
+     ],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.0976
+    },
+    "review, blind re-extraction, repeated": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 33,
+     "rules_gold": 36,
+     "rules_out": 33,
+     "clash_found": 5,
+     "clash_gold": 7,
+     "clash_out": 27,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S11",
+      "S32",
+      "S36"
+     ],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 7,
+     "cost": 0.1642
+    },
+    "scenario test, blind re-extraction": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 32,
+     "rules_gold": 36,
+     "rules_out": 32,
+     "clash_found": 5,
+     "clash_gold": 7,
+     "clash_out": 24,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S11",
+      "S20",
+      "S32",
+      "S36"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.0918
+    },
+    "two extractions, disagreements adjudicated": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 32,
+     "rules_gold": 36,
+     "rules_out": 32,
+     "clash_found": 5,
+     "clash_gold": 7,
+     "clash_out": 24,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S11",
+      "S20",
+      "S32",
+      "S36"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 2,
+     "cost": 0.091
+    },
+    "three extractions, majority vote": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 32,
+     "rules_gold": 36,
+     "rules_out": 32,
+     "clash_found": 5,
+     "clash_gold": 7,
+     "clash_out": 17,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S11",
+      "S20",
+      "S32",
+      "S36"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1343
+    }
+   },
+   "detect": {
+    "reviewer": {
+     "flagged": 3,
+     "wrong": 4,
+     "hit": 1
+    },
+    "solver scenarios": {
+     "flagged": 1,
+     "wrong": 4,
+     "hit": 0
+    },
+    "two extractions disagree": {
+     "flagged": 0,
+     "wrong": 4,
+     "hit": 0
+    }
+   }
+  },
+  "adjusted": {
+   "arms": {
+    "narrow format": {
+     "meaning_right": 24,
+     "meaning_gold": 27,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 30,
+     "rules_gold": 33,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 5,
+     "clash_out": 25,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S15",
+      "S34",
+      "S6"
+     ],
+     "fixed": 1,
+     "broke": 3,
+     "calls": 1,
+     "cost": 0.0443
+    },
+    "single extraction": {
+     "meaning_right": 26,
+     "meaning_gold": 27,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 32,
+     "rules_gold": 33,
+     "rules_out": 32,
+     "clash_found": 5,
+     "clash_gold": 5,
+     "clash_out": 24,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S20"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 1,
+     "cost": 0.0458
+    },
+    "review, extractor patches": {
+     "meaning_right": 27,
+     "meaning_gold": 27,
+     "meaning_wrong_or_extra": 0,
+     "rules_right": 33,
+     "rules_gold": 33,
+     "rules_out": 33,
+     "clash_found": 5,
+     "clash_gold": 5,
+     "clash_out": 27,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1083
+    },
+    "review, blind re-extraction": {
+     "meaning_right": 27,
+     "meaning_gold": 27,
+     "meaning_wrong_or_extra": 0,
+     "rules_right": 33,
+     "rules_gold": 33,
+     "rules_out": 33,
+     "clash_found": 5,
+     "clash_gold": 5,
+     "clash_out": 27,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.0976
+    },
+    "review, blind re-extraction, repeated": {
+     "meaning_right": 27,
+     "meaning_gold": 27,
+     "meaning_wrong_or_extra": 0,
+     "rules_right": 33,
+     "rules_gold": 33,
+     "rules_out": 33,
+     "clash_found": 5,
+     "clash_gold": 5,
+     "clash_out": 27,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 7,
+     "cost": 0.1642
+    },
+    "scenario test, blind re-extraction": {
+     "meaning_right": 26,
+     "meaning_gold": 27,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 32,
+     "rules_gold": 33,
+     "rules_out": 32,
+     "clash_found": 5,
+     "clash_gold": 5,
+     "clash_out": 24,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S20"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.0918
+    },
+    "two extractions, disagreements adjudicated": {
+     "meaning_right": 26,
+     "meaning_gold": 27,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 32,
+     "rules_gold": 33,
+     "rules_out": 32,
+     "clash_found": 5,
+     "clash_gold": 5,
+     "clash_out": 24,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S20"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 2,
+     "cost": 0.091
+    },
+    "three extractions, majority vote": {
+     "meaning_right": 26,
+     "meaning_gold": 27,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 32,
+     "rules_gold": 33,
+     "rules_out": 32,
+     "clash_found": 5,
+     "clash_gold": 5,
+     "clash_out": 17,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S20"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1343
+    }
+   },
+   "detect": {
+    "reviewer": {
+     "flagged": 3,
+     "wrong": 1,
+     "hit": 1
+    },
+    "solver scenarios": {
+     "flagged": 1,
+     "wrong": 1,
+     "hit": 0
+    },
+    "two extractions disagree": {
+     "flagged": 0,
+     "wrong": 1,
+     "hit": 0
+    }
+   }
+  }
+ },
+ {
+  "doc": "permits",
+  "rep": 2,
+  "unreadable": {
+   "e1": 0,
+   "e2": 0,
+   "e3": 0,
+   "narrow": 0,
+   "patch": 0,
+   "blind": 0,
+   "blind1": 0,
+   "blind2": 0,
+   "blind_z": 0,
+   "adjudicate": 0
+  },
+  "questions": 46,
+  "unanswered": 0,
+  "spent": 0.4101,
+  "as written": {
+   "arms": {
+    "narrow format": {
+     "meaning_right": 26,
+     "meaning_gold": 30,
+     "meaning_wrong_or_extra": 4,
+     "rules_right": 28,
+     "rules_gold": 32,
+     "rules_out": 29,
+     "clash_found": 3,
+     "clash_gold": 4,
+     "clash_out": 3,
+     "cited_found": 3,
+     "cited_out": 3,
+     "wrong_sentences": [
+      "S12",
+      "S14",
+      "S19",
+      "S6"
+     ],
+     "fixed": 0,
+     "broke": 2,
+     "calls": 1,
+     "cost": 0.0457
+    },
+    "single extraction": {
+     "meaning_right": 28,
+     "meaning_gold": 30,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 30,
+     "rules_gold": 32,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S12",
+      "S6"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 1,
+     "cost": 0.0513
+    },
+    "review, extractor patches": {
+     "meaning_right": 27,
+     "meaning_gold": 30,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 29,
+     "rules_gold": 32,
+     "rules_out": 30,
+     "clash_found": 3,
+     "clash_gold": 4,
+     "clash_out": 3,
+     "cited_found": 3,
+     "cited_out": 3,
+     "wrong_sentences": [
+      "S12",
+      "S14",
+      "S6"
+     ],
+     "fixed": 0,
+     "broke": 1,
+     "calls": 3,
+     "cost": 0.1158
+    },
+    "review, blind re-extraction": {
+     "meaning_right": 28,
+     "meaning_gold": 30,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 30,
+     "rules_gold": 32,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S12",
+      "S6"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1034
+    },
+    "review, blind re-extraction, repeated": {
+     "meaning_right": 28,
+     "meaning_gold": 30,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 30,
+     "rules_gold": 32,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S12",
+      "S6"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 7,
+     "cost": 0.1833
+    },
+    "scenario test, blind re-extraction": {
+     "meaning_right": 28,
+     "meaning_gold": 30,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 30,
+     "rules_gold": 32,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S12",
+      "S6"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1078
+    },
+    "two extractions, disagreements adjudicated": {
+     "meaning_right": 28,
+     "meaning_gold": 30,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 30,
+     "rules_gold": 32,
+     "rules_out": 31,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S12",
+      "S26",
+      "S6"
+     ],
+     "fixed": 0,
+     "broke": 1,
+     "calls": 3,
+     "cost": 0.1082
+    },
+    "three extractions, majority vote": {
+     "meaning_right": 28,
+     "meaning_gold": 30,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 30,
+     "rules_gold": 32,
+     "rules_out": 31,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S12",
+      "S26",
+      "S6"
+     ],
+     "fixed": 0,
+     "broke": 1,
+     "calls": 3,
+     "cost": 0.1283
+    }
+   },
+   "detect": {
+    "reviewer": {
+     "flagged": 3,
+     "wrong": 2,
+     "hit": 0
+    },
+    "solver scenarios": {
+     "flagged": 3,
+     "wrong": 2,
+     "hit": 1
+    },
+    "two extractions disagree": {
+     "flagged": 1,
+     "wrong": 2,
+     "hit": 0
+    }
+   }
+  },
+  "adjusted": {
+   "arms": {
+    "narrow format": {
+     "meaning_right": 26,
+     "meaning_gold": 28,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 28,
+     "rules_gold": 30,
+     "rules_out": 29,
+     "clash_found": 3,
+     "clash_gold": 4,
+     "clash_out": 3,
+     "cited_found": 3,
+     "cited_out": 3,
+     "wrong_sentences": [
+      "S14",
+      "S19"
+     ],
+     "fixed": 0,
+     "broke": 2,
+     "calls": 1,
+     "cost": 0.0457
+    },
+    "single extraction": {
+     "meaning_right": 28,
+     "meaning_gold": 28,
+     "meaning_wrong_or_extra": 0,
+     "rules_right": 30,
+     "rules_gold": 30,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 1,
+     "cost": 0.0513
+    },
+    "review, extractor patches": {
+     "meaning_right": 27,
+     "meaning_gold": 28,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 29,
+     "rules_gold": 30,
+     "rules_out": 30,
+     "clash_found": 3,
+     "clash_gold": 4,
+     "clash_out": 3,
+     "cited_found": 3,
+     "cited_out": 3,
+     "wrong_sentences": [
+      "S14"
+     ],
+     "fixed": 0,
+     "broke": 1,
+     "calls": 3,
+     "cost": 0.1158
+    },
+    "review, blind re-extraction": {
+     "meaning_right": 28,
+     "meaning_gold": 28,
+     "meaning_wrong_or_extra": 0,
+     "rules_right": 30,
+     "rules_gold": 30,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1034
+    },
+    "review, blind re-extraction, repeated": {
+     "meaning_right": 28,
+     "meaning_gold": 28,
+     "meaning_wrong_or_extra": 0,
+     "rules_right": 30,
+     "rules_gold": 30,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 7,
+     "cost": 0.1833
+    },
+    "scenario test, blind re-extraction": {
+     "meaning_right": 28,
+     "meaning_gold": 28,
+     "meaning_wrong_or_extra": 0,
+     "rules_right": 30,
+     "rules_gold": 30,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1078
+    },
+    "two extractions, disagreements adjudicated": {
+     "meaning_right": 28,
+     "meaning_gold": 28,
+     "meaning_wrong_or_extra": 0,
+     "rules_right": 30,
+     "rules_gold": 30,
+     "rules_out": 31,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S26"
+     ],
+     "fixed": 0,
+     "broke": 1,
+     "calls": 3,
+     "cost": 0.1082
+    },
+    "three extractions, majority vote": {
+     "meaning_right": 28,
+     "meaning_gold": 28,
+     "meaning_wrong_or_extra": 0,
+     "rules_right": 30,
+     "rules_gold": 30,
+     "rules_out": 31,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S26"
+     ],
+     "fixed": 0,
+     "broke": 1,
+     "calls": 3,
+     "cost": 0.1283
+    }
+   },
+   "detect": {
+    "reviewer": {
+     "flagged": 3,
+     "wrong": 0,
+     "hit": 0
+    },
+    "solver scenarios": {
+     "flagged": 3,
+     "wrong": 0,
+     "hit": 0
+    },
+    "two extractions disagree": {
+     "flagged": 1,
+     "wrong": 0,
+     "hit": 0
+    }
+   }
+  }
+ },
+ {
+  "doc": "vet",
+  "rep": 3,
+  "unreadable": {
+   "e1": 0,
+   "e2": 0,
+   "e3": 0,
+   "narrow": 0,
+   "patch": 0,
+   "blind": 0,
+   "blind1": 0,
+   "blind2": 0,
+   "blind_z": 0
+  },
+  "questions": 55,
+  "unanswered": 0,
+  "spent": 0.4335,
+  "as written": {
+   "arms": {
+    "narrow format": {
+     "meaning_right": 22,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 7,
+     "rules_right": 31,
+     "rules_gold": 38,
+     "rules_out": 34,
+     "clash_found": 5,
+     "clash_gold": 9,
+     "clash_out": 5,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S18",
+      "S19",
+      "S23",
+      "S33",
+      "S4",
+      "S8"
+     ],
+     "fixed": 0,
+     "broke": 4,
+     "calls": 1,
+     "cost": 0.0526
+    },
+    "single extraction": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 35,
+     "rules_gold": 38,
+     "rules_out": 37,
+     "clash_found": 7,
+     "clash_gold": 9,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23",
+      "S8"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 1,
+     "cost": 0.0428
+    },
+    "review, extractor patches": {
+     "meaning_right": 25,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 4,
+     "rules_right": 34,
+     "rules_gold": 38,
+     "rules_out": 36,
+     "clash_found": 7,
+     "clash_gold": 9,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S22",
+      "S23",
+      "S8"
+     ],
+     "fixed": 0,
+     "broke": 1,
+     "calls": 3,
+     "cost": 0.1234
+    },
+    "review, blind re-extraction": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 35,
+     "rules_gold": 38,
+     "rules_out": 37,
+     "clash_found": 7,
+     "clash_gold": 9,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23",
+      "S8"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1105
+    },
+    "review, blind re-extraction, repeated": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 35,
+     "rules_gold": 38,
+     "rules_out": 37,
+     "clash_found": 7,
+     "clash_gold": 9,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23",
+      "S8"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 7,
+     "cost": 0.1901
+    },
+    "scenario test, blind re-extraction": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 35,
+     "rules_gold": 38,
+     "rules_out": 37,
+     "clash_found": 7,
+     "clash_gold": 9,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23",
+      "S8"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.115
+    },
+    "two extractions, disagreements adjudicated": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 35,
+     "rules_gold": 38,
+     "rules_out": 37,
+     "clash_found": 7,
+     "clash_gold": 9,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23",
+      "S8"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 2,
+     "cost": 0.0872
+    },
+    "three extractions, majority vote": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 35,
+     "rules_gold": 38,
+     "rules_out": 37,
+     "clash_found": 7,
+     "clash_gold": 9,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23",
+      "S8"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.13
+    }
+   },
+   "detect": {
+    "reviewer": {
+     "flagged": 4,
+     "wrong": 2,
+     "hit": 0
+    },
+    "solver scenarios": {
+     "flagged": 8,
+     "wrong": 2,
+     "hit": 1
+    },
+    "two extractions disagree": {
+     "flagged": 0,
+     "wrong": 2,
+     "hit": 0
+    }
+   }
+  },
+  "adjusted": {
+   "arms": {
+    "narrow format": {
+     "meaning_right": 21,
+     "meaning_gold": 26,
+     "meaning_wrong_or_extra": 5,
+     "rules_right": 30,
+     "rules_gold": 35,
+     "rules_out": 32,
+     "clash_found": 5,
+     "clash_gold": 7,
+     "clash_out": 5,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S19",
+      "S23",
+      "S33",
+      "S4"
+     ],
+     "fixed": 0,
+     "broke": 3,
+     "calls": 1,
+     "cost": 0.0526
+    },
+    "single extraction": {
+     "meaning_right": 24,
+     "meaning_gold": 26,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 33,
+     "rules_gold": 35,
+     "rules_out": 34,
+     "clash_found": 7,
+     "clash_gold": 7,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 1,
+     "cost": 0.0428
+    },
+    "review, extractor patches": {
+     "meaning_right": 23,
+     "meaning_gold": 26,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 32,
+     "rules_gold": 35,
+     "rules_out": 33,
+     "clash_found": 7,
+     "clash_gold": 7,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S22",
+      "S23"
+     ],
+     "fixed": 0,
+     "broke": 1,
+     "calls": 3,
+     "cost": 0.1234
+    },
+    "review, blind re-extraction": {
+     "meaning_right": 24,
+     "meaning_gold": 26,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 33,
+     "rules_gold": 35,
+     "rules_out": 34,
+     "clash_found": 7,
+     "clash_gold": 7,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1105
+    },
+    "review, blind re-extraction, repeated": {
+     "meaning_right": 24,
+     "meaning_gold": 26,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 33,
+     "rules_gold": 35,
+     "rules_out": 34,
+     "clash_found": 7,
+     "clash_gold": 7,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 7,
+     "cost": 0.1901
+    },
+    "scenario test, blind re-extraction": {
+     "meaning_right": 24,
+     "meaning_gold": 26,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 33,
+     "rules_gold": 35,
+     "rules_out": 34,
+     "clash_found": 7,
+     "clash_gold": 7,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.115
+    },
+    "two extractions, disagreements adjudicated": {
+     "meaning_right": 24,
+     "meaning_gold": 26,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 33,
+     "rules_gold": 35,
+     "rules_out": 34,
+     "clash_found": 7,
+     "clash_gold": 7,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 2,
+     "cost": 0.0872
+    },
+    "three extractions, majority vote": {
+     "meaning_right": 24,
+     "meaning_gold": 26,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 33,
+     "rules_gold": 35,
+     "rules_out": 34,
+     "clash_found": 7,
+     "clash_gold": 7,
+     "clash_out": 7,
+     "cited_found": 7,
+     "cited_out": 7,
+     "wrong_sentences": [
+      "S23"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.13
+    }
+   },
+   "detect": {
+    "reviewer": {
+     "flagged": 4,
+     "wrong": 1,
+     "hit": 0
+    },
+    "solver scenarios": {
+     "flagged": 8,
+     "wrong": 1,
+     "hit": 1
+    },
+    "two extractions disagree": {
+     "flagged": 0,
+     "wrong": 1,
+     "hit": 0
+    }
+   }
+  }
+ },
+ {
+  "doc": "robots",
+  "rep": 3,
+  "unreadable": {
+   "e1": 0,
+   "e2": 0,
+   "e3": 0,
+   "narrow": 0,
+   "patch": 0,
+   "blind": 0,
+   "blind1": 0,
+   "blind2": 0,
+   "blind_z": 0
+  },
+  "questions": 54,
+  "unanswered": 0,
+  "spent": 0.3788,
+  "as written": {
+   "arms": {
+    "narrow format": {
+     "meaning_right": 23,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 6,
+     "rules_right": 30,
+     "rules_gold": 36,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 7,
+     "clash_out": 24,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S11",
+      "S15",
+      "S32",
+      "S34",
+      "S36",
+      "S6"
+     ],
+     "fixed": 1,
+     "broke": 3,
+     "calls": 1,
+     "cost": 0.0458
+    },
+    "single extraction": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 32,
+     "rules_gold": 36,
+     "rules_out": 32,
+     "clash_found": 5,
+     "clash_gold": 7,
+     "clash_out": 24,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S11",
+      "S20",
+      "S32",
+      "S36"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 1,
+     "cost": 0.0482
+    },
+    "review, extractor patches": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 33,
+     "rules_gold": 36,
+     "rules_out": 33,
+     "clash_found": 5,
+     "clash_gold": 7,
+     "clash_out": 27,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S11",
+      "S32",
+      "S36"
+     ],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1085
+    },
+    "review, blind re-extraction": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 33,
+     "rules_gold": 36,
+     "rules_out": 33,
+     "clash_found": 5,
+     "clash_gold": 7,
+     "clash_out": 27,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S11",
+      "S32",
+      "S36"
+     ],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.0976
+    },
+    "review, blind re-extraction, repeated": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 33,
+     "rules_gold": 36,
+     "rules_out": 33,
+     "clash_found": 5,
+     "clash_gold": 7,
+     "clash_out": 27,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S11",
+      "S32",
+      "S36"
+     ],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 7,
+     "cost": 0.1636
+    },
+    "scenario test, blind re-extraction": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 32,
+     "rules_gold": 36,
+     "rules_out": 32,
+     "clash_found": 5,
+     "clash_gold": 7,
+     "clash_out": 24,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S11",
+      "S20",
+      "S32",
+      "S36"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.0967
+    },
+    "two extractions, disagreements adjudicated": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 32,
+     "rules_gold": 36,
+     "rules_out": 32,
+     "clash_found": 5,
+     "clash_gold": 7,
+     "clash_out": 24,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S11",
+      "S20",
+      "S32",
+      "S36"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 2,
+     "cost": 0.0948
+    },
+    "three extractions, majority vote": {
+     "meaning_right": 26,
+     "meaning_gold": 29,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 32,
+     "rules_gold": 36,
+     "rules_out": 32,
+     "clash_found": 5,
+     "clash_gold": 7,
+     "clash_out": 22,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S11",
+      "S20",
+      "S32",
+      "S36"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1411
+    }
+   },
+   "detect": {
+    "reviewer": {
+     "flagged": 3,
+     "wrong": 4,
+     "hit": 1
+    },
+    "solver scenarios": {
+     "flagged": 1,
+     "wrong": 4,
+     "hit": 0
+    },
+    "two extractions disagree": {
+     "flagged": 0,
+     "wrong": 4,
+     "hit": 0
+    }
+   }
+  },
+  "adjusted": {
+   "arms": {
+    "narrow format": {
+     "meaning_right": 24,
+     "meaning_gold": 27,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 30,
+     "rules_gold": 33,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 5,
+     "clash_out": 24,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S15",
+      "S34",
+      "S6"
+     ],
+     "fixed": 1,
+     "broke": 3,
+     "calls": 1,
+     "cost": 0.0458
+    },
+    "single extraction": {
+     "meaning_right": 26,
+     "meaning_gold": 27,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 32,
+     "rules_gold": 33,
+     "rules_out": 32,
+     "clash_found": 5,
+     "clash_gold": 5,
+     "clash_out": 24,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S20"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 1,
+     "cost": 0.0482
+    },
+    "review, extractor patches": {
+     "meaning_right": 27,
+     "meaning_gold": 27,
+     "meaning_wrong_or_extra": 0,
+     "rules_right": 33,
+     "rules_gold": 33,
+     "rules_out": 33,
+     "clash_found": 5,
+     "clash_gold": 5,
+     "clash_out": 27,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1085
+    },
+    "review, blind re-extraction": {
+     "meaning_right": 27,
+     "meaning_gold": 27,
+     "meaning_wrong_or_extra": 0,
+     "rules_right": 33,
+     "rules_gold": 33,
+     "rules_out": 33,
+     "clash_found": 5,
+     "clash_gold": 5,
+     "clash_out": 27,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.0976
+    },
+    "review, blind re-extraction, repeated": {
+     "meaning_right": 27,
+     "meaning_gold": 27,
+     "meaning_wrong_or_extra": 0,
+     "rules_right": 33,
+     "rules_gold": 33,
+     "rules_out": 33,
+     "clash_found": 5,
+     "clash_gold": 5,
+     "clash_out": 27,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 7,
+     "cost": 0.1636
+    },
+    "scenario test, blind re-extraction": {
+     "meaning_right": 26,
+     "meaning_gold": 27,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 32,
+     "rules_gold": 33,
+     "rules_out": 32,
+     "clash_found": 5,
+     "clash_gold": 5,
+     "clash_out": 24,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S20"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.0967
+    },
+    "two extractions, disagreements adjudicated": {
+     "meaning_right": 26,
+     "meaning_gold": 27,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 32,
+     "rules_gold": 33,
+     "rules_out": 32,
+     "clash_found": 5,
+     "clash_gold": 5,
+     "clash_out": 24,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S20"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 2,
+     "cost": 0.0948
+    },
+    "three extractions, majority vote": {
+     "meaning_right": 26,
+     "meaning_gold": 27,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 32,
+     "rules_gold": 33,
+     "rules_out": 32,
+     "clash_found": 5,
+     "clash_gold": 5,
+     "clash_out": 22,
+     "cited_found": 5,
+     "cited_out": 5,
+     "wrong_sentences": [
+      "S20"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1411
+    }
+   },
+   "detect": {
+    "reviewer": {
+     "flagged": 3,
+     "wrong": 1,
+     "hit": 1
+    },
+    "solver scenarios": {
+     "flagged": 1,
+     "wrong": 1,
+     "hit": 0
+    },
+    "two extractions disagree": {
+     "flagged": 0,
+     "wrong": 1,
+     "hit": 0
+    }
+   }
+  }
+ },
+ {
+  "doc": "permits",
+  "rep": 3,
+  "unreadable": {
+   "e1": 0,
+   "e2": 0,
+   "e3": 0,
+   "narrow": 0,
+   "patch": 0,
+   "blind": 0,
+   "blind1": 0,
+   "blind2": 0,
+   "blind_z": 0,
+   "adjudicate": 0
+  },
+  "questions": 48,
+  "unanswered": 0,
+  "spent": 0.4132,
+  "as written": {
+   "arms": {
+    "narrow format": {
+     "meaning_right": 26,
+     "meaning_gold": 30,
+     "meaning_wrong_or_extra": 4,
+     "rules_right": 28,
+     "rules_gold": 32,
+     "rules_out": 29,
+     "clash_found": 3,
+     "clash_gold": 4,
+     "clash_out": 3,
+     "cited_found": 3,
+     "cited_out": 3,
+     "wrong_sentences": [
+      "S12",
+      "S14",
+      "S19",
+      "S6"
+     ],
+     "fixed": 2,
+     "broke": 2,
+     "calls": 1,
+     "cost": 0.044
+    },
+    "single extraction": {
+     "meaning_right": 27,
+     "meaning_gold": 30,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 29,
+     "rules_gold": 32,
+     "rules_out": 31,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S12",
+      "S26",
+      "S28",
+      "S6"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 1,
+     "cost": 0.0372
+    },
+    "review, extractor patches": {
+     "meaning_right": 26,
+     "meaning_gold": 30,
+     "meaning_wrong_or_extra": 4,
+     "rules_right": 28,
+     "rules_gold": 32,
+     "rules_out": 31,
+     "clash_found": 3,
+     "clash_gold": 4,
+     "clash_out": 3,
+     "cited_found": 3,
+     "cited_out": 3,
+     "wrong_sentences": [
+      "S12",
+      "S14",
+      "S26",
+      "S28",
+      "S6"
+     ],
+     "fixed": 0,
+     "broke": 1,
+     "calls": 3,
+     "cost": 0.1052
+    },
+    "review, blind re-extraction": {
+     "meaning_right": 27,
+     "meaning_gold": 30,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 29,
+     "rules_gold": 32,
+     "rules_out": 31,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S12",
+      "S26",
+      "S28",
+      "S6"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.0905
+    },
+    "review, blind re-extraction, repeated": {
+     "meaning_right": 27,
+     "meaning_gold": 30,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 29,
+     "rules_gold": 32,
+     "rules_out": 31,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S12",
+      "S26",
+      "S28",
+      "S6"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 7,
+     "cost": 0.1684
+    },
+    "scenario test, blind re-extraction": {
+     "meaning_right": 27,
+     "meaning_gold": 30,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 29,
+     "rules_gold": 32,
+     "rules_out": 31,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S12",
+      "S26",
+      "S28",
+      "S6"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1012
+    },
+    "two extractions, disagreements adjudicated": {
+     "meaning_right": 27,
+     "meaning_gold": 30,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 29,
+     "rules_gold": 32,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S12",
+      "S28",
+      "S6"
+     ],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1025
+    },
+    "three extractions, majority vote": {
+     "meaning_right": 27,
+     "meaning_gold": 30,
+     "meaning_wrong_or_extra": 3,
+     "rules_right": 29,
+     "rules_gold": 32,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S12",
+      "S28",
+      "S6"
+     ],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1205
+    }
+   },
+   "detect": {
+    "reviewer": {
+     "flagged": 3,
+     "wrong": 4,
+     "hit": 0
+    },
+    "solver scenarios": {
+     "flagged": 6,
+     "wrong": 4,
+     "hit": 2
+    },
+    "two extractions disagree": {
+     "flagged": 2,
+     "wrong": 4,
+     "hit": 1
+    }
+   }
+  },
+  "adjusted": {
+   "arms": {
+    "narrow format": {
+     "meaning_right": 26,
+     "meaning_gold": 28,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 28,
+     "rules_gold": 30,
+     "rules_out": 29,
+     "clash_found": 3,
+     "clash_gold": 4,
+     "clash_out": 3,
+     "cited_found": 3,
+     "cited_out": 3,
+     "wrong_sentences": [
+      "S14",
+      "S19"
+     ],
+     "fixed": 2,
+     "broke": 2,
+     "calls": 1,
+     "cost": 0.044
+    },
+    "single extraction": {
+     "meaning_right": 27,
+     "meaning_gold": 28,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 29,
+     "rules_gold": 30,
+     "rules_out": 31,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S26",
+      "S28"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 1,
+     "cost": 0.0372
+    },
+    "review, extractor patches": {
+     "meaning_right": 26,
+     "meaning_gold": 28,
+     "meaning_wrong_or_extra": 2,
+     "rules_right": 28,
+     "rules_gold": 30,
+     "rules_out": 31,
+     "clash_found": 3,
+     "clash_gold": 4,
+     "clash_out": 3,
+     "cited_found": 3,
+     "cited_out": 3,
+     "wrong_sentences": [
+      "S14",
+      "S26",
+      "S28"
+     ],
+     "fixed": 0,
+     "broke": 1,
+     "calls": 3,
+     "cost": 0.1052
+    },
+    "review, blind re-extraction": {
+     "meaning_right": 27,
+     "meaning_gold": 28,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 29,
+     "rules_gold": 30,
+     "rules_out": 31,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S26",
+      "S28"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.0905
+    },
+    "review, blind re-extraction, repeated": {
+     "meaning_right": 27,
+     "meaning_gold": 28,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 29,
+     "rules_gold": 30,
+     "rules_out": 31,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S26",
+      "S28"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 7,
+     "cost": 0.1684
+    },
+    "scenario test, blind re-extraction": {
+     "meaning_right": 27,
+     "meaning_gold": 28,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 29,
+     "rules_gold": 30,
+     "rules_out": 31,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S26",
+      "S28"
+     ],
+     "fixed": 0,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1012
+    },
+    "two extractions, disagreements adjudicated": {
+     "meaning_right": 27,
+     "meaning_gold": 28,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 29,
+     "rules_gold": 30,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S28"
+     ],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1025
+    },
+    "three extractions, majority vote": {
+     "meaning_right": 27,
+     "meaning_gold": 28,
+     "meaning_wrong_or_extra": 1,
+     "rules_right": 29,
+     "rules_gold": 30,
+     "rules_out": 30,
+     "clash_found": 4,
+     "clash_gold": 4,
+     "clash_out": 4,
+     "cited_found": 4,
+     "cited_out": 4,
+     "wrong_sentences": [
+      "S28"
+     ],
+     "fixed": 1,
+     "broke": 0,
+     "calls": 3,
+     "cost": 0.1205
+    }
+   },
+   "detect": {
+    "reviewer": {
+     "flagged": 3,
+     "wrong": 2,
+     "hit": 0
+    },
+    "solver scenarios": {
+     "flagged": 6,
+     "wrong": 2,
+     "hit": 1
+    },
+    "two extractions disagree": {
+     "flagged": 2,
+     "wrong": 2,
+     "hit": 1
+    }
+   }
+  }
+ }
+]

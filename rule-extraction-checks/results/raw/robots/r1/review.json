@@ -1,0 +1,5 @@
+{
+ "text": "S8 ; Missing relation \"L ; charge ; move ; S8\": the sentence says a trip to the charger counts as moving the robot, so charging clashes with the bans on moving.\nS17 ; Missing relation \"L ; reroute ; move ; assumed\": rerouting drives the robot, so a clash with the bans on moving (S7, S32) depends on it.\nS20 ; Missing rule \"S20 ; must ; halt ; fire_alarm ; -\": the text says Marshal moves robots clear of the exits and then stops them, but only the evacuation was encoded.\nS21 ; Missing relation \"L ; evacuate_exits ; move ; S21\": the sentence says moving a robot clear of an exit is moving it, so evacuation clashes with the bans on moving (S7, S32).\nS29 ; Missing relation \"L ; dock ; move ; assumed\": sending a robot to the dock moves it, so a clash with the bans on moving (S7, S32) depends on it.",
+ "cost": 0.04094,
+ "output_tokens": 2348
+}
