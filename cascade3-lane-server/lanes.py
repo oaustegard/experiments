@@ -83,6 +83,7 @@ image = (
                   "for i in $(seq 0 31); do useradd --no-create-home --groups lanes lane$i; done")
     .env({"VLLM_USE_DEEP_GEMM": "0"})
     .add_local_dir(Path(__file__).resolve().parent / "pi_ext", "/opt/pi-ext")
+    .add_local_file(Path(__file__).resolve().parent / "lane_agent.py", "/opt/lane-agent/lane_agent.py")
 )
 front_image = modal.Image.debian_slim(python_version="3.12").apt_install("git").pip_install("mcp>=2.2,<3")
 
@@ -267,6 +268,99 @@ TEST_PATH = re.compile(
 
 def is_test_path(path):
     return bool(TEST_PATH.search(path))
+
+
+AGENT = "/opt/lane-agent/lane_agent.py"
+# lane_agent.py's first message: the wording of mini-swe-agent 2.1.0's benchmark config (MIT), the harness
+# NVIDIA measured this model with, with the role's own rules and a submit step that needs no patch file.
+AGENT_PROMPT = """\
+<pr_description>
+Consider the following PR description:
+{task}
+</pr_description>
+{context}
+<instructions>
+# Task Instructions
+
+## Overview
+
+You're a software engineer interacting continuously with a computer by submitting commands.
+{overview}
+<IMPORTANT>This is an interactive process where you will think and issue AT LEAST ONE command, see the result, then think and issue your next command(s).</important>
+
+For each response:
+
+1. Include a THOUGHT section explaining your reasoning and what you're trying to accomplish
+2. Provide one or more bash tool calls to execute
+
+## Important Boundaries
+
+{rules}
+
+## Recommended Workflow
+
+{workflow}
+
+## Command Execution Rules
+
+- Your response MUST include AT LEAST ONE bash tool call. You can make MULTIPLE tool calls in a single response when the commands are independent (e.g., searching multiple files, reading different parts of the codebase).
+- Directory or environment variable changes are not persistent. Every action is executed in a new subshell, in the repository root.
+- Always use non-interactive flags (-y, -f) for commands. Avoid interactive tools like vi, nano, or any that require user input.
+- If a tool isn't available, you can install it. Put scratch files in $HOME, outside the repository.
+
+## Submission
+
+{submission}
+You CANNOT continue working in any way on this task after submitting.
+</instructions>"""
+CODE_SUBMIT = """\
+When you've completed your work, submit it with this command, on its own, with one sentence in place of SUMMARY:
+
+```bash
+echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && echo 'SUMMARY'
+```
+
+Your working tree is the result. Do NOT commit, and remove any scratch file you left in the repository."""
+REPORT_SUBMIT = """\
+When you're done, write your report to $HOME/report.md and check it. Then submit it with this command, on its own:
+
+```bash
+echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat $HOME/report.md
+```
+"""
+CODE_FLOW = """\
+1. Analyze the codebase by finding and reading relevant files
+2. Edit the source code to do the task
+3. Run the code or its tests, and fix what fails
+4. Test edge cases to ensure your change is robust"""
+
+
+def agent_prompt(role, task, context="", check=""):
+    """The first message for lane_agent.py. Roles other than implement keep the rules of their pi template."""
+    if role == "implement":
+        rules = ("- MODIFY: only the files the task needs. Make the smallest change that does all of it\n"
+                 "- DO NOT MODIFY: files the task tells you to leave alone, or existing tests, unless the task asks for it")
+        flow, submission = CODE_FLOW, CODE_SUBMIT
+        overview = ("You'll be helping implement necessary changes to meet requirements in the PR description. Your task is "
+                    "specifically to make changes to files in the current directory in a way that is general and consistent with the codebase.")
+        if check:
+            flow += ("\n\nAn acceptance check decides whether the work is accepted. It runs by itself after a command that changes "
+                     f"files, and its outcome is added to the output. The check is:\n\n```bash\n{check}\n```")
+    else:
+        t = ROLES[role]["template"]
+        overview = t.splitlines()[0]
+        rules = t[t.index("Rules:\n") + 7:].replace(PARTS_RULE + "\n", "").replace("End your final message", "End your report").strip()
+        reports = ROLES[role]["writes"] == "none"
+        submission = REPORT_SUBMIT if reports else CODE_SUBMIT.replace("'SUMMARY'", "'RESULT: <pass|fail|none> - SUMMARY'")
+        flow = "1. Read the relevant files\n2. Do the work, running commands to check what you think" + ("\n3. Write the report" if reports else "")
+    out = AGENT_PROMPT.replace("{overview}", overview).replace("{rules}", rules).replace("{workflow}", flow).replace("{submission}", submission)
+    return out.replace("{context}", f"\n{context}\n" if context else "").replace("{task}", task)
+
+
+def agent_thinking(thinking):
+    """lane_agent.py's --thinking for start_tasks' thinking argument."""
+    level = str(thinking).strip().lower()
+    return {"false": "off", "off": "off", "on": "on", "high": "on"}.get(level, "auto")
 
 
 def build_prompt(role, task, context="", template=None):
@@ -660,10 +754,14 @@ class Lanes:
                 # extra_groups always: left out, a lane keeps the supplementary groups of root
                 as_user = {"user": user, "group": user, "extra_groups": ["lanes"] if spec.get("team") else [],
                            "umask": 0o002 if spec.get("team") else 0o022}
-                cmd = ["pi", "--mode", "json", "--no-session", "-e", f"{EXT_DIR}/lane_ext.js",
-                       "--provider", "lane", "--model", "nemotron-cascade-3",
-                       "--thinking", thinking_level(spec.get("thinking", True)), "--tools", tools,
-                       build_prompt(role, task, context)]
+                if spec.get("agent") == "pi":
+                    cmd = ["pi", "--mode", "json", "--no-session", "-e", f"{EXT_DIR}/lane_ext.js",
+                           "--provider", "lane", "--model", "nemotron-cascade-3",
+                           "--thinking", thinking_level(spec.get("thinking", True)), "--tools", tools,
+                           build_prompt(role, task, context)]
+                else:
+                    cmd = ["python3", AGENT, "--thinking", agent_thinking(spec.get("thinking", True)),
+                           agent_prompt(role, task, context, gate)]
                 p = await asyncio.create_subprocess_exec(*cmd, cwd=cwd, env=env, **as_user,
                                                          stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
                                                          start_new_session=True)
@@ -916,6 +1014,38 @@ def queued_record(spec):
             "role": spec.get("role") or "implement", "target": spec.get("target") or "", "started": spec["started"]}
 
 
+async def settle(job_id, job, get, put, outcome):
+    """A job still marked running whose Modal call is over was lost with its container (stopped, crashed or
+    out of memory), and nobody else will ever update its row: record that, so a caller does not wait forever.
+    `outcome(call_id)` is "running", "done" or an error text; None when it cannot be told."""
+    if not job or job.get("status") not in ("queued", "running"):
+        return job
+    call_id = await get(f"call:{job_id}")
+    state = await outcome(call_id) if call_id else None
+    if state in (None, "running"):
+        return job
+    job = await get(job_id) or job  # it may have finished between the two reads
+    if job.get("status") in ("queued", "running"):
+        why = "" if state == "done" else f": {state}"
+        job = job | {"status": "error", "error": f"the GPU container ended before this job did{why}. Start it again."}
+        await put(job_id, job)
+    return job
+
+
+async def call_outcome(call_id):
+    try:
+        await modal.FunctionCall.from_id(call_id).get.aio(timeout=0)
+        return "done"
+    except (TimeoutError, modal.exception.TimeoutError):
+        return "running"
+    except modal.exception.OutputExpiredError:
+        return "done"
+    except (modal.exception.ConnectionError, modal.exception.InternalError):
+        return None
+    except Exception as e:  # noqa: BLE001 -- the call's own failure is raised here, whatever its type
+        return repr(e)[:300]
+
+
 def resolve_target(target, repo, ref, lookup):
     """Turn start_tasks' target into the fields a lane needs. A 12-hex target names a lane job
     (`lookup` returns its record, or None); anything else is a git ref in `repo`.
@@ -1065,7 +1195,9 @@ def front():
             await jobs_dict.put.aio(j["job_id"], queued_record(j))
         index = await jobs_dict.get.aio("__index__", default=[])
         await jobs_dict.put.aio("__index__", (index + [j["job_id"] for j in jobs])[-500:])
-        await worker.run_batch.spawn.aio(jobs)
+        call = await worker.run_batch.spawn.aio(jobs)
+        for j in jobs:
+            await jobs_dict.put.aio(f"call:{j['job_id']}", call.object_id)
         return json.dumps({"job_ids": [j["job_id"] for j in jobs]})
 
     @mcp.tool()
@@ -1083,7 +1215,8 @@ def front():
         await jobs_dict.put.aio(spec["job_id"], queued_record(spec))
         index = await jobs_dict.get.aio("__index__", default=[])
         await jobs_dict.put.aio("__index__", (index + [spec["job_id"]])[-500:])
-        await worker.run_ship.spawn.aio(spec)
+        call = await worker.run_ship.spawn.aio(spec)
+        await jobs_dict.put.aio(f"call:{spec['job_id']}", call.object_id)
         return json.dumps({"job_id": spec["job_id"]})
 
     @mcp.tool()
@@ -1093,6 +1226,8 @@ def front():
         a report for read-only roles; stderr_tail and last_tool_error when a lane looks wrong)
         and the ids still running."""
         end = time.time() + min(max(wait_s, 0), 55)
+        for j in job_ids:
+            await settle(j, await jobs_dict.get.aio(j), jobs_dict.get.aio, jobs_dict.put.aio, call_outcome)
         while True:
             jobs = {j: await jobs_dict.get.aio(j) for j in job_ids}
             pending = [j for j, v in jobs.items() if v and v["status"] in ("queued", "running")]

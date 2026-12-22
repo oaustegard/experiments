@@ -18,6 +18,7 @@ reason, check tail and event log, then runs review and test roles against it.
 """
 import json
 import os
+import re
 from pathlib import Path
 
 import modal
@@ -822,14 +823,15 @@ def test_ship_chains_real_lanes_over_git(tmp_path, monkeypatch):
 
     async def fake_exec(*cmd, **kw):
         # no lane users here, and no login shell: it would source this machine's profile
-        if cmd[0] == "pi":
+        agent = cmd[:2] == ("python3", lanes.AGENT)
+        if agent:
             users.append((kw["user"], kw["extra_groups"], os.path.dirname(kw["cwd"])))
         for k in ("user", "group", "extra_groups"):
             kw.pop(k, None)
         if cmd[0] == "chown":
             cmd = ("true",)
-        elif cmd[0] == "pi":
-            cmd = (str(fake_pi), *cmd[1:])
+        elif agent:
+            cmd = (str(fake_pi), *cmd[2:])
             seen_by_lanes.append((subprocess.run(["git", "-C", kw["cwd"], "cat-file", "-e", answer]).returncode,
                                   git("remote", cwd=kw["cwd"])))
         elif cmd[:2] == ("bash", "-lc"):
@@ -893,3 +895,41 @@ def test_gate_command_that_would_run_nothing_is_empty():
     # an existing test the test lane only edited is restored but not run
     cmd = lanes.gate_command("a" * 40, ["run/new_test.mjs", "run/ui_test.mjs"], "", new=["run/new_test.mjs"])
     assert cmd.endswith("-- run/new_test.mjs run/ui_test.mjs && node --test run/new_test.mjs"), cmd
+
+
+def test_a_job_lost_with_its_container_is_reported_as_an_error():
+    import asyncio
+
+    import lanes
+
+    store = {"a": {"status": "running"}, "call:a": "fc-1", "b": {"status": "running"}, "call:b": "fc-2", "c": {"status": "done"},
+             "d": {"status": "running"}}  # d was started before call ids were kept
+
+    async def get(k):
+        return store.get(k)
+
+    async def put(k, v):
+        store[k] = v
+
+    async def outcome(call_id):
+        return {"fc-1": "RemoteError('app stopped')", "fc-2": "running"}[call_id]
+
+    for j in "abcd":
+        asyncio.run(lanes.settle(j, store[j], get, put, outcome))
+    assert store["a"]["status"] == "error" and "app stopped" in store["a"]["error"]
+    assert [store[j]["status"] for j in "bcd"] == ["running", "done", "running"]
+
+
+def test_agent_prompts_carry_the_task_the_check_and_the_roles_rules():
+    import lanes
+
+    p = lanes.agent_prompt("implement", "add {x} to y", "CTX", "node t.mjs")
+    assert "add {x} to y" in p and "CTX" in p and "```bash\nnode t.mjs\n```" in p and "Do NOT commit" in p
+    assert "acceptance check" not in lanes.agent_prompt("implement", "t").lower()
+    for role in lanes.ROLES:
+        p = lanes.agent_prompt(role, "t")
+        assert "COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT" in p and not re.search(r"\{[a-z]+\}", p), role
+        assert (lanes.ROLES[role]["writes"] == "none") == ("report.md" in p), role
+        assert role == "implement" or "RESULT:" in p
+    assert [lanes.agent_thinking(t) for t in (True, None, "medium", False, "off", "high", "on")] == [
+        "auto", "auto", "auto", "off", "off", "on", "on"]
