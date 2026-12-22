@@ -21,19 +21,16 @@ and 6 of the 10 tasks at least once, <!-- @evidence[[results/bench_r4.json#score
 against 8 of 20 for NVIDIA's weights in 8-bit floats (FP8) <!-- @evidence[[results/bench_r3.json#score_verified.passed]] -->
 and 3 of 20 for FP8 running all 20 lanes at once. <!-- @evidence[[results/bench_r2.json#score_verified.passed]] -->
 
-The tasks' own checks had reported 13 of 20, the whole feature included. <!-- @evidence[[results/bench_r4.json#score.passed]] -->
-In a browser, of 15 passing lanes that edited the game it was broken in 7, <!-- @evidence[[results/verify.json#game_js_lanes_broken]] -->
-both whole-feature builds among them: their main shader does not compile.
-"Passed" here still means only that the build loads and its task check succeeds. These scores are
-also inflated: lanes could read the reference solution on another branch, and in rounds 3 and 4
-three lanes did, two of which passed. <!-- @evidence[[results/ship.json#rounds.r4.read_and_passed]] -->
+The tasks' own checks had reported 13 of 20. <!-- @evidence[[results/bench_r4.json#score.passed]] -->
+In a browser, the game was broken in 7 of the passing lanes that edited it, <!-- @evidence[[results/verify.json#game_js_lanes_broken]] -->
+both whole-feature builds among them. The scores are also inflated: lanes could read the reference
+solution on another branch, and two that did passed in round 4 and round 3. <!-- @evidence[[results/ship.json#rounds.r4.read_and_passed]] -->
 
-Speed is the other limit: a lane generated about 56.1 tokens per second <!-- @evidence[[results/bench_r4.json#score.lane_out_tok_s_mean]] -->
+A lane generated about 56.1 tokens per second <!-- @evidence[[results/bench_r4.json#score.lane_out_tok_s_mean]] -->
 and most ran out of time.
 
-What would change this: one completed run of the pipeline that now exists (`ship_task`: separate
-test, implement and review lanes, each implement lane held until the tests pass). Neither of its
-two first runs finished (finding 11).
+What would change this: one completed run of `ship_task` (separate test, implement and review
+lanes, each implement lane held until the tests pass). Neither of its first two runs finished.
 
 ## Findings
 
