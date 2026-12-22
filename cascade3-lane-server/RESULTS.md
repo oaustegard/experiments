@@ -13,41 +13,45 @@ from one turn to the next.
 
 ## Answer
 
-As a bug fixer, probably; as a builder of whole features, no.
+Probably as a bug fixer; not as a feature builder.
 
 Given a clear bug report, Cascade-3 fixed 10 of 10 <!-- @evidence[[results/kaggle_2026_12_22.json#own.think.passed]] -->
 recent bugs from three of the repo owner's projects with no cap on its thinking, and 8 of 10 <!-- @evidence[[results/kaggle_2026_12_22.json#own.draft.passed]] -->
-with a cap of 4,096 thinking tokens per reply. The lanes never saw the tests that graded them. An uncapped lane wrote 3,384 <!-- @evidence[[results/kaggle_2026_12_22.json#own.think.tokens_min]] -->
-to 53,914 tokens. <!-- @evidence[[results/kaggle_2026_12_22.json#own.think.tokens_max]] -->
-With one run per bug, that gap may be noise.
+with thinking capped at 4,096 tokens per reply. Each bug ran once per setup, so the gap from 10 to 8 may be
+noise. The lanes never saw the tests that graded them. An uncapped lane wrote 33,016 tokens on average. <!-- @evidence[[results/kaggle_2026_12_22.json#own.think.tokens_mean]] -->
 
-Asked for a whole 150-line module from a long spec, it failed every time here. Filling in
-the caller's outline one function at a time, with small tests, 2 of 3 runs <!-- @evidence[[results/kaggle_2026_12_22.json#outline.final_passed]] -->
-passed the full test. The outline and tests came to 53% <!-- @evidence[[results/kaggle_2026_12_22.json#outline.final.0.outline_and_tests_share_pct]] -->
+Asked for one 150-line module from a long spec, it failed all three runs. Given an outline and small
+tests by the caller, and filling in one function at a time, it passed in 2 of 3. <!-- @evidence[[results/kaggle_2026_12_22.json#outline.final_passed]] -->
+There, the caller's text was 53% <!-- @evidence[[results/kaggle_2026_12_22.json#outline.final.0.outline_and_tests_share_pct]] -->
 and 63% <!-- @evidence[[results/kaggle_2026_12_22.json#outline.final.1.outline_and_tests_share_pct]] -->
-of the finished module's tokens, a small saving.
+as long as the module, a small saving.
 
-Those tests ran on free Kaggle GPUs with a new agent, `lane_agent.py`. The L40S server still runs pi, which passed 10 of 20 attempts <!-- @evidence[[results/bench_r4.json#score_verified.passed]] -->
-on another benchmark. Rerunning the ten bugs there would settle it.
+These results come from two free Kaggle T4 GPUs and `lane_agent.py`, an agent whose one tool is a bash
+shell. The L40S server runs pi, which passed 10 of 20 attempts <!-- @evidence[[results/bench_r4.json#score_verified.passed]] -->
+at building parts of a browser game. `lane_agent.py` is untested there.
 
-The serving setup to keep is QubridAI's int4 (W4A16) copy of the model with 8 lanes at once.
+Recommended serving setup: QubridAI's int4 (W4A16) copy of the model, 8 lanes at once.
 
 ## Findings
+
+Findings 1 and 2 used `lane_agent.py` on Kaggle T4s. The rest used pi on the L40S; there, "the
+benchmark" is ten tasks from Lantern Maze, a browser game, and a round is one pass over them.
 
 1. **Small fixes passed 10 of 10, one run each.** Ten recent fixes from `claude-skills`, `muninn-utilities` and `remex` were
    turned into bug reports, and each lane got the code from just before the fix, without its git
    history or the fix's tests. Uncapped thinking passed 10 of 10, <!-- @evidence[[results/kaggle_2026_12_22.json#own.think.passed]] -->
    and a 4,096-token cap with a "write a draft early" rule passed 8 of 10. <!-- @evidence[[results/kaggle_2026_12_22.json#own.draft.passed]] -->
-   The capped setup was named as the one to score before any result was seen. Of the 10 uncapped passes, 5 <!-- @evidence[[results/kaggle_2026_12_22.json#own.think.passed_at_time_limit]] -->
+   The capped setup was chosen in advance as the one to score, so the formal result is 8 of 10. Of the 10 uncapped passes, 5 <!-- @evidence[[results/kaggle_2026_12_22.json#own.think.passed_at_time_limit]] -->
    were still working when the time limit stopped them, so a lane often does not
    notice it is done. Giving it the check might help; that was not tried. The bug reports were written
    by someone who had read the fix, and most name the function to change, which makes the tasks easier. (`results/kaggle_2026_12_22.json`, Log, run 15)
-2. **One whole module failed; the same module built one function at a time passed 2 of 3.** `monsters.js` failed in all three
+2. **One whole module failed; the same module built one function at a time passed 2 of 3.** `monsters.js` holds the
+   rules for a game's monsters and pits. It failed in all three
    runs of the capped setup, after 100,147 to 117,171 tokens each. Filled in function by function it
    passed 2 of 3, <!-- @evidence[[results/kaggle_2026_12_22.json#outline.final_passed]] -->
    at 230,323 <!-- @evidence[[results/kaggle_2026_12_22.json#outline.final.0.tokens]] -->
    and 302,418 tokens, <!-- @evidence[[results/kaggle_2026_12_22.json#outline.final.1.tokens]] -->
-   partly because every function is sampled at least four times. The third run stuck where a small test
+   with at least four versions of each function written and tested. The third run stuck where a small test
    accepted a list although the outline asked for a Set. (`results/kaggle_2026_12_22.json`, Log, run 15)
 3. **The benchmark's checks passed broken code.** The benchmark is ten coding tasks; seven of their checks are a syntax
    check, a search for names, or a test the lane wrote itself. Of 15 passing lanes that edited
@@ -69,7 +73,7 @@ The serving setup to keep is QubridAI's int4 (W4A16) copy of the model with 8 la
    passed the checks as first written, 6 had been killed that way. <!-- @evidence[[results/bench_r3.json#score.passed_after_timeout]] -->
    Lane logs show long replies, most of them thinking, and whole files rewritten several times.
    The benchmark's timeouts were 900 to 2,400 s. (`results/bench_r3.json`)
-7. **The thinking cap per reply did not change the outcome.** vLLM ends a reply's thinking after
+7. **Capping thinking at 2,048 or 4,096 tokens per reply made no difference with pi.** vLLM ends a reply's thinking after
    a set number of tokens. Under the original checks, lanes capped at 2,048 tokens passed 4/10 and those at 4,096 passed 5/10, <!-- @evidence[[results/bench_r3.json#score.by_thinking_level.medium]] -->
    and both wrote about the same total (means 62,025 and 63,427 tokens) in about as many turns. <!-- @evidence[[results/bench_r3.json#score.output_tokens_mean_by_level.medium]] -->
    (`results/bench_r3.json`)
@@ -84,39 +88,28 @@ The serving setup to keep is QubridAI's int4 (W4A16) copy of the model with 8 la
    every running lane: 0.944 of the benchmark's prompt tokens came from cache, <!-- @evidence[[results/bench_r3.json#score.cached_share]] -->
    and 0.866 on turns 2 to 4 of synthetic four-turn conversations. <!-- @evidence[[results/tune.json#variants.fp8_marlin.turns.cached_share_turns_2_4]] -->
    (`results/bench_r3.json`, `results/tune.json`)
-10. **One benchmark task was impossible as first written.** Its spec allowed an empty answer for
-   two of the mazes the check used, and the check refused one. Scores here use the corrected
-   check. (Log, run 9)
-11. **Lanes take a git ref and return a git bundle.** The caller reads a short row per lane and
+10. **Lanes take a git ref and return a git bundle.** The caller reads a short row per lane and
    fetches the work as branch `lanes/<job_id>` with one command, so it never types code, and the
    server holds no credential that can write to GitHub. The caller's own output stays small:
    five lanes cost it 451 characters of tool arguments. <!-- @evidence[[results/branches_test_3.json#caller_sent_chars]] -->
    (`results/branches_test_3.json`)
-12. **Reading prompts is fast on an L40S.** In the first benchmark, before the tune, first turns at 16 lanes read
+11. **Reading prompts is fast on an L40S.** In the first benchmark, before the tune, first turns at 16 lanes read
    44,467.3 prompt tokens per second in total. <!-- @evidence[[results/bench.json#/agent/16/turn1_prefill_tok_s_aggregate]] -->
    (`results/bench.json`)
-13. **The whole-task pipeline has not completed a run.** `ship_task` chains lanes: a test lane
+12. **The whole-task pipeline has not completed a run.** `ship_task` chains lanes: a test lane
     writes acceptance tests, implement lanes work until a gate (those tests plus the caller's
-    check) passes, and a review lane reads the result. All three runs so far failed at the test lane: it read the reference solution on another branch of its clone; it
-    implemented the feature itself until its time limit, <!-- @evidence[[results/ship.json#ship_runs_2026_12_22.1.test_lane_seconds]] -->
-    and edited a test that needs a web server, which no lane has; and it demanded a change the task
-    ruled out. A lane's clone now holds only its starting branch and the gate runs only new test
-    files; the test lane's current
-    instructions have not been tried. (`results/ship.json`, Log, runs 12 and 13)
-14. **A caller-written test got one sound module, and let a broken one through.** Two lanes were each
+    check) passes, and a review lane reads the result. All three runs
+    failed at the test lane, so do not rely on it yet. (`results/ship.json`, Log, runs 12 and 13)
+13. **With pi, two lanes passed a caller's test, and one module was still broken.** Two lanes were each
     to write `monsters.js`, the rules for the game's monsters and pits, and both passed the test. <!-- @evidence[[results/run14.json#modules_passing_test_as_launched]] -->
     In one, a monster that reaches the player's cell walks out of it again, which one added line
     fixes; the
     reference solution had the same flaw. The other never used its
     random source, so every pit landed in the top two rows. `bench/monsters_gate.mjs` checks for
     both flaws. Neither module is merged. (`results/run14.json`, Log, run 14)
-15. **Lanes that run together need separate users.** In run 14 both ran as one user: one copied its
-    files over the other's, and the work each had committed was left out of its result, so the two
-    modules above were rebuilt from the lanes' logs. Lanes now run as separate users and their
-    commits are included, checked with two stand-in lanes on a CPU (`check_isolation.py`) and not
-    yet on the GPU. In the saved logs of rounds 3 and 4, 0 lanes
-    entered another's clone. <!-- @evidence[[results/run14.json#benchmark_rounds_3_4.lanes_entering_another_clone]] -->
-    (`results/run14.json`, Log, run 14)
+14. **Each lane runs as a separate user.** Two lanes sharing one user overwrote each other's files in
+    run 14. The separation was checked with two stand-in lanes on a CPU (`check_isolation.py`), not
+    yet on the GPU. (`results/run14.json`, Log, run 14)
 
 ## Method
 
