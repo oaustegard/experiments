@@ -87,8 +87,10 @@ lanes, each implement lane held until the tests pass). No run has finished.
     wrote its tests against it. Lanes now fetch only the ref they start from. In the second run the
     test lane implemented the feature itself until its time limit, <!-- @evidence[[results/ship.json#ship_runs_2026_12_22.1.test_lane_seconds]] -->
     and also edited a browser test, which the gate then ran and no lane can pass. The gate now runs
-    only test files the test lane added, and that lane has a shorter limit. (`results/ship.json`,
-    Log, run 12)
+    only test files the test lane added, and that lane has a shorter limit. A third run, on one
+    module, wrote a test no lane could pass: it asked for a change the task forbade and read a file
+    from the wrong directory. The test lane's prompt now covers both; that is untried. (`results/ship.json`,
+    Log, runs 12 and 13)
 
 ## Method
 
@@ -344,4 +346,11 @@ tokens, <!-- @evidence[[results/ship.json#ship_runs_2026_12_22.1.test_lane_outpu
 its source edits were discarded, and its edit to `ui_test.mjs` put into the gate a test that needs
 a web server on a fixed port. It fails that way on the untouched start ref too.
 
-Modal cost of both runs: $3.09. <!-- @evidence[[results/ship.json#modal_usd_2026_12_22]] -->
+Modal cost of both runs: $3.09.
+
+### Run 13, 2026-12-22: `ship_task` on the rules module only
+The task was `lantern-maze/web/monsters.js` and its test, with no wiring into the game. The test
+lane timed out after 153,046 output tokens. <!-- @evidence[[results/ship.json#ship_runs_2026_12_22.2.test_lane_output_tokens]] -->
+Its test asserts a build id bump, taken from the spec file and forbidden by the task, and reads
+`web/build.json` from the repository root, where there is none. The run was stopped during the
+implement stage. Modal spend for the day, all three runs included: $4.27. <!-- @evidence[[results/ship.json#modal_usd_2026_12_22]] -->

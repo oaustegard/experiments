@@ -190,6 +190,11 @@ Rules:
 - Do not implement the task, not even to try your tests out: source changes are thrown away.
   Stop once the tests are written and fail because the feature is missing.
 - Put new tests in new files. A new test must run on its own, with no server or other setup.
+- Each new test file is run from the repository root, as `node --test <path>` or
+  `python -m pytest <path>`. Run yours exactly that way, and find files relative to the test
+  file, not the current directory.
+- The task text overrides any spec file it points to. Never test for a change the task says not
+  to make: the implementers cannot pass it.
 - A test that fails because the code is wrong is a finding, not something to fix: keep it,
   and say which test fails and why.
 - Do not commit; the harness commits your working tree when you finish.
