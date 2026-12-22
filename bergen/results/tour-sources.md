@@ -1,4 +1,4 @@
-# Pages consulted for the tour texts
+# Pages consulted for the tour texts and the flag times
 
 
 ## Harbour, Fløyen and Ulriken
@@ -251,4 +251,3 @@
 - <https://www.dezeen.com/2014/12/01/reiulf-ramstad-arkitekter-community-church-knarvik-norway-timber-spire/>
 - <https://en.wikipedia.org/wiki/Osterfjorden>
 - <https://uis.brage.unit.no/uis-xmlui/handle/11250/3087151>
-- <https://commons.wikimedia.org/wiki/File:>

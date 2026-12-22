@@ -54,9 +54,8 @@ The *centre* below is the 3.2 by 3.2 km around the harbour that is modelled in f
    has the line of each deck, the towers, and the ten pontoons that Nordhordlandsbrua floats on. <!-- @evidence[[results/build_flatoy.json#spans.0.pontoons]] -->
    The tower of Nordhordlandsbrua reaches 99 m above the sea in the survey; published descriptions say almost 100 m. <!-- @evidence[[results/build_flatoy.json#spans.0.tower_top_m]] -->
    The land between Bergen and Flatøy has only coarse terrain, without buildings.
-   On the top of Håøy, 171 m above the sea, the survey also shows the flagpole, the survey pillar and the stone that carries the name plate.
-   Tree types at Flatøy now agree with an aerial picture from the leafless season for 80% of the trees compared, up from 57%. <!-- @evidence[[results/flatoy_trees.json#agree_now_percent]] --> <!-- @evidence[[results/flatoy_trees.json#agree_before_percent]] -->
-   The rule was adjusted to that same picture, so this is not an independent test.
+   Håøy, a wooded hill at the north-west end of Flatøy, is 171 m high and a popular walk. Its top is bare rock, and the survey places the
+   flagpole, the concrete pillar and the stone with the hill's name that stand there.
 7. The Bergen data is a 22.4 MB download. <!-- @evidence[[results/build.json#data_mb]] -->
    Flatøy is another 10.5 MB, fetched only when the visitor goes there. <!-- @evidence[[results/build_flatoy.json#data_mb]] -->
    At 960 × 540 pixels a frame in Bergen takes 4 to 8 million triangles in about 800 to 1,000 draw calls, including the extra passes that draw the
@@ -75,7 +74,7 @@ These parts are not based on any measurement:
 - Most of the street lamps. OpenStreetMap has 314 in the centre of Bergen. The page adds others along streets and paths, for a
   total of 1,777 there and 527 at Flatøy. <!-- @evidence[[results/motion.json#street_lamps.bergen.standing]] --> <!-- @evidence[[results/motion.json#street_lamps.flatoy.standing]] -->
 - Which individual trees are evergreen in Bergen, and which of the evergreens at Flatøy are spruce or pine. Method has the rules.
-- The people on Håøy, and the flag on its pole. The pole is real; whether a flag flies from it every day was not checked.
+- The people on the hill of Håøy, and the flag there. The flagpole is real, but whether a flag flies from it every day was not checked.
 - The exact spot of the Christmas tree, which appears in winter on Torgallmenningen, the main square. The city of Bergen does put a
   Christmas tree on that square.
 
@@ -89,10 +88,9 @@ pyproj and pydelatin. A single run from an empty folder has not been tested.
 | `fetch.py`, then `photos.py photos.txt` | download the survey, map, bus routes and satellite tiles, then the two photographs |
 | `land.py`, `terrain.py`, `roofs.py` | coastline, ground mesh, roofs and walls |
 | `sentinel.py`, `ground.py` | satellite colours for the ground outside the centre, and a map of paving, roads and lawns inside it |
-| `objects.py` | trees, parked cars and moored boats that stand out in the survey |
+| `objects.py` | trees, parked cars and moored boats that stand out in the survey; at Flatøy it calls `woods.py` for the tree types |
 | `colours.py pose_floyen_c.npy ../raw/photos/floyen_c_hd.jpg`, `facades.py` | building colours from the Fløyen photograph, whose fitted camera is stored in the `.npy` file; gables from the Bryggen photograph |
 | `routes.py`, `export.py`, `lanes.py` | tracks for everything that moves, the packed files, and the boat lanes |
-| `woods.py` | which trees at Flatøy are evergreen; `objects.py` calls it |
 | `report.py` | the counts quoted above |
 
 The data for Flatøy, in `web/data/flatoy/`, comes from the same scripts run with `AREA=flatoy` in the environment. Two more scripts
@@ -107,16 +105,16 @@ the three bridges in the survey. The order is `fetch`, `osm_api`, `sentinel`, `l
   buildings. In Bergen, a tree is drawn as an evergreen if it is taller than 6 m, stands more than 45 m above the sea, and is dark in the
   near infrared in a satellite image, as conifers are. One in eight of the other tall trees up there is made evergreen at random,
   to mix the woods. At Flatøy the type comes from six Sentinel-2 satellite images taken in March and April, 2019 to 2025, when leafy trees
-  are bare: a tree is evergreen where the ground still looks green. Tall trees in the greenest places are drawn as spruce and the other
-  evergreens as pine. That gives 18,059 leafy trees, 2,751 spruces and 17,658 pines. <!-- @evidence[[results/build_flatoy.json#trees.leafy]] --> <!-- @evidence[[results/build_flatoy.json#trees.spruce]] --> <!-- @evidence[[results/build_flatoy.json#trees.pine]] -->
-  One satellite pixel is 10 m wide, so single trees in mixed woods can be wrong. All leafy trees lose their leaves in winter.
+  are bare: a tree found in the survey is evergreen if its place is green in those images. Evergreens over 8 m tall in the greenest
+  places are drawn as spruce and the others as pine, which is an assumption. That gives 18,059 leafy trees, 2,751 spruces and 17,658 pines. <!-- @evidence[[results/build_flatoy.json#trees.leafy]] --> <!-- @evidence[[results/build_flatoy.json#trees.spruce]] --> <!-- @evidence[[results/build_flatoy.json#trees.pine]] -->
+  One satellite pixel is 10 m wide, so single trees in mixed woods can be wrong. For about 5,100 trees that are clearly green or clearly bare in a Google Maps aerial picture
+  from the leafless season, the type agrees in 80% of cases. <!-- @evidence[[results/flatoy_trees.json#agree_now_percent]] --> The rule was tuned on that picture, so this is not an independent test. All leafy trees lose their leaves in winter.
 - **Landmarks.** These are modelled one by one in `web/js/landmarks.js` and `web/js/bridges.js`: Rosenkrantz Tower, Håkonshallen,
   Mariakirken, the cathedral, Korskirken, Nykirken, Johanneskirken, Kjøttbasaren, six statues and monuments, the fish market stalls,
   and the three bridges at Flatøy. Plans, wall lines and heights come from the survey where it shows them. Windows, spires, carvings and
   colours follow published photographs and descriptions, simplified.
 - **Flags.** The flag on Håøy and the flags on the ships follow the Norwegian flag times: up at 08:00, or 09:00 from November to
-  February, and down at sunset, by 21:00 at the latest. On the page they also wait for sunrise. The code gives one hoisting and one
-  lowering on every day of 2026.
+  February, and down at sunset, by 21:00 at the latest. In midwinter, when the sun rises after 09:00, they go up at sunrise.
 - **Tours.** The text at each of the 45 stops was written from published sources, mostly encyclopedias, museums, the city archive and
   the owners of the buildings ([list](results/tour-sources.md)). Where they disagree or only repeat a tradition, the text says so.
 - **Movement.** Buses follow 22 route patterns of Skyss, the local bus operator, from Entur, the national journey planner. <!-- @evidence[[results/build.json#bus_routes]] -->
