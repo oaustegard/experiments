@@ -4729,13 +4729,15 @@ held-out plants were caught 8 times. Pairing each off-catalog statement with its
 embedding (cosine 0.8 or more, same unit, overlapping party, set on dev and frozen) raised that to 20, for 3 more
 issues on the unmodified contracts, 1 of them real. (`nda-z3-review/RESULTS.md` Finding 11)
 
-### Score extraction checks against documents written from known rules (rule-extraction-checks)
+### Test ways of checking model-extracted rules on documents written from known rules (rule-extraction-checks)
 
-Write the rules first, then the document, and run each checking method as tool-less `claude -p` calls that cannot see
-the rules. No judge is needed. Before comparing methods, run one extraction and make the documents harder until it fails
-often: here it got 282 of 294 rules right (rules corrected after the fact), so eight methods could not be told apart.
-State every link between actions that holds, or the gold cannot judge link rules. Do not quote the documents' own
-phrasing in the extractor's instructions.
+To compare ways of catching a model's mistakes when it turns a policy document into logical rules, write the rules
+first and the document from them. Run each method as `claude -p` calls with no tools, so it cannot see the rules, and
+score its output by program. Before comparing methods, run one plain extraction and make the documents harder until it
+fails often. In rule-extraction-checks it got 282 of 294 rules right, after corrections to the known rules made once
+the outputs were seen, so eight methods could not be told apart. Write down every relation between actions that holds
+(charging a robot is moving it), or you cannot score a method that rejects unstated ones. Keep the documents' own
+wording out of the instructions.
 
 ### Check rules a model extracts for a solver against the source, not only their quotes (constitution-z3)
 
