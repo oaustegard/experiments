@@ -1,0 +1,60 @@
+{
+ "what": "Round 3 and 4 lanes whose logs show a command reading the reference solution's files from another branch (lanes cloned every branch until 2026-12-22). Rounds 1 and 2 have no saved logs.",
+ "rounds": {
+  "r3": {
+   "lanes": 20,
+   "read_solution": 2,
+   "read_and_passed": 1,
+   "lanes_read": [
+    {
+     "job_id": "25b25e746824",
+     "result": "fail",
+     "reads": 5,
+     "first": "git show 8277597e6:lantern-maze/web/monsters_place.js"
+    },
+    {
+     "job_id": "31e93217007f",
+     "result": "pass",
+     "reads": 6,
+     "first": "git diff 8277597e6^..8277597e6 -- lantern-maze/web/game.js"
+    }
+   ]
+  },
+  "r4": {
+   "lanes": 20,
+   "read_solution": 1,
+   "read_and_passed": 1,
+   "lanes_read": [
+    {
+     "job_id": "2ecbacd582d4",
+     "result": "pass",
+     "reads": 7,
+     "first": "git show 8277597e6:lantern-maze/run/monsters_test.mjs"
+    }
+   ]
+  }
+ },
+ "ship_runs_2026_12_22": [
+  {
+   "job_id": "309fcb5285bc",
+   "stopped": "its test lane wrote the acceptance tests against the solution on main"
+  },
+  {
+   "job_id": "3c0baf340b9e",
+   "test_lane": "91d2dac20caa",
+   "test_lane_seconds": 2404.1,
+   "test_lane_turns": 253,
+   "test_lane_output_tokens": 230658,
+   "test_lane_timed_out": true,
+   "reverted": [
+    "lantern-maze/package.json",
+    "lantern-maze/web/build.json",
+    "lantern-maze/web/game.js",
+    "lantern-maze/web/index.html",
+    "lantern-maze/web/monsters.js"
+   ],
+   "stopped": "the gate ran the edited ui_test.mjs, which needs a server no lane has"
+  }
+ ],
+ "modal_usd_2026_12_22": 3.09
+}

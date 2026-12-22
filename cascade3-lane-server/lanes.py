@@ -105,6 +105,8 @@ MAX_LANES = 8
 # each) lanes wrote 28K to 98K tokens per task, and 6 of the 9 passing lanes were still working when
 # their 1,500-2,400 s timeout killed them; the old 1,200 s default would have cut most of them off.
 LANE_TIMEOUT_S = 3600
+# ship_task's test lane gets less: left to run, it implemented the whole feature for 40 minutes.
+TEST_TIMEOUT_S = 1200
 # Thinking per reply is capped by vLLM's thinking_token_budget (pi sends the budget of the
 # thinking level; vLLM forces </think> when it is spent). Without the cap Cascade-3 planned whole
 # solutions in thinking until a reply hit MAX_OUT with no tool call, which ended pi's run. When
@@ -185,6 +187,9 @@ Rules:
   change the code under test; the harness reverts every change outside test paths.
 - Follow the repository's existing test layout and framework. Run the tests you wrote; install a
   missing test dependency with pip if you need one.
+- Do not implement the task, not even to try your tests out: source changes are thrown away.
+  Stop once the tests are written and fail because the feature is missing.
+- Put new tests in new files. A new test must run on its own, with no server or other setup.
 - A test that fails because the code is wrong is a finding, not something to fix: keep it,
   and say which test fails and why.
 - Do not commit; the harness commits your working tree when you finish.
@@ -675,6 +680,8 @@ class Lanes:
             job["diffstat"] = stat.strip()
             _, files = await self.git("diff", "--cached", "--name-only", cwd=cwd)
             job["files"] = files.splitlines()
+            _, added = await self.git("diff", "--cached", "--name-only", "--diff-filter=A", cwd=cwd)
+            job["added"] = added.splitlines()
             if writes == "none" or not job["files"]:
                 job["status"] = "done"
                 job["branch"] = None
@@ -764,14 +771,16 @@ def make_sandbox():
     return path
 
 
-def gate_command(tests_sha, test_files, check):
+def gate_command(tests_sha, test_files, check, new=None):
     """The command an implementer may not stop against: the test lane's files put back as that lane
-    wrote them (so editing them does not help), run with pytest or node, then the caller's check.
-    "" when there is nothing to run."""
+    wrote them (so editing them does not help), then the ones it added (`new`; all of them when None)
+    run with pytest or node, then the caller's check. An existing test file it only edited is not run
+    here: it may need a server or a browser that the gate does not set up. "" when there is nothing to run."""
     q = [shlex.quote(f) for f in test_files]
     restore = f"git checkout -q {tests_sha} -- {' '.join(q)}" if q else "true"
-    py = [f for f in q if f.strip("'").endswith(".py")]
-    js = [f for f in q if re.search(r"\.[cm]?js'?$", f)]
+    ran = q if new is None else [shlex.quote(f) for f in new]
+    py = [f for f in ran if f.strip("'").endswith(".py")]
+    js = [f for f in ran if re.search(r"\.[cm]?js'?$", f)]
     runs = ([f"python -m pytest -q {' '.join(py)}"] if py else []) + ([f"node --test {' '.join(js)}"] if js else [])
     if check:
         runs.append(f"{{ {check}; }}")
@@ -815,12 +824,13 @@ async def ship(spec, lane, save):
     try:
         (tests,) = await stage("test", [job("test", (
             "Write acceptance tests for this task, which other agents will implement afterwards: they must "
-            f"fail on the current code and pass once the task is done. Test behavior, not wording. Task: {task}"))])
+            f"fail on the current code and pass once the task is done. Test behavior, not wording. Task: {task}"),
+            timeout_s=min(spec["timeout_s"], TEST_TIMEOUT_S))])
         t = tests["record"]
         base, files, gate = {}, [], check
         if t.get("branch"):
             base, files = on(tests), t["files"]
-            gate = gate_command(t["sha"], files, check)
+            gate = gate_command(t["sha"], files, check, t.get("added"))
         note = f" Acceptance tests are in {', '.join(files)}; do not edit them." if files else ""
         impls = await stage("implement", [job("implement", task + note, gate=gate, check=gate, **base)
                                           for _ in range(max(1, min(spec.get("attempts") or 2, MAX_LANES)))])

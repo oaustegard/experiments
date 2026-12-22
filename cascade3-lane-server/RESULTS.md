@@ -24,14 +24,16 @@ and 3 of 20 for FP8 running all 20 lanes at once. <!-- @evidence[[results/bench_
 The tasks' own checks had reported 13 of 20, the whole feature included. <!-- @evidence[[results/bench_r4.json#score.passed]] -->
 In a browser, of 15 passing lanes that edited the game it was broken in 7, <!-- @evidence[[results/verify.json#game_js_lanes_broken]] -->
 both whole-feature builds among them: their main shader does not compile.
-"Passed" here still means only that the build loads and its task check succeeds, not that the
-feature behaves as specified.
+"Passed" here still means only that the build loads and its task check succeeds. These scores are
+also inflated: lanes could read the reference solution on another branch, and in rounds 3 and 4
+three lanes did, two of which passed. <!-- @evidence[[results/ship.json#rounds.r4.read_and_passed]] -->
 
 Speed is the other limit: a lane generated about 56.1 tokens per second <!-- @evidence[[results/bench_r4.json#score.lane_out_tok_s_mean]] -->
 and most ran out of time.
 
-What would change this: a gate the lane cannot write itself (tests from a separate lane, a
-browser load), fed back to it until it passes; not built yet.
+What would change this: one completed run of the pipeline that now exists (`ship_task`: separate
+test, implement and review lanes, each implement lane held until the tests pass). Neither of its
+two first runs finished (finding 11).
 
 ## Findings
 
@@ -81,6 +83,14 @@ browser load), fed back to it until it passes; not built yet.
 10. **Reading prompts is fast on an L40S.** In the first benchmark, before the tune, first turns at 16 lanes read
    44,467.3 prompt tokens per second in total. <!-- @evidence[[results/bench.json#/agent/16/turn1_prefill_tok_s_aggregate]] -->
    (`results/bench.json`)
+
+11. **Lanes could read the answer, and the pipeline has not completed a run.** A lane's clone held
+    every branch, the reference solution among them. In the first `ship_task` run the test lane
+    wrote its tests against it. Lanes now fetch only the ref they start from. In the second run the
+    test lane implemented the feature itself until its time limit, <!-- @evidence[[results/ship.json#ship_runs_2026_12_22.1.test_lane_seconds]] -->
+    and also edited a browser test, which the gate then ran and no lane can pass. The gate now runs
+    only test files the test lane added, and that lane has a shorter limit. (`results/ship.json`,
+    Log, run 12)
 
 ## Method
 
@@ -321,3 +331,19 @@ passing new-file-test lane's test was run against the reference modules.
 
 `node --check` passed all of them: WGSL sits in template strings, and it parses these `.js` files
 as scripts rather than modules. Cost: nothing on Modal.
+
+### Run 12, 2026-12-22: the first two `ship_task` runs
+The task was the whole monsters feature from `bench/lantern-monsters-slim`, two implement lanes,
+with a gate of the task's check plus `load_check.mjs` in both modes. Before the first run the
+reference solution passed that check and the start ref failed it (`check_ref.py`).
+
+Run one was stopped after its test stage: the tests imported modules that exist only in the
+solution. Lanes had cloned every branch. Rounds 3 and 4 had done the same; their saved logs show
+which lanes read the solution's files. Rounds 1 and 2 have no saved logs.
+
+Run two was stopped in its implement stage. The test lane had timed out after 230,658 output
+tokens, <!-- @evidence[[results/ship.json#ship_runs_2026_12_22.1.test_lane_output_tokens]] -->
+its source edits were discarded, and its edit to `ui_test.mjs` put into the gate a test that needs
+a web server on a fixed port. It fails that way on the untouched start ref too.
+
+Modal cost of both runs: $3.09. <!-- @evidence[[results/ship.json#modal_usd_2026_12_22]] -->
