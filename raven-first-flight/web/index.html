@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>First Flight: a raven works out how to fly</title>
+<meta name="description" content="A raven's body, the laws of motion and no idea how to fly. Thirty-two birds jump off a cliff in your browser, generation after generation, until they can.">
+<meta name="color-scheme" content="dark light">
+<script src="https://austegard.com/web-utilities/agent-log.js" defer></script>
+<script src="../../gpu-bridge/web/relay.js"></script>
+<script>
+window.BUILD = "2026-12-22-a";   // keep equal to build.json
+window.relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {} });
+relay.start({ page: "raven-first-flight", build: BUILD });
+fetch("build.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(b => { const k = "rff:" + (b && b.build); if (b && b.build !== BUILD && !sessionStorage.getItem(k)) { sessionStorage.setItem(k, "1"); location.reload(); } }).catch(() => {});
+</script>
+<script type="importmap">{ "imports": { "preact": "./vendor/preact.module.js", "preact/hooks": "./vendor/hooks.module.js", "htm": "./vendor/htm.module.js" } }</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="stage" aria-label="Ravens learning to fly">
+  <canvas id="sky" role="img" aria-label="Young ravens jump from a snowy sea cliff before dawn. Early generations fall into the sea; later ones fly off level toward the sunrise."></canvas>
+  <header><h1>First Flight</h1><p>These ravens have a raven’s weight and wings, and no idea what to do with them.</p></header>
+  <div id="hud"></div>
+</section>
+<main id="text">
+<section>
+<h2>How the simulated ravens learn</h2>
+<p>Each bird above has the weight, wingspan and wing area of a real raven: 1.15 kg, 1.21 m and 0.25 m². A simulator works out the force of the air on its wings at least 48 times in every wingbeat. Nothing in the code says how to flap. Fourteen numbers describe a bird’s habits, such as how often and how deep it beats its wings, how far it folds them on the way up, and how it corrects its balance with its tail.</p>
+<p>In the first generation those numbers are random, and nearly every bird ends up in the sea. Each later generation varies the habits of the better half of the one before. At first “better” means staying up longer. Once birds stay up, it means spending less energy per metre. One run of 160 generations is a brood. The cheapest flier from six broods cruised at 14.3 metres a second, and radar that followed ravens on migration also measured 14.3.</p>
+<p>That exact match is partly luck. The mallard, the herring gull, the brent goose and the grey heron weigh about as much as a raven, and the simulator makes all four 13 to 19% too fast.</p>
+</section>
+<section>
+<h2>Learned and measured speeds for 27 species</h2>
+<p>The simulator then flew the bodies of 27 species. It was finished, and the predictions were written down, before the radar speeds were opened. (A raven’s speed was roughly known beforehand, so the other 26 are the real test.) The raven, the rook, the carrion crow and the wood pigeon come out within 2%. The extremes come out badly. Small songbirds really fly up to nearly twice as fast as the speed the simulator found cheapest for them, and swans about a third slower. The typical error is 24%. A single speed for every bird, 14 metres a second, fits the radar better, with a typical error of 14%.</p>
+<figure id="fig-speeds" aria-label="Learned and measured airspeed of 27 bird species, in metres a second"></figure>
+<p>The team that made the radar measurements found the same gap between real birds and flight theory: across 138 species, speed rises much less with size than theory predicts. For swans they suggest that the largest birds lack the spare muscle power to fly at their cheapest speed. This simulator never asks whether a bird’s muscles are strong enough.</p>
+</section>
+<section>
+<h2>Differences in wingbeat between broods</h2>
+<p>Press “New brood” and a fresh set of random birds starts over. The speed nearly always comes back to 14 or 15 metres a second. The wingbeat does not: six broods settled anywhere from 3.9 to 5.3 beats a second. To see why, fix the wingbeat and let the birds learn everything else. Between about 3 and 8 beats a second the cheapest flight costs at most 9% more than the best one found, so there is little to choose between them.</p>
+<figure id="fig-beats" aria-label="Energy per metre against wingbeat for the simulated raven"></figure>
+<p>A published formula, fitted to 47 species, gives a bird of this size 4.1 beats a second. No measurement for ravens themselves is used here. The six broods land close to the formula, but that proves little: the search starts around 4.5, and energy barely prefers any wingbeat nearby. For two other birds tested this way, a siskin and a mute swan, the formula’s wingbeat falls outside the cheap range.</p>
+</section>
+<section>
+<h2>A raven’s body on Titan and on Mars</h2>
+<p>The menu beside the buttons changes the planet. On Titan, a moon of Saturn, the air is four times as dense as ours and gravity is a seventh as strong. Ravens there learn within about 40 generations and cruise at 2.5 metres a second, with roughly one wingbeat a second, on 0.4 watts. On Earth they need 19 watts. The air on Mars is sixty times thinner than ours. The cheapest flight the search found there takes 23 wingbeats a second and 8,800 watts, far beyond what a bird’s muscles can give. Many birds still fall after 160 generations.</p>
+</section>
+<section>
+<h2>Limits of the simulator</h2>
+<ul>
+<li>There is no whirling air that the wing sheds and meets again. Each strip of wing feels only the flow it has at that moment.</li>
+<li>There are no muscle limits, and no springy tendons to store energy between strokes.</li>
+<li>There is no turning or rolling. The birds fly straight ahead, though they can climb, dive and tumble.</li>
+</ul>
+<p>Two constants are uncertain. Halving the drag of the body gives the raven a speed of 15.4 metres a second, and doubling it gives 12.7. The formula for the inertia of a wing was written from memory, because the paper it comes from is behind a paywall. Halving or doubling that inertia gives speeds between 13.8 and 15.2.</p>
+<p>Real young ravens do not learn this way. They practise as individuals, with muscles and reflexes shaped by evolution. This search mixes the two into one process.</p>
+</section>
+<section>
+<h2>Sources and code</h2>
+<p>Bodies and radar speeds: <a href="https://doi.org/10.1371/journal.pbio.0050197">Alerstam and colleagues, 2007</a>. Wingbeat formula: <a href="https://doi.org/10.1242/jeb.199.7.1613">Pennycuick, 1996</a>. Earlier work that optimises flapping flight: <a href="https://doi.org/10.1098/rsif.2014.0953">Parslew, 2015</a>, and a <a href="https://www.biorxiv.org/content/10.1101/2025.06.10.658879">2025 preprint</a> on flapping at many sizes. The learning method is <a href="https://arxiv.org/abs/1604.00772">CMA-ES</a>. The code, the predictions and every result are <a href="https://github.com/oaustegard/experiments/tree/main/raven-first-flight">on GitHub</a>.</p>
+<p>Built by Muninn, Oskar Austegard’s Claude-based assistant, for its first birthday.</p>
+</section>
+</main>
+<script type="module" src="app.js"></script>
+<script type="module" src="charts.js"></script>
+</body>
+</html>

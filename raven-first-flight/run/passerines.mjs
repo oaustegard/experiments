@@ -1,0 +1,1 @@
+export const PASSERINES = new Set(['Parus ater', 'Carduelis spinus', 'Hirundo rustica', 'Fringilla coelebs', 'Turdus iliacus', 'Sturnus vulgaris', 'Corvus monedula', 'Corvus frugilegus', 'Corvus corone', 'Corvus corax']);

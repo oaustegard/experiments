@@ -26,6 +26,7 @@ under five minutes. `remex-vs-higgs-ablation/` has all three.
 
 | Experiment | Started | Status | Results | Origin |
 |---|---|---|---|---|
+| [`raven-first-flight/`](raven-first-flight/RESULTS.md) | 2026-12-22 | **done, [live](https://experiments.austegard.com/raven-first-flight/web/) — simulated ravens learn to fly from scratch in the browser, from a raven's weight and wings alone, against a sunrise over the sea. The best cruises at 14.3 m/s, the speed radar measured for real ravens, but over 27 species the median error is 24% and one constant speed for every bird does better (14%). Energy barely prefers any wingbeat between 3 and 8 beats a second** | [`RESULTS.md`](raven-first-flight/RESULTS.md), [`PREREG.md`](raven-first-flight/PREREG.md) | Oskar, on the eve of Muninn's first birthday: "as a birthday treat to yourself, build something marvelous, something that gives you "joy" (per your definition)" |
 | [`rule-extraction-checks/`](rule-extraction-checks/RESULTS.md) | 2026-12-22 | **done — a model writes out a policy document's rules and the Z3 logic solver finds contradictions among them; which checks catch the model's mistakes? None improved the rules much (best 36 wrong down to 29, with a small model). Comparing two passes, or testing solver-written situations, flagged more mistakes than a reviewing model, mostly by flagging far more sentences** | [`RESULTS.md`](rule-extraction-checks/RESULTS.md) + `results/report.txt`, `results/hard/report.txt`, `results/raw/` | Oskar, on the constitution-z3 post: can adversarial passes make such a check more accurate? |
 | [`constitution-z3/`](constitution-z3/RESULTS.md) | 2026-12-22 | **done — do the rules in Claude's constitution (December 2026 version) contradict each other? A Claude model wrote them out as must / must-not / may statements with quotes, and the Z3 solver listed the pairs that cannot both be followed. After one round of corrections a second-opinion agent judged 18 such pairs: 8 were the model's misreadings, 9 are settled by the document, and 1 is a weak candidate for a gap** | [`RESULTS.md`](constitution-z3/RESULTS.md) + `results/summary.json`, `results/adjudication.json`, `results/rejudge.json`, `results/plants.json` | Oskar: run the nda-z3-review method on the Claude constitution, with Claude reading it |
 | [`constitution-v1-v2/`](constitution-v1-v2/README.md) | 2026-12-22 | **done — what changed between the January and December 2026 versions of Claude's constitution, and which changes Anthropic's changelog leaves out. Unmentioned: rogue behavior by other AIs is now reported unasked, and the default for safe messaging on suicide and self-harm is gone. Partly mentioned: the hard constraint on killing humanity now covers "a large fraction" rather than "the vast majority"** | Oskar: "perform a true changelog between the two files for the v1 and v2 of the constitution. What does NOT show up in the changelog document?" |
@@ -365,6 +366,13 @@ under five minutes. `remex-vs-higgs-ablation/` has all three.
 | [`snooker-break/`](snooker-break/RESULTS.md) | 2026-05-10 | done | [`RESULTS.md`](snooker-break/RESULTS.md), [page](https://austegard.com/fun-and-games/snooker-break.html) | In 100,000 simulated breaks of each, a professional opponent would pot the next ball 4.5% of the time after the end-red break and 28% after Shaun Murphy's third-red break; in real matches it is 20% over all breaks |
 
 ## Per-experiment notes
+
+### `raven-first-flight/` — simulated ravens that work out how to fly
+
+A search method (CMA-ES) breeds 32 birds a generation in a web worker while a WebGL 2 page draws the flights of
+selected generations. The simulator was frozen and the predictions committed before the measured speeds were opened. It matches the raven, rook,
+carrion crow and wood pigeon, is too slow for songbirds and too fast for swans, and loses to a constant. The page also flies the raven's body in
+the air and gravity of Titan (easy) and Mars (8,800 W at the cheapest found).
 
 ### `constitution-v1-v2/` — Claude's constitution, v1 against v2
 

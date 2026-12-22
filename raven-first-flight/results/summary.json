@@ -1,0 +1,254 @@
+{
+ "sensitivity": {
+  "wing inertia x0.5": {
+   "speed": [
+    13.85,
+    14.49
+   ],
+   "f": [
+    4.59,
+    5.64
+   ],
+   "best_speed": 13.85,
+   "n": 3
+  },
+  "wing inertia x2": {
+   "speed": [
+    14.77,
+    15.19
+   ],
+   "f": [
+    4.33,
+    4.56
+   ],
+   "best_speed": 14.77,
+   "n": 3
+  },
+  "braking work costs as much as pushing": {
+   "speed": [
+    14.55,
+    14.69
+   ],
+   "f": [
+    3.49,
+    4.35
+   ],
+   "best_speed": 14.55,
+   "n": 3
+  },
+  "body drag 0.4": {
+   "speed": [
+    12.7,
+    13.29
+   ],
+   "f": [
+    4.58,
+    4.94
+   ],
+   "best_speed": 12.7,
+   "n": 3
+  },
+  "body drag 0.1": {
+   "speed": [
+    15.02,
+    15.38
+   ],
+   "f": [
+    3.63,
+    6.23
+   ],
+   "best_speed": 15.38,
+   "n": 3
+  }
+ },
+ "sensitivity_speed_range": [
+  12.7,
+  15.38
+ ],
+ "given_wingbeat": {
+  "flew": 27,
+  "fell": [],
+  "costly": [
+   "anas_crecca",
+   "anas_platyrhynchos",
+   "branta_bernicla",
+   "larus_ridibundus",
+   "somateria_mollissima"
+  ],
+  "costly_ratio": [
+   6.1,
+   2.6,
+   2.1,
+   4.3,
+   9.7
+  ],
+  "median_abs_error_without_costly_pct": 24.40686273599374,
+  "median_abs_error_pct": 20.499043649047245,
+  "free_error_same_species_pct": 23.949552311638268,
+  "cheaper_than_free": [],
+  "species": {
+   "parus_ater": {
+    "f": 13.23,
+    "speed": 6.98,
+    "rel_cost": 1.271,
+    "error_pct": -34.2
+   },
+   "apus_apus": {
+    "f": 8.0,
+    "speed": 9.42,
+    "rel_cost": 1.056,
+    "error_pct": -11.2
+   },
+   "calidris_canutus": {
+    "f": 8.53,
+    "speed": 12.51,
+    "rel_cost": 1.456,
+    "error_pct": -37.8
+   },
+   "corvus_frugilegus": {
+    "f": 4.6,
+    "speed": 11.55,
+    "rel_cost": 0.965,
+    "error_pct": 0.5
+   },
+   "anas_platyrhynchos": {
+    "f": 7.14,
+    "speed": 17.6,
+    "rel_cost": 2.624,
+    "error_pct": -4.8
+   },
+   "ardea_cinerea": {
+    "f": 2.74,
+    "speed": 13.5,
+    "rel_cost": 1.045,
+    "error_pct": 20.5
+   },
+   "grus_grus": {
+    "f": 3.09,
+    "speed": 20.32,
+    "rel_cost": 1.034,
+    "error_pct": 35.5
+   },
+   "carduelis_spinus": {
+    "f": 13.29,
+    "speed": 8.46,
+    "rel_cost": 1.429,
+    "error_pct": -41.7
+   },
+   "calidris_alpina": {
+    "f": 10.35,
+    "speed": 11.26,
+    "rel_cost": 1.687,
+    "error_pct": -26.4
+   },
+   "corvus_monedula": {
+    "f": 6.33,
+    "speed": 11.66,
+    "rel_cost": 1.033,
+    "error_pct": -6.7
+   },
+   "columba_palumbus": {
+    "f": 6.68,
+    "speed": 16.48,
+    "rel_cost": 1.409,
+    "error_pct": 1.1
+   },
+   "larus_argentatus": {
+    "f": 3.96,
+    "speed": 15.33,
+    "rel_cost": 1.053,
+    "error_pct": 19.8
+   },
+   "cygnus_cygnus": {
+    "f": 3.49,
+    "speed": 24.03,
+    "rel_cost": 1.203,
+    "error_pct": 38.9
+   },
+   "hirundo_rustica": {
+    "f": 7.69,
+    "speed": 6.24,
+    "rel_cost": 1.057,
+    "error_pct": -44.8
+   },
+   "turdus_iliacus": {
+    "f": 9.62,
+    "speed": 11.06,
+    "rel_cost": 1.189,
+    "error_pct": -19.9
+   },
+   "larus_ridibundus": {
+    "f": 4.04,
+    "speed": 10.72,
+    "rel_cost": 4.253,
+    "error_pct": -9.9
+   },
+   "haematopus_ostralegus": {
+    "f": 6.36,
+    "speed": 15.98,
+    "rel_cost": 1.176,
+    "error_pct": 22.9
+   },
+   "corvus_corax": {
+    "f": 4.06,
+    "speed": 13.74,
+    "rel_cost": 1.064,
+    "error_pct": -3.9
+   },
+   "phalacrocorax_carbo": {
+    "f": 4.67,
+    "speed": 19.54,
+    "rel_cost": 1.214,
+    "error_pct": 28.6
+   },
+   "cygnus_olor": {
+    "f": 3.65,
+    "speed": 26.86,
+    "rel_cost": 1.25,
+    "error_pct": 65.8
+   },
+   "somateria_mollissima": {
+    "f": 7.58,
+    "speed": 16.73,
+    "rel_cost": 9.689,
+    "error_pct": -6.5
+   },
+   "fringilla_coelebs": {
+    "f": 10.67,
+    "speed": 8.19,
+    "rel_cost": 1.162,
+    "error_pct": -36.0
+   },
+   "sturnus_vulgaris": {
+    "f": 9.95,
+    "speed": 11.54,
+    "rel_cost": 1.632,
+    "error_pct": -6.9
+   },
+   "anas_crecca": {
+    "f": 9.26,
+    "speed": 14.13,
+    "rel_cost": 6.111,
+    "error_pct": -28.3
+   },
+   "corvus_corone": {
+    "f": 4.97,
+    "speed": 12.96,
+    "rel_cost": 1.03,
+    "error_pct": -4.0
+   },
+   "branta_bernicla": {
+    "f": 6.57,
+    "speed": 17.53,
+    "rel_cost": 2.128,
+    "error_pct": -1.0
+   },
+   "anser_anser": {
+    "f": 4.43,
+    "speed": 21.53,
+    "rel_cost": 1.211,
+    "error_pct": 25.9
+   }
+  }
+ }
+}

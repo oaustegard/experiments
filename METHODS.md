@@ -33,6 +33,17 @@ and leave a one-line pointer here.
 
 ## Cross-cutting principles
 
+- **Before saying an optimiser "discovered" a value, compare it with the centre of its search range, then fix it on a
+  grid and optimise everything else.** In `raven-first-flight`, an evolutionary search over 14 flight settings settled near 4
+  wingbeats a second, about what a published formula gives for a raven. The range for that setting was centred on 4.5. With the wingbeat fixed anywhere from
+  3 to 8, the cheapest flight cost at most 9% more, so energy had not chosen it. The cruising speed, which is an outcome and not a
+  setting, came out near 14 m/s at every fixed wingbeat, so that result is real.
+- **Score a simulator against the best single constant before reporting how well it matches.** The same simulator hit a
+  raven's measured speed to 0.2%, yet over 27 bird species its median error was 24%, and one speed for every bird (14 m/s,
+  fitted to the measurements) scored 14%. One matching case near the middle of a range says little.
+- **Do not clip the score an evolutionary search ranks by.** If lower is better and everything worse than 3 is recorded as 3, all
+  candidates past the limit tie and the search has no direction to move in (`raven-first-flight`: runs stalled at three of nine
+  fixed wingbeats). Squash the score `c` with a function that keeps the order, such as `3c/(3+c)`.
 - **A learned pruner is only as general as its labels: test it on a second domain against BM25 before calling it a
   technique.** The tool-output skimmer (0.809 AUC on its own data) ranked HotpotQA supporting facts at 0.564, near
   random, while BM25 with titles prefixed scored 0.881 and Provence 0.861. Retraining
