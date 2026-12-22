@@ -1,13 +1,16 @@
 """Shared constants. Local frame: x = east, y = north, z = up, metres, EPSG:25832 minus ORIGIN.
 The environment variable AREA picks what is built: unset (or "bergen") for the city centre, "flatoy" for Flatøy and Nordhordlandsbrua."""
-import os
+import os, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from _lib.paths import spoke
 AREA = os.environ.get("AREA") or "bergen"
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 RAW = ROOT / "raw"
 WORK = ROOT / "work"
-OUT = ROOT / "web" / "data"
+WEB = spoke("oaustegard.github.io") / "fun-and-games" / "bergen"   # the page; EXPERIMENTS_SPOKES_ROOT names the folder that holds that checkout
+OUT = WEB / "data"
 EPSG = 25832
 ORIGIN = (297300.0, 6701100.0)
 # boxes are (xmin, ymin, xmax, ymax) in the local frame

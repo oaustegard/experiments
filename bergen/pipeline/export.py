@@ -1,4 +1,4 @@
-"""Pack everything into web/data: scene.json (small things) and *.bin.gz (typed arrays with a JSON header)."""
+"""Pack everything into the page's data folder: scene.json (small things) and *.bin.gz (typed arrays with a JSON header)."""
 import gzip, json, pickle
 import cv2, numpy as np, shapely
 from scipy.spatial import cKDTree

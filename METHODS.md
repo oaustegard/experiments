@@ -2169,7 +2169,7 @@ the result.
   branches around the lookup. A page that opens on a night scene, where no shadow pass runs, then
   comes up nearly black. To clear a map: `renderer.setRenderTarget(rt); renderer.clear()`. Changing the hour on a page that is already
   running does not show the fault, so load the page straight into each start-up state and fail the check on any WebGL warning
-  (2026-12-22, `bergen/web/js/main.js`).
+  (2026-12-22, `js/main.js` of the `bergen/` page).
 
 ## Numerical / ML gotchas
 

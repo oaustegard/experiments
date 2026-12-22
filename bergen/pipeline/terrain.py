@@ -38,7 +38,7 @@ def tin(a, box_, res, err, zfloor=None):
 
 def meet_horizon(m, mm, band=100):
     """Bend the outermost ground to the coarse hills in the city's terrain file, so that the two meshes meet along the edge of MID."""
-    raw = gzip.decompress((ROOT / "web/data/terrain.bin.gz").read_bytes()); n = int.from_bytes(raw[:4], "little"); h = json.loads(raw[4:4 + n]); p, i = h["arrays"]["p"], h["arrays"]["i"]
+    raw = gzip.decompress((OUT / "terrain.bin.gz").read_bytes()); n = int.from_bytes(raw[:4], "little"); h = json.loads(raw[4:4 + n]); p, i = h["arrays"]["p"], h["arrays"]["i"]
     P = np.frombuffer(raw, "u1", np.prod(p[1]), 4 + n + p[2]).reshape(2, -1).T.copy().view("<i2").reshape(3, -1); I = np.frombuffer(raw, "u1", np.prod(i[1]), 4 + n + i[2]).reshape(4, -1).T.copy().view("<i4").ravel()
     H, W = m.shape; s = 5; z = np.full((H // s, W // s), np.nan, "f4")
     for l, ox, oy, oz, k, v0, vc, i0, ic, *_ in h["meta"]["tiles"]:

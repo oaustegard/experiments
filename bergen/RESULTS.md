@@ -1,13 +1,14 @@
 # Central Bergen in the browser, built from open survey data
 
-This is a web page showing the centre of Bergen, Norway, in 3D, to walk or fly through: <https://experiments.austegard.com/bergen/web/>.
+This is a web page showing the centre of Bergen, Norway, in 3D, to walk or fly through: <https://austegard.com/fun-and-games/bergen/>.
 It also has Flatøy, an island 15 km to the north, and Nordhordlandsbrua, the floating bridge that leads there.
 W, A, S and D move, E and Q go up and down, dragging looks around, and F switches between walking and flying. A touch screen gets an
 on-screen stick. The menus at the bottom offer five guided tours, seventeen viewpoints, eight rides, five speeds, and the hour, season
 and weather. A tour flies from sight to sight and shows a short text at each; the visitor can step, stay or leave at any point.
 Leafy trees turn in autumn and are bare in winter. The address bar always describes the current view, so a copied link opens on
 the same scene; its parameters are listed in the [README](../README.md#bergen--central-bergen-from-open-survey-data-to-walk-and-fly-through).
-The page needs a browser with WebGL 2. To run it locally, serve the root of this repository (`python3 -m http.server`) and open `/bergen/web/`.
+The page needs a browser with WebGL 2. The page itself is in the repository of that site, [`oaustegard.github.io`](https://github.com/oaustegard/oaustegard.github.io/tree/main/fun-and-games/bergen).
+To run it locally, serve the root of that repository (`python3 -m http.server`) and open `/fun-and-games/bergen/`.
 
 The question, from Oskar Austegard on 2026-12-22, was whether enough public photography and geodata exists to build such a page,
 with these things in it:
@@ -80,7 +81,8 @@ These parts are not based on any measurement:
 
 ## Method
 
-The scripts in `pipeline/` build `web/data/` in this order. They need Python with numpy, scipy, shapely, rasterio, OpenCV, numba,
+The scripts in `pipeline/` build the page's `data/` folder in this order. They write into a checkout of `oaustegard.github.io`,
+which they look for in the folder named by the environment variable `EXPERIMENTS_SPOKES_ROOT`. They need Python with numpy, scipy, shapely, rasterio, OpenCV, numba,
 pyproj and pydelatin. A single run from an empty folder has not been tested.
 
 | Script | Does |
@@ -93,7 +95,7 @@ pyproj and pydelatin. A single run from an empty folder has not been tested.
 | `routes.py`, `export.py`, `lanes.py` | tracks for everything that moves, the packed files, and the boat lanes |
 | `report.py` | the counts quoted above |
 
-The data for Flatøy, in `web/data/flatoy/`, comes from the same scripts run with `AREA=flatoy` in the environment. Two more scripts
+The data for Flatøy, in `data/flatoy/`, comes from the same scripts run with `AREA=flatoy` in the environment. Two more scripts
 join them: `osm_api.py` fetches the map from the OpenStreetMap API, and `spans.py` measures the decks, towers, cables and pontoons of
 the three bridges in the survey. The order is `fetch`, `osm_api`, `sentinel`, `land`, `spans`, `terrain`, `roofs`, `ground`, `objects`,
 `routes`, `export`, `report`.
@@ -109,7 +111,7 @@ the three bridges in the survey. The order is `fetch`, `osm_api`, `sentinel`, `l
   places are drawn as spruce and the others as pine, which is an assumption. That gives 18,059 leafy trees, 2,751 spruces and 17,658 pines. <!-- @evidence[[results/build_flatoy.json#trees.leafy]] --> <!-- @evidence[[results/build_flatoy.json#trees.spruce]] --> <!-- @evidence[[results/build_flatoy.json#trees.pine]] -->
   One satellite pixel is 10 m wide, so single trees in mixed woods can be wrong. For about 5,100 trees that are clearly green or clearly bare in a Google Maps aerial picture
   from the leafless season, the type agrees in 80% of cases. <!-- @evidence[[results/flatoy_trees.json#agree_now_percent]] --> The rule was tuned on that picture, so this is not an independent test. All leafy trees lose their leaves in winter.
-- **Landmarks.** These are modelled one by one in `web/js/landmarks.js` and `web/js/bridges.js`: Rosenkrantz Tower, Håkonshallen,
+- **Landmarks.** These are modelled one by one in `js/landmarks.js` and `js/bridges.js`: Rosenkrantz Tower, Håkonshallen,
   Mariakirken, the cathedral, Korskirken, Nykirken, Johanneskirken, Kjøttbasaren, six statues and monuments, the fish market stalls,
   and the three bridges at Flatøy. Plans, wall lines and heights come from the survey where it shows them. Windows, spires, carvings and
   colours follow published photographs and descriptions, simplified.
@@ -121,7 +123,7 @@ the three bridges in the survey. The order is `fetch`, `osm_api`, `sentinel`, `l
   The funicular and cable car follow their mapped tracks at surveyed heights. The boats follow least-cost paths across the
   harbour, with a higher cost near land, piers and berthed ships. Every position is a function of one clock, so the page can be
   set to any moment and checked. On board a funicular car, the cable car or a bus, the page hides that vehicle's outside and draws
-  its inside (`web/js/inside.js`).
+  its inside (`js/inside.js`).
 - **Rendering.** three.js with custom WebGL 2 shaders: a computed sky for any date and hour, three nested shadow maps, and a
   mirrored view of the city for the harbour's reflections.
 - **Checks.** `pipeline/check_motion.js` steps the clock and measures clearances, and `pipeline/check_walk.js` walks into a house
@@ -129,7 +131,7 @@ the three bridges in the survey. The order is `fetch`, `osm_api`, `sentinel`, `l
   paste it into the page's browser console between `await (async () => {` and `})()`. Screenshots of every viewpoint, ride
   and tour stop were looked at, along with the four seasons, rain and night.
 
-Sources and licences are in [`web/data/LICENSE.md`](web/data/LICENSE.md).
+Sources and licences are in [`data/LICENSE.md`](https://github.com/oaustegard/oaustegard.github.io/blob/main/fun-and-games/bergen/data/LICENSE.md).
 
 ## Log
 

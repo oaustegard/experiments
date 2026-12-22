@@ -310,6 +310,19 @@ def test_every_page_has_an_added_date():
     assert bad == []
 
 
+def test_pages_moved_entries_redirect():
+    """A page that moved off this site keeps its old address: _redirects sends it, and the paths below it, to the new one."""
+    from _lib.pages_site import redirects
+    e = {"title": "x", "url": "https://austegard.com/x/", "moved_from": "x/web"}
+    assert redirects({"pages": [e, {"title": "y", "path": "y/web"}]}) == [
+        "/x/web https://austegard.com/x/ 301", "/x/web/* https://austegard.com/x/:splat 301"]
+    manifest = json.loads((EXPERIMENTS_ROOT / "pages.json").read_text(encoding="utf-8"))
+    for e in manifest["pages"]:
+        if e.get("moved_from"):
+            assert "url" in e, f"{e['title']}: moved_from needs url"
+            assert not (EXPERIMENTS_ROOT / e["moved_from"]).exists(), f"{e['moved_from']} still holds the page that moved"
+
+
 def test_pages_sitemap_lists_served_pages():
     """The build writes sitemap.xml and pages.json, which the austegard.com search crawler reads."""
     from _lib.pages_site import build, SITE

@@ -8,6 +8,8 @@ OUT/index.html (the listing), OUT/sitemap.xml and OUT/pages.json (every listed
 page with its title and blurb, read by the austegard.com search crawler) and
 OUT/404.html, and copies the site icons in _lib/site-icons/ to OUT. Exits 1 when a listed path does not exist or an entry has neither
 `path` nor `url`, so a stale manifest fails CI instead of shipping a dead link.
+An entry with `url` and `moved_from` (the directory this site used to serve it
+from) also gets a redirect from its old address, in OUT/_redirects.
 
 Coverage: every experiment directory named `web` that holds an HTML file must be
 listed (a `path` inside it or containing it, or a `url` entry with the same
@@ -142,6 +144,17 @@ def unlisted_web_dirs(manifest=None):
     return [w for w in web_dirs() if not covered(w)]
 
 
+def redirects(manifest):
+    """Lines of Cloudflare Pages' _redirects file: the old address of each page that moved off this site, and every
+    path below it, go to the new one. Cloudflare keeps the query string and browsers keep the hash."""
+    lines = []
+    for e in manifest["pages"]:
+        if "url" in e and e.get("moved_from"):
+            old = "/" + e["moved_from"].strip("/")
+            lines += [f"{old} {e['url']} 301", f"{old}/* {e['url'].rstrip('/')}/:splat 301"]
+    return lines
+
+
 def pages_2027():
     """experiment27's listed pages (title, blurb, url, image, added), or None when its pages.json cannot be read:
     the index then says so instead of showing an empty 2027 set."""
@@ -229,6 +242,7 @@ def build(out):
                          "(NODE_PATH=$(npm root -g) node _lib/og_cards.mjs --only index)")
     # Without a top-level 404.html, Cloudflare Pages serves index.html with status 200 for every missing path.
     (out / "404.html").write_text(NOT_FOUND, encoding="utf-8")
+    (out / "_redirects").write_text("\n".join(redirects(manifest)) + "\n", encoding="utf-8")
     (out / "index.html").write_text(index_html(rows, new is not None), encoding="utf-8")
     sitemap, index = sitemap_and_index(rows)
     (out / "sitemap.xml").write_text(sitemap, encoding="utf-8")

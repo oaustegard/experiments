@@ -2698,7 +2698,7 @@ fetched only on a visit there. The seventeen gables of Bryggen come from one pho
 generated windows. Buses follow the real routes of Skyss, the local operator, and the Fløibanen funicular and Ulriksbanen cable car follow their
 mapped tracks. `pipeline/` rebuilds the data from the public sources in the order given in
 [`RESULTS.md`](bergen/RESULTS.md). `export.py` rewrites `scene.json`, so run `lanes.py` after it. To try the page
-locally, serve the repository root, because it loads `gpu-bridge/web/relay.js` by relative path. `AREA=flatoy` makes the same
+locally, serve the root of `oaustegard.github.io`, which holds the page in `fun-and-games/bergen/`. `AREA=flatoy` makes the same
 pipeline build the Flatøy data.
 
 The address bar always describes the view, and these parameters can also be written by hand:

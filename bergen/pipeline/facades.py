@@ -1,4 +1,4 @@
-"""Cut the seventeen Bryggen gables out of a straight-on panorama into one atlas, web/data/bryggen.webp, plus work/facades.json for export.py.
+"""Cut the seventeen Bryggen gables out of a straight-on panorama into one atlas, data/bryggen.webp of the page, plus work/facades.json for export.py.
 Heights come from the photograph (scaled by the surveyed width) and are then stretched to the ridge the laser survey measured; the two agree within about a metre.
 Each row: left, right, eave left, eave right, apex x, apex y, base y in pixels of the 3840 px wide copy; then the front wall in metres."""
 import json, sys
