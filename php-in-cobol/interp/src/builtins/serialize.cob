@@ -8,6 +8,7 @@ DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
+01 ser-n  BINARY-LONG.
 01 ed        PIC -(20)9.
 01 num-buf   PIC X(800).
 01 num-len   BINARY-LONG.
@@ -125,11 +126,18 @@ PROCEDURE DIVISION USING cell.
             CALL "out_bytes" USING uc-name(ser-c)(1:uc-nlen(ser-c))
                 uc-nlen(ser-c)
             CALL "out_text" USING '":\'
-            IF uo-props(v-h) = 0
-                MOVE 0 TO ed
-            ELSE
-                MOVE a-n(uo-props(v-h)) TO ed
+            *> a property that was unset is not written
+            MOVE 0 TO ser-n
+            IF uo-props(v-h) NOT = 0
+                MOVE uo-props(v-h) TO h2
+                PERFORM VARYING i FROM 0 BY 1 UNTIL i >= a-used(h2)
+                    COMPUTE slot = a-base(h2) + i
+                    IF e-kt(slot) NOT = 0 AND e-t(slot) NOT = T-UNDEF
+                        ADD 1 TO ser-n
+                    END-IF
+                END-PERFORM
             END-IF
+            MOVE ser-n TO ed
             PERFORM NUM-TRIM
             CALL "out_bytes" USING num-buf num-len
             CALL "out_text" USING ":{\"
@@ -148,7 +156,7 @@ PROCEDURE DIVISION USING cell.
 SER-ITEMS.
     PERFORM VARYING i FROM 0 BY 1 UNTIL i >= a-used(h)
         COMPUTE slot = a-base(h) + i
-        IF e-kt(slot) NOT = 0
+        IF e-kt(slot) NOT = 0 AND e-t(slot) NOT = T-UNDEF
             CALL "arr_key" USING slot kv
             IF kv-t = T-INT
                 MOVE kv-i TO ed

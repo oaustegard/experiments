@@ -47,18 +47,12 @@ PROCEDURE DIVISION USING p-const p-slot.
     MOVE g-compfn TO f
     MOVE kn-h(p-const) TO o
     MOVE kn-i(p-const) TO l
-    *> $this is the first parameter of a method only (fn-flags 8); a closure or
-    *> a function that uses it is not supported (no binding): fail when reached
-    IF l = 4
-        IF g-heap(o:4) = "this" AND fn-flags(f) NOT = 8
-            CALL "emit" USING OP-UNSUPPORTED 3 0
-        END-IF
-    END-IF
     PERFORM VARYING i FROM 1 BY 1 UNTIL i > fn-nlocals(f)
         COMPUTE v = fn-vars(f) + i - 1
         IF vn-len(v) = l
             IF g-heap(vn-off(v):l) = g-heap(o:l)
                 MOVE i TO p-slot
+                PERFORM MARK-THIS
                 GOBACK
             END-IF
         END-IF
@@ -75,7 +69,16 @@ PROCEDURE DIVISION USING p-const p-slot.
     MOVE 0 TO vn-tc(g-nvn)
     ADD 1 TO fn-nlocals(f)
     MOVE fn-nlocals(f) TO p-slot
+    PERFORM MARK-THIS
     GOBACK.
+
+*> vm_invoke puts the object into the local called "this"
+MARK-THIS.
+    IF l = 4 AND f NOT = 1
+        IF g-heap(o:4) = "this"
+            MOVE p-slot TO fn-this(f)
+        END-IF
+    END-IF.
 END PROGRAM cg_slot.
 
 *> cg_temp slot: a new hidden local
@@ -201,6 +204,7 @@ PROCEDURE DIVISION USING p-root.
         COMPUTE fn-entry(f) = g-ncode + 1
         IF f = 1
             PERFORM MAIN-GLOBALS
+            PERFORM HOIST-CLASSES
             MOVE n-a(p-root) TO st
             CALL "cg_stmts" USING st
             MOVE 0 TO g-lineref
@@ -211,6 +215,21 @@ PROCEDURE DIVISION USING p-root.
         CALL "cg_stmt" USING zero-n
     END-PERFORM
     GOBACK.
+
+*> a top-level class whose parents are already known is declared before the
+*> script runs (n-d = 1 on its statement); the others when their statement runs
+HOIST-CLASSES.
+    MOVE n-a(p-root) TO item
+    PERFORM UNTIL item = 0 OR g-halt NOT = 0
+        IF n-kind(item) = S-CLASS
+            MOVE n-v(item) TO slot
+            IF slot > 0
+                CALL "cls_link" USING slot i k
+                IF i = 1 MOVE 1 TO n-d(item) END-IF
+            END-IF
+        END-IF
+        MOVE n-next(item) TO item
+    END-PERFORM.
 
 *> names reached from functions through global / $GLOBALS live in main
 MAIN-GLOBALS.
@@ -275,6 +294,9 @@ PROCEDURE DIVISION USING f.
         END-IF
         MOVE n-next(item) TO item
     END-PERFORM
+    IF fn-gen(f) = 1
+        CALL "emit" USING OP-GENSTART 0 0
+    END-IF
     MOVE n-b(nd) TO st
     IF st NOT = 0
         IF n-kind(st) = S-BLOCK
@@ -296,9 +318,9 @@ PARAM-TYPE.
         MOVE SPACES TO tname
         MOVE kn-i(n-c(item)) TO tl
         IF tl > 0 AND tl <= 48
-            MOVE g-heap(kn-h(n-c(item)):tl) TO tname(1:tl)
-            CALL "cls_find" USING tname tix
-            IF tix > 0
+            MOVE FUNCTION LOWER-CASE(g-heap(kn-h(n-c(item)):tl)) TO tname(1:tl)
+            IF tname NOT = "int" AND tname NOT = "string" AND tname NOT = "float"
+                    AND tname NOT = "bool" AND tname NOT = "array" AND tname NOT = "mixed"
                 MOVE n-c(item) TO vn-tc(v)
             END-IF
         END-IF
@@ -670,8 +692,9 @@ PROCEDURE DIVISION USING p-node.
         WHEN S-THROW
             CALL "cg_expr" USING n-a(me) mode-d
         WHEN S-CLASS
-            *> a plain class declares itself (cg_classdecl); anything else is unsupported
-            CALL "cg_classdecl" USING me
+            IF n-d(me) = 0 AND n-v(me) > 0
+                CALL "emit" USING OP-DECLCLASS n-v(me) 0
+            END-IF
         WHEN S-LABEL
             PERFORM DO-LABEL
         WHEN S-GOTO
@@ -1092,15 +1115,9 @@ PROCEDURE DIVISION USING p-node p-nkeys.
             CALL "cg_member" USING me
             CALL "emit" USING OP-PROPLOC 0 0
         WHEN N-SPROP
-            CALL "cg_spropcls" USING me kc
-            IF kc = 0
-                CALL "emit" USING OP-UNSUPPORTED 3 0
-                CALL "cg_temp" USING slot
-                CALL "emit" USING OP-BASEL slot 0
-            ELSE
-                CALL "cg_member" USING me
-                CALL "emit" USING OP-SPROPLOC kc 0
-            END-IF
+            CALL "cg_clsop" USING n-a(me) kc
+            CALL "cg_member" USING me
+            CALL "emit" USING OP-SPROPLOC kc 0
         WHEN OTHER
             *> a value that is not a variable: work on a temporary copy
             CALL "cg_expr" USING me mode-v
@@ -1126,11 +1143,6 @@ LINKAGE SECTION.
 01 p-node BINARY-LONG.
 PROCEDURE DIVISION USING p-node.
     MOVE p-node TO me
-    IF n-kind(me) = N-PROP OR n-kind(me) = N-SPROP
-        *> a reference into an object property is not kept yet
-        CALL "emit" USING OP-UNSUPPORTED 3 0
-        GOBACK
-    END-IF
     IF n-kind(me) = N-VAR
         CALL "cg_slot" USING n-v(me) slot
         CALL "emit" USING OP-LOADREF slot 0
@@ -1370,8 +1382,8 @@ PROCEDURE DIVISION USING p-node p-mode.
             IF n-b(me) = 0
                 CALL "rt_fatal_msg" USING "Cannot use [] for reading\"
             END-IF
-            CALL "cg_expr" USING n-a(me) md
             IF md = 2 MOVE 0 TO md END-IF
+            CALL "cg_expr" USING n-a(me) md
             CALL "cg_expr" USING n-b(me) mode-v
             IF p-mode = 1
                 CALL "emit" USING OP-FETCHDIMQ 0 0
@@ -1387,6 +1399,10 @@ PROCEDURE DIVISION USING p-node p-mode.
             MOVE 0 TO njmp
             PERFORM UNTIL item = 0
                 CALL "cg_expr" USING n-a(item) mode-q
+                *> the last fetch of isset() only asks offsetExists()
+                IF c-op(g-ncode) = OP-FETCHDIMQ
+                    MOVE 1 TO c-a(g-ncode)
+                END-IF
                 CALL "emit" USING OP-ISSET 0 0
                 IF n-next(item) NOT = 0 AND njmp < 128
                     CALL "emit" USING OP-JMPFK 0 0
@@ -1440,9 +1456,9 @@ PROCEDURE DIVISION USING p-node p-mode.
             CALL "cg_expr" USING n-a(me) mode-v
             CALL "emit" USING OP-THROW 0 0
         WHEN N-METHOD
-            CALL "cg_method" USING me
+        WHEN N-SCALL
         WHEN N-NEW
-            CALL "cg_new" USING me
+            CALL "cg_call" USING me
         WHEN N-INSTANCEOF
             CALL "cg_instanceof" USING me
         WHEN N-CLASSCONST
@@ -1457,28 +1473,38 @@ PROCEDURE DIVISION USING p-node p-mode.
                 CALL "emit" USING OP-PROPGET 0 0
             END-IF
         WHEN N-SPROP
-            CALL "cg_spropcls" USING me kc
-            IF kc = 0
-                CALL "emit" USING OP-UNSUPPORTED 3 0
-                MOVE T-NULL TO t
-                PERFORM PUSH-ATOM
+            CALL "cg_clsop" USING n-a(me) kc
+            CALL "cg_member" USING me
+            IF p-mode = 1
+                CALL "emit" USING OP-SPROPGET kc 1
             ELSE
-                CALL "cg_member" USING me
                 CALL "emit" USING OP-SPROPGET kc 0
             END-IF
-        WHEN N-SCALL
         WHEN N-CLONE
-            CALL "emit" USING OP-UNSUPPORTED 3 0
-            MOVE T-NULL TO t
-            PERFORM PUSH-ATOM
+            CALL "cg_expr" USING n-a(me) mode-v
+            CALL "emit" USING OP-CLONE 0 0
         WHEN N-INCLUDE
             CALL "emit" USING OP-UNSUPPORTED 6 0
             MOVE T-NULL TO t
             PERFORM PUSH-ATOM
         WHEN N-YIELD
-            CALL "emit" USING OP-UNSUPPORTED 7 0
-            MOVE T-NULL TO t
-            PERFORM PUSH-ATOM
+            IF g-compfn = 1
+                CALL "rt_fatal_msg" USING 'The "yield" expression can only be used inside a function\'
+            END-IF
+            IF n-v(me) = 1
+                CALL "cg_expr" USING n-a(me) mode-v
+                CALL "emit" USING OP-YFSTART 0 0
+                CALL "emit" USING OP-YFROM 0 0
+            ELSE
+                IF n-b(me) NOT = 0
+                    CALL "cg_expr" USING n-b(me) mode-v
+                    CALL "cg_expr" USING n-a(me) mode-v
+                    CALL "emit" USING OP-YIELD 1 0
+                ELSE
+                    CALL "cg_expr" USING n-a(me) mode-v
+                    CALL "emit" USING OP-YIELD 0 0
+                END-IF
+            END-IF
         WHEN OTHER
             CALL "emit" USING OP-UNSUPPORTED 8 0
             MOVE T-NULL TO t
@@ -1564,6 +1590,16 @@ DO-COMPOUND.
         COMPUTE c-a(j1) = g-ncode + 1
         EXIT PARAGRAPH
     END-IF
+    IF n-kind(sub) = N-PROP
+        CALL "cg_expr" USING n-a(sub) mode-v
+        CALL "cg_member" USING sub
+        CALL "emit" USING OP-DUP2 0 0
+        CALL "emit" USING OP-PROPGET 0 0
+        CALL "cg_expr" USING n-b(me) mode-v
+        CALL "emit" USING OP-BIN opv 0
+        CALL "emit" USING OP-PROPSET 0 0
+        EXIT PARAGRAPH
+    END-IF
     IF n-kind(sub) = N-VAR
         CALL "cg_slot" USING n-v(sub) slot
         IF opv = B-CONCAT
@@ -1587,7 +1623,6 @@ DO-COMPOUND.
         END-IF
     ELSE
         CALL "cg_lval" USING sub n
-        PERFORM MARK-RMW
         CALL "cg_expr" USING n-b(me) mode-v
         CALL "emit" USING OP-OPDIM n opv
     END-IF.
@@ -1603,34 +1638,40 @@ DO-INCDEC.
         END-IF
         CALL "emit" USING OP-INCDEC slot k
     ELSE
-        CALL "cg_lval" USING sub n
-        PERFORM MARK-RMW
-        CALL "emit" USING OP-INCDECDIM n k
+        IF n-kind(sub) = N-PROP
+            CALL "cg_expr" USING n-a(sub) mode-v
+            CALL "cg_member" USING sub
+            IF md = 2
+                ADD 4 TO k
+                MOVE 1 TO done-d
+            END-IF
+            CALL "emit" USING OP-INCDECPROP k 0
+        ELSE
+            CALL "cg_lval" USING sub n
+            CALL "emit" USING OP-INCDECDIM n k
+        END-IF
     END-IF.
 
-*> The property location cg_lval just emitted is read and written back: it
-*> warns when the property is missing (c-a = 1, see vm_proploc)
-MARK-RMW.
-    IF n-kind(sub) = N-PROP
-        MOVE 1 TO c-a(g-ncode)
-    END-IF.
-
-*> $expr::class on a variable holding an object
 DO-CLASSCONST.
     MOVE n-v(me) TO kc
-    MOVE 0 TO j1
-    IF n-a(me) NOT = 0
-        IF n-kind(n-a(me)) = N-VAR AND kn-i(kc) = 5
-            IF FUNCTION UPPER-CASE(g-heap(kn-h(kc):5)) = "CLASS"
-                MOVE 1 TO j1
-            END-IF
+    MOVE 0 TO j1 l
+    MOVE n-a(me) TO sub
+    IF kn-i(kc) = 5
+        IF FUNCTION UPPER-CASE(g-heap(kn-h(kc):5)) = "CLASS"
+            MOVE 1 TO j1
         END-IF
     END-IF
-    IF j1 = 1
-        CALL "cg_expr" USING n-a(me) mode-v
-        CALL "emit" USING OP-OBJCLASS 0 0
+    IF j1 = 0
+        CALL "cg_clsop" USING sub k
+        CALL "emit" USING OP-CLSCONST k kc
     ELSE
-        CALL "emit" USING OP-UNSUPPORTED 3 0
+        CALL "cg_clsop" USING sub k
+        IF k > 0
+            *> Name::class is just the name, declared or not
+            CALL "emit" USING OP-CONST k 0
+        ELSE
+            CALL "emit" USING OP-CLSNAME k 0
+        END-IF
     END-IF.
 
 DO-CONST.
@@ -1663,7 +1704,56 @@ DO-CONST.
             IF i > 1 SUBTRACT 1 FROM i END-IF
             CALL "const_str" USING g-filepath i kc
             CALL "emit" USING OP-CONST kc 0
-        WHEN "__FUNCTION__" WHEN "__METHOD__"
+        WHEN "__CLASS__"
+            MOVE 0 TO l i
+            IF g-compfn NOT = 1
+                MOVE fn-cls(g-compfn) TO i
+            END-IF
+            IF i = 0
+                IF g-curcls NOT = 0 MOVE g-curcls TO i END-IF
+            END-IF
+            IF i > 0 AND uc-kind(i) = CK-TRAIT
+                MOVE CO-SELF TO k
+                CALL "emit" USING OP-CLSNAME k 0
+            ELSE
+                IF i > 0
+                    MOVE uc-nlen(i) TO l
+                    CALL "const_str" USING uc-name(i) l kc
+                ELSE
+                    CALL "const_str" USING tname l kc
+                END-IF
+                CALL "emit" USING OP-CONST kc 0
+            END-IF
+        WHEN "__TRAIT__"
+            MOVE 0 TO l i
+            IF g-compfn NOT = 1 MOVE fn-cls(g-compfn) TO i END-IF
+            IF i > 0 AND uc-kind(i) = CK-TRAIT
+                MOVE uc-nlen(i) TO l
+                CALL "const_str" USING uc-name(i) l kc
+            ELSE
+                CALL "const_str" USING tname l kc
+            END-IF
+            CALL "emit" USING OP-CONST kc 0
+        WHEN "__METHOD__"
+            MOVE 0 TO i
+            IF g-compfn NOT = 1 MOVE fn-cls(g-compfn) TO i END-IF
+            IF i > 0 AND fn-flags(g-compfn) = 8
+                MOVE SPACES TO w-name
+                STRING uc-name(i)(1:uc-nlen(i)) "::" DELIMITED BY SIZE
+                    fn-orig(g-compfn) DELIMITED BY SPACE INTO w-name
+                MOVE 0 TO l
+                INSPECT w-name TALLYING l FOR CHARACTERS BEFORE INITIAL SPACE
+                CALL "const_str" USING w-name l kc
+            ELSE
+                MOVE 0 TO l
+                IF g-compfn NOT = 1
+                    INSPECT FUNCTION REVERSE(fn-orig(g-compfn)) TALLYING l FOR LEADING SPACES
+                    COMPUTE l = 64 - l
+                END-IF
+                CALL "const_str" USING fn-orig(g-compfn) l kc
+            END-IF
+            CALL "emit" USING OP-CONST kc 0
+        WHEN "__FUNCTION__"
             MOVE 0 TO l
             IF g-compfn NOT = 1
                 INSPECT FUNCTION REVERSE(fn-orig(g-compfn)) TALLYING l FOR LEADING SPACES
@@ -1758,7 +1848,7 @@ DO-CLOSURE.
         *> arrow function: capture every variable its body mentions.
         *> n-b and n-c are the first and last nodes of the body.
         PERFORM VARYING i FROM n-b(me) BY 1 UNTIL i > n-c(me)
-            IF n-kind(i) = N-VAR
+            IF n-kind(i) = N-VAR AND NOT (kn-i(n-v(i)) = 4 AND g-heap(kn-h(n-v(i)):4) = "this")
                 CALL "cg_slot" USING n-v(i) slot
                 CALL "emit" USING OP-LOADQ slot 0
                 CALL "emit" USING OP-BINDUSE n-v(i) 0
@@ -1779,133 +1869,62 @@ DO-CLOSURE.
     END-IF.
 END PROGRAM cg_expr.
 
-*> cg_method node: $obj->name(args)
+*> cg_clsop node a: the class operand of an opcode for the class expression
+*> node: the name constant of a plain name, CO-SELF / CO-PARENT / CO-STATIC,
+*> or CO-STACK after emitting code that leaves a name or object on the stack
 IDENTIFICATION DIVISION.
-PROGRAM-ID. cg_method IS RECURSIVE.
+PROGRAM-ID. cg_clsop IS RECURSIVE.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
-LOCAL-STORAGE SECTION.
-01 me     BINARY-LONG.
-01 item   BINARY-LONG.
-01 arg    BINARY-LONG.
-01 nargs  BINARY-LONG.
-01 mode-v BINARY-LONG.
+01 mode-v BINARY-LONG VALUE 0.
 LINKAGE SECTION.
 01 p-node BINARY-LONG.
-PROCEDURE DIVISION USING p-node.
-    MOVE p-node TO me
-    MOVE 0 TO mode-v nargs
-    CALL "cg_expr" USING n-a(me) mode-v
-    MOVE n-c(me) TO item
-    PERFORM UNTIL item = 0
-        MOVE item TO arg
-        IF n-kind(item) = N-ARG MOVE n-a(item) TO arg END-IF
-        CALL "cg_expr" USING arg mode-v
-        ADD 1 TO nargs
-        MOVE n-next(item) TO item
-    END-PERFORM
-    IF n-b(me) NOT = 0
-        CALL "emit" USING OP-UNSUPPORTED 3 0
+01 p-a    BINARY-LONG.
+PROCEDURE DIVISION USING p-node p-a.
+    IF n-kind(p-node) = N-CONST
+        CALL "cg_clsname" USING n-v(p-node) p-a
     ELSE
-        CALL "emit" USING OP-METHOD n-v(me) nargs
+        CALL "cg_expr" USING p-node mode-v
+        MOVE CO-STACK TO p-a
     END-IF
     GOBACK.
-END PROGRAM cg_method.
+END PROGRAM cg_clsop.
 
-*> cg_new node: new SomeBuiltinException(args), or new UserClass(args)
+*> cg_clsname const a: the operand for a class written as a name
 IDENTIFICATION DIVISION.
-PROGRAM-ID. cg_new IS RECURSIVE.
+PROGRAM-ID. cg_clsname.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
-LOCAL-STORAGE SECTION.
-01 me     BINARY-LONG.
-01 item   BINARY-LONG.
-01 arg    BINARY-LONG.
-01 nargs  BINARY-LONG.
-01 mode-v BINARY-LONG.
-01 idx    BINARY-LONG.
-01 ucls   BINARY-LONG.
-01 l      BINARY-LONG.
-01 kc     BINARY-LONG.
-01 nm     PIC X(48).
-01 cfx    BINARY-LONG.
+01 w   PIC X(8).
+01 l   BINARY-LONG.
+01 o   BINARY-LONG.
 LINKAGE SECTION.
-01 p-node BINARY-LONG.
-PROCEDURE DIVISION USING p-node.
-    MOVE p-node TO me
-    MOVE 0 TO mode-v nargs idx ucls
-    MOVE n-v(me) TO kc
-    MOVE SPACES TO nm
-    IF n-a(me) = 0 AND kc NOT = 0
-        MOVE FUNCTION MIN(kn-i(kc), 48) TO l
-        IF l > 0 MOVE g-heap(kn-h(kc):l) TO nm(1:l) END-IF
-        CALL "exc_lookup" USING nm idx
-        IF idx = 0
-            CALL "cls_find" USING nm ucls
-            IF ucls NOT = 0
-                IF uc-kind(ucls) = CK-BAD
-                    MOVE 0 TO ucls
-                END-IF
-            END-IF
-        END-IF
+01 p-kc BINARY-LONG.
+01 p-a  BINARY-LONG.
+PROCEDURE DIVISION USING p-kc p-a.
+    MOVE p-kc TO p-a
+    MOVE kn-h(p-kc) TO o
+    MOVE kn-i(p-kc) TO l
+    IF l > 1 AND g-heap(o:1) = "\"
+        ADD 1 TO o
+        SUBTRACT 1 FROM l
+        CALL "const_str" USING g-heap(o:1) l p-a
     END-IF
-    *> an anonymous class: its index is in n-d (ps_expr, NEW-ANON)
-    IF n-d(me) NOT = 0
-        MOVE n-d(me) TO ucls
-        IF uc-kind(ucls) = CK-BAD
-            MOVE 0 TO ucls
-        END-IF
-    END-IF
-    *> 1 is the Throwable interface
-    IF idx <= 1 AND ucls = 0
-        CALL "emit" USING OP-UNSUPPORTED 3 0
-        MOVE T-NULL TO idx
-        CALL "cg_atom" USING idx l
-        CALL "emit" USING OP-CONST l 0
-        GOBACK
-    END-IF
-    IF ucls NOT = 0
-        MOVE SPACES TO nm
-        MOVE "__construct" TO nm(1:11)
-        CALL "meth_find" USING ucls nm cfx
-        IF cfx NOT = 0
-            *> the object is made without arguments; __construct runs on a copy
-            *> of it (OP-METHOD), and the copy's result is dropped
-            CALL "emit" USING OP-NEWOBJ ucls 0
-            CALL "emit" USING OP-DUP 0 0
-            MOVE n-b(me) TO item
-            PERFORM UNTIL item = 0
-                MOVE item TO arg
-                IF n-kind(item) = N-ARG MOVE n-a(item) TO arg END-IF
-                CALL "cg_expr" USING arg mode-v
-                ADD 1 TO nargs
-                MOVE n-next(item) TO item
-            END-PERFORM
-            CALL "const_str" USING nm 11 kc
-            CALL "emit" USING OP-METHOD kc nargs
-            CALL "emit" USING OP-POP 0 0
-            GOBACK
-        END-IF
-    END-IF
-    MOVE n-b(me) TO item
-    PERFORM UNTIL item = 0
-        MOVE item TO arg
-        IF n-kind(item) = N-ARG MOVE n-a(item) TO arg END-IF
-        CALL "cg_expr" USING arg mode-v
-        ADD 1 TO nargs
-        MOVE n-next(item) TO item
-    END-PERFORM
-    IF ucls NOT = 0
-        CALL "emit" USING OP-NEWOBJ ucls nargs
-    ELSE
-        CALL "emit" USING OP-NEWEXC idx nargs
+    IF l >= 4 AND l <= 6
+        MOVE SPACES TO w
+        MOVE FUNCTION LOWER-CASE(g-heap(o:l)) TO w(1:l)
+        EVALUATE w
+            WHEN "self" MOVE CO-SELF TO p-a
+            WHEN "parent" MOVE CO-PARENT TO p-a
+            WHEN "static" MOVE CO-STATIC TO p-a
+        END-EVALUATE
     END-IF
     GOBACK.
-END PROGRAM cg_new.
+END PROGRAM cg_clsname.
 
 *> cg_instanceof node: value instanceof ClassName
 IDENTIFICATION DIVISION.
@@ -1918,6 +1937,7 @@ LOCAL-STORAGE SECTION.
 01 me     BINARY-LONG.
 01 mode-v BINARY-LONG.
 01 rhs    BINARY-LONG.
+01 kc     BINARY-LONG.
 LINKAGE SECTION.
 01 p-node BINARY-LONG.
 PROCEDURE DIVISION USING p-node.
@@ -1926,9 +1946,12 @@ PROCEDURE DIVISION USING p-node.
     CALL "cg_expr" USING n-a(me) mode-v
     MOVE n-b(me) TO rhs
     IF rhs NOT = 0 AND n-kind(rhs) = N-CONST
-        CALL "emit" USING OP-INSTANCEOF n-v(rhs) 0
+        CALL "cg_clsname" USING n-v(rhs) kc
+        CALL "emit" USING OP-INSTANCEOF kc 0
     ELSE
-        CALL "emit" USING OP-UNSUPPORTED 3 0
+        CALL "cg_expr" USING rhs mode-v
+        MOVE CO-STACK TO kc
+        CALL "emit" USING OP-INSTANCEOF kc 0
     END-IF
     GOBACK.
 END PROGRAM cg_instanceof.
@@ -1987,11 +2010,17 @@ LOCAL-STORAGE SECTION.
 01 pdl     BINARY-LONG.
 01 pok     BINARY-LONG.
 01 dkc2    BINARY-LONG.
+01 args-head BINARY-LONG.
 LINKAGE SECTION.
 01 p-node BINARY-LONG.
 PROCEDURE DIVISION USING p-node.
     MOVE p-node TO me
-    MOVE 0 TO mode-v refmask dynamic-v variadic-at prefer
+    MOVE 0 TO mode-v refmask dynamic-v variadic-at prefer fx miss
+    MOVE n-b(me) TO args-head
+    IF n-kind(me) NOT = N-CALL
+        PERFORM OBJECT-CALL
+        GOBACK
+    END-IF
     IF n-a(me) NOT = 0
         MOVE 1 TO dynamic-v
         CALL "cg_expr" USING n-a(me) mode-v
@@ -2042,6 +2071,10 @@ PROCEDURE DIVISION USING p-node.
             END-IF
         END-IF
     END-IF
+    IF n-c(me) = -1
+        CALL "emit" USING OP-MAKECLOS 0 0
+        GOBACK
+    END-IF
     PERFORM NAMED-SCAN
     IF anynamed = 1 AND fx = 0 AND miss = 0 AND dynamic-v = 0
         *> named arguments of a builtin: bind them to their positions
@@ -2049,7 +2082,61 @@ PROCEDURE DIVISION USING p-node.
         CALL "emit" USING OP-DOCALL 0 0
         GOBACK
     END-IF
-    MOVE n-b(me) TO item
+    PERFORM SEND-ARGS
+    CALL "emit" USING OP-DOCALL 0 0
+    GOBACK.
+
+*> $obj->name(args), C::name(args), new C(args): the callee is known only at
+*> run time, so arguments are passed as for $f()
+OBJECT-CALL.
+    MOVE 1 TO dynamic-v
+    EVALUATE n-kind(me)
+        WHEN N-METHOD
+            CALL "cg_expr" USING n-a(me) mode-v
+            IF n-b(me) NOT = 0
+                CALL "cg_expr" USING n-b(me) mode-v
+                CALL "emit" USING OP-INITM 0 0
+            ELSE
+                CALL "emit" USING OP-INITM n-v(me) 0
+            END-IF
+            MOVE n-c(me) TO args-head
+        WHEN N-SCALL
+            CALL "cg_clsop" USING n-a(me) kc
+            IF n-b(me) NOT = 0
+                CALL "cg_expr" USING n-b(me) mode-v
+                CALL "emit" USING OP-INITS kc 0
+            ELSE
+                CALL "emit" USING OP-INITS kc n-v(me)
+            END-IF
+            MOVE n-c(me) TO args-head
+        WHEN OTHER
+            IF n-d(me) NOT = 0
+                *> an anonymous class, whose index is n-d
+                CALL "emit" USING OP-DECLCLASS n-d(me) 0
+                COMPUTE kc = -1000 - n-d(me)
+            ELSE
+                IF n-a(me) NOT = 0
+                    CALL "cg_clsop" USING n-a(me) kc
+                ELSE
+                    CALL "cg_clsname" USING n-v(me) kc
+                END-IF
+            END-IF
+            CALL "emit" USING OP-NEW kc 0
+            CALL "emit" USING OP-INITCTOR 0 0
+            MOVE n-b(me) TO args-head
+    END-EVALUATE
+    IF n-kind(me) NOT = N-NEW AND n-d(me) = -1
+        CALL "emit" USING OP-MAKECLOS 0 0
+        EXIT PARAGRAPH
+    END-IF
+    PERFORM SEND-ARGS
+    CALL "emit" USING OP-DOCALL 0 0
+    IF n-kind(me) = N-NEW
+        CALL "emit" USING OP-POP 0 0
+    END-IF.
+
+SEND-ARGS.
+    MOVE args-head TO item
     MOVE 0 TO argno
     PERFORM UNTIL item = 0
         ADD 1 TO argno
@@ -2073,9 +2160,7 @@ PROCEDURE DIVISION USING p-node.
             PERFORM SEND-ARG
         END-IF
         MOVE n-next(item) TO item
-    END-PERFORM
-    CALL "emit" USING OP-DOCALL 0 0
-    GOBACK.
+    END-PERFORM.
 
 NAMED-SCAN.
     MOVE 0 TO anynamed
@@ -2155,6 +2240,8 @@ SEND-ARG.
         IF FUNCTION MOD(l, 2) = 1 MOVE 1 TO by-ref END-IF
     END-IF
     IF n-kind(arg) = N-VAR OR n-kind(arg) = N-DIM OR n-kind(arg) = N-VARVAR
+            OR ((n-kind(arg) = N-PROP OR n-kind(arg) = N-SPROP)
+                AND (dynamic-v = 1 OR by-ref = 1))
         IF dynamic-v = 1
             *> by-ref-ness is only known at run time
             CALL "emit" USING OP-CHKREF argno 0

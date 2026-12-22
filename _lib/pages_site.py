@@ -22,7 +22,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WEB = {".html", ".htm", ".js", ".mjs", ".css", ".json", ".png", ".jpg", ".jpeg", ".gif", ".svg",
        ".webp", ".avif", ".ico", ".woff", ".woff2", ".ttf", ".otf", ".wasm", ".mp3", ".mp4", ".webm", ".txt", ".bin",
-       ".traineddata", ".pdf", ".gz", ".ktx2", ".glb", ".webmanifest", ".wgsl"}
+       ".traineddata", ".pdf", ".gz", ".ktx2", ".glb", ".webmanifest", ".wgsl",
+       ".php"}  # php-in-cobol/web/examples: sources the page fetches, served as static files
 MAX_FILE = 25 * 1024 * 1024  # Cloudflare Pages rejects files over 25 MiB
 
 

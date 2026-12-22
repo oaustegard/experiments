@@ -178,6 +178,19 @@ LEX-PHP.
         EXIT PARAGRAPH
     END-IF
     IF c2 = "#["
+        *> attributes are skipped, but the class reader needs to know this one
+        MOVE p TO q
+        ADD 2 TO q
+        PERFORM UNTIL q > n OR (g-src(q:1) NOT = " " AND g-src(q:1) NOT = "\")
+            ADD 1 TO q
+        END-PERFORM
+        IF g-src(q:22) = "AllowDynamicProperties"
+            MOVE TK-IDENT TO em-type
+            MOVE "__allow_dynamic__" TO lit(1:17)
+            MOVE 17 TO litn
+            PERFORM LIT-TEXT
+            PERFORM EMIT
+        END-IF
         MOVE 1 TO j
         ADD 2 TO p
         PERFORM UNTIL p > n OR j = 0

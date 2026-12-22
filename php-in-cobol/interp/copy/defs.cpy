@@ -18,6 +18,8 @@
 78 T-UOBJ   VALUE 14.   *> user class instance (h = index in g-uo)
 78 T-OITER  VALUE 15.   *> foreach over a user object: h = index in g-uo, i = position
 78 T-RES    VALUE 16.   *> resource (h = resource id, i = 0; fopen)
+78 T-GITER   VALUE 17.   *> foreach over Iterator / Generator: h = object, i = 1 once started
+78 T-THUNK   VALUE 18.   *> class member not evaluated yet: h = function
 
 *> token types
 78 TK-EOF    VALUE 0.
@@ -239,8 +241,105 @@
 78 OP-SPROPLOC  VALUE 93.   *> a: class index; pops name; pushes a location of the static
 78 OP-SPROPGET  VALUE 94.   *> a: class index; pops name; pushes the static's value
 78 OP-UNSETPROP VALUE 95.   *> pops name, object; unsets the property (unset($o->p))
+78 OP-CLSCONST   VALUE 96.  *> a: class operand, b: name constant; pushes the constant
+78 OP-CLSNAME    VALUE 97.  *> a: class operand; pushes its name (X::class)
+78 OP-NEW        VALUE 98.  *> a: class operand; pushes a new object (no constructor run)
+78 OP-INITCTOR   VALUE 99.  *> object on top stays; pending call of its constructor
+78 OP-INITM      VALUE 100. *> a: name constant (0: on stack); pops object; pending call
+78 OP-INITS      VALUE 101. *> a: class operand, b: name constant (0: on stack); pending call
+78 OP-CLONE      VALUE 102.
+78 OP-LOADTHIS   VALUE 103. *> a: 1 quiet
+78 OP-INCDECPROP VALUE 104. *> a: 0 ++x, 1 --x, 2 x++, 3 x--; pops name, object
+78 OP-DUP2       VALUE 105.
+78 OP-GENSTART   VALUE 106. *> after the parameters of a generator: return the Generator
+78 OP-YIELD      VALUE 107. *> a: 1 has key; stack [key] value -> the sent value
+78 OP-YFSTART    VALUE 108. *> yield from: prepare the delegate on top
+78 OP-YFROM      VALUE 109. *> a: where to go when the delegate is done
+78 OP-MAKECLOS   VALUE 110. *> turn the pending call into a closure (f(...))
+78 OP-ENDSILENT  VALUE 111. *> unused
 
-*> user class kinds (uc-kind)
-78 CK-PLAIN    VALUE 0.   *> empty class: declared with no body, can be created
-78 CK-BAD      VALUE 1.   *> anything else, or a duplicate name: fails when used
-78 CK-DATETIME VALUE 2.   *> built-in DateTime
+*> class operand of an opcode: a name constant (> 0), or
+78 CO-STACK   VALUE 0.    *> a class name or object on the stack
+78 CO-SELF    VALUE -1.
+78 CO-PARENT  VALUE -2.
+78 CO-STATIC  VALUE -3.
+
+*> class kinds (uc-kind)
+78 CK-CLASS     VALUE 0.
+78 CK-INTERFACE VALUE 1.
+78 CK-TRAIT     VALUE 2.
+78 CK-ENUM      VALUE 3.
+
+*> class flags (uc-flags)
+78 CF-ABSTRACT  VALUE 1.
+78 CF-FINAL     VALUE 2.
+78 CF-READONLY  VALUE 4.
+78 CF-ANON      VALUE 8.
+78 CF-DYNPROP   VALUE 16.  *> #[AllowDynamicProperties], stdClass
+78 CF-BUILTIN   VALUE 32.
+78 CF-ADAPT     VALUE 64.  *> trait adaptations, not implemented
+
+*> member flags (mm-flags, pp-flags, cc-flags): sum of
+78 MF-PUBLIC    VALUE 1.
+78 MF-PROTECTED VALUE 2.
+78 MF-PRIVATE   VALUE 4.
+78 MF-STATIC    VALUE 8.
+78 MF-ABSTRACT  VALUE 16.
+78 MF-FINAL     VALUE 32.
+78 MF-READONLY  VALUE 64.
+78 MF-CASE      VALUE 128.
+
+*> built-in class numbers (cls_init)
+78 CLS-DATETIME    VALUE 1.
+78 CLS-STD         VALUE 2.
+78 CLS-EXC0        VALUE 2.   *> exception number i of exctab.cpy is class CLS-EXC0 + i
+78 CLS-THROWABLE   VALUE 3.
+78 CLS-EXCEPTION   VALUE 4.
+78 CLS-ERROR       VALUE 5.
+78 CLS-TRAVERSABLE VALUE 33.
+78 CLS-ITERATOR    VALUE 34.
+78 CLS-AGGREGATE   VALUE 35.
+78 CLS-ARRAYACCESS VALUE 36.
+78 CLS-COUNTABLE   VALUE 37.
+78 CLS-STRINGABLE  VALUE 38.
+78 CLS-SERIALIZABLE VALUE 39.
+78 CLS-JSONSER     VALUE 40.
+78 CLS-UNITENUM    VALUE 41.
+78 CLS-BACKEDENUM  VALUE 42.
+78 CLS-CLOSURE     VALUE 43.
+78 CLS-GENERATOR   VALUE 44.
+
+*> native methods (mm-fn = - number)
+78 NM-GETMESSAGE VALUE 1.
+78 NM-GETCODE    VALUE 2.
+78 NM-GETLINE    VALUE 3.
+78 NM-GETFILE    VALUE 4.
+78 NM-GETPREVIOUS VALUE 5.
+78 NM-GETTRACE   VALUE 6.
+78 NM-GETTRACESTR VALUE 7.
+78 NM-EXCSTRING  VALUE 8.
+78 NM-EXCCTOR    VALUE 9.
+78 NM-CURRENT    VALUE 10.
+78 NM-KEY        VALUE 11.
+78 NM-NEXT       VALUE 12.
+78 NM-SEND       VALUE 13.
+78 NM-VALID      VALUE 14.
+78 NM-REWIND     VALUE 15.
+78 NM-GETRETURN  VALUE 16.
+78 NM-THROW      VALUE 17.
+78 NM-DATECTOR   VALUE 18.
+78 NM-CLINVOKE   VALUE 19.
+78 NM-BINDTO     VALUE 20.
+78 NM-BIND       VALUE 21.
+78 NM-CALL       VALUE 22.
+78 NM-FROMCALLABLE VALUE 23.
+78 NM-CASES      VALUE 24.
+78 NM-FROM       VALUE 25.
+78 NM-TRYFROM    VALUE 26.
+78 NM-SEVERITY   VALUE 27.
+
+*> generator states
+78 GS-CREATED   VALUE 0.
+78 GS-SUSPENDED VALUE 1.
+78 GS-RUNNING   VALUE 2.
+78 GS-DONE      VALUE 3.

@@ -43,14 +43,13 @@ past 2026-12-07, change the cut in the second line and relabel only the new turn
 - [x] **2. Persist the escalator's decisions.** Done in claude-code-mods d2eb9ac: a transcript row named
   `effort-escalator.decision` just before each rated prompt. Turns before that commit have to be replayed through Jev
   with `escalator_replay.py`.
-- [ ] **3. Local decision model for Claude Code Desktop (Oskar's question).** Route 1 first: run jev-mlx
-  (Qwen3.5-0.8B / 4B letter readout, `~/Projects/fm/jev-mlx` on Oskar's Mac) zero-shot on the escalator's exact
-  question over the 1,084 turns, through the GPU Bridge native runner (`scripts/gpu_bridge.py submit-py`, see
-  claude-workspace `docs/gpu-bridge.md`; needs the mac-native tab seen < 15 min). Score agreement with Jev and with
-  the judges' effort. Route 2 if route 1 is weak: distill Jev into Ettin-17m/32m on every prompt available
-  (all 2,294 turns plus subagent prompts; Jev labels are nearly free), with the jina recipe ideas off. Target:
-  top-1 agreement with Jev well above 0.57, under 20 ms on CPU. The mod swap is small: replace `rate()`'s network
-  call with a local process. Remember round 3: a Jev copy inherits Jev's unproven value.
+- [ ] **3. Local decision model for Claude Code Desktop (Oskar's question).** Route 1 is done: Qwen3.5-4B, untrained, picks
+  Jev's effort on 74.5% of 1,076 held-out turns (always routine: 62.2%; 0.8B: 68.7%) in 181 ms on a Mac. That is no faster
+  than Jev and differs on one turn in four, so the mod keeps Jev. Open:
+  - Compare WebGPU with MLX on the Mac (`local_mlx.py`; the native runner has to be running).
+  - Route 2: train on Jev's ratings (1,732 turns plus subagent prompts), as a LoRA on Qwen3.5-0.8B or on Ettin. Earlier Ettin
+    students of 644 turns barely beat the majority answer. Target: over 0.85 effort agreement on `local_prompts.py --split test`.
+  - Whether the local model's effort choices are as good as Jev's needs the judges' labels (about $17 to rebuild).
 - [x] **4. Long go-aheads at low against high, graded by hidden tests.** Done (`longtask_mine.py`, `longtask.py`,
   `longtask_guard.py`): low solved 19 of 20 and high 20 of 20, and low cost 26% less. Routine stays at low. Open: vaguer
   go-aheads, where the plan leaves decisions to the agent, and work other than Python and shell.

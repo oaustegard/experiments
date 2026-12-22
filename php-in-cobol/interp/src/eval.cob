@@ -53,6 +53,7 @@ LINKAGE SECTION.
 01 p-first BINARY-LONG.
 PROCEDURE DIVISION USING p-root p-first.
     MOVE fr-func(g-fp) TO g-compfn
+    CALL "web_eval_bind"
     MOVE n-a(p-root) TO st
     IF st NOT = 0
         CALL "cg_stmts" USING st

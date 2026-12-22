@@ -45,6 +45,7 @@ WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
 LOCAL-STORAGE SECTION.
+01 anonc BINARY-LONG.
 COPY "tk.cpy".
 01 me    BINARY-LONG.
 01 st    BINARY-LONG.
@@ -64,31 +65,10 @@ COPY "tk.cpy".
 01 gk-kw   PIC X(20).
 01 gk-flag BINARY-LONG.
 01 save-pos BINARY-LONG.
-01 cnode   BINARY-LONG.
-01 cbad    BINARY-LONG.
-01 mstat   BINARY-LONG.
-01 mvis    BINARY-LONG.
-01 pnh     BINARY-LONG.
-01 pnl     BINARY-LONG.
-01 pok     BINARY-LONG.
 01 item    BINARY-LONG.
 01 cidx  BINARY-LONG.
 01 tl    BINARY-LONG.
 01 catch-types PIC X(256).
-01 ck      BINARY-LONG.
-01 cnl     BINARY-LONG.
-01 clsn    BINARY-LONG.
-01 cname   PIC X(48).
-01 anonc   BINARY-LONG.
-01 anum    PIC 9(6).
-01 mfx     BINARY-LONG.
-01 mnode   BINARY-LONG.
-01 mhead   BINARY-LONG.
-01 mbody   BINARY-LONG.
-01 mthis   BINARY-LONG.
-01 mok     BINARY-LONG.
-01 mlname  PIC X(48).
-01 this-s  PIC X(4) VALUE "this".
 LINKAGE SECTION.
 01 out-node BINARY-LONG.
 PROCEDURE DIVISION USING out-node.
@@ -161,7 +141,7 @@ PROCEDURE DIVISION USING out-node.
         WHEN "const" PERFORM PS-CONST
         WHEN "try" PERFORM PS-TRY
         WHEN "class" WHEN "interface" WHEN "trait" WHEN "abstract" WHEN "final"
-        WHEN "readonly" WHEN "enum" PERFORM PS-CLASS
+        WHEN "readonly" WHEN "enum" WHEN "__allow_dynamic__" PERFORM PS-CLASS
         WHEN "namespace" PERFORM PS-SKIP-TO-SEMI
         WHEN "use" PERFORM PS-SKIP-USE
         WHEN "declare" PERFORM PS-DECLARE
@@ -593,210 +573,9 @@ PS-TRY.
     END-IF.
 
 PS-CLASS.
-    *> class Name { static $p = expr; ... }: the class is registered when its
-    *> header has been read (cls_add), so `new` can name it anywhere. A body with
-    *> only static property declarations is CK-PLAIN (cg_classdecl declares them);
-    *> anything else is CK-BAD: its declaration and its `new` are refused.
-    *> S-CLASS: n-v = class index, n-b = first static property declaration
-    *> (S-PROPDECL, linked by n-next).
-    MOVE S-CLASS TO new-kind PERFORM NEW-NODE MOVE new-idx TO me
+    CALL "ps_class" USING anonc me
     MOVE me TO out-node
-    MOVE me TO cnode
-    MOVE 0 TO ck cnl cbad clsn prevn n-v(me) n-b(me)
-    MOVE SPACES TO cname
-    IF anonc = 1
-        *> an anonymous class: a unique name, the next class number
-        COMPUTE anum = g-nucls + 1
-        STRING "class@anonymous#" DELIMITED BY SIZE anum DELIMITED BY SIZE
-            INTO cname
-        MOVE 22 TO cnl
-    END-IF
-    PERFORM UNTIL cur-type = TK-EOF OR (cur-type = TK-OP AND cur-text = "{")
-        IF cur-type = TK-IDENT
-            EVALUATE TRUE
-                WHEN cur-text = "final" CONTINUE
-                WHEN cur-text = "class" AND cnl = 0
-                    PERFORM TK-NEXT
-                    IF cur-type = TK-IDENT AND cur-len <= 48
-                        MOVE cur-len TO cnl
-                        MOVE g-heap(cur-off:cur-len) TO cname(1:cur-len)
-                    ELSE
-                        MOVE 1 TO ck
-                    END-IF
-                WHEN OTHER MOVE 1 TO ck
-            END-EVALUATE
-        END-IF
-        PERFORM TK-NEXT
-    END-PERFORM
-    PERFORM TK-NEXT
-    *> registered before the members: their properties belong to this class
-    IF ck = 0
-        CALL "cls_add" USING cname cnl CK-PLAIN clsn
-    ELSE
-        CALL "cls_add" USING cname cnl CK-BAD clsn
-    END-IF
-    MOVE clsn TO n-v(me)
-    PERFORM UNTIL cur-type = TK-EOF OR (cur-type = TK-OP AND cur-text = "}")
-        PERFORM PS-MEMBER
-    END-PERFORM
-    MOVE "}" TO want PERFORM EXPECT
-    IF cbad = 1 AND clsn > 0
-        MOVE CK-BAD TO uc-kind(clsn)
-    END-IF.
-
-*> one member of a class body: static $p = expr, [, $q ...]; is kept (PS-SPROP).
-*> An instance property `[vis] $p [= literal], ...;` is declared in the class now
-*> (PS-IPROP). Anything else in the body makes the class CK-BAD (cbad).
-PS-MEMBER.
-    MOVE 0 TO mstat
-    MOVE 1 TO mvis
-    PERFORM UNTIL cur-type NOT = TK-IDENT
-        MOVE FUNCTION LOWER-CASE(cur-text) TO kw
-        IF kw = "static" MOVE 1 TO mstat END-IF
-        IF kw = "public" OR kw = "var" MOVE 1 TO mvis END-IF
-        IF kw = "protected" MOVE 2 TO mvis END-IF
-        IF kw = "private" MOVE 3 TO mvis END-IF
-        IF kw NOT = "public" AND kw NOT = "private" AND kw NOT = "protected"
-                AND kw NOT = "static" AND kw NOT = "var" AND kw NOT = "readonly"
-            EXIT PERFORM
-        END-IF
-        PERFORM TK-NEXT
-    END-PERFORM
-    IF cur-type = TK-VAR
-        PERFORM UNTIL cur-type NOT = TK-VAR
-            IF mstat = 0
-                PERFORM PS-IPROP
-            ELSE
-                PERFORM PS-SPROP
-            END-IF
-            IF cur-type = TK-OP AND cur-text = ","
-                PERFORM TK-NEXT
-            ELSE
-                EXIT PERFORM
-            END-IF
-        END-PERFORM
-        PERFORM END-STMT
-    ELSE
-        IF cur-type = TK-IDENT AND FUNCTION LOWER-CASE(cur-text) = "function"
-            PERFORM PS-METHOD
-        ELSE
-            *> constants, traits: not supported; skip the member
-            MOVE 1 TO cbad
-            PERFORM SKIP-MEMBER
-        END-IF
-    END-IF.
-
-*> a method (cursor at "function", modifiers read). Static, by-reference
-*> return and abstract methods are not supported: the class is CK-BAD.
-*> Otherwise the method is a function with fn-flags 8 (not a function name)
-*> whose first parameter is $this: vm_method passes the object there.
-PS-METHOD.
-    IF mstat = 1 OR clsn = 0 OR g-nfunc >= 2999 OR cur-len > 48
-        MOVE 1 TO cbad
-        PERFORM SKIP-MEMBER
-    ELSE
-        PERFORM TK-NEXT
-        IF cur-type NOT = TK-IDENT OR cur-len = 0
-            MOVE 1 TO cbad
-            PERFORM SKIP-MEMBER
-        ELSE
-            PERFORM PS-METHOD-BODY
-        END-IF
-    END-IF.
-
-PS-METHOD-BODY.
-    MOVE SPACES TO mlname
-    MOVE FUNCTION LOWER-CASE(g-heap(cur-off:cur-len)) TO mlname(1:cur-len)
-    ADD 1 TO g-nfunc
-    MOVE g-nfunc TO mfx
-    INITIALIZE g-func(mfx)
-    MOVE 8 TO fn-flags(mfx)
-    MOVE cur-line TO fn-line(mfx)
-    MOVE g-heap(cur-off:cur-len) TO fn-orig(mfx)
-    MOVE S-FUNC TO new-kind PERFORM NEW-NODE MOVE new-idx TO mnode
-    MOVE mnode TO fn-node(mfx)
-    PERFORM TK-NEXT
-    MOVE 0 TO mhead
-    CALL "ps_params" USING mfx mhead
-    PERFORM TK-LOAD
-    *> $this comes first: the caller passes the object below the arguments
-    MOVE N-ITEM TO new-kind PERFORM NEW-NODE MOVE new-idx TO mthis
-    CALL "const_str" USING this-s 4 n-a(mthis)
-    MOVE mhead TO n-next(mthis)
-    MOVE mthis TO mhead
-    ADD 1 TO fn-nparams(mfx)
-    ADD 1 TO fn-nreq(mfx)
-    MOVE mhead TO n-a(mnode)
-    CALL "ps_rettype" USING mfx 0
-    PERFORM TK-LOAD
-    MOVE 0 TO mbody
-    IF cur-type = TK-OP AND cur-text = ";"
-        MOVE 1 TO cbad
-        PERFORM TK-NEXT
-    ELSE
-        CALL "ps_stmt" USING mbody
-        PERFORM TK-LOAD
-        MOVE mbody TO n-b(mnode)
-        CALL "meth_add" USING clsn mlname mfx mok
-        IF mok = 0 MOVE 1 TO cbad END-IF
-    END-IF.
-
-*> one static property declaration at a TK-VAR: a node linked into the class
-PS-SPROP.
-    MOVE S-PROPDECL TO new-kind PERFORM NEW-NODE MOVE new-idx TO item
-    CALL "const_str" USING g-heap(cur-off:1) cur-len n-a(item)
-    MOVE mstat TO n-v(item)
-    PERFORM TK-NEXT
-    IF cur-type = TK-OP AND cur-text = "="
-        PERFORM TK-NEXT
-        CALL "ps_expr" USING 0 e1
-        PERFORM TK-LOAD
-        MOVE e1 TO n-b(item)
-    END-IF
-    IF prevn = 0
-        MOVE item TO n-b(cnode)
-    ELSE
-        MOVE item TO n-next(prevn)
-    END-IF
-    MOVE item TO prevn.
-
-*> one instance property at a TK-VAR, with visibility mvis: prop_add takes the
-*> literal default (0: none) and refuses a duplicate or a non-literal default
-PS-IPROP.
-    MOVE cur-off TO pnh
-    MOVE cur-len TO pnl
-    PERFORM TK-NEXT
-    MOVE 0 TO e1
-    IF cur-type = TK-OP AND cur-text = "="
-        PERFORM TK-NEXT
-        CALL "ps_expr" USING 0 e1
-        PERFORM TK-LOAD
-    END-IF
-    IF clsn = 0
-        MOVE 1 TO cbad
-    ELSE
-        CALL "prop_add" USING clsn pnh pnl mvis e1 pok
-        IF pok = 0 MOVE 1 TO cbad END-IF
-    END-IF.
-
-SKIP-MEMBER.
-    MOVE 0 TO depth
-    PERFORM UNTIL cur-type = TK-EOF
-        IF cur-type = TK-OP AND cur-text = "{" ADD 1 TO depth END-IF
-        IF cur-type = TK-OP AND cur-text = "}"
-            IF depth = 0 EXIT PERFORM END-IF
-            SUBTRACT 1 FROM depth
-            IF depth = 0
-                PERFORM TK-NEXT
-                EXIT PERFORM
-            END-IF
-        END-IF
-        IF cur-type = TK-OP AND cur-text = ";" AND depth = 0
-            PERFORM TK-NEXT
-            EXIT PERFORM
-        END-IF
-        PERFORM TK-NEXT
-    END-PERFORM.
+    PERFORM TK-LOAD.
 
 PS-SKIP-TO-SEMI.
     PERFORM UNTIL cur-type = TK-EOF OR (cur-type = TK-OP AND (cur-text = ";" OR cur-text = "{"))

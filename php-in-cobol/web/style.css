@@ -12,7 +12,6 @@
   --accent-ink: light-dark(#ffffff, #0d1524);
   --screen: #0c130d;
   --phosphor: #a7f3b0;
-  --warn: #ffd27a;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
   accent-color: var(--accent);
 }
@@ -77,8 +76,8 @@ textarea, .screen, iframe {
   width: 100%;
   border: 1px solid var(--line);
   border-radius: 0.35rem;
-  min-height: 22rem;
-  max-height: 70vh;
+  min-height: 24rem;
+  max-height: 75vh;
   margin: 0;
 }
 textarea {
@@ -92,7 +91,7 @@ textarea {
   tab-size: 4;
 }
 @supports not (field-sizing: content) {
-  textarea { height: 32rem; }
+  textarea { height: 34rem; }
 }
 .screen {
   overflow: auto;
@@ -100,13 +99,33 @@ textarea {
   background: var(--screen);
   color: var(--phosphor);
   font: 0.85rem/1.45 var(--mono);
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   flex: 1;
 }
-.screen .stderr { display: block; color: var(--warn); white-space: pre-wrap; margin-top: 0.5rem; }
-iframe { background: #fff; flex: 1; height: 32rem; }
+/* the rendered page is a browser window of its own: white, as a page with no styles is */
+iframe { background: #fff; color-scheme: light; flex: 1; height: 34rem; }
+.address { flex: 1; min-width: 8rem; font: 0.85rem var(--mono); color: var(--ink); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 1.2rem; padding: 0.35rem 0.9rem; min-height: 2.25rem; }
+.segments { display: flex; border: 0; margin: 0; padding: 0; }
+.segments legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.segments label { border: 1px solid var(--line); background: var(--panel); padding: 0.25rem 0.8rem; cursor: pointer;
+  margin-left: -1px; }
+.segments label:first-of-type { border-radius: 0.3rem 0 0 0.3rem; margin-left: 0; }
+.segments label:last-of-type { border-radius: 0 0.3rem 0.3rem 0; }
+.segments label:has(:checked) { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.segments label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.segments input { position: absolute; opacity: 0; width: 0; height: 0; }
+.notice { margin: 0; color: var(--faint); font-size: 0.85rem; }
+.notice.error { color: light-dark(#8a3b00, #ffb86b); white-space: pre-wrap; }
 .hint { margin: 0; color: var(--faint); font-size: 0.85rem; }
 .loading { color: var(--faint); }
+
+/* one column: keep the editor short, so the page it sends is close below */
+@media (max-width: 60rem) {
+  textarea { min-height: 14rem; max-height: 40vh; }
+  iframe { height: 70vh; }
+}
 
 .notes p { max-width: 70ch; }
 .small { font-size: 0.85rem; color: var(--faint); }

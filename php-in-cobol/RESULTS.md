@@ -48,6 +48,27 @@ on arrays after the foundation exists would change this answer.
 
 ## Log
 
+### 2026-12-22: the page serves web pages
+
+The page now treats the script as `index.php` of a one-file site. The response is rendered in a
+sandboxed frame, its links and forms send GET and POST requests back to the script, and cookies,
+sessions and written files carry over until Reset. Four agents added classes and generators, the web
+request runtime (superglobals, headers, cookies, sessions), a backtracking regular-expression engine
+and the missing date, file, JSON and string functions. `wasm/check_web.py` sends the six example
+scripts the same requests on PHP 8.3's built-in server and on the WebAssembly build, and compares
+every status code and page, with timestamps normalised.
+
+At commit a5fe8e7 of the interpreter it passes 2,402 <!-- @evidence[[results/measure-a5fe8e7.json#visible_passed]] --> of 4,007 visible
+tests and 535 <!-- @evidence[[results/measure-a5fe8e7.json#heldout_passed]] --> of 975 held-out ones, now counting the class and generator
+folders of `Zend/tests` (862 of 2,104 visible).
+
+Float arithmetic is slow, because `fp.cob` does it on GnuCOBOL's decimal type: a Mandelbrot page of
+about 1,800 points took 1.6 s natively and 7.5 s in WebAssembly, so it is not among the examples.
+
+File functions brought out two more faults. GnuCOBOL 3.1.2's `CBL_` routines turn a one-character
+path into an empty one, in native builds too, and emscripten's file system resolves `file/.`, which
+the interpreter's directory test relied on.
+
 ### 2026-12-22: stage 1, the non-OOP language and the standard library
 
 The suite grew to the `Zend/tests` cases that use no classes and the `ext/standard/tests` folders for

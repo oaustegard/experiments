@@ -64,7 +64,14 @@ PROCEDURE DIVISION USING BI-CALL.
     CALL "bi_str" USING BI-CALL one-n nm
     MOVE 0 TO flag
     CALL "arr_find" USING g-constarr nm slot
-    IF slot NOT = 0
+    MOVE 0 TO l
+    IF nm-i > 3
+        INSPECT g-heap(nm-h:nm-i) TALLYING l FOR CHARACTERS BEFORE INITIAL "::"
+        IF l >= nm-i MOVE 0 TO l END-IF
+    END-IF
+    IF l > 0
+        CALL "vm_classconst_exists" USING nm l flag
+    ELSE IF slot NOT = 0
         MOVE 1 TO flag
     ELSE
         MOVE nm-i TO l
@@ -72,6 +79,7 @@ PROCEDURE DIVISION USING BI-CALL.
         MOVE SPACES TO nmx
         IF l > 0 MOVE g-heap(nm-h:l) TO nmx END-IF
         CALL "const_builtin" USING nmx v flag
+    END-IF
     END-IF
     CALL "bi_ret_bool" USING BI-CALL flag
     GOBACK.

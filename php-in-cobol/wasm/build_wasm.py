@@ -66,6 +66,10 @@ SHRINK = [
     ("copy/state.cpy", "mk-bgen  BINARY-LONG OCCURS 1000000", "mk-bgen  BINARY-LONG OCCURS 250000", 1),
     ("copy/state.cpy", "mk-cnt   BINARY-LONG OCCURS 1000000", "mk-cnt   BINARY-LONG OCCURS 250000", 1),
     ("src/vmdim.cob", ">= 999999", ">= 249999", 1),
+    ("copy/state.cpy", "g-uo OCCURS 300000", "g-uo OCCURS 75000", 1),
+    ("src/calls.cob", "g-nuobj >= 300000", "g-nuobj >= 75000", 1),
+    ("copy/state.cpy", "g-gn OCCURS 30000", "g-gn OCCURS 8000", 1),
+    ("src/gen.cob", "g-ngen >= 30000", "g-ngen >= 8000", 1),
 ]
 
 
@@ -99,14 +103,18 @@ def assemble_page(page, out, interp):
 
     build_line = re.compile(r'const BUILD = "[^"]*";')
     digest = hashlib.sha256((page / "phpcob.wasm").read_bytes())
-    for name in PAGE_SOURCES:
-        digest.update(build_line.sub("", (page / name).read_text()).encode())
+    versioned = re.compile(r'(src="phprun\.js)(\?v=[^"]*)?"')
+    for name in PAGE_SOURCES + sorted(f"examples/{p.name}" for p in (page / "examples").glob("*.php")):
+        text = build_line.sub("", (page / name).read_text())
+        digest.update(versioned.sub(r'\1"', text).encode())
     build = f"{datetime.date.today():%Y-%m-%d}-{digest.hexdigest()[:7]}"
     app = page / "app.js"
     text, n = build_line.subn(f'const BUILD = "{build}";', app.read_text())
     if n != 1:
         sys.exit("app.js: expected one BUILD constant")
     app.write_text(text)
+    index = page / "index.html"
+    index.write_text(versioned.sub(lambda m: f'{m.group(1)}?v={build}"', index.read_text()))
     (page / "build.json").write_text(json.dumps({"build": build}) + "\n")
     return build
 
@@ -191,13 +199,18 @@ def main():
     (gen / "dispatch_table.c").write_text("\n".join(table) + "\n")
 
     # emscripten 3.1.6 exports "main" but clang 15 names it __main_argc_argv, so the page
-    # calls run_php(), which runs the program on /main.php
+    # calls run_php(). With a request file present it serves the web script, else it runs
+    # /main.php as a command-line script
     (gen / "entry.c").write_text(
+        "#include <unistd.h>\n"
         "int phpcob_main(int argc, char **argv);\n"
         "int run_php(void) {\n"
-        '    static char a0[] = "phpcob", a1[] = "/main.php";\n'
-        "    static char *argv[] = { a0, a1, 0 };\n"
-        "    return phpcob_main(2, argv);\n"
+        '    static char a0[] = "phpcob", cli[] = "/main.php";\n'
+        '    static char web[] = "/var/www/index.php", req[] = "/tmp/phpcob-request";\n'
+        "    static char *cli_argv[] = { a0, cli, 0 };\n"
+        "    static char *web_argv[] = { a0, web, req, 0 };\n"
+        "    if (access(req, R_OK) == 0) return phpcob_main(3, web_argv);\n"
+        "    return phpcob_main(2, cli_argv);\n"
         "}\n")
 
     jobs = []

@@ -47,6 +47,8 @@ PROCEDURE DIVISION USING BI-CALL.
         WHEN 6 MOVE "Recursion detected" TO msg
         WHEN 7 MOVE "Inf and NaN cannot be JSON encoded" TO msg
         WHEN 8 MOVE "Type is not supported" TO msg
+        WHEN 9 MOVE "The decoded property name is invalid" TO msg
+        WHEN 10 MOVE "Single unpaired UTF-16 surrogate in unicode escape" TO msg
         WHEN OTHER MOVE "Unknown error" TO msg
     END-EVALUATE
     MOVE FUNCTION LENGTH(FUNCTION TRIM(msg TRAILING)) TO mlen

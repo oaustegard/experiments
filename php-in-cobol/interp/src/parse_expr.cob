@@ -459,6 +459,11 @@ DO-DOUBLE-COLON.
         END-IF
     END-IF
     IF cur-type = TK-OP AND cur-text = "("
+        IF n-kind(item) = N-SPROP AND n-b(item) = 0
+            MOVE N-VAR TO new-kind PERFORM NEW-NODE
+            MOVE n-v(item) TO n-v(new-idx)
+            MOVE new-idx TO n-b(item)
+        END-IF
         MOVE N-SCALL TO n-kind(item)
         CALL "ps_args" USING args nargs
         MOVE args TO n-c(item)
@@ -498,6 +503,7 @@ COPY "tk.cpy".
 01 name-off BINARY-LONG.
 01 name-len BINARY-LONG.
 01 lowbuf  PIC X(256).
+01 stat  BINARY-LONG.
 LINKAGE SECTION.
 01 out-node BINARY-LONG.
 PROCEDURE DIVISION USING out-node.
@@ -697,16 +703,22 @@ DO-IDENT.
                 MOVE ")" TO want PERFORM EXPECT
             END-IF
         WHEN "function" WHEN "fn" WHEN "static"
+            MOVE 0 TO stat
             IF kw = "static"
                 IF g-pos < g-ntok AND tk-type(g-pos + 1) = TK-IDENT
                     PERFORM TK-NEXT
                     MOVE cur-text TO kw
+                    MOVE 1 TO stat
                 ELSE
                     PERFORM DO-NAME
                     EXIT PARAGRAPH
                 END-IF
             END-IF
             CALL "ps_closure" USING me
+            IF stat = 1 AND me > 0
+                MOVE n-v(me) TO a
+                MOVE 1 TO fn-static(a)
+            END-IF
         WHEN "match"
             PERFORM DO-MATCH
         WHEN "new"
@@ -730,13 +742,27 @@ DO-IDENT.
                 END-IF
             END-IF
         WHEN "yield"
+            MOVE 1 TO g-yielded
             MOVE N-YIELD TO new-kind PERFORM NEW-NODE MOVE new-idx TO me
             PERFORM TK-NEXT
+            IF cur-type = TK-IDENT AND cur-text = "from"
+                *> yield from expr: n-v = 1
+                MOVE 1 TO n-v(me)
+                PERFORM TK-NEXT
+            END-IF
             IF NOT (cur-type = TK-OP AND (cur-text = ";" OR cur-text = ")" OR cur-text = "]"
-                    OR cur-text = ","))
+                    OR cur-text = "," OR cur-text = "}" OR cur-text = ":"))
                 MOVE 4 TO bp
                 CALL "ps_expr" USING bp a
                 MOVE a TO n-a(me)
+                PERFORM TK-LOAD
+                IF cur-type = TK-OP AND cur-text = "=>" AND n-v(me) = 0
+                    *> yield key => value
+                    MOVE a TO n-b(me)
+                    PERFORM TK-NEXT
+                    CALL "ps_expr" USING bp a
+                    MOVE a TO n-a(me)
+                END-IF
             END-IF
         WHEN OTHER
             PERFORM DO-NAME
@@ -860,6 +886,13 @@ PROCEDURE DIVISION USING out-head out-n.
     MOVE 0 TO out-head out-n head tail seen
     PERFORM TK-LOAD
     MOVE "(" TO want PERFORM EXPECT
+    IF cur-type = TK-OP AND cur-text = "..." AND tk-type(g-pos + 1) = TK-OP
+            AND tk-len(g-pos + 1) = 1 AND g-heap(tk-off(g-pos + 1):1) = ")"
+        *> first-class callable f(...): out-n = -1
+        PERFORM TK-NEXT PERFORM TK-NEXT
+        MOVE -1 TO out-n
+        GOBACK
+    END-IF
     PERFORM UNTIL (cur-type = TK-OP AND cur-text = ")") OR cur-type = TK-EOF
         MOVE N-ARG TO new-kind PERFORM NEW-NODE MOVE new-idx TO item
         IF cur-type = TK-OP AND cur-text = "..."

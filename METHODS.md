@@ -4185,6 +4185,13 @@ the judging cost. (`model-router/RESULTS.md` round 4)
 
 Also `cobc -fno-computed-goto`, since wasm has no computed goto.
 
+Two more traps in GnuCOBOL 3.1.2 and emscripten show up once a program touches files:
+
+- The `CBL_` file routines (`CBL_CREATE_DIR`, `CBL_CHANGE_DIR`, `CBL_DELETE_FILE`) turn a one-character path into an
+  empty one, natively too: `cob_str_from_fld` scans for trailing blanks with `i > 0`. Pass `./d` for `d`, `/.` for `/`.
+- emscripten's file system resolves `file/.`, so that probe calls every file a directory. Test with a change of
+  directory and change back.
+
 ### A grader that reads fixtures in text mode can fail a correct program (php-in-cobol)
 
 Python's text mode turns a lone CR into LF, so a `.phpt` whose expected output holds `\r` can never match. Read

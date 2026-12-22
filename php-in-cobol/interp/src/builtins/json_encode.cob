@@ -317,6 +317,9 @@ LOCAL-STORAGE SECTION.
 01 ed        PIC -(20)9.
 01 num-buf   PIC X(800).
 01 num-len   BINARY-LONG.
+01 coff BINARY-LONG.
+01 clen BINARY-LONG.
+01 onm  PIC X(16).
 LINKAGE SECTION.
 COPY "cell.cpy" REPLACING ==:X:== BY ==p==.
 01 p-lvl BINARY-LONG.
@@ -501,7 +504,7 @@ ARRAY-OUT.
 *> a user class instance or stdClass: its public properties as an object
 OBJ-OUT.
     MOVE v-h TO h
-    IF uc-kind(uo-cls(h)) = CK-DATETIME
+    IF uo-cls(h) = CLS-DATETIME
         CALL "unsupported" USING "json_encode of a DateTime\"
     END-IF
     COMPUTE stkey = h * 2 + 1
@@ -515,10 +518,8 @@ OBJ-OUT.
                 COMPUTE slot = a-base(props) + i
                 IF e-kt(slot) NOT = 0
                     CALL "arr_key" USING slot kv
-                    MOVE 1 TO vis
-                    IF kv-t = T-STRING
-                        CALL "prop_vis" USING uo-cls(h) kv-h kv-i vis
-                    END-IF
+                    CALL "prop_unmangle" USING kv onm vis coff clen
+                    IF e-t(slot) = T-UNDEF MOVE 2 TO vis END-IF
                     IF vis = 1
                         IF cnt > 0
                             CALL "out_bytes" USING comma-ch one-n

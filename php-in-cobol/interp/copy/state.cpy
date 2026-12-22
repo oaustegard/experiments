@@ -45,6 +45,14 @@
    05 g-evalp    BINARY-LONG.    *> 1 while eval lexes and parses its code
    05 g-evalc    BINARY-LONG.    *> 1 while eval compiles into the running function
    05 g-brerr-tok BINARY-LONG.   *> token index of the first bracket error (0 none)
+   05 g-yielded   BINARY-LONG.   *> parser: the body being parsed has a yield
+   05 g-curcls    BINARY-LONG.   *> parser: class whose body is being parsed
+   05 g-kscr      BINARY-LONG.   *> 64 bytes of heap for lookup keys (cls_init)
+   05 g-rthis     BINARY-LONG.   *> set by vm_resolve: $this,
+   05 g-rscope    BINARY-LONG.   *> class scope,
+   05 g-rstatic   BINARY-LONG.   *> static:: class,
+   05 g-rmgh      BINARY-LONG.   *> and the forwarded name of a __call
+   05 g-rmgl      BINARY-LONG.   *> (-1 none)
 01 g-filepath  PIC X(1024) EXTERNAL.
 01 g-filelen   BINARY-LONG EXTERNAL.
 01 g-brmsg     PIC X(128) EXTERNAL.  *> that bracket error's message (ends with a backslash)
@@ -144,6 +152,10 @@
       10 fn-flags   BINARY-LONG.  *> 1 declared, 2 closure, 4 arrow
       10 fn-rstr    BINARY-LONG.  *> 1 when the return type is exactly "string"
       10 fn-rtyp    BINARY-LONG.  *> 1 declared non-void return type, 2 if it allows null
+      10 fn-cls     BINARY-LONG.  *> class it is written in (0 none)
+      10 fn-this    BINARY-LONG.  *> local slot of $this (0 not used)
+      10 fn-static  BINARY-LONG.  *> 1 for a static closure
+      10 fn-gen     BINARY-LONG.  *> 1 when the body contains yield
 01 g-varnames EXTERNAL.
    05 g-vn OCCURS 100000 TIMES.
       10 vn-off BINARY-LONG.
@@ -163,6 +175,10 @@
       10 fr-flags BINARY-LONG.    *> 1 = entered from a builtin callback
       10 fr-closure BINARY-LONG.
       10 fr-nl   BINARY-LONG.    *> local slots allocated (real frames)
+      10 fr-this BINARY-LONG.    *> $this: index in g-uo (0 none)
+      10 fr-class BINARY-LONG.   *> class scope (self), 0 outside a class
+      10 fr-static BINARY-LONG.  *> late static binding class (static)
+      10 fr-gen  BINARY-LONG.    *> generator running in this frame (0 none)
 01 g-calls EXTERNAL.
    05 g-call OCCURS 5000 TIMES.
       10 cl-kind    BINARY-LONG.  *> 1 user function, 2 builtin
@@ -174,12 +190,20 @@
       10 cl-fp      BINARY-LONG.  *> g-fp when the call was made
       10 cl-line    BINARY-LONG.  *> line of the call
       10 cl-argc    BINARY-LONG.  *> argument count (builtins, for traces)
+      10 cl-this    BINARY-LONG.  *> $this of the frame to be made
+      10 cl-scope   BINARY-LONG.  *> its class scope
+      10 cl-static  BINARY-LONG.  *> its static:: class
+      10 cl-mgh     BINARY-LONG.  *> __call forwarding: called name (heap)
+      10 cl-mgl     BINARY-LONG.  *> its length, -1 when not forwarding
 
 *> ---- closures and static variables --------------------------------------
 01 g-closures EXTERNAL.
    05 g-clos OCCURS 100000 TIMES.
       10 co-func  BINARY-LONG.
       10 co-bound BINARY-LONG.    *> array of use() variables
+      10 co-this  BINARY-LONG.    *> bound object (g-uo), 0 none
+      10 co-scope BINARY-LONG.    *> class scope
+      10 co-stat BINARY-LONG.   *> static:: class
 01 g-statics EXTERNAL.
    05 g-stat BINARY-LONG OCCURS 20000 TIMES.   *> box index, 0 = not initialised
 
@@ -188,17 +212,7 @@
 01 g-obstart EXTERNAL.
    05 g-obs BINARY-LONG OCCURS 64 TIMES.
 
-*> ---- exceptions ---------------------------------------------------------
-01 g-excs EXTERNAL.
-   05 g-exc OCCURS 20000 TIMES.
-      10 x-class BINARY-LONG.         *> number in exctab.cpy
-      10 x-line  BINARY-LONG.
-      10 x-code  BINARY-DOUBLE SIGNED.
-      10 x-msg.
-         15 xm-t BINARY-LONG.
-         15 xm-h BINARY-LONG.
-         15 xm-i BINARY-DOUBLE SIGNED.
-      10 x-prev  BINARY-LONG.
+*> ---- try handlers (exception objects are ordinary objects, see g-uo) ------
 01 g-handlers EXTERNAL.
    05 g-hnd OCCURS 10000 TIMES.
       10 hn-target  BINARY-LONG.     *> code to jump to
@@ -226,48 +240,141 @@
    05 mk-bgen  BINARY-LONG OCCURS 1000000 TIMES.  *> generation a box count is for
    05 mk-cnt   BINARY-LONG OCCURS 1000000 TIMES.  *> holders of the box this scan
 
-*> ---- user classes and objects (objs.cob) ----------------------------------
+*> ---- classes and objects (class.cob; see docs/CONTRACT.md) -----------------
 01 g-ucls EXTERNAL.
-   05 g-nucls BINARY-LONG.        *> classes registered (1-based)
+   05 g-nucls BINARY-LONG.        *> class records (1-based)
    05 g-uc OCCURS 500 TIMES.
       10 uc-lname PIC X(48).      *> lower case name, for lookup
       10 uc-name  PIC X(48).      *> name as declared
       10 uc-nlen  BINARY-LONG.
       10 uc-kind  BINARY-LONG.    *> CK-*
-      10 uc-decl  BINARY-LONG.    *> 1 once the class statement has run (objects.cob)
-      10 uc-sp    BINARY-LONG.    *> array handle: static property name -> value
-      10 uc-pfirst BINARY-LONG.   *> CK-PLAIN: first declared property (g-dprop)
-      10 uc-pnum  BINARY-LONG.    *> CK-PLAIN: number of declared properties
+      10 uc-flags BINARY-LONG.    *> CF-*
+      10 uc-decl  BINARY-LONG.    *> 1 once linked: the name can be used
+      10 uc-parent BINARY-LONG.   *> class index, 0 none
+      10 uc-line  BINARY-LONG.
+      *> what the class itself declares, as the parser found it
+      10 uc-pname BINARY-LONG.    *> parent name (const index), 0 none
+      10 uc-ilist BINARY-LONG.    *> implements / interface extends: N-ITEM chain
+      10 uc-tlist BINARY-LONG.    *> use Trait: N-ITEM chain
+      10 uc-mfirst BINARY-LONG.   *> own members: lists in g-mm, g-pp, g-cc
+      10 uc-mlast BINARY-LONG.
+      10 uc-pfirst BINARY-LONG.
+      10 uc-plast BINARY-LONG.
+      10 uc-cfirst BINARY-LONG.
+      10 uc-clast BINARY-LONG.
+      *> the tables of the linked class, inherited members included (arrays)
+      10 uc-meth  BINARY-LONG.    *> lower case name -> g-mm record
+      10 uc-props BINARY-LONG.    *> property name -> g-pp record
+      10 uc-layout BINARY-LONG.   *> object key (mangled name) -> g-pp record
+      10 uc-consts BINARY-LONG.   *> constant name -> g-cc record
+      10 uc-sp    BINARY-LONG.    *> static property name -> reference to its value
+      10 uc-ifaces BINARY-LONG.   *> interface index -> true
+      *> cached magic methods (g-mm records, 0 none)
+      10 uc-ctor  BINARY-LONG.
+      10 uc-get   BINARY-LONG.
+      10 uc-set   BINARY-LONG.
+      10 uc-isset BINARY-LONG.
+      10 uc-unset BINARY-LONG.
+      10 uc-call  BINARY-LONG.
+      10 uc-scall BINARY-LONG.
+      10 uc-tostr BINARY-LONG.
+01 g-members EXTERNAL.
+   05 g-nmm BINARY-LONG.
+   05 g-mm OCCURS 4000 TIMES.    *> methods
+      10 mm-fn    BINARY-LONG.    *> function; < 0 native (-NM-*); 0 abstract built-in
+      10 mm-cls   BINARY-LONG.    *> declaring class (the scope it runs in)
+      10 mm-flags BINARY-LONG.    *> MF-*
+      10 mm-next  BINARY-LONG.
+      10 mm-proto BINARY-LONG.    *> class that first declared it: protected access
+      10 mm-name  PIC X(48).      *> as declared
+      10 mm-lname PIC X(48).
+   05 g-npp BINARY-LONG.
+   05 g-pp OCCURS 6000 TIMES.    *> properties
+      10 pp-cls   BINARY-LONG.
+      10 pp-flags BINARY-LONG.    *> MF-* (visibility, static, readonly)
+      10 pp-next  BINARY-LONG.
+      10 pp-h     BINARY-LONG.    *> name in the heap
+      10 pp-l     BINARY-LONG.
+      10 pp-kh    BINARY-LONG.    *> object key: name, "\0*\0name" or "\0Class\0name"
+      10 pp-kl    BINARY-LONG.
+      10 pp-th    BINARY-LONG.    *> declared type text (heap), pp-tl = 0 none
+      10 pp-tl    BINARY-LONG.
+      10 pp-pad   BINARY-LONG.
+      10 pp-val.                  *> default: a value cell, maybe T-THUNK
+         15 pp-t  BINARY-LONG.
+         15 pp-vh BINARY-LONG.
+         15 pp-vi BINARY-DOUBLE SIGNED.
+   05 g-ncc BINARY-LONG.
+   05 g-cc OCCURS 5000 TIMES.    *> class constants and enum cases
+      10 cc-cls   BINARY-LONG.
+      10 cc-flags BINARY-LONG.    *> MF-*, MF-CASE for an enum case
+      10 cc-next  BINARY-LONG.
+      10 cc-h     BINARY-LONG.
+      10 cc-l     BINARY-LONG.
+      10 cc-state BINARY-LONG.    *> 1 while its expression is being evaluated
+      10 cc-val.
+         15 cc-t  BINARY-LONG.
+         15 cc-vh BINARY-LONG.
+         15 cc-vi BINARY-DOUBLE SIGNED.
 01 g-uobjs EXTERNAL.
    05 g-nuobj BINARY-LONG.        *> objects created (never freed)
    05 g-uo OCCURS 300000 TIMES.
       10 uo-cls BINARY-LONG.      *> class index in g-uc
-      10 uo-ts  BINARY-DOUBLE SIGNED. *> payload: DateTime timestamp
-      10 uo-props BINARY-LONG.    *> array handle: property name -> value (0 until first set)
+      10 uo-ts  BINARY-DOUBLE SIGNED. *> payload: DateTime timestamp, generator record
+      10 uo-props BINARY-LONG.    *> array handle: object key -> value (0 until first set)
 
-*> ---- declared properties of user classes (props.cob) ----------------------
-01 g-dprops EXTERNAL.
-   05 g-ndprop BINARY-LONG.       *> declarations made (1-based)
-   05 g-dprop OCCURS 5000 TIMES.
-      10 dp-cls BINARY-LONG.      *> class index in g-uc
-      10 dp-h   BINARY-LONG.      *> name: heap offset
-      10 dp-l   BINARY-LONG.      *> name: length
-      10 dp-vis BINARY-LONG.      *> 1 public, 2 protected, 3 private
-      10 dp-t   BINARY-LONG.      *> default value cell
-      10 dp-vh  BINARY-LONG.
-      10 dp-vi  BINARY-DOUBLE SIGNED.
+*> magic methods running: a property they touch again is used directly
+01 g-guards EXTERNAL.
+   05 g-ngd BINARY-LONG.
+   05 g-gd OCCURS 128 TIMES.
+      10 gd-obj  BINARY-LONG.
+      10 gd-kind BINARY-LONG.
+      10 gd-h    BINARY-LONG.
+      10 gd-l    BINARY-LONG.
 
-*> ---- anonymous classes: ps_expr hands `new class {...}` to ps_stmt -----------
+*> anonymous classes: ps_expr hands `new class {...}` to ps_stmt
 01 g-anonc EXTERNAL.
    05 g-anon-on BINARY-LONG.      *> 1 while the next ps_stmt call parses a class body
 
-*> ---- methods of user classes (methods.cob): class index, lower-case name, function
-01 g-methods EXTERNAL.
-   05 g-nmeth BINARY-LONG.        *> methods registered (1-based)
-   05 g-mt OCCURS 2000 TIMES.
-      10 mt-cls  BINARY-LONG.     *> class index in g-uc
-      10 mt-name PIC X(48).       *> lower case method name
-      10 mt-fn   BINARY-LONG.     *> function index in g-func (fn-flags 8)
+*> ---- generators (gen.cob) ---------------------------------------------------
+01 g-gens EXTERNAL.
+   05 g-ngen BINARY-LONG.
+   05 g-gtop BINARY-LONG.         *> bytes of g-gpool handed out
+   05 g-gfree BINARY-LONG OCCURS 24 TIMES.   *> free blocks by size class
+   05 g-gn OCCURS 30000 TIMES.
+      10 gn-state  BINARY-LONG.   *> GS-*
+      10 gn-func   BINARY-LONG.
+      10 gn-pc     BINARY-LONG.
+      10 gn-off    BINARY-LONG.   *> saved block in g-gpool (1-based, 0 none)
+      10 gn-class  BINARY-LONG.   *> size class of the block
+      10 gn-ncell  BINARY-LONG.   *> saved stack cells
+      10 gn-ncall  BINARY-LONG.   *> saved pending calls
+      10 gn-nhnd   BINARY-LONG.   *> saved try handlers
+      10 gn-nl     BINARY-LONG.
+      10 gn-argc   BINARY-LONG.
+      10 gn-extra  BINARY-LONG.
+      10 gn-dyn    BINARY-LONG.
+      10 gn-closure BINARY-LONG.
+      10 gn-this   BINARY-LONG.
+      10 gn-scope  BINARY-LONG.
+      10 gn-static BINARY-LONG.
+      10 gn-obj    BINARY-LONG.   *> the Generator object
+      10 gn-yields BINARY-LONG.   *> resumptions from a yield
+      10 gn-yf     BINARY-LONG.   *> 1 while suspended in yield from
+      10 gn-auto   BINARY-DOUBLE SIGNED.   *> next automatic key
+      10 gn-key.
+         15 gk-t BINARY-LONG.
+         15 gk-h BINARY-LONG.
+         15 gk-i BINARY-DOUBLE SIGNED.
+      10 gn-val.
+         15 gv-t BINARY-LONG.
+         15 gv-h BINARY-LONG.
+         15 gv-i BINARY-DOUBLE SIGNED.
+      10 gn-ret.
+         15 gr-t BINARY-LONG.
+         15 gr-h BINARY-LONG.
+         15 gr-i BINARY-DOUBLE SIGNED.
+01 g-gpool PIC X(4194304) EXTERNAL.
 
 *> ---- default time zone (date_default_timezone_set) -------------------------
 01 g-tzone EXTERNAL.

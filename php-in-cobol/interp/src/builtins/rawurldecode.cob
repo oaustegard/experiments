@@ -1,0 +1,28 @@
+>>SOURCE FORMAT IS FREE
+*> rawurldecode(string)
+IDENTIFICATION DIVISION.
+PROGRAM-ID. bi_rawurldecode.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY "defs.cpy".
+COPY "state.cpy".
+01 min-n BINARY-LONG VALUE 1.
+01 max-n BINARY-LONG VALUE 1.
+01 ok    BINARY-LONG.
+01 one-n BINARY-LONG VALUE 1.
+01 two-n BINARY-LONG VALUE 2.
+01 three-n BINARY-LONG VALUE 3.
+01 four-n BINARY-LONG VALUE 4.
+COPY "cell.cpy" REPLACING ==:X:== BY ==s==.
+01 plus-f BINARY-LONG VALUE 0.
+
+LINKAGE SECTION.
+COPY "bicall.cpy".
+PROCEDURE DIVISION USING BI-CALL.
+    IF BI-MODE = 1 GOBACK END-IF
+    CALL "bi_argc" USING BI-CALL min-n max-n ok
+    IF ok = 0 GOBACK END-IF
+    CALL "bi_str" USING BI-CALL one-n s
+    CALL "url_decode" USING s plus-f BI-RESULT
+    GOBACK.
+END PROGRAM bi_rawurldecode.

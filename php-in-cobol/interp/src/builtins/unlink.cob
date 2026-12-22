@@ -24,6 +24,7 @@ PROCEDURE DIVISION USING BI-CALL.
     IF s-i >= 1 AND s-i <= 1024
         MOVE SPACES TO ws-path
         MOVE g-heap(s-h:s-i) TO ws-path(1:s-i)
+        CALL "path_sys" USING ws-path
         CALL "CBL_DELETE_FILE" USING ws-path
         MOVE RETURN-CODE TO rc
         IF rc = 0
