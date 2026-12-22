@@ -9,7 +9,7 @@
 <script src="https://austegard.com/web-utilities/agent-log.js" defer></script>
 <script src="../../gpu-bridge/web/relay.js"></script>
 <script>
-window.BUILD = "2026-12-22-a";   // keep equal to build.json
+window.BUILD = "2026-12-22-b";   // keep equal to build.json
 window.relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {} });
 relay.start({ page: "raven-first-flight", build: BUILD });
 fetch("build.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(b => { const k = "rff:" + (b && b.build); if (b && b.build !== BUILD && !sessionStorage.getItem(k)) { sessionStorage.setItem(k, "1"); location.reload(); } }).catch(() => {});

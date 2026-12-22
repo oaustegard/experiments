@@ -8,12 +8,12 @@ const clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, t) => a + (b 
 const params = new URLSearchParams(location.search), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---- state shared with the controls ---------------------------------------------------------------
-const store = { gens: 0, ups: [], shown: 0, up: 0, flying: 0, mode: 'wait', held: false, paused: calm, slow: false, world: 'earth', f: 0, speed: 0, power: 0, best: null, failed: null, subs: new Set() };
+const store = { gens: 0, ups: [], shown: 0, up: 0, flying: 0, mode: 'wait', scrub: false, paused: calm, slow: false, world: 'earth', f: 0, speed: 0, power: 0, best: null, failed: null, subs: new Set() };
 let queued = false; const set = o => { Object.assign(store, o); if (!queued) { queued = true; queueMicrotask(() => { queued = false; store.subs.forEach(f => f({})); }); } };
 
 // ---- the director: which flight is on, and where the camera stands ---------------------------------
 const canvas = document.getElementById('sky'); let scene = null, worker, run = 0, seed = +(params.get('seed') || 0) || 1 + Math.floor(Math.random() * 99999);
-let play = null, cruise = null, wanted = null, asked = null, clock = 0, sunEl = -0.078, ghosts = [], trail = null, bestX = null;
+let play = null, cruise = null, wanted = null, asked = null, busy = false, grip = false, clock = 0, sunEl = -0.078, ghosts = [], trail = null, bestX = null;
 const cam = { eye: [14, 1, 34], at: [9, -5, -9], yaw: 0, pitch: 0, zoom: 1, idle: 0 };
 
 function sample(o, t, i) {                                                    // pose of one bird at time t
@@ -24,24 +24,29 @@ const laneOf = i => -9 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * LANE;   // the be
 const settle = o => { o.unit = Math.sqrt(9.81 / (WORLDS[store.world].w.g ?? 9.81)); return o; };   // wings bend for the eye in the body's own time
 
 function start(world = store.world) {
-  run++; seed = play || cruise ? 1 + Math.floor(Math.random() * 99999) : seed; for (const g of ghosts) scene?.dropLine(g); ghosts = []; play = cruise = null; wanted = 0; asked = null; bestX = null;
-  set({ gens: 0, ups: [], shown: 0, up: 0, flying: 0, mode: 'wait', held: false, best: null, world, f: 0, speed: 0, power: 0 }); sunEl = -0.078;
+  run++; seed = play || cruise ? 1 + Math.floor(Math.random() * 99999) : seed; for (const g of ghosts) scene?.dropLine(g); ghosts = []; play = cruise = null; wanted = 0; asked = null; busy = false; bestX = null;
+  set({ gens: 0, ups: [], shown: 0, up: 0, flying: 0, mode: 'wait', scrub: false, best: null, world, f: 0, speed: 0, power: 0 }); sunEl = -0.078;
   relay.log('start', { seed, world }); worker.postMessage({ type: 'start', run, seed, gens: GENS, body: RAVEN, world: WORLDS[world].w });
 }
-function ask(g) { if (asked === g) return; asked = g; worker.postMessage({ type: 'flights', run, gen: g, time: 9 / 0.351 * Math.sqrt(B / (WORLDS[store.world].w.g ?? 9.81)) }); }
-function want(g, held = false) { wanted = g; asked = null; set({ held }); if (g < store.gens) ask(g); }
+// The worker needs a moment to fly 32 birds again, so only one request is out at a time; its answer asks for whatever is wanted by then.
+function send(m) { busy = true; worker.postMessage({ ...m, run }); }
+function ask(g) { asked = g; if (!busy) send({ type: 'flights', gen: g, time: 9 / 0.351 * Math.sqrt(B / (WORLDS[store.world].w.g ?? 9.81)) }); }
+function want(g) { wanted = g; asked = null; if (g < store.gens) ask(g); }
 function next() {
-  if (store.held) return want(store.shown, true);
   if (store.shown >= GENS - 1) return toCruise();
   const n = SHOWS.find(s => s > store.shown) ?? GENS - 1; if (n < store.gens) want(n); else { wanted = n; asked = null; if (store.gens - 1 > store.shown && play?.done > 2.5) want(store.gens - 1); }
 }
-function toCruise() { if (!bestX) return; wanted = null; worker.postMessage({ type: 'cruise', run, x: bestX, time: 46 * Math.sqrt(9.81 / (WORLDS[store.world].w.g ?? 9.81)) }); set({ held: false }); }
+function toCruise() { if (!bestX) return; wanted = null; asked = 'cruise'; if (!busy) send({ type: 'cruise', x: bestX, time: 46 * Math.sqrt(9.81 / (WORLDS[store.world].w.g ?? 9.81)) }); }
+// The slider: the scene follows it while it is dragged; let go, and that generation jumps and the show carries on from there.
+function pick(g) { set({ shown: g, paused: false, scrub: grip, mode: 'flight' }); want(g); }
+function release() { grip = false; if (!store.scrub) return; set({ scrub: false }); relay.log('slider', { gen: store.shown }); if (play?.gen === store.shown) play.t = -0.5 * unitT(); }
 
 function onWorker({ data: m }) {
   if (m.run !== run) return;
   if (m.type === 'gen') { bestX = m.best.x; const ups = [...store.ups, m.up]; set({ gens: m.gen + 1, ups, best: m.best }); if (wanted !== null && asked === null && m.gen >= wanted) ask(wanted); if (m.gen % 40 === 39 || m.gen === 0) relay.log('trained', { gen: m.gen, up: m.up, cot: m.best.cot, f: m.best.f, speed: m.best.speed }); }
-  if (m.type === 'flights') { if (m.gen !== wanted) return; m.birds.forEach(settle); showFlights(m); }
-  if (m.type === 'cruise') { const o = settle(m.bird); const T = 1 / o.f, end = (o.n - 2) / o.hz, n = Math.floor(end * 0.35 / T); o.t1 = end; o.t0 = end - n * T; const a = sample(o, o.t0, 0), b = sample(o, o.t1, 0); o.dx = b.x - a.x; o.dy = b.y - a.y; o.y0 = a.y;
+  if (m.type === 'flights' || m.type === 'cruise') { busy = false; if (asked === 'cruise' && m.type !== 'cruise') return toCruise(); if (wanted !== null && m.gen !== wanted && wanted < store.gens) ask(wanted); }
+  if (m.type === 'flights') { if (m.gen !== wanted && !store.scrub) return; m.birds.forEach(settle); showFlights(m); }
+  if (m.type === 'cruise' && wanted === null) { asked = null; const o = settle(m.bird); const T = 1 / o.f, end = (o.n - 2) / o.hz, n = Math.floor(end * 0.35 / T); o.t1 = end; o.t0 = end - n * T; const a = sample(o, o.t0, 0), b = sample(o, o.t1, 0); o.dx = b.x - a.x; o.dy = b.y - a.y; o.y0 = a.y;
     cruise = { o, t: 0, x0: a.x }; play = null; for (const g of ghosts) g.on = false; cam.idle = 0; if (!cam.touched) cam.yaw = cam.pitch = 0; set({ mode: 'cruise', f: o.f, speed: o.speed, flying: 1 }); relay.log('cruise', { f: o.f, speed: o.speed, cot: o.cot, amp: o.amp, crashed: o.crashed }); }
 }
 
@@ -50,12 +55,14 @@ const tint = g => { const u = clamp(Math.sqrt(g / 90), 0, 1) * 3, i = Math.min(2
 function showFlights(m) {
   const birds = m.birds, up = birds.filter(b => !b.crashed).length, end = Math.max(...birds.map(b => b.end));
   for (const g of ghosts) { g.on = true; g.now = 1e9; g.col = [...g.tint, g.gen === m.gen ? 0 : 0.10]; }
+  ghosts = ghosts.filter(g => SHOWS.includes(g.gen) || g.gen === m.gen || (scene.dropLine(g), false));   // only the scheduled generations leave traces behind
   const old = ghosts.find(g => g.gen === m.gen); let line = old;
   if (!line) { const paths = birds.map((b, i) => { const p = [], s = Math.max(1, Math.round(b.hz / 14)); for (let k = 0; k < b.n; k += s) p.push([b.data[k * K], b.data[k * K + 1], laneOf(i), k / b.hz]); return p; }); line = scene.addLine(paths, { width: 1.1 }); line.gen = m.gen; line.tint = tint(m.gen); ghosts.push(line); }
   line.now = 0; line.col = [...line.tint, .42];
   const lead = birds.reduce((a, b, i) => (b.crashed ? b.end : 1e3 - i) > (birds[a].crashed ? birds[a].end : 1e3 - a) ? i : a, 0);
-  play = { gen: m.gen, birds, line, t: -0.5 * unitT(), end, up, lead, stop: up ? Math.min(end, (up > 16 ? 6.4 : 7.5) * unitT()) : end + 1.3 * unitT(), done: 0, k: up / birds.length }; cruise = null;
-  set({ mode: 'flight', shown: m.gen, up, flying: birds.length });
+  const stop = up ? Math.min(end, (up > 16 ? 6.4 : 7.5) * unitT()) : end + 1.3 * unitT(), t = store.scrub ? clamp(play?.t ?? 0, 1.1 * unitT(), stop) : -0.5 * unitT();   // while the slider moves, stay at the same moment of the flight
+  play = { gen: m.gen, birds, line, t, end, up, lead, stop, done: 0, k: up / birds.length }; cruise = null;
+  set({ mode: 'flight', up, flying: birds.length, ...(!store.scrub && { shown: m.gen }) });
 }
 const unitT = () => Math.sqrt(9.81 / (WORLDS[store.world].w.g ?? 9.81));
 
@@ -67,7 +74,7 @@ function frame(dt) {
         poses.push({ ...e, y: -SEA + .03 + .05 * Math.sin(clock * 1.6 + i), th: mix(clamp(e.th % 6.283, -1.2, 1.2), .04, c), phi: mix(e.phi, .10 + .04 * Math.sin(clock * 1.3 + i * 2), c), dphi: 0, fold: mix(e.fold, .46, c), twist: mix(e.twist, 0, c), del: mix(e.del, 0, c), inc: mix(e.inc, 0, c) }); }
       else { const q = sample(b, t, i); if (p.t < 0) { const c = -p.t / (.5 * unitT()); q.fold = mix(q.fold, .5, c); q.x -= .9 * c * c; q.phi = mix(q.phi, .25, c); } poses.push(q); fly++; } });
     p.line.now = p.t; now = p.t; lead = poses[p.lead]; span = t => sample(p.birds[p.lead], clamp(t, 0, p.birds[p.lead].end), p.lead); if (fly !== store.flying) set({ flying: fly });
-    if (p.t > p.stop) { p.done += dt; if (wanted === null || wanted === p.gen || asked === null) next(); }
+    if (p.t > p.stop && store.scrub) p.t = -0.5 * unitT(); else if (p.t > p.stop) { p.done += dt; if (asked === p.gen || asked === null) next(); }
     // early on: the cliff from the side. Later: beside and behind the flock, looking into the sunrise.
     const far = ease(clamp(p.k * 1.15, 0, 1)), L = lead ?? { x: 0, y: 0, z: 0 }; let mx = 0, my = 0, mz = -14, n = 0; for (const q of poses) if (q.y > -SEA + .5 && Math.abs(q.x - L.x) < 22 && Math.abs(q.y - L.y) < 9) { mx += q.x; my += q.y; n++; } if (n) { mx /= n; my /= n; } else { mx = L.x; my = L.y; }
     const fx = mix(L.x, mx, .6), fy = mix(L.y, my, .6), az = mix(.10, -.62, far), dist = mix(29, 15, far) * tall;
@@ -107,13 +114,12 @@ function Hud() {
     <dl class="read"><div><dt>Beats a second</dt><dd>${s.f ? s.f.toFixed(1) : '–'}</dd></div><div><dt>Speed</dt><dd>${s.speed ? s.speed.toFixed(s.speed < 9.95 ? 1 : 0) : '–'}<small> m/s</small></dd></div><div><dt>Power</dt><dd>${s.power ? watts(s.power) : '–'}<small> W</small></dd></div></dl>
     <div class="time">
       <svg viewBox="0 0 ${W} 32" preserveAspectRatio="none" aria-hidden="true">${s.ups.map((u, i) => html`<rect x=${i + .08} y=${32 - u} width=".84" height=${u} class=${!cruiseOn && i === s.shown ? 'on' : ''} />`)}</svg>
-      <input type="range" min="1" max=${W} step="1" value=${cruiseOn ? W : s.shown + 1} disabled=${!s.gens} aria-label="Generation to watch" aria-valuetext=${`Generation ${s.shown + 1}`} onInput=${e => { const g = clamp(+e.target.value - 1, 0, s.gens - 1); e.target.value = g + 1; set({ shown: g, paused: false }); want(g, true); }} />
+      <input type="range" min="1" max=${W} step="1" value=${cruiseOn ? W : s.shown + 1} disabled=${!s.gens} aria-label="Generation to watch" aria-valuetext=${`Generation ${s.shown + 1}`} onInput=${e => { const g = clamp(+e.target.value - 1, 0, s.gens - 1); e.target.value = g + 1; pick(g); }} onPointerDown=${() => { grip = true; }} onChange=${release} />
       <p class="key"><span>${done ? 'Birds still flying at the end, by generation' : `Practising: generation ${s.gens} of ${GENS}`}</span></p>
     </div>
     <div class="row">
       <button type="button" class="icon" aria-label=${s.paused ? 'Play' : 'Pause'} onClick=${() => set({ paused: !s.paused })}><svg viewBox="0 0 20 20" aria-hidden="true"><path d=${s.paused ? Icon.play : Icon.pause} /></svg></button>
       <button type="button" aria-pressed=${s.slow} onClick=${() => set({ slow: !s.slow })}>Slow motion</button>
-      ${s.held && html`<button type="button" onClick=${() => { set({ held: false }); next(); }}>Carry on</button>`}
       ${done && !cruiseOn && html`<button type="button" onClick=${toCruise}>Best bird</button>`}
       <button type="button" onClick=${() => start()}>New brood</button>
       <select aria-label="Air and gravity" value=${s.world} onChange=${e => start(e.target.value)}>${Object.entries(WORLDS).map(([k, w]) => html`<option value=${k}>On ${w.name}</option>`)}</select>
@@ -125,6 +131,7 @@ render(html`<${Hud} />`, document.getElementById('hud'));
 try { scene = new Scene(canvas, { seaDepth: SEA }); } catch (e) { relay.log('no webgl', { error: String(e) }); set({ failed: 'This browser cannot draw the scene (it needs WebGL 2).' }); }
 if (scene) {
   worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); worker.onmessage = onWorker; worker.onerror = e => { relay.log('worker error', { error: e.message }); set({ failed: 'The training stopped with an error.' }); };
+  for (const e of ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'blur']) addEventListener(e, release);
   const ptr = new Map(); let pinch = 0;
   canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); cam.drag = cam.touched = true; });
   canvas.addEventListener('pointermove', e => { const p = ptr.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 1) { cam.yaw -= dx * .006; cam.pitch = clamp(cam.pitch + dy * .005, -1.2, 1.3); } else { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) cam.zoom = clamp(cam.zoom * pinch / d, .35, 3); pinch = d; } });
