@@ -58,7 +58,7 @@ sentences to a new call that does not see the old rules, except "extractor patch
 - `gold.py`: 105 sentences across a clinic phone line, a robot fleet and a permit desk, each with its known rules,
   built to include exceptions, "only if", need-nots and limits placed in other sentences.
 - `run.py`: every model call is a headless `claude -p` with no tools and the session's default effort, so no call could
-  see the known rules. All used one model (the session's Sonnet-family alias). 123 calls, $3.75. `rules.py` parses, runs Z3 and scores.
+  see the known rules. All used one model. 123 calls, $3.75. `rules.py` parses, runs Z3 and scores.
 - "Review, extractor patches" is a fresh call given the old rules and the findings, standing in for self-correction.
 - Correction of the known rules (`rules.adjust`): where the nine extractions agreed against them, I dropped a redundant
   "may" or "need not" from both sides, added an exception to one permission and removed one duty I had over-read.
