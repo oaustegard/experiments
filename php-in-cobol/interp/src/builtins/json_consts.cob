@@ -44,8 +44,7 @@ PROCEDURE DIVISION USING p-name p-out p-found.
         WHEN "JSON_ERROR_INVALID_PROPERTY_NAME" MOVE 9 TO p-out-i
         WHEN "JSON_ERROR_UTF16" MOVE 10 TO p-out-i
         WHEN OTHER
-            MOVE 0 TO p-found
-            MOVE T-NULL TO p-out-t
+            CALL "const_web" USING p-name p-out p-found
     END-EVALUATE
     GOBACK.
 END PROGRAM const_json.

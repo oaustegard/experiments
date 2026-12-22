@@ -120,10 +120,10 @@ GROW-FRAME.
             MOVE 0 TO sk-h(i) sk-i(i)
         END-PERFORM
         PERFORM VARYING i FROM 1 BY 1 UNTIL i > g-ncl
-            IF cl-base(i) >= lo-cell ADD k TO cl-base(i) END-IF
+            IF cl-base(i) >= lo-cell AND cl-fp(i) >= rfr ADD k TO cl-base(i) END-IF
         END-PERFORM
         PERFORM VARYING i FROM 1 BY 1 UNTIL i > g-nhnd
-            IF hn-sp(i) >= lo-cell ADD k TO hn-sp(i) END-IF
+            IF hn-sp(i) >= lo-cell AND hn-fp(i) >= rfr ADD k TO hn-sp(i) END-IF
         END-PERFORM
         ADD k TO g-sp BI-BASE sv-sp
         MOVE fn-nlocals(f) TO fr-nl(rfr)
@@ -142,6 +142,17 @@ RUN-EVAL.
     MOVE g-line TO fr-line(pushed)
     MOVE 2 TO fr-flags(pushed)
     MOVE fr-closure(caller) TO fr-closure(pushed)
+    MOVE fr-this(caller) TO fr-this(pushed)
+    MOVE fr-class(caller) TO fr-class(pushed)
+    MOVE fr-static(caller) TO fr-static(pushed)
+    MOVE 0 TO fr-gen(pushed)
+    *> $this is a local of the function: it may be new with this code
+    IF fn-this(f) > 0 AND fr-this(caller) NOT = 0
+        COMPUTE j = fr-base(caller) + fn-this(f) - 1
+        MOVE T-UOBJ TO sk-t(j)
+        MOVE fr-this(caller) TO sk-h(j)
+        MOVE 0 TO sk-i(j)
+    END-IF
     MOVE ent0 TO g-pc
     ADD 1 TO g-vmdepth
     CALL "vm_run"

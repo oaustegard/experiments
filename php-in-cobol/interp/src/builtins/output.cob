@@ -7,6 +7,9 @@ PROGRAM-ID. dump_value IS RECURSIVE.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 open-f BINARY-LONG.
+01 l4     BINARY-LONG VALUE 4.
+01 l5     BINARY-LONG VALUE 5.
+01 bslash PIC X VALUE "\".
 COPY "defs.cpy".
 COPY "state.cpy".
 01 spaces-buf PIC X(512) VALUE SPACES.
@@ -47,6 +50,19 @@ LOCAL-STORAGE SECTION.
 01 vis    BINARY-LONG.
 01 kj     BINARY-LONG.
 01 pk     BINARY-LONG.
+01 ocls   BINARY-LONG.
+01 ost    BINARY-LONG.
+01 opp    BINARY-LONG.
+01 ocount BINARY-LONG.
+01 opath  BINARY-LONG.
+01 ovis   BINARY-LONG.
+01 ocoff  BINARY-LONG.
+01 oclen  BINARY-LONG.
+01 onm.
+   05 onm-t BINARY-LONG.
+   05 onm-h BINARY-LONG.
+   05 onm-i BINARY-DOUBLE SIGNED.
+01 onm-l  BINARY-LONG.
 01 onp    BINARY-LONG.
 01 dpush  BINARY-LONG.
 LINKAGE SECTION.
@@ -199,63 +215,7 @@ VAR-DUMP.
             PERFORM PAD
             CALL "out_text" USING "}\"
         WHEN T-UOBJ
-            IF uc-kind(uo-cls(v-h)) NOT = CK-PLAIN
-                CALL "unsupported" USING "dumping an object of a user class\"
-            ELSE
-                *> object(Class)#id (n) { ["prop"]=> value ... }
-                MOVE uo-props(v-h) TO h
-                MOVE v-h TO ed
-                MOVE FUNCTION TRIM(ed) TO num-buf
-                MOVE 0 TO num-len
-                INSPECT num-buf TALLYING num-len FOR CHARACTERS BEFORE INITIAL SPACE
-                CALL "out_text" USING "object(\"
-                CALL "out_bytes" USING uc-name(uo-cls(v-h)) uc-nlen(uo-cls(v-h))
-                CALL "out_text" USING ")#\"
-                CALL "out_bytes" USING num-buf num-len
-                CALL "out_text" USING " (\"
-                IF h = 0
-                    MOVE 0 TO ed
-                ELSE
-                    MOVE a-n(h) TO ed
-                END-IF
-                MOVE FUNCTION TRIM(ed) TO num-buf
-                MOVE 0 TO num-len
-                INSPECT num-buf TALLYING num-len FOR CHARACTERS BEFORE INITIAL SPACE
-                CALL "out_bytes" USING num-buf num-len
-                CALL "out_text" USING ") {\"
-                CALL "out_bytes" USING nl-ch one-l
-                IF h NOT = 0
-                    PERFORM VARYING i FROM 0 BY 1 UNTIL i >= a-used(h)
-                        COMPUTE slot = a-base(h) + i
-                        IF e-kt(slot) NOT = 0
-                            COMPUTE ind2 = ind + 2
-                            PERFORM PAD
-                            CALL "arr_key" USING slot kv
-                            CALL "out_text" USING '["\'
-                            CALL "out_str" USING kv
-                            *> a declared property shows its visibility (protected, private)
-                            MOVE 1 TO vis
-                            IF kv-t = T-STRING
-                                CALL "prop_vis" USING uo-cls(v-h) kv-h kv-i vis
-                            END-IF
-                            EVALUATE vis
-                                WHEN 2 CALL "out_text" USING '":protected]=>\'
-                                WHEN 3
-                                    CALL "out_text" USING '":"\'
-                                    CALL "out_bytes" USING uc-name(uo-cls(v-h)) uc-nlen(uo-cls(v-h))
-                                    CALL "out_text" USING '":private]=>\'
-                                WHEN OTHER CALL "out_text" USING '"]=>\'
-                            END-EVALUATE
-                            CALL "out_bytes" USING nl-ch one-l
-                            COMPUTE ind2 = ind + 2
-                            CALL "dump_value" USING e-val(slot) ind2 sty
-                        END-IF
-                    END-PERFORM
-                END-IF
-                MOVE ind TO ind2
-                PERFORM PAD
-                CALL "out_text" USING "}\"
-            END-IF
+            PERFORM DUMP-OBJECT
         WHEN T-RES
             MOVE v-h TO ed
             MOVE FUNCTION TRIM(ed) TO num-buf
@@ -315,7 +275,7 @@ PRINT-R.
             CALL "out_text" USING ")\"
             CALL "out_bytes" USING nl-ch one-l
         WHEN T-UOBJ
-            CALL "unsupported" USING "dumping an object of a user class\"
+            PERFORM PRINT-OBJECT
         WHEN T-CLOSURE
             CALL "out_text" USING "Closure Object\"
         WHEN OTHER
@@ -399,46 +359,258 @@ VAR-EXPORT.
             PERFORM PAD
             CALL "out_text" USING ")\"
         WHEN T-UOBJ
-            IF uo-cls(v-h) NOT = 2
-                CALL "unsupported" USING "dumping an object of a user class\"
-            ELSE
-                *> (object) array( 'name' => value, ... ) for stdClass (class 2)
-                MOVE uo-props(v-h) TO h
-                CALL "out_text" USING "(object) array(\"
-                CALL "out_bytes" USING nl-ch one-l
-                IF h NOT = 0
-                    PERFORM VARYING i FROM 0 BY 1 UNTIL i >= a-used(h)
-                        COMPUTE slot = a-base(h) + i
-                        IF e-kt(slot) NOT = 0
-                            COMPUTE ind2 = ind + 3
-                            PERFORM PAD
-                            CALL "arr_key" USING slot kv
-                            CALL "val_str" USING kv kv
-                            CALL "dump_value" USING kv ind2 sty
-                            CALL "out_text" USING " => \"
-                            CALL "val_deref" USING e-val(slot) kv
-                            IF kv-t = T-ARRAY OR kv-t = T-UOBJ
-                                CALL "out_bytes" USING nl-ch one-l
-                                COMPUTE ind2 = ind + 2
-                                PERFORM PAD
-                            END-IF
-                            COMPUTE ind2 = ind + 2
-                            CALL "dump_value" USING e-val(slot) ind2 sty
-                            CALL "out_text" USING ",\"
-                            CALL "out_bytes" USING nl-ch one-l
-                        END-IF
-                    END-PERFORM
-                END-IF
-                MOVE ind TO ind2
-                PERFORM PAD
-                CALL "out_text" USING ")\"
-            END-IF
+            PERFORM EXPORT-OBJECT
         WHEN T-CLOSURE
             CALL "out_text" USING "Closure::__set_state(array(\"
             CALL "out_bytes" USING nl-ch one-l
             CALL "out_text" USING "   ))\"
         WHEN OTHER CALL "out_text" USING "NULL\"
     END-EVALUATE.
+
+*> the next property of the object's array h from i on: its name (onm) with
+*> visibility ovis (1 public, 2 protected, 3 private of class ocoff/oclen),
+*> ost 0 a value, 1 uninitialized typed (opp), -1 to skip
+NEXT-PROP.
+    COMPUTE slot = a-base(h) + i
+    MOVE -1 TO ost
+    IF e-kt(slot) = 0 EXIT PARAGRAPH END-IF
+    CALL "arr_key" USING slot kv
+    CALL "prop_unmangle" USING kv onm ovis ocoff oclen
+    MOVE 0 TO ost
+    IF e-t(slot) = T-UNDEF
+        MOVE -1 TO ost
+        IF onm-t = T-STRING
+            MOVE onm-i TO onm-l
+            CALL "tab_get" USING uc-props(ocls) onm-h onm-l opp
+            IF opp NOT = 0
+                IF pp-tl(opp) NOT = 0 MOVE 1 TO ost END-IF
+            END-IF
+        END-IF
+    END-IF.
+
+NUMBER-TEXT.
+    MOVE FUNCTION TRIM(ed) TO num-buf
+    MOVE 0 TO num-len
+    INSPECT num-buf TALLYING num-len FOR CHARACTERS BEFORE INITIAL SPACE.
+
+COUNT-PROPS.
+    MOVE 0 TO ocount
+    IF h = 0 EXIT PARAGRAPH END-IF
+    PERFORM VARYING i FROM 0 BY 1 UNTIL i >= a-used(h)
+        COMPUTE slot = a-base(h) + i
+        IF e-kt(slot) NOT = 0 AND e-t(slot) NOT = T-UNDEF
+            ADD 1 TO ocount
+        END-IF
+    END-PERFORM.
+
+OBJECT-SETUP.
+    MOVE uo-cls(v-h) TO ocls
+    MOVE uo-props(v-h) TO h
+    COMPUTE opath = 0 - v-h
+    MOVE 0 TO onp
+    PERFORM VARYING pk FROM 1 BY 1 UNTIL pk > dv-depth OR onp = 1
+        IF dv-path(pk) = opath MOVE 1 TO onp END-IF
+    END-PERFORM.
+
+PATH-PUSH.
+    MOVE 0 TO dpush
+    IF dv-depth < 256
+        ADD 1 TO dv-depth
+        MOVE opath TO dv-path(dv-depth)
+        MOVE 1 TO dpush
+    END-IF.
+
+PATH-POP.
+    IF dpush = 1 SUBTRACT 1 FROM dv-depth END-IF.
+
+DUMP-OBJECT.
+    PERFORM OBJECT-SETUP
+    IF uc-kind(ocls) = CK-ENUM
+        CALL "out_text" USING "enum(\"
+        CALL "out_bytes" USING uc-name(ocls) uc-nlen(ocls)
+        CALL "out_text" USING "::\"
+        CALL "exc_get" USING v-h "name" l4 onm
+        CALL "out_str" USING onm
+        CALL "out_text" USING ")\"
+        EXIT PARAGRAPH
+    END-IF
+    IF onp = 1
+        CALL "out_text" USING "*RECURSION*\"
+        EXIT PARAGRAPH
+    END-IF
+    CALL "out_text" USING "object(\"
+    CALL "out_bytes" USING uc-name(ocls) uc-nlen(ocls)
+    CALL "out_text" USING ")#\"
+    MOVE v-h TO ed
+    PERFORM NUMBER-TEXT
+    CALL "out_bytes" USING num-buf num-len
+    CALL "out_text" USING " (\"
+    PERFORM COUNT-PROPS
+    MOVE ocount TO ed
+    PERFORM NUMBER-TEXT
+    CALL "out_bytes" USING num-buf num-len
+    CALL "out_text" USING ") {\"
+    CALL "out_bytes" USING nl-ch one-l
+    PERFORM PATH-PUSH
+    IF h NOT = 0
+        PERFORM VARYING i FROM 0 BY 1 UNTIL i >= a-used(h)
+            PERFORM NEXT-PROP
+            IF ost >= 0
+                COMPUTE ind2 = ind + 2
+                PERFORM PAD
+                IF onm-t = T-INT
+                    MOVE onm-i TO ed
+                    PERFORM NUMBER-TEXT
+                    CALL "out_text" USING "[\"
+                    CALL "out_bytes" USING num-buf num-len
+                    CALL "out_text" USING "]=>\"
+                ELSE
+                    CALL "out_text" USING '["\'
+                    CALL "out_str" USING onm
+                    EVALUATE ovis
+                        WHEN 2 CALL "out_text" USING '":protected]=>\'
+                        WHEN 3
+                            CALL "out_text" USING '":"\'
+                            CALL "out_bytes" USING g-heap(ocoff:oclen) oclen
+                            CALL "out_text" USING '":private]=>\'
+                        WHEN OTHER CALL "out_text" USING '"]=>\'
+                    END-EVALUATE
+                END-IF
+                CALL "out_bytes" USING nl-ch one-l
+                COMPUTE ind2 = ind + 2
+                IF ost = 1
+                    PERFORM PAD
+                    CALL "out_text" USING "uninitialized(\"
+                    CALL "out_bytes" USING g-heap(pp-th(opp):pp-tl(opp)) pp-tl(opp)
+                    CALL "out_text" USING ")\"
+                    CALL "out_bytes" USING nl-ch one-l
+                ELSE
+                    CALL "dump_value" USING e-val(slot) ind2 sty
+                END-IF
+            END-IF
+        END-PERFORM
+    END-IF
+    PERFORM PATH-POP
+    MOVE ind TO ind2
+    PERFORM PAD
+    CALL "out_text" USING "}\".
+
+PRINT-OBJECT.
+    PERFORM OBJECT-SETUP
+    CALL "out_bytes" USING uc-name(ocls) uc-nlen(ocls)
+    IF uc-kind(ocls) = CK-ENUM
+        CALL "out_text" USING " Enum\"
+        IF uc-pfirst(ocls) NOT = 0 AND pp-next(uc-pfirst(ocls)) NOT = 0
+            CALL "exc_get" USING v-h "value" l5 onm
+            IF onm-t = T-INT
+                CALL "out_text" USING ":int\"
+            ELSE
+                CALL "out_text" USING ":string\"
+            END-IF
+        END-IF
+    ELSE
+        CALL "out_text" USING " Object\"
+    END-IF
+    CALL "out_bytes" USING nl-ch one-l
+    IF onp = 1
+        CALL "out_text" USING " *RECURSION*\"
+        EXIT PARAGRAPH
+    END-IF
+    MOVE ind TO ind2
+    PERFORM PAD
+    CALL "out_text" USING "(\"
+    CALL "out_bytes" USING nl-ch one-l
+    PERFORM PATH-PUSH
+    IF h NOT = 0
+        PERFORM VARYING i FROM 0 BY 1 UNTIL i >= a-used(h)
+            PERFORM NEXT-PROP
+            IF ost >= 0
+                COMPUTE ind2 = ind + 4
+                PERFORM PAD
+                CALL "out_text" USING "[\"
+                IF onm-t = T-INT
+                    MOVE onm-i TO ed
+                    PERFORM NUMBER-TEXT
+                    CALL "out_bytes" USING num-buf num-len
+                ELSE
+                    CALL "out_str" USING onm
+                END-IF
+                EVALUATE ovis
+                    WHEN 2 CALL "out_text" USING ":protected\"
+                    WHEN 3
+                        CALL "out_text" USING ":\"
+                        CALL "out_bytes" USING g-heap(ocoff:oclen) oclen
+                        CALL "out_text" USING ":private\"
+                END-EVALUATE
+                CALL "out_text" USING "] => \"
+                COMPUTE ind2 = ind + 8
+                IF ost = 0
+                    CALL "dump_value" USING e-val(slot) ind2 sty
+                END-IF
+                CALL "out_bytes" USING nl-ch one-l
+            END-IF
+        END-PERFORM
+    END-IF
+    PERFORM PATH-POP
+    MOVE ind TO ind2
+    PERFORM PAD
+    CALL "out_text" USING ")\"
+    CALL "out_bytes" USING nl-ch one-l.
+
+EXPORT-OBJECT.
+    PERFORM OBJECT-SETUP
+    IF uc-kind(ocls) = CK-ENUM
+        CALL "out_text" USING "\" & "\"
+        CALL "out_bytes" USING uc-name(ocls) uc-nlen(ocls)
+        CALL "out_text" USING "::\"
+        CALL "exc_get" USING v-h "name" l4 onm
+        CALL "out_str" USING onm
+        EXIT PARAGRAPH
+    END-IF
+    IF onp = 1
+        CALL "out_text" USING "NULL\"
+        CALL "rt_warn" USING "var_export does not handle circular references\"
+        EXIT PARAGRAPH
+    END-IF
+    IF ocls = CLS-STD
+        CALL "out_text" USING "(object) array(\"
+    ELSE
+        CALL "out_bytes" USING bslash one-l
+        CALL "out_bytes" USING uc-name(ocls) uc-nlen(ocls)
+        CALL "out_text" USING "::__set_state(array(\"
+    END-IF
+    CALL "out_bytes" USING nl-ch one-l
+    PERFORM PATH-PUSH
+    IF h NOT = 0
+        PERFORM VARYING i FROM 0 BY 1 UNTIL i >= a-used(h)
+            PERFORM NEXT-PROP
+            IF ost = 0
+                COMPUTE ind2 = ind + 3
+                PERFORM PAD
+                CALL "val_str" USING onm onm
+                CALL "dump_value" USING onm ind2 sty
+                CALL "out_text" USING " => \"
+                CALL "val_deref" USING e-val(slot) kv
+                IF kv-t = T-ARRAY OR kv-t = T-UOBJ
+                    CALL "out_bytes" USING nl-ch one-l
+                    COMPUTE ind2 = ind + 2
+                    PERFORM PAD
+                END-IF
+                COMPUTE ind2 = ind + 2
+                CALL "dump_value" USING e-val(slot) ind2 sty
+                CALL "out_text" USING ",\"
+                CALL "out_bytes" USING nl-ch one-l
+            END-IF
+        END-PERFORM
+    END-IF
+    PERFORM PATH-POP
+    MOVE ind TO ind2
+    PERFORM PAD
+    IF ocls = CLS-STD
+        CALL "out_text" USING ")\"
+    ELSE
+        CALL "out_text" USING "))\"
+    END-IF.
 END PROGRAM dump_value.
 
 IDENTIFICATION DIVISION.
@@ -682,6 +854,7 @@ PROCEDURE DIVISION USING p-mode p-emit p-pop.
         IF p-emit = 1
             IF lv = 1
                 IF resc-i > 0
+                    CALL "web_sent"
                     DISPLAY g-heap(resc-h:resc-i) WITH NO ADVANCING
                 END-IF
             ELSE
@@ -697,6 +870,7 @@ PROCEDURE DIVISION USING p-mode p-emit p-pop.
         ELSE
             IF lv = 1
                 IF l > 0
+                    CALL "web_sent"
                     DISPLAY g-ob(lo + 1:l) WITH NO ADVANCING
                 END-IF
                 MOVE lo TO g-obtop

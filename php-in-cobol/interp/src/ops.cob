@@ -647,8 +647,25 @@ PROCEDURE DIVISION USING p-type cell.
             IF c-t NOT = T-ARRAY
                 MOVE cell TO v
                 IF v-t = T-UOBJ OR v-t = T-OBJECT
-                    *> an object becomes its properties in PHP: not done yet
-                    CALL "unsupported" USING "object to array cast\"
+                    *> an object becomes its properties, keys mangled as stored
+                    CALL "arr_alloc" USING h
+                    MOVE 0 TO src
+                    IF v-t = T-UOBJ MOVE uo-props(v-h) TO src END-IF
+                    IF src NOT = 0
+                        PERFORM VARYING sl FROM 0 BY 1 UNTIL sl >= a-used(src)
+                            COMPUTE sx = a-base(src) + sl
+                            IF e-kt(sx) NOT = 0 AND e-t(sx) NOT = T-UNDEF
+                                CALL "arr_key" USING sx kc
+                                CALL "arr_norm_key" USING kc kc st
+                                CALL "val_deref" USING e-val(sx) vc
+                                IF vc-t = T-ARRAY CALL "arr_share" USING vc END-IF
+                                CALL "arr_set" USING h kc vc
+                            END-IF
+                        END-PERFORM
+                    END-IF
+                    MOVE T-ARRAY TO c-t
+                    MOVE h TO c-h
+                    MOVE 0 TO c-i
                     GOBACK
                 END-IF
                 CALL "arr_alloc" USING h

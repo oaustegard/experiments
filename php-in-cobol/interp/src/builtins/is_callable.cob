@@ -106,41 +106,8 @@ CHECK-STRING-NAME.
         END-IF
     END-IF.
 
-*> [object, method]: the method exists in the object's class
+*> [object or class, method]: the method exists
 CHECK-ARRAY.
-    MOVE v-h TO h
-    MOVE 0 TO found
-    MOVE 0 TO i
-    PERFORM VARYING slot FROM 0 BY 1 UNTIL slot >= a-used(h)
-        IF e-kt(a-base(h) + slot) NOT = 0
-            ADD 1 TO found
-            IF found = 1
-                MOVE e-val(a-base(h) + slot) TO obj-v
-            END-IF
-            IF found = 2
-                MOVE e-val(a-base(h) + slot) TO meth-v
-            END-IF
-        END-IF
-    END-PERFORM
-    IF found NOT = 2 GOBACK END-IF
-    IF obj-t NOT = T-UOBJ OR meth-t NOT = T-STRING GOBACK END-IF
-    MOVE 0 TO l
-    IF meth-i > 0 AND meth-i <= 48
-        MOVE meth-i TO l
-        MOVE FUNCTION LOWER-CASE(g-heap(meth-h:l)) TO lnm
-        MOVE obj-h TO h
-        CALL "meth_find" USING uo-cls(h) lnm mfx
-        IF mfx NOT = 0 MOVE 1 TO flag END-IF
-    END-IF
-    IF flag = 1
-        MOVE SPACES TO buf
-        MOVE 1 TO blen
-        STRING FUNCTION TRIM(uc-name(uo-cls(h))) DELIMITED BY SIZE
-            "::" DELIMITED BY SIZE
-            g-heap(meth-h:meth-i) DELIMITED BY SIZE
-            INTO buf WITH POINTER blen
-        SUBTRACT 1 FROM blen
-        CALL "str_make" USING buf blen nm
-    END-IF.
+    CALL "vm_callable" USING v flag nm.
 
 END PROGRAM bi_is_callable.

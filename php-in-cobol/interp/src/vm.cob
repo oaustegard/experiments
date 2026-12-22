@@ -15,11 +15,13 @@ PROCEDURE DIVISION.
     MOVE 1 TO g-fp
     MOVE 1 TO fr-func(1) fr-base(1)
     MOVE 0 TO fr-retpc(1) fr-argc(1) fr-extra(1) fr-dyn(1) fr-flags(1) fr-closure(1)
+    MOVE 0 TO fr-this(1) fr-class(1) fr-static(1) fr-gen(1)
     PERFORM VARYING i FROM 1 BY 1 UNTIL i > fn-nlocals(1)
         MOVE T-UNDEF TO sk-t(i)
         MOVE 0 TO sk-h(i) sk-i(i)
     END-PERFORM
     MOVE fn-nlocals(1) TO g-sp fr-nl(1)
+    CALL "web_globals"
     MOVE 0 TO g-ncl
     MOVE fn-entry(1) TO g-pc
     CALL "vm_run"
@@ -67,6 +69,7 @@ LOCAL-STORAGE SECTION.
 01 l      BINARY-LONG.
 01 num-ed PIC -(20)9.
 01 ref-msg PIC X(256).
+01 fekey  PIC X(16).
 LINKAGE SECTION.
 01 cell.
    05 c-t BINARY-LONG.
@@ -93,9 +96,12 @@ DISPATCH.
           L-CONSTFETCH L-CLOSURE L-BINDUSE L-LOADVV L-BASEVV L-CASEEQ
           L-MATCHERR L-DECLFUNC L-DECLCONST L-LISTFETCH L-HALT L-BASEG
           L-LOADGLOBALS L-UNSUPPORTED L-TRYBEGIN L-TRYEND L-CATCHTEST
-          L-RETHROW L-THROW L-NEWEXC L-METHOD L-INSTANCEOF L-TAKERET
-          L-THROWERR L-OBJCLASS L-NEWOBJ L-DECLCLASS L-DECLSPROP L-PROPGET
+          L-RETHROW L-THROW L-UNSUPPORTED L-UNSUPPORTED L-INSTANCEOF L-TAKERET
+          L-THROWERR L-OBJCLASS L-UNSUPPORTED L-DECLCLASS L-UNSUPPORTED L-PROPGET
           L-PROPSET L-PROPLOC L-SPROPLOC L-SPROPGET L-UNSETPROP
+          L-CLSCONST L-CLSNAME L-NEW L-INITCTOR L-INITM L-INITS L-CLONE
+          L-UNSUPPORTED L-INCDECPROP L-DUP2 L-GENSTART L-YIELD L-YFSTART
+          L-YFROM L-MAKECLOS
         DEPENDING ON vop
     GO TO DISPATCH.
 
@@ -287,6 +293,7 @@ L-SETLIT.
     GO TO DISPATCH.
 
 L-SPREADLIT.
+    IF sk-t(g-sp) = T-UOBJ CALL "vm_unpack" END-IF
     CALL "vm_spread" USING va
     GO TO DISPATCH.
 
@@ -298,7 +305,8 @@ L-FETCHDIM.
 
 L-FETCHDIMQ.
     COMPUTE j = g-sp - 1
-    CALL "vm_fetch" USING g-stk(j) g-stk(g-sp) one-n g-stk(j)
+    COMPUTE k = 1 + va
+    CALL "vm_fetch" USING g-stk(j) g-stk(g-sp) k g-stk(j)
     SUBTRACT 1 FROM g-sp
     GO TO DISPATCH.
 
@@ -411,6 +419,8 @@ L-INITF.
     ADD 1 TO g-ncl
     COMPUTE cl-base(g-ncl) = g-sp + 1
     MOVE 0 TO cl-closure(g-ncl)
+    MOVE 0 TO cl-this(g-ncl) cl-scope(g-ncl) cl-static(g-ncl) cl-mgh(g-ncl)
+    MOVE -1 TO cl-mgl(g-ncl)
     MOVE g-fp TO cl-fp(g-ncl)
     MOVE g-line TO cl-line(g-ncl)
     MOVE 0 TO cl-argc(g-ncl)
@@ -452,6 +462,7 @@ L-SENDREF.
     GO TO DISPATCH.
 
 L-SENDSPREAD.
+    IF sk-t(g-sp) = T-UOBJ CALL "vm_unpack" END-IF
     CALL "vm_send_spread" USING va vb
     GO TO DISPATCH.
 
@@ -489,6 +500,11 @@ L-RET.
         GOBACK
     END-IF
     MOVE fr-flags(g-fp) TO flag
+    IF flag = 4
+        *> a generator's body returned: it is finished
+        CALL "gen_return" USING tmp
+        GOBACK
+    END-IF
     IF flag = 2
         *> the body of an eval: the value stays on top of the stack for bi_eval
         SUBTRACT 1 FROM g-fp
@@ -500,7 +516,7 @@ L-RET.
     SUBTRACT 1 FROM g-fp
     MOVE tmp TO g-stk(ix)
     MOVE ix TO g-sp
-    IF flag = 1 GOBACK END-IF
+    IF flag = 1 OR flag = 5 GOBACK END-IF
     GO TO DISPATCH.
 
 L-RETNULL.
@@ -546,7 +562,7 @@ L-FERESET.
         MOVE 0 TO sk-i(g-sp)
     ELSE
         IF sk-t(g-sp) = T-UOBJ
-            MOVE T-OITER TO sk-t(g-sp)
+            CALL "iter_reset"
         ELSE
             PERFORM FOREACH-BAD
             MOVE vb TO g-pc
@@ -557,6 +573,10 @@ L-FERESET.
 L-FEFETCH.
     IF sk-t(g-sp) = T-OITER
         GO TO FEFETCH-OBJ
+    END-IF
+    IF sk-t(g-sp) = T-GITER
+        CALL "iter_fetch" USING va vb
+        GO TO DISPATCH
     END-IF
     MOVE sk-h(g-sp) TO h
     MOVE sk-i(g-sp) TO n
@@ -589,7 +609,7 @@ L-FEFETCH.
 FEFETCH-OBJ.
     MOVE sk-h(g-sp) TO h
     MOVE sk-i(g-sp) TO n
-    CALL "prop_next" USING h n slot
+    CALL "prop_next" USING h n slot fekey
     IF slot < 0
         MOVE va TO g-pc
         GO TO DISPATCH
@@ -597,7 +617,7 @@ FEFETCH-OBJ.
     MOVE n TO sk-i(g-sp)
     IF vb = 1
         ADD 1 TO g-sp
-        CALL "arr_key" USING slot g-stk(g-sp)
+        MOVE fekey TO g-stk(g-sp)
     END-IF
     ADD 1 TO g-sp
     IF e-t(slot) = T-REF
@@ -616,7 +636,7 @@ FEFETCH-OBJ.
 FEFETCHREF-OBJ.
     MOVE sk-h(g-sp) TO h
     MOVE sk-i(g-sp) TO n
-    CALL "prop_next" USING h n slot
+    CALL "prop_next" USING h n slot fekey
     IF slot < 0
         MOVE va TO g-pc
         GO TO DISPATCH
@@ -717,7 +737,12 @@ L-CLOSURE.
     END-IF
     ADD 1 TO g-nclos
     MOVE va TO co-func(g-nclos)
-    MOVE 0 TO co-bound(g-nclos)
+    MOVE 0 TO co-bound(g-nclos) co-this(g-nclos)
+    MOVE fr-class(g-fp) TO co-scope(g-nclos)
+    MOVE fr-static(g-fp) TO co-stat(g-nclos)
+    IF fn-static(va) = 0
+        MOVE fr-this(g-fp) TO co-this(g-nclos)
+    END-IF
     ADD 1 TO g-sp
     MOVE T-CLOSURE TO sk-t(g-sp)
     MOVE g-nclos TO sk-h(g-sp)
@@ -821,13 +846,9 @@ L-LOADGLOBALS.
     CALL "vm_globals" USING g-stk(g-sp)
     GO TO DISPATCH.
 
-*> ---- user objects and static properties (src/objects.cob) ----------------
+*> ---- classes and objects (src/objs.cob, calls.cob) ------------------------
 L-DECLCLASS.
     CALL "vm_declclass" USING va
-    GO TO DISPATCH.
-
-L-DECLSPROP.
-    CALL "vm_declsprop" USING va vb
     GO TO DISPATCH.
 
 L-PROPGET.
@@ -847,7 +868,70 @@ L-SPROPLOC.
     GO TO DISPATCH.
 
 L-SPROPGET.
-    CALL "vm_spropget" USING va
+    CALL "vm_spropget" USING va vb
+    GO TO DISPATCH.
+
+L-CLSCONST.
+    CALL "vm_clsconst" USING va vb
+    GO TO DISPATCH.
+
+L-CLSNAME.
+    CALL "vm_clsname" USING va
+    GO TO DISPATCH.
+
+L-NEW.
+    CALL "vm_new" USING va
+    GO TO DISPATCH.
+
+L-INITCTOR.
+    CALL "vm_initctor"
+    GO TO DISPATCH.
+
+L-INITM.
+    CALL "vm_initm" USING va
+    GO TO DISPATCH.
+
+L-INITS.
+    CALL "vm_inits" USING va vb
+    GO TO DISPATCH.
+
+L-CLONE.
+    CALL "vm_clone"
+    GO TO DISPATCH.
+
+L-INCDECPROP.
+    CALL "vm_incdecprop" USING va
+    GO TO DISPATCH.
+
+L-DUP2.
+    COMPUTE j = g-sp - 1
+    MOVE g-stk(j) TO g-stk(g-sp + 1)
+    MOVE g-stk(g-sp) TO g-stk(g-sp + 2)
+    ADD 2 TO g-sp
+    GO TO DISPATCH.
+
+*> the body of a generator function: its frame, as it is now, becomes a
+*> Generator object, which the call returns
+L-GENSTART.
+    CALL "gen_create"
+    GO TO L-RET.
+
+*> yield: the frame is saved in its generator and this vm_run ends
+L-YIELD.
+    CALL "gen_yield" USING va
+    GOBACK.
+
+L-YFSTART.
+    CALL "gen_yfstart"
+    GO TO DISPATCH.
+
+L-YFROM.
+    CALL "gen_yfrom" USING flag
+    IF flag = 1 GOBACK END-IF
+    GO TO DISPATCH.
+
+L-MAKECLOS.
+    CALL "vm_makeclos"
     GO TO DISPATCH.
 
 L-UNSUPPORTED.
@@ -877,7 +961,7 @@ L-HALTED.
     MOVE hn-silence(g-nhnd) TO g-silence
     SUBTRACT 1 FROM g-nhnd
     ADD 1 TO g-sp
-    MOVE T-OBJECT TO sk-t(g-sp)
+    MOVE T-UOBJ TO sk-t(g-sp)
     MOVE g-excobj TO sk-h(g-sp)
     MOVE 0 TO sk-i(g-sp)
     MOVE 0 TO g-halt
@@ -919,7 +1003,10 @@ L-CATCHTEST.
             ADD 1 TO j
         END-PERFORM
         ADD 1 TO j
-        CALL "exc_isa" USING x-class(h) nm flag
+        IF nm(1:1) = "\"
+            MOVE nm(2:47) TO nm
+        END-IF
+        CALL "obj_instanceof" USING h nm flag
     END-PERFORM
     IF flag = 0 MOVE vb TO g-pc END-IF
     GO TO DISPATCH.
@@ -935,31 +1022,18 @@ L-THROW.
         MOVE sk-h(g-sp) TO bx
         MOVE g-box(bx) TO g-stk(g-sp)
     END-IF
-    IF sk-t(g-sp) = T-UOBJ
-        CALL "unsupported" USING "throwing an object that is not an exception\"
-        GO TO DISPATCH
-    END-IF
-    IF sk-t(g-sp) NOT = T-OBJECT
+    IF sk-t(g-sp) NOT = T-UOBJ
         CALL "rt_throw" USING "Error\" "Can only throw objects\"
         GO TO DISPATCH
     END-IF
     MOVE sk-h(g-sp) TO h
+    MOVE CLS-THROWABLE TO k
+    CALL "cls_isa" USING uo-cls(h) k flag
+    IF flag = 0
+        CALL "rt_throw" USING "Error\" "Cannot throw objects that do not implement Throwable\"
+        GO TO DISPATCH
+    END-IF
     CALL "vm_throw" USING h
-    GO TO DISPATCH.
-
-L-NEWEXC.
-    *> va: class number, vb: argument count; arguments are on the stack
-    CALL "vm_new_exc" USING va vb
-    GO TO DISPATCH.
-
-L-METHOD.
-    *> va: method name constant, vb: argument count; object below the args
-    CALL "vm_method" USING va vb
-    GO TO DISPATCH.
-
-*> NEWOBJ a: class number of a user class, b: argument count (see objs.cob)
-L-NEWOBJ.
-    CALL "vm_new_obj" USING va vb
     GO TO DISPATCH.
 
 *> UNSETPROP: stack obj name -> (nothing); unset($o->name)
@@ -1010,46 +1084,13 @@ L-THROWERR.
 
 L-OBJCLASS.
     *> $obj::class: the top value becomes the class name of the object
-    IF sk-t(g-sp) = T-REF
-        MOVE sk-h(g-sp) TO bx
-        MOVE g-box(bx) TO g-stk(g-sp)
-    END-IF
-    IF sk-t(g-sp) NOT = T-OBJECT
-        CALL "rt_throw" USING "Error\" "Cannot use ::class on a non-object\"
-        GO TO DISPATCH
-    END-IF
-    MOVE sk-h(g-sp) TO h
-    MOVE SPACES TO nm
-    CALL "exc_name" USING x-class(h) nm l
-    CALL "str_make" USING nm l g-stk(g-sp)
+    MOVE CO-STACK TO k
+    CALL "vm_clsname" USING k
     GO TO DISPATCH.
 
+*> INSTANCEOF a: class operand; CO-STACK: the name or object is on top
 L-INSTANCEOF.
-    MOVE SPACES TO nm
-    MOVE FUNCTION MIN(kn-i(va), 48) TO l
-    IF l > 0 MOVE g-heap(kn-h(va):l) TO nm(1:l) END-IF
-    IF sk-t(g-sp) = T-REF
-        MOVE sk-h(g-sp) TO bx
-        MOVE g-box(bx) TO g-stk(g-sp)
-    END-IF
-    MOVE 0 TO flag
-    IF sk-t(g-sp) = T-OBJECT
-        MOVE sk-h(g-sp) TO h
-        CALL "exc_isa" USING x-class(h) nm flag
-    END-IF
-    IF sk-t(g-sp) = T-UOBJ
-        MOVE sk-h(g-sp) TO h
-        CALL "obj_instanceof" USING h nm flag
-    END-IF
-    IF sk-t(g-sp) = T-CLOSURE AND FUNCTION LOWER-CASE(nm) = "closure"
-        MOVE 1 TO flag
-    END-IF
-    IF flag = 1
-        MOVE T-TRUE TO sk-t(g-sp)
-    ELSE
-        MOVE T-FALSE TO sk-t(g-sp)
-    END-IF
-    MOVE 0 TO sk-h(g-sp) sk-i(g-sp)
+    CALL "vm_instanceof" USING va
     GO TO DISPATCH.
 
 *> ---- helpers --------------------------------------------------------------
@@ -1083,6 +1124,10 @@ WARN-UNDEF.
     MOVE fr-func(g-fp) TO n
     COMPUTE k = fn-vars(n) + va - 1
     MOVE vn-len(k) TO l
+    IF va = fn-this(n)
+        CALL "rt_throw" USING "Error\" "Using $this when not in object context\"
+        EXIT PARAGRAPH
+    END-IF
     IF l > 200 MOVE 200 TO l END-IF
     MOVE SPACES TO msg
     IF l > 0
@@ -1094,15 +1139,10 @@ WARN-UNDEF.
     DIVIDE vb BY 4 GIVING k REMAINDER n.
 
 FOREACH-BAD.
-    IF sk-t(g-sp) = T-UOBJ
-        *> objects are iterable in PHP; not implemented, so stop rather than skip
-        CALL "unsupported" USING "foreach over objects\"
-    ELSE
-        CALL "val_typename" USING g-stk(g-sp) nm
-        MOVE SPACES TO msg
-        STRING "foreach() argument must be of type array|object, " DELIMITED BY SIZE
-            nm DELIMITED BY "\"
-            " given\" DELIMITED BY SIZE INTO msg
-        CALL "rt_warn" USING msg
-    END-IF.
+    CALL "val_typename" USING g-stk(g-sp) nm
+    MOVE SPACES TO msg
+    STRING "foreach() argument must be of type array|object, " DELIMITED BY SIZE
+        nm DELIMITED BY "\"
+        " given\" DELIMITED BY SIZE INTO msg
+    CALL "rt_warn" USING msg.
 END PROGRAM vm_run.

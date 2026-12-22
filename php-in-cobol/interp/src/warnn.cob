@@ -70,6 +70,6 @@ PROCEDURE DIVISION USING kind msg lineno mlen.
            " on line " FUNCTION TRIM(ln-ed) x"0A"
         DELIMITED BY SIZE INTO buf WITH POINTER p
     SUBTRACT 1 FROM p
-    CALL "out_bytes" USING buf p
+    CALL "web_error_out" USING buf p
     GOBACK.
 END PROGRAM rt_message_n.

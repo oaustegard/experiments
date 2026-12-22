@@ -112,7 +112,7 @@ PROCEDURE DIVISION USING tok lineno exp.
            " on line " FUNCTION TRIM(ln-ed) x"0A"
         DELIMITED BY SIZE INTO buf WITH POINTER bp
     SUBTRACT 1 FROM bp
-    CALL "out_bytes" USING buf bp
+    CALL "web_error_out" USING buf bp
     GOBACK.
 
 *> the token's text, from the string heap

@@ -253,6 +253,7 @@ DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
+COPY "web.cpy".
 01 l BINARY-LONG.
 LINKAGE SECTION.
 01 data-in PIC X(33554432).
@@ -261,6 +262,7 @@ PROCEDURE DIVISION USING data-in len-in.
     MOVE len-in TO l
     IF l <= 0 GOBACK END-IF
     IF g-oblvl = 0
+        IF wb-sent = 0 CALL "web_sent" END-IF
         DISPLAY data-in(1:l) WITH NO ADVANCING
     ELSE
         IF g-obtop + l > 33000000
@@ -362,7 +364,7 @@ PROCEDURE DIVISION USING kind msg lineno.
            " on line " FUNCTION TRIM(ln-ed) x"0A"
         DELIMITED BY SIZE INTO buf WITH POINTER p
     SUBTRACT 1 FROM p
-    CALL "out_bytes" USING buf p
+    CALL "web_error_out" USING buf p
     GOBACK.
 END PROGRAM rt_message.
 
@@ -476,6 +478,7 @@ PROCEDURE DIVISION USING cls msg.
     MOVE cls(1:kl) TO nm
     CALL "exc_lookup" USING nm idx
     IF idx = 0 MOVE 3 TO idx END-IF
+    ADD CLS-EXC0 TO idx
     CALL "str_make" USING msg ml mcell
     CALL "exc_new" USING idx mcell zero-code h
     CALL "vm_throw" USING h

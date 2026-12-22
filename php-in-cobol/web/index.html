@@ -8,6 +8,7 @@
 <meta name="description" content="Run PHP scripts in your browser on a PHP interpreter written in COBOL, compiled to WebAssembly with GnuCOBOL and Emscripten.">
 <script src="https://austegard.com/web-utilities/agent-log.js"></script>
 <script src="../../gpu-bridge/web/relay.js"></script>
+<script src="phprun.js?v=2026-12-22-ea536b4"></script>
 <link rel="stylesheet" href="style.css">
 <script type="importmap">
 {
@@ -26,27 +27,30 @@
 <header class="card">
   <p class="columns" aria-hidden="true">000100 IDENTIFICATION DIVISION.    000200 PROGRAM-ID. PHPCOB.</p>
   <h1>PHP, run by an interpreter written in COBOL</h1>
-  <p>Type a PHP script and press <b>Run</b>. The interpreter is COBOL, translated to C by GnuCOBOL and compiled to
-  WebAssembly, so the script runs in your browser and nothing is sent to a server.</p>
+  <p>Edit <b>index.php</b> and press <b>Run</b>. The rendered page is what your script sends back: its links and
+  forms call the script again, with query strings, cookies and sessions. The interpreter is COBOL compiled to
+  WebAssembly, so your browser is the whole server and nothing is sent anywhere.</p>
 </header>
 <main id="app"><p class="loading">Loading the page…</p></main>
 <section class="notes">
   <h2>What it supports</h2>
-  <p id="support">Variables, arrays, strings, functions, closures, references, PHP's built-in exceptions, and most of the
-  string, array and math functions. Classes you declare yourself are mostly missing, as are generators and the
-  database, network and other extensions. A script that needs something missing stops with a message naming it.</p>
+  <p id="support">The core language, including classes with interfaces, traits, enums and generators, and much of
+  the string, array and math library. For web work: <code>$_GET</code>, <code>$_POST</code>, <code>$_SERVER</code>,
+  cookies and sessions, <code>header()</code> and redirects, JSON, dates, regular expressions and files that last until
+  you press Reset. There is no database, no network, no namespaces and no <code>include</code>: your script is the whole
+  site. A script that needs something missing stops with a message naming it.</p>
   <p id="scores"></p>
   <h2>How it was built</h2>
   <p>A lexer, parser, bytecode compiler and virtual machine in GnuCOBOL. One agent wrote the core, then several hundred
-  small coding agents each took one group of failing tests from PHP's own test suite and tried to fix it. A change was
-  merged only if no passing test started failing.
+  small coding agents each took one group of failing tests from PHP's own test suite and tried to make them pass. A
+  change was merged only if no passing test started failing.
   <a href="https://github.com/oaustegard/experiments/tree/main/php-in-cobol">Source, tests and write-up</a>.</p>
   <details id="cobol">
     <summary>Show some of the COBOL</summary>
     <pre><code id="excerpt">Loading…</code></pre>
   </details>
   <p class="small">The WebAssembly file includes the GnuCOBOL runtime (LGPL-3.0-or-later) and GMP (LGPL-3.0-or-later or
-  GPL-2.0-or-later). <a href="NOTICE.txt">Licences and how to rebuild it</a>.</p>
+  GPL-2.0-or-later). <a href="NOTICE.txt">Licences and how to rebuild the file</a>.</p>
 </section>
 </body>
 </html>

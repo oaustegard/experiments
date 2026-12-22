@@ -75,7 +75,7 @@ PROCEDURE DIVISION USING BI-CALL p-n p-p p-ok.
 END PROGRAM bi_ref_array.
 
 IDENTIFICATION DIVISION.
-PROGRAM-ID. bi_count.
+PROGRAM-ID. bi_count IS RECURSIVE.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
@@ -92,6 +92,11 @@ PROCEDURE DIVISION USING BI-CALL.
     IF BI-MODE = 1 GOBACK END-IF
     CALL "bi_argc" USING BI-CALL one-n two-n ok
     IF ok = 0 GOBACK END-IF
+    CALL "bi_arg" USING BI-CALL one-n m
+    IF m-t = T-UOBJ
+        CALL "vm_count_object" USING m BI-RESULT ok
+        IF ok = 1 GOBACK END-IF
+    END-IF
     CALL "bi_array_arg" USING BI-CALL one-n h ok
     IF ok = 0 GOBACK END-IF
     IF BI-ARGC >= 2

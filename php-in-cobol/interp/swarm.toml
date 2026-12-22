@@ -1,10 +1,10 @@
 project = "phpcob"
 
 [tests]
-command = ["python3", "tests/run.py", "--suite", "{suites}", "--jobs", "{jobs}", "--json", "{out}", "--quiet", "--skip-oop"]
+command = ["python3", "tests/run.py", "--suite", "{suites}", "--jobs", "{jobs}", "--json", "{out}", "--quiet"]
 filter_args = ["--filter", "{glob}"]
 filter_escape = "fnmatch"
-suites = ["local", "lang", "zend", "strings", "array", "math", "general"]
+suites = ["local", "lang", "oop", "zend", "strings", "array", "math", "general"]
 suites_dir = "tests/suites"      # none: any change under tests/ is a full refresh
 tests_tree = "tests"
 link_untracked = []
@@ -16,7 +16,7 @@ allowed = ["docs/CONTRACT.md"]
 forbidden = ["tests/", "build.py", "swarm.toml", "swarm/"]
 
 [queue]
-ladder = [["local", 6], ["lang", 5], ["strings", 4], ["array", 4], ["zend", 3], ["math", 3], ["general", 3]]
+ladder = [["local", 6], ["lang", 5], ["oop", 5], ["strings", 4], ["array", 4], ["zend", 3], ["math", 3], ["general", 3]]
 feature_after = 2
 
 [gate]

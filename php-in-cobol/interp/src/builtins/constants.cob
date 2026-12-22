@@ -141,6 +141,9 @@ CASE-SENSITIVE.
         WHEN "STDOUT" MOVE T-RES TO p-out-t MOVE 2 TO p-out-h
         WHEN "STDERR" MOVE T-RES TO p-out-t MOVE 3 TO p-out-h
         WHEN OTHER
-            CALL "const_json" USING p-name p-out p-found
+            CALL "const_preg" USING p-name p-out p-found
+            IF p-found = 0
+                CALL "const_web" USING p-name p-out p-found
+            END-IF
     END-EVALUATE.
 END PROGRAM const_builtin.

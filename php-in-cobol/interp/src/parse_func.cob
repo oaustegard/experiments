@@ -17,6 +17,7 @@ COPY "tk.cpy".
 01 dup   BINARY-LONG.
 01 i     BINARY-LONG.
 01 lname PIC X(64).
+01 outer-y BINARY-LONG.
 LINKAGE SECTION.
 01 out-node BINARY-LONG.
 PROCEDURE DIVISION USING out-node.
@@ -59,9 +60,19 @@ PROCEDURE DIVISION USING out-node.
     CALL "ps_params" USING fx n-a(me)
     PERFORM TK-LOAD
     CALL "ps_rettype" USING fx 1
+    MOVE g-yielded TO outer-y
+    MOVE 0 TO g-yielded
     CALL "ps_stmt" USING n-b(me)
+    PERFORM GENERATOR-CHECK
     PERFORM TK-LOAD
     GOBACK.
+*> a generator's "return;" is fine whatever its declared return type
+GENERATOR-CHECK.
+    MOVE g-yielded TO fn-gen(fx)
+    IF fn-gen(fx) = 1
+        MOVE 0 TO fn-rtyp(fx) fn-rstr(fx)
+    END-IF
+    MOVE outer-y TO g-yielded.
 COPY "tkp.cpy".
 END PROGRAM ps_funcdecl.
 
@@ -85,6 +96,7 @@ COPY "tk.cpy".
 01 bp    BINARY-LONG.
 01 body  BINARY-LONG.
 01 cl-exp PIC X(120).
+01 outer-y BINARY-LONG.
 LINKAGE SECTION.
 01 out-node BINARY-LONG.
 PROCEDURE DIVISION USING out-node.
@@ -101,6 +113,7 @@ PROCEDURE DIVISION USING out-node.
     ADD 1 TO g-nfunc
     MOVE g-nfunc TO fx
     INITIALIZE g-func(fx)
+    MOVE g-curcls TO fn-cls(fx)
     MOVE fx TO n-v(me)
     MOVE S-FUNC TO new-kind PERFORM NEW-NODE MOVE new-idx TO fnode
     MOVE fnode TO fn-node(fx)
@@ -141,6 +154,8 @@ PROCEDURE DIVISION USING out-node.
     END-IF
     CALL "ps_rettype" USING fx 0
     PERFORM TK-LOAD
+    MOVE g-yielded TO outer-y
+    MOVE 0 TO g-yielded
     IF is-arrow = 1
         MOVE "=>" TO want PERFORM EXPECT
         MOVE S-RETURN TO new-kind PERFORM NEW-NODE MOVE new-idx TO body
@@ -154,6 +169,11 @@ PROCEDURE DIVISION USING out-node.
     ELSE
         CALL "ps_stmt" USING n-b(fnode)
     END-IF
+    MOVE g-yielded TO fn-gen(fx)
+    IF fn-gen(fx) = 1
+        MOVE 0 TO fn-rtyp(fx) fn-rstr(fx)
+    END-IF
+    MOVE outer-y TO g-yielded
     GOBACK.
 COPY "tkp.cpy".
 END PROGRAM ps_closure.
@@ -181,6 +201,10 @@ COPY "tk.cpy".
 01 plen   BINARY-LONG.
 01 dkind  PIC X(8).
 01 emsg   PIC X(4096).
+01 pflags BINARY-LONG.
+01 ttext  PIC X(160).
+01 ttl    BINARY-LONG.
+01 tkc    BINARY-LONG.
 LINKAGE SECTION.
 01 fx       BINARY-LONG.
 01 out-head BINARY-LONG.
@@ -192,7 +216,27 @@ PROCEDURE DIVISION USING fx out-head.
     MOVE "(" TO want PERFORM EXPECT
     PERFORM UNTIL (cur-type = TK-OP AND cur-text = ")") OR cur-type = TK-EOF OR g-halt NOT = 0
         MOVE N-ITEM TO new-kind PERFORM NEW-NODE MOVE new-idx TO item
-        *> skip type hints and modifiers; remember the first type name
+        *> modifiers make a promoted constructor property: n-d = type
+        *> constant * 1024 + member flags
+        MOVE 0 TO pflags ttl
+        PERFORM UNTIL cur-type NOT = TK-IDENT
+            EVALUATE cur-text
+                WHEN "public" ADD MF-PUBLIC TO pflags
+                WHEN "protected" ADD MF-PROTECTED TO pflags
+                WHEN "private" ADD MF-PRIVATE TO pflags
+                WHEN "readonly" ADD MF-READONLY TO pflags
+                WHEN "final" CONTINUE
+                WHEN OTHER EXIT PERFORM
+            END-EVALUATE
+            PERFORM TK-NEXT
+            IF cur-type = TK-OP AND cur-text = "(" AND g-heap(tk-off(g-pos + 1):3) = "set"
+                PERFORM TK-NEXT PERFORM TK-NEXT PERFORM TK-NEXT
+            END-IF
+        END-PERFORM
+        IF pflags NOT = 0 AND FUNCTION MOD(pflags, 8) = 0
+            ADD MF-PUBLIC TO pflags
+        END-IF
+        *> skip type hints; remember the first type name
         PERFORM UNTIL cur-type = TK-VAR OR cur-type = TK-EOF
                 OR (cur-type = TK-OP AND cur-text = "...")
                 OR (cur-type = TK-OP AND cur-text = "&" AND
@@ -212,8 +256,19 @@ PROCEDURE DIVISION USING fx out-head.
             IF cur-type = TK-OP AND cur-text = "|"
                 MOVE -1 TO n-c(item)
             END-IF
+            IF cur-len > 0 AND ttl + cur-len < 158
+                MOVE g-heap(cur-off:cur-len) TO ttext(ttl + 1:cur-len)
+                ADD cur-len TO ttl
+            END-IF
             PERFORM TK-NEXT
         END-PERFORM
+        IF pflags NOT = 0
+            MOVE 0 TO tkc
+            IF ttl > 0
+                CALL "const_str" USING ttext ttl tkc
+            END-IF
+            COMPUTE n-d(item) = tkc * 1024 + pflags
+        END-IF
         IF cur-type = TK-OP AND cur-text = "&"
             ADD 1 TO n-v(item)
             IF np < 31

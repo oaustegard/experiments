@@ -54,9 +54,12 @@ PROCEDURE DIVISION USING p-name p-mask.
     GOBACK.
 END PROGRAM vm_refmask.
 
-*> vm_resolve callable kind func closure name: kind 0 when not callable
+*> vm_resolve callable kind func closure name: kind 0 when not callable,
+*> 1 user function (func), 2 builtin (name), 4 native method (func). The
+*> $this, scope and static:: of the call are left in g-rthis, g-rscope,
+*> g-rstatic; g-rmgl >= 0 when __call / __callStatic takes the name.
 IDENTIFICATION DIVISION.
-PROGRAM-ID. vm_resolve.
+PROGRAM-ID. vm_resolve IS RECURSIVE.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
@@ -67,6 +70,30 @@ COPY "state.cpy".
 01 nm    PIC X(64).
 01 tn    PIC X(16).
 01 msg   PIC X(128).
+01 cls   BINARY-LONG.
+01 obj   BINARY-LONG.
+01 ofs   BINARY-LONG.
+01 len   BINARY-LONG.
+01 sep   BINARY-LONG.
+01 cofs  BINARY-LONG.
+01 clen  BINARY-LONG.
+01 mm    BINARY-LONG.
+01 magic BINARY-LONG.
+01 flag  BINARY-LONG.
+01 hasthis BINARY-LONG.
+01 slot  BINARY-LONG.
+01 n     BINARY-LONG.
+01 bx    BINARY-LONG.
+01 e1.
+   05 e1-t BINARY-LONG.
+   05 e1-h BINARY-LONG.
+   05 e1-i BINARY-DOUBLE SIGNED.
+01 e2.
+   05 e2-t BINARY-LONG.
+   05 e2-h BINARY-LONG.
+   05 e2-i BINARY-DOUBLE SIGNED.
+01 inv   PIC X(8) VALUE "__invoke".
+01 l8    BINARY-LONG VALUE 8.
 LINKAGE SECTION.
 01 cell.
    05 c-t BINARY-LONG.
@@ -77,49 +104,214 @@ LINKAGE SECTION.
 01 p-clos BINARY-LONG.
 01 p-name PIC X(64).
 PROCEDURE DIVISION USING cell p-kind p-func p-clos p-name.
-    MOVE 0 TO p-kind p-func p-clos
+MAIN.
+    MOVE 0 TO p-kind p-func p-clos g-rthis g-rscope g-rstatic g-rmgh
+    MOVE -1 TO g-rmgl
     MOVE SPACES TO p-name
     EVALUATE c-t
         WHEN T-CLOSURE
             MOVE c-h TO h
+            IF co-func(h) = 0
+                *> made by (...) from a builtin or a magic method
+                IF a-n(co-bound(h)) = 1
+                    MOVE e-val(a-base(co-bound(h))) TO e1
+                    MOVE e1-h TO ofs
+                    MOVE e1-i TO len
+                    PERFORM PLAIN-FUNCTION
+                ELSE
+                    MOVE co-bound(h) TO e1-h
+                    MOVE e1-h TO h
+                    PERFORM PAIR-OF
+                END-IF
+                GOBACK
+            END-IF
             MOVE 1 TO p-kind
             MOVE co-func(h) TO p-func
             MOVE h TO p-clos
+            MOVE co-this(h) TO g-rthis
+            MOVE co-scope(h) TO g-rscope
+            MOVE co-stat(h) TO g-rstatic
         WHEN T-STRING
-            MOVE c-i TO l
-            IF l > 64 MOVE 64 TO l END-IF
-            MOVE SPACES TO nm
-            IF l > 0 MOVE FUNCTION LOWER-CASE(g-heap(c-h:l)) TO nm END-IF
-            IF nm(1:1) = "\"
-                MOVE nm(2:63) TO nm
+            MOVE c-h TO ofs
+            MOVE c-i TO len
+            PERFORM FIND-SEP
+            IF sep > 0
+                MOVE ofs TO cofs
+                COMPUTE clen = sep - 1
+                COMPUTE ofs = ofs + sep + 1
+                COMPUTE len = len - sep - 1
+                CALL "cls_named" USING cofs clen cls
+                IF cls = 0 GOBACK END-IF
+                PERFORM STATIC-METHOD
+            ELSE
+                PERFORM PLAIN-FUNCTION
             END-IF
-            PERFORM VARYING i FROM 2 BY 1 UNTIL i > g-nfunc
-                IF fn-name(i) = nm
-                    MOVE 1 TO p-kind
-                    MOVE i TO p-func
-                    MOVE nm TO p-name
-                    GOBACK
-                END-IF
-            END-PERFORM
-            MOVE 2 TO p-kind
-            MOVE nm TO p-name
+        WHEN T-ARRAY
+            PERFORM PAIR
+        WHEN T-UOBJ
+            MOVE c-h TO obj
+            MOVE uo-cls(obj) TO cls
+            MOVE inv TO g-heap(g-kscr + 48:8)
+            COMPUTE ofs = g-kscr + 48
+            CALL "cls_meth" USING cls ofs l8 mm
+            IF mm = 0
+                PERFORM NOT-CALLABLE
+            ELSE
+                MOVE obj TO g-rthis
+                MOVE cls TO g-rstatic
+                PERFORM TAKE-METHOD
+            END-IF
         WHEN OTHER
-            CALL "val_typename" USING cell tn
-            MOVE SPACES TO msg
-            STRING "Value of type " DELIMITED BY SIZE tn DELIMITED BY "\"
-                " is not callable\" DELIMITED BY SIZE INTO msg
-            CALL "rt_throw" USING "Error\" msg
+            PERFORM NOT-CALLABLE
     END-EVALUATE
     GOBACK.
+
+NOT-CALLABLE.
+    CALL "val_typename" USING cell tn
+    MOVE SPACES TO msg
+    STRING "Value of type " DELIMITED BY SIZE tn DELIMITED BY "\"
+        " is not callable\" DELIMITED BY SIZE INTO msg
+    CALL "rt_throw" USING "Error\" msg.
+
+*> sep = offset of "::" in the name at off, len (0 none)
+FIND-SEP.
+    MOVE 0 TO sep
+    PERFORM VARYING i FROM 1 BY 1 UNTIL i + 1 >= len OR sep > 0
+        IF g-heap(ofs + i:2) = "::"
+            MOVE i TO sep
+        END-IF
+    END-PERFORM.
+
+PLAIN-FUNCTION.
+    MOVE len TO l
+    IF l > 64 MOVE 64 TO l END-IF
+    MOVE SPACES TO nm
+    IF l > 0 MOVE FUNCTION LOWER-CASE(g-heap(ofs:l)) TO nm END-IF
+    IF nm(1:1) = "\"
+        MOVE nm(2:63) TO nm
+    END-IF
+    PERFORM VARYING i FROM 2 BY 1 UNTIL i > g-nfunc
+        IF fn-name(i) = nm
+            MOVE 1 TO p-kind
+            MOVE i TO p-func
+            MOVE nm TO p-name
+            EXIT PARAGRAPH
+        END-IF
+    END-PERFORM
+    MOVE 2 TO p-kind
+    MOVE nm TO p-name.
+
+*> [object or class name, method name]
+PAIR.
+    MOVE c-h TO h
+    PERFORM PAIR-OF.
+
+PAIR-OF.
+    MOVE T-NULL TO e1-t e2-t
+    IF a-n(h) = 2
+        MOVE 0 TO n
+        PERFORM VARYING slot FROM 0 BY 1 UNTIL slot >= a-used(h)
+            IF e-kt(a-base(h) + slot) NOT = 0
+                ADD 1 TO n
+                IF n = 1
+                    CALL "val_deref" USING e-val(a-base(h) + slot) e1
+                ELSE
+                    CALL "val_deref" USING e-val(a-base(h) + slot) e2
+                END-IF
+            END-IF
+        END-PERFORM
+    END-IF
+    IF e2-t NOT = T-STRING OR (e1-t NOT = T-UOBJ AND e1-t NOT = T-STRING)
+        CALL "rt_throw" USING "Error\" "Array callback must have exactly two elements\"
+        EXIT PARAGRAPH
+    END-IF
+    IF e1-t = T-UOBJ
+        MOVE e1-h TO obj
+        MOVE uo-cls(obj) TO cls
+    ELSE
+        MOVE e1-i TO clen
+        CALL "cls_named" USING e1-h clen cls
+        IF cls = 0 EXIT PARAGRAPH END-IF
+    END-IF
+    MOVE e2-h TO ofs
+    MOVE e2-i TO len
+    PERFORM FIND-SEP
+    IF sep > 0
+        MOVE ofs TO cofs
+        COMPUTE clen = sep - 1
+        COMPUTE ofs = ofs + sep + 1
+        COMPUTE len = len - sep - 1
+        CALL "cls_named" USING cofs clen cls
+        IF cls = 0 EXIT PARAGRAPH END-IF
+    END-IF
+    IF e1-t = T-UOBJ
+        MOVE 1 TO hasthis
+        CALL "meth_resolve" USING cls ofs len hasthis mm magic
+        IF mm = 0 OR g-halt NOT = 0 EXIT PARAGRAPH END-IF
+        MOVE obj TO g-rthis
+        MOVE uo-cls(obj) TO g-rstatic
+        PERFORM TAKE-METHOD
+        IF FUNCTION MOD(FUNCTION INTEGER(mm-flags(mm) / MF-STATIC), 2) = 1
+            MOVE 0 TO g-rthis
+        END-IF
+    ELSE
+        PERFORM STATIC-METHOD
+    END-IF.
+
+*> cls::name at off, len
+STATIC-METHOD.
+    MOVE 0 TO hasthis obj
+    IF fr-this(g-fp) NOT = 0
+        CALL "cls_isa" USING uo-cls(fr-this(g-fp)) cls flag
+        IF flag = 1
+            MOVE fr-this(g-fp) TO obj
+            MOVE 1 TO hasthis
+        END-IF
+    END-IF
+    CALL "meth_resolve" USING cls ofs len hasthis mm magic
+    IF mm = 0 OR g-halt NOT = 0 EXIT PARAGRAPH END-IF
+    MOVE cls TO g-rstatic
+    IF FUNCTION MOD(FUNCTION INTEGER(mm-flags(mm) / MF-STATIC), 2) = 0 OR (magic = 1 AND hasthis = 1)
+        IF obj = 0 AND magic = 0
+            MOVE SPACES TO msg
+            STRING "Non-static method " uc-name(mm-cls(mm))(1:uc-nlen(mm-cls(mm))) "::"
+                FUNCTION TRIM(mm-name(mm)) "() cannot be called statically\"
+                DELIMITED BY SIZE INTO msg
+            CALL "rt_throw" USING "Error\" msg
+            EXIT PARAGRAPH
+        END-IF
+        MOVE obj TO g-rthis
+        IF obj NOT = 0 MOVE uo-cls(obj) TO g-rstatic END-IF
+    END-IF
+    PERFORM TAKE-METHOD.
+
+TAKE-METHOD.
+    MOVE mm-cls(mm) TO g-rscope
+    EVALUATE TRUE
+        WHEN mm-fn(mm) > 0
+            MOVE 1 TO p-kind
+            MOVE mm-fn(mm) TO p-func
+        WHEN mm-fn(mm) < 0
+            MOVE 4 TO p-kind
+            COMPUTE p-func = 0 - mm-fn(mm)
+        WHEN OTHER
+            CALL "rt_throw" USING "Error\" "Cannot call abstract method\"
+    END-EVALUATE
+    MOVE mm-name(mm) TO p-name
+    IF magic = 1
+        MOVE ofs TO g-rmgh
+        MOVE len TO g-rmgl
+    END-IF.
 END PROGRAM vm_resolve.
 
 *> vm_pending callable: open a pending call for a dynamic callee
 IDENTIFICATION DIVISION.
-PROGRAM-ID. vm_pending.
+PROGRAM-ID. vm_pending IS RECURSIVE.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
+LOCAL-STORAGE SECTION.
 01 kind  BINARY-LONG.
 01 fx    BINARY-LONG.
 01 clos  BINARY-LONG.
@@ -145,7 +337,12 @@ PROCEDURE DIVISION USING cell.
     MOVE g-fp TO cl-fp(n)
     MOVE g-line TO cl-line(n)
     MOVE 0 TO cl-argc(n)
-    IF kind = 1
+    MOVE g-rthis TO cl-this(n)
+    MOVE g-rscope TO cl-scope(n)
+    MOVE g-rstatic TO cl-static(n)
+    MOVE g-rmgh TO cl-mgh(n)
+    MOVE g-rmgl TO cl-mgl(n)
+    IF kind = 1 AND cl-mgl(n) < 0
         MOVE fn-refmask(fx) TO cl-refmask(n)
     END-IF
     IF kind = 2
@@ -184,7 +381,23 @@ COPY "state.cpy".
 01 ed2    PIC Z(8)9.
 01 ed3    PIC Z(8)9.
 01 word   PIC X(10).
-01 gv     PIC X(8).
+01 gv     PIC X(48).
+01 gvl    BINARY-LONG.
+01 obj    BINARY-LONG.
+01 scope  BINARY-LONG.
+01 stat   BINARY-LONG.
+01 mgl    BINARY-LONG.
+01 mgh    BINARY-LONG.
+01 tcls   BINARY-LONG.
+01 tnm    PIC X(48).
+01 tnl    BINARY-LONG.
+01 flag   BINARY-LONG.
+01 fname  PIC X(128).
+01 flen   BINARY-LONG.
+01 zero-n BINARY-LONG VALUE 0.
+01 cn     PIC X(48).
+01 cnl    BINARY-LONG.
+01 kc     BINARY-LONG.
 LOCAL-STORAGE SECTION.
 01 mine   BINARY-LONG.   *> this activation's call entry (vm_invoke recurses)
 LINKAGE SECTION.
@@ -206,12 +419,34 @@ PROCEDURE DIVISION USING p-flags.
         GOBACK
     END-IF
     SUBTRACT 1 FROM g-ncl
+    MOVE cl-func(n) TO fx
+    MOVE cl-closure(n) TO clos
+    MOVE cl-this(n) TO obj
+    MOVE cl-scope(n) TO scope
+    MOVE cl-static(n) TO stat
+    MOVE cl-mgl(n) TO mgl
+    MOVE cl-mgh(n) TO mgh
+    IF mgl >= 0
+        PERFORM PACK-MAGIC
+    END-IF
+    IF kind = 3
+        *> no constructor: the arguments are dropped
+        MOVE basev TO g-sp
+        MOVE T-NULL TO sk-t(g-sp)
+        MOVE 0 TO sk-h(g-sp) sk-i(g-sp)
+        GOBACK
+    END-IF
+    IF kind = 4
+        IF obj = 0 AND clos = 0
+            MOVE stat TO clos
+        END-IF
+        CALL "vm_native" USING BY CONTENT fx obj basev argc clos
+        GOBACK
+    END-IF
     IF kind NOT = 1
         MOVE basev TO g-sp
         GOBACK
     END-IF
-    MOVE cl-func(n) TO fx
-    MOVE cl-closure(n) TO clos
     MOVE fn-nparams(fx) TO np
     MOVE fn-nlocals(fx) TO nl
     IF argc < fn-nreq(fx)
@@ -237,6 +472,10 @@ PROCEDURE DIVISION USING p-flags.
     MOVE p-flags TO fr-flags(g-fp)
     MOVE clos TO fr-closure(g-fp)
     MOVE nl TO fr-nl(g-fp)
+    MOVE obj TO fr-this(g-fp)
+    MOVE scope TO fr-class(g-fp)
+    MOVE stat TO fr-static(g-fp)
+    MOVE 0 TO fr-gen(g-fp)
     IF fn-variad(fx) = 1
         *> the last parameter collects the remaining arguments
         CALL "arr_alloc" USING h
@@ -281,6 +520,12 @@ PROCEDURE DIVISION USING p-flags.
     IF clos NOT = 0
         PERFORM BIND-CLOSURE
     END-IF
+    IF fn-this(fx) > 0 AND obj NOT = 0
+        COMPUTE j = basev + fn-this(fx) - 1
+        MOVE T-UOBJ TO sk-t(j)
+        MOVE obj TO sk-h(j)
+        MOVE 0 TO sk-i(j)
+    END-IF
     *> a scalar passed to a class-typed parameter is a TypeError (the frame
     *> is already pushed, so the trace shows this function)
     PERFORM VARYING j FROM 1 BY 1 UNTIL j > np OR g-halt NOT = 0
@@ -299,6 +544,11 @@ PROCEDURE DIVISION USING p-flags.
 
 TYPE-CHECK.
     MOVE SPACES TO gv
+    MOVE 0 TO flag
+    *> only a plain class or interface name is checked
+    MOVE kn-i(vn-tc(v)) TO tnl
+    CALL "cls_findk" USING kn-h(vn-tc(v)) tnl tcls
+    IF tcls = 0 EXIT PARAGRAPH END-IF
     EVALUATE sk-t(slot)
         WHEN T-INT MOVE "int" TO gv
         WHEN T-FLOAT MOVE "float" TO gv
@@ -306,22 +556,47 @@ TYPE-CHECK.
         WHEN T-TRUE MOVE "bool" TO gv
         WHEN T-FALSE MOVE "bool" TO gv
         WHEN T-ARRAY MOVE "array" TO gv
+        WHEN T-UOBJ
+            *> an object for a class-typed parameter: it must be an instance
+            CALL "cls_isa" USING uo-cls(sk-h(slot)) tcls flag
+            IF flag = 0
+                CALL "obj_class_name" USING sk-h(slot) gv gvl
+            END-IF
     END-EVALUATE
     IF gv = SPACES EXIT PARAGRAPH END-IF
+    CALL "fn_display" USING fx scope obj fname flen
     MOVE j TO ed1
+    MOVE g-line TO ed3
     MOVE SPACES TO msg
-    STRING FUNCTION TRIM(fn-orig(fx)) DELIMITED BY SIZE
-        "(): Argument #" DELIMITED BY SIZE
-        FUNCTION TRIM(ed1) DELIMITED BY SIZE
-        " ($" DELIMITED BY SIZE
-        g-heap(vn-off(v):vn-len(v)) DELIMITED BY SIZE
-        ") must be of type " DELIMITED BY SIZE
-        g-heap(kn-h(vn-tc(v)):kn-i(vn-tc(v))) DELIMITED BY SIZE
-        ", " DELIMITED BY SIZE
-        FUNCTION TRIM(gv) DELIMITED BY SIZE
-        " given\" DELIMITED BY SIZE INTO msg
+    MOVE 1 TO l
+    STRING fname(1:flen) "(): Argument #" FUNCTION TRIM(ed1) " ($"
+        g-heap(vn-off(v):vn-len(v)) ") must be of type "
+        g-heap(kn-h(vn-tc(v)):kn-i(vn-tc(v))) ", " DELIMITED BY SIZE
+        gv DELIMITED BY SPACE
+        " given" DELIMITED BY SIZE INTO msg WITH POINTER l
+    IF p-flags NOT = 1
+        STRING ", called in " g-filepath(1:g-filelen) " on line " FUNCTION TRIM(ed3)
+            DELIMITED BY SIZE INTO msg WITH POINTER l
+    END-IF
+    STRING "\" DELIMITED BY SIZE INTO msg WITH POINTER l
     MOVE fn-line(fx) TO g-line
     CALL "rt_throw" USING "TypeError\" msg.
+
+*> __call / __callStatic get the called name and the arguments as an array
+PACK-MAGIC.
+    CALL "arr_alloc" USING h
+    PERFORM VARYING i FROM 1 BY 1 UNTIL i > argc
+        COMPUTE j = basev + i - 1
+        CALL "arr_append" USING h g-stk(j) st
+    END-PERFORM
+    MOVE T-STRING TO sk-t(basev)
+    MOVE mgh TO sk-h(basev)
+    MOVE mgl TO sk-i(basev)
+    MOVE T-ARRAY TO sk-t(basev + 1)
+    MOVE h TO sk-h(basev + 1)
+    MOVE 0 TO sk-i(basev + 1)
+    COMPUTE g-sp = basev + 1
+    MOVE 2 TO argc.
 
 BIND-CLOSURE.
     MOVE co-bound(clos) TO bound
@@ -359,16 +634,17 @@ TOO-FEW.
         MOVE "at least" TO word
     END-IF
     MOVE SPACES TO msg
+    CALL "fn_display" USING fx scope obj fname flen
     IF p-flags = 1
         *> called from a builtin (vm_call): PHP gives no call site
         STRING "Too few arguments to function " DELIMITED BY SIZE
-            fn-orig(fx) DELIMITED BY SPACE
+            fname(1:flen) DELIMITED BY SIZE
             "(), " FUNCTION TRIM(ed1) " passed and " DELIMITED BY SIZE
             FUNCTION TRIM(word) DELIMITED BY SIZE
             " " FUNCTION TRIM(ed2) " expected\" DELIMITED BY SIZE INTO msg
     ELSE
         STRING "Too few arguments to function " DELIMITED BY SIZE
-            fn-orig(fx) DELIMITED BY SPACE
+            fname(1:flen) DELIMITED BY SIZE
             "(), " FUNCTION TRIM(ed1) " passed in " g-filepath(1:g-filelen)
             " on line " FUNCTION TRIM(ed3) " and " DELIMITED BY SIZE
             FUNCTION TRIM(word) DELIMITED BY SIZE
@@ -571,135 +847,73 @@ SEND-SPREAD-REF.
     END-PERFORM.
 END PROGRAM vm_send_spread.
 
-*> vm_new_exc class argc: new Exception(message, code, previous)
+*> fn_display func scope this name len: the name PHP gives a function in
+*> messages and traces: C::m for a method (ArgumentCountError), C->m handled
+*> by exc_trace
 IDENTIFICATION DIVISION.
-PROGRAM-ID. vm_new_exc.
+PROGRAM-ID. fn_display.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
-01 base-v BINARY-LONG.
-01 h      BINARY-LONG.
-01 i      BINARY-LONG.
-01 l      BINARY-LONG VALUE 0.
-01 code-v BINARY-DOUBLE SIGNED.
-01 mcell.
-   05 m-t BINARY-LONG.
-   05 m-h BINARY-LONG.
-   05 m-i BINARY-DOUBLE SIGNED.
+01 cno BINARY-LONG.
+01 p BINARY-LONG.
 LINKAGE SECTION.
-01 p-cls  BINARY-LONG.
-01 p-argc BINARY-LONG.
-PROCEDURE DIVISION USING p-cls p-argc.
-    COMPUTE base-v = g-sp - p-argc + 1
-    MOVE T-STRING TO m-t
-    MOVE 1 TO m-h
-    MOVE 0 TO m-i code-v
-    IF p-argc >= 1
-        CALL "val_str" USING g-stk(base-v) mcell
+01 p-fx    BINARY-LONG.
+01 p-scope BINARY-LONG.
+01 p-this  BINARY-LONG.
+01 p-name  PIC X(128).
+01 p-len   BINARY-LONG.
+PROCEDURE DIVISION USING p-fx p-scope p-this p-name p-len.
+    MOVE SPACES TO p-name
+    MOVE 1 TO p
+    MOVE p-scope TO cno
+    IF cno NOT = 0
+        IF fn-cls(p-fx) NOT = 0 AND uc-kind(fn-cls(p-fx)) NOT = CK-TRAIT
+            MOVE fn-cls(p-fx) TO cno
+        END-IF
+        STRING uc-name(cno)(1:uc-nlen(cno)) "::" DELIMITED BY SIZE INTO p-name WITH POINTER p
     END-IF
-    IF p-argc >= 2
-        COMPUTE i = base-v + 1
-        CALL "val_int" USING g-stk(i) code-v
-    END-IF
-    IF g-halt NOT = 0 GOBACK END-IF
-    CALL "exc_new" USING p-cls mcell code-v h
-    IF p-argc >= 3
-        COMPUTE i = base-v + 2
-        IF sk-t(i) = T-OBJECT MOVE sk-h(i) TO x-prev(h) END-IF
-    END-IF
-    MOVE base-v TO g-sp
-    MOVE T-OBJECT TO sk-t(g-sp)
-    MOVE h TO sk-h(g-sp)
-    MOVE 0 TO sk-i(g-sp)
+    STRING fn-orig(p-fx) DELIMITED BY SPACE INTO p-name WITH POINTER p
+    COMPUTE p-len = p - 1
     GOBACK.
-END PROGRAM vm_new_exc.
+END PROGRAM fn_display.
 
-*> vm_method name-const argc: call a method on the object below the arguments
+*> vm_push kind func this scope static: a new pending call whose arguments
+*> start above the current stack top
 IDENTIFICATION DIVISION.
-PROGRAM-ID. vm_method.
+PROGRAM-ID. vm_push.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
-01 base-v BINARY-LONG.
-01 bx     BINARY-LONG.
-01 h      BINARY-LONG.
-01 ok     BINARY-LONG.
-01 l      BINARY-LONG.
-01 nm     PIC X(48).
-01 tn     PIC X(16).
-01 msg    PIC X(160).
-01 res    PIC X(16).
-01 mfx    BINARY-LONG.
-01 lnm    PIC X(48).
-01 zero-v BINARY-LONG VALUE 0.
+01 n BINARY-LONG.
 LINKAGE SECTION.
-01 p-name BINARY-LONG.
-01 p-argc BINARY-LONG.
-PROCEDURE DIVISION USING p-name p-argc.
-    COMPUTE base-v = g-sp - p-argc
-    IF sk-t(base-v) = T-REF
-        MOVE sk-h(base-v) TO bx
-        MOVE g-box(bx) TO g-stk(base-v)
-    END-IF
-    MOVE SPACES TO nm
-    MOVE FUNCTION MIN(kn-i(p-name), 48) TO l
-    IF l > 0 MOVE g-heap(kn-h(p-name):l) TO nm(1:l) END-IF
-    IF sk-t(base-v) = T-UOBJ
-        PERFORM UOBJ-METHOD
-        GOBACK
-    END-IF
-    IF sk-t(base-v) NOT = T-OBJECT
-        CALL "val_typename" USING g-stk(base-v) tn
-        MOVE SPACES TO msg
-        STRING "Call to a member function " DELIMITED BY SIZE
-            nm DELIMITED BY SPACE "() on " DELIMITED BY SIZE
-            tn DELIMITED BY "\" "\" DELIMITED BY SIZE INTO msg
-        CALL "rt_throw" USING "Error\" msg
-        GOBACK
-    END-IF
-    MOVE sk-h(base-v) TO h
-    CALL "exc_method" USING h nm res ok
-    IF ok = 0
-        CALL "unsupported" USING "exception method\"
-        GOBACK
-    END-IF
-    MOVE base-v TO g-sp
-    MOVE res TO g-stk(g-sp)
-    GOBACK.
-
-*> $obj->name(args) on a user class object: the object is the cell just below
-*> the arguments (base-v), and it becomes $this, the method's first parameter.
-*> The pending call starts at base-v and vm_invoke enters the method.
-UOBJ-METHOD.
-    MOVE FUNCTION LOWER-CASE(nm) TO lnm
-    MOVE sk-h(base-v) TO h
-    CALL "meth_find" USING uo-cls(h) lnm mfx
-    IF mfx = 0
-        MOVE SPACES TO msg
-        STRING "Call to undefined method " DELIMITED BY SIZE
-            uc-name(uo-cls(h)) DELIMITED BY SPACE "::" DELIMITED BY SIZE
-            nm DELIMITED BY SPACE "()" DELIMITED BY SIZE INTO msg
-        CALL "rt_throw" USING "Error\" msg
-        GOBACK
-    END-IF
-    IF fn-refmask(mfx) NOT = 0
-        CALL "unsupported" USING "a method with by-reference parameters\"
-        GOBACK
-    END-IF
+01 p-kind   BINARY-LONG.
+01 p-func   BINARY-LONG.
+01 p-this   BINARY-LONG.
+01 p-scope  BINARY-LONG.
+01 p-static BINARY-LONG.
+PROCEDURE DIVISION USING p-kind p-func p-this p-scope p-static.
     IF g-ncl >= 4999
         CALL "rt_fatal_msg" USING "Call stack too deep\"
         GOBACK
     END-IF
     ADD 1 TO g-ncl
-    MOVE g-ncl TO bx
-    COMPUTE cl-base(bx) = base-v
-    MOVE 1 TO cl-kind(bx)
-    MOVE mfx TO cl-func(bx)
-    MOVE 0 TO cl-closure(bx) cl-refmask(bx) cl-argc(bx)
-    MOVE g-fp TO cl-fp(bx)
-    MOVE g-line TO cl-line(bx)
-    MOVE nm TO cl-name(bx)
-    CALL "vm_invoke" USING zero-v.
-END PROGRAM vm_method.
+    MOVE g-ncl TO n
+    COMPUTE cl-base(n) = g-sp + 1
+    MOVE p-kind TO cl-kind(n)
+    MOVE p-func TO cl-func(n)
+    MOVE p-this TO cl-this(n)
+    MOVE p-scope TO cl-scope(n)
+    MOVE p-static TO cl-static(n)
+    MOVE -1 TO cl-mgl(n)
+    MOVE 0 TO cl-mgh(n) cl-closure(n) cl-refmask(n) cl-argc(n)
+    MOVE g-fp TO cl-fp(n)
+    MOVE g-line TO cl-line(n)
+    MOVE SPACES TO cl-name(n)
+    IF p-kind = 1
+        MOVE fn-refmask(p-func) TO cl-refmask(n)
+    END-IF
+    GOBACK.
+END PROGRAM vm_push.

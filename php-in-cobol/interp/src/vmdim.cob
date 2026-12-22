@@ -38,11 +38,12 @@ END PROGRAM vm_box.
 *> vm_fetch container key quiet out: read $container[key]. out may be the
 *> container cell.
 IDENTIFICATION DIVISION.
-PROGRAM-ID. vm_fetch.
+PROGRAM-ID. vm_fetch IS RECURSIVE.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
+LOCAL-STORAGE SECTION.
 01 h     BINARY-LONG.
 01 slot  BINARY-LONG.
 01 st    BINARY-LONG.
@@ -105,6 +106,9 @@ PROCEDURE DIVISION USING cell keyc p-quiet p-out.
             PERFORM STRING-OFFSET
         WHEN T-CLOSURE
             CALL "rt_throw" USING "Error\" "Cannot use object of type Closure as array\"
+        WHEN T-UOBJ
+            MOVE c-h TO h
+            CALL "aa_fetch" USING h keyc p-quiet r
         WHEN OTHER
             IF p-quiet = 0
                 CALL "val_typename" USING cell tn
@@ -178,11 +182,16 @@ END PROGRAM vm_fetch.
 *> status 0: pointer is the addressed cell; 1: pointer is a string cell and
 *> the last key is an offset into it; 2: nothing to do / error raised.
 IDENTIFICATION DIVISION.
-PROGRAM-ID. vm_path.
+PROGRAM-ID. vm_path IS RECURSIVE.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
+01 tmp.
+   05 tmp-t BINARY-LONG.
+   05 tmp-h BINARY-LONG.
+   05 tmp-i BINARY-DOUBLE SIGNED.
+LOCAL-STORAGE SECTION.
 01 n     BINARY-LONG.
 01 k     BINARY-LONG.
 01 ki    BINARY-LONG.
@@ -228,6 +237,18 @@ PROCEDURE DIVISION USING p-loc p-nkeys p-mode p-cell p-status.
         EVALUATE c-t
             WHEN T-ARRAY
                 CONTINUE
+            WHEN T-UOBJ
+                MOVE c-h TO h
+                CALL "aa_check" USING h st
+                IF st = 0
+                    MOVE 2 TO p-status
+                    GOBACK
+                END-IF
+                IF k = p-nkeys AND p-mode < 4
+                    SET p-cell TO ADDRESS OF cell
+                    MOVE 3 TO p-status
+                    GOBACK
+                END-IF
             WHEN T-NULL WHEN T-UNDEF WHEN T-FALSE
                 IF p-mode = 3
                     MOVE 2 TO p-status
@@ -274,6 +295,26 @@ PROCEDURE DIVISION USING p-loc p-nkeys p-mode p-cell p-status.
                 MOVE 2 TO p-status
                 GOBACK
         END-EVALUATE
+        IF c-t = T-UOBJ
+            MOVE c-h TO h
+            IF sk-t(ki) = T-APPEND
+                MOVE T-NULL TO nul-t
+                MOVE 0 TO nul-h nul-i
+                CALL "aa_indirect" USING h nul tmp
+            ELSE
+                CALL "aa_indirect" USING h g-stk(ki) tmp
+            END-IF
+            IF g-halt NOT = 0
+                MOVE 2 TO p-status
+                GOBACK
+            END-IF
+            SET cp TO ADDRESS OF tmp
+            SET ADDRESS OF cell TO cp
+            IF k < p-nkeys
+                PERFORM DEREF
+            END-IF
+            EXIT PERFORM CYCLE
+        END-IF
         CALL "arr_sep" USING cell
         MOVE c-h TO h
         IF sk-t(ki) = T-APPEND
@@ -347,11 +388,12 @@ END PROGRAM vm_path.
 
 *> vm_assign_dim nkeys: stack is LOC key1..keyN value
 IDENTIFICATION DIVISION.
-PROGRAM-ID. vm_assign_dim.
+PROGRAM-ID. vm_assign_dim IS RECURSIVE.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
+LOCAL-STORAGE SECTION.
 01 loc    BINARY-LONG.
 01 b      BINARY-LONG.
 01 st     BINARY-LONG.
@@ -398,6 +440,12 @@ PROCEDURE DIVISION USING p-nkeys.
         WHEN 1
             SET ADDRESS OF cell TO cp
             PERFORM STRING-SET
+        WHEN 3
+            SET ADDRESS OF cell TO cp
+            MOVE c-h TO b
+            COMPUTE ki = g-sp - 1
+            CALL "aa_assign" USING b g-stk(ki) g-stk(g-sp)
+            MOVE g-stk(g-sp) TO g-stk(loc)
         WHEN OTHER
             MOVE T-NULL TO sk-t(loc)
             MOVE 0 TO sk-h(loc) sk-i(loc)
@@ -465,11 +513,15 @@ END PROGRAM vm_assign_dim.
 
 *> vm_op_dim nkeys op: $a[k] op= value
 IDENTIFICATION DIVISION.
-PROGRAM-ID. vm_op_dim.
+PROGRAM-ID. vm_op_dim IS RECURSIVE.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
+LOCAL-STORAGE SECTION.
+01 ki     BINARY-LONG.
+01 zero-n BINARY-LONG VALUE 0.
+01 cur    PIC X(16).
 01 loc    BINARY-LONG.
 01 b      BINARY-LONG.
 01 st     BINARY-LONG.
@@ -495,9 +547,22 @@ PROCEDURE DIVISION USING p-nkeys p-op.
             CALL "op_binary" USING p-op cell g-stk(g-sp) cell
             MOVE cell TO g-stk(loc)
         END-IF
+    ELSE IF st = 3
+        SET ADDRESS OF cell TO cp
+        MOVE c-h TO b
+        COMPUTE ki = g-sp - 1
+        CALL "aa_fetch" USING b g-stk(ki) zero-n cur
+        IF g-halt = 0
+            CALL "op_binary" USING p-op cur g-stk(g-sp) cur
+        END-IF
+        IF g-halt = 0
+            CALL "aa_assign" USING b g-stk(ki) cur
+        END-IF
+        MOVE cur TO g-stk(loc)
     ELSE
         MOVE T-NULL TO sk-t(loc)
         MOVE 0 TO sk-h(loc) sk-i(loc)
+    END-IF
     END-IF
     MOVE loc TO g-sp
     GOBACK.
@@ -643,11 +708,15 @@ END PROGRAM vm_str_inc.
 
 *> vm_incdec_dim nkeys mode
 IDENTIFICATION DIVISION.
-PROGRAM-ID. vm_incdec_dim.
+PROGRAM-ID. vm_incdec_dim IS RECURSIVE.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
+LOCAL-STORAGE SECTION.
+01 ki     BINARY-LONG.
+01 cur    PIC X(16).
+01 res    PIC X(16).
 01 loc    BINARY-LONG.
 01 b      BINARY-LONG.
 01 st     BINARY-LONG.
@@ -671,20 +740,32 @@ PROCEDURE DIVISION USING p-nkeys p-mode.
         ELSE
             CALL "vm_incdec" USING cell p-mode g-stk(loc)
         END-IF
+    ELSE IF st = 3
+        SET ADDRESS OF cell TO cp
+        MOVE c-h TO b
+        COMPUTE ki = g-sp
+        *> PHP increments what offsetGet returned; nothing is stored back
+        CALL "aa_indirect" USING b g-stk(ki) cur
+        IF g-halt = 0
+            CALL "vm_incdec" USING cur p-mode res
+        END-IF
+        MOVE res TO g-stk(loc)
     ELSE
         MOVE T-NULL TO sk-t(loc)
         MOVE 0 TO sk-h(loc) sk-i(loc)
+    END-IF
     END-IF
     MOVE loc TO g-sp
     GOBACK.
 END PROGRAM vm_incdec_dim.
 
 IDENTIFICATION DIVISION.
-PROGRAM-ID. vm_unset_dim.
+PROGRAM-ID. vm_unset_dim IS RECURSIVE.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
+LOCAL-STORAGE SECTION.
 01 loc     BINARY-LONG.
 01 st      BINARY-LONG.
 01 ki      BINARY-LONG.
@@ -713,6 +794,11 @@ PROCEDURE DIVISION USING p-nkeys.
         MOVE 0 TO c-h c-i
     ELSE
         CALL "vm_path" USING loc p-nkeys three-n cp st
+        IF st = 3
+            SET ADDRESS OF cell TO cp
+            MOVE c-h TO ki
+            CALL "aa_unset" USING ki g-stk(g-sp)
+        END-IF
     END-IF
     COMPUTE g-sp = loc - 1
     GOBACK.
@@ -720,11 +806,12 @@ END PROGRAM vm_unset_dim.
 
 *> vm_ref_dim nkeys: LOC keys -> T-REF to the element
 IDENTIFICATION DIVISION.
-PROGRAM-ID. vm_ref_dim.
+PROGRAM-ID. vm_ref_dim IS RECURSIVE.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
+LOCAL-STORAGE SECTION.
 01 loc    BINARY-LONG.
 01 st     BINARY-LONG.
 01 four-n BINARY-LONG VALUE 4.
@@ -753,11 +840,12 @@ END PROGRAM vm_ref_dim.
 
 *> vm_assign_ref_dim nkeys: LOC keys REF -> $a[keys] =& ref
 IDENTIFICATION DIVISION.
-PROGRAM-ID. vm_assign_ref_dim.
+PROGRAM-ID. vm_assign_ref_dim IS RECURSIVE.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
+LOCAL-STORAGE SECTION.
 01 loc    BINARY-LONG.
 01 st     BINARY-LONG.
 01 b      BINARY-LONG.
@@ -785,11 +873,12 @@ END PROGRAM vm_assign_ref_dim.
 
 *> vm_fereset_ref nkeys: LOC keys -> T-ITER over the variable's own array
 IDENTIFICATION DIVISION.
-PROGRAM-ID. vm_fereset_ref.
+PROGRAM-ID. vm_fereset_ref IS RECURSIVE.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
+LOCAL-STORAGE SECTION.
 01 loc    BINARY-LONG.
 01 st     BINARY-LONG.
 01 b      BINARY-LONG.
@@ -975,6 +1064,14 @@ PROCEDURE DIVISION USING p-mode.
         END-IF
         GOBACK
     END-IF
+    IF found = 0 AND l = 4 AND fr-this(f) NOT = 0
+        IF g-heap(nm-h:l) = "this"
+            MOVE T-UOBJ TO sk-t(g-sp)
+            MOVE fr-this(f) TO sk-h(g-sp)
+            MOVE 0 TO sk-i(g-sp)
+            GOBACK
+        END-IF
+    END-IF
     EVALUATE found
         WHEN 1
             MOVE g-stk(ix) TO g-stk(g-sp)
@@ -1067,6 +1164,10 @@ COPY "state.cpy".
 01 l     BINARY-LONG.
 01 nm    PIC X(64).
 01 found BINARY-LONG.
+01 nsep  BINARY-LONG.
+01 kcls  BINARY-LONG.
+01 kofs  BINARY-LONG.
+01 klen  BINARY-LONG.
 01 msg   PIC X(128).
 LINKAGE SECTION.
 01 p-name.
@@ -1082,6 +1183,20 @@ PROCEDURE DIVISION USING p-name p-out.
     IF slot NOT = 0
         MOVE e-val(slot) TO p-out
         GOBACK
+    END-IF
+    *> "Class::NAME"
+    MOVE 0 TO nsep
+    IF k-iv > 3
+        INSPECT g-heap(k-hd:k-iv) TALLYING nsep FOR CHARACTERS BEFORE INITIAL "::"
+        IF nsep < k-iv
+            CALL "cls_findk" USING k-hd nsep kcls
+            IF kcls NOT = 0
+                COMPUTE kofs = k-hd + nsep + 2
+                COMPUTE klen = k-iv - nsep - 2
+                CALL "cls_const" USING kcls kofs klen p-out
+                GOBACK
+            END-IF
+        END-IF
     END-IF
     MOVE k-iv TO l
     IF l > 64 MOVE 64 TO l END-IF

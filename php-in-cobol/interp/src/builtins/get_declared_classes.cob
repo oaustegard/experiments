@@ -1,6 +1,7 @@
 >>SOURCE FORMAT IS FREE
 *> get_declared_classes(): names of the classes declared so far, in order
-*> of declaration. Classes that failed to declare (CK-BAD) are skipped.
+*> of declaration. Interfaces, traits and
+*> classes not declared yet are skipped.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. bi_get_declared_classes.
 DATA DIVISION.
@@ -19,7 +20,7 @@ PROCEDURE DIVISION USING BI-CALL.
     CALL "cls_init"
     CALL "arr_alloc" USING h
     PERFORM VARYING i FROM 1 BY 1 UNTIL i > g-nucls
-        IF uc-kind(i) NOT = CK-BAD AND uc-nlen(i) > 0
+        IF uc-kind(i) = CK-CLASS AND uc-decl(i) = 1 AND uc-nlen(i) > 0
             MOVE SPACES TO nm
             MOVE uc-name(i)(1:uc-nlen(i)) TO nm(1:uc-nlen(i))
             CALL "str_make" USING nm uc-nlen(i) v

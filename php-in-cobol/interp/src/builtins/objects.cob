@@ -1,5 +1,5 @@
 >>SOURCE FORMAT IS FREE
-*> Functions on objects. The only objects so far are built-in exceptions.
+*> Functions on objects and classes.
 
 IDENTIFICATION DIVISION.
 PROGRAM-ID. bi_get_class.
@@ -20,8 +20,6 @@ PROCEDURE DIVISION USING BI-CALL.
     IF ok = 0 GOBACK END-IF
     CALL "bi_arg" USING BI-CALL one-n v
     EVALUATE v-t
-        WHEN T-OBJECT
-            CALL "exc_name" USING x-class(v-h) nm l
         WHEN T-UOBJ
             CALL "obj_class_name" USING v-h nm l
         WHEN T-CLOSURE

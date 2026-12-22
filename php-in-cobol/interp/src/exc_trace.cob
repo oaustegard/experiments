@@ -30,6 +30,7 @@ COPY "cell.cpy" REPLACING ==:X:== BY ==sc==.
 01 s      BINARY-LONG.
 01 slot   BINARY-LONG.
 01 skip-self BINARY-LONG.
+01 cls    BINARY-LONG.
 LINKAGE SECTION.
 01 p-mode BINARY-LONG.   *> 0: exception trace; 1: debug_print_backtrace
 PROCEDURE DIVISION USING p-mode.
@@ -72,6 +73,7 @@ EMIT-FRAME.
         MOVE fr-line(k) TO vv
         PERFORM PUT-FILE-LINE
     END-IF
+    PERFORM PUT-CLASS
     MOVE SPACES TO tx
     MOVE fn-orig(fr-func(k)) TO tx
     PERFORM PUT-NAME
@@ -80,6 +82,20 @@ EMIT-FRAME.
     MOVE fn-nparams(fr-func(k)) TO np
     MOVE fr-extra(k) TO xh
     PERFORM PUT-ARGS.
+
+*> "Class->" or "Class::" before a method
+PUT-CLASS.
+    MOVE fr-class(k) TO cls
+    IF cls = 0 EXIT PARAGRAPH END-IF
+    IF fn-cls(fr-func(k)) NOT = 0 AND uc-kind(fn-cls(fr-func(k))) NOT = CK-TRAIT
+        MOVE fn-cls(fr-func(k)) TO cls
+    END-IF
+    CALL "out_bytes" USING uc-name(cls) uc-nlen(cls)
+    IF fr-this(k) NOT = 0
+        CALL "out_text" USING "->\"
+    ELSE
+        CALL "out_text" USING "::\"
+    END-IF.
 
 EMIT-BUILTIN.
     PERFORM EMIT-HEAD

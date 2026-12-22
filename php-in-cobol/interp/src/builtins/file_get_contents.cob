@@ -16,6 +16,7 @@ FD gc-file.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
+COPY "web.cpy".
 COPY "cell.cpy" REPLACING ==:X:== BY ==s==.
 01 one-n   BINARY-LONG VALUE 1.
 01 ok      BINARY-LONG.
@@ -34,6 +35,17 @@ PROCEDURE DIVISION USING BI-CALL.
     MOVE T-FALSE TO R-T
     IF s-i < 1 OR s-i > 1024
         GOBACK
+    END-IF
+    IF s-i = 11
+        IF g-heap(s-h:11) = "php://input"
+            MOVE T-STRING TO R-T
+            MOVE 1 TO R-H
+            MOVE 0 TO R-I
+            IF wb-bodylen > 0
+                CALL "str_make" USING g-webreq(wb-bodyoff:wb-bodylen) wb-bodylen BI-RESULT
+            END-IF
+            GOBACK
+        END-IF
     END-IF
     MOVE SPACES TO ws-path
     MOVE g-heap(s-h:s-i) TO ws-path(1:s-i)
