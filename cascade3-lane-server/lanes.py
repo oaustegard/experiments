@@ -358,9 +358,10 @@ def agent_prompt(role, task, context="", check=""):
 
 
 def agent_thinking(thinking):
-    """lane_agent.py's --thinking for start_tasks' thinking argument."""
+    """lane_agent.py's --thinking for start_tasks' thinking argument. No cap is the default: it passed
+    10 of 10 small fixes, a 4,096-token cap 8 of 10 (results/kaggle_2026_12_22.json)."""
     level = str(thinking).strip().lower()
-    return {"false": "off", "off": "off", "on": "on", "high": "on"}.get(level, "auto")
+    return {"false": "off", "off": "off", "minimal": "auto", "low": "auto", "medium": "auto"}.get(level, "on")
 
 
 def build_prompt(role, task, context="", template=None):
@@ -442,11 +443,13 @@ SERVE = [
     "--enable-prompt-tokens-details",
     "--reasoning-config", json.dumps({"reasoning_start_str": "<think>", "reasoning_end_str": THINK_END}),
 ]
-INSTRUCTIONS = """pi-lanes runs coding tasks in parallel "lanes": each is a pi coding agent on
+INSTRUCTIONS = """pi-lanes runs coding tasks in parallel "lanes": each is a mini-swe-agent style bash agent on
 Nemotron-Labs Cascade-3 (an open 30B mixture-of-experts model; NVIDIA reports 75.7 on
 SWE-bench Verified) in a fresh clone,
 on one shared GPU. Use it to hand off well-specified, testable coding work cheaply; keep design,
 review and merging yourself.
+It is a bug fixer: small fixes and small functions from a clear report, with a test as the check. It fails at
+writing a whole module from a long spec; write the outline yourself and send one function per task.
 
 Workflow (every input and output goes by git reference; never paste code into an argument):
 0. Call warm() as soon as you decide to delegate: after 15 idle minutes the GPU is off, and it
@@ -1159,15 +1162,15 @@ def front():
     async def start_tasks(repo: str, tasks: list[str], ref: str = "", attempts: int = 1, check: str = "",
                           thinking: bool | str = True, timeout_s: int = LANE_TIMEOUT_S, role: str = "implement",
                           target: str = "", team: bool = False) -> str:
-        """Start pi coding-agent lanes on Cascade-3; returns job ids at once.
+        """Start coding-agent lanes on Cascade-3; returns job ids at once.
 
         repo: an https git URL ("" for an empty repository; a sandbox_repo path for trials).
         ref: the branch or SHA to start from; push uncommitted work first with
         `git push origin HEAD:wip/<name>` and pass that branch. tasks: one short sentence each;
         the server adds standing rules. attempts: independent lanes per task (max 8). check: a
         shell command run after the agent finishes (e.g. `python -m pytest -q`); its exit code
-        sets result to pass or fail. thinking: true (medium), false (off), or a level, which caps
-        the thinking tokens of each reply: minimal 1024, low 2048, medium 4096, high 16384.
+        sets result to pass or fail. thinking: true (no cap per reply), false (off), or
+        "medium" (4096 tokens per reply, then the reply is redone without thinking).
         role: implement (default), test (changes only under test paths), or review, security,
         ideate (read-only tools; a report, no commit). timeout_s: seconds the agent may run once
         its lane starts (default 3600); a lane killed at it still commits and checks its work. target: a lane

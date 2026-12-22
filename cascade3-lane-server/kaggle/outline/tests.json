@@ -1,0 +1,11 @@
+{"exitCell":"M.exitCell(T)===8",
+"neighbors":"M.neighbors(T,3).sort().join()==='4,6'",
+"bfs":"[...M.bfs(T,0)].join()==='0,1,2,5,4,3,6,7,8'",
+"reserved":"[...M.reserved(T)].sort().join()==='0,4,8'",
+"shuffle":"M.shuffle([1,2,3],R).sort().join()==='1,2,3'",
+"placeDens":"new Set(M.placeDens(T,2,R)).size===3",
+"placePits":"M.placePits(T,R,[1,2,3,5,6])[0].k===7",
+"makeMonsters":"M.makeMonsters(T,[2])[0].to===2",
+"nextCell":"M.nextCell(T,{k:2,from:1},M.bfs(T,8),R)===5",
+"stepMonsters":"(m=>(M.stepMonsters(m,T,8,[0],1,5,R),Math.abs(m[0].x-.5)<1e-9&&m[0].to===1))(M.makeMonsters(T,[0]))",
+"checkCaught":"M.checkCaught({player:{x:.5,y:.5},lives:1},T,[],[{x:.5,y:.5,r:.1}]).reason==='pit'"}

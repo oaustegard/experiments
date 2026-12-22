@@ -1,0 +1,359 @@
+{
+ "date": "2026-12-22",
+ "hardware": "Kaggle T4 x2, llama.cpp",
+ "own": {
+  "draft": {
+   "passed": 8,
+   "of": 10,
+   "tokens_min": 4972,
+   "tokens_max": 80053,
+   "tokens_mean": 40822,
+   "seconds_mean": 2631,
+   "passed_at_time_limit": 2
+  },
+  "think": {
+   "passed": 10,
+   "of": 10,
+   "tokens_min": 3384,
+   "tokens_max": 53914,
+   "tokens_mean": 33016,
+   "seconds_mean": 2287,
+   "passed_at_time_limit": 5
+  },
+  "runs": [
+   {
+    "task": "own-9d9f870c",
+    "arm": "draft",
+    "passed": true,
+    "end": "submitted",
+    "seconds": 1264,
+    "turns": 26,
+    "tokens": 17896
+   },
+   {
+    "task": "own-28517e2e",
+    "arm": "think",
+    "passed": true,
+    "end": "limit",
+    "seconds": 2047,
+    "turns": 53,
+    "tokens": 26424
+   },
+   {
+    "task": "own-28517e2e",
+    "arm": "draft",
+    "passed": true,
+    "end": "submitted",
+    "seconds": 2058,
+    "turns": 58,
+    "tokens": 28217
+   },
+   {
+    "task": "own-9d9f870c",
+    "arm": "think",
+    "passed": true,
+    "end": "submitted",
+    "seconds": 2348,
+    "turns": 31,
+    "tokens": 32599
+   },
+   {
+    "task": "own-a5f3837f",
+    "arm": "think",
+    "passed": true,
+    "end": "limit",
+    "seconds": 3392,
+    "turns": 36,
+    "tokens": 47162
+   },
+   {
+    "task": "own-5f5b3dcc",
+    "arm": "draft",
+    "passed": true,
+    "end": "submitted",
+    "seconds": 2597,
+    "turns": 41,
+    "tokens": 35382
+   },
+   {
+    "task": "own-5f5b3dcc",
+    "arm": "think",
+    "passed": true,
+    "end": "submitted",
+    "seconds": 2287,
+    "turns": 38,
+    "tokens": 31175
+   },
+   {
+    "task": "own-3a1d1c01",
+    "arm": "draft",
+    "passed": true,
+    "end": "submitted",
+    "seconds": 371,
+    "turns": 32,
+    "tokens": 4972
+   },
+   {
+    "task": "own-a5f3837f",
+    "arm": "draft",
+    "passed": false,
+    "end": "limit",
+    "seconds": 4719,
+    "turns": 54,
+    "tokens": 65178
+   },
+   {
+    "task": "own-3a1d1c01",
+    "arm": "think",
+    "passed": true,
+    "end": "submitted",
+    "seconds": 265,
+    "turns": 20,
+    "tokens": 3384
+   },
+   {
+    "task": "own-60ec695f",
+    "arm": "draft",
+    "passed": false,
+    "end": "submitted",
+    "seconds": 3376,
+    "turns": 37,
+    "tokens": 45999
+   },
+   {
+    "task": "own-60ec695f",
+    "arm": "think",
+    "passed": true,
+    "end": "limit",
+    "seconds": 3675,
+    "turns": 26,
+    "tokens": 50742
+   },
+   {
+    "task": "own-0319e2dc",
+    "arm": "draft",
+    "passed": true,
+    "end": "limit",
+    "seconds": 3222,
+    "turns": 49,
+    "tokens": 33685
+   },
+   {
+    "task": "own-0319e2dc",
+    "arm": "think",
+    "passed": true,
+    "end": "limit",
+    "seconds": 2794,
+    "turns": 69,
+    "tokens": 30010
+   },
+   {
+    "task": "own-5e2a071e",
+    "arm": "think",
+    "passed": true,
+    "end": "submitted",
+    "seconds": 2370,
+    "turns": 45,
+    "tokens": 33992
+   },
+   {
+    "task": "own-e44f32e4",
+    "arm": "think",
+    "passed": true,
+    "end": "submitted",
+    "seconds": 1409,
+    "turns": 24,
+    "tokens": 20761
+   },
+   {
+    "task": "own-e44f32e4",
+    "arm": "draft",
+    "passed": true,
+    "end": "submitted",
+    "seconds": 2170,
+    "turns": 38,
+    "tokens": 32748
+   },
+   {
+    "task": "own-5e2a071e",
+    "arm": "draft",
+    "passed": true,
+    "end": "limit",
+    "seconds": 3744,
+    "turns": 59,
+    "tokens": 64088
+   },
+   {
+    "task": "own-23fd1f43",
+    "arm": "think",
+    "passed": true,
+    "end": "limit",
+    "seconds": 2287,
+    "turns": 23,
+    "tokens": 53914
+   },
+   {
+    "task": "own-23fd1f43",
+    "arm": "draft",
+    "passed": true,
+    "end": "submitted",
+    "seconds": 2790,
+    "turns": 37,
+    "tokens": 80053
+   }
+  ]
+ },
+ "public_bugs_and_whole_module": [
+  {
+   "task": "pylint-dev__pylint-7277",
+   "arm": "draft",
+   "passed": false,
+   "end": "submitted",
+   "seconds": 957,
+   "turns": 34,
+   "tokens": 14040
+  },
+  {
+   "task": "sympy__sympy-23950",
+   "arm": "draft",
+   "passed": true,
+   "end": "submitted",
+   "seconds": 1686,
+   "turns": 81,
+   "tokens": 24901
+  },
+  {
+   "task": "sympy__sympy-23950",
+   "arm": "think",
+   "passed": false,
+   "end": "submitted",
+   "seconds": 1813,
+   "turns": 73,
+   "tokens": 25078
+  },
+  {
+   "task": "pylint-dev__pylint-7277",
+   "arm": "think",
+   "passed": false,
+   "end": "submitted",
+   "seconds": 1213,
+   "turns": 39,
+   "tokens": 18258
+  },
+  {
+   "task": "sympy__sympy-22714",
+   "arm": "draft",
+   "passed": true,
+   "end": "submitted",
+   "seconds": 783,
+   "turns": 54,
+   "tokens": 12708
+  },
+  {
+   "task": "pytest-dev__pytest-10051",
+   "arm": "draft",
+   "passed": true,
+   "end": "submitted",
+   "seconds": 1106,
+   "turns": 40,
+   "tokens": 18383
+  },
+  {
+   "task": "monsters",
+   "arm": "draft",
+   "passed": false,
+   "end": "limit",
+   "seconds": 5102,
+   "turns": 50,
+   "tokens": 100147
+  },
+  {
+   "task": "monsters",
+   "arm": "draft2",
+   "passed": false,
+   "end": "limit",
+   "seconds": 5161,
+   "turns": 76,
+   "tokens": 103473
+  },
+  {
+   "task": "monsters",
+   "arm": "draft3",
+   "passed": false,
+   "end": "limit",
+   "seconds": 5422,
+   "turns": 55,
+   "tokens": 117171
+  }
+ ],
+ "outline": {
+  "outline_tokens": 722,
+  "test_tokens": 462,
+  "final_passed": 2,
+  "final_runs": 3,
+  "final": [
+   {
+    "job": "o2",
+    "run": "think-1",
+    "passed": true,
+    "seconds": 2314,
+    "tokens": 230323,
+    "module_tokens": 2230,
+    "outline_share_pct": 32,
+    "outline_and_tests_share_pct": 53
+   },
+   {
+    "job": "o2",
+    "run": "think-2",
+    "passed": true,
+    "seconds": 3153,
+    "tokens": 302418,
+    "module_tokens": 1869,
+    "outline_share_pct": 39,
+    "outline_and_tests_share_pct": 63
+   },
+   {
+    "job": "o2",
+    "run": "think-3",
+    "passed": false,
+    "seconds": 2393,
+    "tokens": 143188,
+    "module_tokens": 603
+   }
+  ],
+  "first_job_flawed_joining": [
+   {
+    "job": "o1",
+    "run": "nothink-1",
+    "passed": false,
+    "seconds": 313,
+    "tokens": 18751,
+    "module_tokens": 875
+   },
+   {
+    "job": "o1",
+    "run": "think-1",
+    "passed": false,
+    "seconds": 3171,
+    "tokens": 296569,
+    "module_tokens": 1939
+   },
+   {
+    "job": "o1",
+    "run": "nothink-2",
+    "passed": false,
+    "seconds": 154,
+    "tokens": 8697,
+    "module_tokens": 1568
+   },
+   {
+    "job": "o1",
+    "run": "think-2",
+    "passed": false,
+    "seconds": 3290,
+    "tokens": 319225,
+    "module_tokens": 1878
+   }
+  ]
+ }
+}

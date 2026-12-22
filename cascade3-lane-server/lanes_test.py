@@ -618,15 +618,15 @@ def test_thinking_level_maps_start_tasks_argument():
     assert lanes.thinking_level("LOW") == "low" and lanes.thinking_level("bogus") == "medium"
 
 
-def test_thinking_budgets_named_in_start_tasks_docstring_match_settings():
+def test_thinking_cap_named_in_start_tasks_docstring_matches_the_agent():
     import inspect
 
+    import lane_agent
     import lanes
 
-    budgets = json.loads(lanes.SETTINGS_JSON)["thinkingBudgets"]
     src = " ".join(inspect.getsource(lanes).split())
-    for level in ("minimal", "low", "medium", "high"):
-        assert f"{level} {budgets[level]}" in src, level
+    assert f'"medium" ({lane_agent.THINK_CAP} tokens per reply' in src
+    assert json.loads(lanes.SETTINGS_JSON)["thinkingBudgets"]["medium"] == lane_agent.THINK_CAP
 
 
 def test_serve_uses_full_kv_cache_and_card_sampling():
@@ -932,4 +932,4 @@ def test_agent_prompts_carry_the_task_the_check_and_the_roles_rules():
         assert (lanes.ROLES[role]["writes"] == "none") == ("report.md" in p), role
         assert role == "implement" or "RESULT:" in p
     assert [lanes.agent_thinking(t) for t in (True, None, "medium", False, "off", "high", "on")] == [
-        "auto", "auto", "auto", "off", "off", "on", "on"]
+        "on", "on", "auto", "off", "off", "on", "on"]
