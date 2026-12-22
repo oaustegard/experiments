@@ -9,8 +9,11 @@
 // visit until ?log=0 or Stop, which read as logging that could not be switched off.)
 // Once on, a badge in the corner shows it, with a Stop link; tapping the badge opens the agent log, a panel that
 // lists every record as it happens, with a Copy button. Where the records go depends on the browser:
-//   - with the GPU Bridge page's token (localStorage gpubridge:token on this origin, saved when the bridge page was
-//     connected here, so only Oskar's devices), they are also uploaded to the bridge repo and the badge counts them;
+//   - in a browser where the GPU Bridge page is connected (so only Oskar's devices), they are also uploaded to the
+//     bridge repo and the badge counts them. The token is in localStorage of experiments.austegard.com, where the
+//     bridge page runs. A page on austegard.com cannot read it there, so it hands its log to relay-frame.html, a
+//     hidden frame on that address, and the frame uploads it. (Until 2026-12-22 such a page used a copy of the token from
+//     when the bridge page itself was on austegard.com. That copy could not be renewed after the move.)
 //   - without it, they stay on the page: the badge reads "agent log" and the panel is the whole feature, so anyone
 //     can use ?log=1 to see what a page is doing and copy the log into a bug report.
 //
@@ -21,13 +24,15 @@
 // Where it goes: logs/<page>/<YYYY-MM-DD>/<HHMMSS>-<device>-<session>.jsonl on the bridge repo's main branch,
 // one file per page load. Each upload is a commit with the message "relay: <page> <session> (<n> records)",
 // rewriting that one file with everything so far. Uploads happen 2 s after a warning or error, every 15 s while
-// there is something new, and when the page is hidden.
+// there is something new, and when the page is hidden or closed.
 (function (root) {
   "use strict";
   const API = "https://api.github.com";
   const read = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const write = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
-  const token = read("gpubridge:token");
+  const HOME = "https://experiments.austegard.com", BRIDGE = HOME + "/gpu-bridge/web/";
+  const viaFrame = /(^|\.)austegard\.com$/.test(location.hostname) && location.origin !== HOME;
+  const token = viaFrame ? null : read("gpubridge:token");
   const repo = read("gpubridge:repo") || "oaustegard/gpu-bridge-comms";
   write("relay:on:" + location.pathname, null);   // the flag older versions remembered
   const wanted = new URLSearchParams(location.search).get("log") === "1";
@@ -35,8 +40,10 @@
   const session = Math.random().toString(36).slice(2, 8);
   const records = [];
   let page = "page", build = "", path = null, sha = null, sent = 0, timer = 0, busy = false, again = false, badge = null, panel = null, stopped = false;
-  const active = !!(token && wanted);
-  const reason = !wanted ? "not switched on (add ?log=1)" : !token ? "on this page only (no GPU Bridge token in this browser)" : "on";
+  let frame = null;             // relay-frame.html, once it has said that it has the token
+  let frameWanted = wanted && viaFrame;   // false once it turns out that the frame has none, or does not load
+  const active = () => wanted && !!(token || frame || frameWanted);
+  const reason = () => !wanted ? "not switched on (add ?log=1)" : active() ? "on" : "on this page only (no GPU Bridge token in this browser)";
 
   function device() {
     const ua = navigator.userAgent;
@@ -58,7 +65,8 @@
                    ...(attrs && Object.keys(attrs).length ? { attrs } : {}) };
     records.push(r);
     if (panel) append(r);
-    if (!active) return;
+    if (!active()) return;
+    if (frame) leave();
     if (level === "error" || level === "warn") schedule(2000); else schedule(15000);
   }
   // Never push back an upload that is already due: a page that warns more often than every 2 s
@@ -77,16 +85,65 @@
     for (let i = 0; i < bytes.length; i += 0x8000) out += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
     return btoa(out);
   }
-  async function flush({ keepalive = false } = {}) {
-    if (!active || !path || records.length === sent) return;
-    if (busy) { again = true; return; }
-    busy = true;
-    const count = records.length;
+  function file(count) {
     const header = { relay: 1, page, build, session, device: device(), url: location.href, ua: navigator.userAgent,
       screen: [screen.width, screen.height, devicePixelRatio], deviceMemoryGB: navigator.deviceMemory || null,
       cores: navigator.hardwareConcurrency || null, webgpu: !!navigator.gpu, crossOriginIsolated: !!root.crossOriginIsolated,
       started: new Date(Date.now() - (performance.now() - t0)).toISOString() };
-    const body = [header, ...records.slice(0, count)].map((r) => JSON.stringify(r)).join("\n") + "\n";
+    return [header, ...records.slice(0, count)].map((r) => JSON.stringify(r)).join("\n") + "\n";
+  }
+  const commit = (count) => `relay: ${page} ${session} (${count} records)`;
+
+  // ---- through the frame ----
+  function openFrame() {
+    const el = document.createElement("iframe");
+    el.src = BRIDGE + "relay-frame.html";
+    el.referrerPolicy = "origin";      // the frame checks who is asking
+    el.setAttribute("aria-hidden", "true");
+    el.tabIndex = -1;
+    el.style.cssText = "position:absolute;width:0;height:0;border:0;visibility:hidden";
+    const giveUp = setTimeout(() => noFrame(), 15000);
+    addEventListener("message", ({ source, origin, data }) => {
+      if (source !== el.contentWindow || origin !== HOME || !data) return;
+      if (data.relay === "ready") {
+        clearTimeout(giveUp);
+        if (!data.token) { noFrame(); return; }
+        frame = el.contentWindow;
+        show("logging on");
+        schedule(1000);
+      } else if (data.relay === "result") {
+        clearTimeout(waiting);
+        busy = false;
+        if (data.ok) { sent = data.count; show(`logging to ${data.repo.split("/")[1]}: ${sent} sent`); }
+        else failed(data.status, data.error);
+        if (again || !data.ok) { again = false; schedule(data.ok ? 2000 : 15000); }
+      }
+    });
+    document.body.appendChild(el);
+  }
+  function noFrame() { frame = null; frameWanted = false; show("agent log"); }
+  function hand(upload) { frame.postMessage({ relay: "log", path, message: commit(records.length), body: file(records.length), count: records.length, upload }, HOME); }
+  // Leave the newest log with the frame, which uploads it if the page is closed before the next upload.
+  let leaving = 0, waiting = 0;
+  function leave() { if (!leaving) leaving = setTimeout(() => { leaving = 0; if (frame && path) hand(false); }, 250); }
+
+  function failed(status, error) {
+    const refused = status === 401 || status === 403 || status === 404;
+    show(status ? `logging failed: HTTP ${status}` + (refused ? ", token refused" : "") : "logging failed: " + error, true, refused);
+  }
+
+  async function flush({ keepalive = false } = {}) {
+    if (!active() || !path || records.length === sent) return;
+    if (busy) { again = true; return; }
+    if (!token) {
+      if (!frame) return;              // still loading: it asks for the log when it is ready
+      busy = true;
+      waiting = setTimeout(() => { busy = false; schedule(2000); }, 45000);
+      hand(true);
+      return;
+    }
+    busy = true;
+    const count = records.length, body = file(count);
     // A PUT whose response never arrives (seen on iOS, 2026-12-10) would hold `busy` forever and
     // stop all later uploads, so give each attempt 20 s.
     const ctl = typeof AbortController === "function" ? new AbortController() : null;
@@ -95,7 +152,7 @@
       const res = await fetch(`${API}/repos/${repo}/contents/${path}`, {
         method: "PUT", keepalive, ...(ctl ? { signal: ctl.signal } : {}),
         headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
-        body: JSON.stringify({ message: `relay: ${page} ${session} (${count} records)`, content: b64(body), branch: "main",
+        body: JSON.stringify({ message: commit(count), content: b64(body), branch: "main",
                                ...(sha ? { sha } : {}) }),
       });
       if (res.ok) {
@@ -103,7 +160,7 @@
         sent = count;
         show(`logging to ${repo.split("/")[1]}: ${sent} sent`);
       } else {
-        show(`logging failed: HTTP ${res.status}`, true);
+        failed(res.status);
         if (res.status === 409 || res.status === 422) sha = null;   // our sha went stale; next try re-reads it
         if (!sha && res.status !== 401 && res.status !== 403) {
           const head = await fetch(`${API}/repos/${repo}/contents/${path}?ref=main`, { headers: { Authorization: "Bearer " + token } });
@@ -120,9 +177,10 @@
       if (again) { again = false; schedule(2000); }
     }
   }
-  function show(message, bad = false) {
+  function show(message, bad = false, renew = false) {
     if (!badge) return;
     badge.querySelector("span").textContent = message;
+    badge.querySelector("[data-renew]").hidden = !renew;
     badge.style.borderColor = bad ? "#c0392b" : "#6a3fb5";
   }
   function mountBadge() {
@@ -133,15 +191,17 @@
       "font:12px/1.3 system-ui,sans-serif;background:#fff;color:#1a1d24;border:2px solid #6a3fb5;border-radius:999px;padding:4px 10px;" +
       "box-shadow:0 1px 4px rgba(0,0,0,.2);display:flex;gap:8px;align-items:center";
     badge.innerHTML = '<b style="color:#6a3fb5">●</b><span style="cursor:pointer" title="show the agent log">' +
-      (token ? "logging on" : "agent log") + '</span><a href="#" style="color:#6a3fb5">stop</a>';
+      (token || frame ? "logging on" : "agent log") + '</span>' +
+      '<a data-renew hidden target="_blank" rel="noopener" style="color:#6a3fb5" href="' + BRIDGE + '">renew it</a><a data-stop href="#" style="color:#6a3fb5">stop</a>';
     badge.querySelector("span").addEventListener("click", togglePanel);
-    badge.querySelector("a").addEventListener("click", (e) => {
+    badge.querySelector("[data-stop]").addEventListener("click", (e) => {
       e.preventDefault(); flush(); badge.remove(); badge = null; stopped = true;
       const url = new URL(location.href); url.searchParams.delete("log");
       history.replaceState(history.state, "", url);
       if (panel) { panel.remove(); panel = null; }
     });
     document.body.appendChild(badge);
+    if (frameWanted) openFrame();
   }
 
   const line = (r) => `${(r.ms / 1000).toFixed(2).padStart(7)}s ${r.level.padEnd(5)} ${r.msg}` +
@@ -192,9 +252,12 @@
     { source: (e.filename || "").split("/").pop(), line: e.lineno || undefined }));
   root.addEventListener("unhandledrejection", (e) => add("error", "unhandled rejection: " + text(e.reason)));
   root.addEventListener("pagehide", () => { add("info", "page hidden"); flush({ keepalive: true }); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
 
   root.Relay = {
-    active, reason, session,
+    get active() { return active(); },
+    get reason() { return reason(); },
+    session,
     start(options = {}) {
       page = String(options.page || location.pathname.split("/").filter(Boolean).slice(-2).join("-") || "page").replace(/[^\w.-]+/g, "-");
       build = String(options.build || "");
@@ -203,7 +266,7 @@
       path = `logs/${page}/${d.toISOString().slice(0, 10)}/${stamp}-${device()}-${session}.jsonl`;
       add("info", "relay started", { page, build });
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountBadge); else mountBadge();
-      if (active) schedule(1000);
+      if (active()) schedule(1000);
       return this;
     },
     log(message, attrs) { add("info", message, attrs); },

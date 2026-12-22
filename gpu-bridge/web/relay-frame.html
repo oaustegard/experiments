@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>GPU Bridge log upload</title>
+</head>
+<body>
+<script>
+// The upload half of relay.js for pages on another austegard.com address. A browser keeps the GPU Bridge token
+// (localStorage gpubridge:token) for one address only, the one the bridge page runs on, which is this one. A page
+// with ?log=1 loads this file in a hidden frame and hands it the log; the frame uploads it. The token stays here,
+// and the bridge page is the only place to renew it.
+//
+// In:   { relay: "log", path, message, body, count, upload }   upload: false only leaves the latest log here
+// Out:  { relay: "ready", token }                              token: whether this browser has one
+//       { relay: "result", ok, status, count, error }
+"use strict";
+const API = "https://api.github.com";
+const TRUSTED = /^https:\/\/([a-z0-9-]+\.)*austegard\.com$/;
+const PATH = /^logs\/[\w.-]+\/\d{4}-\d\d-\d\d\/[\w-]+\.jsonl$/;   // the page chooses the file, inside logs/ only
+const read = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const parentOrigin = (() => { try { return new URL(document.referrer).origin; } catch (e) { return ""; } })();
+let sha = null, latest = null, sent = 0, busy = false;
+
+function b64(s) {
+  const bytes = new TextEncoder().encode(s);
+  let out = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) out += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(out);
+}
+
+async function put(log, keepalive) {
+  const token = read("gpubridge:token"), repo = read("gpubridge:repo") || "oaustegard/gpu-bridge-comms";
+  if (!token) return { ok: false, status: 0, error: "no token" };
+  const url = `${API}/repos/${repo}/contents/${log.path}`, headers = { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" };
+  const ctl = new AbortController(), killer = setTimeout(() => ctl.abort(), 20000);
+  try {
+    for (let attempt = 0; ; attempt++) {
+      const res = await fetch(url, { method: "PUT", keepalive, signal: ctl.signal, headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ message: log.message, content: b64(log.body), branch: "main", ...(sha ? { sha } : {}) }) });
+      if (res.ok) { sha = (await res.json()).content.sha; return { ok: true, status: res.status, repo }; }
+      // 409: another upload moved the branch at the same moment. 422: the file exists and this frame has no or an old sha.
+      if (attempt || (res.status !== 409 && res.status !== 422)) return { ok: false, status: res.status };
+      const head = await fetch(url + "?ref=main", { headers, signal: ctl.signal, cache: "no-store" });
+      sha = head.ok ? (await head.json()).sha : null;
+    }
+  } catch (e) {
+    sha = null;
+    return { ok: false, status: 0, error: e.message };
+  } finally { clearTimeout(killer); }
+}
+
+if (window.parent !== window && TRUSTED.test(parentOrigin)) {
+  window.addEventListener("message", async ({ source, origin, data }) => {
+    if (source !== window.parent || origin !== parentOrigin || !data || data.relay !== "log") return;
+    if (!PATH.test(data.path) || typeof data.body !== "string") return;
+    latest = data;
+    if (!data.upload || busy) return;
+    busy = true;
+    const result = await put(data, false);
+    busy = false;
+    if (result.ok) sent = data.count;
+    window.parent.postMessage({ relay: "result", count: data.count, ...result }, parentOrigin);
+  });
+  // The page is closing. It cannot hand anything over any more, but it left its latest log here.
+  window.addEventListener("pagehide", () => { if (latest && latest.count > sent) put(latest, true); });
+  window.parent.postMessage({ relay: "ready", token: !!read("gpubridge:token") }, parentOrigin);
+}
+</script>
+</body>
+</html>
