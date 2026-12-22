@@ -35,13 +35,13 @@ lanes, each implement lane held until the tests pass). No run has finished.
 
 ## Findings
 
-1. **The benchmark's checks passed broken code.** Seven of the ten tasks' checks are a syntax
+1. **The benchmark's checks passed broken code.** The benchmark is ten coding tasks; seven of their checks are a syntax
    check, a search for names, or a test the lane wrote itself. Of 15 passing lanes that edited
    the game, 7 would not run in a browser; <!-- @evidence[[results/verify.json#game_js_lanes_broken]] -->
    one passing test-writing lane's test fails on its own typo and still exits 0. The lane box has
    no browser, so a lane cannot see this. (`results/verify.json`, Log, run 11)
 2. **Running at most 8 lanes on the full cache took the benchmark from 3 to 8 of 20 lanes.**
-   With FP8 weights, 8 lanes at a time and a cache of 1.27M tokens passed 8 of 20 verified, <!-- @evidence[[results/bench_r3.json#score_verified.passed]] -->
+   With FP8 weights, 8 lanes at a time and a cache of 1.27M tokens passed 8 of 20 verified (the build also loads in a browser), <!-- @evidence[[results/bench_r3.json#score_verified.passed]] -->
    against 3 of 20 with all 20 lanes at once on a cache of 889K tokens, <!-- @evidence[[results/bench_r2.json#score_verified.passed]] -->
    where every lane hit its timeout still working. Tasks, checks and timeouts were the same.
    The 8-of-20 setup also ran the experts on Marlin (finding 6, about 8% faster) and the model
@@ -49,14 +49,14 @@ lanes, each implement lane held until the tests pass). No run has finished.
 3. **The int4 model did no worse than FP8.** Verified, it passed 10 of 20 lanes against 8, <!-- @evidence[[results/bench_r4.json#score_verified.passed]] -->
    decoding at 56.1 tokens per second per lane against 42.0. <!-- @evidence[[results/bench_r4.json#score.lane_out_tok_s_mean]] -->
    With two lanes per task, a difference of two lanes is within noise.
-4. **Lanes are slow because the model writes a great deal.** A lane wrote 28,088 to 98,050 <!-- @evidence[[results/bench_r3.json#score.output_tokens_per_lane.max]] -->
+4. **Lanes are slow because the model writes a great deal.** With FP8 weights, a lane wrote 28,088 to 98,050 <!-- @evidence[[results/bench_r3.json#score.output_tokens_per_lane.max]] -->
    tokens per task at about 42 per second. <!-- @evidence[[results/bench_r3.json#score.lane_out_tok_s_mean]] -->
    A lane killed at its timeout still has its work committed and checked, and of the 9 lanes that
    passed the checks as first written, 6 had been killed that way. <!-- @evidence[[results/bench_r3.json#score.passed_after_timeout]] -->
    Lane logs show long replies, most of them thinking, and whole files rewritten several times.
-   The server's default timeout per lane is 3,600 s; the benchmark sets its own. (`results/bench_r3.json`)
+   The benchmark's timeouts were 900 to 2,400 s. (`results/bench_r3.json`)
 5. **The thinking cap per reply did not change the outcome.** vLLM ends a reply's thinking after
-   a set number of tokens. Under the original checks, lanes capped at 2,048 passed 4/10 and those at 4,096 passed 5/10, <!-- @evidence[[results/bench_r3.json#score.by_thinking_level.medium]] -->
+   a set number of tokens. Under the original checks, lanes capped at 2,048 tokens passed 4/10 and those at 4,096 passed 5/10, <!-- @evidence[[results/bench_r3.json#score.by_thinking_level.medium]] -->
    and both wrote about the same total (means 62,025 and 63,427 tokens) in about as many turns. <!-- @evidence[[results/bench_r3.json#score.output_tokens_mean_by_level.medium]] -->
    (`results/bench_r3.json`)
 6. **On the L40S, the Marlin kernels for the experts, and an int4 checkpoint, decode faster than
@@ -81,16 +81,14 @@ lanes, each implement lane held until the tests pass). No run has finished.
 10. **Reading prompts is fast on an L40S.** In the first benchmark, before the tune, first turns at 16 lanes read
    44,467.3 prompt tokens per second in total. <!-- @evidence[[results/bench.json#/agent/16/turn1_prefill_tok_s_aggregate]] -->
    (`results/bench.json`)
-
-11. **Lanes could read the answer, and the pipeline has not completed a run.** A lane's clone held
-    every branch, the reference solution among them. In the first `ship_task` run the test lane
-    wrote its tests against it. Lanes now fetch only the ref they start from. In the second run the
-    test lane implemented the feature itself until its time limit, <!-- @evidence[[results/ship.json#ship_runs_2026_12_22.1.test_lane_seconds]] -->
-    and also edited a browser test, which the gate then ran and no lane can pass. The gate now runs
-    only test files the test lane added, and that lane has a shorter limit. A third run, on one
-    module, wrote a test no lane could pass: it asked for a change the task forbade and read a file
-    from the wrong directory. The test lane's prompt now covers both; that is untried. (`results/ship.json`,
-    Log, runs 12 and 13)
+11. **The whole-task pipeline has not completed a run.** `ship_task` chains lanes: a test lane
+    writes acceptance tests, implement lanes work until a gate (those tests plus the caller's
+    check) passes, and a review lane reads the result. In three runs the fault was in what the test
+    lane was shown or wrote: it read the reference solution on another branch of its clone; it
+    implemented the feature itself until its time limit, <!-- @evidence[[results/ship.json#ship_runs_2026_12_22.1.test_lane_seconds]] -->
+    and edited a test that needs a web server, which no lane has; and it demanded a change the task
+    ruled out. A lane's clone now holds only its starting branch and the gate runs only new test
+    files; the latest test-lane instructions have not been tried. (`results/ship.json`, Log, runs 12 and 13)
 
 ## Method
 
