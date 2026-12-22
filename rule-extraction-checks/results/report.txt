@@ -1,0 +1,36 @@
+9 runs (document x repeat); spent $3.75
+
+## Gold as written
+
+arm | rules right | meanings right | wrong or extra | clashes found | false clashes | cited-link only found/false | fixed/broke | calls | $
+narrow format | 267/318 | 213/264 | 52 | 36/60 | 56 | 36/0 | 6/28 | 9 | 0.42
+single extraction | 290/318 | 239/264 | 25 | 48/60 | 59 | 48/0 | 0/0 | 9 | 0.40
+review, extractor patches | 288/318 | 234/264 | 30 | 45/60 | 69 | 45/0 | 3/5 | 27 | 1.04
+review, blind re-extraction | 293/318 | 239/264 | 25 | 48/60 | 69 | 48/0 | 3/0 | 27 | 0.93
+review, blind re-extraction, repeated | 293/318 | 239/264 | 25 | 48/60 | 69 | 48/0 | 3/0 | 63 | 1.59
+scenario test, blind re-extraction | 290/318 | 239/264 | 25 | 50/60 | 59 | 50/0 | 1/1 | 27 | 0.96
+two extractions, disagreements adjudicated | 291/318 | 239/264 | 25 | 48/60 | 58 | 48/0 | 4/3 | 24 | 0.93
+three extractions, majority vote | 292/318 | 240/264 | 24 | 48/60 | 49 | 48/0 | 4/3 | 27 | 1.18
+
+detector | wrong sentences caught | flags that were right
+reviewer | 3/26 | 3/29
+solver scenarios | 9/26 | 9/39
+two extractions disagree | 6/26 | 6/12
+
+## Gold adjusted
+
+arm | rules right | meanings right | wrong or extra | clashes found | false clashes | cited-link only found/false | fixed/broke | calls | $
+narrow format | 264/294 | 213/243 | 31 | 36/48 | 56 | 36/0 | 6/24 | 9 | 0.42
+single extraction | 282/294 | 231/243 | 12 | 46/48 | 55 | 46/0 | 0/0 | 9 | 0.40
+review, extractor patches | 280/294 | 229/243 | 14 | 43/48 | 64 | 43/0 | 3/5 | 27 | 1.04
+review, blind re-extraction | 285/294 | 234/243 | 9 | 46/48 | 64 | 46/0 | 3/0 | 27 | 0.93
+review, blind re-extraction, repeated | 285/294 | 234/243 | 9 | 46/48 | 64 | 46/0 | 3/0 | 63 | 1.59
+scenario test, blind re-extraction | 283/294 | 232/243 | 12 | 48/48 | 55 | 48/0 | 1/1 | 27 | 0.96
+two extractions, disagreements adjudicated | 285/294 | 234/243 | 9 | 48/48 | 58 | 48/0 | 4/1 | 24 | 0.93
+three extractions, majority vote | 286/294 | 235/243 | 8 | 48/48 | 49 | 48/0 | 4/1 | 27 | 1.18
+
+detector | wrong sentences caught | flags that were right
+reviewer | 3/10 | 3/29
+solver scenarios | 6/10 | 6/39
+two extractions disagree | 5/10 | 5/12
+

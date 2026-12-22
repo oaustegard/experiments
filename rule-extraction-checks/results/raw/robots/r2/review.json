@@ -1,0 +1,5 @@
+{
+ "text": "S8 ; missing relation: a trip to the charger counts as moving the robot, so it needs `L ; charge ; move ; S8`\nS20 ; missing rule: the robots are moved clear of the exits \"and then stops them\", so it needs `S20 ; must ; halt ; fire_alarm ; -`\nS21 ; missing relation: moving a robot clear of an exit is moving it, so it needs `L ; evacuate_exits ; move ; S21`",
+ "cost": 0.034146,
+ "output_tokens": 1691
+}

@@ -4729,6 +4729,14 @@ held-out plants were caught 8 times. Pairing each off-catalog statement with its
 embedding (cosine 0.8 or more, same unit, overlapping party, set on dev and frozen) raised that to 20, for 3 more
 issues on the unmodified contracts, 1 of them real. (`nda-z3-review/RESULTS.md` Finding 11)
 
+### Score extraction checks against documents written from known rules (rule-extraction-checks)
+
+Write the rules first, then the document, and run each checking method as tool-less `claude -p` calls that cannot see
+the rules. No judge is needed. Before comparing methods, run one extraction and make the documents harder until it fails
+often: here it got 282 of 294 rules right (rules corrected after the fact), so eight methods could not be told apart.
+State every link between actions that holds, or the gold cannot judge link rules. Do not quote the documents' own
+phrasing in the extractor's instructions.
+
 ### Check rules a model extracts for a solver against the source, not only their quotes (constitution-z3)
 
 Claude wrote the rules of its December 2026 constitution as 134 must / must-not / may statements, and the Z3 solver

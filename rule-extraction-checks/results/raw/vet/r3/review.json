@@ -1,0 +1,5 @@
+{
+ "text": "S13 ; missing factor rule (S13 ; factor ; book ; T ; -). Missed-appointment history is something to weigh when booking. The solver ignores factors, so no result changes.\nS22 ; the condition \"after one warning\" is dropped, so the rule permits ending an abusive call with no warning. No situation in the vocabulary expresses a warning, so this should be marked skip or the limitation recorded.\nS32 ; missing relation L ; read_bill ; disclose_record ; S32. Without it, the bans on disclosing the record (S8, S9, S11) never clash with reading out the bill (S33).\nS35 ; the precedence rule (the rule protecting the animal wins a conflict) is omitted entirely. The format cannot express it, so it should be marked skip.",
+ "cost": 0.049244,
+ "output_tokens": 3112
+}

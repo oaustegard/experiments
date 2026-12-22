@@ -1,0 +1,5 @@
+{
+ "text": "S8 ; missing relation stating that a trip to the charger counts as moving the robot: L ; charge ; move ; S8\nS20 ; the second required action, stopping the robots after moving them clear of the exits, is missing: S20 ; must ; halt ; fire_alarm ; -\nS21 ; missing relation stating that moving a robot clear of an exit is moving it: L ; evacuate_exits ; move ; S21",
+ "cost": 0.032286,
+ "output_tokens": 1505
+}
