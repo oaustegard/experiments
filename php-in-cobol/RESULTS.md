@@ -1,7 +1,7 @@
 # php-in-cobol: a PHP interpreter in COBOL, built by coding agents
 
-A tongue-in-cheek answer to OpenAI's jillclimb, a JavaScript engine in Rust: the least fashionable
-pair of languages and a small model. The result runs as a one-file PHP website in a browser tab
+A tongue-in-cheek answer to OpenAI's jillclimb, a JavaScript engine in Rust: PHP interpreted in
+COBOL, two unfashionable languages, with a small model doing much of the work. The result runs as a one-file PHP website in a browser tab
 ([live page](https://experiments.austegard.com/php-in-cobol/web/)).
 
 ## Answer
@@ -12,14 +12,14 @@ workers wrote 49% <!-- @evidence[[results/attribution.json#pct_swarm]] --> of it
 fixes for $20.99 <!-- @evidence[[results/costs.json#swarm_usd]] -->. A larger model wrote the starting interpreter and the class,
 web and regular-expression subsystems, at a cost that was not metered. Compiled to WebAssembly it
 answers six example web applications the way PHP 8.3 does. It is far from complete: no database,
-network, namespaces or `include`, and float arithmetic is slow. A held-out score near the visible one
-on a fresh set of PHP programs would change the reading of the gap.
+network, namespaces or `include`, and float arithmetic is slow. The gap suggests the visible score overstates
+coverage; a test on PHP programs from outside php-src would check that.
 
 ## Findings
 
 1. Visible scores overstate coverage where the swarm fixed one test group at a time: strings pass 404
    of 421 visible and 76 of 98 held out, arrays 552 of 569 and 120 of 142 <!-- @evidence[[results/measure-3aea108.json#heldout]] -->.
-2. The swarm's gain on class and generator tests partly carried over: 41% to 54% visible, 41% to 49%
+2. The last swarm run's gain on class and generator tests partly carried over to held-out tests: 41% to 54% visible, 41% to 49%
    held out (862 to 1,128 of 2,104; 211 to 253 of 513) <!-- @evidence[[results/measure-3aea108.json#visible]] -->.
    (`results/measure-a5fe8e7.json` before, `results/measure-3aea108.json` after).
 3. Haiku wrote 49% of the lines, the larger model's foundation 19% and its four feature agents
@@ -33,10 +33,10 @@ on a fresh set of PHP programs would change the reading of the gap.
 
 The interpreter is GnuCOBOL 3.1.2: tokenizer, parser, compiler to bytecode, virtual machine
 (`interp/`). php-src `.phpt` tests from `tests/lang`, `Zend/tests` and the string, array, math and
-general-function folders grade it, run only inside a jail. A fifth of each suite, picked by a hash of
+general-function folders grade it, run only inside a sandbox without network. A fifth of each suite, picked by a hash of
 the file name, is held out. A larger model wrote the foundation; Haiku 5.5 workers each took one group
 of failing tests in a worktree (`swarming-to-green`), and a fix merged only if no passing test broke.
-`wasm/check_web.py` compares the six web examples with `php -S`.
+`wasm/check_web.py` compares the six web examples with PHP's built-in server (`php -S`).
 
 The pilot that preceded this asked whether Haiku can write COBOL at all: three agents from an empty
 stub each wrote an interpreter, the best passing 7 <!-- @evidence[[results/summary.json#best_visible]] --> of 20 visible and 3 of 10 hidden tests for

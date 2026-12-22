@@ -4169,7 +4169,7 @@ Sending the repeat right after the first makes it read the prompt cache (about $
 A setting's cost is mostly input on such turns, so one judge call that compares both answers with the reference halves
 the judging cost. (`model-router/RESULTS.md` round 4)
 
-### GnuCOBOL compiles to wasm32 with emscripten, with four traps (php-in-cobol)
+### GnuCOBOL compiles to wasm32 with emscripten, and several traps (php-in-cobol)
 
 `cobc -C` turns the COBOL into C, `emcc` compiles it with libcob and a cross-built GMP, and a generated table replaces
 `dlsym` for calls by a variable name (`php-in-cobol/wasm/build_deps.sh`, `build_wasm.py`).
@@ -4192,7 +4192,7 @@ Two more traps in GnuCOBOL 3.1.2 and emscripten show up once a program touches f
 
 - The `CBL_` file routines (`CBL_CREATE_DIR`, `CBL_CHANGE_DIR`, `CBL_DELETE_FILE`) turn a one-character path into an
   empty one, natively too: `cob_str_from_fld` scans for trailing blanks with `i > 0`. Pass `./d` for `d`, `/.` for `/`.
-- emscripten's file system resolves `file/.`, so that probe calls every file a directory. Test with a change of
+- emscripten's file system resolves `file/.`, so a directory test that probes `file/.` calls every file a directory. Test with a change of
   directory and change back.
 
 ### A grader that reads fixtures in text mode can fail a correct program (php-in-cobol)
