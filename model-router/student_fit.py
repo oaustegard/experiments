@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import torch
 from local_prompts import H
-from local_score import median, score, soft
+from local_score import fit_offset, median, score, soft
 from student_data import fold, is_val, ratings
 
 torch.set_num_threads(1)
@@ -59,6 +59,7 @@ def crossfit(F, J, F_, V_, pool, sizes=(0,), seed=0):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--ettin", type=Path, nargs="*", default=[]); ap.add_argument("--qwen", type=Path, nargs="*", default=[])
+    ap.add_argument("--nemotron", type=Path, help="nemotron_job.py results: untrained, heads, and lora_<fold>.json if present")
     ap.add_argument("--sizes", default="0"); ap.add_argument("--pair", help="'arm - arm'"); ap.add_argument("--save")
     o = ap.parse_args()
     R_, arms, rng = ratings(), {}, np.random.default_rng(0)
@@ -75,10 +76,10 @@ if __name__ == "__main__":
         name = "Ettin-17m" + (f", {size} turns" if size != "0" else "")
         arms |= {f"{name}, seed {i}": soft(z) for i, z in enumerate(zs)}
         arms[name] = np.mean([soft(z) for z in zs], 0)
+    pool = ProcessPoolExecutor(4)
     order = json.loads((H / "data/local_all/turns.json").read_text()) if o.qwen else []
     back = {t: i for i, t in enumerate(order)}
     ix = np.array([back[t] for t in turns]) if o.qwen else None
-    pool = ProcessPoolExecutor(4)
     for d in o.qwen:
         for p in sorted(d.glob("h_*.npy")):
             v = p.stem[2:]
@@ -88,6 +89,25 @@ if __name__ == "__main__":
             print(d.name, v, "penalties", picks)
             for size, P in res.items():
                 arms[f"{d.name.split('-')[1].replace('qwen0', 'qwen0.')} head" + (" +shots" if v.endswith("_shots") else "") + (f", {size} turns" if size else "")] = P
+    if o.nemotron:                                      # rows are in data/student order; offsets are fitted on the dev turns
+        lay = {"state_sees_own_question": "", "state_sees_no_questions": " shared"}
+        for q in ("q4", "bf16"):
+            for l, tag in lay.items():
+                rd = lambda k, t, w: np.fromfile(o.nemotron / f"{q}_{l}_{k}.bin", t).reshape(len(turns), w).astype(np.float32)
+                z, name = rd("z", np.float32, 4), f"nemotron {q}{tag}"
+                w = fit_offset(z[~test], J[~test])
+                arms[name] = soft(z); arms[name + " +offset"] = soft(z * np.exp(w[0]) + np.r_[0, w[1:]])
+                res, picks = crossfit(np.c_[rd("h", np.float16, 4096), z - z.mean(1, keepdims=True)], J, F_, V_, pool, [int(s) for s in o.sizes.split(",")])
+                print(name, "penalties", picks)
+                for size, P in res.items():
+                    arms[name + " head" + (f", {size} turns" if size else "")] = P
+        fs = sorted(o.nemotron.glob("lora_*.json"))
+        if len(fs) == 3:                                # each fold's epoch is the one with the lowest validation loss
+            P = np.full_like(J, np.nan)
+            for f in map(lambda x: json.loads(x.read_text()), fs):
+                ep = min(f["log"][1:], key=lambda e: e["val_kl"])["epoch"]; print("lora fold", f["fold"], "epoch", ep)
+                P[f["test_i"]] = soft(np.array(f["test_z"][str(ep)]))
+            arms["nemotron q4 LoRA"] = P
     b = median(J[test])
     out = {"n": int(test.sum()), "always_routine": {"effort": float((EFF[b] == 0).mean())}, "arms": {}}
     for k, P in arms.items():

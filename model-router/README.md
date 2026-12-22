@@ -10,6 +10,7 @@ Started 2026-12-07, last updated 2026-12-22.
 
 - [`RESULTS.md`](RESULTS.md)
 - [`PLAN.md`](PLAN.md): handoff plan and task list
+- [`HANDOFF.md`](HANDOFF.md): running the Nemotron stand-in on a Mac
 - [`rubric.md`](rubric.md)
 
 More in the repo [index](../README.md#index).

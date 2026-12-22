@@ -46,8 +46,8 @@ past 2026-12-07, change the cut in the second line and relabel only the new turn
 - [ ] **3. Local decision model for Claude Code Desktop (Oskar's question).** Both routes are done. Untrained, Qwen3.5-4B
   picks Jev's effort on 74.5% of 1,076 held-out turns; with a head trained on Jev's ratings, on 81.3% (always routine: 62.2%),
   at about 196 ms on a Mac. The target was over 85%. Trained heads on 2B and 0.8B reach 75.8% and 72.7%, an Ettin-17m LoRA 68.8%.
-  The mod keeps Jev. Open:
-  - More of Jev's ratings for the 4B head, which was still improving at about 1,200 training turns.
+  Nemotron 3.5 Decision 8B at 4 bits reaches 86.9% with a head and 89.4% with a LoRA, past the target. The mod keeps Jev.
+  To continue on the Mac, start from [`HANDOFF.md`](HANDOFF.md). Open:
   - Compare WebGPU with MLX on the Mac (`local_mlx.py`; the native runner has to be running). A head is fitted to one runtime's logits.
   - Whether the local model's effort choices are as good as Jev's needs the judges' labels (about $17 to rebuild).
 - [x] **4. Long go-aheads at low against high, graded by hidden tests.** Done (`longtask_mine.py`, `longtask.py`,
