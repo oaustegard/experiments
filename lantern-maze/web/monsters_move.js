@@ -11,7 +11,7 @@ const centre = (maze, k) => ({ x: ((k % maze.n) + 0.5) * maze.cell, y: (Math.flo
 
 function nextCell(m, maze, toPlayer, R) {
   const nb = neighbors(maze, m.k);
-  if (!nb.length) return m.k;
+  if (!nb.length || toPlayer[m.k] === 0) return m.k;   // the player's cell: stay
   if (toPlayer[m.k] >= 0 && toPlayer[m.k] <= CHASE) {
     let best = nb[0];
     for (const b of nb) if (toPlayer[b] >= 0 && toPlayer[b] < toPlayer[best]) best = b;
@@ -22,12 +22,21 @@ function nextCell(m, maze, toPlayer, R) {
   return pool[Math.floor(R() * pool.length)];
 }
 
-export function stepMonsters(monsters, maze, playerK, light, dt, level, R) {
+export function stepMonsters(monsters, maze, playerK, light, dt, level, R, player) {
   const toPlayer = bfs(maze, playerK);
   monsters.forEach((m, i) => {
     const l = light[i];
     if (l === undefined || l === null || Number.isNaN(l) || l > FREEZE) return;   // frozen, or no reading yet
     let move = speed(level) * dt;
+    if (m.t >= 1) {
+      // In the player's cell a monster closes on the player; one that did goes back to the centre before
+      // walking on. A straight line inside one cell crosses no wall.
+      const goal = (m.to === playerK && player) || centre(maze, m.to);
+      const d = Math.hypot(goal.x - m.x, goal.y - m.y) / maze.cell, s = d > move ? move / d : 1;
+      m.x += (goal.x - m.x) * s; m.y += (goal.y - m.y) * s;
+      move -= d * s;
+      if (m.to === playerK || move <= 1e-12) return;
+    }
     while (move > 0) {
       if (m.t >= 1) {
         m.prev = m.from === m.to ? m.prev : m.from;

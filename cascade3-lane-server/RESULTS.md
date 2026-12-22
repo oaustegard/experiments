@@ -92,7 +92,8 @@ review lanes) has not finished a run.
 12. **A caller-written test got one sound module, and let a broken one through.** Two lanes were each
     to write `monsters.js`, the rules for the game's monsters and pits, and both passed the test. <!-- @evidence[[results/run14.json#modules_passing_test_as_launched]] -->
     In one, a monster that reaches the player's cell walks out of it again, which one added line
-    fixes; the reference solution and the game on `main` share that flaw. The other never used its
+    fixes; the
+    reference solution had the same flaw. The other never used its
     random source, so every pit landed in the top two rows. `bench/monsters_gate.mjs` checks for
     both flaws. Neither module is merged. (`results/run14.json`, Log, run 14)
 13. **Lanes that run together need separate users.** In run 14 both ran as one user: one copied its

@@ -12,7 +12,7 @@ import { PAINT_N, encodeShapes, circle, ring, lamp, wall } from "../../reciproca
 import { rng, makeMaze } from "./maze.js";
 import * as MON from "./monsters.js";
 
-const BUILD = "2026-12-21-a";   // keep equal to build.json
+const BUILD = "2026-12-22-a";   // keep equal to build.json
 const relay = window.Relay?.start?.({ page: "lantern-maze", build: BUILD }) ?? null;
 const log = (m, a) => { try { relay?.log?.(m, a); } catch {} };
 fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((b) => {
@@ -280,7 +280,7 @@ function placeMonsters(level, seed) {
 function stepMonsters(dt) {
   const maze = state.maze, p = state.player, c = maze.cell;
   const playerK = Math.min(maze.n - 1, Math.floor(p.y / c)) * maze.n + Math.min(maze.n - 1, Math.floor(p.x / c));
-  MON.stepMonsters(mon.monsters, maze, playerK, probeLight(), dt, state.level, mon.R);
+  MON.stepMonsters(mon.monsters, maze, playerK, probeLight(), dt, state.level, mon.R, p);
   setProbes(mon.monsters);
   monItems();
   mon.grace = Math.max(0, mon.grace - dt);
