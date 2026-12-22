@@ -54,13 +54,13 @@ benchmark" is ten tasks from Lantern Maze, a browser game, and a round is one pa
    passed 2 of 3, <!-- @evidence[[results/kaggle_2026_12_22.json#outline.final_passed]] -->
    at 230,323 <!-- @evidence[[results/kaggle_2026_12_22.json#outline.final.0.tokens]] -->
    and 302,418 tokens, <!-- @evidence[[results/kaggle_2026_12_22.json#outline.final.1.tokens]] -->
-   with at least four versions of each function written and tested. The third run stuck where a small test
+   with at least four versions of each function written and tested. The third run got stuck where a small test
    accepted a list although the outline asked for a Set. (`results/kaggle_2026_12_22.json`, Log, run 15)
 3. **The benchmark's checks passed broken code.** The benchmark is ten coding tasks; seven of their checks are a syntax
    check, a search for names, or a test the lane wrote itself. Of 15 passing lanes that edited
    the game, 7 would not run in a browser; <!-- @evidence[[results/verify.json#game_js_lanes_broken]] -->
    and one lane's new test fails on its own typo
-   yet exits 0, so it counted as a pass. A lane has no browser, so it cannot see either. (`results/verify.json`, Log, run 11)
+   yet exits 0, so it counted as a pass. Lanes had no browser then, so they could see neither. (`results/verify.json`, Log, run 11)
 4. **Running at most 8 lanes on the full cache took the benchmark from 3 to 8 of 20 lanes.**
    With FP8 weights, 8 lanes at a time and a cache of 1.27M tokens passed 8 of 20 verified (the build also loads in a browser), <!-- @evidence[[results/bench_r3.json#score_verified.passed]] -->
    against 3 of 20 with all 20 lanes at once on a cache of 889K tokens, <!-- @evidence[[results/bench_r2.json#score_verified.passed]] -->
@@ -121,11 +121,23 @@ Marlin kernels; rounds 1 to 3 used NVIDIA's bf16 checkpoint quantized to FP8 at 
 cache sized by vLLM from the memory left after loading, prefix caching with
 `--enable-mamba-shared-prefix-checkpoint`, Mamba state in fp32, the model card's `nano_v3`
 reasoning parser, `qwen3_coder` tool-call parser and sampling (temperature 1.0, top_p 0.95).
-The runs with pi capped thinking per reply with vLLM's `thinking_token_budget`; (4,096 tokens at pi's `medium` level) and when it is spent vLLM appends an
-end string that turns the model toward a tool call. At most 8 agents run at once; the rest
+`lane_agent.py` sets no thinking cap by default; a reply may use 32,768
+tokens. The runs with pi capped thinking per reply (4,096 tokens at pi's `medium` level) with vLLM's
+`thinking_token_budget`, which appends an end string that turns the model toward a tool call. At most 8 agents run at once; the rest
 queue, and a lane's timeout starts when it runs. A lane runs `lane_agent.py` (pi 1.10.0 in runs 3 to 14, and for lanes started with `team=true`) as a separate unprivileged user in a fresh clone; then the server commits the tree, runs the caller's check and stores a bundle.
 Callers use the MCP tools `start_tasks`, `wait_all` and `ship_task` and fetch each lane's bundle; the
 README and `lanes.py` describe them.
+
+Ten bug fixes (`kaggle/ownbuild.py`): the ten most recent commits in the three repositories that changed
+at most 70 lines in one to three Python files and added tests failing before the fix and passing after it. Each lane got a written
+bug report and the code from just before the commit. Its result was then graded by applying the
+commit's own tests. Limits were 1,000 s per lane on the L40S. The Kaggle runs used two T4 GPUs, llama.cpp, a 4-bit copy
+of the model and six lanes at once.
+
+Outline and fill (`kaggle/ojob_tail.py`): the caller writes a one-line comment per function and a small
+test for each. The model writes four versions of each function; one that passes its small test
+is kept. The joined module then runs the full test, and the function the model votes most likely at fault is
+rewritten, up to eight times.
 
 Benchmark (`bench/lantern-monsters.json`, `bench_run.py`): 10 tasks from the Lantern Maze
 "monsters" feature in this repo (`lantern-maze/`), from the whole feature down to one new file or
