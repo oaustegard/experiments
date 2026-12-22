@@ -14,11 +14,11 @@ A developer who hands build work to coding agents and has to decide which model 
 
 ## Findings
 
-1. Scores on tests the agents can see overstate what was built: string functions pass 96% of the visible tests and 78% of the held-out ones (arrays 96% and 84%; all test groups together 60% and 55%, pulled down by the class tests at 41%). Measured once, on 4,007 visible and 975 held-out tests. Evidence: results/measure-a5fe8e7.json
-2. A swarm of Haiku 5.5 workers wrote about 46% of the 68,000 lines of COBOL, as about 275 merged fixes, for under $18 of model spend. Line authorship from git, cost from the harness's record of each worker, one run. Evidence: results/attribution.json
-3. New subsystems came from a larger Claude model. It wrote the starting interpreter (about a fifth of the lines), and four later agents wrote about a third: classes and generators, the handling of web requests, a regular expression engine and missing library functions. One of them took the class tests from 207 to 857 of 2,104. What this larger model cost was not measured, so $18 is only the Haiku share. Evidence: results/attribution.json
-4. The interpreter's COBOL compiles to WebAssembly, a 1.2 MB download. Six example applications on the live page (contact form, shop, guestbook, sign-in, payroll table, request inspector) answer in tens of milliseconds, and together they return the same 34 responses as PHP 8.3's built-in web server. Evidence: wasm/check_web.py
-5. Besides the ordinary (native) Linux build there is the WebAssembly one, and it can be wrong in one function while nearly every test passes. It is compiled with clang, and the C that GnuCOBOL generates relied on the order in which GCC evaluates arguments, so strtr, PHP's character-replacing function, silently did nothing until that was fixed. Comparing the WebAssembly build with the native one test by test finds this. Observed once, in two statements. Evidence: METHODS.md
+1. Scores on tests the agents can see overstate what was built: all test groups together pass 68% of the visible tests and 60% of the held-out ones; string functions 96% and 78%, arrays 97% and 85%. Measured on 4,007 visible and 975 held-out tests. Evidence: results/measure-3aea108.json
+2. The swarm's last run, on class and generator tests among others, only partly carried over: class tests went from 41% to 54% of the visible ones and from 41% to 49% of the held-out ones, starting level. One run, 2,104 visible and 513 held-out tests. Evidence: results/measure-a5fe8e7.json and results/measure-3aea108.json
+3. A swarm of Haiku 5.5 workers wrote 49% of the 72,000 lines of COBOL, as 373 merged fixes, for about $21 of model spend. Line authorship from git, cost from the harness's record of each worker. Evidence: results/attribution.json, results/costs.json
+4. A larger Claude model wrote the starting interpreter (19% of the lines) and, through four later agents, classes and generators, web request handling, a regular expression engine and library functions (32%). Its cost was not measured, so $21 is only the Haiku share. Evidence: results/attribution.json
+5. The interpreter's COBOL compiles to WebAssembly, a 1.3 MB download, where six example applications (contact form, shop, guestbook, sign-in, payroll table, request inspector) answer in tens of milliseconds with the same 34 responses as PHP 8.3's built-in web server. Besides passing natively, the WebAssembly build has to be compared test by test: it crashed on some regular expressions, and once did nothing in strtr, PHP's character-replacing function, where the native build worked. Evidence: wasm/check_web.py, METHODS.md
 
 ## Design
 
@@ -28,7 +28,7 @@ The interpreter is COBOL compiled with GnuCOBOL 3.1.2: tokenizer, parser, compil
 
 ## Limits
 
-About 40% of the PHP tests it is graded on fail. There is no database, network, namespaces or include, so a whole application is one script. Float arithmetic runs on COBOL's decimal type, so number crunching is slow: a page that draws a Mandelbrot set, not one of the six examples, took 1.6 s natively and 7.5 s in WebAssembly. Held-out tests come from the same test folders as the visible ones, so neither score predicts how a given PHP application fares. It is one project and one run.
+About a third of the PHP tests the agents could see fail, and 40% of the held-out ones. There is no database, network, namespaces or include, so a whole application is one script. Float arithmetic runs on COBOL's decimal type, so number crunching is slow: a page that draws a Mandelbrot set, not one of the six examples, took 1.6 s natively and 7.5 s in WebAssembly. Held-out tests come from the same test folders as the visible ones, so neither score predicts how a given PHP application fares. It is one project and one run.
 
 ## Surprises
 
