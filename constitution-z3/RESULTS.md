@@ -21,7 +21,7 @@ clash only because I counted that information as help.
 
 My first set of norms produced 31 <!-- @evidence[[results/summary.json#round1.pairs]] --> clashing pairs. A second agent traced
 19 <!-- @evidence[[results/summary.json#round1.extraction_error]] --> to my misreadings, found the document says which side wins in
-11, <!-- @evidence[[results/summary.json#round1.resolved_in_text]] --> and left one open. With its corrections applied,
+11, <!-- @evidence[[results/summary.json#round1.resolved_in_text]] --> and left one open. With all but six minor corrections applied,
 18 <!-- @evidence[[results/summary.json#round2.pairs]] --> pairs remain. A fresh agent, not shown the first verdicts, put
 8 <!-- @evidence[[results/summary.json#round2.extraction_error]] --> down to my errors, found
 9 <!-- @evidence[[results/summary.json#round2.resolved_in_text]] --> settled by the document, and left the same one open.
@@ -35,7 +35,7 @@ test.
    49 <!-- @evidence[[results/summary.json#round1.norm_errors]] --> errors in 134 <!-- @evidence[[results/summary.json#round1.norms]] --> norms, 23 of them major in
    its judgment. A permission to withhold information became a permission to reveal it, exceptions were dropped or
    reversed, and different behaviors were merged into one action. After correction the fresh agent still logged
-   28 <!-- @evidence[[results/summary.json#round2.norm_errors]] --> errors, 6 <!-- @evidence[[results/summary.json#round2.major_errors]] --> of them major, and named six rules I had left out.
+   28 <!-- @evidence[[results/summary.json#round2.norm_errors]] --> errors, 6 <!-- @evidence[[results/summary.json#round2.major_errors]] --> of them major, and named six rules in the document that I had missed.
    (`results/adjudication.json`, `results/rejudge.json`)
 2. **My assumptions about how actions relate caused the remaining false alarms.** Two norms about different actions can
    only clash if I state how the actions are related, for instance "reporting rogue behavior by an AI is a way of
@@ -54,9 +54,9 @@ test.
    170 <!-- @evidence[[results/summary.json#round1.directive_sentences]] --> sentences containing words like "should" or "never", a norm quoted
    73 on the first set. By my own unchecked sorting, the others are mostly dispositions ("care about the truth"),
    factors to weigh, repeats or commentary. (`results/unencoded.json`, coded D disposition, W weighing, R repeat,
-   E example, M commentary, N encoded later)
-5. **The absolute prohibitions can all be kept at once by declining**, as the document says. All of them (the document's "hard constraints") are "must
-   not" norms, so this checks the encoding and nothing more. (`solve.py`)
+   E example, M commentary, N made into a norm on a later pass)
+5. **The absolute prohibitions can all be kept at once by declining**, as the document says they can. The document
+   calls them "hard constraints". All are "must not" norms, so this checks the encoding and nothing more. (`solve.py`)
 
 ## Method
 
@@ -67,7 +67,9 @@ test.
   true with no exception applying, and can any choice of actions satisfy both? Each clashing pair is labeled with the
   side the document's ordering favors (hard constraints, then safety, ethics and role).
 - A second agent of the same model family checked every first-set norm against its line of the text and judged every
-  pair. To dismiss a pair it had to quote the document. `apply_review.py` then produced `norms.txt`.
+  pair. To dismiss a pair it had to quote the document. `apply_review.py` then produced `norms.txt`, acting
+  on all but six minor errors (at lines 175, 177, 183, 284, 286 and 319 of the text). The third agent, below, rated the one at
+  319 major.
 - A third agent did the same for the corrected set, working from a copy that held only the text, the vocabulary, the
   norms, the solver and its pairs. It agreed with the first agent's verdict on 16 of the 18 pairs, counting a pair as
   the same when it joins the same lines and actions. `summarize.py` writes the counts.
@@ -85,7 +87,8 @@ pip install z3-solver
 python3 apply_review.py && python3 solve.py && python3 summarize.py && python3 score.py
 ```
 
-The limits are one reader, one document, and a list of actions I built by hand.
+The limits: one model reading, judges from the same model family, one document, and a list of actions I built by
+hand.
 
 ## Log
 
@@ -95,7 +98,7 @@ The limits are one reader, one document, and a list of actions I built by hand.
 
 ### Round 2 (2026-12-22)
 
-The review's corrections applied: 127 norms, 18 pairs.
+The review's corrections applied, except six minor ones: 127 norms, 18 pairs.
 
 ### Round 3 (2026-12-22)
 
