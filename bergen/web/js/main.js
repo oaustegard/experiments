@@ -11,7 +11,7 @@ import { setSky, sunDir, noiseTexture, skyDome } from "./sky.js";
 import { Nav, PLACES } from "./nav.js";
 import { mountUI, state, say, fail } from "./ui.js";
 import { Q, readSettings, readView, sync } from "./share.js";
-import { Guide, TOURS } from "./tours.js";
+import { Guide, TOURS, tilt } from "./tours.js";
 const log = (m, a) => globalThis.Relay?.log?.(m, a), canvas = document.querySelector("canvas"), touch = matchMedia("(pointer: coarse)").matches;
 const SIZES = { "buildings.bin.gz": 10187, "terrain.bin.gz": 4655, "height.bin.gz": 2544, "trees.bin.gz": 254, "scene.json": 1130, "groundA.webp": 721, "groundB.webp": 490, "mid.jpg": 793, "far.jpg": 1269, "bryggen.webp": 337 };
 const breathe = () => new Promise((r) => setTimeout(r, 0));
@@ -61,7 +61,7 @@ async function start() {
   const resize = () => { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight, d = Math.min(devicePixelRatio || 1, tiers[tier].dpr), k = w + "x" + h + "@" + d; if (k === size) return; size = k; R.setPixelRatio(d); R.setSize(w, h, false); cam.aspect = w / h; cam.fov = nav.fov = w < h ? 74 : 62; cam.updateProjectionMatrix(); const m = tiers[tier].mir || .1; mir.setSize(Math.max(16, Math.round(w * d * m)), Math.max(16, Math.round(h * d * m))); };
   let last = 0, frames = 0, acc = 0, slowN = 0, fastN = 0, uiT = 0, live = 0;
   // ---- tours, and what the address bar needs to know ----
-  const guide = new Guide(TOURS, nav, state, { change: () => ui(), light: (o) => { state.live.value = false; for (const k of ["hour", "season", "weather"]) if (k in o) state[k].value = o[k]; relight(); }, ride: (id, out) => { const q = rides.find((x) => x.id === id); if (q) { M.update(simT, cam.position); nav.board(q); const l = line(q); if (l) { l.off = (q.up ? l.top : l.period) - simT - 5; M.update(simT, cam.position); } /* on a tour both lines go up */ nav.chase = !!out; ui(); } }, area: fetchNorth, ready: (a) => !a || !!north });
+  const guide = new Guide(TOURS, nav, state, { change: () => ui(), light: (o) => { state.live.value = false; for (const k of ["hour", "season", "weather"]) if (k in o) state[k].value = o[k]; relight(); }, ride: (id, out) => { const q = rides.find((x) => x.id === id); if (q) { M.update(simT, cam.position); nav.board(q); const l = line(q); if (l) { l.off = (q.up ? l.top : l.period) - simT - 5; M.update(simT, cam.position); } /* on a tour both lines go up */ nav.pitch -= tilt(); nav.chase = !!out; ui(); } }, area: fetchNorth, ready: (a) => !a || !!north });
   const line = (r) => r?.line === "fun" ? M.fun : r?.line === "cable" ? M.cable : null; state.runs = (r) => { const q = line(r); return q ? (((simT + q.off) % q.period) + q.period) % q.period : null; }; state.now = () => simT;
   const pf = { n: 0, worst: 0 }; const ui = () => { state.mode.value = nav.ride ? "ride" : nav.mode; state.ride.value = nav.ride ? { name: nav.ride.name, chase: nav.chase } : null; state.at.value = nav.at; };
   function frame(now, dtFix) {
