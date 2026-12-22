@@ -7180,13 +7180,18 @@ composition; LinearKV (arXiv 2608.11231) reports that composing all cached state
 
 ### Rebuilding a Norwegian city from open data (bergen)
 
-- **Take heights and tower positions from the laser survey, and use the map for footprints, roads and routes.** Kartverket's surface
-  model at hoydedata.no is open, and covers central Bergen at 25 cm resolution. It moved two cable-car towers up to 14 m from their
-  OpenStreetMap position. Without that correction the rope ran into the hillside.
-- **Find one elevated photograph and solve for its camera position.** With the survey as the 3D reference, one hilltop picture
-  gave wall colours for about one central building in eight. Look for such a picture before collecting street photographs, which are
-  rarely both openly licensed and straight-on.
-- **Check moving things numerically.** Two sailing boats on a lane drawn by eye crossed a building. The fault was found only because one
-  screenshot happened to be taken from on board. Stepping the clock through a cycle and testing every position against the land mask takes seconds in the page.
-- **Apply a height clamp to the water as well as the ground.** Raising low ground to 0.7 m buried a lake whose surface was 0.3 m, and
-  the lake looked like a lawn.
+[`bergen`](bergen/RESULTS.md) is a three.js page of central Bergen to walk and fly through, built from a laser survey, OpenStreetMap
+and two photographs.
+
+- **Take heights and tower positions from the laser survey, and footprints, roads and routes from the map.** Kartverket's surface
+  model at hoydedata.no is open, and covers central Bergen at 25 cm resolution. It shows two cable-car towers up to 14 m from
+  where OpenStreetMap has them, which is enough to run the rope into the hillside.
+- **Colour the buildings from one hilltop photograph.** Fit a camera (position, angles, focal length) so that the surveyed
+  buildings land on their pictures, then read each wall's and roof's colour through it (`camera.py` and
+  `colours.py` in `bergen/pipeline/`). One picture coloured the walls of about one central building in eight. Street photographs are rarely both
+  openly licensed and straight-on.
+- **Check moving things numerically.** Make every position a function of time, step the time through a full round trip, and test each
+  position against the ground height and the coastline (`bergen/pipeline/check_motion.js`). It takes seconds, and catches a boat
+  that crosses a building for part of its route, which still pictures can miss.
+- **When ground is raised to keep it above the sea, raise the lakes with it.** A minimum ground height keeps low quays
+  clear of the water surface, but it covers any lake whose surface lies below that minimum.
