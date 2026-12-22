@@ -4151,6 +4151,28 @@ Sending the repeat right after the first makes it read the prompt cache (about $
 A setting's cost is mostly input on such turns, so one judge call that compares both answers with the reference halves
 the judging cost. (`model-router/RESULTS.md` round 4)
 
+### GnuCOBOL compiles to wasm32 with emscripten, with four traps (php-in-cobol)
+
+`cobc -C` turns the COBOL into C, `emcc` compiles it with libcob and a cross-built GMP, and a generated table replaces
+`dlsym` for calls by a variable name (`php-in-cobol/wasm/build_deps.sh`, `build_wasm.py`).
+
+- cobc's C passes one shared temporary field in two arguments of a call (`COB_SET_FLD`), which only works when the
+  compiler evaluates arguments right to left. GCC on x86 does, clang does not: the call got the same field twice and
+  PHP's `strtr` silently did nothing. Redefine the macro as a compound literal. Two statements in 224 sources were
+  affected, so most tests pass while one function is wrong: compare the wasm build with the native one test by test.
+- Cross-compiling leaves `COB_LI_IS_LL` and `COB_32_BIT_LONG` as unexpanded shell variables in `config.h`. A defined
+  `COB_LI_IS_LL` makes libcob treat 32-bit `long` as 64-bit and cut numbers short.
+- libcob's exit handler calls every program's cancel function with one argument, and wasm traps on a signature mismatch.
+- libcob `calloc`s EXTERNAL tables at start-up (200 ms here on every run). Memory from `sbrk` is already zero.
+
+Also `cobc -fno-computed-goto`, since wasm has no computed goto.
+
+### A grader that reads fixtures in text mode can fail a correct program (php-in-cobol)
+
+Python's text mode turns a lone CR into LF, so a `.phpt` whose expected output holds `\r` can never match. Read
+fixtures as bytes and decode them; normalise `\r\n` only, as `run-tests.php` does. A swarm worker found this one
+(`php-in-cobol`, `tests/inner.py`).
+
 ## Cache and measurement hygiene
 
 - **A byte-matching decompilation runner has to compare relocations by target, and has to be

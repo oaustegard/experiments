@@ -175,6 +175,12 @@ COPY "tk.cpy".
 01 np    BINARY-LONG.
 01 mbit   BINARY-LONG.
 01 sawdef BINARY-LONG.
+01 tyname PIC X(16).
+01 tylen  BINARY-LONG.
+01 pname  PIC X(256).
+01 plen   BINARY-LONG.
+01 dkind  PIC X(8).
+01 emsg   PIC X(4096).
 LINKAGE SECTION.
 01 fx       BINARY-LONG.
 01 out-head BINARY-LONG.
@@ -194,6 +200,13 @@ PROCEDURE DIVISION USING fx out-head.
                      (tk-type(g-pos + 1) = TK-OP AND tk-len(g-pos + 1) = 3)))
             IF cur-type = TK-IDENT AND n-c(item) = 0
                 CALL "const_str" USING g-heap(cur-off:1) cur-len n-c(item)
+                MOVE SPACES TO tyname
+                MOVE 0 TO tylen
+                IF cur-len > 0 AND cur-len <= 16
+                    MOVE cur-len TO tylen
+                    MOVE FUNCTION LOWER-CASE(g-heap(cur-off:cur-len))
+                        TO tyname(1:cur-len)
+                END-IF
             END-IF
             *> a union type has no single class to check: mark it
             IF cur-type = TK-OP AND cur-text = "|"
@@ -214,6 +227,12 @@ PROCEDURE DIVISION USING fx out-head.
             MOVE 1 TO fn-variad(fx)
             PERFORM TK-NEXT
         END-IF
+        MOVE SPACES TO pname
+        MOVE 0 TO plen
+        IF cur-len > 0 AND cur-len <= 250
+            MOVE cur-len TO plen
+            MOVE g-heap(cur-off:cur-len) TO pname(1:cur-len)
+        END-IF
         CALL "const_str" USING g-heap(cur-off:1) cur-len n-a(item)
         PERFORM TK-NEXT
         IF cur-type = TK-OP AND cur-text = "="
@@ -222,6 +241,32 @@ PROCEDURE DIVISION USING fx out-head.
             CALL "ps_expr" USING bp a
             MOVE a TO n-b(item)
             MOVE 1 TO sawdef
+            *> a literal default must match a scalar type hint (null always does)
+            IF n-c(item) > 0 AND tylen > 0
+                MOVE SPACES TO dkind
+                EVALUATE n-kind(a)
+                    WHEN N-INT    MOVE "int" TO dkind
+                    WHEN N-FLOAT  MOVE "float" TO dkind
+                    WHEN N-STR    MOVE "string" TO dkind
+                    WHEN N-TRUE   MOVE "bool" TO dkind
+                    WHEN N-FALSE  MOVE "bool" TO dkind
+                    WHEN N-ARRAY  MOVE "array" TO dkind
+                END-EVALUATE
+                IF dkind NOT = SPACES
+                    AND (tyname(1:tylen) = "object" OR "string" OR "int"
+                         OR "float" OR "bool" OR "array")
+                    AND dkind NOT = tyname(1:tylen)
+                    AND NOT (dkind = "int" AND tyname(1:tylen) = "float")
+                    MOVE SPACES TO emsg
+                    STRING "Cannot use " FUNCTION TRIM(dkind)
+                           " as default value for parameter $"
+                           pname(1:plen)
+                           " of type " tyname(1:tylen) "\"
+                        DELIMITED BY SIZE INTO emsg
+                    CALL "rt_fatal_msg" USING emsg
+                    GOBACK
+                END-IF
+            END-IF
             PERFORM TK-LOAD
         ELSE
             IF n-v(item) < 2
@@ -256,6 +301,8 @@ COPY "tk.cpy".
 01 isstr BINARY-LONG.
 01 n-arr BINARY-LONG.
 01 n-it  BINARY-LONG.
+01 isvoid BINARY-LONG.
+01 isnull BINARY-LONG.
 LINKAGE SECTION.
 01 rt-fx BINARY-LONG.
 01 rt-decl BINARY-LONG.
@@ -263,12 +310,26 @@ PROCEDURE DIVISION USING rt-fx rt-decl.
     PERFORM TK-LOAD
     IF cur-type = TK-OP AND cur-text = ":"
         PERFORM TK-NEXT
-        MOVE 0 TO ntok isstr n-arr n-it
+        MOVE 0 TO ntok isstr n-arr n-it isvoid isnull
         PERFORM UNTIL cur-type = TK-EOF OR (cur-type = TK-OP AND (cur-text = "{" OR cur-text = "=>"
                 OR cur-text = ";"))
             ADD 1 TO ntok
             IF ntok = 1 AND cur-type = TK-IDENT AND cur-text = "string"
                 MOVE 1 TO isstr
+            END-IF
+            IF ntok = 1 AND cur-type = TK-IDENT AND cur-len = 4
+                    AND FUNCTION LOWER-CASE(g-heap(cur-off:cur-len)) = "void"
+                MOVE 1 TO isvoid
+            END-IF
+            *> a type that allows null ("?T", "null", "mixed") may return with a bare "return;"
+            IF cur-type = TK-OP AND cur-text = "?"
+                MOVE 1 TO isnull
+            END-IF
+            IF cur-type = TK-IDENT AND cur-len > 0
+                IF FUNCTION LOWER-CASE(g-heap(cur-off:cur-len)) = "null"
+                        OR FUNCTION LOWER-CASE(g-heap(cur-off:cur-len)) = "mixed"
+                    MOVE 1 TO isnull
+                END-IF
             END-IF
             *> array and iterable together (or twice) in a union are redundant
             IF cur-type = TK-IDENT AND cur-len > 0
@@ -299,6 +360,14 @@ PROCEDURE DIVISION USING rt-fx rt-decl.
         *> only a plain "string" return type coerces the returned value
         IF ntok = 1 AND isstr = 1 AND rt-fx > 0
             MOVE 1 TO fn-rstr(rt-fx)
+        END-IF
+        *> a bare "return;" is a compile error unless the type is void
+        IF ntok > 0 AND isvoid = 0 AND rt-fx > 0
+            IF isnull = 1
+                MOVE 2 TO fn-rtyp(rt-fx)
+            ELSE
+                MOVE 1 TO fn-rtyp(rt-fx)
+            END-IF
         END-IF
     END-IF
     GOBACK.

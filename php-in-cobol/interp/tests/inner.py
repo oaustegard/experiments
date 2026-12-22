@@ -85,7 +85,7 @@ def limits():
 def run_one(item):
     n, test, show = item
     path = Path(test["path"])
-    sec = sections(path.read_text(errors="surrogateescape"))
+    sec = sections(path.read_bytes().decode(errors="surrogateescape"))  # keep a lone CR
     work = STAGE / f"w{n}"
     work.mkdir()
     # files the test includes or reads sit beside it

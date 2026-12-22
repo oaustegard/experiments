@@ -315,7 +315,7 @@ LOCAL-STORAGE SECTION.
 01 fobj      BINARY-LONG.
 01 pzf       BINARY-LONG.
 01 ed        PIC -(20)9.
-01 num-buf   PIC X(64).
+01 num-buf   PIC X(800).
 01 num-len   BINARY-LONG.
 LINKAGE SECTION.
 COPY "cell.cpy" REPLACING ==:X:== BY ==p==.

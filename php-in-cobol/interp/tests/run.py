@@ -31,6 +31,7 @@ NOBODY = 65534
 SUITE_DIRS = {
     "lang": "tests/lang",
     "zend": "Zend/tests",
+    "oop": "Zend/tests",
     "strings": "ext/standard/tests/strings",
     "array": "ext/standard/tests/array",
     "math": "ext/standard/tests/math",

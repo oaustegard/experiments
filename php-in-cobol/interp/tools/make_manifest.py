@@ -3,8 +3,9 @@
 Reads .phpt files, so run it inside jail.sh:
   python3 -I make_manifest.py <eligible.json> <php-src root>   (prints JSON)
 
-Zend/tests is cut to tests whose code uses no classes. A fifth of each suite is
-held out by a hash of its id, so the split is stable and needs no stored state.
+Zend/tests is split in two: "zend" holds the tests whose code uses no classes or
+generators, "oop" the rest. A fifth of each suite is held out by a hash of its id,
+so the split is stable and needs no stored state.
 """
 import hashlib
 import json
@@ -28,17 +29,18 @@ def main():
     root = Path(sys.argv[2])
     out = {}
     for d, info in eligible["dirs"].items():
-        suite = SUITES[d]
-        visible, held, oop = [], [], 0
         for p in info["ok"]:
             path = root / p
             rel = p[len(d) + 1:]
+            suite = SUITES[d]
             if suite == "zend" and OOP.search(file_section(path.read_text(errors="replace"))):
-                oop += 1
-                continue
+                suite = "oop"
             digest = hashlib.sha1(f"{suite}/{rel}".encode()).hexdigest()
-            (held if int(digest[:8], 16) % 5 == 0 else visible).append(rel)
-        out[suite] = {"visible": sorted(visible), "heldout": sorted(held), "left_out_oop": oop}
+            part = "heldout" if int(digest[:8], 16) % 5 == 0 else "visible"
+            out.setdefault(suite, {"visible": [], "heldout": []})[part].append(rel)
+    for parts in out.values():
+        for names in parts.values():
+            names.sort()
     print(json.dumps(out))
 
 

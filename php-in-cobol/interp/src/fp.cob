@@ -6,7 +6,7 @@
 *>   fp_from_int  int r            fp_to_int  a int (truncates)
 *>   fp_cmp       a b res          res -1 0 1, 2 when unordered
 *>   fp_trunc_floor a mode r       mode 1 floor, 2 ceil, 3 round half away, 0 trunc
-*>   fp_format    a precision out-buf out-len   precision 14 (echo) or -1 (shortest)
+*>   fp_format    a precision out-buf out-len   precision 14 (echo) or -1 (shortest); out-buf 800
 *>   fp_parse     text len r       decimal text to nearest double
 *>   fp_exact     m ex digits ndig k        m*2**ex = 0.digits * 10**k
 
@@ -591,7 +591,10 @@ MUL-BIG.
     END-PERFORM.
 END PROGRAM fp_exact.
 
-*> format like PHP: precision 14 for string conversion, -1 for var_dump
+*> format like PHP (zend_gcvt): precision > 0 rounds the exact decimal value
+*> of the double to that many significant digits (fp_exact gives all of them;
+*> trailing zeros dropped); precision <= 0 is the shortest round trip.
+*> out-buf must hold 800 bytes: a double has at most 767 exact digits.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. fp_format.
 DATA DIVISION.
@@ -614,7 +617,7 @@ WORKING-STORAGE SECTION.
 01 even-m BINARY-LONG.
 01 h   BINARY-DOUBLE UNSIGNED.
 01 p   BINARY-LONG.
-01 cand PIC X(40).
+01 cand PIC X(1200).
 01 cand-k BINARY-LONG.
 01 c-n  BINARY-LONG.
 01 i    BINARY-LONG.
@@ -640,7 +643,7 @@ WORKING-STORAGE SECTION.
 LINKAGE SECTION.
 01 a         BINARY-DOUBLE UNSIGNED.
 01 precision-in BINARY-LONG.
-01 out-buf   PIC X(64).
+01 out-buf   PIC X(800).
 01 out-len   BINARY-LONG.
 PROCEDURE DIVISION USING a precision-in out-buf out-len.
     CALL "fp_unpack" USING a s e m

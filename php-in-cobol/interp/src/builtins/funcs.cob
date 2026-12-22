@@ -298,15 +298,53 @@ PROCEDURE DIVISION USING BI-CALL.
     GOBACK.
 END PROGRAM bi_error_reporting.
 
+*> ini_set(name, value): only "precision" is kept (g-prec, used when a float
+*> is converted to a string). It returns the old value as a string; a value
+*> below -1 is refused (false), as PHP does. Other names still return false.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. bi_ini_set.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
+COPY "defs.cpy".
+COPY "state.cpy".
+COPY "cell.cpy" REPLACING ==:X:== BY ==nm==.
+COPY "cell.cpy" REPLACING ==:X:== BY ==v==.
+COPY "cell.cpy" REPLACING ==:X:== BY ==cur==.
+COPY "cell.cpy" REPLACING ==:X:== BY ==old==.
 01 zero-n BINARY-LONG VALUE 0.
+01 one-n  BINARY-LONG VALUE 1.
+01 two-n  BINARY-LONG VALUE 2.
+01 ok     BINARY-LONG.
+01 num    BINARY-DOUBLE SIGNED.
 LINKAGE SECTION.
 COPY "bicall.cpy".
 PROCEDURE DIVISION USING BI-CALL.
     IF BI-MODE = 1 GOBACK END-IF
-    CALL "bi_ret_bool" USING BI-CALL zero-n
+    CALL "bi_argc" USING BI-CALL two-n two-n ok
+    IF ok = 0 GOBACK END-IF
+    CALL "bi_str" USING BI-CALL one-n nm
+    CALL "bi_arg" USING BI-CALL two-n v
+    MOVE 0 TO ok
+    IF nm-i = 9
+        IF g-heap(nm-h:9) = "precision"
+            CALL "val_int" USING v num
+            IF num >= -1
+                MOVE 1 TO ok
+                IF num > 2147483647 MOVE 2147483647 TO num END-IF
+                MOVE T-INT TO cur-t
+                MOVE 0 TO cur-h
+                MOVE g-prec TO cur-i
+                CALL "val_str" USING cur old
+                MOVE num TO g-prec
+            END-IF
+        END-IF
+    END-IF
+    IF ok = 0
+        CALL "bi_ret_bool" USING BI-CALL zero-n
+    ELSE
+        MOVE old-t TO R-T
+        MOVE old-h TO R-H
+        MOVE old-i TO R-I
+    END-IF
     GOBACK.
 END PROGRAM bi_ini_set.

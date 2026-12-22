@@ -465,14 +465,15 @@ PROCEDURE DIVISION USING px py pr.
         MOVE e TO m
         IF m < 0 COMPUTE m = 0 - m END-IF
         MOVE px TO basev
-        MOVE one TO acc
-        PERFORM UNTIL m = 0
-            DIVIDE m BY 2 GIVING m REMAINDER r2
-            IF r2 = 1 CALL "fp_mul" USING acc basev acc END-IF
-            IF m > 0 CALL "fp_mul" USING basev basev basev END-IF
-        END-PERFORM
+        PERFORM POW-MUL
         IF e < 0
-            CALL "fp_div" USING one acc acc
+            IF acc = 9218868437227405312
+                *> x**n overflowed (2**-1074): the reciprocal's power is exact
+                CALL "fp_div" USING one px basev
+                PERFORM POW-MUL
+            ELSE
+                CALL "fp_div" USING one acc acc
+            END-IF
         END-IF
         MOVE acc TO pr
     ELSE
@@ -486,6 +487,17 @@ PROCEDURE DIVISION USING px py pr.
         END-IF
     END-IF
     GOBACK.
+
+*> acc = basev ** |e| by repeated squaring
+POW-MUL.
+    MOVE e TO m
+    IF m < 0 COMPUTE m = 0 - m END-IF
+    MOVE one TO acc
+    PERFORM UNTIL m = 0
+        DIVIDE m BY 2 GIVING m REMAINDER r2
+        IF r2 = 1 CALL "fp_mul" USING acc basev acc END-IF
+        IF m > 0 CALL "fp_mul" USING basev basev basev END-IF
+    END-PERFORM.
 END PROGRAM fp_pow.
 
 *> op_unary op cell (in place)

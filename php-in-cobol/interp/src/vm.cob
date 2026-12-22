@@ -774,6 +774,12 @@ L-MATCHERR.
             ELSE
                 MOVE "Unhandled match case ''\" TO msg
             END-IF
+        WHEN T-TRUE
+            MOVE "Unhandled match case true\" TO msg
+        WHEN T-FALSE
+            MOVE "Unhandled match case false\" TO msg
+        WHEN T-NULL
+            MOVE "Unhandled match case null\" TO msg
         WHEN OTHER
             CALL "val_typename" USING g-stk(g-sp) nm
             STRING "Unhandled match case of type " DELIMITED BY SIZE
