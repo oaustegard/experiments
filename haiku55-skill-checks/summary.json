@@ -1,0 +1,224 @@
+{
+ "labels": {
+  "minilm query": [
+   0.5,
+   0.65
+  ],
+  "minilm novelty": {
+   "mean": [
+    0.42,
+    0.625
+   ],
+   "runs": [
+    [
+     0.4,
+     0.625
+    ],
+    [
+     0.4,
+     0.625
+    ],
+    [
+     0.35,
+     0.55
+    ],
+    [
+     0.475,
+     0.65
+    ],
+    [
+     0.475,
+     0.675
+    ]
+   ]
+  },
+  "minilm register": {
+   "mean": [
+    0.515,
+    0.715
+   ],
+   "runs": [
+    [
+     0.5,
+     0.75
+    ],
+    [
+     0.525,
+     0.725
+    ],
+    [
+     0.55,
+     0.7
+    ],
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.7
+    ]
+   ]
+  },
+  "tfidf query": [
+   0.275,
+   0.475
+  ],
+  "tfidf novelty": {
+   "mean": [
+    0.37,
+    0.475
+   ],
+   "runs": [
+    [
+     0.375,
+     0.475
+    ],
+    [
+     0.4,
+     0.45
+    ],
+    [
+     0.25,
+     0.375
+    ],
+    [
+     0.425,
+     0.525
+    ],
+    [
+     0.4,
+     0.55
+    ]
+   ]
+  },
+  "tfidf register": {
+   "mean": [
+    0.44,
+    0.63
+   ],
+   "runs": [
+    [
+     0.4,
+     0.625
+    ],
+    [
+     0.425,
+     0.6
+    ],
+    [
+     0.45,
+     0.625
+    ],
+    [
+     0.475,
+     0.675
+    ],
+    [
+     0.45,
+     0.625
+    ]
+   ]
+  },
+  "missing": 0
+ },
+ "images": {
+  "bsky terminal": [
+   {
+    "recall": 0.996,
+    "words": 296,
+    "usd": 0.00236,
+    "wall_s": 17.5,
+    "out_tokens": 4103
+   },
+   {
+    "recall": 1.0,
+    "words": 261,
+    "usd": 0.00264,
+    "wall_s": 18.5,
+    "out_tokens": 4663
+   }
+  ],
+  "bsky table": [
+   {
+    "recall": 1.0,
+    "words": 333,
+    "usd": 0.00104,
+    "wall_s": 8.2,
+    "out_tokens": 1510
+   },
+   {
+    "recall": 1.0,
+    "words": 381,
+    "usd": 0.00214,
+    "wall_s": 14.9,
+    "out_tokens": 3703
+   }
+  ],
+  "bsky traceback": [
+   {
+    "recall": 0.986,
+    "words": 159,
+    "usd": 0.00121,
+    "wall_s": 12.1,
+    "out_tokens": 1857
+   },
+   {
+    "recall": 1.0,
+    "words": 155,
+    "usd": 0.00127,
+    "wall_s": 10.2,
+    "out_tokens": 1973
+   }
+  ],
+  "page terminal": [
+   {
+    "recall": 0.996,
+    "words": 557,
+    "usd": 0.00254,
+    "wall_s": 16.5,
+    "out_tokens": 4451
+   },
+   {
+    "recall": 0.996,
+    "words": 286,
+    "usd": 0.0023,
+    "wall_s": 14.7,
+    "out_tokens": 3959
+   }
+  ],
+  "page table": [
+   {
+    "recall": 1.0,
+    "words": 723,
+    "usd": 0.00221,
+    "wall_s": 15.5,
+    "out_tokens": 3839
+   },
+   {
+    "recall": 1.0,
+    "words": 739,
+    "usd": 0.00229,
+    "wall_s": 14.9,
+    "out_tokens": 3988
+   }
+  ],
+  "page traceback": [
+   {
+    "recall": 0.972,
+    "words": 171,
+    "usd": 0.00088,
+    "wall_s": 8.3,
+    "out_tokens": 1178
+   },
+   {
+    "recall": 0.986,
+    "words": 173,
+    "usd": 0.00084,
+    "wall_s": 6.9,
+    "out_tokens": 1095
+   }
+  ]
+ },
+ "usd": 0.0354
+}

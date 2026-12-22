@@ -59,6 +59,7 @@ INIT-STATE.
     MOVE 0 TO g-ntok g-nnode g-ncode g-nconst g-nfunc g-nvn g-nmeth
     MOVE 0 TO g-sp g-fp g-ncl g-narr g-nbox g-nclos g-nstat
     MOVE 0 TO g-halt g-exit g-silence g-oblvl g-obtop g-nq
+    MOVE 14 TO g-prec
     CALL "arr_alloc" USING g-constarr
     CALL "arr_alloc" USING g-globarr.
 END PROGRAM phpcob.

@@ -518,6 +518,12 @@ PROCEDURE DIVISION USING p-node.
             MOVE 1 TO keyvar
             PERFORM DO-BREAK
         WHEN S-RETURN
+            IF n-a(me) = 0 AND fn-rtyp(g-compfn) = 2
+                CALL "rt_fatal_msg" USING "A function with return type must return a value (did you mean ""return null;"" instead of ""return;""?)\"
+            END-IF
+            IF n-a(me) = 0 AND fn-rtyp(g-compfn) = 1
+                CALL "rt_fatal_msg" USING "A function with return type must return a value\"
+            END-IF
             IF n-a(me) NOT = 0
                 IF fn-retref(g-compfn) = 1
                     *> by-reference return: variables give their box

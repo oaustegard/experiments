@@ -43,6 +43,19 @@ PROCEDURE DIVISION USING fname pidx pname pnl pdef pdl pok.
                     MOVE 1 TO pdl
                     MOVE 1 TO pok
             END-EVALUATE
+        WHEN "dirname"
+            EVALUATE pidx
+                WHEN 1
+                    MOVE "path" TO pname
+                    MOVE 4 TO pnl
+                    MOVE 1 TO pok
+                WHEN 2
+                    MOVE "levels" TO pname
+                    MOVE 6 TO pnl
+                    MOVE "1" TO pdef
+                    MOVE 1 TO pdl
+                    MOVE 1 TO pok
+            END-EVALUATE
         WHEN "prev"
         WHEN "next"
         WHEN "reset"

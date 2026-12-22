@@ -143,6 +143,7 @@
       10 fn-line    BINARY-LONG.
       10 fn-flags   BINARY-LONG.  *> 1 declared, 2 closure, 4 arrow
       10 fn-rstr    BINARY-LONG.  *> 1 when the return type is exactly "string"
+      10 fn-rtyp    BINARY-LONG.  *> 1 declared non-void return type, 2 if it allows null
 01 g-varnames EXTERNAL.
    05 g-vn OCCURS 100000 TIMES.
       10 vn-off BINARY-LONG.
@@ -272,6 +273,10 @@
 01 g-tzone EXTERNAL.
    05 g-tz-len BINARY-LONG.       *> 0 = not set (UTC)
    05 g-tz     PIC X(64).
+
+*> ---- ini precision (ini_set('precision')): the digits of a float echoed or
+*> converted to a string; -1 is the shortest round trip. main.cob sets 14.
+01 g-prec BINARY-LONG EXTERNAL.
 
 *> ---- __HALT_COMPILER (lex.cob): the script's data after it ------------------
 01 g-hc EXTERNAL.

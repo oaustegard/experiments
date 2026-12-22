@@ -10,7 +10,7 @@ WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
 01 spaces-buf PIC X(512) VALUE SPACES.
-01 num-buf    PIC X(64).
+01 num-buf    PIC X(800).
 01 num-len    BINARY-LONG.
 01 ed         PIC -(20)9.
 01 short-p    BINARY-LONG VALUE -1.

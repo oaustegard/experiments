@@ -24,6 +24,7 @@ COPY "tk.cpy".
 01 kind   BINARY-LONG.
 01 bop    BINARY-LONG.
 01 assignable BINARY-LONG.
+01 sp-it   BINARY-LONG.
 LINKAGE SECTION.
 01 min-bp  BINARY-LONG.
 01 out-node BINARY-LONG.
@@ -151,6 +152,18 @@ DO-ASSIGN.
     PERFORM TK-NEXT
     IF n-kind(lhs) = N-ARRAY
         MOVE N-LIST TO n-kind(lhs)
+        *> a spread item in a destructuring target is not supported
+        MOVE n-a(lhs) TO sp-it
+        PERFORM UNTIL sp-it = 0 OR g-halt NOT = 0
+            IF n-v(sp-it) = 2
+                MOVE n-line(lhs) TO g-line
+                CALL "rt_fatal_msg" USING "Spread operator is not supported in assignments\"
+            END-IF
+            MOVE n-next(sp-it) TO sp-it
+        END-PERFORM
+        IF g-halt NOT = 0
+            EXIT PARAGRAPH
+        END-IF
     END-IF
     IF cur-type = TK-OP AND cur-text = "&"
         PERFORM TK-NEXT
@@ -480,6 +493,8 @@ COPY "tk.cpy".
 01 item   BINARY-LONG.
 01 prevn  BINARY-LONG.
 01 close-w PIC X(2).
+01 hasempty BINARY-LONG.
+01 haskey   BINARY-LONG.
 01 name-off BINARY-LONG.
 01 name-len BINARY-LONG.
 01 lowbuf  PIC X(256).
@@ -576,12 +591,12 @@ DO-INTERP.
 DO-ARRAY.
     MOVE N-ARRAY TO new-kind PERFORM NEW-NODE MOVE new-idx TO me
     PERFORM TK-NEXT
-    MOVE 0 TO head tail
+    MOVE 0 TO head tail hasempty haskey
     PERFORM UNTIL (cur-type = TK-OP AND cur-text = close-w) OR cur-type = TK-EOF
         MOVE N-ITEM TO new-kind PERFORM NEW-NODE MOVE new-idx TO item
         IF cur-type = TK-OP AND cur-text = ","
             *> empty slot (destructuring)
-            CONTINUE
+            MOVE 1 TO hasempty
         ELSE
             IF cur-type = TK-OP AND cur-text = "..."
                 PERFORM TK-NEXT
@@ -595,6 +610,7 @@ DO-ARRAY.
                 PERFORM TK-LOAD
                 IF cur-type = TK-OP AND cur-text = "=>"
                     MOVE a TO n-a(item)
+                    MOVE 1 TO haskey
                     PERFORM TK-NEXT
                     MOVE 0 TO bp
                     CALL "ps_expr" USING bp a
@@ -616,6 +632,15 @@ DO-ARRAY.
             EXIT PERFORM
         END-IF
     END-PERFORM
+    IF hasempty = 1 AND haskey = 1
+        *> PHP rejects an empty slot in a keyed list
+        IF g-halt = 0
+            CALL "rt_message" USING "Fatal error\" "Cannot use empty array entries in keyed array assignment\" cur-line
+        END-IF
+        MOVE 1 TO g-halt
+        MOVE 255 TO g-exit
+        GOBACK
+    END-IF
     IF cur-type = TK-OP AND cur-text = close-w
         PERFORM TK-NEXT
     ELSE

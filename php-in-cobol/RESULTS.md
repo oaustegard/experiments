@@ -48,6 +48,36 @@ on arrays after the foundation exists would change this answer.
 
 ## Log
 
+### 2026-12-22: stage 1, the non-OOP language and the standard library
+
+The suite grew to the `Zend/tests` cases that use no classes and the `ext/standard/tests` folders for
+strings, arrays, math and general functions. A Haiku 5.5 swarm (`swarming-to-green`) ran in two
+launches; the first crashed when a test's diff held NUL bytes, and the second used a patched copy of
+the skill. 453 workers merged 251 fixes for $11.89 of worker spend, against a quote of $60 to $150.
+Merges fell from 102 in the first 20 minutes to 10 in the last 40.
+
+| suite (visible tests) | after stage 0 | after stage 1 |
+|---|---|---|
+| `tests/lang` | 118/169 | 137/169 |
+| `Zend/tests`, no classes | 247/607 | 361/607 |
+| strings | 42/421 | 398/421 |
+| array | 84/569 | 521/569 |
+| math | 7/25 | 14/25 |
+| general functions | 9/112 | 44/112 |
+
+A swarm worker found a grader bug: `.phpt` files were read in text mode, which turns a lone CR into
+LF, so some correct output could not match. Later measurements use the fixed grader.
+The counts above are a rerun at the stage's last commit (1,475 of 1,903). One `crypt` test and one
+`range` test run close to the 10 s limit and can time out on a loaded machine.
+
+### 2026-12-21: stage 0, foundation and `tests/lang`
+
+The session model wrote the foundation (tokenizer, parser, compiler to bytecode, a VM with an explicit
+stack, builtins, `interp/docs/CONTRACT.md`), which passed 68/169 visible `tests/lang` cases. 50 Haiku
+5.5 workers merged 25 fixes: 118/169 visible and 22/38 held out, for $5.78 of worker spend against a
+$40 quote ($0.12 a worker). The plan's stop rule asked for more than 70% of `tests/lang`; 118/169 is
+69.8%. The run continued because its instruction was to stop only if costs or results spiralled.
+
 ### 2026-12-21: web page
 
 The interpreter now runs in the browser at

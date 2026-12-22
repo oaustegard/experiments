@@ -39,16 +39,16 @@ stop point.
 
 ### Stage 0: foundation and `tests/lang` (quote $40, go-ahead needed)
 
-- [ ] **1. Count the usable tests, inside the jail.** Sparse-clone php-src at a pinned commit into
+- [x] **1. Count the usable tests, inside the jail.** Sparse-clone php-src at a pinned commit into
   `/tmp/jail/php-src` (`Zend/tests`, `tests/lang`, `ext/standard/tests`), chown it to `nobody`, and run
   `tools/eligible.py` through `scripts/jail.sh` for `tests/lang`, `Zend/tests` and
   `ext/standard/tests/{strings,array,math,general_functions}`. Record the commit and counts in
   `results/eligible.json`. Check: the counts are in RESULTS.md, and the jail logged the run. Raw file
   counts are 291, 5,783 and 2,136; the quote assumed 4,500 to 5,500 usable in total.
-- [ ] **2. Extend the grader for EXPECTF.** `seed/run.py` compares EXPECT only. Add EXPECTF matching
+- [x] **2. Extend the grader for EXPECTF.** `seed/run.py` compares EXPECT only. Add EXPECTF matching
   (the regex translation in `tools/eligible.py`), and have the grader run each test through the jail.
   Check: the stub still scores 0 and a hand-written passing case scores 1.
-- [ ] **3. Write the foundation (the session model, not Haiku).** Design before code. Write
+- [x] **3. Write the foundation (the session model, not Haiku).** Design before code. Write
   `CONTRACT.md` covering the value representation (a tagged value in a heap built from `OCCURS`
   tables), refcounting or arena freeing, variable-length strings, PHP's ordered hash-map arrays,
   symbol tables, call frames, and how recursion works within GnuCOBOL 3.1's limits (no LOCAL-STORAGE
@@ -57,23 +57,23 @@ stop point.
   what the pilot agents learned (`pilot/a*/result.json`, `pilot/a3/src/main.cob`). Check: the
   foundation passes its share of `tests/lang`, and `CONTRACT.md` documents every table a worker will
   touch.
-- [ ] **4. Set up the swarm harness.** Cluster the failing tests by a normalised failure signature,
+- [x] **4. Set up the swarm harness.** Cluster the failing tests by a normalised failure signature,
   give each worker one cluster in its own worktree, and merge serially behind a gate that reruns
   every previously passing test plus the whole cluster: no sampling, after haiku-cc. Check: a dry run
   with 2 workers merges at least one fix and rejects one planted regression.
-- [ ] **5. Swarm on `tests/lang`.** Use Haiku 5.5 workers, `headless_fanout.py`, a per-worker cap of
+- [x] **5. Swarm on `tests/lang`.** Use Haiku 5.5 workers, `headless_fanout.py`, a per-worker cap of
   about $0.15, and about 150 workers. Log the cost per worker and per test fixed. Check: the pass rate
   on visible and held-out tests is in RESULTS.md.
-- [ ] **Stop point.** Continue only if more than 70% of usable `tests/lang` pass and the mean cost is
+- [x] **Stop point.** Continue only if more than 70% of usable `tests/lang` pass and the mean cost is
   at most $0.12 per worker. Otherwise write up and stop. Reprice stages 1 and 2 from the measured
   numbers and ask Oskar.
 
 ### Stage 1: the non-OOP language and the standard library (quoted $60 to $150, go-ahead needed)
 
-- [ ] **6.** Add the non-OOP part of `Zend/tests` and `ext/standard/tests/{strings,array,math,general_functions}`
+- [x] **6.** Add the non-OOP part of `Zend/tests` and `ext/standard/tests/{strings,array,math,general_functions}`
   to the suite. Built-ins are mostly mechanical work for workers; warnings and notices must match
   PHP's text, including `in %s on line %d`.
-- [ ] **7.** Swarm in rounds of about 200 workers, refreshing every known-failing test in a cluster
+- [x] **7.** Swarm in rounds of about 200 workers, refreshing every known-failing test in a cluster
   after any merge into it. Stop when the pass rate per dollar is flat for two rounds.
 
 ### Stage 2: classes, exceptions, closures and generators (quoted $50 to $200, go-ahead needed)

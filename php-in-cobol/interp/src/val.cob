@@ -75,7 +75,7 @@ WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
 01 ed    PIC -(20)9.
-01 buf   PIC X(64).
+01 buf   PIC X(800).
 01 cn    PIC X(48).
 01 cnl   BINARY-LONG.
 01 msg   PIC X(160).
@@ -102,7 +102,9 @@ PROCEDURE DIVISION USING a o.
             PERFORM FROM-ED
         WHEN T-FLOAT
             MOVE a-i TO bits-s
-            MOVE 14 TO prec
+            *> precision 0 echoes one significant digit (PHP's zend_gcvt
+            *> is given 1); -1 is the shortest round trip
+            IF g-prec = 0 MOVE 1 TO prec ELSE MOVE g-prec TO prec END-IF
             CALL "fp_format" USING bits prec buf l
             CALL "str_make" USING buf l o
         WHEN T-TRUE
