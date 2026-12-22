@@ -777,6 +777,8 @@ elif "A reviewer found" in prompt:
     final = "RESULT: pass - fixed"
 else:
     open("f.py", "w").write("def f():\n    return 1\n")
+    # commits although told not to, as real lanes did: the work must still reach the bundle
+    os.system("git add -A && git -c user.email=l@l -c user.name=l commit -qm mine")
     final = "RESULT: pass - done"
 print(json.dumps({"type": "message_end", "message": {"role": "assistant", "stopReason": "stop",
                                                      "content": [{"type": "text", "text": final}]}}))
@@ -808,7 +810,10 @@ def test_ship_chains_real_lanes_over_git(tmp_path, monkeypatch):
     git("add", "-A", cwd=origin)
     git("commit", "-qm", "answer", cwd=origin)
     answer = git("rev-parse", "HEAD", cwd=origin).strip()
-    seen_by_lanes = []
+    seen_by_lanes, users = [], []
+    pi_dir = tmp_path / "pi-agent"
+    pi_dir.mkdir()
+    monkeypatch.setattr(lanes, "PI_DIR", str(pi_dir))
     fake_pi = tmp_path / "pi"
     fake_pi.write_text(FAKE_PI)
     fake_pi.chmod(0o755)
@@ -816,9 +821,11 @@ def test_ship_chains_real_lanes_over_git(tmp_path, monkeypatch):
     real_exec = asyncio.create_subprocess_exec
 
     async def fake_exec(*cmd, **kw):
-        # no lane user here, and no login shell: it would source this machine's profile
-        kw.pop("user", None)
-        kw.pop("group", None)
+        # no lane users here, and no login shell: it would source this machine's profile
+        if cmd[0] == "pi":
+            users.append((kw["user"], kw["extra_groups"], os.path.dirname(kw["cwd"])))
+        for k in ("user", "group", "extra_groups"):
+            kw.pop(k, None)
         if cmd[0] == "chown":
             cmd = ("true",)
         elif cmd[0] == "pi":
@@ -864,6 +871,8 @@ def test_ship_chains_real_lanes_over_git(tmp_path, monkeypatch):
         (n, "done", None) for n in ("test", "implement", "review", "fix")], out
     assert out["result"] == "pass" and out["winner"] == out["stages"]["fix"][0]
     assert len(seen_by_lanes) == 4 and all(rc != 0 and not remotes for rc, remotes in seen_by_lanes), seen_by_lanes
+    assert len({u for u, _, _ in users}) == 4 and all(u in lanes.LANE_USERS and g == ["lanes"] for u, g, _ in users)  # ship lanes are a team, users
+    assert [j["files"] for j in stages["implement"]] == [["f.py"]], stages["implement"]
 
     caller = tmp_path / "caller"
     git("clone", "-q", f"file://{origin}", str(caller), cwd=tmp_path)

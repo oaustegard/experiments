@@ -145,12 +145,14 @@ section("speed and walls", () => {
   for (let lv = 1; lv <= 6; lv++) {
     const { maze, monsters, R } = level(lv, 4000 + lv);
     const dt = 0.05, step = (0.5 + 0.1 * lv) * dt * maze.cell, far = maze.n ** 2 - 1;
-    let prev = monsters.map((m) => ({ x: m.x, y: m.y })), total = 0;
+    // a monster that has reached the player's cell may stop there, so its steps are not counted from then on
+    const goal = centre(maze, far), there = (m) => Math.hypot(m.x - goal.x, m.y - goal.y) < maze.cell / 2;
+    let prev = monsters.map((m) => ({ x: m.x, y: m.y })), total = 0, want = 0;
     for (let i = 0; i < 400; i++) {
       M.stepMonsters(monsters, maze, far, monsters.map(() => 0), dt, lv, R);
       monsters.forEach((m, j) => {
         const moved = Math.hypot(m.x - prev[j].x, m.y - prev[j].y);
-        total += moved;
+        if (!there(prev[j]) && !there(m)) { total += moved; want += step; }
         ok("a monster never moves farther in one step than speed * dt cells", moved <= step + 1e-9, `level ${lv}: ${(moved / maze.cell).toFixed(3)} cells in ${dt} s`);
         const cx = m.x / maze.cell - 0.5, cy = m.y / maze.cell - 0.5;
         const onX = Math.abs(cx - Math.round(cx)) < 1e-6, onY = Math.abs(cy - Math.round(cy)) < 1e-6;
@@ -163,7 +165,6 @@ section("speed and walls", () => {
       });
       prev = monsters.map((m) => ({ x: m.x, y: m.y }));
     }
-    const want = step * 400 * monsters.length;
     ok("an unlit monster keeps walking at 0.5 + 0.1 * level cells a second", total >= 0.9 * want, `level ${lv}: ${(total / want).toFixed(2)} of the expected distance`);
   }
 });
@@ -199,6 +200,28 @@ section("chasing", () => {
     ok("within 5 corridor cells of the player a monster closes in along the corridors", end <= 1, `seed ${s * 31}: from 5 cells, 6 s at 0.9 cells/s, ended ${end} away`);
   }
   ok("the chase check found mazes to run on", tried > 0);
+});
+
+// without these two a module passed with every pit in the top two rows (run 14)
+section("randomness and spread", () => {
+  const maze = makeMaze(17, 424242), n = maze.n;
+  ok("placeDens picks with R: different R give different dens", new Set([1, 2, 3, 4, 5, 6].map((s) => M.placeDens(maze, 3, rng(s)).join())).size > 1);
+  let top = 0, all = 0;
+  for (let s = 1; s <= 30; s++) {
+    for (const p of M.placePits(makeMaze(17, s * 104729), rng(s), [])) { all++; if (Math.floor(p.k / n) < n / 2) top++; }
+  }
+  ok("pits are spread over the whole maze: about half land in each half", top > 0.35 * all && top < 0.65 * all, `${top} of ${all} in the top half`);
+});
+
+section("at the player", () => {
+  const maze = makeMaze(9, 7), k = 40, c = centre(maze, k), R = rng(3);
+  const [m] = M.makeMonsters(maze, [k]);
+  let far = 0;
+  for (let i = 0; i < 100; i++) {
+    M.stepMonsters([m], maze, k, [0], 0.05, 4, R);
+    far = Math.max(far, Math.hypot(m.x - c.x, m.y - c.y) / maze.cell);
+  }
+  ok("a monster in the player's cell stays there, never walking back out", far <= 0.35, `strayed ${far.toFixed(2)} cells`);
 });
 
 section("catching", () => {

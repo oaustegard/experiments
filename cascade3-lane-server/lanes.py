@@ -42,7 +42,7 @@ the check. Every lane's pi JSONL event stream, plus a closing `pi_lanes_harness`
 full stderr and check output, is served at GET /log/<job_id>; the row's `log` command fetches it.
 
 Auth: `Authorization: Bearer <token>` or `?key=<token>` (Modal secret `pi-lanes-auth`), for the
-MCP endpoint and the bundle and log routes alike. pi runs as the unprivileged user `lane`, whose
+MCP endpoint and the bundle and log routes alike. each pi runs as its own unprivileged user, whose
 environment holds no token; git runs in root-owned processes that get the read token through
 environment variables, never on a command line.
 
@@ -78,6 +78,9 @@ image = (
         "git config --system --add safe.directory '*'",
     )
     .pip_install("vllm>=0.34", "mcp>=2.2,<3", "aiohttp", "pytest")
+    # one user per lane (LANE_USERS); "lanes" is the group a team's lanes share a mailbox through
+    .run_commands("groupadd lanes",
+                  "for i in $(seq 0 31); do useradd --no-create-home --groups lanes lane$i; done")
     .env({"VLLM_USE_DEEP_GEMM": "0"})
     .add_local_dir(Path(__file__).resolve().parent / "pi_ext", "/opt/pi-ext")
 )
@@ -101,6 +104,10 @@ MAX_OUT = 32768
 # benchmark round 2 hit their timeout while still working (2026-12-21). A lane's timeout starts
 # when it gets a slot, so waiting does not use it up.
 MAX_LANES = 8
+# One Unix user per running lane, so it can neither read nor write another's clone: two lanes sharing a
+# user overwrote and committed each other's files (2026-12-22). More users than lanes, because a lane
+# keeps its user while its check runs, after it has given up its slot.
+LANE_USERS = tuple(f"lane{i}" for i in range(4 * MAX_LANES))
 # Seconds a lane's agent may run. In benchmark round 3 (8 lanes, about 42 generated tokens per second
 # each) lanes wrote 28K to 98K tokens per task, and 6 of the 9 passing lanes were still working when
 # their 1,500-2,400 s timeout killed them; the old 1,200 s default would have cut most of them off.
@@ -499,7 +506,6 @@ def git_env(token):
 class Lanes:
     @modal.enter()
     def start(self):
-        import shutil
         import subprocess
         import urllib.request
 
@@ -513,12 +519,7 @@ class Lanes:
                 f.write(r["template"])
         with open(EXCLUDES, "w") as f:
             f.write("__pycache__/\n*.pyc\n.pytest_cache/\n.venv/\nnode_modules/\n*.egg-info/\n")
-        # pi (user lane) owns its config dir; the role templates stay root's, so one lane cannot
-        # rewrite the prompt of the next
-        shutil.chown(PI_DIR, "lane", "lane")
-        for fn in os.listdir(PI_DIR):
-            if fn != "roles":
-                shutil.chown(os.path.join(PI_DIR, fn), "lane", "lane")
+        # PI_DIR stays root's: each lane gets its own copy, so none can change the next one's settings
         tok = os.environ.get("GITHUB_TOKEN", "")
         self.gh_token = tok if tok.startswith(("github_pat_", "ghp_", "ghs_")) else ""
         self.t0 = time.time()
@@ -541,7 +542,9 @@ class Lanes:
     async def git(self, *args, cwd=None, timeout=600):
         import asyncio
 
-        p = await asyncio.create_subprocess_exec("git", *args, cwd=cwd, env=git_env(self.gh_token),
+        # this runs as root in a clone the lane can write: run no hook or monitor the lane put there
+        p = await asyncio.create_subprocess_exec("git", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false",
+                                                 *args, cwd=cwd, env=git_env(self.gh_token),
                                                  stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
         out, _ = await asyncio.wait_for(p.communicate(), timeout)
         return p.returncode, out.decode(errors="replace")
@@ -562,6 +565,12 @@ class Lanes:
         cwd = os.path.join(work, "repo")
         out = err = b""
         cout = ""
+        user = None
+
+        async def give_to_user():  # root's git commands leave root-owned files behind
+            ch = await asyncio.create_subprocess_exec("chown", "-R", f"{user}:{user}", work)
+            await ch.wait()
+
         try:
             if repo:
                 # only the ref's own history: a clone with every branch handed a lane the finished
@@ -621,11 +630,12 @@ class Lanes:
             # the commit origin has under this lane: its bundle carries everything above it, so a lane built
             # on a lane built on a lane can still be checked out, and fetched with one bundle
             job["origin_sha"] = start if spec.get("target_bundle") else job["base_sha"]
-            ch = await asyncio.create_subprocess_exec("chown", "-R", "lane:lane", work)
-            await ch.wait()
 
             if getattr(self, "slots", None) is None:
                 self.slots = asyncio.Semaphore(MAX_LANES)
+                self.users = asyncio.Queue()
+                for u in LANE_USERS:
+                    self.users.put_nowait(u)
             env = {"PATH": os.environ["PATH"], "HOME": work, "PI_CODING_AGENT_DIR": PI_DIR, "LANG": "C.UTF-8"} | BROWSER_ENV
             tools = ROLES[role]["tools"]
             gate = spec.get("gate") or (check if ROLES[role]["writes"] == "all" else "")
@@ -634,19 +644,27 @@ class Lanes:
             if spec.get("team"):
                 teamdir = os.path.join(TEAMS, spec["team"])
                 os.makedirs(teamdir, exist_ok=True)
-                shutil.chown(TEAMS, "lane", "lane")
-                shutil.chown(teamdir, "lane", "lane")
+                shutil.chown(TEAMS, group="lanes")
+                os.chmod(TEAMS, 0o710)
+                shutil.chown(teamdir, group="lanes")
+                os.chmod(teamdir, 0o2770)
                 env |= {"PI_LANES_TEAM_DIR": teamdir, "PI_LANES_NAME": f"{role}-{job_id[:4]}"}
                 tools += "," + TEAM_TOOLS
             async with self.slots:
                 job["queued_s"] = round(time.time() - job["started"], 1)
                 job["status"] = "running"
                 await self.save(job_id)
+                user = await self.users.get()
+                env["PI_CODING_AGENT_DIR"] = shutil.copytree(PI_DIR, os.path.join(work, ".pi-agent"))  # its own copy
+                await give_to_user()  # the work dir is mode 700, so this user alone can enter it
+                # extra_groups always: left out, a lane keeps the supplementary groups of root
+                as_user = {"user": user, "group": user, "extra_groups": ["lanes"] if spec.get("team") else [],
+                           "umask": 0o002 if spec.get("team") else 0o022}
                 cmd = ["pi", "--mode", "json", "--no-session", "-e", f"{EXT_DIR}/lane_ext.js",
                        "--provider", "lane", "--model", "nemotron-cascade-3",
                        "--thinking", thinking_level(spec.get("thinking", True)), "--tools", tools,
                        build_prompt(role, task, context)]
-                p = await asyncio.create_subprocess_exec(*cmd, cwd=cwd, env=env, user="lane", group="lane",
+                p = await asyncio.create_subprocess_exec(*cmd, cwd=cwd, env=env, **as_user,
                                                          stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
                                                          start_new_session=True)
                 out, err, timed_out = await run_capturing(p, spec.get("timeout_s", LANE_TIMEOUT_S))
@@ -657,13 +675,17 @@ class Lanes:
                 job["result"], job["summary"] = parse_result(job["final_message"])
                 job["stderr_tail"] = tail(err.decode(errors="replace"), 30, 1500)
 
+            # a lane told not to commit sometimes does: fold its commits back into uncommitted changes, or they
+            # are missing from the result and escape the role's write policy
+            rc, o = await self.git("reset", "-q", "--soft", job["base_sha"], cwd=cwd)
+            if rc:
+                raise RuntimeError(f"cannot return to the start commit: {o[-800:]}")
             writes = ROLES[role]["writes"]
             if writes != "all":
                 job.update(await enforce_writes(self.git, cwd, writes))
-                ch = await asyncio.create_subprocess_exec("chown", "-R", "lane:lane", work)  # root git wrote the index
-                await ch.wait()
+            await give_to_user()
             if check:
-                c = await asyncio.create_subprocess_exec("bash", "-lc", check, cwd=cwd, env=env, user="lane", group="lane",
+                c = await asyncio.create_subprocess_exec("bash", "-lc", check, cwd=cwd, env=env, **as_user,
                                                          stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
                 try:
                     co, _ = await asyncio.wait_for(c.communicate(), 600)
@@ -714,6 +736,8 @@ class Lanes:
         finally:
             job["seconds"] = round(time.time() - job["started"], 1)
             shutil.rmtree(work, ignore_errors=True)
+            if user:
+                self.users.put_nowait(user)
             try:
                 job["log_bytes"] = await asyncio.to_thread(write_log, job_id, out, err, cout, job)
                 await asyncio.to_thread(bundle_vol.commit)
