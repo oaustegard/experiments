@@ -26,6 +26,7 @@ under five minutes. `remex-vs-higgs-ablation/` has all three.
 
 | Experiment | Started | Status | Results | Origin |
 |---|---|---|---|---|
+| [`bergen/`](bergen/RESULTS.md) | 2026-12-22 | **done — a page to walk and fly through central Bergen, Norway, with the funicular, cable car, buses, tall ship, cruise ships and harbour boats. Open survey data gives the ground, roofs and trees of the centre at 25 cm resolution. Openly licensed street-level photographs exist for few fronts, so only the 17 Bryggen gables are real pictures. One central building in eight has a wall colour sampled from a photograph. Not yet run on a real graphics card** | [`RESULTS.md`](bergen/RESULTS.md) + `results/build.json`, `results/motion.json`; [live](https://experiments.austegard.com/bergen/web/) | Oskar: can you scour up enough public photography and geodata for a navigable rendering of central Bergen? |
 | [`raven-first-flight/`](raven-first-flight/RESULTS.md) | 2026-12-22 | **done, [live](https://experiments.austegard.com/raven-first-flight/web/) — simulated ravens learn to fly from scratch in the browser, from a raven's weight and wings alone, against a sunrise over the sea. The best cruises at 14.3 m/s, the speed radar measured for real ravens, but over 27 species the median error is 24% and one constant speed for every bird does better (14%). Energy barely prefers any wingbeat between 3 and 8 beats a second** | [`RESULTS.md`](raven-first-flight/RESULTS.md), [`PREREG.md`](raven-first-flight/PREREG.md) | Oskar, on the eve of Muninn's first birthday: "as a birthday treat to yourself, build something marvelous, something that gives you "joy" (per your definition)" |
 | [`rule-extraction-checks/`](rule-extraction-checks/RESULTS.md) | 2026-12-22 | **done — a model writes out a policy document's rules and the Z3 logic solver finds contradictions among them; which checks catch the model's mistakes? None improved the rules much (best 36 wrong down to 29, with a small model). Comparing two passes, or testing solver-written situations, flagged more mistakes than a reviewing model, mostly by flagging far more sentences** | [`RESULTS.md`](rule-extraction-checks/RESULTS.md) + `results/report.txt`, `results/hard/report.txt`, `results/raw/` | Oskar, on the constitution-z3 post: can adversarial passes make such a check more accurate? |
 | [`constitution-z3/`](constitution-z3/RESULTS.md) | 2026-12-22 | **done — do the rules in Claude's constitution (December 2026 version) contradict each other? A Claude model wrote them out as must / must-not / may statements with quotes, and the Z3 solver listed the pairs that cannot both be followed. After one round of corrections a second-opinion agent judged 18 such pairs: 8 were the model's misreadings, 9 are settled by the document, and 1 is a weak candidate for a gap** | [`RESULTS.md`](constitution-z3/RESULTS.md) + `results/summary.json`, `results/adjudication.json`, `results/rejudge.json`, `results/plants.json` | Oskar: run the nda-z3-review method on the Claude constitution, with Claude reading it |
@@ -2687,3 +2688,14 @@ NFCorpus, above Shimmer and the highest of any single model. See [`RESULTS.md`](
 [`RECIPE.md`](shimmer-corpus-overlay/RECIPE.md) turns the alias list into a build for any JSONL corpus
 (`recipe.py build` and `search`); with no labelled queries it uses the alias list at row weight 1, which scores
 0.812 on MSD (+0.189) and changes SciFact and NFCorpus by +0.012 and +0.001.
+
+### `bergen/` — central Bergen from open survey data, to walk and fly through
+
+A three.js page with 18,861 buildings. Most roofs are meshed from Kartverket's laser survey, at 25 cm resolution in the
+centre and 1 m around it. It also has 44,000
+surveyed trees and the terrain out to 20 km. The seventeen gables of Bryggen come from one photograph; other walls have
+generated windows. Buses follow the real routes of Skyss, the local operator, and the Fløibanen funicular and Ulriksbanen cable car follow their
+mapped tracks. `pipeline/` rebuilds the data from the public sources in the order given in
+[`RESULTS.md`](bergen/RESULTS.md). `export.py` rewrites `scene.json`, so run `lanes.py` after it. To try the page
+locally, serve the repository root, because it loads `gpu-bridge/web/relay.js` by relative path. URL parameters set the
+starting state, for example `?at=bryggen`, `?ride=fun0`, `?hour=22&season=winter&weather=2` and `?detail=low`.

@@ -1,0 +1,73 @@
+// Reads the packed files written by pipeline/export.py: gzip → JSON header + typed arrays, some split into byte planes and stored as differences.
+const T = { uint8: Uint8Array, int8: Int8Array, int16: Int16Array, int32: Int32Array, float32: Float32Array };
+export async function bytes(url, onBytes) {
+  const r = await fetch(url); if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+  if (!r.body) return new Uint8Array(await r.arrayBuffer());
+  const rd = r.body.getReader(), parts = []; let n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; onBytes?.(value.length); }
+  const out = new Uint8Array(n); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out;
+}
+export async function unpack(url, onBytes) {
+  let b = await bytes(url, onBytes);
+  // a host may already have undone the gzip in transit
+  if (b[0] === 0x1f && b[1] === 0x8b) b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+  const n = new DataView(b.buffer).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + n))), a = {};
+  for (const [k, [t, shape, off]] of Object.entries(head.arrays)) a[k] = Object.assign(new T[t](b.buffer, 4 + n + off, shape.reduce((x, y) => x * y, 1)), { shape });
+  return { ...a, meta: head.meta };
+}
+export function join16(s) { const n = s.length / 2, o = new Int16Array(n); for (let i = 0; i < n; i++) o[i] = s[i] | s[i + n] << 8; return o; }
+export function join32(s) { const n = s.length / 4, o = new Int32Array(n), a = n, b = 2 * n, c = 3 * n; for (let i = 0; i < n; i++) o[i] = s[i] | s[i + a] << 8 | s[i + b] << 16 | s[i + c] << 24; return o; }
+export function cumsum(a, from = 0, to = a.length) { let s = 0; for (let i = from; i < to; i++) a[i] = s += a[i]; return a; }
+export async function bitmap(url, onBytes) { const b = await bytes(url, onBytes); return createImageBitmap(new Blob([b]), { colorSpaceConversion: "none", premultiplyAlpha: "none" }); }
+
+// Height of the ground, and what blocks a walker, on 1 m and 2 m grids.
+export class Ground {
+  constructor(H, S) {
+    const rows = (s, m) => { const a = join16(s); for (let r = 0; r < m.h; r++) cumsum(a, r * m.w, (r + 1) * m.w); return a; };
+    const m = this.m = H.meta; this.core = rows(H.core, m.core); this.mid = rows(H.mid, m.mid); this.solid = H.solid; this.land = H.land; this.deck = new Map();
+    const b = m.core.box; this.W = b[2] - b[0]; this.H = b[3] - b[1]; this.b = b;
+    for (const p of S.piers) this.stamp(p.r, p.z);
+    for (const f of S.facades) { const dx = f.b[0] - f.a[0], dy = f.b[1] - f.a[1], L = Math.hypot(dx, dy); for (let t = 0; t <= L; t += .5) for (const o of [0, .5]) { const i = this.idx(f.a[0] + dx * t / L + dy / L * o, f.a[1] + dy * t / L - dx / L * o); if (i >= 0) this.solid[i >> 3] |= 128 >> (i & 7); } }
+    for (const g of S.bridges) for (let i = 1; i < g.p.length; i++) {
+      const [x0, y0, z0] = g.p[i - 1], [x1, y1, z1] = g.p[i], L = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(L / .7) || 1, nx = -(y1 - y0) / (L || 1), ny = (x1 - x0) / (L || 1);
+      for (let k = 0; k <= n; k++) for (let w = -g.w / 2; w <= g.w / 2; w += .7) { const t = k / n; this.set(x0 + (x1 - x0) * t + nx * w, y0 + (y1 - y0) * t + ny * w, z0 + (z1 - z0) * t); }
+    }
+  }
+  idx(x, y) { const c = Math.floor(x - this.b[0]), r = Math.floor(this.b[3] - y); return c < 0 || r < 0 || c >= this.W || r >= this.H ? -1 : r * this.W + c; }
+  set(x, y, z) { const i = this.idx(x, y); if (i >= 0) this.deck.set(i, z); }
+  stamp(ring, z) {
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of ring) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    for (let x = Math.floor(x0) + .5; x <= x1 + 1; x++) for (let y = Math.floor(y0) + .5; y <= y1 + 1; y++) if (inside(ring, x, y)) this.set(x, y, z);
+  }
+  grid(a, m, x, y) {
+    const u = (x - m.box[0]) / m.res - .5, v = (m.box[3] - y) / m.res - .5, c = Math.max(0, Math.min(m.w - 2, Math.floor(u))), r = Math.max(0, Math.min(m.h - 2, Math.floor(v))), f = Math.max(0, Math.min(1, u - c)), g = Math.max(0, Math.min(1, v - r)), i = r * m.w + c;
+    return ((a[i] * (1 - f) + a[i + 1] * f) * (1 - g) + (a[i + m.w] * (1 - f) + a[i + m.w + 1] * f) * g) / m.s;
+  }
+  at(x, y) { const b = this.b, m = this.m.mid.box; if (x > b[0] && x < b[2] && y > b[1] && y < b[3]) return this.grid(this.core, this.m.core, x, y); return x > m[0] && x < m[2] && y > m[1] && y < m[3] ? this.grid(this.mid, this.m.mid, x, y) : 0; }
+  // Ground height on land beside the water: the 2 m samples that include sea floor are left out.
+  shore(x, y) {
+    const h = this.at(x, y), b = this.b, m = this.m.core; if (h > 3 || x <= b[0] || x >= b[2] || y <= b[1] || y >= b[3]) return h;
+    const u = (x - b[0]) / m.res - .5, v = (b[3] - y) / m.res - .5, c = Math.floor(u), r = Math.floor(v), f = u - c, g = v - r; let s = 0, w = 0;
+    for (const [i, j, k] of [[0, 0, (1 - f) * (1 - g)], [1, 0, f * (1 - g)], [0, 1, (1 - f) * g], [1, 1, f * g]]) { const q = this.core[(r + j) * m.w + c + i] / m.s; if (q >= .69) { s += q * (k + 1e-4); w += k + 1e-4; } } return w ? s / w : Math.max(h, .7);
+  }
+  bit(a, x, y) { const i = this.idx(x, y); return i < 0 ? 0 : a[i >> 3] >> (7 - (i & 7)) & 1; }
+  isLand(x, y) { return this.idx(x, y) < 0 ? this.at(x, y) > .3 : !!this.bit(this.land, x, y); }
+  // Where a walker standing at height z would put a foot at (x, y); null when a wall or the sea is in the way.
+  step(x, y, z) {
+    const i = this.idx(x, y), d = i >= 0 ? this.deck.get(i) : undefined; if (d !== undefined && Math.abs(d - z) < 1.6) return d;
+    if (!this.isLand(x, y)) return null; if (this.bit(this.solid, x, y)) return null; return this.shore(x, y);
+  }
+}
+export function inside(ring, x, y) { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [xi, yi] = ring[i], [xj, yj] = ring[j]; if (yi > y !== yj > y && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
+
+// A path with constant-speed lookup.
+export class Path {
+  constructor(pts, closed = false) { this.p = closed ? [...pts, pts[0]] : pts; this.s = [0]; for (let i = 1; i < this.p.length; i++) { const a = this.p[i - 1], b = this.p[i]; this.s.push(this.s[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1], (b[2] || 0) - (a[2] || 0))); } this.L = this.s.at(-1); this.closed = closed; }
+  at(d, out = {}) {
+    d = this.closed ? ((d % this.L) + this.L) % this.L : Math.max(0, Math.min(this.L, d));
+    let lo = 0, hi = this.s.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; this.s[m] <= d ? lo = m : hi = m; }
+    const a = this.p[lo], b = this.p[hi], t = (d - this.s[lo]) / (this.s[hi] - this.s[lo] || 1);
+    out.x = a[0] + (b[0] - a[0]) * t; out.y = a[1] + (b[1] - a[1]) * t; out.z = (a[2] || 0) + ((b[2] || 0) - (a[2] || 0)) * t; out.i = lo; return out;
+  }
+  near(x, y) { let best = 1e9, s = 0; for (let i = 0; i < this.p.length; i++) { const d = Math.hypot(this.p[i][0] - x, this.p[i][1] - y); if (d < best) { best = d; s = this.s[i]; } } return { s, d: best }; }
+}

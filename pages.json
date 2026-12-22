@@ -2,6 +2,16 @@
   "_doc": "Pages published to https://experiments.austegard.com/ (the site's Experiments page; austegard.com has no other list of them) by .github/workflows/pages.yml. Opt-in: an experiment's HTML is served only when listed here. `path` is a file or a directory (a directory ships its web files: html, js, css, json, images, fonts, wasm, bin). `url` instead links a page hosted elsewhere. Built by _lib/pages_site.py, which fails on a missing path. Every experiment `web` directory with an HTML file is either listed here or named under `unlisted` with the reason it is not a page for readers; the build warns about the rest and test_every_web_dir_is_listed fails. `added` (YYYY-MM-DD, the day the page first shipped) orders the page newest first.",
   "pages": [
     {
+      "title": "Bergen: walk and fly through the city centre",
+      "experiment": "bergen",
+      "added": "2026-12-22",
+      "path": [
+        "bergen/web",
+        "gpu-bridge/web/relay.js"
+      ],
+      "blurb": "The centre of Bergen, Norway, rebuilt from the 25 cm national laser survey, OpenStreetMap and two Wikimedia photographs. Walk the quay, fly over the roofs, or ride the Fløibanen funicular, the Ulriken cable car, a bus past Bryggen or the harbour ferry. The tall ship Statsraad Lehmkuhl and two cruise ships lie at their quays. You can set the hour, the season and the weather. About 23 MB to download"
+    },
+    {
       "title": "First Flight: ravens that learn to fly",
       "experiment": "raven-first-flight",
       "added": "2026-12-22",

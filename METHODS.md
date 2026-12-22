@@ -7177,3 +7177,16 @@ leaves from a zero start), answered 28 of 54: 12 of the 21 answers attention-onl
 such reuse with a noise floor: the same tokens prefilled in different chunks, exact in real arithmetic, flipped the
 grade of 4 of 54 answers in bf16 (net +2) at a median answer KL of 0.0047. HyPIC (arXiv 2607.01299) uses the same
 composition; LinearKV (arXiv 2608.11231) reports that composing all cached states lowered quality on a Mamba-2 model.
+
+### Rebuilding a Norwegian city from open data (bergen)
+
+- **Take heights and tower positions from the laser survey, and use the map for footprints, roads and routes.** Kartverket's surface
+  model at hoydedata.no is open, and covers central Bergen at 25 cm resolution. It moved two cable-car towers up to 14 m from their
+  OpenStreetMap position. Without that correction the rope ran into the hillside.
+- **Find one elevated photograph and solve for its camera position.** With the survey as the 3D reference, one hilltop picture
+  gave wall colours for about one central building in eight. Look for such a picture before collecting street photographs, which are
+  rarely both openly licensed and straight-on.
+- **Check moving things numerically.** Two sailing boats on a lane drawn by eye crossed a building. The fault was found only because one
+  screenshot happened to be taken from on board. Stepping the clock through a cycle and testing every position against the land mask takes seconds in the page.
+- **Apply a height clamp to the water as well as the ground.** Raising low ground to 0.7 m buried a lake whose surface was 0.3 m, and
+  the lake looked like a lawn.
