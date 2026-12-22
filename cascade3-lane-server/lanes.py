@@ -757,7 +757,7 @@ class Lanes:
                 # extra_groups always: left out, a lane keeps the supplementary groups of root
                 as_user = {"user": user, "group": user, "extra_groups": ["lanes"] if spec.get("team") else [],
                            "umask": 0o002 if spec.get("team") else 0o022}
-                if spec.get("agent") == "pi" or spec.get("team"):  # only pi has the team's mail and note tools
+                if spec.get("agent") == "pi":
                     cmd = ["pi", "--mode", "json", "--no-session", "-e", f"{EXT_DIR}/lane_ext.js",
                            "--provider", "lane", "--model", "nemotron-cascade-3",
                            "--thinking", thinking_level(spec.get("thinking", True)), "--tools", tools,
@@ -1193,7 +1193,7 @@ def front():
         jobs = [base | {"job_id": uuid.uuid4().hex[:12], "task": t}
                 for t in tasks for _ in range(max(1, min(attempts, 8)))]
         if team:
-            jobs = [j | {"team": jobs[0]["job_id"]} for j in jobs]
+            jobs = [j | {"team": jobs[0]["job_id"], "agent": "pi"} for j in jobs]  # only pi has the mail tools
         for j in jobs:
             await jobs_dict.put.aio(j["job_id"], queued_record(j))
         index = await jobs_dict.get.aio("__index__", default=[])
