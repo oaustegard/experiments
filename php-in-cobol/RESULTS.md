@@ -21,13 +21,13 @@ on a fresh set of PHP programs would change the reading of the gap.
    of 421 visible and 76 of 98 held out, arrays 552 of 569 and 120 of 142 <!-- @evidence[[results/measure-3aea108.json#heldout]] -->.
 2. The swarm's gain on class and generator tests partly carried over: 41% to 54% visible, 41% to 49%
    held out (862 to 1,128 of 2,104; 211 to 253 of 513) <!-- @evidence[[results/measure-3aea108.json#visible]] -->.
-   Before: `results/measure-a5fe8e7.json`; after: `results/measure-3aea108.json`.
+   (`results/measure-a5fe8e7.json` before, `results/measure-3aea108.json` after).
 3. Haiku wrote 49% of the lines, the larger model's foundation 19% and its four feature agents
    32% <!-- @evidence[[results/attribution.json#pct_feature_agents]] -->.
 4. No test names, expected-output lines or input strings from the tests appear in the COBOL, searched
    at commit a5fe8e7.
 5. A WebAssembly build can fail where the native one passes. Three such faults appeared (argument
-   evaluation order, a `config.h` variable, missing call arguments); see `wasm/` and METHODS.
+   evaluation order, a `config.h` variable, missing call arguments); see `wasm/build_wasm.py`, `wasm/build_deps.sh` and METHODS.
 
 ## Method
 
