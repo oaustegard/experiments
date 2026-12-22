@@ -43,12 +43,12 @@ past 2026-12-07, change the cut in the second line and relabel only the new turn
 - [x] **2. Persist the escalator's decisions.** Done in claude-code-mods d2eb9ac: a transcript row named
   `effort-escalator.decision` just before each rated prompt. Turns before that commit have to be replayed through Jev
   with `escalator_replay.py`.
-- [ ] **3. Local decision model for Claude Code Desktop (Oskar's question).** Route 1 is done: Qwen3.5-4B, untrained, picks
-  Jev's effort on 74.5% of 1,076 held-out turns (always routine: 62.2%; 0.8B: 68.7%) in 181 ms on a Mac. That is no faster
-  than Jev and differs on one turn in four, so the mod keeps Jev. Open:
-  - Compare WebGPU with MLX on the Mac (`local_mlx.py`; the native runner has to be running).
-  - Route 2: train on Jev's ratings (1,732 turns plus subagent prompts), as a LoRA on Qwen3.5-0.8B or on Ettin. Earlier Ettin
-    students of 644 turns barely beat the majority answer. Target: over 0.85 effort agreement on `local_prompts.py --split test`.
+- [ ] **3. Local decision model for Claude Code Desktop (Oskar's question).** Both routes are done. Untrained, Qwen3.5-4B
+  picks Jev's effort on 74.5% of 1,076 held-out turns; with a head trained on Jev's ratings, on 81.3% (always routine: 62.2%),
+  at about 196 ms on a Mac. The target was over 85%. Trained heads on 2B and 0.8B reach 75.8% and 72.7%, an Ettin-17m LoRA 68.8%.
+  The mod keeps Jev. Open:
+  - More of Jev's ratings for the 4B head, which was still improving at about 1,200 training turns.
+  - Compare WebGPU with MLX on the Mac (`local_mlx.py`; the native runner has to be running). A head is fitted to one runtime's logits.
   - Whether the local model's effort choices are as good as Jev's needs the judges' labels (about $17 to rebuild).
 - [x] **4. Long go-aheads at low against high, graded by hidden tests.** Done (`longtask_mine.py`, `longtask.py`,
   `longtask_guard.py`): low solved 19 of 20 and high 20 of 20, and low cost 26% less. Routine stays at low. Open: vaguer
