@@ -23,15 +23,15 @@ and 3 of 20 for FP8 running all 20 lanes at once. <!-- @evidence[[results/bench_
 
 The tasks' own checks had reported 13 of 20. <!-- @evidence[[results/bench_r4.json#score.passed]] -->
 In a browser, the game was broken in 7 of the passing lanes that edited it, <!-- @evidence[[results/verify.json#game_js_lanes_broken]] -->
-both whole-feature builds among them. The scores are also inflated: lanes could read the reference
+both whole-feature builds among them. Lanes could also read the reference
 solution on another branch. In round 3, 2 lanes did, <!-- @evidence[[results/ship.json#rounds.r3.read_solution]] -->
 and in round 4, 1 lane did and passed. <!-- @evidence[[results/ship.json#rounds.r4.read_and_passed]] -->
 
-A lane generated about 56.1 tokens per second <!-- @evidence[[results/bench_r4.json#score.lane_out_tok_s_mean]] -->
-and most ran out of time.
+Lanes generated about 56.1 tokens per second <!-- @evidence[[results/bench_r4.json#score.lane_out_tok_s_mean]] -->
+and most lanes timed out.
 
 What would change this: one completed run of `ship_task` (separate test, implement and review
-lanes, each implement lane held until the tests pass). Neither of its first two runs finished.
+lanes, each implement lane held until the tests pass). No run has finished.
 
 ## Findings
 
