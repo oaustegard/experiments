@@ -56,7 +56,7 @@ https://experiments.austegard.com/raven-first-flight/web/ : the live page (needs
 https://github.com/oaustegard/experiments/blob/main/raven-first-flight/RESULTS.md : full results, with a table of all 27 species
 https://github.com/oaustegard/experiments/blob/main/raven-first-flight/PREREG.md : the predictions
 https://doi.org/10.1371/journal.pbio.0050197 : Alerstam and colleagues 2007, the radar speeds
-VIDEO, a 42-second film without sound: generations 1, 5, 11, 21 and 160 on Earth, the best bird in slow motion, then Titan and Mars. For the writer: put the marker [[VIDEO]] on its own line, with a one-sentence caption after it.
+VIDEO, a 41-second film without sound: generations 1, 5, 11, 21 and 160 on Earth, the best bird in slow motion, then Titan and Mars. For the writer: put the marker [[VIDEO]] on its own line, with a one-sentence caption after it.
 HERO, an illustration of a raven leaving a sea cliff at sunrise, with three red flight lines that drop into the sea and one that carries to the raven. For the writer: put the marker [[HERO]] directly under the title and subtitle.
 
 ## Credits
