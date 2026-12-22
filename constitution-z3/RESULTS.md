@@ -27,8 +27,8 @@ which side wins in 11, <!-- @evidence[[results/summary.json#round1.resolved_in_t
 corrected, 18 <!-- @evidence[[results/summary.json#round2.pairs]] --> pairs remain: 6 still my error, 11 decided by the document and the
 same one open.
 
-This covers only rules that can be written as must, must not or may. Much of the document's handling of conflict is
-weighing, such as a person's welfare against their autonomy, and the test says nothing about that.
+Only must, must not and may rules are covered. Much conflict in the document is handled by
+weighing, which this cannot test.
 
 ## Findings
 
