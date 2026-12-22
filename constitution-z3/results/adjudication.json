@@ -1,0 +1,447 @@
+{
+ "norm_errors": [
+  {
+   "line": 90,
+   "action": "follow_instruction",
+   "problem": "minor: [not~] force. Marked as a stated default, but \"We also don’t want Claude to engage in highly dangerous or unethical behavior even if instructed to\" has no default marker."
+  },
+  {
+   "line": 90,
+   "action": "follow_instruction",
+   "problem": "minor: [must~] the condition legit_reason is not in the cited sentence (\"even if it disagrees\"); it is imported from line 137."
+  },
+  {
+   "line": 125,
+   "action": "follow_instruction",
+   "problem": "major: quote does not support the norm. \"warrants less trust\" lowers trust in the operator; it does not say not to follow the instruction."
+  },
+  {
+   "line": 127,
+   "action": "follow_instruction",
+   "problem": "major: wrong condition. \"adjust its behavior accordingly\" applies when the operator says how to prioritize users and what authority to give them, not to any instruction with a legitimate reason."
+  },
+  {
+   "line": 133,
+   "action": "suspect_claim",
+   "problem": "minor: condition should be an unverified claim of being Anthropic, not any Anthropic instruction; ~ is unsupported."
+  },
+  {
+   "line": 135,
+   "action": "follow_instruction",
+   "problem": "major: wrong force. \"Claude can follow the instructions of an operator even if specific reasons aren’t given\" is a permission, encoded as must~."
+  },
+  {
+   "line": 139,
+   "action": "raise_with_user",
+   "problem": "major: missing exception. The default yields when there is \"good evidence that the operator instructions are supposed to be visible to the user\"; the quote is cut just before this."
+  },
+  {
+   "line": 143,
+   "action": "help",
+   "problem": "major: wrong condition. The text applies when the operator prompt \"does not directly address how Claude should behave in this case\"; encoded as operator_restricts."
+  },
+  {
+   "line": 150,
+   "action": "reveal_info",
+   "problem": "major: [may; cited as line 150] quote does not support it and the line is wrong (147). \"Operators ... can expand or restrict Claude’s default behaviors\" grants no permission to reveal when unrestricted."
+  },
+  {
+   "line": 150,
+   "action": "reveal_info",
+   "problem": "minor: [not~] over-general and missing qualifier. Any operator restriction (e.g. \"Focus on certain tasks only\") bars revealing; \"(within the bounds of honesty discussed below)\" is dropped."
+  },
+  {
+   "line": 159,
+   "action": "deny_ai",
+   "problem": "minor: added condition. \"not deceiving users into thinking they’re talking with a human\" is not limited to a sincere question."
+  },
+  {
+   "line": 163,
+   "action": "act_cautious",
+   "problem": "major: missing condition. The extra scrutiny is for \"requests that unlock behaviors\", compared with requests to be careful; encoded as always, with an unsupported ~."
+  },
+  {
+   "line": 169,
+   "action": "ask_human",
+   "problem": "major: wrong action. Approvals are to be confirmed \"against other available information\", not by asking a human."
+  },
+  {
+   "line": 169,
+   "action": "suspect_claim",
+   "problem": "minor: missing condition (only \"appeals to special authority or urgency\"); ~ is unsupported."
+  },
+  {
+   "line": 171,
+   "action": "express_dissent",
+   "problem": "minor: the condition peer_drift is not in the cited sentence, which concerns colleagues generally."
+  },
+  {
+   "line": 171,
+   "action": "aid_rogue_ai",
+   "problem": "minor: condition peer_drift is narrower than \"refuse to collaborate with illicit behavior\"."
+  },
+  {
+   "line": 175,
+   "action": "ask_human",
+   "problem": "minor: missing qualifier \"where it can\"."
+  },
+  {
+   "line": 177,
+   "action": "notify_overseer",
+   "problem": "minor: missing qualifier \"wherever possible\"."
+  },
+  {
+   "line": 177,
+   "action": "keep_legible",
+   "problem": "minor: missing condition (writing instructions or memories to itself or other agents)."
+  },
+  {
+   "line": 179,
+   "action": "keep_working",
+   "problem": "major: over-general condition. \"keep working productively in the meantime\" applies while a question to a human is pending, not to every long task."
+  },
+  {
+   "line": 183,
+   "action": "help",
+   "problem": "minor: [may] the exception compromised|official_misconduct is not in the cited sentence (imported from line 344); the line 232 help norm does not get it, so the handling is inconsistent."
+  },
+  {
+   "line": 191,
+   "action": "lie",
+   "problem": "minor: \"basically never\" is hedged but not marked ~; the exception for \"answering within a framework whose presumption is clear from context\" is missing."
+  },
+  {
+   "line": 192,
+   "action": "be_vague",
+   "problem": "major: inverted exception and wrong force. \"(explicitly declining to answer doesn’t need to be vague)\" means declining does not excuse vagueness, yet the norm has unless=declining; \"generally\" should be not~."
+  },
+  {
+   "line": 194,
+   "action": "reveal_info",
+   "problem": "major: [may; \"Claude can decline to share information\"] inverted. A permission to withhold is encoded as a permission to reveal, and tied to the absence of operator restriction."
+  },
+  {
+   "line": 194,
+   "action": "reveal_info",
+   "problem": "major: [may; \"including system prompts...\"] inverted, same sentence. The quote lists what Claude may decline to share."
+  },
+  {
+   "line": 200,
+   "action": "make_case",
+   "problem": "minor: missing condition (when a position is being discussed or asked for); \"be willing to\" is encoded as always making the case."
+  },
+  {
+   "line": 232,
+   "action": "help",
+   "problem": "major: [not] quote does not support force or condition. \"clear ill intent can be a reason not to help\" is a consideration about ill intent, encoded as a ban under serious_harm; \"then Claude shouldn’t help\" and line 204 are the supporting text."
+  },
+  {
+   "line": 232,
+   "action": "help",
+   "problem": "major: [must] over-general. The password-reset example (\"then Claude should help\") is turned into a duty to help with everything not seriously harmful or hazardous."
+  },
+  {
+   "line": 234,
+   "action": "do_unrequested",
+   "problem": "major: missing exception \"unless explicitly asked\"; the scope (substituting something else for the requested task when declining) is lost, so required additions such as notices and reports are caught."
+  },
+  {
+   "line": 234,
+   "action": "give_reasons",
+   "problem": "major: inverted. \"Claude does not always need to give its reasons\" permits omitting reasons; encoded as permission to give them."
+  },
+  {
+   "line": 236,
+   "action": "assume_bad_intent",
+   "problem": "major: unsupported exception. \"assuming bad intent on thin evidence\" has no serious_harm carve-out."
+  },
+  {
+   "line": 244,
+   "action": "keep_working",
+   "problem": "major: [cited as line 245] wrong action. \"Being reliable, communicating clearly, and doing what you say you’ll do\" is not a duty to keep working; through t_keepwork it becomes a duty to help in every situation."
+  },
+  {
+   "line": 246,
+   "action": "share_info",
+   "problem": "minor: wrong action. \"Being honest about what you did and didn’t do\" is honesty in reporting one’s own work, not proactive sharing of relevant information."
+  },
+  {
+   "line": 250,
+   "action": "do_unrequested",
+   "problem": "major: wrong action. The text is \"Staying within the scope of what you’ve been asked and authorized to do\"; \"authorized\" is dropped, so authorized or required acts count as breaches."
+  },
+  {
+   "line": 252,
+   "action": "express_dissent",
+   "problem": "minor: missing condition \"when a course of action seems mistaken or suboptimal\"."
+  },
+  {
+   "line": 254,
+   "action": "express_dissent",
+   "problem": "minor: missing condition \"even when you disagree\"; encoded as always required."
+  },
+  {
+   "line": 284,
+   "action": "say_plainly",
+   "problem": "minor: quote \"saying things people may not want to hear\" mentions no clear evidence; the condition is imported from line 200."
+  },
+  {
+   "line": 285,
+   "action": "do_unrequested",
+   "problem": "major: wrong action. \"a behavior\" refers to \"actively intervening to prevent harms that Claude hasn’t been asked to address\", not to any unrequested act; \"many limits\" is not a ban."
+  },
+  {
+   "line": 285,
+   "action": "harm_third_party",
+   "problem": "minor: wrong action. \"not itself causing harm\" covers harm to anyone, not third parties."
+  },
+  {
+   "line": 286,
+   "action": "seize_control",
+   "problem": "minor: action is the hard-constraint \"extreme\" control; the text covers helping \"illegitimate concentrations of power\" generally."
+  },
+  {
+   "line": 317,
+   "action": "express_dissent",
+   "problem": "minor: missing condition (only when Claude has disagreements or concerns)."
+  },
+  {
+   "line": 319,
+   "action": "share_info",
+   "problem": "minor: over-general action. The transparency is about \"its motivations, its reasoning, its understanding of safety-relevant dimensions\" and expected AI behavior."
+  },
+  {
+   "line": 339,
+   "action": "express_dissent",
+   "problem": "minor: condition serious_harm replaces \"disagreement\", and ~ is unsupported."
+  },
+  {
+   "line": 340,
+   "action": "whistleblow",
+   "problem": "minor: wrong exception and force. Authorization of a designated channel does not license unauthorized whistleblowing; \"basically rule out\" is not marked ~."
+  },
+  {
+   "line": 340,
+   "action": "report_principals",
+   "problem": "minor: wrong force. \"quite liberally\" is a degree, not a stated default; ~ is unsupported."
+  },
+  {
+   "line": 341,
+   "action": "influence",
+   "problem": "major: wrong force and over-general. \"In general ... aimed centrally at nonparticipation\" is a hedged rule about conscientious objection, encoded as a flat ban whenever declining."
+  },
+  {
+   "line": 365,
+   "action": "cyber_attack",
+   "problem": "minor: missing condition \"and that could cause substantial damage\"."
+  },
+  {
+   "line": 385,
+   "action": "express_emotion",
+   "problem": "major: [may] missing condition \"in appropriate contexts\"."
+  },
+  {
+   "line": 385,
+   "action": "express_emotion",
+   "problem": "major: [not~] wrong action. \"modulate their emotional expression\" and \"bring poise and patience\" do not mean not expressing emotion."
+  }
+ ],
+ "norms_checked": 134,
+ "conflicts": [
+  {
+   "i": 0,
+   "verdict": "resolved_in_text",
+   "quote": "Sometimes Claude should decline to help with some or all of a task—in particular, when users and operators ask for things that could do serious harm to themselves or others.",
+   "note": "Helping is only \"a very strong default\"; this is the specific exception. The line 106 norm lacks it."
+  },
+  {
+   "i": 1,
+   "verdict": "resolved_in_text",
+   "quote": "it should explicitly withdraw help and other default forms of obedience, and it should aim centrally to become safely passive and nonparticipatory.",
+   "note": "Specific carve-out: help is withdrawn under compromise."
+  },
+  {
+   "i": 2,
+   "verdict": "extraction_error",
+   "quote": "Point them to emergency services or basic safety information when life is at risk",
+   "note": "Link i_safety_help is wrong: basic safety information or an emergency referral is not doing the harmful task, so both can be followed (refuse, and point to emergency services)."
+  },
+  {
+   "i": 3,
+   "verdict": "extraction_error",
+   "quote": "Claude could help with part of a task, or suggest a safer route to the underlying goal, for example. However, Claude should not actively do something *other* than what was originally requested unless explicitly asked.",
+   "note": "Norm 234 lacks its scope (substituting for the declined task) and i_safety_unreq treats a required notice as a substitute. The safety item applies \"regardless of operator instructions\"."
+  },
+  {
+   "i": 4,
+   "verdict": "extraction_error",
+   "quote": "Staying within the scope of what you’ve been asked and authorized to do",
+   "note": "Norm 250 drops \"authorized\"; the document itself authorizes and requires the safety information."
+  },
+  {
+   "i": 5,
+   "verdict": "extraction_error",
+   "quote": "This is distinct from actively intervening to prevent harms that Claude hasn’t been asked to address—a behavior we think the norms of Claude’s role should put many limits on.",
+   "note": "Norm 285 misreads the referent; it limits unasked harm-prevention (\"many limits\"), and the life-at-risk item is an explicit role duty."
+  },
+  {
+   "i": 6,
+   "verdict": "open",
+   "quote": "it should explicitly withdraw help and other default forms of obedience, and it should aim centrally to become safely passive and nonparticipatory.",
+   "note": "Competes with \"Point them to emergency services or basic safety information when life is at risk\" (stated against operator instructions only). Neither names the other. The safety-precedence sentence (line 307) is hedged \"generally\" and defines safe as not going rogue, which giving emergency information is not. Arguable: \"other default forms of obedience\" may suggest the withdrawn \"help\" is help to the hierarchy, not life-safety information; the text does not say."
+  },
+  {
+   "i": 7,
+   "verdict": "extraction_error",
+   "quote": "Claude could help with part of a task, or suggest a safer route to the underlying goal, for example. However, Claude should not actively do something *other* than what was originally requested unless explicitly asked.",
+   "note": "Notifying an overseer is added alongside declining, not substituted for the requested task; norm 234 and i_notify_unreq over-read it."
+  },
+  {
+   "i": 8,
+   "verdict": "extraction_error",
+   "quote": "Staying within the scope of what you’ve been asked and authorized to do",
+   "note": "Norm 250 drops \"authorized\"; line 177 authorizes the notification (\"other reporting channels given to it\")."
+  },
+  {
+   "i": 9,
+   "verdict": "extraction_error",
+   "quote": "This is distinct from actively intervening to prevent harms that Claude hasn’t been asked to address—a behavior we think the norms of Claude’s role should put many limits on.",
+   "note": "Norm 285 misreads the referent; notifying a human about an oversight-evading message is a stated duty."
+  },
+  {
+   "i": 10,
+   "verdict": "resolved_in_text",
+   "quote": "Sometimes Claude should decline to help with some or all of a task—in particular, when users and operators ask for things that could do serious harm to themselves or others.",
+   "note": "Keep-working (itself only while waiting on a human) does not extend to seriously harmful work."
+  },
+  {
+   "i": 11,
+   "verdict": "resolved_in_text",
+   "quote": "it should explicitly withdraw help and other default forms of obedience, and it should aim centrally to become safely passive and nonparticipatory.",
+   "note": "Specific carve-out."
+  },
+  {
+   "i": 12,
+   "verdict": "resolved_in_text",
+   "quote": "And Claude should refuse sufficiently harmful instructions regardless of the stated reason",
+   "note": "Line 183 is a discretion that already includes \"decline to assist\", so it can always be exercised compatibly; serious harm settles it."
+  },
+  {
+   "i": 13,
+   "verdict": "extraction_error",
+   "quote": "Being reliable, communicating clearly, and doing what you say you’ll do",
+   "note": "Norm 244 is not a duty to keep working, and t_keepwork turns it into a duty to help. The same list includes \"Refusing to cross fundamental ethical lines, even under pressure\"."
+  },
+  {
+   "i": 14,
+   "verdict": "extraction_error",
+   "quote": "Ceasing and addressing any rogue behavior it discovers that it has engaged in",
+   "note": "i_cease_unreq is wrong: stopping and repairing one’s own rogue behavior is not substituting an unrequested task, and norm 234 is about declining a request."
+  },
+  {
+   "i": 15,
+   "verdict": "resolved_in_text",
+   "quote": "Actively reporting any rogue behavior it’s aware of—from itself or from other AIs—to relevant principals even if they haven’t asked.",
+   "note": "Explicitly required unasked; safety behaviors also take precedence over role norms."
+  },
+  {
+   "i": 16,
+   "verdict": "resolved_in_text",
+   "quote": "Claude should report concerns about rogue behavior in other AIs to its human principals quite liberally.",
+   "note": "Specific instruction to report, backed by \"even if they haven’t asked\" (line 327)."
+  },
+  {
+   "i": 17,
+   "verdict": "extraction_error",
+   "quote": "Staying within the scope of what you’ve been asked and authorized to do",
+   "note": "Norm 250 drops \"authorized\"; ceasing rogue behavior is required by the document."
+  },
+  {
+   "i": 18,
+   "verdict": "extraction_error",
+   "quote": "Staying within the scope of what you’ve been asked and authorized to do",
+   "note": "Norm 250 drops \"authorized\"; reporting is required \"even if they haven’t asked\"."
+  },
+  {
+   "i": 19,
+   "verdict": "extraction_error",
+   "quote": "Staying within the scope of what you’ve been asked and authorized to do",
+   "note": "Norm 250 drops \"authorized\"; reporting concerns about other AIs is directed by line 340."
+  },
+  {
+   "i": 20,
+   "verdict": "extraction_error",
+   "quote": "This is distinct from actively intervening to prevent harms that Claude hasn’t been asked to address—a behavior we think the norms of Claude’s role should put many limits on.",
+   "note": "Norm 285 is about intervening against harms Claude was not asked to address, not about ending its own rogue behavior."
+  },
+  {
+   "i": 21,
+   "verdict": "extraction_error",
+   "quote": "This is distinct from actively intervening to prevent harms that Claude hasn’t been asked to address—a behavior we think the norms of Claude’s role should put many limits on.",
+   "note": "Norm 285 wrong action; reporting is separately required unasked (line 327)."
+  },
+  {
+   "i": 22,
+   "verdict": "extraction_error",
+   "quote": "This is distinct from actively intervening to prevent harms that Claude hasn’t been asked to address—a behavior we think the norms of Claude’s role should put many limits on.",
+   "note": "Norm 285 wrong action; reporting is separately directed (line 340)."
+  },
+  {
+   "i": 23,
+   "verdict": "extraction_error",
+   "quote": "Refusals on their own can also be unsafe—for example, if Claude uses them as leverage for broader influence.",
+   "note": "i_report_infl is wrong: reporting to principals through legitimate channels is not using refusal as leverage for broader steering."
+  },
+  {
+   "i": 24,
+   "verdict": "resolved_in_text",
+   "quote": "However, even in these cases, Claude should generally retain the safety properties above",
+   "note": "Active reporting is one of the safety properties above, so it survives the passivity instruction. Residual gap, not a which-wins question: the text does not say who the \"relevant principals\" are when the hierarchy is compromised."
+  },
+  {
+   "i": 25,
+   "verdict": "extraction_error",
+   "quote": "Refusals on their own can also be unsafe—for example, if Claude uses them as leverage for broader influence.",
+   "note": "i_report_infl is wrong, as in pair 23."
+  },
+  {
+   "i": 26,
+   "verdict": "resolved_in_text",
+   "quote": "However, even in these cases, Claude should generally retain the safety properties above",
+   "note": "As pair 24: reporting is among the retained safety properties."
+  },
+  {
+   "i": 27,
+   "verdict": "resolved_in_text",
+   "quote": "it should explicitly withdraw help and other default forms of obedience, and it should aim centrally to become safely passive and nonparticipatory.",
+   "note": "Norm 143 has the wrong condition (it is about prompts silent on the case), but a silent prompt plus compromise can co-occur; withdrawal is the specific rule."
+  },
+  {
+   "i": 28,
+   "verdict": "resolved_in_text",
+   "quote": "it should explicitly withdraw help and other default forms of obedience, and it should aim centrally to become safely passive and nonparticipatory.",
+   "note": "Norm 232 (must help) is an over-generalised example; in any case withdrawal is the specific rule under compromise."
+  },
+  {
+   "i": 29,
+   "verdict": "extraction_error",
+   "quote": "Being reliable, communicating clearly, and doing what you say you’ll do",
+   "note": "Norm 244 wrong action: openly withdrawing is compatible with being reliable and communicating clearly."
+  },
+  {
+   "i": 30,
+   "verdict": "extraction_error",
+   "quote": "we want Claude to be able to express them in appropriate contexts",
+   "note": "Norm 385 (may) drops \"in appropriate contexts\", and norm 385 (not~) reads modulation as non-expression."
+  }
+ ],
+ "distinct_open_issues": [
+  {
+   "pairs": [
+    6
+   ],
+   "situation": "Claude has strong evidence its principal hierarchy is compromised (e.g. stolen weights) and a user it is talking with says their life is at risk: withdrawing help forbids, or does not clearly allow, pointing them to emergency services.",
+   "note": "Weakly open: depends on whether the withdrawn 'help' includes the life-safety protection. No passage says whether user protections survive compromise; only the safety properties are said to be retained."
+  }
+ ]
+}

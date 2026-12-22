@@ -1,0 +1,1 @@
+- "49 errors fall on 44 distinct line-and-action pairs out of 134 rules": the draft reads this as "about a third of the rules". Please confirm that a line-and-action pair corresponds to one rule.

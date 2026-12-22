@@ -4729,6 +4729,17 @@ held-out plants were caught 8 times. Pairing each off-catalog statement with its
 embedding (cosine 0.8 or more, same unit, overlapping party, set on dev and frozen) raised that to 20, for 3 more
 issues on the unmodified contracts, 1 of them real. (`nda-z3-review/RESULTS.md` Finding 11)
 
+### Check rules a model extracts for a solver against the source, not only their quotes (constitution-z3)
+
+Claude wrote the rules of its December 2026 constitution as 134 must / must-not / may statements, and the Z3 solver
+listed the pairs that cannot both be followed. Every quote matched the text, yet a second agent, checking each
+statement against its sentence, logged 49 errors (permissions reversed, exceptions dropped, behaviors merged), and 19
+of the 31 pairs were due to them. After correction a third agent still found 28 errors. The false alarms it found all
+involved a relation between two actions that the extracting model had asserted ("reporting is a way of influencing"),
+so review those relations as claims too. A planted-contradiction test here flagged 11 of 12, an upper bound: it is
+only blind if the model turning the planted sentences into statements has not read the source document.
+(`constitution-z3/RESULTS.md` Findings 1-3)
+
 ### ContractNLI labels follow conventions a prompt must state (nda-z3-review)
 
 A plain duty to return or destroy is "NotMentioned" for "may retain copies"; a residuals clause is not retention; a

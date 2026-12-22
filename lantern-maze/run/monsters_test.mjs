@@ -90,6 +90,22 @@ for (let s = 1; s <= 10; s++) {
   ok(d[ms[0].k] < 5, `chase went from 5 to ${d[ms[0].k]}`);
 }
 
+// a monster in the player's cell stays there, reaches a player in its corner, and walks on from the centre
+{
+  const { maze, R } = level(2, 5), c = maze.cell;
+  const k = MON.exitCell(maze), mid = { x: ((k % maze.n) + 0.5) * c, y: (Math.floor(k / maze.n) + 0.5) * c };
+  const player = { x: mid.x + 0.35 * c, y: mid.y + 0.35 * c }, ms = MON.makeMonsters(maze, [k]);
+  for (let i = 0; i < 40; i++) MON.stepMonsters(ms, maze, k, [0], 0.05, 4, R, player);
+  ok(Math.hypot(ms[0].x - player.x, ms[0].y - player.y) < 0.05 * c, "reaches the player in the corner");
+  let last = { x: ms[0].x, y: ms[0].y }, jump = 0;
+  for (let i = 0; i < 40; i++) {
+    MON.stepMonsters(ms, maze, 0, [0], 0.05, 4, R, { x: c / 2, y: c / 2 });
+    jump = Math.max(jump, Math.hypot(ms[0].x - last.x, ms[0].y - last.y) / c);
+    last = { x: ms[0].x, y: ms[0].y };
+  }
+  ok(jump <= 0.05 * 0.9 + 1e-9, `no jump when the player leaves (${jump.toFixed(3)} cells)`);
+}
+
 // 5. contact and pits cost a life and send the player back to the start
 {
   const { maze, monsters, pits } = level(2, 5);

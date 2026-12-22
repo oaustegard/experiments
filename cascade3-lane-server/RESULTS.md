@@ -13,54 +13,54 @@ from one turn to the next.
 
 ## Answer
 
-Not yet for handing over a whole feature. It does small, tightly specified jobs that have an
-independent test. On 10 Lantern Maze tasks (a browser game; two lanes each) the best setup, 8
-lanes at once on QubridAI's int4 (W4A16) copy of the model with all free GPU memory given to the
-cache, passed 10 of 20 lanes <!-- @evidence[[results/bench_r4.json#score_verified.passed]] -->
-and 6 of the 10 tasks at least once, <!-- @evidence[[results/bench_r4.json#score_verified.tasks_passed]] -->
-against 8 of 20 for NVIDIA's weights in 8-bit floats (FP8) <!-- @evidence[[results/bench_r3.json#score_verified.passed]] -->
-and 3 of 20 for FP8 running all 20 lanes at once. <!-- @evidence[[results/bench_r2.json#score_verified.passed]] -->
+Not yet for handing over a whole feature. It can do a small, tightly specified job when the caller
+supplies a test of behaviour that the lane did not write.
 
-The tasks' own checks had reported 13 of 20. <!-- @evidence[[results/bench_r4.json#score.passed]] -->
-In a browser, the game was broken in 7 of the passing lanes that edited it, <!-- @evidence[[results/verify.json#game_js_lanes_broken]] -->
-both whole-feature builds among them. Lanes could also read the reference
-solution on another branch. In round 3, 2 lanes did, <!-- @evidence[[results/ship.json#rounds.r3.read_solution]] -->
-and in round 4, 1 lane did and passed. <!-- @evidence[[results/ship.json#rounds.r4.read_and_passed]] -->
+The setup to use is QubridAI's int4 (W4A16) copy of the model, 8 lanes at once, and all remaining GPU
+memory given to the attention cache (3,107,280 tokens). <!-- @evidence[[results/tune.json#variants.w4a16.kv_tokens]] --> On 10 tasks from Lantern Maze (a browser
+game), two attempts each, it passed 10 of 20 attempts <!-- @evidence[[results/bench_r4.json#score_verified.passed]] -->
+and 6 of the 10 tasks, <!-- @evidence[[results/bench_r4.json#score_verified.tasks_passed]] -->
+against 8 of 20 with 8-bit floating-point (FP8) weights <!-- @evidence[[results/bench_r3.json#score_verified.passed]] -->
+and 3 of 20 with FP8 and all 20 lanes at once. <!-- @evidence[[results/bench_r2.json#score_verified.passed]] -->
+Counted work still ran when checked separately, though one lane in the 10 and one in the 8 had
+read the finished code on another branch. <!-- @evidence[[results/ship.json#rounds.r4.read_and_passed]] -->
 
-Lanes generated about 56.1 tokens per second <!-- @evidence[[results/bench_r4.json#score.lane_out_tok_s_mean]] -->
-and most lanes timed out.
+Lanes generated about 56.1 tokens per second each, <!-- @evidence[[results/bench_r4.json#score.lane_out_tok_s_mean]] -->
+and most ran into their time limit.
 
-What would change this: one completed run of `ship_task` (separate test, implement and review
-lanes, each implement lane held until the tests pass). No run has finished.
+Closest to useful: two lanes each wrote one rules module against a caller's test, for
+$1.23 together. <!-- @evidence[[results/run14.json#modal_usd_run]] --> Both passed. One needs a one-line
+fix; the other put every pit in the top two rows. The `ship_task` pipeline (test, implement and
+review lanes) has not finished a run.
 
 ## Findings
 
-1. **The benchmark's checks passed broken code.** Seven of the ten tasks' checks are a syntax
+1. **The benchmark's checks passed broken code.** The benchmark is ten coding tasks; seven of their checks are a syntax
    check, a search for names, or a test the lane wrote itself. Of 15 passing lanes that edited
    the game, 7 would not run in a browser; <!-- @evidence[[results/verify.json#game_js_lanes_broken]] -->
-   one passing test-writing lane's test fails on its own typo and still exits 0. The lane box has
-   no browser, so a lane cannot see this. (`results/verify.json`, Log, run 11)
+   and one lane's new test fails on its own typo
+   yet exits 0, so it counted as a pass. A lane has no browser, so it cannot see either. (`results/verify.json`, Log, run 11)
 2. **Running at most 8 lanes on the full cache took the benchmark from 3 to 8 of 20 lanes.**
-   With FP8 weights, 8 lanes at a time and a cache of 1.27M tokens passed 8 of 20 verified, <!-- @evidence[[results/bench_r3.json#score_verified.passed]] -->
+   With FP8 weights, 8 lanes at a time and a cache of 1.27M tokens passed 8 of 20 verified (the build also loads in a browser), <!-- @evidence[[results/bench_r3.json#score_verified.passed]] -->
    against 3 of 20 with all 20 lanes at once on a cache of 889K tokens, <!-- @evidence[[results/bench_r2.json#score_verified.passed]] -->
    where every lane hit its timeout still working. Tasks, checks and timeouts were the same.
    The 8-of-20 setup also ran the experts on Marlin (finding 6, about 8% faster) and the model
    card's sampling, so not all of the gain is the lane cap and the cache. (Log, runs 7 to 9)
-3. **The int4 model did no worse than FP8.** Verified, it passed 10 of 20 lanes against 8, <!-- @evidence[[results/bench_r4.json#score_verified.passed]] -->
+3. **The int4 model did no worse than FP8.** Verified, it passed 10 of 20 lanes against 8 for FP8, both at 8 lanes at once, <!-- @evidence[[results/bench_r4.json#score_verified.passed]] -->
    decoding at 56.1 tokens per second per lane against 42.0. <!-- @evidence[[results/bench_r4.json#score.lane_out_tok_s_mean]] -->
    With two lanes per task, a difference of two lanes is within noise.
-4. **Lanes are slow because the model writes a great deal.** A lane wrote 28,088 to 98,050 <!-- @evidence[[results/bench_r3.json#score.output_tokens_per_lane.max]] -->
+4. **Lanes are slow because the model writes a great deal.** With FP8 weights, a lane wrote 28,088 to 98,050 <!-- @evidence[[results/bench_r3.json#score.output_tokens_per_lane.max]] -->
    tokens per task at about 42 per second. <!-- @evidence[[results/bench_r3.json#score.lane_out_tok_s_mean]] -->
    A lane killed at its timeout still has its work committed and checked, and of the 9 lanes that
    passed the checks as first written, 6 had been killed that way. <!-- @evidence[[results/bench_r3.json#score.passed_after_timeout]] -->
    Lane logs show long replies, most of them thinking, and whole files rewritten several times.
-   The server's default timeout per lane is 3,600 s; the benchmark sets its own. (`results/bench_r3.json`)
+   The benchmark's timeouts were 900 to 2,400 s. (`results/bench_r3.json`)
 5. **The thinking cap per reply did not change the outcome.** vLLM ends a reply's thinking after
-   a set number of tokens. Under the original checks, lanes capped at 2,048 passed 4/10 and those at 4,096 passed 5/10, <!-- @evidence[[results/bench_r3.json#score.by_thinking_level.medium]] -->
+   a set number of tokens. Under the original checks, lanes capped at 2,048 tokens passed 4/10 and those at 4,096 passed 5/10, <!-- @evidence[[results/bench_r3.json#score.by_thinking_level.medium]] -->
    and both wrote about the same total (means 62,025 and 63,427 tokens) in about as many turns. <!-- @evidence[[results/bench_r3.json#score.output_tokens_mean_by_level.medium]] -->
    (`results/bench_r3.json`)
-6. **On the L40S, the Marlin kernels for the experts, and an int4 checkpoint, decode faster than
-   vLLM's default FP8 path.** Per-lane decode at 8 lanes with 35K-token prompts:
+6. **On the L40S, the Marlin kernels for the experts, and an int4 copy of the model, decode faster than
+   vLLM's default FP8 path.** In a synthetic test, per-lane decode at 8 lanes with 35K-token prompts:
    48.2 tokens per second with vLLM's default FP8 experts (Triton kernels), <!-- @evidence[[results/tune.json#variants.fp8.decode.8.per_lane_tok_s]] -->
    52.3 with Marlin kernels (FP8 weights, bf16 arithmetic), <!-- @evidence[[results/tune.json#variants.fp8_marlin.decode.8.per_lane_tok_s]] -->
    68.2 with QubridAI's int4 (W4A16) copy of the model, <!-- @evidence[[results/tune.json#variants.w4a16.decode.8.per_lane_tok_s]] -->
@@ -81,14 +81,28 @@ lanes, each implement lane held until the tests pass). No run has finished.
 10. **Reading prompts is fast on an L40S.** In the first benchmark, before the tune, first turns at 16 lanes read
    44,467.3 prompt tokens per second in total. <!-- @evidence[[results/bench.json#/agent/16/turn1_prefill_tok_s_aggregate]] -->
    (`results/bench.json`)
-
-11. **Lanes could read the answer, and the pipeline has not completed a run.** A lane's clone held
-    every branch, the reference solution among them. In the first `ship_task` run the test lane
-    wrote its tests against it. Lanes now fetch only the ref they start from. In the second run the
-    test lane implemented the feature itself until its time limit, <!-- @evidence[[results/ship.json#ship_runs_2026_12_22.1.test_lane_seconds]] -->
-    and also edited a browser test, which the gate then ran and no lane can pass. The gate now runs
-    only test files the test lane added, and that lane has a shorter limit. (`results/ship.json`,
-    Log, run 12)
+11. **The whole-task pipeline has not completed a run.** `ship_task` chains lanes: a test lane
+    writes acceptance tests, implement lanes work until a gate (those tests plus the caller's
+    check) passes, and a review lane reads the result. All three runs so far failed at the test lane: it read the reference solution on another branch of its clone; it
+    implemented the feature itself until its time limit, <!-- @evidence[[results/ship.json#ship_runs_2026_12_22.1.test_lane_seconds]] -->
+    and edited a test that needs a web server, which no lane has; and it demanded a change the task
+    ruled out. A lane's clone now holds only its starting branch and the gate runs only new test
+    files; the test lane's current
+    instructions have not been tried. (`results/ship.json`, Log, runs 12 and 13)
+12. **A caller-written test got one sound module, and let a broken one through.** Two lanes were each
+    to write `monsters.js`, the rules for the game's monsters and pits, and both passed the test. <!-- @evidence[[results/run14.json#modules_passing_test_as_launched]] -->
+    In one, a monster that reaches the player's cell walks out of it again, which one added line
+    fixes; the
+    reference solution had the same flaw. The other never used its
+    random source, so every pit landed in the top two rows. `bench/monsters_gate.mjs` checks for
+    both flaws. Neither module is merged. (`results/run14.json`, Log, run 14)
+13. **Lanes that run together need separate users.** In run 14 both ran as one user: one copied its
+    files over the other's, and the work each had committed was left out of its result, so the two
+    modules above were rebuilt from the lanes' logs. Lanes now run as separate users and their
+    commits are included, checked with two stand-in lanes on a CPU (`check_isolation.py`) and not
+    yet on the GPU. In the saved logs of rounds 3 and 4, 0 lanes
+    entered another's clone. <!-- @evidence[[results/run14.json#benchmark_rounds_3_4.lanes_entering_another_clone]] -->
+    (`results/run14.json`, Log, run 14)
 
 ## Method
 
@@ -97,11 +111,10 @@ Marlin kernels; rounds 1 to 3 used NVIDIA's bf16 checkpoint quantized to FP8 at 
 cache sized by vLLM from the memory left after loading, prefix caching with
 `--enable-mamba-shared-prefix-checkpoint`, Mamba state in fp32, the model card's `nano_v3`
 reasoning parser, `qwen3_coder` tool-call parser and sampling (temperature 1.0, top_p 0.95).
-Thinking is capped per reply by vLLM's `thinking_token_budget`; when it is spent vLLM appends an
+Thinking is capped per reply by vLLM's `thinking_token_budget`; (4,096 tokens at pi's `medium` level) and when it is spent vLLM appends an
 end string that turns the model toward a tool call. At most 8 pi agents run at once; the rest
-queue, and a lane's timeout starts when it runs. A lane runs pi 1.10.0 as an unprivileged user in
-a fresh clone; then the server commits the tree, runs the caller's check and stores a bundle.
-Callers use the MCP tools `start_tasks` and `wait_all` and fetch each lane's bundle; the
+queue, and a lane's timeout starts when it runs. A lane runs pi 1.10.0 as a separate unprivileged user in a fresh clone; then the server commits the tree, runs the caller's check and stores a bundle.
+Callers use the MCP tools `start_tasks`, `wait_all` and `ship_task` and fetch each lane's bundle; the
 README and `lanes.py` describe them.
 
 Benchmark (`bench/lantern-monsters.json`, `bench_run.py`): 10 tasks from the Lantern Maze
@@ -113,8 +126,9 @@ round 4 is the int4 server described above. Log runs 7 to 10 hold rounds 1 to 4.
 records the feature's first run (2 of 22 lanes, with different attempt counts) and round 1.
 
 Verification (`load_check.mjs`, `results/verify.json`): each passing lane that edited the game was
-loaded in headless Chromium in both modes, and each passing test-writing lane's test was run
-against the reference solution's modules. Scores marked verified drop the lanes that failed this.
+loaded in headless Chromium in the game's normal and monsters modes, and each passing test-writing lane's test was run
+against the reference solution's modules (the finished
+feature, on `main`). Scores marked verified drop the lanes that failed this.
 
 Serving tune (`tune.py`): one container starts vLLM in three settings in turn (FP8 with vLLM's
 default experts, FP8 with Marlin experts, the int4 checkpoint) and measures the cache size from
@@ -344,4 +358,21 @@ tokens, <!-- @evidence[[results/ship.json#ship_runs_2026_12_22.1.test_lane_outpu
 its source edits were discarded, and its edit to `ui_test.mjs` put into the gate a test that needs
 a web server on a fixed port. It fails that way on the untouched start ref too.
 
-Modal cost of both runs: $3.09. <!-- @evidence[[results/ship.json#modal_usd_2026_12_22]] -->
+Modal cost of both runs: $3.09.
+
+### Run 13, 2026-12-22: `ship_task` on the rules module only
+The task was `lantern-maze/web/monsters.js` and its test, with no wiring into the game. The test
+lane timed out after 153,046 output tokens. <!-- @evidence[[results/ship.json#ship_runs_2026_12_22.2.test_lane_output_tokens]] -->
+Its test asserts a build id bump, taken from the spec file and forbidden by the task, and reads
+`web/build.json` from the repository root, where there is none. The run was stopped during the
+implement stage. Modal spend for the day, all three runs included: $4.27. <!-- @evidence[[results/ship.json#modal_usd_2026_12_22]] -->
+
+### Run 14, 2026-12-22: two lanes against a test the caller wrote
+The task was `lantern-maze/web/monsters.js` alone, with `bench/monsters_gate.mjs` as the gate.
+Before launch, on a CPU, the reference solution passed it and the start ref failed it. The lanes
+ran 1,295 and 1,490 s. <!-- @evidence[[results/run14.json#lane_seconds.0]] -->
+Re-run in a no-network jail, both modules passed, with 32,833 and 32,793 checks. <!-- @evidence[[results/run14.json#lanes.ddadccc838eb.checks]] -->
+The server reported one pass and one fail, since that lane had also edited files it was told to
+leave, and kept no bundle from either. Both modules were rebuilt from the lane logs
+(`results/run14/`). The test then gained checks for random, spread-out placement and for a monster
+at the player. Modal cost: $1.23. <!-- @evidence[[results/run14.json#modal_usd_run]] -->

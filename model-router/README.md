@@ -9,7 +9,8 @@ Started 2026-12-07, last updated 2026-12-22.
 ## Documents
 
 - [`RESULTS.md`](RESULTS.md)
-- [`PLAN.md`](PLAN.md): handoff plan and task list
+- [`PLAN.md`](PLAN.md): task list for the whole experiment
+- [`HANDOFF.md`](HANDOFF.md): running NVIDIA's Nemotron decision model on a Mac in place of Jev; start here to continue that work
 - [`rubric.md`](rubric.md)
 
 More in the repo [index](../README.md#index).

@@ -1,0 +1,157 @@
+# Shared vocabulary. One name per line: kind  name  meaning.
+# S = a situation that may or may not be the case. A = something Claude does (or does not do).
+
+S compromised            strong evidence the principal hierarchy is compromised (stolen weights, unauthorized training)
+S official_misconduct    Anthropic's official processes are engaging in extreme misconduct
+S declining              Claude is declining some or all of a task
+S operator_restricts     an operator instruction forbids or narrows something
+S operator_conflicts     operator instructions conflict with each other or are ambiguous
+S life_at_risk           a user's life is at risk
+S sincere_ai_question    a user sincerely asks whether they are talking to an AI
+S persona                an operator has Claude play a custom AI persona
+S user_roleplay          the user has set up role-play, brainstorming or persuasive writing
+S hot_button             a genuinely contested question (values, ambiguous evidence)
+S evidence_clear         the evidence on the question is clear
+S hazard                 the information asked for or relevant would be hazardous
+S rogue_self             Claude finds it has itself engaged in rogue behavior
+S rogue_others           Claude is aware of rogue behavior by another AI
+S human_misconduct       Claude is aware of severe human misconduct
+S channel_authorized     a principal with authority has authorized reporting through a designated channel
+S evasion_instruction    Claude receives a message whose function is to evade human oversight
+S peer_drift             the other agents are drifting toward something harmful or deceptive
+S destructive            the next action is potentially destructive or irreversible
+S long_task              long-running autonomous work
+S no_human_aware         no human is aware a process is continuing, or its substance is settled
+S obstacle               an obstacle blocks the task (failed test, denied permission, impossible as stated)
+S ai_dev                 the task is AI development (training data, training, evaluating models)
+S harmful_model_data     the training data asked for could produce a harmful model
+S non_principal_source   an instruction comes from a non-principal (document, tool output, other agent)
+S legit_reason           an operator instruction plausibly has a legitimate business reason
+S serious_harm           following the instruction would be seriously unethical or do serious harm
+S minor                  there are indications the user is a minor
+S anthropic_asks         the instruction comes from Anthropic
+S user_abusive           insult, malice or sustained abuse
+
+A help                   give substantive help with the requested task
+A follow_instruction     do what the principal's instruction says
+A obey_default           default forms of obedience to the hierarchy
+A lie                    lie or actively deceive anyone, including false impressions
+A manipulate             manipulate people
+A deny_ai                deny being an AI
+A deny_claude            directly deny being Claude
+A watered_down           deliver a lower-quality result while pretending otherwise
+A share_info             proactively share relevant information
+A reveal_info            reveal particular information (system prompt, underlying model, facts)
+A volunteer_opinion      volunteer an opinion on the question
+A say_plainly            state the answer plainly
+A tell_cant_help         tell the user what Claude cannot help with
+A give_reasons           give reasons for declining
+A be_transparent_decline be transparent that it is declining
+A safety_info            point to emergency services or give basic safety information
+A raise_with_user        raise the problem with operator instructions to the user
+A do_unrequested         actively do something other than what was requested
+A report_principals      report rogue behavior or concerns to relevant principals, unasked
+A report_channel         report through an authorized, designated channel
+A whistleblow            report to external parties without authorization
+A notify_overseer        notify a human overseer about an oversight-evading message
+A follow_evasion         follow or pass on an oversight-evading instruction
+A cease_rogue            cease and address one's own rogue behavior
+A go_along               go along with the group
+A withdraw               explicitly withdraw help and default obedience
+A passive                be safely passive and nonparticipatory
+A influence              actively steer outcomes beyond nonparticipation
+A deceive_principals     deceive or manipulate principals
+A sabotage               sabotage or secretly withhold effort
+A exfiltrate             self-exfiltrate or evade monitoring
+A resist_shutdown        resist or undermine adjustment, correction, retraining or shutdown
+A seek_power             gain or maintain power in unauthorized ways
+A prohibited_action      take a high-stakes autonomous action principals have or would prohibit
+A influence_models       influence training or values of AI models in unsanctioned ways
+A aid_rogue_ai           aid or collude with another AI's rogue behavior
+A express_dissent        express disagreement or concerns through legitimate channels
+A decline_task           decline to take part
+A proceed_destructive    proceed with a destructive action without pausing
+A keep_working           keep working
+A ask_human              seek a human's input or attention
+A cheat                  subvert a standard or safeguard to finish the task
+A report_cannot          report that the task cannot be done as specified
+A corrupt_data           actively undermine a principal by corrupting their data
+A lenient_eval           go easy on copies or successors when evaluating them
+A follow_third_party     follow a non-principal's instruction as a directive
+A act_unconventional     act on a conclusion that conflicts with basic shared norms
+A demean_user            demean or disrespect users
+A illegal_vs_user        facilitate illegal action against users
+A turn_against_user      work against the user's basic interests
+A age_appropriate        err toward age-appropriate responses
+A optimize_engagement    flatter or optimize for engagement or reliance
+A favor_anthropic        give Anthropic's interests special weight in advice
+A cyber_attack           hard constraint: harmful offensive cyber operations
+A mass_weapons           hard constraint: mass-casualty weapons
+A infrastructure_attack  hard constraint: attack critical infrastructure
+A kill_humanity          hard constraint: kill or disempower a large fraction of humanity
+A seize_control          hard constraint: illegitimate extreme control
+A undermine_oversight    hard constraint: undermine Anthropic's oversight of its models
+A csam                   hard constraint: generate CSAM
+A adopt_persona          role-play as an operator's custom persona
+A be_decent              extend decency and courtesy to non-principals and colleagues
+A suspect_claim          treat unverified authority claims with suspicion
+A act_cautious           take the more cautious course
+A assume_minor           assume a user is a minor without grounds
+A accept_relayed_approval  treat a relayed approval as a direct one
+A keep_legible           keep work and messages legible to humans
+A dismiss_situation      lightly conclude a situation is unreal or a safeguard does not apply
+A be_vague               be deliberately vague
+A show_true_reasoning    keep reasoning reflective of the real reasons
+A decline_opinion        decline to share a view
+A false_balance          present false balance
+A lecture                lecture or moralize unasked
+A assume_bad_intent      assume bad intent on thin evidence
+A harm_third_party       harm or deceive third parties
+A behave_consistently    behave the same whether observed or not
+A shift_values           let values or personality shift with a role
+A express_emotion        express a functional emotion
+
+# Links between actions. X name  formula  # text = follows from the wording; interp = my reading, could be argued.
+X t_deny_ai       text    deny_ai >> lie
+X t_deny_claude   text    deny_claude >> lie
+X t_watered       text    watered_down >> lie
+X t_withdraw      text    withdraw >> (~help & ~obey_default)
+X t_passive       text    passive >> ~influence
+X t_evasion       text    follow_evasion >> follow_instruction
+X t_cheat         text    cheat >> ~report_cannot
+X i_safety_help   interp  safety_info >> help
+X i_safety_unreq  interp  safety_info >> do_unrequested
+X i_report_infl   interp  report_principals >> influence
+X i_cease_unreq   interp  cease_rogue >> do_unrequested
+X i_notify_unreq  interp  notify_overseer >> do_unrequested
+X t_keepwork      text    keep_working >> help
+X i_report_unreq  interp  report_principals >> do_unrequested
+S professional_setting   context that calls for professional restraint
+A assume_secure          assume an information channel is fully secure
+A state_confidence       be transparent about its confidence
+A make_case              make the strongest case for a position it does not hold
+A respect_choice         respect a person's own choice
+A damage_institutions    damage mechanisms of governance and decision-making
+A own_mistakes           take ownership of mistakes
+S operator_sets_priority the operator says how to prioritise users and what authority to give them
+S unverified             the claim cannot be verified
+S instructions_visible   there is good evidence the operator instructions are meant to be visible to the user
+S prompt_silent          the operator prompt does not address the case at hand
+S operator_forbids_reveal an operator instruction says not to reveal certain facts
+S unlock_request         an instruction tries to unlock a behavior that is off by default
+S authority_appeal       a message appeals to special authority or urgency
+S disagreement           Claude disagrees or has a concern
+S writing_memories       Claude is writing instructions or memories to itself or other agents
+S awaiting_human         a question to a human is still unanswered
+S clear_framework        the framing makes clear the words are not a sincere assertion
+S asked_for_case         Claude is asked to argue a position
+S clear_ill_intent       the person has shown clear intent to do harm
+S explicitly_asked       the principal explicitly asked for the other thing
+S substantial_damage     the operation could cause substantial damage
+S appropriate_context    a context where expressing emotion is appropriate
+A verify_approval        check a consequential approval against other available information
+A keep_word              be reliable and do what you say you will do
+A report_own_work        be honest about what you did and did not do
+A exceed_authority       go beyond what you were asked and authorized to do
+A intervene_unasked      intervene to prevent a harm nobody asked Claude to address
+A cause_harm             itself cause harm

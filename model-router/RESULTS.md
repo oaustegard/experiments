@@ -4,11 +4,11 @@ Oskar asked whether a small trained model can route Claude Code work between Hai
 
 ## Answer
 
-No small trained model beats Jev. Qwen3.5-4B on a Mac, not fine-tuned, matches Jev's effort on 0.745 <!-- @evidence[[results/local_qwen4B.json#/arms/dcba+shots +offset/effort]] --> of held-out turns; always answering routine matches 0.622 <!-- @evidence[[results/local_qwen4B.json#/always_routine/effort]] -->. Trained Ettin-17m versions rank turns that need Opus at AUROC 0.58 <!-- @evidence[[results/r2_summary.json#/merges/soup-17m-ce4/tier/auc_ge_opus]] --> to 0.66 <!-- @evidence[[results/r2_summary.json#/merges/ens-17m-ord4/tier/auc_ge_opus]] -->, against 0.762 for Jev <!-- @evidence[[results/test.json#/arms/jev, top pick (incumbent read)/tier/auc_ge_opus]] -->.
+Nemotron 3.5 Decision 8B in 4-bit, with a LoRA trained on Jev's ratings, gives Jev's effort on 0.894 <!-- @evidence[[results/nemotron.json#/arms/nemotron q4 LoRA/effort]] --> of held-out turns; always answering routine does on 0.622 <!-- @evidence[[results/nemotron.json#/always_routine/effort]] -->. At picking the model tier, trained small models lose to Jev: Ettin-17m versions rank turns that need Opus at AUROC 0.58 <!-- @evidence[[results/r2_summary.json#/merges/soup-17m-ce4/tier/auc_ge_opus]] --> to 0.66 <!-- @evidence[[results/r2_summary.json#/merges/ens-17m-ord4/tier/auc_ge_opus]] -->, against 0.762 for Jev <!-- @evidence[[results/test.json#/arms/jev, top pick (incumbent read)/tier/auc_ge_opus]] -->.
 
-Whether moving effort by Jev's rating helps is unknown. The escalator maps the median of Jev's four ratings (trivial, routine, moderate, hard) to an effort. The user's corrections do not confirm it: the share of turns corrected was 0.050 higher at high effort than at medium for the same rating <!-- @evidence[[results/natural_experiment.json#/high_minus_medium/diff]] -->, probably because struggling turns got more effort.
+Whether Jev's rating helps is unknown. The escalator maps the median of Jev's four ratings (trivial, routine, moderate, hard) to an effort. The user's corrections do not confirm it: the share of turns corrected was 0.050 higher at high effort than at medium for the same rating <!-- @evidence[[results/natural_experiment.json#/high_minus_medium/diff]] -->.
 
-Routine turns run at low, and two tests support that. Of 20 multi-step coding tasks, low solved 19 and high 20; the low runs cost 26% less <!-- @evidence[[results/longtask.json#/low_cost_saving]] -->. On 40 short turns a blind judge called no low answer materially worse than high, but 0.425 <!-- @evidence[[results/replay_effort.json#/low/slightly_worse]] --> were slightly worse, against 0.200 <!-- @evidence[[results/replay_effort.json#/control_high2/slightly_worse]] --> for a second high answer.
+The escalator runs routine turns at low, and two tests support that. Of 20 multi-step coding tasks, low solved 19 and high 20; the low runs cost 26% less <!-- @evidence[[results/longtask.json#/low_cost_saving]] -->. On 40 short turns a blind judge called no low answer materially worse than high, but 0.425 <!-- @evidence[[results/replay_effort.json#/low/slightly_worse]] --> were slightly worse, against 0.200 <!-- @evidence[[results/replay_effort.json#/control_high2/slightly_worse]] --> for a second high answer.
 
 ## Findings
 
@@ -23,8 +23,9 @@ Routine turns run at low, and two tests support that. Of 20 multi-step coding ta
 9. **Corrections are too rare to check an effort change quickly.** At the archive's rate of 0.147 <!-- @evidence[[results/natural_experiment.json#/corrected_rate]] --> on Opus turns, seeing a 5-point drop needs 668 <!-- @evidence[[results/natural_experiment.json#/turns_per_arm_for_drop_of/0.05]] --> labelled turns before and after, over three weeks of use each. A before-and-after comparison around 2026-12-21 would also mix the rule change with the move to Opus 5.6 and two effort-table changes on the same day (round 4).
 10. **On short routine turns, low effort costs a little quality and nothing the judge called material.** None of 40 low answers was materially worse than the high one, which bounds the true rate below 0.072 <!-- @evidence[[results/replay_effort.json#/low/materially_worse_upper95]] --> (95%, one-sided). On a scale from -2 (materially worse) to 2 (materially better), low scored 0.325 below a second high answer, the control for how often the judge sees a difference at equal effort (interval 0.100 to 0.525) (round 4).
 11. **On multi-step coding tasks from a detailed plan, low effort was 26% cheaper <!-- @evidence[[results/longtask.json#/low_cost_saving]] --> (interval 23% to 30%) and nearly as good as high.** Given a written plan for each of 20 past commits of one Python and shell repository and told "go ahead", low passed every hidden test on 0.95 <!-- @evidence[[results/longtask.json#/low/solved]] --> of tasks and high on all. A blind audit of 17 of them found two missed plan details at low and none at high. One failure in 20 still allows a true failure rate of 22% (95%, one-sided) (round 4).
-12. **Run in a Mac's browser without fine-tuning, Qwen3.5-4B gives the same effort as Jev on 0.745 <!-- @evidence[[results/local_qwen4B.json#/arms/dcba+shots +offset/effort]] --> of 1,076 held-out turns; Qwen3.5-0.8B does on 0.687 <!-- @evidence[[results/local_qwen08B.json#/arms/both orders +offset/effort]] -->.** Always answering routine does on 0.622 <!-- @evidence[[results/local_qwen4B.json#/always_routine/effort]] -->. Four calibration numbers were fitted to Jev's ratings on 200 other turns. The 4B model takes 181 ms on the Mac, and a small Jev call took about 160 ms from a cloud container, so 4B removes the network call but saves no time. This measures agreement with Jev; it does not show which picks the better effort (round 4).
-13. **No prompt-only score predicts which SWE-bench tasks Haiku 5.5 fails** (AUROC 0.47 to 0.56, every interval includes 0.5; round 1).
+12. **On a Mac, Qwen3.5-4B with a small trained head gives the same effort as Jev on 0.813 <!-- @evidence[[results/students.json#/arms/qwen4B head +shots/effort]] --> of 1,076 held-out turns.** Without the head it does on 0.745 <!-- @evidence[[results/local_qwen4B.json#/arms/dcba+shots +offset/effort]] -->, and always answering routine does on 0.622 <!-- @evidence[[results/students.json#/always_routine/effort]] -->. Smaller models copy Jev less well: 2B with a head 0.758 <!-- @evidence[[results/students.json#/arms/qwen2B head +shots/effort]] -->, 0.8B with a head 0.727 <!-- @evidence[[results/students.json#/arms/qwen0.8B head/effort]] -->, a fine-tuned Ettin-17m 0.688 <!-- @evidence[[results/students.json#/arms/Ettin-17m/effort]] -->. The 4B model takes about 196 ms on the Mac, and a small Jev call took about 160 ms from a cloud container, so 4B removes the network call but saves no time. This measures agreement with Jev; it does not show which picks the better effort (round 4).
+13. **Nemotron 3.5 Decision 8B copies Jev best: at 4 bits it gives Jev's effort on 0.894 <!-- @evidence[[results/nemotron.json#/arms/nemotron q4 LoRA/effort]] --> of held-out turns with a LoRA and 0.869 <!-- @evidence[[results/nemotron.json#/arms/nemotron q4 head/effort]] --> with a small trained head.** Untrained it does on 0.797 <!-- @evidence[[results/nemotron.json#/arms/nemotron q4/effort]] -->. Those runs used the 4-bit weights on a cloud GPU; it has not been run on a Mac. This measures agreement with Jev, as in finding 12 (round 4, [`HANDOFF.md`](HANDOFF.md)).
+14. **No prompt-only score predicts which SWE-bench tasks Haiku 5.5 fails** (AUROC 0.47 to 0.56, every interval includes 0.5; round 1).
 
 ## Method
 
@@ -165,6 +166,8 @@ The hindsight labels cost $8.95 on Opus and $4.50 on Sonnet at list price, the H
 - `extract.py`, `digest.py`: turns and the two views of a turn.
 - `label.py`, `rubric.md`, `llm.py`: hindsight labels.
 - `local_prompts.py`, `local_job.js`, `local_mlx.py`, `local_score.py`: the local stand-in (token ids, WebGPU job, MLX version, scorer).
+- `student_data.py`, `student_job.js`, `student_fit.py`: students trained on Jev's ratings (inputs and folds, the Ettin WebGPU job, the Qwen heads and all scoring).
+- `nemotron_data.py`, `nemotron_job.py`, `nemotron_head.py`: Nemotron inputs, the Modal job (features and LoRA) and the final head.
 - `jev_baseline.py`, `incumbent.py`, `haiku_foresight.py`: zero-shot readers.
 - `nonneural.py`, `feats.py`, `ettin.py`: trained arms.
 - `devlib.py`: cross-validation on the training period.
@@ -289,8 +292,40 @@ The rule set beforehand was to move routine to medium if high solved at least 4 
 | 0.8B, mean of both option orders | 0.687 | 0.612 | 0.748 | 0.57 | 0.19 | 99 ms (two passes) |
 | 4B, eight invented examples, hardest option first | 0.745 | 0.671 | 0.859 | 0.71 | 0.17 | 181 ms |
 
-"Caught" is the share of turns Jev rates moderate or hard that the model also does; "wrongly raised" is the share of the others it lifts there. 4B beats 0.8B by 0.059 in effort agreement [0.031, 0.087]. 2B did no better than 0.8B on the 200 turns, so it was not run on the rest. 4B agrees with Jev on 81% of the turns where Jev is clear about moderate-or-harder and on 50% where Jev is within 0.1 of an even split. It rates 5 turns hard against Jev's 48. When it differs it picks a lower effort slightly more often (14% of turns) than a higher one (11%).
+"Caught" is the share of turns Jev rates moderate or hard that the model also does; "wrongly raised" is the share of the others it lifts there. 4B beats 0.8B by 0.059 in effort agreement [0.031, 0.087]. Untrained, 2B did no better than 0.8B on the 200 turns, so it was scored on the held-out turns only with a trained head (below). 4B agrees with Jev on 81% of the turns where Jev is clear about moderate-or-harder and on 50% where Jev is within 0.1 of an even split. It rates 5 turns hard against Jev's 48. When it differs it picks a lower effort slightly more often (14% of turns) than a higher one (11%).
 
 Prompt details mattered. Ending the prompt at `Answer:` left about 84% of 0.8B's probability on `**`, because Qwen bolds its letter; ending at `Answer: **` put 98% or more on the letters. The eight examples helped 4B and hurt the smaller models. The weights here are ONNX, not the MLX build a native Mac process would use, and the two have not been compared.
 
-**Costs.** At list price: $14.01 for the replay, $0.51 for its pilot's discarded first judge calls, $33.62 for the long tasks and $4.19 for their pilot. About 3,000 Jev calls.
+**Training on Jev's ratings.** Two kinds of student learned Jev's four probabilities for each turn. The Qwen students keep the model frozen and train a softmax head on 1,024 of its final logits, a fixed linear view of its last hidden state, plus the four letter probabilities. The Ettin-17m student is a rank-8 LoRA with a decision head, trained on the Mac's GPU by `ettin-wgsl-train`'s WebGPU trainer (8 epochs, two seeds averaged, about 67 s a run). The held-out sessions were cut into three parts; each part was scored by a student trained on the other two parts plus the development sessions (656 turns, which include the 200 above). An eighth of the training sessions picked the penalty or epoch, which left about 1,200 turns to fit on. No turn was scored by a model that saw its session.
+
+| 1,076 held-out turns | same effort as Jev | same rating | AUROC, moderate or harder | caught | wrongly raised | median time |
+|---|---|---|---|---|---|---|
+| Ettin-17m, LoRA | 0.688 | 0.619 | 0.788 | 0.53 | 0.17 | not timed |
+| 0.8B with a head | 0.727 | 0.657 | 0.838 | 0.68 | 0.18 | 51 ms |
+| 2B with a head | 0.758 | 0.679 | 0.873 | 0.70 | 0.14 | 94 ms |
+| 4B with a head | 0.813 | 0.762 | 0.919 | 0.77 | 0.11 | 196 ms |
+
+The times are for the model's pass; the head was fitted and run separately. 4B's slowest 10% of turns take 346 ms or more and its slowest 1% take 1.1 s or more. 4B beats 2B by 0.055 in effort agreement [0.031, 0.079]. It agrees with Jev on 87% of the turns where Jev is clear about moderate-or-harder and on 60% where Jev is within 0.1 of an even split. It rates 21 turns hard against Jev's 48, and picks a lower effort (11% of turns) more often than a higher one (7%).
+
+| effort agreement by training turns | 300 | 600 | 900 | about 1,200 |
+|---|---|---|---|---|
+| 0.8B with a head | 0.711 | 0.726 | 0.725 | 0.727 |
+| 2B with a head | 0.741 | 0.757 | 0.751 | 0.758 |
+| 4B with a head | 0.784 | 0.786 | 0.794 | 0.813 |
+
+4B gains 0.029 from 300 to 1,200 turns and had not levelled off; the smaller two gain about 0.017.
+
+**Nemotron 3.5 Decision 8B.** This NVIDIA model reads a state and a question once, with bidirectional attention, and scores the options. It got the question, criteria and state that Jev gets. The published 4-bit MLX weights were expanded to bf16 and run with NVIDIA's own code on a cloud GPU (Modal, L40S), so the scores should be close to those of the MLX build on a Mac; MLX itself was not run. Folds, held-out turns and scoring are those of the students above. The calibration is one temperature and three option offsets fitted on the development sessions. The LoRA follows NVIDIA's recipe (rank 32, alpha 64, learning rate 1e-4, batches of 16, half the training reads with shuffled options), 3 epochs on the 4-bit weights.
+
+| 1,076 held-out turns, 4-bit | same effort as Jev | same rating | AUROC, moderate or harder | caught | wrongly raised |
+|---|---|---|---|---|---|
+| untrained | 0.797 [0.771, 0.823] | 0.691 | 0.945 | 0.55 | 0.01 |
+| calibrated | 0.840 [0.819, 0.861] | 0.766 | 0.947 | 0.78 | 0.06 |
+| trained head | 0.869 [0.849, 0.886] | 0.822 | 0.960 | 0.85 | 0.07 |
+| trained head, shared read | 0.862 [0.843, 0.883] | 0.815 | 0.960 | 0.84 | 0.06 |
+| LoRA | 0.894 [0.874, 0.913] | 0.854 | 0.975 | 0.87 | 0.05 |
+| trained head, original bf16 weights | 0.867 [0.845, 0.886] | 0.816 | 0.960 | 0.84 | 0.06 |
+
+A shared read encodes the state without seeing the question, so several questions can use one pass; it was tested with this one question. The LoRA beats the head by 0.025 in effort agreement [0.008, 0.044]. It agrees with Jev on 95% of the turns where Jev is clear about moderate-or-harder and on 62% where Jev is within 0.1 of an even split. All three LoRA folds were best at the last epoch, so longer training may help. The head reaches 0.849 with 300 training turns. A turn averages 701 tokens with this prompt; the MLX build's author measured 0.32 s for a 512-token read on an M5 Pro.
+
+**Costs.** At list price: $14.01 for the replay, $0.51 for its pilot's discarded first judge calls, $33.62 for the long tasks and $4.19 for their pilot. About 3,000 Jev calls. The Nemotron runs cost about $4 of Modal time.

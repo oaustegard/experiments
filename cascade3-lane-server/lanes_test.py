@@ -18,6 +18,7 @@ reason, check tail and event log, then runs review and test roles against it.
 """
 import json
 import os
+import re
 from pathlib import Path
 
 import modal
@@ -777,6 +778,8 @@ elif "A reviewer found" in prompt:
     final = "RESULT: pass - fixed"
 else:
     open("f.py", "w").write("def f():\n    return 1\n")
+    # commits although told not to, as real lanes did: the work must still reach the bundle
+    os.system("git add -A && git -c user.email=l@l -c user.name=l commit -qm mine")
     final = "RESULT: pass - done"
 print(json.dumps({"type": "message_end", "message": {"role": "assistant", "stopReason": "stop",
                                                      "content": [{"type": "text", "text": final}]}}))
@@ -808,7 +811,10 @@ def test_ship_chains_real_lanes_over_git(tmp_path, monkeypatch):
     git("add", "-A", cwd=origin)
     git("commit", "-qm", "answer", cwd=origin)
     answer = git("rev-parse", "HEAD", cwd=origin).strip()
-    seen_by_lanes = []
+    seen_by_lanes, users = [], []
+    pi_dir = tmp_path / "pi-agent"
+    pi_dir.mkdir()
+    monkeypatch.setattr(lanes, "PI_DIR", str(pi_dir))
     fake_pi = tmp_path / "pi"
     fake_pi.write_text(FAKE_PI)
     fake_pi.chmod(0o755)
@@ -816,13 +822,16 @@ def test_ship_chains_real_lanes_over_git(tmp_path, monkeypatch):
     real_exec = asyncio.create_subprocess_exec
 
     async def fake_exec(*cmd, **kw):
-        # no lane user here, and no login shell: it would source this machine's profile
-        kw.pop("user", None)
-        kw.pop("group", None)
+        # no lane users here, and no login shell: it would source this machine's profile
+        agent = cmd[:2] == ("python3", lanes.AGENT)
+        if agent:
+            users.append((kw["user"], kw["extra_groups"], os.path.dirname(kw["cwd"])))
+        for k in ("user", "group", "extra_groups"):
+            kw.pop(k, None)
         if cmd[0] == "chown":
             cmd = ("true",)
-        elif cmd[0] == "pi":
-            cmd = (str(fake_pi), *cmd[1:])
+        elif agent:
+            cmd = (str(fake_pi), *cmd[2:])
             seen_by_lanes.append((subprocess.run(["git", "-C", kw["cwd"], "cat-file", "-e", answer]).returncode,
                                   git("remote", cwd=kw["cwd"])))
         elif cmd[:2] == ("bash", "-lc"):
@@ -864,6 +873,8 @@ def test_ship_chains_real_lanes_over_git(tmp_path, monkeypatch):
         (n, "done", None) for n in ("test", "implement", "review", "fix")], out
     assert out["result"] == "pass" and out["winner"] == out["stages"]["fix"][0]
     assert len(seen_by_lanes) == 4 and all(rc != 0 and not remotes for rc, remotes in seen_by_lanes), seen_by_lanes
+    assert len({u for u, _, _ in users}) == 4 and all(u in lanes.LANE_USERS and g == ["lanes"] for u, g, _ in users)  # ship lanes are a team, users
+    assert [j["files"] for j in stages["implement"]] == [["f.py"]], stages["implement"]
 
     caller = tmp_path / "caller"
     git("clone", "-q", f"file://{origin}", str(caller), cwd=tmp_path)
@@ -884,3 +895,41 @@ def test_gate_command_that_would_run_nothing_is_empty():
     # an existing test the test lane only edited is restored but not run
     cmd = lanes.gate_command("a" * 40, ["run/new_test.mjs", "run/ui_test.mjs"], "", new=["run/new_test.mjs"])
     assert cmd.endswith("-- run/new_test.mjs run/ui_test.mjs && node --test run/new_test.mjs"), cmd
+
+
+def test_a_job_lost_with_its_container_is_reported_as_an_error():
+    import asyncio
+
+    import lanes
+
+    store = {"a": {"status": "running"}, "call:a": "fc-1", "b": {"status": "running"}, "call:b": "fc-2", "c": {"status": "done"},
+             "d": {"status": "running"}}  # d was started before call ids were kept
+
+    async def get(k):
+        return store.get(k)
+
+    async def put(k, v):
+        store[k] = v
+
+    async def outcome(call_id):
+        return {"fc-1": "RemoteError('app stopped')", "fc-2": "running"}[call_id]
+
+    for j in "abcd":
+        asyncio.run(lanes.settle(j, store[j], get, put, outcome))
+    assert store["a"]["status"] == "error" and "app stopped" in store["a"]["error"]
+    assert [store[j]["status"] for j in "bcd"] == ["running", "done", "running"]
+
+
+def test_agent_prompts_carry_the_task_the_check_and_the_roles_rules():
+    import lanes
+
+    p = lanes.agent_prompt("implement", "add {x} to y", "CTX", "node t.mjs")
+    assert "add {x} to y" in p and "CTX" in p and "```bash\nnode t.mjs\n```" in p and "Do NOT commit" in p
+    assert "acceptance check" not in lanes.agent_prompt("implement", "t").lower()
+    for role in lanes.ROLES:
+        p = lanes.agent_prompt(role, "t")
+        assert "COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT" in p and not re.search(r"\{[a-z]+\}", p), role
+        assert (lanes.ROLES[role]["writes"] == "none") == ("report.md" in p), role
+        assert role == "implement" or "RESULT:" in p
+    assert [lanes.agent_thinking(t) for t in (True, None, "medium", False, "off", "high", "on")] == [
+        "auto", "auto", "auto", "off", "off", "on", "on"]

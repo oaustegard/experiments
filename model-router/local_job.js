@@ -1,7 +1,8 @@
 // GPU Bridge job: letter readout of a Qwen3.5 ONNX build on WebGPU. One forward pass per turn, nothing generated.
-// inputs: ids (u32, tails joined), off (u32), meta {variants: {name: {prefix, letters}}}, model, dtype, version, limit, only
-// returns lp_<variant> (f32, n x 4 log-probabilities of the letters in rating order) and ms_<variant>.
-const { ids, off, meta, model: repo, dtype = "q4f16", version = "4.3.2", limit, only, device = "webgpu", crossCheck = 3 } = ctx.inputs;
+// inputs: ids (u32, tails joined), off (u32), meta {variants: {name: {prefix, letters}}}, model, dtype, version, limit, only, feat
+// returns lp_<variant> (f32, n x 4 log-probabilities of the letters in rating order) and ms_<variant>. With feat (token ids),
+// also h_<variant> (f32, n x feat.length): the logits of those tokens, a fixed linear view of the last hidden state.
+const { ids, off, meta, model: repo, dtype = "q4f16", version = "4.3.2", limit, only, device = "webgpu", crossCheck = 3, feat } = ctx.inputs;
 const tf = ctx.tf ?? await ctx.importModule(`https://cdn.jsdelivr.net/npm/@huggingface/transformers@${version}`);
 const { Qwen3_5ForCausalLM, Tensor } = tf;
 const key = `lm:${repo}:${dtype}`;
@@ -28,7 +29,7 @@ const lse = (z) => { let m = -Infinity; for (const x of z) if (x > m) m = x; let
 const names = only ?? Object.keys(meta.variants), ret = { repo, dtype, version, n, loadMs, check: {}, prefixMs: {} };
 let done = 0;
 for (const v of names) {
-  const { prefix, letters } = meta.variants[v], lp = new Float32Array(n * 4), ms = new Float32Array(n);
+  const { prefix, letters } = meta.variants[v], lp = new Float32Array(n * 4), ms = new Float32Array(n), h = feat && new Float32Array(n * feat.length);
   t0 = performance.now();
   const P = await run(prefix, null, 0);
   ret.prefixMs[v] = performance.now() - t0;
@@ -40,6 +41,7 @@ for (const v of names) {
     ms[i] = performance.now() - t0;
     const s = lse(z);
     letters.forEach((l, j) => { lp[i * 4 + j] = z[l] - s; });
+    feat?.forEach((t, j) => { h[i * feat.length + j] = z[t]; });
     free(o);
     if (i < crossCheck) {   // the reused prefix must read the same as the whole prompt at once
       const w = await run([...prefix, ...tail], null, 0), sw = lse(w.z);
@@ -49,6 +51,7 @@ for (const v of names) {
     if (++done % 20 === 0) ctx.progress(0.3 + 0.7 * done / (names.length * n), v);
   }
   free(P.o);
+  if (h) ret["h_" + v] = h;
   ret["lp_" + v] = lp; ret["ms_" + v] = ms;
 }
 return ret;
