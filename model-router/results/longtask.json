@@ -1,0 +1,56 @@
+{
+ "n": 20,
+ "low_only_solved": 0,
+ "high_only_solved": 1,
+ "low": {
+  "solved": 0.95,
+  "tests_passed": 0.9916666666666668,
+  "cost": 0.59135973,
+  "sec": 127.85646307468414,
+  "turns": 10.35,
+  "out_tokens": 15431.4
+ },
+ "high": {
+  "solved": 1.0,
+  "tests_passed": 1.0,
+  "cost": 0.8024885000000002,
+  "sec": 179.02177876234055,
+  "turns": 16.55,
+  "out_tokens": 21101.05
+ },
+ "low_cost_saving": 0.26309258014289305,
+ "low_cost_saving_ci": [
+  0.2250677857350429,
+  0.3033835774322
+ ],
+ "low_minus_high": {
+  "solved": -0.05,
+  "solved_ci": [
+   -0.15,
+   0.0
+  ],
+  "tests_passed": -0.008333333333333331,
+  "tests_passed_ci": [
+   -0.024999999999999994,
+   0.0
+  ]
+ },
+ "missed": {
+  "n": 17,
+  "low": 0.11764705882352941,
+  "high": 0.0,
+  "low_minus_high_ci": [
+   0.0,
+   0.29411764705882354
+  ]
+ },
+ "false_claims": {
+  "n": 17,
+  "low": 0.0,
+  "high": 0.0,
+  "low_minus_high_ci": [
+   0.0,
+   0.0
+  ]
+ }
+}

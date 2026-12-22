@@ -8,7 +8,7 @@ No small model trained to replace Jev beats it; a calibrator over Jev's outputs 
 
 Whether moving a turn's effort by Jev's rating helps is still unknown. The escalator maps the median of Jev's four ratings (trivial, routine, moderate, hard) to an effort. The hindsight labels favour that rule, but the user's corrections do not confirm it: the share of Opus turns the user corrected was 0.050 higher at high effort than at medium for the same rating <!-- @evidence[[results/natural_experiment.json#/high_minus_medium/diff]] -->, probably because struggling turns got more effort.
 
-The effort table, set from published Opus 5.6 benchmarks, runs routine turns at low. On 40 short turns (at most three tool calls) replayed at both efforts, a blind judge called no low answer materially worse and 0.425 <!-- @evidence[[results/replay_effort.json#/low/slightly_worse]] --> slightly worse, against 0.200 <!-- @evidence[[results/replay_effort.json#/control_high2/slightly_worse]] --> for a second high answer. Low was 7% cheaper and 3 seconds faster, so routine turns stay there. The replay reaches only short turns, 0.051 <!-- @evidence[[results/natural_experiment.json#/short_routine/share_of_routine_output_tokens]] --> of routine output tokens.
+The effort table, set from published Opus 5.6 benchmarks, runs routine turns at low, and two tests support that. On 20 multi-step coding tasks low solved 19 and high all 20, and low cost 26% less <!-- @evidence[[results/longtask.json#/low_cost_saving]] -->. On 40 short turns a blind judge called no low answer materially worse, though 0.425 <!-- @evidence[[results/replay_effort.json#/low/slightly_worse]] --> were slightly worse, against 0.200 <!-- @evidence[[results/replay_effort.json#/control_high2/slightly_worse]] --> for a second high answer.
 
 ## Findings
 
@@ -22,7 +22,8 @@ The effort table, set from published Opus 5.6 benchmarks, runs routine turns at 
 8. **Subagent dispatches are rarely rejected, so they give too few failures to train a router on.** Of 1,058 worker dispatches, the 753 that ran on Haiku were rejected, redone or errored on 0.086 <!-- @evidence[[results/outcomes.json#dispatch_by_model.haiku.rate]] -->, mostly for launch or infrastructure failures rather than wrong work (round 3).
 9. **Corrections are too rare to check an effort change quickly.** At the archive's rate of 0.147 <!-- @evidence[[results/natural_experiment.json#/corrected_rate]] --> on Opus turns, seeing a 5-point drop needs 668 <!-- @evidence[[results/natural_experiment.json#/turns_per_arm_for_drop_of/0.05]] --> labelled turns before and after, over three weeks of use each. A before-and-after comparison around 2026-12-21 would also mix the rule change with the move to Opus 5.6 and two effort-table changes on the same day (round 4).
 10. **On short routine turns, low effort costs a little quality and nothing the judge called material.** None of 40 low answers was materially worse than the high one, which bounds the true rate below 0.072 <!-- @evidence[[results/replay_effort.json#/low/materially_worse_upper95]] --> (95%, one-sided). On a scale from -2 (materially worse) to 2 (materially better), low scored 0.325 below a second high answer, the control for how often the judge sees a difference at equal effort (interval 0.100 to 0.525) (round 4).
-11. **No prompt-only score predicts which SWE-bench tasks Haiku 5.5 fails** (AUROC 0.47 to 0.56, every interval includes 0.5; round 1).
+11. **On multi-step coding tasks from a detailed plan, low effort was 26% cheaper <!-- @evidence[[results/longtask.json#/low_cost_saving]] --> (interval 23% to 30%) and nearly as good as high.** Told "go ahead" on 20 past commits of one Python and shell repository, low passed every hidden test on 0.95 <!-- @evidence[[results/longtask.json#/low/solved]] --> of tasks and high on all. A blind audit found two missed plan details at low and none at high. One failure in 20 still allows a true failure rate of 22% (95%, one-sided) (round 4).
+12. **No prompt-only score predicts which SWE-bench tasks Haiku 5.5 fails** (AUROC 0.47 to 0.56, every interval includes 0.5; round 1).
 
 ## Method
 
@@ -267,4 +268,15 @@ High minus medium, averaged over ratings by their number of turns: +0.050 [0.003
 
 Low minus control is -0.325 [-0.525, -0.100] on the -2 to 2 scale, so the small loss is real but never reached the level where the user would act differently or ask again. Low answers took 9.7 s on average against 12.9 s and cost $0.104 against $0.111, because short turns cost mostly input. The rule set beforehand was to move routine back to medium only if low was materially worse more often than the control. It was not, so the table stays. One model judged, and it is the model being tested.
 
-**Costs.** $14.01 at list price for the replay and $0.51 for the pilot's discarded first judge calls, and about 3,000 Jev calls.
+**Long go-aheads.** Each task is a past claude-workspace commit whose own tests fail before it and pass after it. Opus wrote the plan an assistant would have proposed, and a fresh Opus agent got the earlier code, the plan and "go ahead", offline and with the real repository hidden. The first 20 tasks whose plan Jev rated routine count; two pilot tasks do not.
+
+| mean per task | solved | plan details missed (17 tasks) | false claims (17 tasks) | cost | time | tool-loop turns |
+|---|---|---|---|---|---|---|
+| low | 19 of 20 | 2 in total | 0 | $0.59 | 128 s | 10.4 |
+| high | 20 of 20 | 0 | 0 | $0.80 | 179 s | 16.6 |
+
+Low's one failure was a return type the plan left open: it returned name and path pairs where the tests wanted names. Its two missed details were a reworded sentence in a document and a fingerprint that can change when an edit moves within a long file. Three tasks have no audit because the agents committed their work and the diff was saved empty; the test grades are unaffected.
+
+The rule set beforehand was to move routine to medium if high solved at least 4 more tasks, if low missed more plan items with an interval excluding 0 (it was 0.00 to 0.29 a task), or if low saved less than 10%. None held, so routine stays at low. The plans, written from the finished commits, settle more than many real ones do. Medium was not run.
+
+**Costs.** At list price: $14.01 for the replay, $0.51 for its pilot's discarded first judge calls, $33.62 for the long tasks and $4.19 for their pilot. About 3,000 Jev calls.

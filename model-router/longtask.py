@@ -60,6 +60,10 @@ Reply with one JSON array of two objects and nothing else, A first: [{{"missed":
 rd = lambda p: list(map(json.loads, open(p))) if p.exists() else []
 
 
+def spent():
+    return sum(r.get("cost") or 0 for p in (PLANS, RUNS, AUDITS) for r in rd(p))
+
+
 def tasks(limit):
     rows = rd(H / "data/longtasks.jsonl")
     random.Random(0).shuffle(rows)
@@ -112,7 +116,7 @@ def attempt(t, text, effort):
         lines = [json.loads(x) for x in open(log[0])] if log else []
         rec["ran_at"] = sorted({str(x.get("perTurnEffort") or x.get("effort")) for x in lines if x.get("type") == "assistant"})
         subprocess.run(["chown", "-R", "root:root", str(work)], check=True)
-        rec["diff"] = subprocess.run("git add -A && git diff --cached HEAD~0", shell=True, cwd=work, capture_output=True, text=True).stdout[:300000]
+        rec["diff"] = subprocess.run("git add -A && git diff --cached $(git rev-list --max-parents=0 HEAD)", shell=True, cwd=work, capture_output=True, text=True).stdout[:300000]
         for f in t["tests"]:   # the commit's own version of its test files, over whatever the agent wrote there
             (work / f).parent.mkdir(exist_ok=True)
             (work / f).write_text(git("show", f"{t['sha']}:{f}"))
@@ -134,7 +138,6 @@ def routine(p):
 
 def run(limit, stop):
     plans = {r["sha"]: r["plan"] for r in rd(PLANS) if routine(r["rating"])}
-    spent = lambda: sum(r.get("cost") or 0 for p in (PLANS, RUNS, AUDITS) for r in rd(p))
     done = {(r["sha"], r["arm"]) for r in rd(RUNS) if "green" in r}
     todo = [(t, a) for t in [t for t in tasks(limit) if t["sha"] in plans][:N] for a in ARMS if (t["sha"], a) not in done]
     with ThreadPoolExecutor(6) as ex, open(RUNS, "a") as f:
@@ -146,7 +149,7 @@ def run(limit, stop):
             print(r["sha"][:8], r["arm"], {k: v for k, v in r.items() if k not in ("sha", "arm", "reply", "diff")}, flush=True)
 
 
-def audit():
+def audit(stop):
     plans, done = {r["sha"]: r["plan"] for r in rd(PLANS)}, {r["sha"] for r in rd(AUDITS)}
     by = collections.defaultdict(dict)
     for r in rd(RUNS):
@@ -159,10 +162,12 @@ def audit():
         a, b = (p[x] for x in order)
         text, cost, _ = llm.call(AUDIT.format(plan=plans[sha], da=a["diff"][:120000], ra=a["reply"], db=b["diff"][:120000], rb=b["reply"]), MODEL, None, "high")
         arr = llm.parse_array(text)
-        ok = arr is not None and len(arr) == 2 and all(isinstance(x, dict) and {"missed", "false_claims"} <= set(x) for x in arr)
+        ok = arr is not None and len(arr) == 2 and all(isinstance(x, dict) and all(isinstance(x.get(k), list) for k in ("missed", "false_claims")) for x in arr)
         return {"sha": sha, "cost": cost, **(dict(zip(order, arr)) if ok else {"error": "unusable reply"})}
     with ThreadPoolExecutor(6) as ex, open(AUDITS, "a") as f:
-        for r in ex.map(one, [s for s, p in by.items() if len(p) == 2 and s not in done]):
+        for r in ex.map(lambda x: one(x) if spent() < stop else None, [s for s, p in by.items() if len(p) == 2 and s not in done and all(p[a]["diff"] for a in ARMS)]):
+            if r is None:
+                print("stopped at the spending limit"); continue
             if "error" not in r:
                 f.write(json.dumps(r) + "\n"); f.flush()
             print(json.dumps(r)[:1500])
@@ -183,10 +188,14 @@ def score():
     for a in ARMS:
         res[a] = {"solved": float(ok[a].mean()), "tests_passed": float(frac[a].mean()),
                   **{k: float(np.mean([p[a][k] for p in pairs])) for k in ("cost", "sec", "turns", "out_tokens")}}
+    c = {a: np.array([p[a]["cost"] for p in pairs]) for a in ARMS}
+    res["low_cost_saving"] = float(1 - c["low"].sum() / c["high"].sum())
+    res["low_cost_saving_ci"] = [float(q) for q in np.percentile(1 - c["low"][b].sum(1) / c["high"][b].sum(1), [2.5, 97.5])]
     d = ok["low"].astype(float) - ok["high"]
     res["low_minus_high"] = {"solved": float(d.mean()), "solved_ci": ci(d), "tests_passed": float((frac["low"] - frac["high"]).mean()),
                              "tests_passed_ci": ci(frac["low"] - frac["high"])}
-    A = [r for r in rd(AUDITS) if r["sha"] in by]
+    # an attempt whose diff was not captured cannot be audited; drop the pair
+    A = [r for r in rd(AUDITS) if r["sha"] in by and all(by[r["sha"]][a]["diff"] and isinstance(r[a]["missed"], list) for a in ARMS)]
     if A:
         for k in ("missed", "false_claims"):
             v = {a: np.array([len(r[a][k]) for r in A]) for a in ARMS}
@@ -198,6 +207,6 @@ def score():
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("cmd", choices=["plan", "run", "audit", "score"]); a.add_argument("--limit", type=int)
-    a.add_argument("--stop", type=float, default=15, help="run: start no attempt once this many dollars are spent")
+    a.add_argument("--stop", type=float, default=15, help="run, audit: start no call once this many dollars are spent")
     o = a.parse_args()
-    {"plan": lambda: plan(o.limit), "run": lambda: run(o.limit, o.stop), "audit": audit, "score": score}[o.cmd]()
+    {"plan": lambda: plan(o.limit), "run": lambda: run(o.limit, o.stop), "audit": lambda: audit(o.stop), "score": score}[o.cmd]()

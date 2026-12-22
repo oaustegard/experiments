@@ -2154,6 +2154,24 @@ the result.
 
 ## Numerical / ML gotchas
 
+- **Check that a search's winner is a legal starting state, in code, before reporting its score.** In `snooker-break/`
+  a search over break-off shots placed the white ball 16 mm from the brown spot, 36 mm inside the brown ball. The
+  engine separated the two without an error, the shot scored best over 100,000 plays, and every statistic looked
+  normal. It showed only in a picture of the table. Test the invariant (here, no two balls closer than touching) on
+  every winner and on the whole range the search may use. (`snooker-break/study/overlap.mjs`)
+
+- **Size a queued GPU job from the time of its smallest call, and return what is finished before the time limit.** The
+  `snooker-break/` engine plays 8,000 breaks a second in calls of 20,000 and more, but a call of 2,560 random breaks took 1.7
+  to 3.2 s on the same Apple GPU, because each call waits for its slowest break. A search made of 480 such calls was
+  planned at 6 minutes, ran into its 20-minute limit and returned nothing.
+
+- **A rigid-body simulation in WGSL needs fixed-point positions and a speed below which contact counts as rest.** A
+  32-bit float at 3 m resolves 240 nm, more than a slow ball in a crowded pack moves in one 12.5 µs contact step, so
+  `snooker-break/` stores positions as integers of 2⁻²⁹ m and takes overlaps from (D² − d²)/(D + d). Balls resting
+  against each other otherwise collide forever; treating a closing speed under 0.02 mm/s as rest ended that. On an
+  Apple GPU, 99.4% and 100% of 1,000 breaks of two shots then left the white within 2 cm of where the double-precision engine put it.
+  (`snooker-break/study/results/mac/`)
+
 - **In Holographic Radiance Cascades, do not tent the straight rays.** Averaging three bent paths (weights ⅛, ¾, ⅛) at even slopes evens out the spread of paths, but applied at slope 0 as well it made a small lamp 7.4% too bright, with 8.5% spread over angle against the exact far field. Restricted to 2 ≤ |D| ≤ L − 2, as Orion Reed's page does, it is within 0.02%. Check a GI change against W(θ)/r for a small opaque source, normalised by the source's projected width W, not against a ring of equal values. (`reciprocal-hrc-wgsl/run/isotropy.py`)
 
 - **In a 2D radiance-cascade game, give the air absorption and make occluders opaque.** In `lantern-maze/`, a
