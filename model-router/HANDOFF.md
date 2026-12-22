@@ -25,7 +25,11 @@ decision model that can also serve other heads or LoRAs. Results: [`RESULTS.md`]
 
 ## Put the private files back
 
+The private repo is 4.6 GB in full, so clone only its `stash` folder:
+
 ```bash
+git clone --depth 1 --filter=blob:none --sparse https://github.com/oaustegard/gpu-bridge-comms
+git -C gpu-bridge-comms sparse-checkout set stash
 cp -r gpu-bridge-comms/stash/model-router/data/. experiments/model-router/data/
 cat experiments/model-router/data/nemotron_stash/adapter.safetensors.part* > experiments/model-router/data/nemotron_stash/adapter.safetensors
 cd experiments/model-router && python3 student_fit.py --nemotron data/nemotron --pair "nemotron q4 LoRA - nemotron q4 head"
