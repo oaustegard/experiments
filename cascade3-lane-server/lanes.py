@@ -1,10 +1,10 @@
-"""pi-lanes: an MCP server that runs pi coding-agent sessions against Cascade-3 on one GPU,
+"""pi-lanes: an MCP server that runs coding agents (lane_agent.py; pi for team lanes) against Cascade-3 on one GPU,
 taking its inputs and returning its outputs as git references.
 
 Two parts. `front` is a small CPU function that serves the MCP endpoint and the bundle route and
 keeps job state in the Modal Dict `pi-lanes-jobs`, so connecting and listing tools never start
 the GPU. `Lanes` is the GPU worker (one L40S): vLLM serving Nemotron-Labs Cascade-3-30B-A3B
-(bench.py measured the same setup) plus the lanes, each one pi session in a fresh clone, all
+(bench.py measured the same setup) plus the lanes, each one agent run in a fresh clone, all
 batched by vLLM. start_tasks spawns work on it; warm() starts it ahead of time.
 
 The interface keeps the calling model's output tokens small: nothing the caller would otherwise
@@ -314,10 +314,10 @@ For each response:
 You CANNOT continue working in any way on this task after submitting.
 </instructions>"""
 CODE_SUBMIT = """\
-When you've completed your work, submit it with this command, on its own, with one sentence in place of SUMMARY:
+When you've completed your work, submit it with this command, on its own, with one sentence saying what you changed in place of <what you changed>:
 
 ```bash
-echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && echo 'SUMMARY'
+echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && echo '<what you changed>'
 ```
 
 Your working tree is the result. Do NOT commit, and remove any scratch file you left in the repository."""
@@ -351,7 +351,7 @@ def agent_prompt(role, task, context="", check=""):
         overview = t.splitlines()[0]
         rules = t[t.index("Rules:\n") + 7:].replace(PARTS_RULE + "\n", "").replace("End your final message", "End your report").strip()
         reports = ROLES[role]["writes"] == "none"
-        submission = REPORT_SUBMIT if reports else CODE_SUBMIT.replace("'SUMMARY'", "'RESULT: <pass|fail|none> - SUMMARY'")
+        submission = REPORT_SUBMIT if reports else CODE_SUBMIT.replace("'<what you changed>'", "'RESULT: <pass|fail|none> - <what you changed>'")
         flow = "1. Read the relevant files\n2. Do the work, running commands to check what you think" + ("\n3. Write the report" if reports else "")
     out = AGENT_PROMPT.replace("{overview}", overview).replace("{rules}", rules).replace("{workflow}", flow).replace("{submission}", submission)
     return out.replace("{context}", f"\n{context}\n" if context else "").replace("{task}", task)
@@ -757,7 +757,7 @@ class Lanes:
                 # extra_groups always: left out, a lane keeps the supplementary groups of root
                 as_user = {"user": user, "group": user, "extra_groups": ["lanes"] if spec.get("team") else [],
                            "umask": 0o002 if spec.get("team") else 0o022}
-                if spec.get("agent") == "pi":
+                if spec.get("agent") == "pi" or spec.get("team"):  # only pi has the team's mail and note tools
                     cmd = ["pi", "--mode", "json", "--no-session", "-e", f"{EXT_DIR}/lane_ext.js",
                            "--provider", "lane", "--model", "nemotron-cascade-3",
                            "--thinking", thinking_level(spec.get("thinking", True)), "--tools", tools,
@@ -1269,7 +1269,7 @@ def front():
     @mcp.tool()
     async def warm(hours: float = 0) -> str:
         """Start the GPU worker now, without waiting (it takes 3-4 minutes after an idle period).
-        hours > 0 keeps it running for that many hours (an L40S costs $1.99 an hour); 0 lets it
+        hours > 0 keeps it running for that many hours (the worker costs $2.88 an hour); 0 lets it
         stop after 15 idle minutes as usual."""
         cls = modal.Cls.from_name("pi-lanes", "Lanes")
         if hours > 0:
@@ -1295,6 +1295,8 @@ def front():
     inner = mcp.streamable_http_app(
         json_response=True, stateless_http=True,
         transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False))
+
+    volume_lock = asyncio.Lock()
 
     async def send_simple(send, status, body, ctype=b"text/plain"):
         await send({"type": "http.response.start", "status": status, "headers": [(b"content-type", ctype)]})
@@ -1322,11 +1324,12 @@ def front():
                 if not re.fullmatch(JOB_ID, job_id):
                     return await send_simple(send, 404, f"no such {kind}".encode())
                 f = fmt.format(job_id)
-                if not await asyncio.to_thread(os.path.exists, f):
-                    await bundle_vol.reload.aio()
-                if not await asyncio.to_thread(os.path.exists, f):
-                    return await send_simple(send, 404, f"no such {kind}".encode())
-                data = await asyncio.to_thread(Path(f).read_bytes)
+                async with volume_lock:  # a reload takes files away from any request reading at that moment
+                    if not await asyncio.to_thread(os.path.exists, f):
+                        await bundle_vol.reload.aio()
+                    if not await asyncio.to_thread(os.path.exists, f):
+                        return await send_simple(send, 404, f"no such {kind}".encode())
+                    data = await asyncio.to_thread(Path(f).read_bytes)
                 return await send_simple(send, 200, data, ctype)
         await inner(scope, receive, send)
 

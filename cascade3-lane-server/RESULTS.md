@@ -1,50 +1,53 @@
 # RESULTS: Nemotron-Labs Cascade-3 as a multi-lane agent server on one L40S
 
-pi-lanes is an MCP server that hands coding tasks to pi, an open-source terminal coding agent
-(the `@earendil-works/pi-coding-agent` package), running on Nemotron-Labs Cascade-3-30B-A3B, an
+pi-lanes is an MCP server that hands coding tasks to coding agents running on Nemotron-Labs Cascade-3-30B-A3B, an
 open mixture-of-experts model that mixes Mamba layers with attention layers. vLLM serves the
 model on one Modal L40S GPU (48 GB, $2.88 per hour with the container's CPU and memory). Each
-task runs in its own "lane": a fresh clone of the caller's branch, a pi session, then a shell
+task runs in its own "lane": a fresh clone of the caller's branch, an agent run, then a shell
 command from the caller (the check) whose exit code marks the lane pass or fail, and a git bundle
-of the result. The question is whether this is a usable coding agent to offload work to, and how
+of the result. The agent is `lane_agent.py`; runs 3 to 14 used pi, an open-source
+terminal coding agent. The question is whether this is a usable coding agent to offload work to, and how
 many lanes should run at once on one GPU and how much of its memory should go to the attention
 (KV) cache, which holds each conversation's context; vLLM's prefix cache reuses that context
 from one turn to the next.
 
 ## Answer
 
-Probably as a bug fixer; not as a feature builder.
+Yes for small bug fixes with a test; no for building whole features.
 
-Given a clear bug report, Cascade-3 fixed 10 of 10 <!-- @evidence[[results/kaggle_2026_12_22.json#own.think.passed]] -->
-recent bugs from three of the repo owner's projects with no cap on its thinking, and 8 of 10 <!-- @evidence[[results/kaggle_2026_12_22.json#own.draft.passed]] -->
-with thinking capped at 4,096 tokens per reply. Each bug ran once per setup, so the gap from 10 to 8 may be
-noise. The lanes never saw the tests that graded them. An uncapped lane wrote 33,016 tokens on average. <!-- @evidence[[results/kaggle_2026_12_22.json#own.think.tokens_mean]] -->
+Given clear reports of ten recent bugs from the repo owner's projects, the L40S server fixed 9 <!-- @evidence[[results/l40s_fixes_2026_12_22.json#passed]] -->
+of 10, one attempt each, for $1.28 <!-- @evidence[[results/l40s_fixes_2026_12_22.json#modal_usd]] -->
+in all. With eight lanes sharing the GPU, a fix took 93 <!-- @evidence[[results/l40s_fixes_2026_12_22.json#seconds_min]] -->
+to 832 seconds. <!-- @evidence[[results/l40s_fixes_2026_12_22.json#seconds_max]] -->
+The lanes never saw the tests that graded them. The failed lane reported that it was done, so a
+result needs a test before anyone relies on it.
 
-Asked for one 150-line module from a long spec, it failed all three runs. Given an outline and small
-tests by the caller, and filling in one function at a time, it passed in 2 of 3. <!-- @evidence[[results/kaggle_2026_12_22.json#outline.final_passed]] -->
-There, the caller's text was 53% <!-- @evidence[[results/kaggle_2026_12_22.json#outline.final.0.outline_and_tests_share_pct]] -->
-and 63% <!-- @evidence[[results/kaggle_2026_12_22.json#outline.final.1.outline_and_tests_share_pct]] -->
-as long as the module, a small saving.
+The same ten bugs on free Kaggle GPUs came out at 10 of 10 <!-- @evidence[[results/kaggle_2026_12_22.json#own.think.passed]] -->
+with the same agent settings and 8 of 10 <!-- @evidence[[results/kaggle_2026_12_22.json#own.draft.passed]] -->
+with thinking capped at 4,096 tokens per reply.
 
-These results come from two free Kaggle T4 GPUs and `lane_agent.py`, an agent whose one tool is a bash
-shell. The L40S server runs pi, which passed 10 of 20 attempts <!-- @evidence[[results/bench_r4.json#score_verified.passed]] -->
-at building parts of a browser game. `lane_agent.py` is untested there.
+Asked for one 150-line module from a long spec, the model failed all three runs. Given an outline and
+small tests by the caller, and filling in one function at a time, it passed in 2 of 3, <!-- @evidence[[results/kaggle_2026_12_22.json#outline.final_passed]] -->
+but the caller's text was over half as long as the module.
 
-Recommended serving setup: QubridAI's int4 (W4A16) copy of the model, 8 lanes at once.
+The server runs `lane_agent.py`, an agent whose one tool is a bash shell, on QubridAI's int4 (W4A16)
+copy of the model with 8 lanes at once.
 
 ## Findings
 
-Findings 1 and 2 used `lane_agent.py` on Kaggle T4s. The rest used pi on the L40S; there, "the
+Findings 1 and 2 used `lane_agent.py`. The rest used pi on the L40S; there, "the
 benchmark" is ten tasks from Lantern Maze, a browser game, and a round is one pass over them.
 
-1. **Small fixes passed 10 of 10, one run each.** Ten recent fixes from `claude-skills`, `muninn-utilities` and `remex` were
-   turned into bug reports, and each lane got the code from just before the fix, without its git
-   history or the fix's tests. Uncapped thinking passed 10 of 10, <!-- @evidence[[results/kaggle_2026_12_22.json#own.think.passed]] -->
-   and a 4,096-token cap with a "write a draft early" rule passed 8 of 10. <!-- @evidence[[results/kaggle_2026_12_22.json#own.draft.passed]] -->
-   The capped setup was chosen in advance as the one to score, so the formal result is 8 of 10. Of the 10 uncapped passes, 5 <!-- @evidence[[results/kaggle_2026_12_22.json#own.think.passed_at_time_limit]] -->
-   were still working when the time limit stopped them, so a lane often does not
-   notice it is done. Giving it the check might help; that was not tried. The bug reports were written
-   by someone who had read the fix, and most name the function to change, which makes the tasks easier. (`results/kaggle_2026_12_22.json`, Log, run 15)
+1. **Small fixes passed 9 of 10 on the L40S and 10 of 10 on Kaggle.** Ten recent fixes from
+   `claude-skills`, `muninn-utilities` and `remex` were turned into bug reports, and each lane got the
+   code from just before the fix, without the later history or the fix's tests. The L40S lanes passed 9 <!-- @evidence[[results/l40s_fixes_2026_12_22.json#passed]] -->
+   and wrote 34,767 tokens on average. <!-- @evidence[[results/l40s_fixes_2026_12_22.json#tokens_mean]] -->
+   The miss was code that reads a reply's thread root where the report says to read its parent. On Kaggle the same
+   settings passed 10, <!-- @evidence[[results/kaggle_2026_12_22.json#own.think.passed]] -->
+   and a 4,096-token thinking cap with a "write a draft early" rule passed 8. <!-- @evidence[[results/kaggle_2026_12_22.json#own.draft.passed]] -->
+   With one attempt per bug, gaps of one or two are noise. The reports were written by someone who
+   had read the fix, and most name the function to change, which makes the tasks easier.
+   (`results/l40s_fixes_2026_12_22.json`, `results/kaggle_2026_12_22.json`, Log, runs 15 and 16)
 2. **One whole module failed; the same module built one function at a time passed 2 of 3.** `monsters.js` holds the
    rules for a game's monsters and pits. It failed in all three
    runs of the capped setup, after 100,147 to 117,171 tokens each. Filled in function by function it
@@ -118,9 +121,9 @@ Marlin kernels; rounds 1 to 3 used NVIDIA's bf16 checkpoint quantized to FP8 at 
 cache sized by vLLM from the memory left after loading, prefix caching with
 `--enable-mamba-shared-prefix-checkpoint`, Mamba state in fp32, the model card's `nano_v3`
 reasoning parser, `qwen3_coder` tool-call parser and sampling (temperature 1.0, top_p 0.95).
-Thinking is capped per reply by vLLM's `thinking_token_budget`; (4,096 tokens at pi's `medium` level) and when it is spent vLLM appends an
-end string that turns the model toward a tool call. At most 8 pi agents run at once; the rest
-queue, and a lane's timeout starts when it runs. A lane runs pi 1.10.0 as a separate unprivileged user in a fresh clone; then the server commits the tree, runs the caller's check and stores a bundle.
+The runs with pi capped thinking per reply with vLLM's `thinking_token_budget`; (4,096 tokens at pi's `medium` level) and when it is spent vLLM appends an
+end string that turns the model toward a tool call. At most 8 agents run at once; the rest
+queue, and a lane's timeout starts when it runs. A lane runs `lane_agent.py` (pi 1.10.0 in runs 3 to 14, and for lanes started with `team=true`) as a separate unprivileged user in a fresh clone; then the server commits the tree, runs the caller's check and stores a bundle.
 Callers use the MCP tools `start_tasks`, `wait_all` and `ship_task` and fetch each lane's bundle; the
 README and `lanes.py` describe them.
 
@@ -420,3 +423,26 @@ with thinking on ended 1 and 2 rules short. With both faults fixed, three runs t
 alone meets the cost line (32% and 39%) and the two together do not (53% and 63%).
 
 `lane_agent.py` now thinks without a cap by default. It has not run on the L40S. Cost: $0.
+
+### Run 16, 2026-12-22: the ten fixes on the L40S
+`lane_agent.py` replaced pi on the server. The ten bug reports of run 15 went out as ten lanes, eight
+at a time, with no thinking cap, no check, and a limit of 1,000 s each. Each lane's bundle was then
+graded against the hidden tests.
+
+| fix | result | seconds | tokens |
+|---|---|---|---|
+| 28517e2e | pass | 435 | 23,970 |
+| a5f3837f | pass | 650 | 64,806 |
+| 9d9f870c | pass | 293 | 17,714 |
+| 5f5b3dcc | pass | 534 | 32,434 |
+| 60ec695f | fail | 472 | 27,845 |
+| 0319e2dc | pass | 762 | 34,051 |
+| 3a1d1c01 | pass | 93 | 4,876 |
+| 5e2a071e | pass | 740 | 49,572 |
+| e44f32e4 | pass | 503 | 31,101 |
+| 23fd1f43 | pass | 832 | 61,303 |
+
+Every lane submitted before the limit, and no logged command looked up an original fix. The GPU ran
+for about 25 minutes. Two server faults showed up: parallel bundle downloads could return an error 500, and most
+lanes sent the placeholder "SUMMARY" as their summary. Both were changed and deployed afterwards and
+have not been exercised on the GPU. Modal cost: $1.28. <!-- @evidence[[results/l40s_fixes_2026_12_22.json#modal_usd]] -->
