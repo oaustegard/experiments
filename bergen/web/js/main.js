@@ -1,12 +1,13 @@
 // Loads the data, builds the scene, runs the frame loop, and hands state to the interface.
 import * as T from "../vendor/three-lite.js";
 import { U } from "./glsl.js";
-import { unpack, bitmap, bytes, Ground } from "./data.js";
+import { unpack, bitmap, bytes, Ground, railway } from "./data.js";
 import { scene, shadowScene, terrain, buildings, facades, water, texture } from "./world.js";
 import { Trees, farWoods, structures, parked, lampPosts, moored, rainfall, nearby, kerbs } from "./props.js";
 import { Lands, FLATOY, flatoy, nearFlatoy, gather, use } from "./areas.js";
 import { landmarks, REPLACED, RECOLOUR, CLEAR } from "./landmarks.js";
 import { movers, portals } from "./movers.js";
+import { insides } from "./inside.js";
 import { setSky, sunDir, noiseTexture, skyDome } from "./sky.js";
 import { Nav, PLACES } from "./nav.js";
 import { mountUI, state, say, fail } from "./ui.js";
@@ -24,13 +25,13 @@ async function start() {
   let got = 0; const total = Object.values(SIZES).reduce((a, b) => a + b) * 1000, on = (n) => { got += n; state.progress.value = Math.min(.9, got / total * .9); }, D = (n) => "data/" + n;
   const t0 = performance.now(), [B, G, H, tr, S, ga, gb, mid, far, br] = await Promise.all([unpack(D("buildings.bin.gz"), on), unpack(D("terrain.bin.gz"), on), unpack(D("height.bin.gz"), on), unpack(D("trees.bin.gz"), on), bytes(D("scene.json"), on).then((b) => JSON.parse(new TextDecoder().decode(b))), ...["groundA.webp", "groundB.webp", "mid.jpg", "far.jpg", "bryggen.webp"].map((n) => bitmap(D(n), on))]);
   log("downloaded", { ms: Math.round(performance.now() - t0), mb: +(got / 1e6).toFixed(1) }); const step = async (msg, f, p) => { state.stage.value = msg; state.progress.value = p; await breathe(); const t = performance.now(), r = f(); log(msg, { ms: Math.round(performance.now() - t) }); return r; };
-  const city = await step("Reading the ground", () => new Ground(H, S), .91), farTex = texture(far); U.uNoise.value = noiseTexture(); U.uGB.value = texture(gb);
+  railway(S); const city = await step("Reading the ground", () => new Ground(H, S), .91), farTex = texture(far); U.uNoise.value = noiseTexture(); U.uGB.value = texture(gb);
   const land = await step("Laying out hills and streets", () => terrain(G, { ga: texture(ga), mid: texture(mid), far: farTex }, portals(S, city), S.funicular.flat(), S.mid), .93), ground = new Lands(city, land.far);
   await step("Raising 18,861 buildings", () => { city.tall = buildings(B, S.facades, S.funicular.flat(), REPLACED, RECOLOUR); facades(S.facades, br); }, .95);
   const small = touch || Q.get("detail") === "low", near = []; const keep = (f) => { const q = gather(f); near.push(q); return q.out; }, trees = await step("Planting trees", () => keep(() => new Trees(tr, S, farWoods(mid, S.mid, S.core, city, small ? 9000 : 26000), CLEAR)), .97), woods = [trees];
   const marks = await step("Building the landmarks", () => keep(() => landmarks(city)), .975);
   const berths = await step("Mooring boats", () => keep(() => { structures(S, city); parked(S); U.uLamp.value = lampPosts(S, city, kerbs(ga, S.core)); return moored(S, city); }), .98), W = water(); scene.add(skyDome()); const rain = rainfall();
-  const M = await step("Starting the traffic", () => keep(() => movers(S, city)), .99);
+  const M = await step("Starting the traffic", () => keep(() => movers(S, city)), .99), cabs = insides(M);
   // ---- the second area, fetched on demand ----
   const home = { core: U.uCore.value.clone(), gb: U.uGB.value, lamp: U.uLamp.value }; let north = null, asked = null, own = home, leaves = "";
   const fetchNorth = () => asked ||= (async () => { state.toast.value = "Fetching Flatøy…"; try { const q = await flatoy({ far: farTex, hole: land.hole, small, log, progress: (v) => { if (state.ready.value) state.toast.value = `Fetching Flatøy… ${Math.round(v * 100)}%`; else { state.stage.value = "Fetching Flatøy"; state.progress.value = .9 + v * .1; } } }); ground.add(q.ground); woods.push(q.trees); q.trees.season(leaves); north = q; sm2 = null; state.toast.value = ""; return true; } catch (e) { log("flatoy failed", { e: String(e?.stack || e).slice(0, 600) }); say("Flatøy could not be fetched. Try again in a moment."); asked = null; return false; } })();
@@ -51,10 +52,10 @@ async function start() {
     // Bring the cars round when someone comes to watch, or to a platform when someone boards; elsewhere they keep their timetable.
     arrive: (id, dur) => { const q = id === "floibanen" ? M.fun : id === "ulriksbanen" ? M.cable : null; if (q) q.off = q.meet - simT - dur - (id === "floibanen" ? 9 : 14); }, aboard: (r) => { if (r.id === "nhb") north.board(simT); const q = r.line === "fun" ? M.fun : r.line === "cable" ? M.cable : null; if (q) q.off = (r.up ? q.period : q.top) - simT - 5; } });
   const rides = [
-    { id: "fun0", line: "fun", name: "Fløibanen, Rødhette", get: () => M.fun.q[0], eye: [6.9, 0, 2.5], chase: [-26, 0, 9], back: true }, { id: "fun1", line: "fun", up: true, name: "Fløibanen, Blåmann", get: () => M.fun.q[1], eye: [6.9, 0, 2.5], chase: [-26, 0, 9], back: true },
-    { id: "cab0", line: "cable", name: "Ulriksbanen", get: () => M.cable.q[0], eye: [4.2, 0, 1.75], chase: [-24, 0, 7], back: true }, { id: "bus", name: "A bus along Bryggen", get: () => { const L = M.cars.buses; if (!L.length) return nav.ride?.last || { x: 100, y: 200, z: 2, a: 0, p: 0 }; const r = nav.ride; let b = r?.key && L.find((x) => x.k === r.key.k && x.r === r.key.r); if (!b) { b = L.reduce((m, x) => { const d = Math.abs(x.s - (x.r.s0 - 420)); return d < m[0] ? [d, x] : m; }, [1e9, L[0]])[1]; if (r) r.key = { k: b.k, r: b.r }; } if (r) r.last = b; return b; }, eye: [6.5, 0, 2.45], chase: [-20, 0, 8] },
+    { id: "fun0", line: "fun", name: "Fløibanen, Rødhette", get: () => M.fun.q[0], eye: [5.1, -.3, 2.5], chase: [-26, 0, 9], back: true }, { id: "fun1", line: "fun", up: true, name: "Fløibanen, Blåmann", get: () => M.fun.q[1], eye: [5.1, -.3, 2.5], chase: [-26, 0, 9], back: true },
+    { id: "cab0", line: "cable", name: "Ulriksbanen", get: () => M.cable.q[0], eye: [2.7, 0, 1.78], chase: [-24, 0, 7], back: true }, { id: "bus", name: "A bus along Bryggen", get: () => { const L = M.cars.buses; if (!L.length) return nav.ride?.last || { x: 100, y: 200, z: 2, a: 0, p: 0 }; const r = nav.ride; let b = r?.key && L.find((x) => x.k === r.key.k && x.r === r.key.r); if (!b) { b = L.reduce((m, x) => { const d = Math.abs(x.s - (x.r.s0 - 420)); return d < m[0] ? [d, x] : m; }, [1e9, L[0]])[1]; if (r) r.key = { k: b.k, r: b.r }; } if (r) r.last = b; return b; }, eye: [3.7, -.3, 2.05], chase: [-20, 0, 8] },
     { id: "beffen", name: "Beffen, the harbour ferry", get: () => M.boats.bq, eye: [5.2, 0, 3], chase: [-24, 0, 9] }, { id: "sail", name: "A yacht under sail", get: () => M.boats.list[3].q, eye: [-3.4, -.9, 2.6], chase: [-26, 0, 9] }, { id: "express", name: "Express boat to the fjords", get: () => M.boats.list[6].q, eye: [9, 0, 6.8], chase: [-52, 0, 18] },
-    { id: "nhb", area: "flatoy", name: "A bus over Nordhordlandsbrua", get: () => north.cars.at(north.bus, simT), eye: [6.5, 0, 2.45], chase: [-24, 0, 9] },
+    { id: "nhb", area: "flatoy", name: "A bus over Nordhordlandsbrua", get: () => north.cars.at(north.bus, simT), eye: [3.7, -.3, 2.05], chase: [-24, 0, 9] },
   ];
   // ---- detail: resolution, mirror and tree distance follow the frame rate ----
   const tiers = [{ dpr: .75, mir: 0, tree: .6, sh: 1 }, { dpr: 1, mir: 0, tree: .8, sh: 1 }, { dpr: 1.25, mir: .4, tree: 1, sh: 1 }, { dpr: 2, mir: .5, tree: 1.3, sh: 1 }], set = Q.get("detail"); let tier = set === "low" ? 0 : set === "high" ? 3 : touch ? 1 : 2, auto = !set, size = "";
@@ -66,9 +67,9 @@ async function start() {
   const pf = { n: 0, worst: 0 }; const ui = () => { state.mode.value = nav.ride ? "ride" : nav.mode; state.ride.value = nav.ride ? { name: nav.ride.name, chase: nav.chase } : null; state.at.value = nav.at; };
   function frame(now, dtFix) {
     let dt = dtFix ?? Math.min(.1, (now - last) / 1000 || .016); last = now; if (!state.paused.value) simT += dt; U.uTime.value = simT; resize(); guide.update(dt);
-    nav.update(dt); const dN = nearFlatoy(cam.position.x, cam.position.y), up = dN < 7500, inTown = Math.hypot(cam.position.x, cam.position.y) < 11000 || !!nav.ride && nav.ride.area !== "flatoy"; if (dN < 4500 && !north && !asked) fetchNorth();
+    nav.update(dt); const dN = nearFlatoy(cam.position.x, cam.position.y), up = dN < 7500, inTown = Math.hypot(cam.position.x, cam.position.y) < 11000 || !!nav.ride && nav.ride.area !== "flatoy"; if (dN < 4500 && !north && !asked) fetchNorth(); cabs.hide(nav.ride, nav.chase, north);
     if (north) { north.show(up); if (up) north.update(simT); const o = up && cam.position.y > 8000 ? north.own : home; if (o !== own) { own = o; use(o); sm2 = null; state.region.value = o === home ? "Bergen sentrum" : "Flatøy"; } } for (const q of near) q.show(inTown);
-    if (inTown) { M.update(simT, cam.position); if (frames % 2 === 0 || dtFix) berths.update(simT); } if (nav.ride) nav.update(0); nearby(cam.position, tiers[tier].tree); for (const q of woods) q.lod(cam.position, tiers[tier].tree);
+    if (inTown) { M.update(simT, cam.position); if (frames % 2 === 0 || dtFix) berths.update(simT); } if (nav.ride) nav.update(0); cabs.update(nav.ride, nav.chase); nearby(cam.position, tiers[tier].tree); for (const q of woods) q.lod(cam.position, tiers[tier].tree);
     const clr = Math.max(.5, cam.position.z - ground.at(cam.position.x, cam.position.y)); cam.near = nav.mode === "walk" || nav.ride ? .25 : Math.max(.3, Math.min(6, clr * .08)); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
     R.info.reset(); const day = sun.z > .004 && state.weather.value < 2; U.uShadowOn.value = day ? 1 : 0;
     if (day) { const f = nav.dir(), h = Math.min(1, 60 / clr), cx = cam.position.x, cy = cam.position.y, gz = ground.at(cx, cy); if (clr < 160) shade(SM[0], cx + f.x * 55, cy + f.y * 55, gz + 6); else if (frames < 2 || SM[0].u.value.elements[15] !== 0) SM[0].u.value.set(0, 0, 0, 9, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0); if (frames % 3 === 0 || dtFix) { const w = Math.min(900, 260 + clr); const gx = cx + f.x * w * .9, gy = cy + f.y * w * .9; shade(SM[1], gx, gy, Math.max(0, ground.at(gx, gy))); } const k = [Math.round(cx / 500), Math.round(cy / 500)]; if (!sm2 || sm2[0] !== k[0] || sm2[1] !== k[1]) { sm2 = k; shade(SM[2], k[0] * 500 + f.x * 700, k[1] * 500 + f.y * 700, 40); } }

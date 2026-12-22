@@ -3,7 +3,7 @@ import * as T from "../vendor/three-lite.js";
 import { U, mat, depthMat } from "./glsl.js";
 import { scene, cast, plainDepth, texture } from "./world.js";
 import { Builder, M, instMat, instDepth, propMat, propDepth, lines } from "./build.js";
-import { join16 } from "./data.js";
+import { join16, track } from "./data.js";
 import { smallBoat } from "./ships.js";
 export const rng = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const mtx = new T.Matrix4(), eul = new T.Euler(), one = new T.Vector3(1, 1, 1), pos = new T.Vector3(), quat = new T.Quaternion(), scl = new T.Vector3();
@@ -125,7 +125,9 @@ export function nearby(cam, k = 1) { for (const [m, r] of fine) { m.visible = ca
 export function bound(m, reach) { m.layers.set(1); fine.push([m, reach]); m.boundingSphere = null; m.computeBoundingSphere(); m.frustumCulled = m.twin.frustumCulled = true; m.twin.boundingSphere = m.boundingSphere; }
 // `glow` are lamps drawn elsewhere, on a bridge say, that light the ground here too.
 // `kerb` tells how far inside a carriageway a point is, in metres; negative beside it.
-export function lampPosts(S, ground, kerb, glow = []) {
+export function lampPosts(S, ground, edge, glow = []) {
+  // The funicular's track counts as a street.
+  const rail = track(S), kerb = (x, y) => Math.max(edge(x, y), 1.9 - rail(x, y).d);
   // A mapped lamp that falls in the street moves to the nearest point clear of it.
   const aside = (l) => { if (kerb(l[0], l[1]) < -.45) return l; for (let r = .5; r < 7; r += .5) for (let k = 0; k < 16; k++) { const x = l[0] + Math.cos(k * .3927) * r, y = l[1] + Math.sin(k * .3927) * r; if (kerb(x, y) < -.45 && ground.isLand(x, y) && !ground.bit(ground.solid, x, y)) return [x, y, ground.at(x, y)]; } return null; };
   const L = S.lamps.map(aside).filter(Boolean), key = new Set(), near = (x, y) => { const k = Math.round(x / 16) + "," + Math.round(y / 16); if (key.has(k)) return true; key.add(k); return false; }; for (const l of L) near(l[0], l[1]);

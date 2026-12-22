@@ -1,26 +1,33 @@
 {
- "cable_car_floor_above_ground_m_by_distance_from_lower_station": {
-  "0": 3,
-  "50": 6.8,
-  "100": 11.7,
-  "150": 5,
-  "200": 6.4,
-  "250": 6,
-  "300": 7.8,
-  "350": 18.1,
-  "400": 32.7,
-  "450": 33.7,
-  "500": 34.1,
-  "550": 30.4,
-  "600": 24.5,
-  "650": 21.2,
-  "700": 26.1,
-  "750": 15.4,
-  "800": 15.1,
-  "850": 30.3,
-  "900": 9.5,
-  "950": 8.9,
-  "1000": -1.1
+ "cable_car_lowest_clearance_m": {
+  "note": "check_motion.js; lowest over the whole 8 m of the cabin's floor",
+  "on_the_way": 2.9,
+  "within_50_m_of_the_top_station": 0.7
+ },
+ "cable_car_clearance_m_by_distance_from_lower_stop": {
+  "0": 5,
+  "50": 13.3,
+  "100": 3.8,
+  "150": 2.8,
+  "200": 6,
+  "250": 4,
+  "300": 5.9,
+  "350": 16.1,
+  "400": 27.6,
+  "450": 33.2,
+  "500": 31.7,
+  "550": 27.8,
+  "600": 34.2,
+  "650": 21.8,
+  "700": 20.2,
+  "750": 24.2,
+  "800": 14,
+  "850": 13.4,
+  "900": 25.4,
+  "950": 18.8,
+  "1000": 8.5,
+  "1050": 2.5,
+  "1100": 0.8
  },
  "boat_positions_checked": 5200,
  "boat_positions_on_land": 0,
@@ -69,5 +76,10 @@
    "standing": 527,
    "in_carriageway": 0
   }
+ },
+ "funicular_track": {
+  "note": "open track; walkers sampled 20 times over 400 s",
+  "nearest_street_lamp_m": 2.4,
+  "nearest_walker_m": 3.3
  }
 }

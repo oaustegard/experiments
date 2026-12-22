@@ -13,12 +13,12 @@ export function texture(img, { mip = true, wrap = T.ClampToEdgeWrapping, aniso =
 // ---- ground ---------------------------------------------------------------------------------------------------------
 const GVS = /* glsl */`in vec3 position; in vec2 nrm; out vec3 vR; out vec3 vN; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vR = w.xyz - cameraPosition; vN = vec3(nrm, sqrt(max(1. - dot(nrm, nrm), .02))); gl_Position = project(vR); }`;
 const GFS = /* glsl */`
-in vec3 vR; in vec3 vN; uniform sampler2D uGA, uMid, uFar; uniform float uLevel; uniform vec4 uPort[6], uMidB, uHole;
+in vec3 vR; in vec3 vN; uniform sampler2D uGA, uMid, uFar; uniform float uLevel; uniform vec4 uPort[6], uMidB, uHole; uniform float uPortW[6];
 vec3 img(sampler2D t, vec2 u){ vec3 c = texture(t, u).rgb; return c * c * .25; }
 void main(){
   vec3 w = vR + cameraPosition; clipLow(w.z); vec3 N = normalize(vN), V = -normalize(vR); float d = length(vR), ao = 1., gl = 0.;
   if (uLevel > 1.5 && all(greaterThan(w.xy, uHole.xy)) && all(lessThan(w.xy, uHole.zw))) discard;
-  if (uLevel < .5) for (int i = 0; i < 6; i++) { vec2 r = w.xy - uPort[i].xy, e = vec2(cos(uPort[i].w), sin(uPort[i].w)); float al = dot(r, e), ac = dot(r, vec2(-e.y, e.x)), up = w.z - uPort[i].z - al * .36 * sign(cos(uPort[i].w)); if (al > -3. && al < 14. && abs(ac) < 2.68 && up > -1.2 && length(vec2(ac, max(up - 1.7, 0.))) < 2.85) discard; }
+  if (uLevel < .5) for (int i = 0; i < 6; i++) { vec2 r = w.xy - uPort[i].xy, e = vec2(cos(uPort[i].w), sin(uPort[i].w)); float al = dot(r, e), ac = max(abs(dot(r, vec2(-e.y, e.x))) - uPortW[i], 0.), up = w.z - uPort[i].z - al * .36 * sign(cos(uPort[i].w)); if (al > -3. && al < 14. && abs(ac) < 2.68 && up > -1.2 && length(vec2(ac, max(up - 1.7, 0.))) < 2.85) discard; }
   vec2 fu = vec2(w.x + 20000., 20000. - w.y) / 40000., mu = vec2(w.x - uMidB.x, uMidB.y - w.y) / uMidB.zw, cu = coreUV(w.xy);
   float g1 = texture(uNoise, w.xy * .43).g, g2 = texture(uNoise, w.xy * .037).r, g3 = texture(uNoise, w.xy * .0061).r;
   vec3 far = img(uFar, fu), alb = far; float em = 0.;
@@ -63,7 +63,7 @@ export function terrain(D, tex, ports, track, box) {
   // The railway lies in a shallow cutting: ground near the open track is held below the rails.
   const near = new Map(); for (const q of track) if (q[3] < .5) for (let a = -8; a <= 8; a += 4) for (let b = -8; b <= 8; b += 4) { const k = Math.round((q[0] + a) / 8) * 4096 + Math.round((q[1] + b) / 8); (near.get(k) || near.set(k, new Set()).get(k)).add(q); }
   const cut = (x, y, z, l, raw, s, oz) => { if (l) return raw; const S = near.get(Math.round(x / 8) * 4096 + Math.round(y / 8)); if (!S) return raw; let m = z; for (const q of S) { const d = Math.hypot(q[0] - x, q[1] - y); if (d < 9) m = Math.min(m, q[2] - .3 + Math.max(0, d - 4.6) * 1.1); } return m < z ? (m - oz) / s : raw; };
-  const P = join16(D.p), nv = P.length / 3, I = join32(D.i), mats = [0, 1, 2].map((l) => mat(GVS, GFS, { uGA: { value: tex.ga }, uMid: { value: tex.mid }, uFar: { value: tex.far }, uLevel: { value: l }, uHole: { value: hole }, uMidB: { value: midB }, uPort: { value: Array.from({ length: 6 }, (_, i) => new T.Vector4(...(ports[i] || [1e6, 1e6, 0, 0]))) } }));
+  const P = join16(D.p), nv = P.length / 3, I = join32(D.i), mats = [0, 1, 2].map((l) => mat(GVS, GFS, { uGA: { value: tex.ga }, uMid: { value: tex.mid }, uFar: { value: tex.far }, uLevel: { value: l }, uHole: { value: hole }, uMidB: { value: midB }, uPort: { value: Array.from({ length: 6 }, (_, i) => new T.Vector4(...(ports[i] || [1e6, 1e6, 0, 0]).slice(0, 4))) }, uPortW: { value: Array.from({ length: 6 }, (_, i) => ports[i]?.[4] || 0) } }));
   for (const [l, ox, oy, oz, s, v0, vc, i0, ic, z0, z1] of D.meta.tiles) {
     const p = new Int16Array(vc * 4), n = new Int8Array(vc * 4); for (let i = 0; i < vc; i++) { p[i * 4] = P[v0 + i]; p[i * 4 + 1] = P[v0 + nv + i]; p[i * 4 + 2] = cut(P[v0 + i] * s + ox, P[v0 + nv + i] * s + oy, P[v0 + 2 * nv + i] * s + oz, l, P[v0 + 2 * nv + i], s, oz); n[i * 4] = D.n[v0 + i]; n[i * 4 + 1] = D.n[v0 + nv + i]; }
     const g = new T.BufferGeometry(); g.setAttribute("position", attr(p, 4)); g.setAttribute("nrm", attr(n, 4, true)); const ix = cumsum(I.slice(i0, i0 + ic)); g.setIndex(attr(vc < 65536 ? new Uint16Array(ix) : new Uint32Array(ix), 1)); let r = 0; for (let i = 0; i < vc; i++) r = Math.max(r, Math.hypot(p[i * 4], p[i * 4 + 1], p[i * 4 + 2])); g.boundingSphere = new T.Sphere(new T.Vector3(), r);

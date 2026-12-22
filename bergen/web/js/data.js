@@ -81,3 +81,8 @@ export class Path {
   }
   near(x, y) { let best = 1e9, s = 0; for (let i = 0; i < this.p.length; i++) { const d = Math.hypot(this.p[i][0] - x, this.p[i][1] - y); if (d < best) { best = d; s = this.s[i]; } } return { s, d: best }; }
 }
+// The nearest point on the open track of the funicular, and how far away it is.
+export function track(S) { const T = (S.funicular || []).flatMap((p) => p.slice(1).map((b, i) => [p[i], b]).filter(([a, b]) => a[3] < .5 && b[3] < .5)); return (x, y) => { let best = { d: 1e9 }; for (const [a, b] of T) { if (Math.abs(a[0] - x) > 20 || Math.abs(a[1] - y) > 20) continue; const vx = b[0] - a[0], vy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * vx + (y - a[1]) * vy) / (vx * vx + vy * vy || 1))), u = a[0] + vx * t, v = a[1] + vy * t, d = Math.hypot(u - x, v - y); if (d < best.d) best = { d, x: u, y: v }; } return best; }; }
+// The map's funicular, made ready for the page: its tunnel reaches down to the lower station, which lies below the street,
+// and the footpath that is drawn along the rails keeps clear of the cars.
+export function railway(S) { for (const q of S.funicular) for (let i = 0; i < 4; i++) q[i][3] = 1; const near = track(S), ROOM = 3.7; for (const w of S.walk) for (const p of w) { const q = near(p[0], p[1]); if (q.d < ROOM && q.d > .5) { p[0] = q.x + (p[0] - q.x) / q.d * ROOM; p[1] = q.y + (p[1] - q.y) / q.d * ROOM; } } }

@@ -20,7 +20,7 @@ with these things in it:
 - the best-known buildings and statues, guided tours of them, and trees that follow the seasons
 - Flatøy and Nordhordlandsbrua
 
-![Vågen with Statsraad Lehmkuhl and Bryggen](results/gallery/vagen.jpg) ![Bryggen from the quay](results/gallery/bryggen.jpg) ![Fløibanen, half way](results/gallery/floibanen.jpg) ![Ulriksbanen](results/gallery/ulriksbanen.jpg) ![Vågen on a December afternoon](results/gallery/winter-dusk.jpg) ![Nordhordlandsbrua](results/gallery/nordhordlandsbrua.jpg) ![The Sailors' Monument on Torgallmenningen](results/gallery/sailors-monument.jpg) ![Autumn by Lille Lungegårdsvann](results/gallery/autumn.jpg) ![The Christmas tree on Torgallmenningen](results/gallery/christmas-tree.jpg)
+![Vågen with Statsraad Lehmkuhl and Bryggen](results/gallery/vagen.jpg) ![Bryggen from the quay](results/gallery/bryggen.jpg) ![Fløibanen, half way](results/gallery/floibanen.jpg) ![On board a funicular car](results/gallery/on-board.jpg) ![Ulriksbanen](results/gallery/ulriksbanen.jpg) ![Vågen on a December afternoon](results/gallery/winter-dusk.jpg) ![Nordhordlandsbrua](results/gallery/nordhordlandsbrua.jpg) ![The Sailors' Monument on Torgallmenningen](results/gallery/sailors-monument.jpg) ![Autumn by Lille Lungegårdsvann](results/gallery/autumn.jpg) ![The Christmas tree on Torgallmenningen](results/gallery/christmas-tree.jpg)
 
 ## Answer
 
@@ -46,7 +46,8 @@ The *centre* below is the 3.2 by 3.2 km around the harbour that is modelled in f
 4. The survey shows two of the cable car's three towers 10 m and 14 m from where the map has them, and
    29.8 m and 45.2 m tall. The page uses the surveyed positions. <!-- @evidence[[results/build.json#cable_pylon_m.1]] --> <!-- @evidence[[results/build.json#cable_pylon_m.2]] -->
    The third tower could not be told from the trees around it, so its height is a guess.
-5. Over a full round trip the cable car stays at least 3 m above the ground until it docks at the top (`results/motion.json`).
+5. Over a full round trip the floor of the cable car stays at least 2.9 m above the ground, <!-- @evidence[[results/motion.json#cable_car_lowest_clearance_m.on_the_way]] -->
+   except in the last 50 m below the top station, where the hillside comes within 0.7 m of it. <!-- @evidence[[results/motion.json#cable_car_lowest_clearance_m.within_50_m_of_the_top_station]] -->
    None of 5,200 boat positions, sampled over about 20 minutes of simulated time, falls on land. <!-- @evidence[[results/motion.json#boat_positions_checked]] -->
 6. The Flatøy model has 7,561 buildings, 1,336 of them on or near the island in full detail. <!-- @evidence[[results/build_flatoy.json#buildings]] --> <!-- @evidence[[results/build_flatoy.json#core_buildings]] -->
    The survey also shows three large bridges well enough to model them: Nordhordlandsbrua, Hagelsundbrua and Krossnessundbrua. It
@@ -66,6 +67,8 @@ These parts are not based on any measurement:
   resemble no particular vessel.
 - The bus colours, orange and light grey, which were not checked against a source.
 - Every wall colour at Flatøy.
+- The insides of the funicular cars, the cable car and the buses, and the hall of the lower funicular station. The real funicular
+  cars have a stepped floor, large windows and a glass roof, and so do these. The seats, colours and fittings are made up.
 - Most of the street lamps. OpenStreetMap has 314 in the centre of Bergen. The page adds others along streets and paths, for a
   total of 1,777 there and 527 at Flatøy. <!-- @evidence[[results/motion.json#street_lamps.bergen.standing]] --> <!-- @evidence[[results/motion.json#street_lamps.flatoy.standing]] -->
 - Which individual trees are evergreen; Method has the rule that the page uses.
@@ -108,7 +111,8 @@ the three bridges in the survey. The order is `fetch`, `osm_api`, `sentinel`, `l
 - **Movement.** Buses follow 22 route patterns of Skyss, the local bus operator, from Entur, the national journey planner. <!-- @evidence[[results/build.json#bus_routes]] -->
   The funicular and cable car follow their mapped tracks at surveyed heights. The boats follow least-cost paths across the
   harbour, with a higher cost near land, piers and berthed ships. Every position is a function of one clock, so the page can be
-  set to any moment and checked.
+  set to any moment and checked. On board a funicular car, the cable car or a bus, the page hides that vehicle's outside and draws
+  its inside (`web/js/inside.js`).
 - **Rendering.** three.js with custom WebGL 2 shaders: a computed sky for any date and hour, three nested shadow maps, and a
   mirrored view of the city for the harbour's reflections.
 - **Checks.** `pipeline/check_motion.js` steps the clock and measures clearances, and `pipeline/check_walk.js` walks into a house
@@ -123,3 +127,4 @@ Sources and licences are in [`web/data/LICENSE.md`](web/data/LICENSE.md).
 - 2026-12-22: built and published.
 - 2026-12-22: added share links, speeds, tours, seasons for the trees, the Christmas tree, modelled landmarks, and Flatøy with its bridges.
   Moved street lamps out of the roadway. Fixed a nearly blank page when opened at night or in rain.
+- 2026-12-22: built the insides of the funicular cars, the cable car and the buses, and the lower funicular station.
