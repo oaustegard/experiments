@@ -554,14 +554,22 @@ class Lanes:
         cout = ""
         try:
             if repo:
-                rc, o = await self.git("clone", "--depth", "50", "--no-single-branch", repo, cwd)
+                # only the ref's own history: a clone with every branch handed a lane the finished
+                # solution from main, and its acceptance tests were written against it (2026-12-22)
+                os.makedirs(cwd)
+                await self.git("init", "-q", cwd=cwd)
+                await self.git("remote", "add", "origin", repo, cwd=cwd)
+                rc, o = await self.git("fetch", "-q", "--depth", "50", "origin", ref or "HEAD", cwd=cwd)
+                if rc:  # a short SHA cannot be fetched by name; fetch the branches and look it up
+                    rc, o = await self.git("fetch", "-q", "--depth", "50", "origin",
+                                           "+refs/heads/*:refs/remotes/origin/*", cwd=cwd)
+                    if rc:
+                        raise RuntimeError(f"git fetch failed: {o[-1500:]}")
+                    rc, o = await self.git("checkout", "-q", ref, cwd=cwd)
+                else:
+                    rc, o = await self.git("checkout", "-q", "FETCH_HEAD", cwd=cwd)
                 if rc:
-                    raise RuntimeError(f"git clone failed: {o[-1500:]}")
-                if ref:
-                    rc, o = await self.git("fetch", "--depth", "50", "origin", ref, cwd=cwd)
-                    rc2, o2 = await self.git("checkout", "-q", "FETCH_HEAD" if rc == 0 else ref, cwd=cwd)
-                    if rc2:
-                        raise RuntimeError(f"cannot check out {ref}: {(o + o2)[-1500:]}")
+                    raise RuntimeError(f"cannot check out {ref or 'HEAD'}: {o[-1500:]}")
             else:
                 os.makedirs(cwd)
                 await self.git("init", "-q", cwd=cwd)
@@ -593,6 +601,11 @@ class Lanes:
                                f"to see its changes against `{ref}` ({stat.strip() or 'no changes'}).")
                 else:
                     context = f"The code to read is `{target}`, checked out here."
+            if repo:  # everything the lane needs is checked out: leave it no way back to the other branches
+                await self.git("remote", "remove", "origin", cwd=cwd)
+                fetch_head = os.path.join(cwd, ".git", "FETCH_HEAD")  # it names the URL
+                if os.path.exists(fetch_head):
+                    os.remove(fetch_head)
             _, base = await self.git("rev-parse", "HEAD", cwd=cwd)
             job["base_sha"] = base.strip()
             # the commit origin has under this lane: its bundle carries everything above it, so a lane built

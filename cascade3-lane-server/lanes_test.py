@@ -803,6 +803,12 @@ def test_ship_chains_real_lanes_over_git(tmp_path, monkeypatch):
     (origin / "README.md").write_text("x\n")
     git("add", "-A", cwd=origin)
     git("commit", "-qm", "start", cwd=origin)
+    git("branch", "start", cwd=origin)
+    (origin / "answer.txt").write_text("the finished solution\n")  # on main only
+    git("add", "-A", cwd=origin)
+    git("commit", "-qm", "answer", cwd=origin)
+    answer = git("rev-parse", "HEAD", cwd=origin).strip()
+    seen_by_lanes = []
     fake_pi = tmp_path / "pi"
     fake_pi.write_text(FAKE_PI)
     fake_pi.chmod(0o755)
@@ -817,6 +823,8 @@ def test_ship_chains_real_lanes_over_git(tmp_path, monkeypatch):
             cmd = ("true",)
         elif cmd[0] == "pi":
             cmd = (str(fake_pi), *cmd[1:])
+            seen_by_lanes.append((subprocess.run(["git", "-C", kw["cwd"], "cat-file", "-e", answer]).returncode,
+                                  git("remote", cwd=kw["cwd"])))
         elif cmd[:2] == ("bash", "-lc"):
             cmd = ("bash", "-c", cmd[2])
         return await real_exec(*cmd, **kw)
@@ -847,7 +855,7 @@ def test_ship_chains_real_lanes_over_git(tmp_path, monkeypatch):
         def __init__(self):
             self.jobs = {}
 
-    spec = {"job_id": "0123456789ab", "task": "add f", "repo": f"file://{origin}", "ref": "main", "check": "",
+    spec = {"job_id": "0123456789ab", "task": "add f", "repo": f"file://{origin}", "ref": "start", "check": "",
             "attempts": 1, "thinking": True, "timeout_s": 60, "role": "ship", "started": 0.0}
     asyncio.run(lanes.ship_on(Box(), spec))
     out = rows["0123456789ab"]
@@ -855,11 +863,12 @@ def test_ship_chains_real_lanes_over_git(tmp_path, monkeypatch):
     assert [(n, j["status"], j.get("error")) for n, js in stages.items() for j in js] == [
         (n, "done", None) for n in ("test", "implement", "review", "fix")], out
     assert out["result"] == "pass" and out["winner"] == out["stages"]["fix"][0]
+    assert len(seen_by_lanes) == 4 and all(rc != 0 and not remotes for rc, remotes in seen_by_lanes), seen_by_lanes
 
     caller = tmp_path / "caller"
     git("clone", "-q", f"file://{origin}", str(caller), cwd=tmp_path)
     git("fetch", "-q", str(bundles / f"{out['winner']}.bundle"), f"{out['branch']}:{out['branch']}", cwd=caller)
-    assert git("diff", "--name-only", "main", out["branch"], cwd=caller).split() == ["f.py", "tests/test_f.py"]
+    assert git("diff", "--name-only", "origin/start", out["branch"], cwd=caller).split() == ["f.py", "tests/test_f.py"]
     assert git("show", f"{out['branch']}:f.py", cwd=caller).endswith("# why\n")
     row = lanes.row("0123456789ab", out, "https://h")
     assert f"/bundle/{out['winner']}" in row["fetch"] and "stderr_tail" not in row
