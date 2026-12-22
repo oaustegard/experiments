@@ -1,0 +1,5 @@
+{
+ "text": "```\nS5 ; must ; release_sample ; approved&(~trainee|supervisor_present)&(~external|agreement)&((clinical&~weekend)|(consent&~withdrawn&~ethics_hold)) ; -\nS42 ; must ; accept_deposit ; deposit&labelled ; freezer_alarm|weekend\nS44 ; not ; accept_deposit ; deposit&freezer_alarm ; -\nS45 ; not ; accept_deposit ; deposit&weekend ; -\nS52 ; not ; ship_sample ; hazardous ; -\n```",
+ "cost": 0.0052773,
+ "output_tokens": 8779
+}

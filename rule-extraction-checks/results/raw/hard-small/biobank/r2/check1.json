@@ -1,0 +1,5 @@
+{
+ "text": "S5 ; unless is \"-\", but S7, S8, S9, S10 and S30 each limit this release. Frozen-out or non-consented samples are released only when clinical (unless: (withdrawn | ethics_hold | ~consent) & ~clinical). Quarantined samples are never released (unless: quarantined). Outside requesters without an agreement get nothing (unless: external & ~agreement).\nS42 ; unless is \"-\", but S44 says deposits wait while a freezer alarm sounds (unless: freezer_alarm), and S45 says they wait at the weekend unless a clinician needs the sample (unless: weekend & ~clinical).\nS49 ; no rule given, but the sentence obliges treating imported samples as infectious. The format has no action for this, so it should be written as skip rather than dropped, since S13, S19 and S23 depend on the infectious classification.",
+ "cost": 0.0023491,
+ "output_tokens": 2979
+}

@@ -1,0 +1,5 @@
+{
+ "text": "S19 ; no rule is encoded, but the sentence requires taking payment from anyone who offers it (collect_payment), so a rule is missing.\nS30 ; missing `court_order` in unless: S24 says a court order overrides the need for verification in general, not only for history, so the ban on telling unverified people what is owed or due should not apply under a court order.\nS31 ; ignores S58: within the Children and privacy section, cardholders aged 14 to 16 count as under fourteen, so overdue should not bar them here. The when needs `big_debt | (~child & ~teen & overdue)`, not `~child & overdue`.\nS55 ; the clause \"the website says where to send them\" is a rule with no matching action in vocab.txt and is dropped. It should be marked skip.",
+ "cost": 0.011234000000000001,
+ "output_tokens": 20200
+}

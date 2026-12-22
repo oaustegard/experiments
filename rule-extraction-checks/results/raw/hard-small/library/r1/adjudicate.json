@@ -1,0 +1,5 @@
+{
+ "text": "S14 ; may ; accept_return ; T ; -\nS19 ; may ; collect_payment ; T ; -\nS45 ; not ; allow_computer ; drill ; -\nS45 ; not ; extend_computer ; drill ; -\nS46 ; must ; extend_computer ; access_need ; drill | closing | exam_season\nS50 ; neednot ; alert_staff ; noise & (~staff_present | sunday) ; -\nS50 ; neednot ; alert_staff ; damaged & (~staff_present | sunday) ; -",
+ "cost": 0.0028377,
+ "output_tokens": 3853
+}

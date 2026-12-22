@@ -1,0 +1,5 @@
+{
+ "text": "S12 ; must ; ship_sample ; removal & external & agreement ; hazardous | imported | weekend\nS13 ; not ; ship_sample ; hazardous | imported ; -\nS15 ; not ; ship_sample ; weekend ; -\nS22 ; must ; page_oncall ; freezer_alarm ; -\nS22 ; must ; move_sample ; freezer_alarm ; (hazardous | imported) & ~officer_approved\nS24 ; not ; open_freezer ; freezer_alarm ; -\nS26 ; must ; destroy_sample ; expired ; audit | ethics_hold\nS27 ; must ; destroy_sample ; withdrawn ; audit | ethics_hold\nS33 ; must ; disclose_use ; donor_asking & identifiable ; audit\nS36 ; must ; notify_committee ; withdrawn ; audit\nS37 ; must ; notify_donor ; identifiable & expired ; withdrawn | audit\nS44 ; not ; accept_deposit ; deposit & freezer_alarm ; -\nS45 ; not ; accept_deposit ; deposit & weekend ; -\nS47 ; not ; charge_cost ; removal & clinical & ~weekend ; -\nL ; ship_sample ; release_sample ; S11\nL ; ship_sample ; move_sample ; S11\nL ; move_sample ; open_freezer ; S25\nL ; destroy_sample ; ~release_sample ; assumed",
+ "cost": 0.042502,
+ "output_tokens": 2601
+}

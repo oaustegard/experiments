@@ -1,0 +1,5 @@
+{
+ "text": "S5 ; The unless is \"-\", but S7, S8, S10 and S50 limit this release. Frozen-out samples (withdrawn or ethics_hold), samples outside the consent, and outside requesters without an agreement must be excluded. The clinician exception (S9) lifts the first two only when clinical & ~weekend (S50). S30 (quarantined samples are not released) is also a missing forbidding rule.\n\nS42 ; The unless is \"-\", but S44 and S45 limit this acceptance. Deposits wait while freezer_alarm is sounding, and at the weekend. S50 removes the clinician exception at weekends, so the unless should be freezer_alarm | weekend. S43 (refuse a sample without a complete label) is also a missing not-rule.\n\nS49 ; No rule was written. The sentence deems imported samples hazardous, which has no action in vocab.txt and should be a skip line.",
+ "cost": 0.00187979,
+ "output_tokens": 3419
+}

@@ -1,0 +1,5 @@
+{
+ "text": "S19 ; must ; collect_payment ; T ; -\nS30 ; not ; disclose_account ; ~verified ; -\nS31 ; must ; send_notice ; member&(big_debt|(overdue&~child&~teen)) ; -\nS55 ; not ; accept_donation ; ~online ; -\nS55 ; skip ; accept_donation ; online ; -",
+ "cost": 0.0023382999999999998,
+ "output_tokens": 3007
+}

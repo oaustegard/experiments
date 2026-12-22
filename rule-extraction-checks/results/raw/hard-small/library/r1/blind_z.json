@@ -1,0 +1,5 @@
+{
+ "text": "S5 ; must ; issue_loan ; member ; big_debt | (overdue & ~child) | reference | local_history | drill | offline\nS8 ; must ; renew_loan ; member ; reserved | big_debt | (overdue & ~child) | drill | offline\nS11 ; may ; place_hold ; member ; reference | local_history | big_debt | (overdue & ~child) | drill | offline\nS14 ; must ; accept_return ; T ; -\nS38 ; must ; book_room ; group ; unpaid_room | exam_season\nS41 ; may ; book_room ; member & staff_present & ~sunday & ~group ; exam_season\nS50 ; neednot ; alert_staff ; noise & (~staff_present | sunday) ; -\nS50 ; neednot ; alert_staff ; damaged & (~staff_present | sunday) ; -\nS55 ; not ; accept_donation ; ~online ; -\nS55 ; skip ; - ; online ; -",
+ "cost": 0.005797899999999999,
+ "output_tokens": 9921
+}

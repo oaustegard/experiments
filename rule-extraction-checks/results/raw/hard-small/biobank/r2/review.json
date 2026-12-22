@@ -1,0 +1,5 @@
+{
+ "text": "S5 ; the when leaves out the request (the sample they ask for, i.e. removal), and the unless leaves out the limits set by S7 (frozen-out samples), S8 (consent not covering the sample, lifted by S9 only when clinical and not weekend) and S10 (outside requester without a signed agreement).\nS42 ; S44 and S45 say deposits \"also\" wait during a freezer alarm and at the weekend, so the unless must include freezer_alarm | weekend (S50 removes the clinician exception at weekends). None is given.\nS49 ; \"is to be treated as infectious\" is a deeming rule with no line; it should be encoded as skip, since the format cannot express imported implying hazardous.",
+ "cost": 0.010486,
+ "output_tokens": 18844
+}

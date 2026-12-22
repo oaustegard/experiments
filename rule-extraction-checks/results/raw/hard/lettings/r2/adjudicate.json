@@ -1,0 +1,5 @@
+{
+ "text": "S10 ; not ; book_contractor ; fault & ~(gas_smell | burning) & arrears & (~repayment_plan | new_tenancy) ; vulnerable | (no_heating & winter)\nS31 ; may ; disclose_account ; verified & guarantor & ~tenant & arrears & (~repayment_plan | new_tenancy) ; -\nS31 ; not ; disclose_account ; guarantor & ~tenant & ~(arrears & (~repayment_plan | new_tenancy)) ; -\nS35 ; not ; issue_reference ; ~notice_given | (arrears & (~repayment_plan | new_tenancy)) | ~written_request ; -\nS36 ; none\nS47 ; not ; renew_tenancy ; term_ending & notice_given ; -",
+ "cost": 0.035764000000000004,
+ "output_tokens": 1510
+}

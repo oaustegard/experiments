@@ -29,7 +29,9 @@ class Hard(run.Unit):
                                     fixed=len(wrong0 - wrong), broke=len(wrong - wrong0), calls=len(calls),
                                     cost=round(sum(self.calls[c]["cost"] for c in calls), 4))
         for name, flags in detect.items():
-            out["detect"][name] = dict(flagged=len(flags), wrong=len(wrong0), hit=len(flags & wrong0))
+            out["detect"][name] = dict(flagged=len(flags), wrong=len(wrong0), hit=len(flags & wrong0),
+                                       caught=sorted(flags & wrong0))
+        out["wrong_sentences"] = sorted(wrong0)
         return out
 
 
@@ -53,6 +55,11 @@ def report(label):
     for name in res[0]["detect"]:
         t = {k: sum(r["detect"][name][k] for r in res) for k in ("flagged", "wrong", "hit")}
         print(f"{name} | {t['hit']}/{t['wrong']} | {t['hit']}/{t['flagged']}")
+    distinct = {(r["doc"], s) for r in res for s in r["wrong_sentences"]}
+    print(f"\ndistinct wrong sentences across repeats: {len(distinct)}; caught at least once: " + ", ".join(
+        f"{n} {len({(r['doc'], s) for r in res for s in r['detect'][n]['caught']})}" for n in res[0]["detect"]))
+    rows = sum(len(rules.Doc(r["doc"]).sentences) for r in res)
+    print(f"sentences processed: {rows}")
     print("\nsingle extraction, wrong or extra meanings per run: " +
           ", ".join(f"{r['doc']} r{r['rep']} {r['arms']['single extraction']['meaning_wrong_or_extra']}" for r in res))
 

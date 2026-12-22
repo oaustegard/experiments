@@ -1,0 +1,5 @@
+{
+ "text": "S40 ; not ; edit_entry ; T ; audit\nS41 ; may ; edit_entry ; audit ; -\nS42 ; must ; accept_deposit ; deposit & labelled ; freezer_alarm | weekend\nS49 ; skip ; - ; T ; -\nS5 ; must ; release_sample ; approved & (~trainee | supervisor_present) ; (withdrawn | ethics_hold | ~consent) & (~clinical | weekend) | external & ~agreement\nL ; ship_sample ; release_sample ; S11",
+ "cost": 0.004847,
+ "output_tokens": 8046
+}

@@ -4731,13 +4731,14 @@ issues on the unmodified contracts, 1 of them real. (`nda-z3-review/RESULTS.md` 
 
 ### Test ways of checking model-extracted rules on documents written from known rules (rule-extraction-checks)
 
-To compare ways of catching a model's mistakes when it turns a policy document into logical rules, write the rules
-first and the document from them. Run each method as `claude -p` calls with no tools, so it cannot see the rules, and
-score its output by program. Before comparing methods, run one plain extraction and make the documents harder until it
-fails often. In rule-extraction-checks it got 282 of 294 rules right, after corrections to the known rules made once
-the outputs were seen, so eight methods could not be told apart. Write down every relation between actions that holds
-(charging a robot is moving it), or you cannot score a method that rejects unstated ones. Keep the documents' own
-wording out of the instructions.
+To compare ways of catching a model's mistakes when it writes a policy document's rules out for the Z3 solver, write the
+rules first and the document from them, run each method as `claude -p` calls with no tools, and score by program. Run
+trial extractions first, fix the wording where the model and your rules differ because your text is ambiguous, and
+commit the rules before comparing. Measure how often one pass fails: a large model was nearly perfect on 60-sentence
+documents whose wording had been tuned against its own trial output, so a small model was used to get errors. Report how
+many sentences each check flags beside how many mistakes it catches. Comparing two passes and testing solver-written
+situations caught 22 and 21 of 36 wrong sentences against a reviewer's 7, by flagging 57 and 104 sentences against 18,
+and no repair method improved the rules much.
 
 ### Check rules a model extracts for a solver against the source, not only their quotes (constitution-z3)
 

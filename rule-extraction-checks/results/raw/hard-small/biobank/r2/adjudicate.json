@@ -1,0 +1,5 @@
+{
+ "text": "S12 ; must ; ship_sample ; external&agreement&removal ; hazardous|imported|weekend\nS13 ; not ; ship_sample ; hazardous|imported ; -\nS17 ; must ; thaw ; approved&(~trainee|supervisor_present)&removal ; thawed_twice|(trainee&(hazardous|imported))\nS19 ; not ; thaw ; trainee&(hazardous|imported) ; -\nS21 ; must ; remind_ppe ; hazardous|imported ; -\nS22 ; must ; page_oncall ; freezer_alarm ; -\nS22 ; must ; move_sample ; freezer_alarm ; (hazardous|imported)&~officer_approved\nS23 ; not ; move_sample ; freezer_alarm&(hazardous|imported) ; officer_approved\nS28 ; not ; destroy_sample ; audit|ethics_hold ; -\nS42 ; must ; accept_deposit ; deposit&labelled ; -\nS44 ; not ; accept_deposit ; deposit&freezer_alarm ; -\nS45 ; not ; accept_deposit ; deposit&weekend ; -",
+ "cost": 0.0063336,
+ "output_tokens": 10706
+}

@@ -1,0 +1,5 @@
+{
+ "text": "S5 ; unless is \"-\", but S7 (\"However, nothing frozen out is released\"), S8 (consent) and S10 (outside requester without agreement) limit it. The unless should be ((withdrawn|ethics_hold|~consent)&~(clinical&~weekend))|(external&~agreement).\nS40 ; the unless is \"audit\", but the text excepts only the auditors' instructions to correct an entry, not every change made during an audit.\nS41 ; permits any edit during an audit, including removal, but the text permits only following auditors' instructions to correct an entry.\nS42 ; unless is \"-\", but S44 (deposits wait while a freezer alarm sounds) and S45 (deposits wait at the weekend) limit it. The unless should be freezer_alarm|weekend.\nS49 ; the classification of imported samples as infectious is not encoded and no skip is given. It should be skip, since it cannot be expressed and it widens every hazardous rule.",
+ "cost": 0.0138773,
+ "output_tokens": 25637
+}
