@@ -458,3 +458,32 @@ Every lane submitted before the limit, and no logged command looked up an origin
 for about 25 minutes. Two server faults showed up: parallel bundle downloads could return an error 500, and most
 lanes sent the placeholder "SUMMARY" as their summary. Both were changed and deployed afterwards and
 have not been exercised on the GPU. Modal cost: $1.28. <!-- @evidence[[results/l40s_fixes_2026_12_22.json#modal_usd]] -->
+
+### Run 17, 2026-12-22: eleven bugs in an outside project, against Haiku
+Eleven small bugs were found in `mahmoud/boltons`, each reproduced with a failing test. The same reports went
+to pi-lanes (one lane each, uncapped thinking, 700 s limit, no check) and to headless Haiku 5.5 at low and at
+medium effort, one attempt each. Hidden tests graded every patch: one for the reported example and one for the
+rest of the report. "Full" means both pass, and so do the project's own 621 tests.
+
+| agent | example | full | median s | longest s | tokens written | cost |
+|---|---|---|---|---|---|---|
+| pi-lanes | 10 of 11 | 9 of 11 | 140 | 700 | 220,250 | $1.44 <!-- @evidence[[results/boltons_vs_haiku_2026_12_22.json#arms.pi-lanes.usd]] --> |
+| Haiku, low | 11 of 11 | 9 of 11 | 10 | 28 | 26,335 | $0.026 <!-- @evidence[[results/boltons_vs_haiku_2026_12_22.json#arms.haiku-low.usd]] --> |
+| Haiku, medium | 11 of 11 | 10 of 11 | 12 | 135 | 54,485 | $0.046 <!-- @evidence[[results/boltons_vs_haiku_2026_12_22.json#arms.haiku-medium.usd]] --> |
+
+Lane times leave out the wait for the GPU. The pi-lanes cost is an estimate: 30 minutes at $2.88 an hour, of
+which 15 are the idle time before the GPU stops. Haiku's cost is the API price Claude Code reports. With no idle time and the
+GPU held at the 500 tokens per second it peaked at in this run, 20,000 tokens per bug would still cost about 3 cents, roughly
+eight times Haiku at medium effort.
+
+One lane misspelled a directory name on its second command, then repeated the same failing read until it had
+used all 250 steps; `lane_agent.py` has nothing that stops this. Two lanes ran out of time: one had already
+written a correct fix, the other left a partial fix and a backup file. pi-lanes was the only agent to
+handle one stated case, a month step past the last date.
+
+Two things were corrected during the run. In the first Haiku batch a local Claude Code
+add-on may have changed the effort level, and some commands were refused, so all 22 were run again with the add-on
+off and the effort pinned; its scores were 7 (low) and 9 (medium), and
+both batches are in the results file. Five commands were still refused in the second batch, and the low-effort
+run on `fastomd`, a miss, reported that it could not run its tests for that reason. Two hidden checks were changed for every agent after the first grading,
+because they asked for things the reports did not.
