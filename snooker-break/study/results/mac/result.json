@@ -1,0 +1,67 @@
+{
+ "id": "snooker-engine-1",
+ "startedAt": 1797897186077,
+ "finishedAt": 1797897205145,
+ "runMs": 15813.10000000149,
+ "adapter": "apple metal-3",
+ "device": "Mac",
+ "tab": "nx47dboc",
+ "tabName": "Mac",
+ "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+ "mode": "persistent",
+ "pageVersion": 12,
+ "status": "done",
+ "logs": [],
+ "outputs": {
+  "errs": [],
+  "timing": [
+   {
+    "slots": 1024,
+    "breaks": 2000,
+    "s": 1.444,
+    "perSecond": 1385,
+    "itersPerBreak": 713
+   },
+   {
+    "slots": 1024,
+    "breaks": 20000,
+    "s": 5.582,
+    "perSecond": 3583,
+    "itersPerBreak": 715
+   },
+   {
+    "slots": 4096,
+    "breaks": 2000,
+    "s": 1.121,
+    "perSecond": 1785,
+    "itersPerBreak": 713
+   },
+   {
+    "slots": 4096,
+    "breaks": 20000,
+    "s": 2.587,
+    "perSecond": 7732,
+    "itersPerBreak": 715
+   },
+   {
+    "slots": 16384,
+    "breaks": 2000,
+    "s": 1.168,
+    "perSecond": 1712,
+    "itersPerBreak": 713
+   },
+   {
+    "slots": 16384,
+    "breaks": 20000,
+    "s": 2.436,
+    "perSecond": 8212,
+    "itersPerBreak": 715
+   }
+  ],
+  "data": {
+   "dtype": "f32",
+   "length": 16000,
+   "file": "data.bin"
+  }
+ }
+}

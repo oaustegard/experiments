@@ -359,7 +359,7 @@ under five minutes. `remex-vs-higgs-ablation/` has all three.
 | [`navier-stokes-explainer/`](navier-stokes-explainer/README.md) | 2026-10-19 | done — interactive page | [`web/index.html`](navier-stokes-explainer/web/index.html) ([live](https://experiments.austegard.com/navier-stokes-explainer/web/)) + [`run/verify.mjs`](navier-stokes-explainer/run/verify.mjs) | [#101](https://github.com/oaustegard/experiments/issues/101). Five-chapter WebGPU explainer: toggleable NS terms, a cylinder wake under a Reynolds slider, 2D vs 3D vortex stretching (filament rings), the Beale–Kato–Majda integral with a live energy spectrum, and the 2026 blowup results. The OpenAI result is forced (Clay C, D as corollary); the unforced alternatives stay open. |
 | [`haiku-swarm-poc/`](haiku-swarm-poc/RESULTS.md) | 2026-11-09 | done | [`RESULTS.md`](haiku-swarm-poc/RESULTS.md) + [`results/curves.png`](haiku-swarm-poc/results/curves.png) | [#111](https://github.com/oaustegard/experiments/issues/111). SwarmEvolve (arXiv 2611.08483) rebuilt as text for an API model: rounds of short Haiku 5.5 ideas feeding one Haiku writer, against stock OpenEvolve on Sonnet 5.5 at equal dollars, on circle, Heilbronn and hexagon packing. Against the best Sonnet effort level the swarm reaches 99% of the reference 17-33x cheaper on circle packing and 9-17x on hexagon, overlapping on Heilbronn; Sonnet matches its final scores by $3. A one-seed sample on Muse Ember (2026-11-10) lands beside the Haiku range. |
 | [`reviews/`](reviews/) | 2026-04-21 | done | the `.md` files are the results | freeform repo reviews |
-| [`snooker-break/`](snooker-break/snooker-break.html) | 2026-05-10 | done | [`snooker-break.html`](snooker-break/snooker-break.html) (interactive) | spike — apex vs Murphy break strike |
+| [`snooker-break/`](snooker-break/RESULTS.md) | 2026-05-10 | done | [`RESULTS.md`](snooker-break/RESULTS.md), [page](https://austegard.com/fun-and-games/snooker-break.html) | In 100,000 simulated breaks of each, a professional opponent would pot the next ball 4.5% of the time after the end-red break and 28% after Shaun Murphy's third-red break; in real matches it is 20% over all breaks |
 
 ## Per-experiment notes
 
@@ -2530,9 +2530,9 @@ deliverable; no separate `RESULTS.md`.
 - `lac-vs-transformer-vm.md` — LAC vs. transformer-vm comparative review
 - `openmythos.md` — review of `kyegomez/OpenMythos`
 
-### `snooker-break/` — apex vs Murphy break-strike simulator
+### `snooker-break/` — the end-red break against Murphy's third-red break
 
-Interactive HTML simulator. Open `snooker-break.html` in a browser.
+Two ways to break off in snooker, simulated with friction, cushion and contact constants measured by others: the traditional break off the end red, and the break off the third red that Shaun Murphy took to the 2026 World Championship final. A professional opponent would pot the next ball 4.5% of the time after the end red and 28% after the third red, and the order is the same at every cueing error and constant tried. The page, [Snooker Break Simulator](https://austegard.com/fun-and-games/snooker-break.html), runs the same engine in the browser, on the GPU where there is one. The answer, its limits and the method are in [`RESULTS.md`](snooker-break/RESULTS.md), and the scripts are in `study/`.
 
 ### `moederncolbert-bench/` — SauerkrautLM-MoEdernColBERT in the browser
 
