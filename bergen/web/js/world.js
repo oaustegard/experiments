@@ -13,7 +13,7 @@ export function texture(img, { mip = true, wrap = T.ClampToEdgeWrapping, aniso =
 // ---- ground ---------------------------------------------------------------------------------------------------------
 const GVS = /* glsl */`in vec3 position; in vec2 nrm; out vec3 vR; out vec3 vN; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vR = w.xyz - cameraPosition; vN = vec3(nrm, sqrt(max(1. - dot(nrm, nrm), .02))); gl_Position = project(vR); }`;
 const GFS = /* glsl */`
-in vec3 vR; in vec3 vN; uniform sampler2D uGA, uMid, uFar; uniform float uLevel; uniform vec4 uPort[6], uMidB, uHole; uniform float uPortW[6];
+in vec3 vR; in vec3 vN; uniform sampler2D uGA, uMid, uFar; uniform float uLevel; uniform vec4 uPort[6], uMidB, uHole, uHill; uniform float uPortW[6]; uniform sampler2D uGP;
 vec3 img(sampler2D t, vec2 u){ vec3 c = texture(t, u).rgb; return c * c * .25; }
 void main(){
   vec3 w = vR + cameraPosition; clipLow(w.z); vec3 N = normalize(vN), V = -normalize(vR); float d = length(vR), ao = 1., gl = 0.;
@@ -27,6 +27,18 @@ void main(){
   alb *= mix(1., .55 + .9 * g2, .5) * mix(1., .75 + .5 * g1, exp(-d / 400.));
   if (uFall > .5) { float bright = smoothstep(.035, .085, alb.g); alb = mix(alb, alb.g * mix(vec3(1.75, 1.12, .30), vec3(1.75, .62, .24), smoothstep(.42, .6, g2)), veg * (.25 + .5 * bright) * smoothstep(.25, .6, g3 + .35 * g2)); }
   float rock = smoothstep(.80, .62, N.z) ; alb = mix(alb, vec3(.16, .155, .145) * (.5 + g2 + .4 * g1), rock * .8);
+  // Håøy: footpaths, bare rock with lichen, moss and heather in its cracks, and the brown floor under the trees
+  if (uHill.z > 0. && uLevel > .5 && uLevel < 1.5) { vec2 hu = vec2(w.x - uHill.x, uHill.y - w.y) / uHill.zw; if (all(greaterThan(hu, vec2(0.))) && all(lessThan(hu, vec2(1.)))) {
+    vec3 q = texture(uGP, hu).rgb; float near = exp(-d / 90.), px = max(fwidth(w.x) + fwidth(w.y), .02), steep = smoothstep(.86, .6, N.z); vec2 sd = vec2(dot(w.xy, normalize(vec2(-N.y, N.x) + 1e-4)), w.z);
+    #define RK(f, ch) mix(texture(uNoise, w.xy * f).ch, texture(uNoise, sd * f).ch, steep)
+    float n1 = RK(.071, r), n2 = RK(.29, r), n3 = RK(.62, g), n4 = RK(.19, r);
+    alb = mix(alb, mix(vec3(.055, .052, .022), vec3(.1, .078, .04), g1) * (.6 + g2) * (uFall > .5 ? vec3(1.35, .95, .7) : vec3(1.)), smoothstep(.3, .8, q.b) * .75);
+    vec3 heath = mix(vec3(.105, .078, .048), vec3(.062, .072, .026), smoothstep(.4, .6, n1 * .5 + g2 * .5)) * (.62 + .5 * n3 + .3 * g2); if (uSpring > .5) heath *= vec3(1.12, 1., .95); alb = mix(alb, heath, smoothstep(85., 130., w.z) * (1. - smoothstep(.2, .6, q.b)) * .8);
+    float rk = smoothstep(.34, .62, q.g + (n1 - .5) * .7 + (g1 - .5) * .12 * near); vec3 rc = mix(vec3(.105, .104, .094), vec3(.185, .182, .166), smoothstep(.3, .7, n1)) * (.74 + .34 * n2 + .3 * n3 * near);
+    rc = mix(rc, vec3(.25, .255, .225), smoothstep(.5, .72, n2) * smoothstep(.3, .7, n3) * .4); rc = mix(rc, vec3(.05, .05, .044), smoothstep(.56, .7, texture(uNoise, vec2(sd.x * .5, w.z * .06)).r) * steep * .7);
+    rc *= 1. - .5 * (1. - smoothstep(.0, .02 + px * .05, abs(n4 - .5))) * smoothstep(.5, .62, n1) * exp(-d / 60.); rc = mix(rc, mix(vec3(.045, .058, .016), vec3(.12, .10, .05), n3), smoothstep(.57, .66, RK(.047, r)) * smoothstep(.8, .95, N.z) * smoothstep(.35, .6, n2) * .85);
+    alb = mix(alb, rc, rk); float path = smoothstep(-px - .25, px + .25, (q.r - .50196) * 10.625 + (g1 - .5) * .5); alb = mix(alb, vec3(.17, .135, .095) * (.6 + .5 * g2 + .4 * g1), path * (1. - .8 * rk) * .85);
+    N = normalize(N + vec3(texture(uNoise, w.xy * .37).ba - .5, 0.) * (.12 + .5 * rk) * near + vec3(texture(uNoise, w.xy * .09).ba - .5, 0.) * .5 * rk * near); } }
   vec2 ce = min(cu, 1. - cu); float core = smoothstep(0., .02, min(ce.x, ce.y));
   if (core > 0.) {
     vec3 a = (texture(uGA, cu).rgb - .50196) * 10.625, b = texture(uGB, cu).rgb; float px = max(fwidth(w.x) + fwidth(w.y), .02);
@@ -58,12 +70,12 @@ const DVS = /* glsl */`in vec3 position; void main(){ gl_Position = project((mod
 export const plainDepth = depthMat(DVS);
 
 // `box` is the middle square; returns the coarse height field of the outer tiles and the hole that a second area cuts in them.
-export function terrain(D, tex, ports, track, box) {
+export function terrain(D, tex, ports, track, box, hill) {   // `hill` is the box of an extra ground map, tex.hill
   const hole = new T.Vector4(0, 0, 0, 0), midB = new T.Vector4(box[0], box[3], box[2] - box[0], box[3] - box[1]), far = new Float32Array(400 * 400);
   // The railway lies in a shallow cutting: ground near the open track is held below the rails.
   const near = new Map(); for (const q of track) if (q[3] < .5) for (let a = -8; a <= 8; a += 4) for (let b = -8; b <= 8; b += 4) { const k = Math.round((q[0] + a) / 8) * 4096 + Math.round((q[1] + b) / 8); (near.get(k) || near.set(k, new Set()).get(k)).add(q); }
   const cut = (x, y, z, l, raw, s, oz) => { if (l) return raw; const S = near.get(Math.round(x / 8) * 4096 + Math.round(y / 8)); if (!S) return raw; let m = z; for (const q of S) { const d = Math.hypot(q[0] - x, q[1] - y); if (d < 9) m = Math.min(m, q[2] - .3 + Math.max(0, d - 4.6) * 1.1); } return m < z ? (m - oz) / s : raw; };
-  const P = join16(D.p), nv = P.length / 3, I = join32(D.i), mats = [0, 1, 2].map((l) => mat(GVS, GFS, { uGA: { value: tex.ga }, uMid: { value: tex.mid }, uFar: { value: tex.far }, uLevel: { value: l }, uHole: { value: hole }, uMidB: { value: midB }, uPort: { value: Array.from({ length: 6 }, (_, i) => new T.Vector4(...(ports[i] || [1e6, 1e6, 0, 0]).slice(0, 4))) }, uPortW: { value: Array.from({ length: 6 }, (_, i) => ports[i]?.[4] || 0) } }));
+  const P = join16(D.p), nv = P.length / 3, I = join32(D.i), mats = [0, 1, 2].map((l) => mat(GVS, GFS, { uGA: { value: tex.ga }, uMid: { value: tex.mid }, uFar: { value: tex.far }, uLevel: { value: l }, uHole: { value: hole }, uMidB: { value: midB }, uGP: { value: tex.hill || tex.mid }, uHill: { value: hill ? new T.Vector4(hill[0], hill[3], hill[2] - hill[0], hill[3] - hill[1]) : new T.Vector4(0, 0, 0, 0) }, uPort: { value: Array.from({ length: 6 }, (_, i) => new T.Vector4(...(ports[i] || [1e6, 1e6, 0, 0]).slice(0, 4))) }, uPortW: { value: Array.from({ length: 6 }, (_, i) => ports[i]?.[4] || 0) } }));
   for (const [l, ox, oy, oz, s, v0, vc, i0, ic, z0, z1] of D.meta.tiles) {
     const p = new Int16Array(vc * 4), n = new Int8Array(vc * 4); for (let i = 0; i < vc; i++) { p[i * 4] = P[v0 + i]; p[i * 4 + 1] = P[v0 + nv + i]; p[i * 4 + 2] = cut(P[v0 + i] * s + ox, P[v0 + nv + i] * s + oy, P[v0 + 2 * nv + i] * s + oz, l, P[v0 + 2 * nv + i], s, oz); n[i * 4] = D.n[v0 + i]; n[i * 4 + 1] = D.n[v0 + nv + i]; }
     const g = new T.BufferGeometry(); g.setAttribute("position", attr(p, 4)); g.setAttribute("nrm", attr(n, 4, true)); const ix = cumsum(I.slice(i0, i0 + ic)); g.setIndex(attr(vc < 65536 ? new Uint16Array(ix) : new Uint32Array(ix), 1)); let r = 0; for (let i = 0; i < vc; i++) r = Math.max(r, Math.hypot(p[i * 4], p[i * 4 + 1], p[i * 4 + 2])); g.boundingSphere = new T.Sphere(new T.Vector3(), r);

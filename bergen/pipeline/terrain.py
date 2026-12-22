@@ -95,7 +95,7 @@ def main():
     vt = tin(sc[CORE[3] - T0[3]:CORE[3] - T0[1], T0[0] - CORE[0]:T0[2] - CORE[0]], T0, 1, DENSE_ERR)
     dom = fill(np.array(grid.load("dom1").a)); wood = rast([g for _, t, g in osm.areas("area") if t.get("natural") == "wood" or t.get("landuse") == "forest"], m1).astype(bool)
     canopy = np.where(wood & mm, np.clip(ni.gaussian_filter(dom - m, 1.5), 0, 22), 0)
-    if AREA != "bergen": canopy[win(APPROACH)] = 0; canopy[~np.isfinite(grid.load("dom1").a)] = 0
+    if AREA != "bergen": canopy[win(APPROACH)] = 0; y, x = np.ogrid[:m.shape[0], :m.shape[1]]; x = MID[0] + x + .5; y = MID[3] - y - .5; canopy *= np.clip((np.hypot(np.maximum(np.maximum(HILL[0] - x, x - HILL[2]), 0), np.maximum(np.maximum(HILL[1] - y, y - HILL[3]), 0)) - 12) / 50, 0, 1); canopy[~np.isfinite(grid.load("dom1").a)] = 0
     mc = m + canopy; mc[r0:r0 + n, c0:c0 + n] = m[r0:r0 + n, c0:c0 + n]
     m2 = cv2.resize(sea(mc, mm).astype("f4"), (mc.shape[1] // 4, mc.shape[0] // 4), interpolation=cv2.INTER_AREA)
     vm = tin(m2, MID, 4, MID_ERR)
@@ -103,7 +103,9 @@ def main():
         f = np.array(far.a); f = np.where(f < .8, -8, f)
         vf = tin(f, FAR, 20, 15); rim, edge = 5, -5
     else:       # the city's file has the hills beyond; this mesh ends in a straight edge at MID, at their height
-        a = APPROACH; vm = np.vstack([vm[~ins(vm, a, 3)], tin(sea(ni.gaussian_filter(m[win(a)], .8), mm[win(a)]), a, 1, DENSE_ERR)]); vf = np.zeros((0, 3)); rim, edge = 0, 1
+        for a, e in ((APPROACH, DENSE_ERR), (HILL, .5)): vm = np.vstack([vm[~ins(vm, a, 3)], tin(sea(ni.gaussian_filter(m[win(a)], .8), mm[win(a)]), a, 1, e)])
+        vm = np.vstack([vm[~ins(vm, TOP, 1)], tin(np.array(grid.load("dtmt05").a), TOP, .5, .1)])
+        vf = np.zeros((0, 3)); rim, edge = 0, 1
     V = np.vstack([vt[ins(vt, T0, -.6)], vc[ins(vc, CORE, -.6) & ~ins(vc, T0, 1)], vm[~ins(vm, CORE, 4) & ins(vm, MID, -3)], vf[~ins(vf, MID, 25)]])
     print("points", len(vt), len(vc), len(vm), len(vf), f"{time.time()-t0:.0f}s", flush=True)
     # coast and lake shore constraints inside MID
@@ -138,8 +140,8 @@ def main():
     if len(tv) > k + len(V): e = slice(k + len(V), None); z[e] = HM.at(tv[e, 0], tv[e, 1])
     def nrm(G, s):
         a = ni.gaussian_filter(G.a.astype("f4"), s); gy, gx = np.gradient(a, G.res); return grid.Grid(-gx, G.box, G.res), grid.Grid(gy, G.box, G.res)
-    N = np.zeros((len(tv), 2))
-    for G, s, b in ((HF, 1, FAR), (HM, 3, MID), (H1, 1.5, CORE)):
+    N = np.zeros((len(tv), 2)); fine = ((HM, 1.5, HILL), (grid.load("dtmt05"), 1.2, TOP)) if AREA == "flatoy" else ()
+    for G, s, b in ((HF, 1, FAR), (HM, 3, MID), *fine, (H1, 1.5, CORE)):
         gx, gy = nrm(G, s); i = ins(tv, b, -1); N[i, 0] = gx.at(tv[i, 0], tv[i, 1]); N[i, 1] = gy.at(tv[i, 0], tv[i, 1])
     N /= np.sqrt(1 + (N ** 2).sum(1))[:, None]
     # quay walls

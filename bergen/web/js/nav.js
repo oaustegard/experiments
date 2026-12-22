@@ -16,6 +16,7 @@ export const PLACES = [
   { id: "nordhordlandsbrua", head: "Flatøy, 15 km north", name: "Nordhordlandsbrua", area: "flatoy", mode: "fly", p: [-2030, 13880, 64], look: [-1990, 14230, 34] },
   { id: "nhb-walk", name: "Walking the floating bridge", area: "flatoy", mode: "walk", p: [-2352, 14564, 11], look: [-2470, 14830, 12] },
   { id: "flatoy", name: "Flatøy from above", area: "flatoy", mode: "fly", p: [-2150, 14900, 260], look: [-2250, 16000, 10] },
+  { id: "haoytoppen", name: "The top of Håøy", area: "flatoy", mode: "walk", p: [-3602.6, 17103.6, 172], look: [-3610.5, 17111, 172.6] },
   { id: "hagelsund", name: "Hagelsundbrua", area: "flatoy", mode: "fly", p: [-1560, 16430, 40], look: [-1700, 16605, 55] },
   { id: "krossnessund", name: "Krossnessundbrua", area: "flatoy", mode: "fly", p: [-2830, 15020, 16], look: [-2965, 15190, 16] },
 ];

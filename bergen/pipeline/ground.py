@@ -110,6 +110,18 @@ def skyview():
     o = svf(z.astype("f4"), g.astype("f4"), np.column_stack([np.sin(a), np.cos(a)]), np.array([1, 2, 3, 4.5, 6.5, 9, 13, 18, 26, 38, 60.]))
     o = np.where(bl, ni.maximum_filter(np.where(bl, 0, o), 5), o)
     return (np.clip(ni.gaussian_filter(o, .6), 0, 1) * 255).astype("u1")
+def hill():
+    """The same for Håøy outside CORE, at 1 m. hill.png RGB = distance to the edge of a footpath, bare rock, ground under trees."""
+    H, W = HILL[3] - HILL[1], HILL[2] - HILL[0]; tr = from_origin(HILL[0], HILL[3], .25, .25); b = box(*HILL); w = np.s_[MID[3] - HILL[3]:MID[3] - HILL[1], HILL[0] - MID[0]:HILL[2] - MID[0]]
+    P = [LineString(c).buffer(FOOT[h] / 2 * .85) for e, t, c, h in roads() if h in FOOT and b.intersects(LineString(c))]
+    m = features.rasterize(P, (H * 4, W * 4), transform=tr).astype("u1"); d = np.minimum(cv2.distanceTransform(m, cv2.DIST_L2, 5), 21) - np.minimum(cv2.distanceTransform(1 - m, cv2.DIST_L2, 5), 21)
+    path = np.clip(128 + cv2.resize(d / 4, (W, H), interpolation=cv2.INTER_AREA) * SD, 0, 255)
+    z = np.array(np.load(WORK / "mid_height1.npy", mmap_mode="r")[w]).astype("f4"); s = cv2.resize(np.nan_to_num(np.array(grid.load("domh025").a)), (W, H), interpolation=cv2.INTER_AREA); can = s - z
+    y, x = np.mgrid[0:H, 0:W]; r = np.hypot(HILL[0] + x + .5 + 3608, HILL[3] - y - .5 - 17110)
+    # rock shows on knolls that nothing grows on, and all over the summit
+    knoll = np.clip((z - ni.gaussian_filter(z, 9) - .5) / 1.3, 0, 1) * np.clip(1 - ni.gaussian_filter((can > .9).astype("f4"), 1.5) * 1.6, 0, 1); top = np.clip((z - 166.6) / 1.2, 0, 1) * np.clip((34 - r) / 12, 0, 1)
+    rock = np.maximum(knoll * .9, top); under = np.clip(ni.gaussian_filter((can > 3).astype("f4"), 2.5) * 1.5, 0, 1)
+    cv2.imwrite(str(OUT / "hill.png"), np.dstack([under * 255, ni.gaussian_filter(rock, .6) * 255, path]).astype("u1")); print("hill: rock %.3f, under trees %.2f" % (rock.mean(), under.mean()))
 def colour(s2):
     rgb = np.clip(s2[..., :3] / 10000., 0, 1)
     # drop low red glare, keep reflectance; encode sqrt at scale 0.25
@@ -119,4 +131,5 @@ def colour(s2):
     m = rgb[r0:r0+750, c0:c0+800]; cv2.imwrite(str(OUT / "mid.jpg"), cv2.resize(enc(m), (2048, 1920), interpolation=cv2.INTER_CUBIC), [cv2.IMWRITE_JPEG_QUALITY, 90])
 if __name__ == "__main__":
     import resource
+    if AREA == "flatoy": hill()
     main(); print("peak GB %.1f" % (resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6))

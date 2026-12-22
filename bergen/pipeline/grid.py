@@ -5,7 +5,7 @@ from scipy import ndimage as ni
 from common import *
 
 SPEC = {"dom025": (CORE, .25), "dtm05": (CORE, .5), "dom1": (MID, 1), "dtm1": (MID, 1), "bathy2": (MID, 2), "dtm20": (FAR, 20)}
-if AREA == "flatoy": SPEC = {k: v for k, v in SPEC.items() if k != "bathy2"} | {"domx025": (APPROACH, .25), "domm025": (MARINA, .25)}
+if AREA == "flatoy": SPEC = {k: v for k, v in SPEC.items() if k != "bathy2"} | {"domx025": (APPROACH, .25), "domm025": (MARINA, .25), "domh025": (HILL, .25), "dtmt05": (TOP, .5)}
 
 class Grid:
     def __init__(s, a, box, res):

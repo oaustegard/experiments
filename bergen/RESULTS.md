@@ -20,7 +20,7 @@ with these things in it:
 - the best-known buildings and statues, guided tours of them, and trees that follow the seasons
 - Flatøy and Nordhordlandsbrua
 
-![Vågen with Statsraad Lehmkuhl and Bryggen](results/gallery/vagen.jpg) ![Bryggen from the quay](results/gallery/bryggen.jpg) ![Fløibanen, half way](results/gallery/floibanen.jpg) ![On board a funicular car](results/gallery/on-board.jpg) ![Ulriksbanen](results/gallery/ulriksbanen.jpg) ![Vågen on a December afternoon](results/gallery/winter-dusk.jpg) ![Nordhordlandsbrua](results/gallery/nordhordlandsbrua.jpg) ![The Sailors' Monument on Torgallmenningen](results/gallery/sailors-monument.jpg) ![Autumn by Lille Lungegårdsvann](results/gallery/autumn.jpg) ![The Christmas tree on Torgallmenningen](results/gallery/christmas-tree.jpg)
+![Vågen with Statsraad Lehmkuhl and Bryggen](results/gallery/vagen.jpg) ![Bryggen from the quay](results/gallery/bryggen.jpg) ![Fløibanen, half way](results/gallery/floibanen.jpg) ![On board a funicular car](results/gallery/on-board.jpg) ![Ulriksbanen](results/gallery/ulriksbanen.jpg) ![Vågen on a December afternoon](results/gallery/winter-dusk.jpg) ![Nordhordlandsbrua](results/gallery/nordhordlandsbrua.jpg) ![The top of Håøy](results/gallery/haoytoppen.jpg) ![The Sailors' Monument on Torgallmenningen](results/gallery/sailors-monument.jpg) ![Autumn by Lille Lungegårdsvann](results/gallery/autumn.jpg) ![The Christmas tree on Torgallmenningen](results/gallery/christmas-tree.jpg)
 
 ## Answer
 
@@ -54,8 +54,11 @@ The *centre* below is the 3.2 by 3.2 km around the harbour that is modelled in f
    has the line of each deck, the towers, and the ten pontoons that Nordhordlandsbrua floats on. <!-- @evidence[[results/build_flatoy.json#spans.0.pontoons]] -->
    The tower of Nordhordlandsbrua reaches 99 m above the sea in the survey; published descriptions say almost 100 m. <!-- @evidence[[results/build_flatoy.json#spans.0.tower_top_m]] -->
    The land between Bergen and Flatøy has only coarse terrain, without buildings.
+   On the top of Håøy, 171 m above the sea, the survey also shows the flagpole, the survey pillar and the stone that carries the name plate.
+   Tree types at Flatøy now agree with an aerial picture from the leafless season for 80% of the trees compared, up from 57%. <!-- @evidence[[results/flatoy_trees.json#agree_now_percent]] --> <!-- @evidence[[results/flatoy_trees.json#agree_before_percent]] -->
+   The rule was adjusted to that same picture, so this is not an independent test.
 7. The Bergen data is a 22.4 MB download. <!-- @evidence[[results/build.json#data_mb]] -->
-   Flatøy is another 9.5 MB, fetched only when the visitor goes there. <!-- @evidence[[results/build_flatoy.json#data_mb]] -->
+   Flatøy is another 10.5 MB, fetched only when the visitor goes there. <!-- @evidence[[results/build_flatoy.json#data_mb]] -->
    At 960 × 540 pixels a frame in Bergen takes 4 to 8 million triangles in about 800 to 1,000 draw calls, including the extra passes that draw the
    shadows and the reflections in the harbour. The page has four levels of detail. This was measured at the second highest,
    and the page steps down when frames take longer than 27 ms.
@@ -71,7 +74,8 @@ These parts are not based on any measurement:
   cars have a stepped floor, large windows and a glass roof, and so do these. The seats, colours and fittings are made up.
 - Most of the street lamps. OpenStreetMap has 314 in the centre of Bergen. The page adds others along streets and paths, for a
   total of 1,777 there and 527 at Flatøy. <!-- @evidence[[results/motion.json#street_lamps.bergen.standing]] --> <!-- @evidence[[results/motion.json#street_lamps.flatoy.standing]] -->
-- Which individual trees are evergreen; Method has the rule that the page uses.
+- Which individual trees are evergreen in Bergen, and which of the evergreens at Flatøy are spruce or pine. Method has the rules.
+- The people on Håøy, and the flag on its pole. The pole is real; whether a flag flies from it every day was not checked.
 - The exact spot of the Christmas tree, which appears in winter on Torgallmenningen, the main square. The city of Bergen does put a
   Christmas tree on that square.
 
@@ -88,6 +92,7 @@ pyproj and pydelatin. A single run from an empty folder has not been tested.
 | `objects.py` | trees, parked cars and moored boats that stand out in the survey |
 | `colours.py pose_floyen_c.npy ../raw/photos/floyen_c_hd.jpg`, `facades.py` | building colours from the Fløyen photograph, whose fitted camera is stored in the `.npy` file; gables from the Bryggen photograph |
 | `routes.py`, `export.py`, `lanes.py` | tracks for everything that moves, the packed files, and the boat lanes |
+| `woods.py` | which trees at Flatøy are evergreen; `objects.py` calls it |
 | `report.py` | the counts quoted above |
 
 The data for Flatøy, in `web/data/flatoy/`, comes from the same scripts run with `AREA=flatoy` in the environment. Two more scripts
@@ -98,15 +103,21 @@ the three bridges in the survey. The order is `fetch`, `osm_api`, `sentinel`, `l
 - **Ground and roofs.** Kartverket, the national mapping authority, publishes a terrain model (bare ground) and a surface model
   (with buildings and trees). In the centre of Bergen, and in an equally large square around Flatøy, the page uses
   roofs at 25 cm resolution and the ground at 50 cm. Around those squares it uses the 1 m models, and for the distant hills 20 m data. Each roof is a simplified mesh of the surface points inside an OpenStreetMap footprint.
-- **Trees.** 44,000 crowns in Bergen and 27,000 at Flatøy were found where the surface model stands above the terrain outside
+- **Trees.** 44,000 crowns in Bergen and 38,000 at Flatøy were found where the surface model stands above the terrain outside
   buildings. In Bergen, a tree is drawn as an evergreen if it is taller than 6 m, stands more than 45 m above the sea, and is dark in the
   near infrared in a satellite image, as conifers are. One in eight of the other tall trees up there is made evergreen at random,
-  to mix the woods. At Flatøy the same rule applies inside mapped woods. All other trees lose their leaves in winter.
+  to mix the woods. At Flatøy the type comes from six Sentinel-2 satellite images taken in March and April, 2019 to 2025, when leafy trees
+  are bare: a tree is evergreen where the ground still looks green. Tall trees in the greenest places are drawn as spruce and the other
+  evergreens as pine. That gives 18,059 leafy trees, 2,751 spruces and 17,658 pines. <!-- @evidence[[results/build_flatoy.json#trees.leafy]] --> <!-- @evidence[[results/build_flatoy.json#trees.spruce]] --> <!-- @evidence[[results/build_flatoy.json#trees.pine]] -->
+  One satellite pixel is 10 m wide, so single trees in mixed woods can be wrong. All leafy trees lose their leaves in winter.
 - **Landmarks.** These are modelled one by one in `web/js/landmarks.js` and `web/js/bridges.js`: Rosenkrantz Tower, Håkonshallen,
   Mariakirken, the cathedral, Korskirken, Nykirken, Johanneskirken, Kjøttbasaren, six statues and monuments, the fish market stalls,
   and the three bridges at Flatøy. Plans, wall lines and heights come from the survey where it shows them. Windows, spires, carvings and
   colours follow published photographs and descriptions, simplified.
-- **Tours.** The text at each of the 44 stops was written from published sources, mostly encyclopedias, museums, the city archive and
+- **Flags.** The flag on Håøy and the flags on the ships follow the Norwegian flag times: up at 08:00, or 09:00 from November to
+  February, and down at sunset, by 21:00 at the latest. On the page they also wait for sunrise. The code gives one hoisting and one
+  lowering on every day of 2026.
+- **Tours.** The text at each of the 45 stops was written from published sources, mostly encyclopedias, museums, the city archive and
   the owners of the buildings ([list](results/tour-sources.md)). Where they disagree or only repeat a tradition, the text says so.
 - **Movement.** Buses follow 22 route patterns of Skyss, the local bus operator, from Entur, the national journey planner. <!-- @evidence[[results/build.json#bus_routes]] -->
   The funicular and cable car follow their mapped tracks at surveyed heights. The boats follow least-cost paths across the
@@ -128,3 +139,4 @@ Sources and licences are in [`web/data/LICENSE.md`](web/data/LICENSE.md).
 - 2026-12-22: added share links, speeds, tours, seasons for the trees, the Christmas tree, modelled landmarks, and Flatøy with its bridges.
   Moved street lamps out of the roadway. Fixed a nearly blank page when opened at night or in rain.
 - 2026-12-22: built the insides of the funicular cars, the cable car and the buses, and the lower funicular station.
+- 2026-12-22: corrected the tree types at Flatøy, and built the top of Håøy with its flagpole, a flag that follows the flag times, and people.

@@ -27,7 +27,7 @@ export class Ground {
   constructor(H, S, mid = [0, 0]) {
     this.c = mid;
     const rows = (s, m) => { const a = join16(s); for (let r = 0; r < m.h; r++) cumsum(a, r * m.w, (r + 1) * m.w); return a; };
-    const m = this.m = H.meta; this.core = rows(H.core, m.core); this.mid = rows(H.mid, m.mid); this.solid = H.solid; this.land = H.land; this.deck = new Map();
+    const m = this.m = H.meta; this.core = rows(H.core, m.core); this.mid = rows(H.mid, m.mid); this.patches = (m.patches || []).map((q, i) => [rows(H["p" + i], q), q]); this.solid = H.solid; this.land = H.land; this.deck = new Map();
     const b = m.core.box; this.W = b[2] - b[0]; this.H = b[3] - b[1]; this.b = b;
     for (const p of S.piers) this.stamp(p.r, p.z);
     for (const f of S.facades) { const dx = f.b[0] - f.a[0], dy = f.b[1] - f.a[1], L = Math.hypot(dx, dy); for (let t = 0; t <= L; t += .5) for (const o of [0, .5]) { const i = this.idx(f.a[0] + dx * t / L + dy / L * o, f.a[1] + dy * t / L - dx / L * o); if (i >= 0) this.solid[i >> 3] |= 128 >> (i & 7); } }
@@ -46,7 +46,7 @@ export class Ground {
     const u = (x - m.box[0]) / m.res - .5, v = (m.box[3] - y) / m.res - .5, c = Math.max(0, Math.min(m.w - 2, Math.floor(u))), r = Math.max(0, Math.min(m.h - 2, Math.floor(v))), f = Math.max(0, Math.min(1, u - c)), g = Math.max(0, Math.min(1, v - r)), i = r * m.w + c;
     return ((a[i] * (1 - f) + a[i + 1] * f) * (1 - g) + (a[i + m.w] * (1 - f) + a[i + m.w + 1] * f) * g) / m.s;
   }
-  at(x, y) { const b = this.b, m = this.m.mid.box; if (x > b[0] && x < b[2] && y > b[1] && y < b[3]) return this.grid(this.core, this.m.core, x, y); return x > m[0] && x < m[2] && y > m[1] && y < m[3] ? this.grid(this.mid, this.m.mid, x, y) : 0; }
+  at(x, y) { const b = this.b, m = this.m.mid.box; if (x > b[0] && x < b[2] && y > b[1] && y < b[3]) return this.grid(this.core, this.m.core, x, y); for (const [a, q] of this.patches) if (x > q.box[0] && x < q.box[2] && y > q.box[1] && y < q.box[3]) return this.grid(a, q, x, y); return x > m[0] && x < m[2] && y > m[1] && y < m[3] ? this.grid(this.mid, this.m.mid, x, y) : 0; }
   // Ground height on land beside the water: the 2 m samples that include sea floor are left out.
   shore(x, y) {
     const h = this.at(x, y), b = this.b, m = this.m.core; if (h > 3 || x <= b[0] || x >= b[2] || y <= b[1] || y >= b[3]) return h;

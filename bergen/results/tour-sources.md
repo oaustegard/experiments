@@ -239,6 +239,9 @@
 - <https://www.alver.kommune.no/artikkel/fakta-om-alver-kommune>
 - <https://kringom.no/en/nordhordland/meland-fra-2020-del-av-nye-alver-kommune/haoy>
 - <https://paturnorge.no/turtips/premium/kort-tur-til-haoytoppen-171-moh-i-nordhordland>
+- <https://ut.no/turforslag/1112154733/tur-til-hay-friluftsomrade-flaty-alver-kommune>
+- <https://www.flaggregler.com/flaggregler/flaggtider/>
+- <https://speiding.no/speiderprogram/speiderbasen/flaggregler/>
 - <https://www.bt.no/nyheter/lokalt/i/GB0yV/haaoey-har-forsvart-bergen-i-1000-aar>
 - <https://no.wikipedia.org/wiki/Frekhaug_hovedg%C3%A5rd>
 - <https://snl.no/Frekhaug>

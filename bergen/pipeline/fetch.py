@@ -71,7 +71,7 @@ def main():
     ras += raster_jobs("NHM_DTM_25832", "dtm1", MID, 1, 1000)
     ras += raster_jobs("NHM_DTM_25832", "dtm20", FAR, 20, 500)
     if AREA == "bergen": ras += raster_jobs("NHM_DTM_TOPOBATHY_25832", "bathy2", MID, 2, 1000)
-    else: ras += [j for n in ("domx025", "domm025") for j in raster_jobs("Prosjekt_DOM", n, grid.SPEC[n][0], 0.25, 1600)]
+    else: ras += [j for n in ("domx025", "domm025", "domh025") for j in raster_jobs("Prosjekt_DOM", n, grid.SPEC[n][0], 0.25, 1600)] + list(raster_jobs("Prosjekt_DTM", "dtmt05", grid.SPEC["dtmt05"][0], 0.5, 1600))
     jobs = []
     if AREA != "bergen": return run(jobs, ras)     # its map data comes from osm_api.py
     s, w, n, e = OSM_BBOX

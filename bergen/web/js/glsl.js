@@ -3,12 +3,12 @@ import * as T from "../vendor/three-lite.js";
 const v3 = (x = 0, y = 0, z = 0) => ({ value: new T.Vector3(x, y, z) }), f = (v = 0) => ({ value: v }), tex = () => ({ value: null });
 export const U = {
   uTime: f(), uNight: f(), uWet: f(), uExp: f(1), uClip: f(-1e4), uCloud: f(.4), uFog: f(4e-5), uSun: v3(0, 0, 1), uSunC: v3(1, 1, 1), uAmbU: v3(), uAmbD: v3(), uHaze: v3(),
-  uSky: tex(), uNoise: tex(), uLamp: tex(), uGB: tex(), uCore: v3(-1500, 1500, 3200), uS0: tex(), uS1: tex(), uS2: tex(), uM0: { value: new T.Matrix4() }, uM1: { value: new T.Matrix4() }, uM2: { value: new T.Matrix4() }, uShadowOn: f(1), uRaw: f(0), uWinter: f(0), uFall: f(0), uSpring: f(0), uAA: f(1),
+  uSky: tex(), uNoise: tex(), uLamp: tex(), uGB: tex(), uCore: v3(-1500, 1500, 3200), uS0: tex(), uS1: tex(), uS2: tex(), uM0: { value: new T.Matrix4() }, uM1: { value: new T.Matrix4() }, uM2: { value: new T.Matrix4() }, uShadowOn: f(1), uRaw: f(0), uWinter: f(0), uFall: f(0), uSpring: f(0), uAA: f(1), uFlag: f(1),
 };
 export const HEAD = /* glsl */`
 precision highp float; precision highp int; precision highp sampler2DShadow;
 uniform mat4 viewMatrix, projectionMatrix, modelMatrix; uniform vec3 cameraPosition;
-uniform float uTime, uNight, uWet, uExp, uClip, uCloud, uFog, uShadowOn, uRaw, uWinter, uFall, uSpring, uAA; uniform vec3 uSun, uSunC, uAmbU, uAmbD, uHaze;
+uniform float uTime, uNight, uWet, uExp, uClip, uCloud, uFog, uShadowOn, uRaw, uWinter, uFall, uSpring, uAA, uFlag; uniform vec3 uSun, uSunC, uAmbU, uAmbD, uHaze;
 #define PI 3.14159265
 float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float hash3(vec3 p){ return hash(p.xy + p.z * 17.17); }

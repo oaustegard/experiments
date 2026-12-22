@@ -39,6 +39,13 @@ def terrain():
     land = V[T["coast"]]; cz = land.astype("f4").reshape(-1, 6)
     P = np.vstack(P); pack("terrain", dict(p=split(P.T.reshape(3, -1)), n=np.vstack(Nn).T.copy(), i=split(np.concatenate(I)), coast=cz), dict(tiles=tiles)); print(" terrain tiles", len(tiles), "verts", nv, "tris", ni_ // 3)
 
+def summit():
+    """What stands on the top of Håøy, read off the survey at 25 cm, and the path up from the car park."""
+    G = grid.load("dtmt05"); at = lambda x, y: float(G.at(x, y)[0]); r = lambda *v: [round(float(q), 2) for q in v]
+    ways = {e["id"]: np.array(c) for e, t, c in osm.lines("way") if e["id"] in TRAIL}; p = np.vstack([ways[TRAIL[0]][::-1], ways[TRAIL[1]], ways[TRAIL[2]]])
+    p = np.vstack([p, [-3602.5, 17104.5], [-3608.8, 17109.6]]); p = p[np.r_[True, np.hypot(*np.diff(p, axis=0).T) > .5]]
+    return dict(box=HILL, pole=r(-3612.05, 17108.75, 169.55, 178.55), yard=r(-3612.68, 17109.42, -3611.35, 17108.08), pillar=r(-3610.62, 17112.88, at(-3610.62, 17112.88), 1.22), stone=r(-3608.45, 17111.6, at(-3608.45, 17111.6), .78), trail=np.round(p, 1).tolist())
+TRAIL = (19845177, 35027330, 35027332)      # OpenStreetMap ways, in the order they are walked; the first is drawn the other way round
 CHURCH = ("church", "cathedral", "chapel", "monastery")
 def style(b):
     t = b["tags"]; k = t.get("building", "yes"); a = b["poly"].area; h = b["zt"] - b["zb"]
@@ -147,17 +154,25 @@ def heights():
     m = np.load(WORK / "mid_height1.npy"); m8 = np.round(cv2.resize(np.where(land, m, -3).astype("f4"), (1000, 938), interpolation=cv2.INTER_AREA) * 20).astype("i2")
     dx = lambda q: np.diff(q, axis=1, prepend=0).astype("i2")
     dom = np.nan_to_num(np.array(grid.load("dom025").a)); 
-    pack("height", dict(core=split(dx(a)), mid=split(dx(m8)), solid=np.packbits(solid), land=np.packbits(l1)), dict(core=dict(box=CORE, res=2, w=1600, h=1600, s=50), mid=dict(box=MID, res=8, w=1000, h=938, s=20)))
+    patches, meta = {}, []
+    if AREA == "flatoy":      # finer grids outside CORE, finest first
+        w = np.s_[MID[3] - HILL[3]:MID[3] - HILL[1], HILL[0] - MID[0]:HILL[2] - MID[0]]; g = np.where(land[w], m[w], -3).astype("f4")
+        for box_, res, v in ((TOP, .5, np.array(grid.load("dtmt05").a)), (HILL, 2, cv2.resize(g, (g.shape[1] // 2, g.shape[0] // 2), interpolation=cv2.INTER_AREA))):
+            patches[f"p{len(meta)}"] = split(dx(np.round(v * 50).astype("i2"))); meta.append(dict(box=box_, res=res, w=v.shape[1], h=v.shape[0], s=50))
+    pack("height", dict(core=split(dx(a)), mid=split(dx(m8)), solid=np.packbits(solid), land=np.packbits(l1), **patches), dict(core=dict(box=CORE, res=2, w=1600, h=1600, s=50), mid=dict(box=MID, res=8, w=1000, h=938, s=20)) | (dict(patches=meta) if meta else {}))
 
 def objects():
     O = pickle.load(open(WORK / "objects.pkl", "rb")); H1 = grid.Grid(np.load(WORK / "core_height1.npy"), CORE, 1); rng = np.random.default_rng(3)
     t = O["trees"]; z = H1.at(t[:, 0], t[:, 1]); s2 = np.load(RAW / "s2.npy").astype("f4"); r = ((FAR[3] - t[:, 1]) / 10).astype(int); q = ((t[:, 0] - FAR[0]) / 10).astype(int); nir = s2[r, q, 3]
-    hill = z > 45
-    if AREA != "bergen": w = shapely.unary_union([g for _, t, g in osm.areas("area") if (t.get("natural") == "wood" or t.get("landuse") == "forest") and t.get("leaf_type") != "broadleaved" and box(*CORE).intersects(g)]); shapely.prepare(w); hill = shapely.contains_xy(w, t[:, 0], t[:, 1])
-    con = hill & (nir < np.percentile(nir[hill], 45)) & (t[:, 2] > 6) | hill & (rng.random(len(t)) < .12) & (t[:, 2] > 6)
-    rad = np.where(con, np.minimum(t[:, 3], .2 * t[:, 2] + .6), t[:, 3]); o = np.lexsort((t[:, 0], np.floor(t[:, 1] / 100), np.floor(t[:, 0] / 100)))
+    if AREA == "bergen": hill = z > 45; con = (hill & (nir < np.percentile(nir[hill], 45)) & (t[:, 2] > 6) | hill & (rng.random(len(t)) < .12) & (t[:, 2] > 6)).astype(int)
+    else:       # 0 leafy, 1 spruce, 2 pine, 3 juniper
+        k = (t[:, 0] < CORE[0]) | (t[:, 1] > CORE[3]); mh = grid.Grid(np.load(WORK / "mid_height1.npy", mmap_mode="r"), MID, 1); z[k] = mh.at(t[k, 0], t[k, 1]); s = O["shrubs"]; zs = grid.load("dtmt05").at(s[:, 0], s[:, 1])
+        t = np.vstack([t[:, :4], s]); z = np.concatenate([z, zs]); con = np.concatenate([O["kind"], np.full(len(s), 3)])
+    rad = np.where((con > 0) & (con < 3), np.minimum(t[:, 3], .2 * t[:, 2] + .6), t[:, 3]); rad = np.where(con == 2, np.minimum(np.maximum(rad, .17 * t[:, 2] + .5), 4.2), rad); o = np.lexsort((t[:, 0], np.floor(t[:, 1] / 100), np.floor(t[:, 0] / 100)))
     mv = [0, 0] if AREA == "bergen" else [(CORE[0] + CORE[2]) / 2, (CORE[1] + CORE[3]) / 2]      # decimetres in 16 bits reach 3.2 km: farther areas count from their own middle, given as meta.origin
-    q4 = np.column_stack([(t[:, 0] - mv[0]) * 10, (t[:, 1] - mv[1]) * 10, z * 20, t[:, 2] * 10, rad * 100, con])[o]; assert np.abs(q4).max() < 32767; pack("trees", dict(t=split(np.round(q4).astype("i2").T.copy())), dict(n=len(t), conifers=int(con.sum())) | ({} if AREA == "bergen" else dict(origin=mv)))
+    q4 = np.column_stack([(t[:, 0] - mv[0]) * 10, (t[:, 1] - mv[1]) * 10, z * 20, t[:, 2] * 10, rad * 100, con])[o]; assert np.abs(q4).max() < 32767; more = {}
+    if AREA != "bergen": import woods; more = dict(woods=woods.cover())
+    pack("trees", dict(t=split(np.round(q4).astype("i2").T.copy()), **more), dict(n=len(t), conifers=int(((con > 0) & (con < 3)).sum())) | ({} if AREA == "bergen" else dict(origin=mv, kinds=np.bincount(con).tolist())))
     return O
 def main():
     terrain(); buildings(); heights(); O = objects(); R = json.load(open(WORK / "routes.json"))
@@ -179,10 +194,10 @@ def main():
     R["bridges"] = [dict(w=round(float(b["w"]), 1), k=b["kind"], p=np.round(b["p"], 2).tolist(), g=np.round(b["ground"], 1).tolist()) for b in pickle.load(open(WORK / "bridges.pkl", "rb"))]
     R["lakes"] = [dict(z=round(max(z, .7) + .1, 2), r=np.round(np.array(p.simplify(.6).exterior.coords)[:-1], 1).tolist(), h=[np.round(np.array(i.coords)[:-1], 1).tolist() for i in p.interiors]) for g, z in pickle.load(open(WORK / "lakes.pkl", "rb")) for p in osm.polys(g)]
     R["facades"] = [{k: v for k, v in f.items() if k not in ("id", "paint", "photo_h", "survey_h")} for f in saved("facades.json", [])]
-    if AREA != "bergen": R["spans"] = spans.load()
+    if AREA != "bergen": R["spans"] = spans.load(); R["hill"] = summit()
     R["origin"] = ORIGIN; R["core"] = CORE; R["mid"] = MID; R["far"] = FAR
     (OUT / "scene.json").write_text(json.dumps(R, separators=(",", ":"), ensure_ascii=False)); print("scene.json", (OUT / "scene.json").stat().st_size / 1e6, "parked", len(R["parked"]), "boats", len(R["boats"]), "piers", len(P), "lakes", len(R["lakes"]))
-    for n, q in (("groundA", 84), ("groundB", 82)):
+    for n, q in (("groundA", 84), ("groundB", 82), ("hill", 84)):
         im = cv2.imread(str(OUT / f"{n}.png")) if (OUT / f"{n}.png").exists() else None
         if im is not None: cv2.imwrite(str(WORK / f"{n}.png"), im); cv2.imwrite(str(OUT / f"{n}.webp"), im, [cv2.IMWRITE_WEBP_QUALITY, q]); (OUT / f"{n}.png").unlink()
 if __name__ == "__main__": main()

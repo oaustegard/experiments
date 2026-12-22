@@ -29,7 +29,7 @@ const VS = (inst) => /* glsl */`
 in vec3 position; in vec3 nrm; in vec4 col; ${inst ? "in mat4 instanceMatrix; in vec4 tint;" : ""} uniform vec4 uTint; uniform float uWave;
 out vec3 vR, vN, vC; out vec3 vL; flat out float vK; flat out float vId;
 void main(){ vec3 p = position; float k = floor(col.w + .5); vec3 nn = nrm;
-  if (k == 9.) { float s = uTime * 5. + p.x * 1.3; p.y += sin(s) * .13 * clamp(-p.x * .0 + 1., 0., 1.); nn = normalize(nn + vec3(cos(s) * .35, 0, 0)); }
+  if (k == 9.) { if (uFlag < .5) p = vec3(0); float s = uTime * 5. + p.x * 1.3; p.y += sin(s) * .13 * clamp(-p.x * .0 + 1., 0., 1.); nn = normalize(nn + vec3(cos(s) * .35, 0, 0)); }
   if (k == 10. || k == 11.) { float s = sin(uTime * 6.5 + ID * 40.) * (k == 10. ? .32 : -.32); float dz = p.z - .88; p.x += -dz * sin(s) * step(p.z, .88); }
   if (k == 12. && (uWet < .5 || fract(ID * 7.3) > .7)) p = vec3(0);
   if (k == 13.) p.z += abs(p.y) * sin(uTime * (7. + 3. * fract(ID * 5.)) + ID * 30.) * .55;

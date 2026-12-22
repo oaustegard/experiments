@@ -3,6 +3,10 @@ import * as T from "../vendor/three-lite.js";
 import { U, mat } from "./glsl.js";
 const LAT = 60.3943 * Math.PI / 180, LON = 5.3259;
 // Direction to the sun in scene axes (x east, y north, z up) for a UTC time.
+// Norwegian flags go up at 8, from November to February at 9, and come down at sunset, at 21 at the latest. Here they also wait for sunrise.
+// Returns 0 when the flag is down, 1 when it flies, and values between while it is on its way, which takes about four minutes.
+const OSLO = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Oslo", month: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" });
+export function flagTime(date) { const p = Object.fromEntries(OSLO.formatToParts(date).map((x) => [x.type, +x.value])), h = p.hour + p.minute / 60, from = p.month > 10 || p.month < 3 ? 9 : 8; return Math.max(0, Math.min(1, (h - from) * 15 + .25, (21 - h) * 15, (sunDir(date)[2] + .0145) / .007)) * (h >= from ? 1 : 0); }
 export function sunDir(date) {
   const d = date.getTime() / 864e5 - 10957.5, r = Math.PI / 180, g = (357.529 + .98560028 * d) * r, L = (280.459 + .98564736 * d + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * r, e = (23.439 - 3.6e-7 * d) * r;
   const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L)), H = ((280.46061837 + 360.98564736629 * d + LON) * r - ra);

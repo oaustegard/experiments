@@ -31,6 +31,43 @@ def afloat(g, B):
     m = cv2.morphologyEx(m.astype("u1"), cv2.MORPH_OPEN, np.ones((4, 4), "u1")).astype(bool)
     return [(*c[:5], c[5] + .9, c[6]) for c in comps(m, a, 60, B) if 3.8 < c[2] < 30 and 1.4 < c[3] < 8 and 1.6 < c[2] / c[3] < 5.5 and c[6] > .55 and c[5] < .6 * c[2]]
 
+def trees(can, B):
+    """x, y, height, crown radius and vegetation index: smoothed maxima of the canopy `can`, a 25 cm raster over B, where the surface is rough."""
+    H, W = can.shape
+    rough = np.sqrt(np.maximum(cv2.blur(can * can, (7, 7)) - cv2.blur(can, (7, 7)) ** 2, 0))
+    s2 = np.load(RAW / "s2.npy").astype("f4"); ndv = (s2[..., 3] - s2[..., 0]) / (s2[..., 3] + s2[..., 0] + 1); r0 = (FAR[3]-B[3])//10; c0 = (B[0]-FAR[0])//10
+    ndv = cv2.resize(ndv[r0:r0+H//40, c0:c0+W//40], (W // 2, H // 2), interpolation=cv2.INTER_LINEAR)
+    half = lambda a: cv2.resize(a.astype("f4"), (W // 2, H // 2), interpolation=cv2.INTER_AREA)
+    ch = half(can); rg = half(rough); sm = ni.gaussian_filter(ch, 1.6)
+    mx = ni.maximum_filter(sm, 7); pk = (sm == mx) & (sm > (2.2 if AREA == "bergen" else 1.5))      # Flatøy has many young trees & (rg > .18) & (ndv > .25)
+    r, c = np.nonzero(pk); x = B[0] + (c + .5) * .5; y = B[3] - (r + .5) * .5; h = ni.maximum_filter(ch, 5)[r, c]
+    # crown radius: mean of the canopy extent around the peak
+    ext = cv2.distanceTransform((sm > 1.8).astype("u1"), cv2.DIST_L2, 5)[r, c] * .5
+    rad = np.clip(np.where(ext > 1.2, np.minimum(ext + .8, .42 * h), .25 * h), 1.0, 7.5)
+    # thin out: keep the tallest where crowns overlap heavily
+    from scipy.spatial import cKDTree
+    o = np.argsort(-h); T = cKDTree(np.column_stack([x, y])); dead = np.zeros(len(x), bool)
+    for i in o:
+        if dead[i]: continue
+        for j in T.query_ball_point((x[i], y[i]), max(1.6, .62 * rad[i])):
+            if j != i and h[j] <= h[i]: dead[j] = True
+    return np.column_stack([x, y, h, rad, ndv[r, c]])[~dead]
+
+POLE = (-3612.05, 17108.75)      # the flagpole on the summit of Håøy, as the survey shows it
+def hill():
+    """Trees on the part of Håøy outside CORE."""
+    a = np.nan_to_num(np.array(grid.load("domh025").a)); H, W = a.shape; m = np.load(WORK / "mid_height1.npy", mmap_mode="r")[MID[3] - HILL[3]:MID[3] - HILL[1], HILL[0] - MID[0]:HILL[2] - MID[0]]
+    can = a - cv2.resize(np.array(m), (W, H), interpolation=cv2.INTER_LINEAR); tr = from_origin(HILL[0], HILL[3], .25, .25); b = box(*HILL); R = lambda gs: features.rasterize([g for g in gs if b.intersects(g)] or [Point(HILL[0] - 9, HILL[1] - 9).buffer(1)], (H, W), transform=tr).astype(bool)
+    wires = R([LineString(c).buffer(14 if t["power"] == "line" else 5) for _, t, c in osm.lines("way") if t.get("power") in ("line", "minor_line")]); can = np.where(wires, cv2.morphologyEx(np.clip(can, -1, 60).astype("f4"), cv2.MORPH_OPEN, np.ones((5, 5), "u1")), can)
+    off = R([q["poly"].buffer(.7) for q in pickle.load(open(WORK / "buildings.pkl", "rb"))] + [Point(*POLE).buffer(2.5)]) | ~R([pickle.load(open(WORK / "land.pkl", "rb"))])
+    t = trees(np.where(off, 0, np.clip(can, 0, 35)).astype("f4"), HILL); return t[(t[:, 0] < CORE[0]) | (t[:, 1] > CORE[3])]
+def shrubs():
+    """Juniper and heather around the summit: x, y, height, radius of everything between half a metre and the shortest tree."""
+    a, _ = grid.load("domh025").window(*TOP); a = np.nan_to_num(np.array(a)); g = cv2.resize(np.array(grid.load("dtmt05").a), a.shape[::-1], interpolation=cv2.INTER_LINEAR); c = cv2.GaussianBlur(np.clip(a - g, 0, 3), (0, 0), 1.3)
+    pk = (c == ni.maximum_filter(c, 5)) & (c > .5) & (c < 1.5); r, q = np.nonzero(pk); x, y, h = TOP[0] + (q + .5) * .25, TOP[3] - (r + .5) * .25, c[r, q] * 1.15
+    ext = cv2.distanceTransform((c > .38).astype("u1"), cv2.DIST_L2, 5)[r, q] * .25; k = (np.hypot(x - POLE[0], y - POLE[1]) > 1.2) & (np.hypot(x + 3610.62, y - 17112.88) > 1) & (np.hypot(x + 3608.45, y - 17111.6) > .9)
+    return np.column_stack([x, y, h, np.clip(ext + .35, .5, 1.6)])[k]
+
 def main():
     dom = np.nan_to_num(np.array(grid.load("dom025").a)); H, W = dom.shape
     dtm = cv2.resize(np.load(WORK / "core_height1.npy"), (W, H), interpolation=cv2.INTER_LINEAR)
@@ -70,28 +107,13 @@ def main():
     ix = lambda c: (int((CORE[3] - c[1]) * 4), int((c[0] - CORE[0]) * 4))
     O["cars"] = [c for c in cars if side[ix(c)] and not main_[ix(c)]]
     O["cars_other"] = [c for c in cars if not side[ix(c)] and not main_[ix(c)]]
-    # trees: smoothed canopy maxima where the surface is rough
-    can = np.where(lm & ~bl & ~pm, np.clip(nd, 0, 35), 0).astype("f4")
-    rough = np.sqrt(np.maximum(cv2.blur(can * can, (7, 7)) - cv2.blur(can, (7, 7)) ** 2, 0))
-    s2 = np.load(RAW / "s2.npy").astype("f4"); ndv = (s2[..., 3] - s2[..., 0]) / (s2[..., 3] + s2[..., 0] + 1); r0 = (FAR[3]-CORE[3])//10; c0 = (CORE[0]-FAR[0])//10
-    ndv = cv2.resize(ndv[r0:r0+320, c0:c0+320], (W // 2, H // 2), interpolation=cv2.INTER_LINEAR)
-    half = lambda a: cv2.resize(a.astype("f4"), (W // 2, H // 2), interpolation=cv2.INTER_AREA)
-    ch = half(can); rg = half(rough); sm = ni.gaussian_filter(ch, 1.6)
-    mx = ni.maximum_filter(sm, 7); pk = (sm == mx) & (sm > 2.2) & (rg > .18) & (ndv > .25)
-    r, c = np.nonzero(pk); x = CORE[0] + (c + .5) * .5; y = CORE[3] - (r + .5) * .5; h = ni.maximum_filter(ch, 5)[r, c]
-    # crown radius: mean of the canopy extent around the peak
-    ext = cv2.distanceTransform((sm > 1.8).astype("u1"), cv2.DIST_L2, 5)[r, c] * .5
-    rad = np.clip(np.where(ext > 1.2, np.minimum(ext + .8, .42 * h), .25 * h), 1.0, 7.5)
-    # thin out: keep the tallest where crowns overlap heavily
-    from scipy.spatial import cKDTree
-    o = np.argsort(-h); T = cKDTree(np.column_stack([x, y])); dead = np.zeros(len(x), bool)
-    for i in o:
-        if dead[i]: continue
-        for j in T.query_ball_point((x[i], y[i]), max(1.6, .62 * rad[i])):
-            if j != i and h[j] <= h[i]: dead[j] = True
-    k = ~dead; O["trees"] = np.column_stack([x, y, h, rad, ndv[r, c]])[k]
+    O["trees"] = trees(np.where(lm & ~bl & ~pm & ~(main_ | side if AREA != "bergen" else False), np.clip(nd, 0, 35), 0).astype("f4"), CORE)
+    if AREA == "flatoy":
+        a = hill(); O["trees"] = np.vstack([O["trees"], a]); O["shrubs"] = shrubs()
+        import woods; t = O["trees"]; O["kind"] = woods.kinds(t[:, 0], t[:, 1], t[:, 2])
     pickle.dump(O, open(WORK / "objects.pkl", "wb"))
     for q in O: print(q, len(O[q]))
+    if "kind" in O: print("leafy, spruce, pine", np.bincount(O["kind"]))
     print("ships >30 m"); [print([round(float(v), 2) for v in b]) for b in sorted(O["boats"], key=lambda b: -b[2]) if b[2] > 30]
     print("boats by length", np.histogram([b[2] for b in O["boats"]], [3, 6, 9, 12, 16, 20, 30, 60, 400]))
 if __name__ == "__main__": main()

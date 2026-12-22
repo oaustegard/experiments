@@ -8,7 +8,7 @@ import { Lands, FLATOY, flatoy, nearFlatoy, gather, use } from "./areas.js";
 import { landmarks, REPLACED, RECOLOUR, CLEAR } from "./landmarks.js";
 import { movers, portals } from "./movers.js";
 import { insides } from "./inside.js";
-import { setSky, sunDir, noiseTexture, skyDome } from "./sky.js";
+import { setSky, sunDir, flagTime, noiseTexture, skyDome } from "./sky.js";
 import { Nav, PLACES } from "./nav.js";
 import { mountUI, state, say, fail } from "./ui.js";
 import { Q, readSettings, readView, sync } from "./share.js";
@@ -34,11 +34,11 @@ async function start() {
   const M = await step("Starting the traffic", () => keep(() => movers(S, city)), .99), cabs = insides(M);
   // ---- the second area, fetched on demand ----
   const home = { core: U.uCore.value.clone(), gb: U.uGB.value, lamp: U.uLamp.value }; let north = null, asked = null, own = home, leaves = "";
-  const fetchNorth = () => asked ||= (async () => { state.toast.value = "Fetching Flatøy…"; try { const q = await flatoy({ far: farTex, hole: land.hole, small, log, progress: (v) => { if (state.ready.value) state.toast.value = `Fetching Flatøy… ${Math.round(v * 100)}%`; else { state.stage.value = "Fetching Flatøy"; state.progress.value = .9 + v * .1; } } }); ground.add(q.ground); woods.push(q.trees); q.trees.season(leaves); north = q; sm2 = null; state.toast.value = ""; return true; } catch (e) { log("flatoy failed", { e: String(e?.stack || e).slice(0, 600) }); say("Flatøy could not be fetched. Try again in a moment."); asked = null; return false; } })();
+  const fetchNorth = () => asked ||= (async () => { state.toast.value = "Fetching Flatøy…"; try { const q = await flatoy({ far: farTex, hole: land.hole, small, log, progress: (v) => { if (state.ready.value) state.toast.value = `Fetching Flatøy… ${Math.round(v * 100)}%`; else { state.stage.value = "Fetching Flatøy"; state.progress.value = .9 + v * .1; } } }); ground.add(q.ground); woods.push(q.trees); q.top.set(outdoors, U.uFlag.value); q.trees.season(leaves); north = q; sm2 = null; state.toast.value = ""; return true; } catch (e) { log("flatoy failed", { e: String(e?.stack || e).slice(0, 600) }); say("Flatøy could not be fetched. Try again in a moment."); asked = null; return false; } })();
 
   // ---- light and time ----
-  let night = 0; const DAYS = { spring: [4, 8, 120], summer: [5, 21, 120], autumn: [9, 14, 120], winter: [11, 21, 60] };   // month, day and minutes ahead of UTC
-  const relight = () => { const w = state.weather.value, [mo, da, off] = DAYS[state.season.value], d = state.live.value ? new Date() : new Date(Date.UTC(2026, mo, da, 0, Math.round(state.hour.value * 60) - off)); const r = setSky(sunDir(d), w); night = r.night; sm2 = null; rain.visible = w === 2; season(d); if (state.live.value) { const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Oslo", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(d).map((x) => [x.type, x.value])); state.clock.value = `${p.hour}:${p.minute}`; } else { const m = Math.round(state.hour.value * 60) % 1440; state.clock.value = `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; } };
+  let night = 0, outdoors = true; const DAYS = { spring: [4, 8, 120], summer: [5, 21, 120], autumn: [9, 14, 120], winter: [11, 21, 60] };   // month, day and minutes ahead of UTC
+  const relight = () => { const w = state.weather.value, [mo, da, off] = DAYS[state.season.value], d = state.live.value ? new Date() : new Date(Date.UTC(2026, mo, da, 0, Math.round(state.hour.value * 60) - off)); const r = setSky(sunDir(d), w); night = r.night; sm2 = null; U.uFlag.value = flagTime(d); outdoors = sunDir(d)[2] > -.02; north?.top.set(outdoors, U.uFlag.value); rain.visible = w === 2; season(d); if (state.live.value) { const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Oslo", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(d).map((x) => [x.type, x.value])); state.clock.value = `${p.hour}:${p.minute}`; } else { const m = Math.round(state.hour.value * 60) % 1440; state.clock.value = `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; } };
   // Leaves by the calendar: out in late April, turning from mid-September, down by early November.
   const season = (d) => { const k = (d.getUTCMonth() + 1) * 100 + d.getUTCDate(), s = k < 422 || k > 1108 ? "winter" : k < 525 ? "spring" : k < 918 ? "summer" : "autumn"; U.uWinter.value = +(s === "winter"); U.uFall.value = +(s === "autumn"); U.uSpring.value = +(s === "spring"); leaves = s; for (const q of woods) q.season(s); marks.christmas.on(k >= 1201 || k <= 113); };
   // ---- shadows: three nested maps ----

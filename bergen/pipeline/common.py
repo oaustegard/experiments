@@ -26,6 +26,8 @@ if AREA == "flatoy":
     DENSE, DENSE_ERR = CORE, .3
     SHARP = (-1700, 15560, 2400)      # the whole of CORE: it has a fifth as many buildings
     APPROACH = (-1760, 13700, -1350, 13960)    # the south end of Nordhordlandsbrua, just outside CORE: finer ground, no treetops
+    HILL = (-4060, 16620, -2540, 17560)        # Håøy, the hill in the north-west of the island, half of it outside CORE: finer ground, every tree
+    TOP = (-3680, 17040, -3540, 17180)         # its summit, at half a metre
     MARINA = (-3760, 16040, -3300, 16500)      # the large marina on the west side of the sound, also outside CORE
 elif AREA != "bergen":
     raise SystemExit(f"unknown AREA {AREA!r}: use bergen or flatoy")
