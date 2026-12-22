@@ -4,11 +4,11 @@ Oskar asked whether a small trained model can route Claude Code work between Hai
 
 ## Answer
 
-No small model trained to replace Jev beats it; a calibrator over Jev's outputs helps (finding 2). On 279 held-out turns, Ettin-17m versions rank turns that need Opus at AUROC 0.58 <!-- @evidence[[results/r2_summary.json#/merges/soup-17m-ce4/tier/auc_ge_opus]] --> to 0.66 <!-- @evidence[[results/r2_summary.json#/merges/ens-17m-ord4/tier/auc_ge_opus]] -->, against 0.762 for Jev <!-- @evidence[[results/test.json#/arms/jev, top pick (incumbent read)/tier/auc_ge_opus]] -->.
+No small trained model beats Jev; a calibrator over Jev's outputs helps (finding 2). Untrained Qwen3.5-4B on a Mac picks Jev's effort on 0.745 <!-- @evidence[[results/local_qwen4B.json#/arms/dcba+shots +offset/effort]] --> of held-out turns, at about Jev's speed. Trained Ettin-17m versions rank turns that need Opus at AUROC 0.58 <!-- @evidence[[results/r2_summary.json#/merges/soup-17m-ce4/tier/auc_ge_opus]] --> to 0.66 <!-- @evidence[[results/r2_summary.json#/merges/ens-17m-ord4/tier/auc_ge_opus]] -->, against 0.762 for Jev <!-- @evidence[[results/test.json#/arms/jev, top pick (incumbent read)/tier/auc_ge_opus]] -->.
 
-Whether moving a turn's effort by Jev's rating helps is still unknown. The escalator maps the median of Jev's four ratings (trivial, routine, moderate, hard) to an effort. The hindsight labels favour that rule, but the user's corrections do not confirm it: the share of Opus turns the user corrected was 0.050 higher at high effort than at medium for the same rating <!-- @evidence[[results/natural_experiment.json#/high_minus_medium/diff]] -->, probably because struggling turns got more effort.
+Whether moving effort by Jev's rating helps is unknown. The escalator maps the median of Jev's four ratings (trivial, routine, moderate, hard) to an effort. Hindsight labels favour that rule, but the user's corrections do not confirm it: the share of turns corrected was 0.050 higher at high effort than at medium for the same rating <!-- @evidence[[results/natural_experiment.json#/high_minus_medium/diff]] -->, probably because struggling turns got more.
 
-The effort table, set from published Opus 5.6 benchmarks, runs routine turns at low, and two tests support that. On 20 multi-step coding tasks low solved 19 and high all 20, and low cost 26% less <!-- @evidence[[results/longtask.json#/low_cost_saving]] -->. On 40 short turns a blind judge called no low answer materially worse, though 0.425 <!-- @evidence[[results/replay_effort.json#/low/slightly_worse]] --> were slightly worse, against 0.200 <!-- @evidence[[results/replay_effort.json#/control_high2/slightly_worse]] --> for a second high answer.
+The effort table runs routine turns at low, and two tests support that. Of 20 multi-step coding tasks, low solved 19 and high 20; low cost 26% less <!-- @evidence[[results/longtask.json#/low_cost_saving]] -->. On 40 short turns a blind judge called no low answer materially worse, but 0.425 <!-- @evidence[[results/replay_effort.json#/low/slightly_worse]] --> were slightly worse, against 0.200 <!-- @evidence[[results/replay_effort.json#/control_high2/slightly_worse]] --> for a second high answer.
 
 ## Findings
 
@@ -23,7 +23,8 @@ The effort table, set from published Opus 5.6 benchmarks, runs routine turns at 
 9. **Corrections are too rare to check an effort change quickly.** At the archive's rate of 0.147 <!-- @evidence[[results/natural_experiment.json#/corrected_rate]] --> on Opus turns, seeing a 5-point drop needs 668 <!-- @evidence[[results/natural_experiment.json#/turns_per_arm_for_drop_of/0.05]] --> labelled turns before and after, over three weeks of use each. A before-and-after comparison around 2026-12-21 would also mix the rule change with the move to Opus 5.6 and two effort-table changes on the same day (round 4).
 10. **On short routine turns, low effort costs a little quality and nothing the judge called material.** None of 40 low answers was materially worse than the high one, which bounds the true rate below 0.072 <!-- @evidence[[results/replay_effort.json#/low/materially_worse_upper95]] --> (95%, one-sided). On a scale from -2 (materially worse) to 2 (materially better), low scored 0.325 below a second high answer, the control for how often the judge sees a difference at equal effort (interval 0.100 to 0.525) (round 4).
 11. **On multi-step coding tasks from a detailed plan, low effort was 26% cheaper <!-- @evidence[[results/longtask.json#/low_cost_saving]] --> (interval 23% to 30%) and nearly as good as high.** Told "go ahead" on 20 past commits of one Python and shell repository, low passed every hidden test on 0.95 <!-- @evidence[[results/longtask.json#/low/solved]] --> of tasks and high on all. A blind audit found two missed plan details at low and none at high. One failure in 20 still allows a true failure rate of 22% (95%, one-sided) (round 4).
-12. **No prompt-only score predicts which SWE-bench tasks Haiku 5.5 fails** (AUROC 0.47 to 0.56, every interval includes 0.5; round 1).
+12. **Run locally with no training, Qwen3.5-4B gives the same effort as Jev on 0.745 <!-- @evidence[[results/local_qwen4B.json#/arms/dcba+shots +offset/effort]] --> of 1,076 held-out turns; Qwen3.5-0.8B does on 0.687 <!-- @evidence[[results/local_qwen08B.json#/arms/both orders +offset/effort]] -->.** Always answering routine does on 0.622 <!-- @evidence[[results/local_qwen4B.json#/always_routine/effort]] -->. The 4B model takes 181 ms on a Mac, and a call to Jev took about 160 ms from the container, so running locally removes the network call but saves no time. This measures agreement with Jev; it does not show which picks the better effort (round 4).
+13. **No prompt-only score predicts which SWE-bench tasks Haiku 5.5 fails** (AUROC 0.47 to 0.56, every interval includes 0.5; round 1).
 
 ## Method
 
@@ -163,6 +164,7 @@ The hindsight labels cost $8.95 on Opus and $4.50 on Sonnet at list price, the H
 
 - `extract.py`, `digest.py`: turns and the two views of a turn.
 - `label.py`, `rubric.md`, `llm.py`: hindsight labels.
+- `local_prompts.py`, `local_job.js`, `local_mlx.py`, `local_score.py`: the local stand-in (token ids, WebGPU job, MLX version, scorer).
 - `jev_baseline.py`, `incumbent.py`, `haiku_foresight.py`: zero-shot readers.
 - `nonneural.py`, `feats.py`, `ettin.py`: trained arms.
 - `devlib.py`: cross-validation on the training period.
@@ -278,5 +280,17 @@ Low minus control is -0.325 [-0.525, -0.100] on the -2 to 2 scale, so the small 
 Low's one failure was a return type the plan left open: it returned name and path pairs where the tests wanted names. Its two missed details were a reworded sentence in a document and a fingerprint that can change when an edit moves within a long file. Three tasks have no audit because the agents committed their work and the diff was saved empty; the test grades are unaffected.
 
 The rule set beforehand was to move routine to medium if high solved at least 4 more tasks, if low missed more plan items with an interval excluding 0 (it was 0.00 to 0.29 a task), or if low saved less than 10%. None held, so routine stays at low. The plans, written from the finished commits, settle more than many real ones do. Medium was not run.
+
+**A local stand-in for Jev.** Qwen3.5 reads the escalator's question once and generates nothing; the probabilities of the four option letters are its rating. It ran in a browser tab on a Mac through WebGPU (transformers.js 4.3.2, 4-bit weights). The prompt was chosen on 200 turns, and one temperature and three letter offsets were fitted there to Jev's ratings. Each chosen setup was then scored once on turns from 345 other sessions.
+
+| 1,076 held-out turns | same effort as Jev | same rating | AUROC, moderate or harder | caught | wrongly raised | median time |
+|---|---|---|---|---|---|---|
+| always routine | 0.622 | 0.544 | 0.500 | 0 | 0 | none |
+| 0.8B, mean of both option orders | 0.687 | 0.612 | 0.748 | 0.57 | 0.19 | 99 ms (two passes) |
+| 4B, eight invented examples, hardest option first | 0.745 | 0.671 | 0.859 | 0.71 | 0.17 | 181 ms |
+
+"Caught" is the share of turns Jev rates moderate or hard that the model also does; "wrongly raised" is the share of the others it lifts there. 4B beats 0.8B by 0.059 in effort agreement [0.031, 0.087]. 2B did no better than 0.8B on the 200 turns, so it was not run on the rest. 4B agrees with Jev on 81% of the turns where Jev is clear about moderate-or-harder and on 50% where Jev is within 0.1 of an even split. It rates 5 turns hard against Jev's 48. When it differs it picks a lower effort slightly more often (14% of turns) than a higher one (11%).
+
+Prompt details mattered. Ending the prompt at `Answer:` left about 84% of 0.8B's probability on `**`, because Qwen bolds its letter; ending at `Answer: **` put 98% or more on the letters. The eight examples helped 4B and hurt the smaller models. The weights here are ONNX, not the MLX build a native Mac process would use, and the two have not been compared.
 
 **Costs.** At list price: $14.01 for the replay, $0.51 for its pilot's discarded first judge calls, $33.62 for the long tasks and $4.19 for their pilot. About 3,000 Jev calls.
