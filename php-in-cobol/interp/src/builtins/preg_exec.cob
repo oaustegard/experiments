@@ -666,7 +666,7 @@ IS-WORD.
         MOVE 1 TO flag
     ELSE
         IF utf = 1 AND cp >= 128
-            CALL "pcre_uprop" USING cp word-prop flag
+            CALL "pcre_uprop" USING cp word-prop flag OMITTED
         END-IF
     END-IF.
 
@@ -759,15 +759,15 @@ ITEMS.
             WHEN 1
                 IF ccp >= it-lo(i) AND ccp <= it-hi(i) MOVE 1 TO in-it END-IF
             WHEN 2
-                CALL "pcre_uprop" USING ccp it-lo(i) in-it
+                CALL "pcre_uprop" USING ccp it-lo(i) in-it OMITTED
             WHEN 3
-                CALL "pcre_uprop" USING ccp it-lo(i) has
+                CALL "pcre_uprop" USING ccp it-lo(i) has OMITTED
                 COMPUTE in-it = 1 - has
             WHEN 4
-                CALL "pcre_uprop" USING ccp xwd has
+                CALL "pcre_uprop" USING ccp xwd has OMITTED
                 IF has = 0 AND ccp NOT = 95 MOVE 1 TO in-it END-IF
             WHEN 5
-                CALL "pcre_uprop" USING ccp xsp has
+                CALL "pcre_uprop" USING ccp xsp has OMITTED
                 IF has = 0 AND NOT (ccp >= 9 AND ccp <= 13) AND ccp NOT = 133
                     MOVE 1 TO in-it
                 END-IF

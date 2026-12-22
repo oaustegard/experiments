@@ -422,6 +422,11 @@ PROCEDURE DIVISION USING BI-CALL.
         MOVE FUNCTION LOWER-CASE(g-heap(w-h:l)) TO nm
         CALL "cls_meth48" USING cls nm mm
         IF mm NOT = 0 MOVE 1 TO flag END-IF
+        *> a private method of an ancestor is not a method of this class
+        IF flag = 1 AND mm-cls(mm) NOT = cls
+            AND FUNCTION MOD(FUNCTION INTEGER(mm-flags(mm) / MF-PRIVATE), 2) = 1
+            MOVE 0 TO flag
+        END-IF
     END-IF
     CALL "bi_ret_bool" USING BI-CALL flag
     GOBACK.
@@ -655,6 +660,10 @@ COPY "cell.cpy" REPLACING ==:X:== BY ==u==.
 01 mm     BINARY-LONG.
 01 nm     PIC X(48).
 01 l      BINARY-LONG.
+01 pn     BINARY-LONG.
+01 grp-n  BINARY-LONG.
+01 pv1    BINARY-LONG.
+01 pv2    BINARY-LONG.
 LINKAGE SECTION.
 COPY "bicall.cpy".
 PROCEDURE DIVISION USING BI-CALL.
@@ -671,6 +680,9 @@ PROCEDURE DIVISION USING BI-CALL.
     CALL "arr_alloc" USING h
     MOVE uc-props(cls) TO n
     IF n NOT = 0
+    *> PHP lists the class's own non-static, then inherited non-static, then
+    *> own static, then inherited static properties: one pass per group (pn).
+    PERFORM VARYING pn FROM 1 BY 1 UNTIL pn > 4
         PERFORM VARYING i FROM 0 BY 1 UNTIL i >= a-used(n) OR g-halt NOT = 0
             COMPUTE slot = a-base(n) + i
             IF e-kt(slot) NOT = 0
@@ -683,18 +695,34 @@ PROCEDURE DIVISION USING BI-CALL.
                         IF cls2 = pp-cls(e)
                             MOVE 1 TO flag
                         ELSE
+                            *> protected: visible when the scope and the declaring
+                            *> class are related in either direction
                             IF FUNCTION MOD(FUNCTION INTEGER(pp-flags(e) / MF-PROTECTED), 2) = 1
-                                CALL "cls_isa" USING cls2 pp-cls(e) flag
+                                MOVE 0 TO pv1 pv2
+                                CALL "cls_isa" USING cls2 pp-cls(e) pv1
+                                CALL "cls_isa" USING pp-cls(e) cls2 pv2
+                                IF pv1 = 1 OR pv2 = 1 MOVE 1 TO flag END-IF
                             END-IF
                         END-IF
                     END-IF
                 END-IF
-                IF pp-t(e) = T-UNDEF MOVE 0 TO flag END-IF
-                IF flag = 1
+                MOVE 1 TO grp-n
+                IF FUNCTION MOD(FUNCTION INTEGER(pp-flags(e) / MF-STATIC), 2) = 1
+                    ADD 2 TO grp-n
+                END-IF
+                IF pp-cls(e) NOT = cls
+                    ADD 1 TO grp-n
+                END-IF
+                IF flag = 1 AND grp-n = pn
                     IF pp-t(e) = T-THUNK
                         CALL "vm_thunk" USING pp-val(e)
                     END-IF
                     MOVE pp-val(e) TO w
+                    *> an uninitialized typed property is listed as NULL
+                    IF w-t = T-UNDEF
+                        MOVE T-NULL TO w-t
+                        MOVE 0 TO w-h w-i
+                    END-IF
                     IF w-t = T-ARRAY CALL "arr_share" USING w END-IF
                     MOVE pp-l(e) TO l
                     CALL "str_make" USING g-heap(pp-h(e):1) l u
@@ -703,6 +731,7 @@ PROCEDURE DIVISION USING BI-CALL.
                 END-IF
             END-IF
         END-PERFORM
+    END-PERFORM
     END-IF
     MOVE T-ARRAY TO R-T
     MOVE h TO R-H

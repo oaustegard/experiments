@@ -69,12 +69,13 @@ INIT-STATE.
     MOVE 1 TO g-nent
     MOVE 0 TO g-ntok g-nnode g-ncode g-nconst g-nfunc g-nvn g-nucls g-nmm g-npp g-ncc
     MOVE 0 TO g-nuobj g-ngen g-gtop g-ngd g-vmdepth g-yielded g-curcls
-    MOVE 0 TO g-sp g-fp g-ncl g-narr g-nbox g-nclos g-nstat
+    MOVE 0 TO g-sp g-fp g-ncl g-narr g-nbox g-nclos g-nstat g-nstc
     MOVE 0 TO g-halt g-exit g-silence g-oblvl g-obtop g-nq
     PERFORM VARYING gi FROM 1 BY 1 UNTIL gi > 24
         MOVE 0 TO g-gfree(gi)
     END-PERFORM
     MOVE 14 TO g-prec
+    MOVE 1 TO g-gcon
     CALL "arr_alloc" USING g-constarr
     CALL "arr_alloc" USING g-globarr
     CALL "cls_init".

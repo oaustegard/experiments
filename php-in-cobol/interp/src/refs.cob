@@ -63,10 +63,10 @@ SCAN-ROOTS.
             CALL "rc_cell" USING g-stk(i) one-n
         END-IF
     END-PERFORM
-    PERFORM VARYING i FROM 1 BY 1 UNTIL i > g-nstat
-        IF g-stat(i) NOT = 0
+    PERFORM VARYING i FROM 1 BY 1 UNTIL i > g-nstc
+        IF stc-box(i) NOT = 0
             MOVE T-REF TO tmp-t
-            MOVE g-stat(i) TO tmp-h
+            MOVE stc-box(i) TO tmp-h
             MOVE 0 TO tmp-i
             CALL "rc_cell" USING tmp one-n
         END-IF

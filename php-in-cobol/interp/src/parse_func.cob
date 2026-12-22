@@ -58,6 +58,7 @@ PROCEDURE DIVISION USING out-node.
     END-IF
     PERFORM TK-NEXT
     CALL "ps_params" USING fx n-a(me)
+    CALL "ps_nopromo" USING n-a(me)
     PERFORM TK-LOAD
     CALL "ps_rettype" USING fx 1
     MOVE g-yielded TO outer-y
@@ -72,6 +73,7 @@ GENERATOR-CHECK.
     IF fn-gen(fx) = 1
         MOVE 0 TO fn-rtyp(fx) fn-rstr(fx)
     END-IF
+    CALL "ps_genret" USING fx
     MOVE outer-y TO g-yielded.
 COPY "tkp.cpy".
 END PROGRAM ps_funcdecl.
@@ -132,6 +134,7 @@ PROCEDURE DIVISION USING out-node.
         GOBACK
     END-IF
     CALL "ps_params" USING fx n-a(fnode)
+    CALL "ps_nopromo" USING n-a(fnode)
     PERFORM TK-LOAD
     IF cur-type = TK-IDENT AND cur-text = "use"
         PERFORM TK-NEXT
@@ -173,6 +176,7 @@ PROCEDURE DIVISION USING out-node.
     IF fn-gen(fx) = 1
         MOVE 0 TO fn-rtyp(fx) fn-rstr(fx)
     END-IF
+    CALL "ps_genret" USING fx
     MOVE outer-y TO g-yielded
     GOBACK.
 COPY "tkp.cpy".
@@ -242,6 +246,19 @@ PROCEDURE DIVISION USING fx out-head.
                 OR (cur-type = TK-OP AND cur-text = "&" AND
                     (tk-type(g-pos + 1) = TK-VAR OR
                      (tk-type(g-pos + 1) = TK-OP AND tk-len(g-pos + 1) = 3)))
+            IF cur-type = TK-IDENT AND cur-len = 6
+                AND FUNCTION LOWER-CASE(g-heap(cur-off:6)) = "static"
+                MOVE SPACES TO emsg
+                STRING "Cannot use the static modifier on a parameter\"
+                    DELIMITED BY SIZE INTO emsg
+                CALL "rt_fatal_msg" USING emsg
+                GOBACK
+            END-IF
+            IF cur-type = TK-IDENT AND cur-len = 6 AND g-curcls NOT = 0
+                    AND FUNCTION LOWER-CASE(g-heap(cur-off:cur-len)) = "parent"
+                    AND uc-pname(g-curcls) = 0 AND uc-kind(g-curcls) NOT = CK-TRAIT
+                CALL "rt_fatal_msg" USING "Cannot use ""parent"" when current class scope has no parent\"
+            END-IF
             IF cur-type = TK-IDENT AND n-c(item) = 0
                 CALL "const_str" USING g-heap(cur-off:1) cur-len n-c(item)
                 MOVE SPACES TO tyname
@@ -262,6 +279,14 @@ PROCEDURE DIVISION USING fx out-head.
             END-IF
             PERFORM TK-NEXT
         END-PERFORM
+        *> "?mixed": mixed already includes null
+        IF ttl = 6 AND FUNCTION LOWER-CASE(ttext(1:6)) = "?mixed"
+            MOVE SPACES TO emsg
+            STRING "Type mixed cannot be marked as nullable since mixed already includes null\"
+                DELIMITED BY SIZE INTO emsg
+            CALL "rt_fatal_msg" USING emsg
+            GOBACK
+        END-IF
         IF pflags NOT = 0
             MOVE 0 TO tkc
             IF ttl > 0
@@ -344,6 +369,33 @@ PROCEDURE DIVISION USING fx out-head.
 COPY "tkp.cpy".
 END PROGRAM ps_params.
 
+*> ps_nopromo head: a promoted parameter (n-d not 0) is only allowed in a
+*> constructor; the callers that are not constructors check it with this
+IDENTIFICATION DIVISION.
+PROGRAM-ID. ps_nopromo IS RECURSIVE.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY "defs.cpy".
+COPY "state.cpy".
+01 pitem BINARY-LONG.
+01 emsg  PIC X(4096).
+LINKAGE SECTION.
+01 head  BINARY-LONG.
+PROCEDURE DIVISION USING head.
+    MOVE head TO pitem
+    PERFORM UNTIL pitem = 0 OR g-halt NOT = 0
+        IF n-d(pitem) NOT = 0
+            MOVE SPACES TO emsg
+            STRING "Cannot declare promoted property outside a constructor\"
+                DELIMITED BY SIZE INTO emsg
+            CALL "rt_fatal_msg" USING emsg
+            GOBACK
+        END-IF
+        MOVE n-next(pitem) TO pitem
+    END-PERFORM
+    GOBACK.
+END PROGRAM ps_nopromo.
+
 *> optional ": type" return annotation
 IDENTIFICATION DIVISION.
 PROGRAM-ID. ps_rettype.
@@ -354,10 +406,51 @@ COPY "state.cpy".
 COPY "tk.cpy".
 01 ntok  BINARY-LONG.
 01 isstr BINARY-LONG.
+01 rt-tok-off BINARY-LONG.
+01 rt-tok-len BINARY-LONG.
 01 n-arr BINARY-LONG.
 01 n-it  BINARY-LONG.
 01 isvoid BINARY-LONG.
 01 isnull BINARY-LONG.
+01 anyvoid BINARY-LONG.
+01 rt-start BINARY-LONG.
+01 rt-last BINARY-LONG.
+01 okgen BINARY-LONG.
+01 n-obj BINARY-LONG.
+01 n-cls BINARY-LONG.
+01 rtmsg PIC X(4096).
+01 rtsrc PIC X(4096).
+01 rtouts PIC X(4096).
+01 rtlen BINARY-LONG.
+01 rti BINARY-LONG.
+01 rtdep BINARY-LONG.
+01 rtms BINARY-LONG.
+01 rtnm BINARY-LONG.
+01 rtk BINARY-LONG.
+01 rtp BINARY-LONG.
+01 rtpos BINARY-LONG.
+01 rtmst BINARY-LONG OCCURS 64.
+01 rtmen BINARY-LONG OCCURS 64.
+01 rtisobj BINARY-LONG OCCURS 64.
+*> DNF return type: groups "(A&B)" separated by "|", their member names
+01 ng BINARY-LONG.
+01 ingrp BINARY-LONG.
+01 grp-over BINARY-LONG.
+01 grp-done BINARY-LONG.
+01 grp-tab.
+   05 grp-e OCCURS 16 TIMES.
+      10 grp-cnt BINARY-LONG.
+      10 grp-m OCCURS 8 TIMES.
+         15 gm-off BINARY-LONG.
+         15 gm-len BINARY-LONG.
+01 ii BINARY-LONG.
+01 jj BINARY-LONG.
+01 kk BINARY-LONG.
+01 mm BINARY-LONG.
+01 sub-ok BINARY-LONG.
+01 mem-found BINARY-LONG.
+01 gptr BINARY-LONG.
+01 emsg PIC X(4096).
 LINKAGE SECTION.
 01 rt-fx BINARY-LONG.
 01 rt-decl BINARY-LONG.
@@ -365,16 +458,35 @@ PROCEDURE DIVISION USING rt-fx rt-decl.
     PERFORM TK-LOAD
     IF cur-type = TK-OP AND cur-text = ":"
         PERFORM TK-NEXT
-        MOVE 0 TO ntok isstr n-arr n-it isvoid isnull
+        MOVE 0 TO ntok isstr n-arr n-it isvoid isnull anyvoid rt-tok-len okgen n-obj n-cls
+        MOVE 0 TO ng ingrp grp-over grp-done
         PERFORM UNTIL cur-type = TK-EOF OR (cur-type = TK-OP AND (cur-text = "{" OR cur-text = "=>"
                 OR cur-text = ";"))
             ADD 1 TO ntok
+            IF ntok = 1 MOVE cur-off TO rt-start END-IF
+            COMPUTE rt-last = cur-off + cur-len - 1
+            *> a Generator can be returned as iterable, Traversable, Iterator, Generator, mixed or object
+            IF cur-type = TK-IDENT AND cur-len > 0
+                EVALUATE FUNCTION LOWER-CASE(g-heap(cur-off:cur-len))
+                    WHEN "iterable" WHEN "traversable" WHEN "iterator" WHEN "generator"
+                    WHEN "mixed" WHEN "object"
+                        MOVE 1 TO okgen
+                END-EVALUATE
+            END-IF
             IF ntok = 1 AND cur-type = TK-IDENT AND cur-text = "string"
                 MOVE 1 TO isstr
+            END-IF
+            IF ntok = 1 AND cur-type = TK-IDENT
+                MOVE cur-off TO rt-tok-off
+                MOVE cur-len TO rt-tok-len
             END-IF
             IF ntok = 1 AND cur-type = TK-IDENT AND cur-len = 4
                     AND FUNCTION LOWER-CASE(g-heap(cur-off:cur-len)) = "void"
                 MOVE 1 TO isvoid
+            END-IF
+            IF cur-type = TK-IDENT AND cur-len = 4
+                    AND FUNCTION LOWER-CASE(g-heap(cur-off:cur-len)) = "void"
+                MOVE 1 TO anyvoid
             END-IF
             *> a type that allows null ("?T", "null", "mixed") may return with a bare "return;"
             IF cur-type = TK-OP AND cur-text = "?"
@@ -395,6 +507,26 @@ PROCEDURE DIVISION USING rt-fx rt-decl.
                     ADD 1 TO n-it
                 END-IF
             END-IF
+            *> object with a class type in the same type is redundant
+            IF cur-type = TK-IDENT AND cur-len > 0
+                EVALUATE FUNCTION LOWER-CASE(g-heap(cur-off:cur-len))
+                    WHEN "object"
+                        ADD 1 TO n-obj
+                    WHEN "iterable" WHEN "traversable" WHEN "iterator" WHEN "generator"
+                    WHEN "mixed" WHEN "int" WHEN "float" WHEN "string" WHEN "bool"
+                    WHEN "array" WHEN "callable" WHEN "null" WHEN "false" WHEN "true"
+                    WHEN "void" WHEN "never"
+                        CONTINUE
+                    WHEN OTHER
+                        ADD 1 TO n-cls
+                END-EVALUATE
+            END-IF
+            *> "parent" needs a parent class (traits are checked when used)
+            IF cur-type = TK-IDENT AND cur-len = 6 AND g-curcls NOT = 0
+                    AND FUNCTION LOWER-CASE(g-heap(cur-off:cur-len)) = "parent"
+                    AND uc-pname(g-curcls) = 0 AND uc-kind(g-curcls) NOT = CK-TRAIT
+                CALL "rt_fatal_msg" USING "Cannot use ""parent"" when current class scope has no parent\"
+            END-IF
             *> a plain function (rt-decl = 1) is outside any class
             IF ntok = 1 AND cur-type = TK-IDENT AND rt-decl = 1
                 IF cur-text = "parent"
@@ -407,14 +539,149 @@ PROCEDURE DIVISION USING rt-fx rt-decl.
                     CALL "rt_fatal_msg" USING "Cannot use ""static"" when no class scope is active\"
                 END-IF
             END-IF
+            IF cur-type = TK-OP AND cur-text = "("
+                ADD 1 TO ng
+                MOVE 1 TO ingrp
+                IF ng > 16
+                    MOVE 1 TO grp-over
+                ELSE
+                    MOVE 0 TO grp-cnt(ng)
+                END-IF
+            END-IF
+            IF cur-type = TK-OP AND cur-text = ")"
+                MOVE 0 TO ingrp
+            END-IF
+            IF ingrp = 1 AND cur-type = TK-IDENT AND cur-len > 0 AND grp-over = 0
+                IF grp-cnt(ng) >= 8
+                    MOVE 1 TO grp-over
+                ELSE
+                    ADD 1 TO grp-cnt(ng)
+                    MOVE cur-off TO gm-off(ng, grp-cnt(ng))
+                    MOVE cur-len TO gm-len(ng, grp-cnt(ng))
+                END-IF
+            END-IF
             PERFORM TK-NEXT
         END-PERFORM
         IF n-arr + n-it >= 2
             CALL "rt_fatal_msg" USING "Duplicate type array is redundant\"
         END-IF
+        IF n-obj > 0 AND n-cls > 0
+            *> the message prints the members of the type with "object" last
+            MOVE SPACES TO rtsrc rtouts
+            COMPUTE rtlen = rt-last - rt-start + 1
+            MOVE g-heap(rt-start:rtlen) TO rtsrc(1:rtlen)
+            MOVE 0 TO rtnm rtdep
+            MOVE 1 TO rtms
+            PERFORM VARYING rti FROM 1 BY 1 UNTIL rti > rtlen
+                IF rtsrc(rti:1) = "(" ADD 1 TO rtdep END-IF
+                IF rtsrc(rti:1) = ")" SUBTRACT 1 FROM rtdep END-IF
+                IF rtsrc(rti:1) = "|" AND rtdep = 0
+                    ADD 1 TO rtnm
+                    MOVE rtms TO rtmst(rtnm)
+                    COMPUTE rtmen(rtnm) = rti - rtms
+                    COMPUTE rtms = rti + 1
+                END-IF
+            END-PERFORM
+            ADD 1 TO rtnm
+            MOVE rtms TO rtmst(rtnm)
+            COMPUTE rtmen(rtnm) = rtlen - rtms + 1
+            PERFORM VARYING rtk FROM 1 BY 1 UNTIL rtk > rtnm
+                MOVE 0 TO rtisobj(rtk)
+                IF FUNCTION LOWER-CASE(FUNCTION TRIM(rtsrc(rtmst(rtk):rtmen(rtk)))) = "object"
+                    MOVE 1 TO rtisobj(rtk)
+                END-IF
+            END-PERFORM
+            MOVE 1 TO rtpos
+            PERFORM VARYING rtp FROM 1 BY 1 UNTIL rtp > 2
+                PERFORM VARYING rtk FROM 1 BY 1 UNTIL rtk > rtnm
+                    IF (rtp = 1 AND rtisobj(rtk) = 0) OR (rtp = 2 AND rtisobj(rtk) = 1)
+                        IF rtpos > 1
+                            STRING "|" DELIMITED BY SIZE INTO rtouts WITH POINTER rtpos
+                        END-IF
+                        STRING FUNCTION TRIM(rtsrc(rtmst(rtk):rtmen(rtk)))
+                            DELIMITED BY SIZE INTO rtouts WITH POINTER rtpos
+                    END-IF
+                END-PERFORM
+            END-PERFORM
+            MOVE SPACES TO rtmsg
+            STRING "Type " rtouts(1:rtpos - 1)
+                " contains both object and a class type, which is redundant\"
+                DELIMITED BY SIZE INTO rtmsg
+            CALL "rt_fatal_msg" USING rtmsg
+        END-IF
+        *> (A&B)|(A&B&C): a group whose members are a strict subset of another group's is redundant
+        IF ng >= 2 AND grp-over = 0
+            PERFORM VARYING ii FROM 1 BY 1 UNTIL ii > ng OR grp-done = 1
+                PERFORM VARYING jj FROM 1 BY 1 UNTIL jj > ng OR grp-done = 1
+                    IF ii <> jj AND grp-cnt(ii) >= 1 AND grp-cnt(ii) < grp-cnt(jj)
+                        MOVE 1 TO sub-ok
+                        PERFORM VARYING kk FROM 1 BY 1 UNTIL kk > grp-cnt(ii)
+                            MOVE 0 TO mem-found
+                            PERFORM VARYING mm FROM 1 BY 1 UNTIL mm > grp-cnt(jj)
+                                IF FUNCTION LOWER-CASE(g-heap(gm-off(ii, kk):gm-len(ii, kk)))
+                                        = FUNCTION LOWER-CASE(g-heap(gm-off(jj, mm):gm-len(jj, mm)))
+                                    MOVE 1 TO mem-found
+                                END-IF
+                            END-PERFORM
+                            IF mem-found = 0
+                                MOVE 0 TO sub-ok
+                            END-IF
+                        END-PERFORM
+                        IF sub-ok = 1
+                            MOVE 1 TO grp-done
+                            MOVE SPACES TO emsg
+                            MOVE 1 TO gptr
+                            STRING "Type " DELIMITED BY SIZE INTO emsg WITH POINTER gptr
+                            PERFORM VARYING mm FROM 1 BY 1 UNTIL mm > grp-cnt(jj)
+                                IF mm > 1
+                                    STRING "&" DELIMITED BY SIZE INTO emsg WITH POINTER gptr
+                                END-IF
+                                STRING g-heap(gm-off(jj, mm):gm-len(jj, mm)) DELIMITED BY SIZE
+                                    INTO emsg WITH POINTER gptr
+                            END-PERFORM
+                            STRING " is redundant as it is more restrictive than type "
+                                DELIMITED BY SIZE INTO emsg WITH POINTER gptr
+                            PERFORM VARYING mm FROM 1 BY 1 UNTIL mm > grp-cnt(ii)
+                                IF mm > 1
+                                    STRING "&" DELIMITED BY SIZE INTO emsg WITH POINTER gptr
+                                END-IF
+                                STRING g-heap(gm-off(ii, mm):gm-len(ii, mm)) DELIMITED BY SIZE
+                                    INTO emsg WITH POINTER gptr
+                            END-PERFORM
+                            *> rt_message ends the text at a backslash
+                            STRING x"5C" DELIMITED BY SIZE INTO emsg WITH POINTER gptr
+                            CALL "rt_fatal_msg" USING emsg
+                        END-IF
+                    END-IF
+                END-PERFORM
+            END-PERFORM
+        END-IF
+        *> void is only valid as the whole return type: not "?void" and not in a union
+        IF anyvoid = 1 AND ntok > 1
+            CALL "rt_fatal_msg" USING "Void can only be used as a standalone type\"
+        END-IF
         *> only a plain "string" return type coerces the returned value
         IF ntok = 1 AND isstr = 1 AND rt-fx > 0
             MOVE 1 TO fn-rstr(rt-fx)
+        END-IF
+        *> a single "int", "float" or "bool" return type converts the returned value
+        IF ntok = 1 AND rt-fx > 0 AND rt-tok-len > 0
+            IF FUNCTION LOWER-CASE(g-heap(rt-tok-off:rt-tok-len)) = "int"
+                    OR FUNCTION LOWER-CASE(g-heap(rt-tok-off:rt-tok-len)) = "float"
+                    OR FUNCTION LOWER-CASE(g-heap(rt-tok-off:rt-tok-len)) = "bool"
+                MOVE rt-tok-off TO fn-rtoff(rt-fx)
+                MOVE rt-tok-len TO fn-rtlen(rt-fx)
+            END-IF
+        END-IF
+        *> a generator needs a return type that is a supertype of Generator (checked by ps_genret)
+        IF ntok > 0 AND okgen = 0 AND rt-fx > 0
+            MOVE 1 TO fn-rgbad(rt-fx)
+            MOVE rt-start TO fn-rgoff(rt-fx)
+            COMPUTE fn-rglen(rt-fx) = rt-last - rt-start + 1
+        END-IF
+        IF ntok > 0 AND rt-fx > 0
+            MOVE rt-start TO fn-rtxo(rt-fx)
+            COMPUTE fn-rtxl(rt-fx) = rt-last - rt-start + 1
         END-IF
         *> a bare "return;" is a compile error unless the type is void
         IF ntok > 0 AND isvoid = 0 AND rt-fx > 0
@@ -428,3 +695,23 @@ PROCEDURE DIVISION USING rt-fx rt-decl.
     GOBACK.
 COPY "tkp.cpy".
 END PROGRAM ps_rettype.
+
+*> fatal error when a generator (fn-gen) declares a return type that cannot hold a Generator
+IDENTIFICATION DIVISION.
+PROGRAM-ID. ps_genret.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY "defs.cpy".
+COPY "state.cpy".
+01 gmsg PIC X(4096).
+LINKAGE SECTION.
+01 gr-fx BINARY-LONG.
+PROCEDURE DIVISION USING gr-fx.
+    IF fn-gen(gr-fx) = 1 AND fn-rgbad(gr-fx) = 1 AND fn-rglen(gr-fx) > 0
+        MOVE SPACES TO gmsg
+        STRING "Generator return type must be a supertype of Generator, "
+            g-heap(fn-rgoff(gr-fx):fn-rglen(gr-fx)) " given\" DELIMITED BY SIZE INTO gmsg
+        CALL "rt_fatal_msg" USING gmsg
+    END-IF
+    GOBACK.
+END PROGRAM ps_genret.

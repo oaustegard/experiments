@@ -24,12 +24,19 @@ DISPATCH.
           L-PROPSET L-PROPLOC L-SPROPLOC L-SPROPGET L-UNSETPROP
           L-CLSCONST L-CLSNAME L-NEW L-INITCTOR L-INITM L-INITS L-CLONE
           L-UNSUPPORTED L-INCDECPROP L-DUP2 L-GENSTART L-YIELD L-YFSTART
-          L-YFROM L-MAKECLOS
+          L-YFROM L-MAKECLOS L-CLSCONSTD
         DEPENDING ON vop
     GO TO DISPATCH.
 
 L-BIN.
     COMPUTE j = g-sp - 1
+    *> vb 1: the right operand was pushed first (a plain variable on the left
+    *> is read after it, as PHP does), so swap the two operands back
+    IF vb = 1
+        MOVE g-stk(j) TO sw-cell
+        MOVE g-stk(g-sp) TO g-stk(j)
+        MOVE sw-cell TO g-stk(g-sp)
+    END-IF
     IF sk-t(j) = T-INT AND sk-t(g-sp) = T-INT
         EVALUATE va
             WHEN B-LT

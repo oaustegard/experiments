@@ -379,6 +379,10 @@ MAIN.
     END-IF
     CALL "prop_magic" USING p-obj one-n p-name p-name r ran
     IF ran = 1
+        *> a declared type converts what __get returned, as for an assignment
+        IF res = 1 AND pp-tl(pp) NOT = 0
+            CALL "prop_type_check" USING r pp-th(pp) pp-tl(pp) pp-cls(pp) flag
+        END-IF
         MOVE r TO p-out
         GOBACK
     END-IF

@@ -1,52 +1,57 @@
-# php-in-cobol: can Haiku 5.5 write a PHP interpreter in COBOL?
+# php-in-cobol: a PHP interpreter in COBOL, built by coding agents
 
-A tongue-in-cheek follow-up to `haiku-cc`: one bad language implemented in another, graded by
-php-src's own tests. This pilot asks the question that decides whether a full swarm is worth running:
-can Haiku 5.5 write working COBOL at all?
+A tongue-in-cheek answer to OpenAI's jillclimb, a JavaScript engine in Rust: the least fashionable
+pair of languages and a small model. The result runs as a one-file PHP website in a browser tab
+([live page](https://experiments.austegard.com/php-in-cobol/web/)).
 
 ## Answer
 
-Yes. Three independent Haiku 5.5 agents, each starting from a COBOL stub that prints nothing, wrote
-real tree-walking PHP interpreters in GnuCOBOL 3.1 of 946 to 1,464 lines.
-The best passed 7 <!-- @evidence[[results/summary.json#best_visible]] --> of 20 visible tests
-and 3 <!-- @evidence[[results/summary.json#best_heldout]] --> of 10 hidden ones, and none hard-coded an answer. The run cost
-$1.44 <!-- @evidence[[results/summary.json#total_cost_usd]] --> in about 20 minutes of wall clock.
-Every agent stopped before arrays: COBOL has no hash maps or heap, and each one wrote that arrays
-would need a heap built from `OCCURS` tables. That heap is the piece a full run would have to design
-up front, the way the Opus foundation set the IR for `haiku-cc`. A run where workers keep failing
-on arrays after the foundation exists would change this answer.
+It works, partly. The interpreter passes 2,739 <!-- @evidence[[results/measure-3aea108.json#visible_passed]] --> of 4,007 tests from PHP's own suite that
+the agents could see and 589 <!-- @evidence[[results/measure-3aea108.json#heldout_passed]] --> of 975 held back from them (68% against 60%). Haiku 5.5
+workers wrote 49% <!-- @evidence[[results/attribution.json#pct_swarm]] --> of its 72,000 lines of COBOL as 373 <!-- @evidence[[results/costs.json#merged]] --> merged
+fixes for $20.99 <!-- @evidence[[results/costs.json#swarm_usd]] -->. A larger model wrote the starting interpreter and the class,
+web and regular-expression subsystems, at a cost that was not metered. Compiled to WebAssembly it
+answers six example web applications the way PHP 8.3 does. It is far from complete: no database,
+network, namespaces or `include`, and float arithmetic is slow. A held-out score near the visible one
+on a fresh set of PHP programs would change the reading of the gap.
 
 ## Findings
 
-1. Haiku writes working COBOL from nothing: 3 of 3 agents built interpreters that pass visible and
-   hidden tests; the best reached 7/20 visible <!-- @evidence[[results/summary.json#agents.a3.visible_passed]] -->
-   for $0.37 <!-- @evidence[[results/summary.json#agents.a3.cost_usd]] --> (a3, pilot).
-2. All three hit the same GnuCOBOL 3.1 walls and found the same ways round them: nested programs
-   cannot have LOCAL-STORAGE, so recursion lives in top-level `RECURSIVE` programs; shared state goes
-   in `EXTERNAL` items, which start as garbage and segfault until moved to explicitly (agent notes,
-   `pilot/a*/result.json`, pilot).
-3. All three skipped a parse tree. They execute straight from the token stream, parsing skipped
-   branches with a "no side effects" flag and re-seeking to a loop's condition. It worked for `if`
-   and `while`; a1's loops still timed out (`pilot/a*/src`, pilot).
-4. Hidden tests trail visible ones (best 3/10 against 7/20), with no sign of overfitting: the source
-   contains none of the expected outputs, and the hidden passes are the same features (echo, if,
-   loops, comments) (pilot table).
-5. Cost per agent was $0.37 to $0.55 for 10 to 20 minutes; none reached its $0.65 cap (`pilot/run/ledger.jsonl`).
+1. Visible scores overstate coverage where the swarm fixed one test group at a time: strings pass 404
+   of 421 visible and 76 of 98 held out, arrays 552 of 569 and 120 of 142 <!-- @evidence[[results/measure-3aea108.json#heldout]] -->.
+2. The swarm's gain on class and generator tests partly carried over: 41% to 54% visible, 41% to 49%
+   held out (862 to 1,128 of 2,104; 211 to 253 of 513) <!-- @evidence[[results/measure-3aea108.json#visible]] -->.
+   Before: `results/measure-a5fe8e7.json`; after: `results/measure-3aea108.json`.
+3. Haiku wrote 49% of the lines, the larger model's foundation 19% and its four feature agents
+   32% <!-- @evidence[[results/attribution.json#pct_feature_agents]] -->.
+4. No test names, expected-output lines or input strings from the tests appear in the COBOL, searched
+   at commit a5fe8e7.
+5. A WebAssembly build can fail where the native one passes. Three such faults appeared (argument
+   evaluation order, a `config.h` variable, missing call arguments); see `wasm/` and METHODS.
 
 ## Method
 
-- Tests: php-src `tests/lang` cases with only `--FILE--` and `--EXPECT--` sections, at most 30
-  lines, no classes, generators, includes or `eval`, and passing under local PHP 8.3 (57 eligible).
-  20 visible, spread from 1 to 14 lines; 10 hidden, picked from the rest (`select_tests.py`). The
-  test files are copied from php-src (PHP License 3.01).
-- Grader `seed/run.py`: builds `src/*.cob` with `cobc -x -free`, runs each program with an empty
-  `PATH`, compares trimmed stdout with EXPECT as `run-tests.php` does, and refuses sources that name
-  `SYSTEM` or a php binary.
-- Arms: 3 independent Haiku 5.5 headless children (`dispatching-subagents` `headless_fanout.py`),
-  each in its own copy of `seed/`, prompt in `pilot/tasks.jsonl`, $0.65 budget each, $2 overall.
-- Checks: held-out pass rate, a grep of each source for expected-output strings, the agents' own notes.
+The interpreter is GnuCOBOL 3.1.2: tokenizer, parser, compiler to bytecode, virtual machine
+(`interp/`). php-src `.phpt` tests from `tests/lang`, `Zend/tests` and the string, array, math and
+general-function folders grade it, run only inside a jail. A fifth of each suite, picked by a hash of
+the file name, is held out. A larger model wrote the foundation; Haiku 5.5 workers each took one group
+of failing tests in a worktree (`swarming-to-green`), and a fix merged only if no passing test broke.
+`wasm/check_web.py` compares the six web examples with `php -S`.
+
+The pilot that preceded this asked whether Haiku can write COBOL at all: three agents from an empty
+stub each wrote an interpreter, the best passing 7 <!-- @evidence[[results/summary.json#best_visible]] --> of 20 visible and 3 of 10 hidden tests for
+$1.44 <!-- @evidence[[results/summary.json#total_cost_usd]] --> together, and none reached arrays (`pilot/`).
 
 ## Log
+
+### 2026-12-22: stage 2, classes and generators, and the final measurement
+
+One agent on a larger model designed and wrote classes and generators (the VM already kept an explicit
+stack, so a generator saves and restores its frame). The Haiku swarm then ran on every suite for 99
+of its 110 minutes and merged 96 fixes for $3.56; a container restart stopped it. Class and generator
+tests went from 862 to 1,128 of 2,104 visible and from 211 to 253 of 513 held out. Rebuilding the
+page then showed `preg_match` with `\p{..}` crashing under WebAssembly: five calls passed three of a
+routine's four arguments, which a native build tolerates.
 
 ### 2026-12-22: the page serves web pages
 
@@ -132,3 +137,32 @@ Prior art (two searches): no PHP interpreter in COBOL found; a Common Lisp inter
 exists (github.com/zidonb/Cobol). Factory.ai's Legacy-Bench (April 2026) reports agent COBOL ability
 near zero on bug fixing; this pilot's task, writing new COBOL against tests that run, is a different
 and easier one.
+
+
+### 2026-12-21: pilot method and findings
+
+- Tests: php-src `tests/lang` cases with only `--FILE--` and `--EXPECT--` sections, at most 30
+  lines, no classes, generators, includes or `eval`, and passing under local PHP 8.3 (57 eligible).
+  20 visible, spread from 1 to 14 lines; 10 hidden, picked from the rest (`select_tests.py`). The
+  test files are copied from php-src (PHP License 3.01).
+- Grader `seed/run.py`: builds `src/*.cob` with `cobc -x -free`, runs each program with an empty
+  `PATH`, compares trimmed stdout with EXPECT as `run-tests.php` does, and refuses sources that name
+  `SYSTEM` or a php binary.
+- Arms: 3 independent Haiku 5.5 headless children (`dispatching-subagents` `headless_fanout.py`),
+  each in its own copy of `seed/`, prompt in `pilot/tasks.jsonl`, $0.65 budget each, $2 overall.
+- Checks: held-out pass rate, a grep of each source for expected-output strings, the agents' own notes.
+
+1. Haiku writes working COBOL from nothing: 3 of 3 agents built interpreters that pass visible and
+   hidden tests; the best reached 7/20 visible <!-- @evidence[[results/summary.json#agents.a3.visible_passed]] -->
+   for $0.37 <!-- @evidence[[results/summary.json#agents.a3.cost_usd]] --> (a3, pilot).
+2. All three hit the same GnuCOBOL 3.1 walls and found the same ways round them: nested programs
+   cannot have LOCAL-STORAGE, so recursion lives in top-level `RECURSIVE` programs; shared state goes
+   in `EXTERNAL` items, which start as garbage and segfault until moved to explicitly (agent notes,
+   `pilot/a*/result.json`, pilot).
+3. All three skipped a parse tree. They execute straight from the token stream, parsing skipped
+   branches with a "no side effects" flag and re-seeking to a loop's condition. It worked for `if`
+   and `while`; a1's loops still timed out (`pilot/a*/src`, pilot).
+4. Hidden tests trail visible ones (best 3/10 against 7/20), with no sign of overfitting: the source
+   contains none of the expected outputs, and the hidden passes are the same features (echo, if,
+   loops, comments) (pilot table).
+5. Cost per agent was $0.37 to $0.55 for 10 to 20 minutes; none reached its $0.65 cap (`pilot/run/ledger.jsonl`).

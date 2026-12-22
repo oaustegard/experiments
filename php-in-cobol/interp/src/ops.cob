@@ -68,8 +68,9 @@ COPY "state.cpy".
    05 ev-h BINARY-LONG.
    05 ev-i BINARY-DOUBLE SIGNED.
 01 msg   PIC X(128).
-01 tn1   PIC X(16).
-01 tn2   PIC X(16).
+01 tn1   PIC X(48).
+01 tn2   PIC X(48).
+01 tnl   BINARY-LONG.
 01 opsym PIC X(4).
 01 d1    COMP-2.
 01 d1u   REDEFINES d1 BINARY-DOUBLE UNSIGNED.
@@ -166,24 +167,37 @@ TWO-NUMBERS.
     CALL "val_num" USING x nx sx
     CALL "val_num" USING y ny sy
     IF sx >= 2 OR sy >= 2
-        IF x-t = T-UOBJ OR y-t = T-UOBJ
-            *> the message would need the class name: not done yet
-            CALL "unsupported" USING "arithmetic on an object of a user class\"
-            EXIT PARAGRAPH
-        END-IF
-        CALL "val_typename" USING x tn1
-        CALL "val_typename" USING y tn2
+        PERFORM OPERAND-NAMES
         PERFORM SET-OPSYM
         MOVE SPACES TO msg
-        STRING "Unsupported operand types: " tn1 DELIMITED BY "\"
-               " " DELIMITED BY SIZE opsym DELIMITED BY "\"
-               " " DELIMITED BY SIZE tn2 DELIMITED BY "\"
+        STRING "Unsupported operand types: " DELIMITED BY SIZE
+               tn1 DELIMITED BY SPACE
+               " " DELIMITED BY SIZE
+               opsym DELIMITED BY "\"
+               " " DELIMITED BY SIZE
+               tn2 DELIMITED BY SPACE
                "\" DELIMITED BY SIZE INTO msg
         CALL "rt_throw" USING "TypeError\" msg
     ELSE
         IF sx = 1 CALL "rt_warn" USING "A non-numeric value encountered\" END-IF
         IF sy = 1 CALL "rt_warn" USING "A non-numeric value encountered\" END-IF
     END-IF.
+
+*> type names of the two operands for an error message: a class name for an object
+OPERAND-NAMES.
+    MOVE SPACES TO tn1 tn2
+    IF x-t = T-UOBJ
+        CALL "obj_class_name" USING x-h tn1 tnl
+    ELSE
+        CALL "val_typename" USING x tn1
+    END-IF
+    IF y-t = T-UOBJ
+        CALL "obj_class_name" USING y-h tn2 tnl
+    ELSE
+        CALL "val_typename" USING y tn2
+    END-IF
+    INSPECT tn1 REPLACING ALL "\" BY SPACE
+    INSPECT tn2 REPLACING ALL "\" BY SPACE.
 
 ARITH.
     IF op = B-ADD AND x-t = T-ARRAY AND y-t = T-ARRAY
@@ -521,7 +535,8 @@ COPY "state.cpy".
 01 flag BINARY-LONG.
 01 b1   PIC X.
 01 b1n  REDEFINES b1 BINARY-CHAR UNSIGNED.
-01 utn  PIC X(16).
+01 utn  PIC X(48).
+01 utnl BINARY-LONG.
 01 umsg PIC X(128).
 LINKAGE SECTION.
 01 p-op BINARY-LONG.
@@ -541,16 +556,19 @@ PROCEDURE DIVISION USING p-op cell.
         WHEN U-NEG WHEN U-PLUS
             CALL "val_num" USING cell n st
             IF st >= 2
+                *> PHP compiles -x as x * -1 and +x as x * 1
+                MOVE SPACES TO utn
                 IF c-t = T-UOBJ
-                    CALL "unsupported" USING "arithmetic on an object of a user class\"
+                    CALL "obj_class_name" USING c-h utn utnl
                 ELSE
-                    *> PHP compiles -x as x * -1 and +x as x * 1
                     CALL "val_typename" USING cell utn
-                    MOVE SPACES TO umsg
-                    STRING "Unsupported operand types: " utn DELIMITED BY "\"
-                           " * int\" DELIMITED BY SIZE INTO umsg
-                    CALL "rt_throw" USING "TypeError\" umsg
                 END-IF
+                INSPECT utn REPLACING ALL "\" BY SPACE
+                MOVE SPACES TO umsg
+                STRING "Unsupported operand types: " DELIMITED BY SIZE
+                       utn DELIMITED BY SPACE
+                       " * int\" DELIMITED BY SIZE INTO umsg
+                CALL "rt_throw" USING "TypeError\" umsg
             END-IF
             IF st = 1 CALL "rt_warn" USING "A non-numeric value encountered\" END-IF
             MOVE n TO cell
@@ -628,7 +646,7 @@ LINKAGE SECTION.
 PROCEDURE DIVISION USING p-type cell.
     EVALUATE p-type
         WHEN T-INT
-            CALL "val_int" USING cell iv
+            CALL "val_int_cast" USING cell iv
             MOVE T-INT TO c-t
             MOVE 0 TO c-h
             MOVE iv TO c-i

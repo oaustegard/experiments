@@ -462,11 +462,11 @@ DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
-01 msg PIC X(256).
-01 l   BINARY-LONG.
 01 l4  BINARY-LONG VALUE 4.
 01 l5  BINARY-LONG VALUE 5.
 LOCAL-STORAGE SECTION.
+01 msg PIC X(256).
+01 l   BINARY-LONG.
 01 cls BINARY-LONG.
 01 h   BINARY-LONG.
 01 nmv.
@@ -524,6 +524,7 @@ DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
+LOCAL-STORAGE SECTION.
 01 msg PIC X(512).
 01 w   PIC X(10).
 01 cc  BINARY-LONG.
@@ -608,6 +609,81 @@ PROCEDURE DIVISION USING p-a p-name.
     END-IF
     GOBACK.
 END PROGRAM vm_clsconst.
+
+*> vm_clsconstd operand: C::{name}, a constant whose name is computed at run
+*> time. The name is on top of the stack and, for CO-STACK, the class is under
+*> it: the name is popped first, then the class is resolved, as PHP does, and
+*> only then the name is checked. A name of "class" (any case) is C::class.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. vm_clsconstd IS RECURSIVE.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY "defs.cpy".
+COPY "state.cpy".
+LOCAL-STORAGE SECTION.
+01 cls BINARY-LONG.
+01 ofs BINARY-LONG.
+01 len BINARY-LONG.
+01 l   BINARY-LONG.
+01 msg PIC X(512).
+01 tn  PIC X(16).
+01 nm.
+   05 nm-t BINARY-LONG.
+   05 nm-h BINARY-LONG.
+   05 nm-i BINARY-DOUBLE SIGNED.
+01 v.
+   05 v-t BINARY-LONG.
+   05 v-h BINARY-LONG.
+   05 v-i BINARY-DOUBLE SIGNED.
+LINKAGE SECTION.
+01 p-a    BINARY-LONG.
+PROCEDURE DIVISION USING p-a.
+    MOVE sk-t(g-sp) TO nm-t
+    MOVE sk-h(g-sp) TO nm-h
+    MOVE sk-i(g-sp) TO nm-i
+    SUBTRACT 1 FROM g-sp
+    CALL "cls_operand" USING p-a cls
+    IF cls = 0 GOBACK END-IF
+    IF nm-t NOT = T-STRING
+        CALL "val_typename" USING nm tn
+        MOVE SPACES TO msg
+        STRING "Cannot use value of type " DELIMITED BY SIZE
+            tn DELIMITED BY "\"
+            " as class constant name" DELIMITED BY SIZE
+            "\" DELIMITED BY SIZE
+            INTO msg
+        CALL "rt_throw" USING "TypeError\" msg
+        GOBACK
+    END-IF
+    MOVE nm-h TO ofs
+    MOVE nm-i TO len
+    IF len = 0
+        *> no zero-length reference into the heap: the name is simply undefined
+        MOVE SPACES TO msg
+        STRING "Undefined constant " uc-name(cls)(1:uc-nlen(cls)) "::\" DELIMITED BY SIZE
+            INTO msg
+        CALL "rt_throw" USING "Error\" msg
+        GOBACK
+    END-IF
+    IF len = 5
+        IF FUNCTION UPPER-CASE(g-heap(ofs:5)) = "CLASS"
+            MOVE uc-nlen(cls) TO l
+            ADD 1 TO g-sp
+            CALL "str_make" USING uc-name(cls)(1:l) l g-stk(g-sp)
+            GOBACK
+        END-IF
+    END-IF
+    MOVE T-NULL TO v-t
+    MOVE 0 TO v-h v-i
+    CALL "cls_const" USING cls ofs len v
+    IF g-halt NOT = 0 GOBACK END-IF
+    ADD 1 TO g-sp
+    MOVE v TO g-stk(g-sp)
+    IF v-t = T-ARRAY
+        CALL "arr_share" USING g-stk(g-sp)
+    END-IF
+    GOBACK.
+END PROGRAM vm_clsconstd.
 
 *> vm_clsname operand: push the class name of self::class, static::class, ...
 *> or of the object on the stack ($o::class)
@@ -757,6 +833,8 @@ COPY "state.cpy".
 LOCAL-STORAGE SECTION.
 01 fa BINARY-LONG.
 01 fb BINARY-LONG.
+01 cn    PIC X(48).
+01 cnl   BINARY-LONG.
 01 x.
    05 x-t BINARY-LONG.
    05 x-h BINARY-LONG.
@@ -814,12 +892,67 @@ PROCEDURE DIVISION USING a b res.
         CALL "val_cmp" USING a y res
         GOBACK
     END-IF
+    *> an object compared with a number is converted to that number (warning, 1)
+    IF (a-t = T-UOBJ AND (b-t = T-INT OR b-t = T-FLOAT))
+            OR (b-t = T-UOBJ AND (a-t = T-INT OR a-t = T-FLOAT))
+        MOVE a TO x
+        MOVE b TO y
+        IF a-t = T-UOBJ
+            PERFORM OBJ-AS-NUMBER-X
+        END-IF
+        IF b-t = T-UOBJ
+            PERFORM OBJ-AS-NUMBER-Y
+        END-IF
+        CALL "val_cmp" USING x y res
+        GOBACK
+    END-IF
     IF a-t = T-UOBJ
         MOVE 1 TO res
     ELSE
         MOVE -1 TO res
     END-IF
     GOBACK.
+
+*> the object x becomes 1 (or 1.0) after a notice, as PHP does against a number
+OBJ-AS-NUMBER-X.
+    PERFORM OBJ-NOTICE-NUMBER
+    IF y-t = T-INT
+        MOVE T-INT TO x-t
+        MOVE 1 TO x-i
+    ELSE
+        MOVE T-FLOAT TO x-t
+        MOVE 4607182418800017408 TO x-i
+    END-IF
+    MOVE 0 TO x-h.
+
+OBJ-AS-NUMBER-Y.
+    PERFORM OBJ-NOTICE-NUMBER
+    IF x-t = T-INT
+        MOVE T-INT TO y-t
+        MOVE 1 TO y-i
+    ELSE
+        MOVE T-FLOAT TO y-t
+        MOVE 4607182418800017408 TO y-i
+    END-IF
+    MOVE 0 TO y-h.
+
+OBJ-NOTICE-NUMBER.
+    IF a-t = T-UOBJ
+        CALL "obj_class_name" USING a-h cn cnl
+    ELSE
+        CALL "obj_class_name" USING b-h cn cnl
+    END-IF
+    MOVE SPACES TO msg
+    IF y-t = T-INT OR x-t = T-INT
+        STRING "Object of class " DELIMITED BY SIZE
+            cn(1:cnl) DELIMITED BY SIZE
+            " could not be converted to int\" DELIMITED BY SIZE INTO msg
+    ELSE
+        STRING "Object of class " DELIMITED BY SIZE
+            cn(1:cnl) DELIMITED BY SIZE
+            " could not be converted to float\" DELIMITED BY SIZE INTO msg
+    END-IF
+    CALL "rt_message" USING "Notice\" msg g-line.
 END PROGRAM obj_cmp.
 
 *> obj_class_name h name len: the declared name of the class of object h

@@ -375,6 +375,7 @@ COPY "state.cpy".
    05 t-u BINARY-DOUBLE UNSIGNED.
 01 st BINARY-LONG.
 01 v  BINARY-DOUBLE SIGNED.
+01 sp BINARY-LONG.
 LINKAGE SECTION.
 01 a.
    05 a-t BINARY-LONG.
@@ -396,12 +397,27 @@ PROCEDURE DIVISION USING a out.
                 MOVE t-u TO out
             ELSE
                 CALL "fp_from_int" USING t-i out
+                IF t-i = 0 PERFORM STR-SIGN-ZERO END-IF
             END-IF
         WHEN OTHER
             CALL "val_int" USING a v
             CALL "fp_from_int" USING v out
     END-EVALUATE
     GOBACK.
+
+*> "-0" (after optional blanks) is the double -0.0
+STR-SIGN-ZERO.
+    IF a-i > 0
+        MOVE 1 TO sp
+        PERFORM UNTIL sp > a-i OR g-heap(a-h + sp - 1:1) NOT = " "
+            ADD 1 TO sp
+        END-PERFORM
+        IF sp <= a-i
+            IF g-heap(a-h + sp - 1:1) = "-"
+                MOVE 9223372036854775808 TO out
+            END-IF
+        END-IF
+    END-IF.
 END PROGRAM val_float.
 
 *> val_ident a b flag: strict === (arguments dereferenced)
@@ -542,6 +558,7 @@ LOCAL-STORAGE SECTION.
 01 oslot BINARY-LONG.
 01 l  BINARY-LONG.
 01 cres  BINARY-LONG.
+01 fcls  BINARY-LONG.
 01 kv.
    05 kv-t BINARY-LONG.
    05 kv-h BINARY-LONG.
@@ -630,6 +647,10 @@ PROCEDURE DIVISION USING a b res.
         CALL "val_numstr" USING a x xs
         IF xs NOT = 0
             *> number vs non-numeric string: compare as strings
+            IF b-t = T-FLOAT
+                CALL "fp_class" USING b-t b-i fcls
+                IF fcls = 1 MOVE 1 TO res GOBACK END-IF
+            END-IF
             MOVE a TO x
             CALL "val_str" USING b y
             PERFORM CMP-STRS
@@ -642,6 +663,10 @@ PROCEDURE DIVISION USING a b res.
     IF b-t = T-STRING
         CALL "val_numstr" USING b y ys
         IF ys NOT = 0
+            IF a-t = T-FLOAT
+                CALL "fp_class" USING a-t a-i fcls
+                IF fcls = 1 MOVE 1 TO res GOBACK END-IF
+            END-IF
             CALL "val_str" USING a x
             MOVE b TO y
             PERFORM CMP-STRS

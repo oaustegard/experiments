@@ -82,7 +82,8 @@ PROCEDURE DIVISION USING lc lf ln lext largs.
     IF lc-t NOT = T-ARRAY GOBACK END-IF
     CALL "arr_sep" USING lc
     MOVE lc-h TO h
-    PERFORM VARYING i FROM 0 BY 1 UNTIL i >= a-used(h) OR g-halt NOT = 0
+    PERFORM VARYING i FROM 0 BY 1
+            UNTIL i >= a-used(h) OR g-halt NOT = 0 OR lc-t NOT = T-ARRAY
         COMPUTE slot = a-base(h) + i
         IF e-kt(slot) NOT = 0
             IF e-t(slot) = T-REF
@@ -101,6 +102,11 @@ PROCEDURE DIVISION USING lc lf ln lext largs.
             END-IF
         END-IF
     END-PERFORM
+    *> a callback that replaced the array being walked ends the walk
+    IF lc-t NOT = T-ARRAY AND g-halt = 0
+        CALL "rt_throw" USING
+            "TypeError\" "Iterated value is no longer an array or object\"
+    END-IF
     GOBACK.
 
 *> a reference element: the callee's by-reference parameter gets the reference

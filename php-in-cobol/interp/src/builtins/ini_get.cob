@@ -25,6 +25,18 @@ PROCEDURE DIVISION USING BI-CALL.
             MOVE 1 TO ok
         END-IF
     END-IF
+    IF nm-i = 14
+        IF g-heap(nm-h:14) = "zend.enable_gc"
+            MOVE T-INT TO cur-t
+            MOVE 0 TO cur-h
+            MOVE g-gcon TO cur-i
+            CALL "val_str" USING cur res
+            MOVE res-t TO R-T
+            MOVE res-h TO R-H
+            MOVE res-i TO R-I
+            GOBACK
+        END-IF
+    END-IF
     IF ok = 0
         CALL "unsupported" USING "ini_get of this setting\"
         GOBACK

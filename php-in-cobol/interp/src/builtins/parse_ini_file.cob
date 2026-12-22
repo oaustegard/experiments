@@ -64,6 +64,9 @@ PROCEDURE DIVISION USING BI-CALL.
         GOBACK
     END-IF
     CALL "ini_parse" USING hoff hlen proc-f mode-v top-h
+    IF top-h < 0
+        GOBACK
+    END-IF
     MOVE T-ARRAY TO R-T
     MOVE top-h TO R-H
     MOVE 0 TO R-I
@@ -107,6 +110,9 @@ COPY "cell.cpy" REPLACING ==:X:== BY ==cv==.
 01 w-found   BINARY-LONG.
 01 w-up      PIC X(64).
 01 w-word    PIC X(64).
+01 w-line    BINARY-LONG.
+01 w-ln-ed   PIC Z(9)9.
+01 w-msg     PIC X(4096).
 LINKAGE SECTION.
 01 l-hoff BINARY-LONG.
 01 l-hlen BINARY-LONG.
@@ -135,6 +141,36 @@ PROCEDURE DIVISION USING l-hoff l-hlen l-proc l-mode l-res.
         END-EVALUATE
     END-PERFORM
     MOVE w-top-h TO l-res
+    GOBACK.
+
+*> the line (1-based) of the text at w-p, into w-ln-ed
+ERR-LINE.
+    MOVE 1 TO w-line
+    PERFORM VARYING w-i FROM l-hoff BY 1 UNTIL w-i >= w-p
+        IF g-heap(w-i:1) = x"0A"
+            ADD 1 TO w-line
+        END-IF
+    END-PERFORM
+    MOVE w-line TO w-ln-ed.
+
+*> a syntax error: PHP's warning, then the parse gives false (l-res -1)
+SYNTAX-EOF-QUOTE.
+    PERFORM ERR-LINE
+    MOVE SPACES TO w-msg
+    STRING "syntax error, unexpected end of file, expecting TC_DOLLAR_CURLY or TC_QUOTED_STRING or '"
+           x"22" "' in Unknown on line " FUNCTION TRIM(w-ln-ed) x"0A" x"5C"
+           DELIMITED BY SIZE INTO w-msg
+    CALL "rt_warn" USING w-msg
+    MOVE -1 TO l-res
+    GOBACK.
+
+SYNTAX-EQUALS.
+    PERFORM ERR-LINE
+    MOVE SPACES TO w-msg
+    STRING "syntax error, unexpected '=' in Unknown on line " FUNCTION TRIM(w-ln-ed) x"0A" x"5C"
+           DELIMITED BY SIZE INTO w-msg
+    CALL "rt_warn" USING w-msg
+    MOVE -1 TO l-res
     GOBACK.
 
 *> blanks and line ends before a line
@@ -324,7 +360,7 @@ QUOTED-VALUE.
     MOVE w-p TO w-vs
     PERFORM UNTIL w-p > w-end
         MOVE g-heap(w-p:1) TO w-cc
-        IF w-cc = '"' OR w-cc = x"0A" OR w-cc = x"0D"
+        IF w-cc = '"'
             EXIT PERFORM
         END-IF
         IF w-cc = x"5C"
@@ -333,9 +369,8 @@ QUOTED-VALUE.
         END-IF
         ADD 1 TO w-p
     END-PERFORM
-    IF w-p > w-end OR w-cc NOT = '"'
-        CALL "unsupported" USING "an unterminated quoted ini value\"
-        GOBACK
+    IF w-p > w-end
+        PERFORM SYNTAX-EOF-QUOTE
     END-IF
     COMPUTE w-vl = w-p - w-vs
     ADD 1 TO w-p
@@ -357,6 +392,9 @@ BARE-VALUE.
         MOVE g-heap(w-p:1) TO w-cc
         IF w-cc = ";" OR w-cc = x"0A" OR w-cc = x"0D"
             EXIT PERFORM
+        END-IF
+        IF w-cc = "="
+            PERFORM SYNTAX-EQUALS
         END-IF
         IF w-cc = '"' OR w-cc = x"5C" OR w-cc = "'"
             CALL "unsupported" USING "a quote or backslash in an ini value\"

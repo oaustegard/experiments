@@ -223,7 +223,9 @@ HOIST-CLASSES.
     PERFORM UNTIL item = 0 OR g-halt NOT = 0
         IF n-kind(item) = S-CLASS
             MOVE n-v(item) TO slot
-            IF slot > 0
+            *> a class that uses traits is declared when its statement runs (as PHP
+            *> does), so a bad trait composition is reported after earlier output
+            IF slot > 0 AND uc-tlist(slot) = 0
                 CALL "cls_link" USING slot i k
                 IF i = 1 MOVE 1 TO n-d(item) END-IF
             END-IF
@@ -266,6 +268,7 @@ COPY "state.cpy".
 01 tl     BINARY-LONG.
 01 tix    BINARY-LONG.
 01 tname  PIC X(48).
+01 pfl    BINARY-LONG.
 LINKAGE SECTION.
 01 f      BINARY-LONG.
 PROCEDURE DIVISION USING f.
@@ -289,6 +292,28 @@ PROCEDURE DIVISION USING f.
             MOVE g-ncode TO jpatch
             MOVE 0 TO k
             CALL "cg_expr" USING n-b(item) k
+            *> a float parameter takes an int default as a float
+            MOVE 0 TO pfl
+            IF n-c(item) > 0 AND n-kind(n-b(item)) = N-INT
+                MOVE SPACES TO tname
+                MOVE kn-i(n-c(item)) TO tl
+                IF tl > 0 AND tl <= 46
+                    MOVE "|" TO tname(1:1)
+                    MOVE FUNCTION LOWER-CASE(g-heap(kn-h(n-c(item)):tl)) TO tname(2:tl)
+                    COMPUTE tix = tl + 2
+                    MOVE "|" TO tname(tix:1)
+                    MOVE 0 TO tix
+                    INSPECT tname TALLYING tix FOR ALL "|float|"
+                    IF tix > 0
+                        MOVE 0 TO tix
+                        INSPECT tname TALLYING tix FOR ALL "|int|"
+                        IF tix = 0 MOVE 1 TO pfl END-IF
+                    END-IF
+                END-IF
+            END-IF
+            IF pfl = 1
+                CALL "emit" USING OP-CAST T-FLOAT 0
+            END-IF
             CALL "emit" USING OP-STOREP i 0
             COMPUTE c-b(jpatch) = g-ncode + 1
         END-IF
@@ -319,8 +344,7 @@ PARAM-TYPE.
         MOVE kn-i(n-c(item)) TO tl
         IF tl > 0 AND tl <= 48
             MOVE FUNCTION LOWER-CASE(g-heap(kn-h(n-c(item)):tl)) TO tname(1:tl)
-            IF tname NOT = "int" AND tname NOT = "string" AND tname NOT = "float"
-                    AND tname NOT = "bool" AND tname NOT = "array" AND tname NOT = "mixed"
+            IF tname NOT = "mixed"
                 MOVE n-c(item) TO vn-tc(v)
             END-IF
         END-IF
@@ -460,7 +484,10 @@ PROCEDURE DIVISION USING p-node.
             CALL "emit" USING OP-CONST n-v(me) 0
             CALL "emit" USING OP-ECHO 0 0
         WHEN S-EXPR
-            CALL "cg_expr" USING n-a(me) mode-d
+            *> a bare variable as a statement is not read (PHP emits no fetch, so no warning)
+            IF n-kind(n-a(me)) NOT = N-VAR
+                CALL "cg_expr" USING n-a(me) mode-d
+            END-IF
         WHEN S-BLOCK
             CALL "cg_stmts" USING n-a(me)
         WHEN S-IF
@@ -547,12 +574,14 @@ PROCEDURE DIVISION USING p-node.
                 CALL "rt_fatal_msg" USING "A function with return type must return a value\"
             END-IF
             IF n-a(me) NOT = 0
-                IF fn-retref(g-compfn) = 1
+                *> in a generator, return gives the generator's return value:
+                *> the by-reference rule (yield &) does not apply to it
+                IF fn-retref(g-compfn) = 1 AND fn-gen(g-compfn) = 0
                     *> by-reference return: variables give their box
                     EVALUATE TRUE
                         WHEN n-kind(n-a(me)) = N-VAR OR n-kind(n-a(me)) = N-DIM
                             CALL "cg_ref" USING n-a(me)
-                        WHEN n-kind(n-a(me)) = N-CALL
+                        WHEN n-kind(n-a(me)) = N-CALL OR n-kind(n-a(me)) = N-SCALL OR n-kind(n-a(me)) = N-METHOD
                             CALL "cg_expr" USING n-a(me) mode-v
                             CALL "emit" USING OP-TAKERET 1 0
                         WHEN OTHER
@@ -1189,6 +1218,12 @@ PROCEDURE DIVISION USING p-target p-value p-temp p-mode.
     EVALUATE n-kind(me)
         WHEN N-VAR
             CALL "cg_gcheck" USING me
+            *> $this cannot be assigned: the fatal is raised when the store runs
+            IF kn-i(n-v(me)) = 4
+                IF g-heap(kn-h(n-v(me)):4) = "this"
+                    CALL "emit" USING OP-UNSUPPORTED 11 0
+                END-IF
+            END-IF
             PERFORM PUSH-VALUE
             CALL "cg_slot" USING n-v(me) slot
             IF p-mode = 2
@@ -1212,7 +1247,12 @@ PROCEDURE DIVISION USING p-target p-value p-temp p-mode.
                         CALL "cg_int" USING idx kc
                         CALL "emit" USING OP-CONST kc 0
                     END-IF
-                    CALL "emit" USING OP-LISTFETCH 0 0
+                    *> a = 1: the item is by-reference (list(&$x))
+                    IF n-v(item) = 1
+                        CALL "emit" USING OP-LISTFETCH 1 0
+                    ELSE
+                        CALL "emit" USING OP-LISTFETCH 0 0
+                    END-IF
                     CALL "cg_temp" USING elem
                     CALL "emit" USING OP-STOREP elem 0
                     CALL "cg_assign" USING n-b(item) zero-n elem mode-d
@@ -1255,9 +1295,16 @@ COPY "defs.cpy".
 COPY "state.cpy".
 01 w-lower PIC X(64).
 01 w-name  PIC X(72).
+*> nullsafe short-circuit jumps (to the end of the whole chain): the
+*> caller sets nsj-inch right before compiling the object of a -> or []
+01 nsj-inch BINARY-LONG VALUE 0.
+01 nsj-n    BINARY-LONG VALUE 0.
+01 nsj-at   BINARY-LONG OCCURS 256 TIMES.
 LOCAL-STORAGE SECTION.
 01 me     BINARY-LONG.
 01 md     BINARY-LONG.
+01 my-inch BINARY-LONG.
+01 sv-nsj  BINARY-LONG.
 01 done-d BINARY-LONG.
 01 item   BINARY-LONG.
 01 sub    BINARY-LONG.
@@ -1288,6 +1335,9 @@ LINKAGE SECTION.
 PROCEDURE DIVISION USING p-node p-mode.
     MOVE p-node TO me
     MOVE p-mode TO md
+    MOVE nsj-inch TO my-inch
+    MOVE 0 TO nsj-inch
+    MOVE nsj-n TO sv-nsj
     MOVE 0 TO done-d mode-v zero-n
     MOVE 1 TO mode-q
     MOVE 2 TO mode-d
@@ -1315,9 +1365,24 @@ PROCEDURE DIVISION USING p-node p-mode.
         WHEN N-ARRAY
             PERFORM DO-ARRAY
         WHEN N-BIN
-            CALL "cg_expr" USING n-a(me) mode-v
-            CALL "cg_expr" USING n-b(me) mode-v
-            CALL "emit" USING OP-BIN n-v(me) 0
+            IF n-kind(n-a(me)) = N-VAR
+                    AND n-kind(n-b(me)) NOT = N-VAR
+                    AND n-kind(n-b(me)) NOT = N-INT
+                    AND n-kind(n-b(me)) NOT = N-FLOAT
+                    AND n-kind(n-b(me)) NOT = N-STR
+                    AND n-kind(n-b(me)) NOT = N-NULL
+                    AND n-kind(n-b(me)) NOT = N-TRUE
+                    AND n-kind(n-b(me)) NOT = N-FALSE
+                *> PHP reads a plain variable on the left after the right
+                *> operand has run: push right, then left, and swap (vb 1)
+                CALL "cg_expr" USING n-b(me) mode-v
+                CALL "cg_expr" USING n-a(me) mode-v
+                CALL "emit" USING OP-BIN n-v(me) 1
+            ELSE
+                CALL "cg_expr" USING n-a(me) mode-v
+                CALL "cg_expr" USING n-b(me) mode-v
+                CALL "emit" USING OP-BIN n-v(me) 0
+            END-IF
         WHEN N-UN
             CALL "cg_expr" USING n-a(me) mode-v
             CALL "emit" USING OP-UN n-v(me) 0
@@ -1383,12 +1448,21 @@ PROCEDURE DIVISION USING p-node p-mode.
                 CALL "rt_fatal_msg" USING "Cannot use [] for reading\"
             END-IF
             IF md = 2 MOVE 0 TO md END-IF
+            MOVE 1 TO nsj-inch
             CALL "cg_expr" USING n-a(me) md
             CALL "cg_expr" USING n-b(me) mode-v
             IF p-mode = 1
                 CALL "emit" USING OP-FETCHDIMQ 0 0
             ELSE
                 CALL "emit" USING OP-FETCHDIM 0 0
+            END-IF
+            IF my-inch = 0 AND nsj-n > sv-nsj
+                COMPUTE i = sv-nsj + 1
+                PERFORM UNTIL i > nsj-n
+                    COMPUTE c-a(nsj-at(i)) = g-ncode + 1
+                    ADD 1 TO i
+                END-PERFORM
+                MOVE sv-nsj TO nsj-n
             END-IF
         WHEN N-CALL
             CALL "cg_call" USING me
@@ -1464,13 +1538,37 @@ PROCEDURE DIVISION USING p-node p-mode.
         WHEN N-CLASSCONST
             PERFORM DO-CLASSCONST
         WHEN N-PROP
-            MOVE 0 TO t
+            *> isset($a->b->c): the intermediate fetch is quiet too
+            IF md = 1 MOVE 1 TO t ELSE MOVE 0 TO t END-IF
+            MOVE 1 TO nsj-inch
             CALL "cg_expr" USING n-a(me) t
+            IF n-ns(me) = 1
+                *> $x?->name: a null object makes the whole access null,
+                *> and so does every access after it in the same chain
+                CALL "emit" USING OP-JMPNNK 0 0
+                MOVE g-ncode TO j1
+                MOVE T-NULL TO t
+                PERFORM PUSH-ATOM
+                CALL "emit" USING OP-JMP 0 0
+                IF nsj-n < 256
+                    ADD 1 TO nsj-n
+                    MOVE g-ncode TO nsj-at(nsj-n)
+                END-IF
+                COMPUTE c-a(j1) = g-ncode + 1
+            END-IF
             CALL "cg_member" USING me
             IF p-mode = 1
                 CALL "emit" USING OP-PROPGET 1 0
             ELSE
                 CALL "emit" USING OP-PROPGET 0 0
+            END-IF
+            IF my-inch = 0 AND nsj-n > sv-nsj
+                COMPUTE i = sv-nsj + 1
+                PERFORM UNTIL i > nsj-n
+                    COMPUTE c-a(nsj-at(i)) = g-ncode + 1
+                    ADD 1 TO i
+                END-PERFORM
+                MOVE sv-nsj TO nsj-n
             END-IF
         WHEN N-SPROP
             CALL "cg_clsop" USING n-a(me) kc
@@ -1484,9 +1582,17 @@ PROCEDURE DIVISION USING p-node p-mode.
             CALL "cg_expr" USING n-a(me) mode-v
             CALL "emit" USING OP-CLONE 0 0
         WHEN N-INCLUDE
-            CALL "emit" USING OP-UNSUPPORTED 6 0
-            MOVE T-NULL TO t
-            PERFORM PUSH-ATOM
+            *> include/require: the builtin __include (src/builtins/include.cob)
+            *> is called by name with the path; it leaves the result on the stack
+            MOVE "__include" TO w-name
+            MOVE 9 TO i
+            CALL "const_str" USING w-name i kc
+            CALL "emit" USING OP-CONST kc 0
+            CALL "emit" USING OP-INITDYN 0 0
+            MOVE 0 TO mode-v
+            CALL "cg_expr" USING n-a(me) mode-v
+            CALL "emit" USING OP-SENDVAL 0 0
+            CALL "emit" USING OP-DOCALL 0 0
         WHEN N-YIELD
             IF g-compfn = 1
                 CALL "rt_fatal_msg" USING 'The "yield" expression can only be used inside a function\'
@@ -1499,9 +1605,11 @@ PROCEDURE DIVISION USING p-node p-mode.
                 IF n-b(me) NOT = 0
                     CALL "cg_expr" USING n-b(me) mode-v
                     CALL "cg_expr" USING n-a(me) mode-v
+                    PERFORM YIELD-REF-CHECK
                     CALL "emit" USING OP-YIELD 1 0
                 ELSE
                     CALL "cg_expr" USING n-a(me) mode-v
+                    PERFORM YIELD-REF-CHECK
                     CALL "emit" USING OP-YIELD 0 0
                 END-IF
             END-IF
@@ -1518,6 +1626,14 @@ PROCEDURE DIVISION USING p-node p-mode.
 PUSH-ATOM.
     CALL "cg_atom" USING t kc
     CALL "emit" USING OP-CONST kc 0.
+
+*> a by-reference generator yields a non-variable: a Notice (value is boxed)
+YIELD-REF-CHECK.
+    IF fn-retref(g-compfn) = 1 AND n-a(me) NOT = 0
+        IF n-kind(n-a(me)) NOT = N-VAR AND n-kind(n-a(me)) NOT = N-DIM
+            CALL "emit" USING OP-TAKERET 3 0
+        END-IF
+    END-IF.
 
 DO-VAR.
     IF kn-i(n-v(me)) = 7 AND g-heap(kn-h(n-v(me)):7) = "GLOBALS"
@@ -1562,9 +1678,9 @@ DO-ASSIGNREF.
     MOVE n-a(me) TO sub
     IF n-kind(sub) = N-VAR
         CALL "cg_gcheck" USING sub
-        IF n-kind(n-b(me)) = N-CALL OR n-kind(n-b(me)) = N-NEW
+        IF n-kind(n-b(me)) = N-CALL OR n-kind(n-b(me)) = N-SCALL OR n-kind(n-b(me)) = N-METHOD OR n-kind(n-b(me)) = N-NEW
             CALL "cg_expr" USING n-b(me) mode-v
-            IF n-kind(n-b(me)) = N-CALL
+            IF n-kind(n-b(me)) = N-CALL OR n-kind(n-b(me)) = N-SCALL OR n-kind(n-b(me)) = N-METHOD
                 CALL "emit" USING OP-TAKERET 0 0
             END-IF
         ELSE
@@ -1653,6 +1769,22 @@ DO-INCDEC.
     END-IF.
 
 DO-CLASSCONST.
+    IF n-b(me) NOT = 0
+        PERFORM DO-CLASSCONST-DYN
+    ELSE
+        PERFORM DO-CLASSCONST-NAMED
+    END-IF.
+
+*> C::{expr}: the class operand is pushed first when it is an expression, then
+*> the name on top; OP-CLSCONSTD pops the name and then the class operand
+DO-CLASSCONST-DYN.
+    MOVE n-a(me) TO sub
+    CALL "cg_clsop" USING sub k
+    MOVE 0 TO t
+    CALL "cg_expr" USING n-b(me) t
+    CALL "emit" USING OP-CLSCONSTD k 0.
+
+DO-CLASSCONST-NAMED.
     MOVE n-v(me) TO kc
     MOVE 0 TO j1 l
     MOVE n-a(me) TO sub
@@ -1716,11 +1848,16 @@ DO-CONST.
                 MOVE CO-SELF TO k
                 CALL "emit" USING OP-CLSNAME k 0
             ELSE
-                IF i > 0
-                    MOVE uc-nlen(i) TO l
-                    CALL "const_str" USING uc-name(i) l kc
+                IF i > 0 AND uc-fnlen(i) > 0
+                    MOVE uc-fnlen(i) TO l
+                    CALL "const_str" USING uc-fname(i) l kc
                 ELSE
-                    CALL "const_str" USING tname l kc
+                    IF i > 0
+                        MOVE uc-nlen(i) TO l
+                        CALL "const_str" USING uc-name(i) l kc
+                    ELSE
+                        CALL "const_str" USING tname l kc
+                    END-IF
                 END-IF
                 CALL "emit" USING OP-CONST kc 0
             END-IF
@@ -1733,6 +1870,12 @@ DO-CONST.
             ELSE
                 CALL "const_str" USING tname l kc
             END-IF
+            CALL "emit" USING OP-CONST kc 0
+        WHEN "__NAMESPACE__"
+            *> namespace statements are skipped and names keep only their
+            *> last segment, so the current namespace is always the global one
+            MOVE 0 TO l
+            CALL "const_str" USING tname l kc
             CALL "emit" USING OP-CONST kc 0
         WHEN "__METHOD__"
             MOVE 0 TO i
@@ -1762,7 +1905,11 @@ DO-CONST.
             CALL "const_str" USING fn-orig(g-compfn) l kc
             CALL "emit" USING OP-CONST kc 0
         WHEN OTHER
-            CALL "emit" USING OP-CONSTFETCH n-v(me) 0
+            IF n-d(me) NOT = 0
+                CALL "emit" USING OP-CONSTFETCH n-d(me) 0
+            ELSE
+                CALL "emit" USING OP-CONSTFETCH n-v(me) 0
+            END-IF
     END-EVALUATE.
 
 DO-INTERP.
@@ -1879,6 +2026,7 @@ WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
 01 mode-v BINARY-LONG VALUE 0.
+01 lit-v  BINARY-LONG VALUE 0.
 LINKAGE SECTION.
 01 p-node BINARY-LONG.
 01 p-a    BINARY-LONG.
@@ -1886,6 +2034,29 @@ PROCEDURE DIVISION USING p-node p-a.
     IF n-kind(p-node) = N-CONST
         CALL "cg_clsname" USING n-v(p-node) p-a
     ELSE
+        *> a literal (or a sign on a number) can never be a class name:
+        *> PHP rejects it at compile time
+        MOVE 0 TO lit-v
+        EVALUATE n-kind(p-node)
+            WHEN N-INT
+            WHEN N-FLOAT
+            WHEN N-TRUE
+            WHEN N-FALSE
+            WHEN N-NULL
+            WHEN N-ARRAY
+                MOVE 1 TO lit-v
+            WHEN N-UN
+                IF n-a(p-node) NOT = 0
+                    IF n-kind(n-a(p-node)) = N-INT
+                       OR n-kind(n-a(p-node)) = N-FLOAT
+                        MOVE 1 TO lit-v
+                    END-IF
+                END-IF
+        END-EVALUATE
+        IF lit-v = 1
+            MOVE n-line(p-node) TO g-line
+            CALL "rt_fatal_msg" USING "Illegal class name\"
+        END-IF
         CALL "cg_expr" USING p-node mode-v
         MOVE CO-STACK TO p-a
     END-IF
@@ -1984,8 +2155,14 @@ LOCAL-STORAGE SECTION.
 01 j1     BINARY-LONG.
 01 j2     BINARY-LONG.
 01 mbit   BINARY-LONG.
+01 sitebase BINARY-LONG.  *> named arguments: first entry of this call's names (0 none)
+01 nmcount BINARY-LONG.
+01 seqno  BINARY-LONG.
+01 nmp    BINARY-LONG.
 01 variadic-at BINARY-LONG.
 01 mode-v BINARY-LONG.
+01 ns-end BINARY-LONG.
+01 nsnull BINARY-LONG.
 01 rm-text PIC X(300).
 01 miss BINARY-LONG.
 01 dl BINARY-LONG.
@@ -1998,6 +2175,7 @@ LOCAL-STORAGE SECTION.
 01 anynamed BINARY-LONG.
 01 slot-node BINARY-LONG OCCURS 16.
 01 nq      BINARY-LONG.
+01 tmp-dim BINARY-LONG.
 01 np-p    BINARY-LONG.
 01 argpos  BINARY-LONG.
 01 maxpos  BINARY-LONG.
@@ -2011,14 +2189,18 @@ LOCAL-STORAGE SECTION.
 01 pok     BINARY-LONG.
 01 dkc2    BINARY-LONG.
 01 args-head BINARY-LONG.
+01 fq-call BINARY-LONG.
 LINKAGE SECTION.
 01 p-node BINARY-LONG.
 PROCEDURE DIVISION USING p-node.
     MOVE p-node TO me
-    MOVE 0 TO mode-v refmask dynamic-v variadic-at prefer fx miss
+    MOVE 0 TO mode-v refmask dynamic-v variadic-at prefer fx miss ns-end
     MOVE n-b(me) TO args-head
     IF n-kind(me) NOT = N-CALL
         PERFORM OBJECT-CALL
+        IF ns-end NOT = 0
+            COMPUTE c-a(ns-end) = g-ncode + 1
+        END-IF
         GOBACK
     END-IF
     IF n-a(me) NOT = 0
@@ -2031,16 +2213,22 @@ PROCEDURE DIVISION USING p-node.
         IF l > 64 MOVE 64 TO l END-IF
         MOVE SPACES TO w-name
         IF l > 0 MOVE g-heap(kn-h(kc):l) TO w-name(1:l) END-IF
+        MOVE 0 TO fx
+        MOVE 0 TO fq-call
         IF w-name(1:1) = "\"
+            *> \name(): the global function, so no user function of the
+            *> flattened namespace is considered
+            MOVE 1 TO fq-call
             MOVE w-name(2:63) TO w-name
         END-IF
-        MOVE 0 TO fx
-        PERFORM VARYING i FROM 2 BY 1 UNTIL i > g-nfunc
-            IF fn-name(i) = w-name
-                MOVE i TO fx
-                EXIT PERFORM
-            END-IF
-        END-PERFORM
+        IF fq-call = 0
+            PERFORM VARYING i FROM 2 BY 1 UNTIL i > g-nfunc
+                IF fn-name(i) = w-name
+                    MOVE i TO fx
+                    EXIT PERFORM
+                END-IF
+            END-PERFORM
+        END-IF
         IF fx NOT = 0
             MOVE fn-refmask(fx) TO refmask
             IF fn-variad(fx) = 1 MOVE fn-nparams(fx) TO variadic-at END-IF
@@ -2083,7 +2271,7 @@ PROCEDURE DIVISION USING p-node.
         GOBACK
     END-IF
     PERFORM SEND-ARGS
-    CALL "emit" USING OP-DOCALL 0 0
+    PERFORM EMIT-DOCALL
     GOBACK.
 
 *> $obj->name(args), C::name(args), new C(args): the callee is known only at
@@ -2093,6 +2281,17 @@ OBJECT-CALL.
     EVALUATE n-kind(me)
         WHEN N-METHOD
             CALL "cg_expr" USING n-a(me) mode-v
+            IF n-ns(me) = 1
+                *> $x?->m(args): a null object skips the call and its arguments
+                CALL "emit" USING OP-JMPNNK 0 0
+                MOVE g-ncode TO j1
+                MOVE T-NULL TO nsnull
+                CALL "cg_atom" USING nsnull kc
+                CALL "emit" USING OP-CONST kc 0
+                CALL "emit" USING OP-JMP 0 0
+                MOVE g-ncode TO ns-end
+                COMPUTE c-a(j1) = g-ncode + 1
+            END-IF
             IF n-b(me) NOT = 0
                 CALL "cg_expr" USING n-b(me) mode-v
                 CALL "emit" USING OP-INITM 0 0
@@ -2130,41 +2329,65 @@ OBJECT-CALL.
         EXIT PARAGRAPH
     END-IF
     PERFORM SEND-ARGS
-    CALL "emit" USING OP-DOCALL 0 0
+    PERFORM EMIT-DOCALL
     IF n-kind(me) = N-NEW
         CALL "emit" USING OP-POP 0 0
     END-IF.
 
+*> the arguments in source order; a named argument is sent to its parameter
+*> (SEND-NAMED), and the names go to the call's table for vm_bind_named
 SEND-ARGS.
+    PERFORM NAMED-SCAN
+    MOVE 0 TO sitebase nmcount
+    IF anynamed = 1
+        MOVE args-head TO item
+        PERFORM UNTIL item = 0
+            ADD 1 TO nmcount
+            MOVE n-next(item) TO item
+        END-PERFORM
+        COMPUTE sitebase = g-nmn + 1
+        ADD nmcount TO g-nmn
+    END-IF
     MOVE args-head TO item
     MOVE 0 TO argno
     PERFORM UNTIL item = 0
         ADD 1 TO argno
         MOVE item TO arg
         IF n-kind(item) = N-ARG MOVE n-a(item) TO arg END-IF
-        IF n-kind(item) = N-ARG AND n-c(item) NOT = 0
+        IF anynamed = 1
+            MOVE 0 TO ng-ent(sitebase + argno - 1)
+            IF n-kind(item) = N-ARG
+                MOVE n-c(item) TO ng-ent(sitebase + argno - 1)
+            END-IF
+        END-IF
+        IF n-kind(item) = N-ARG AND n-v(item) = 2 AND anynamed = 1
+            *> the count of a spread is known at run time only
             CALL "emit" USING OP-UNSUPPORTED 9 0
         END-IF
-        IF n-kind(item) = N-ARG AND n-v(item) = 2
-            IF n-kind(arg) = N-VAR AND refmask NOT = 0 AND dynamic-v = 0
-                *> a variable spread into by-reference parameters: pass a
-                *> reference so the elements can be bound (vb >= 1000)
-                CALL "cg_ref" USING arg
-                COMPUTE dkc = 1000 + variadic-at
-                CALL "emit" USING OP-SENDSPREAD argno dkc
-            ELSE
-                CALL "cg_expr" USING arg mode-v
-                CALL "emit" USING OP-SENDSPREAD argno 0
-            END-IF
+        IF n-kind(item) = N-ARG AND n-c(item) NOT = 0 AND n-v(item) NOT = 2
+            PERFORM SEND-NAMED
         ELSE
-            PERFORM SEND-ARG
+            IF n-kind(item) = N-ARG AND n-v(item) = 2
+                IF n-kind(arg) = N-VAR AND refmask NOT = 0 AND dynamic-v = 0
+                    *> a variable spread into by-reference parameters: pass a
+                    *> reference so the elements can be bound (vb >= 1000)
+                    CALL "cg_ref" USING arg
+                    COMPUTE dkc = 1000 + variadic-at
+                    CALL "emit" USING OP-SENDSPREAD argno dkc
+                ELSE
+                    CALL "cg_expr" USING arg mode-v
+                    CALL "emit" USING OP-SENDSPREAD argno 0
+                END-IF
+            ELSE
+                PERFORM SEND-ARG
+            END-IF
         END-IF
         MOVE n-next(item) TO item
     END-PERFORM.
 
 NAMED-SCAN.
     MOVE 0 TO anynamed
-    MOVE n-b(me) TO item
+    MOVE args-head TO item
     PERFORM UNTIL item = 0
         IF n-kind(item) = N-ARG AND n-c(item) NOT = 0
             MOVE 1 TO anynamed
@@ -2230,6 +2453,32 @@ NAMED-ARGS.
         END-IF
     END-PERFORM.
 
+*> a named argument: sent at the position of its parameter when the callee is
+*> known and the name is one of its parameters (by reference is decided there);
+*> otherwise by value, and vm_bind_named puts it in place at run time
+SEND-NAMED.
+    MOVE argno TO seqno
+    MOVE 0 TO nmp
+    IF fx NOT = 0 AND dynamic-v = 0
+        CALL "na_find" USING fx n-c(item) nmp
+    END-IF
+    IF nmp = 0
+        CALL "cg_expr" USING arg mode-v
+        CALL "emit" USING OP-SENDVAL 0 0
+    ELSE
+        MOVE nmp TO argno
+        PERFORM SEND-ARG
+        MOVE seqno TO argno
+    END-IF.
+
+*> the call: argument count and names table (see g-named)
+EMIT-DOCALL.
+    IF sitebase = 0
+        CALL "emit" USING OP-DOCALL 0 0
+    ELSE
+        CALL "emit" USING OP-DOCALL argno sitebase
+    END-IF.
+
 SEND-ARG.
     MOVE 0 TO by-ref
     MOVE argno TO i
@@ -2242,6 +2491,13 @@ SEND-ARG.
     IF n-kind(arg) = N-VAR OR n-kind(arg) = N-DIM OR n-kind(arg) = N-VARVAR
             OR ((n-kind(arg) = N-PROP OR n-kind(arg) = N-SPROP)
                 AND (dynamic-v = 1 OR by-ref = 1))
+        IF by-ref = 1 AND dynamic-v = 0 AND n-kind(arg) = N-DIM
+            *> $f()[0] or C[0] passed by reference: a temporary, not a variable
+            CALL "tmp_dim_chk" USING arg tmp-dim
+            IF tmp-dim = 1
+                PERFORM TMP-DIM-ERROR
+            END-IF
+        END-IF
         IF dynamic-v = 1
             *> by-ref-ness is only known at run time
             CALL "emit" USING OP-CHKREF argno 0
@@ -2298,6 +2554,12 @@ SEND-ARG.
 
 *> a value that is not a variable was sent to a by-reference parameter of a
 *> user function: the call throws Error when it runs
+TMP-DIM-ERROR.
+    MOVE SPACES TO rm-text
+    MOVE "Cannot use temporary expression in write context" TO rm-text
+    CALL "const_str" USING rm-text 48 rm-kc
+    CALL "emit" USING OP-THROWERR rm-kc 0.
+
 REF-ERROR.
     MOVE SPACES TO rm-text
     MOVE 1 TO rm-ptr

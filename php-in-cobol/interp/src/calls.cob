@@ -136,11 +136,12 @@ END PROGRAM meth_resolve.
 *> cls_named off len cls: the class a name refers to here, also self, parent
 *> and static; cls = 0 after a thrown Error
 IDENTIFICATION DIVISION.
-PROGRAM-ID. cls_named.
+PROGRAM-ID. cls_named IS RECURSIVE.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
+LOCAL-STORAGE SECTION.
 01 w    PIC X(8).
 01 msg  PIC X(512).
 01 l    BINARY-LONG.
@@ -165,6 +166,10 @@ PROCEDURE DIVISION USING p-off p-len p-cls.
         GOBACK
     END-IF
     CALL "cls_findk" USING p-off p-len p-cls
+    IF p-cls = 0
+        CALL "cls_autoload" USING p-off p-len p-cls
+        IF g-halt NOT = 0 GOBACK END-IF
+    END-IF
     IF p-cls = 0
         MOVE FUNCTION MIN(p-len, 200) TO l
         MOVE SPACES TO msg

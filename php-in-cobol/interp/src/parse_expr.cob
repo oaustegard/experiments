@@ -25,6 +25,8 @@ COPY "tk.cpy".
 01 bop    BINARY-LONG.
 01 assignable BINARY-LONG.
 01 sp-it   BINARY-LONG.
+01 li-it   BINARY-LONG.
+01 ch-it   BINARY-LONG.
 LINKAGE SECTION.
 01 min-bp  BINARY-LONG.
 01 out-node BINARY-LONG.
@@ -54,7 +56,9 @@ PROCEDURE DIVISION USING min-bp out-node.
         IF assignable = 1 AND cur-type = TK-OP
             MOVE -1 TO bop
             EVALUATE cur-text
-                WHEN "="   PERFORM DO-ASSIGN
+                WHEN "="
+                    CALL "ns_write_chk" USING lhs cur-line
+                    IF g-halt = 0 PERFORM DO-ASSIGN END-IF
                     EXIT PERFORM CYCLE
                 WHEN "+="  MOVE B-ADD TO bop
                 WHEN "-="  MOVE B-SUB TO bop
@@ -71,6 +75,8 @@ PROCEDURE DIVISION USING min-bp out-node.
                 WHEN "??=" MOVE 0 TO bop
             END-EVALUATE
             IF bop >= 0
+                CALL "ns_write_chk" USING lhs cur-line
+                IF g-halt NOT = 0 EXIT PERFORM END-IF
                 MOVE N-COMPOUND TO new-kind PERFORM NEW-NODE MOVE new-idx TO me
                 MOVE bop TO n-v(me)
                 MOVE lhs TO n-a(me)
@@ -176,12 +182,43 @@ DO-ASSIGN.
     MOVE 4 TO nbp
     CALL "ps_expr" USING nbp rhs
     MOVE rhs TO n-b(me)
+    *> PHP refuses a by-reference destructuring item when the source is a
+    *> nullsafe chain ([&$y] = $a?->b), at compile time
+    IF new-kind = N-ASSIGN AND n-kind(lhs) = N-LIST
+        MOVE n-a(lhs) TO li-it
+        PERFORM UNTIL li-it = 0
+            IF n-v(li-it) = 1
+                MOVE rhs TO ch-it
+                PERFORM UNTIL ch-it = 0
+                    IF n-kind(ch-it) = N-PROP AND n-ns(ch-it) = 1
+                        MOVE cur-line TO g-line
+                        CALL "rt_fatal_msg" USING "Cannot take reference of a nullsafe chain\"
+                        EXIT PERFORM
+                    END-IF
+                    IF n-kind(ch-it) = N-PROP OR n-kind(ch-it) = N-DIM
+                        MOVE n-a(ch-it) TO ch-it
+                    ELSE
+                        MOVE 0 TO ch-it
+                    END-IF
+                END-PERFORM
+                IF g-halt NOT = 0
+                    GOBACK
+                END-IF
+            END-IF
+            MOVE n-next(li-it) TO li-it
+        END-PERFORM
+    END-IF
     MOVE me TO lhs.
 
 DO-TERNARY.
     MOVE N-TERNARY TO new-kind PERFORM NEW-NODE MOVE new-idx TO me
     MOVE lhs TO n-a(me)
     PERFORM TK-NEXT
+    *> PHP rejects an unparenthesized ternary directly under another one
+    IF lhs NOT = 0 AND n-kind(lhs) = N-TERNARY AND n-v(lhs) = 0
+        PERFORM CHECK-TERNARY-NEST
+        IF g-halt NOT = 0 GOBACK END-IF
+    END-IF
     IF NOT (cur-type = TK-OP AND cur-text = ":")
         MOVE 0 TO nbp
         CALL "ps_expr" USING nbp rhs
@@ -193,6 +230,22 @@ DO-TERNARY.
     CALL "ps_expr" USING nbp rhs
     MOVE rhs TO n-c(me)
     MOVE me TO lhs.
+
+*> lhs is an unparenthesized ternary and the current token is the "?" of a
+*> new ternary (already consumed): the short form is "?" followed by ":"
+CHECK-TERNARY-NEST.
+    MOVE cur-line TO g-line
+    IF cur-type = TK-OP AND cur-text = ":"
+        IF n-b(lhs) NOT = 0
+            CALL "rt_fatal_msg" USING "Unparenthesized `a ? b : c ?: d` is not supported. Use either `(a ? b : c) ?: d` or `a ? b : (c ?: d)`\"
+        END-IF
+    ELSE
+        IF n-b(lhs) = 0
+            CALL "rt_fatal_msg" USING "Unparenthesized `a ?: b ? c : d` is not supported. Use either `(a ?: b) ? c : d` or `a ?: (b ? c : d)`\"
+        ELSE
+            CALL "rt_fatal_msg" USING "Unparenthesized `a ? b : c ? d : e` is not supported. Use either `(a ? b : c) ? d : e` or `a ? b : (c ? d : e)`\"
+        END-IF
+    END-IF.
 
 COPY "tkp.cpy".
 END PROGRAM ps_expr.
@@ -222,6 +275,7 @@ COPY "tk.cpy".
 01 item   BINARY-LONG.
 01 lc     PIC X(64).
 01 lcn    BINARY-LONG.
+01 nsw    BINARY-LONG.
 LINKAGE SECTION.
 01 out-node BINARY-LONG.
 PROCEDURE DIVISION USING out-node.
@@ -324,6 +378,7 @@ DO-PREINC.
     PERFORM NEW-NODE MOVE new-idx TO me
     PERFORM TK-NEXT
     CALL "ps_unary" USING a
+    CALL "ns_write_chk" USING a cur-line
     MOVE a TO n-a(me)
     MOVE me TO out-node.
 
@@ -360,11 +415,15 @@ POSTFIX.
                 MOVE nargs TO n-c(item)
                 MOVE item TO me
             WHEN "++"
+                CALL "ns_write_chk" USING me cur-line
+                IF g-halt NOT = 0 EXIT PERFORM END-IF
                 MOVE N-POSTINC TO new-kind PERFORM NEW-NODE MOVE new-idx TO item
                 MOVE me TO n-a(item)
                 PERFORM TK-NEXT
                 MOVE item TO me
             WHEN "--"
+                CALL "ns_write_chk" USING me cur-line
+                IF g-halt NOT = 0 EXIT PERFORM END-IF
                 MOVE N-POSTDEC TO new-kind PERFORM NEW-NODE MOVE new-idx TO item
                 MOVE me TO n-a(item)
                 PERFORM TK-NEXT
@@ -378,6 +437,9 @@ POSTFIX.
 DO-ARROW.
     MOVE N-PROP TO new-kind PERFORM NEW-NODE MOVE new-idx TO item
     MOVE me TO n-a(item)
+    IF cur-text = "?->"
+        MOVE 1 TO n-ns(item)
+    END-IF
     PERFORM TK-NEXT
     IF cur-type = TK-IDENT
         CALL "const_str" USING g-heap(cur-off:1) cur-len n-v(item)
@@ -420,6 +482,28 @@ DO-ARROW.
     IF cur-type = TK-OP AND cur-text = "("
         MOVE N-METHOD TO n-kind(item)
         CALL "ps_args" USING args nargs
+        IF nargs = -1
+            *> $a?->f(...) and $a?->b->f(...): a nullsafe link anywhere in the chain
+            MOVE 0 TO nsw
+            IF n-ns(item) = 1
+                MOVE 1 TO nsw
+            END-IF
+            MOVE n-a(item) TO a
+            PERFORM UNTIL a = 0 OR nsw = 1
+                IF (n-kind(a) = N-PROP OR n-kind(a) = N-METHOD) AND n-ns(a) = 1
+                    MOVE 1 TO nsw
+                END-IF
+                IF n-kind(a) = N-PROP OR n-kind(a) = N-METHOD OR n-kind(a) = N-DIM
+                    MOVE n-a(a) TO a
+                ELSE
+                    MOVE 0 TO a
+                END-IF
+            END-PERFORM
+            IF nsw = 1
+                MOVE cur-line TO g-line
+                CALL "rt_fatal_msg" USING "Cannot combine nullsafe operator with Closure creation\"
+            END-IF
+        END-IF
         MOVE args TO n-c(item)
         MOVE nargs TO n-d(item)
     END-IF
@@ -455,6 +539,17 @@ DO-DOUBLE-COLON.
             IF cur-type = TK-IDENT
                 CALL "const_str" USING g-heap(cur-off:1) cur-len n-v(item)
                 PERFORM TK-NEXT
+            ELSE
+                IF cur-type = TK-OP AND cur-text = "{"
+                    *> C::{expr} and C::{expr}(): the member name is computed (n-b);
+                    *> a constant becomes N-CLASSCONST with n-b, a call N-SCALL with n-b
+                    PERFORM TK-NEXT
+                    MOVE 0 TO bp
+                    CALL "ps_expr" USING bp a
+                    MOVE a TO n-b(item)
+                    PERFORM TK-LOAD
+                    MOVE "}" TO want PERFORM EXPECT
+                END-IF
             END-IF
         END-IF
     END-IF
@@ -502,6 +597,9 @@ COPY "tk.cpy".
 01 haskey   BINARY-LONG.
 01 name-off BINARY-LONG.
 01 name-len BINARY-LONG.
+01 name-fq  BINARY-LONG.
+01 qn        PIC X(200).
+01 qn-len    BINARY-LONG.
 01 lowbuf  PIC X(256).
 01 stat  BINARY-LONG.
 LINKAGE SECTION.
@@ -533,6 +631,9 @@ PROCEDURE DIVISION USING out-node.
                     CALL "ps_expr" USING bp me
                     PERFORM TK-LOAD
                     MOVE ")" TO want PERFORM EXPECT
+                    IF n-kind(me) = N-TERNARY
+                        MOVE 1 TO n-v(me)
+                    END-IF
                 WHEN "["
                     MOVE "]" TO close-w
                     PERFORM DO-ARRAY
@@ -658,6 +759,7 @@ DO-IDENT.
     MOVE cur-text TO kw
     MOVE cur-off TO name-off
     MOVE cur-len TO name-len
+    MOVE tk-fq(g-pos) TO name-fq
     EVALUATE kw
         WHEN "true" MOVE N-TRUE TO new-kind PERFORM NEW-NODE MOVE new-idx TO me PERFORM TK-NEXT
         WHEN "false" MOVE N-FALSE TO new-kind PERFORM NEW-NODE MOVE new-idx TO me PERFORM TK-NEXT
@@ -737,6 +839,11 @@ DO-IDENT.
                 END-IF
                 IF cur-type = TK-OP AND cur-text = "("
                     CALL "ps_args" USING args nargs
+                    IF nargs = -1 AND g-halt = 0
+                        *> PHP refuses new C(...) at compile time
+                        MOVE cur-line TO g-line
+                        CALL "rt_fatal_msg" USING "Cannot create Closure for new expression\"
+                    END-IF
                     MOVE args TO n-b(me)
                     MOVE nargs TO n-c(me)
                 END-IF
@@ -775,6 +882,10 @@ NEW-ANON.
     PERFORM TK-NEXT
     IF cur-type = TK-OP AND cur-text = "("
         CALL "ps_args" USING args nargs
+        IF nargs = -1 AND g-halt = 0
+            MOVE cur-line TO g-line
+            CALL "rt_fatal_msg" USING "Cannot create Closure for new expression\"
+        END-IF
         MOVE args TO n-b(me)
         MOVE nargs TO n-c(me)
         PERFORM TK-LOAD
@@ -812,6 +923,15 @@ DO-NAME.
     ELSE
         MOVE N-CONST TO new-kind PERFORM NEW-NODE MOVE new-idx TO me
         CALL "const_str" USING g-heap(name-off:1) name-len n-v(me)
+        *> an unqualified name in a namespace is also kept whole (ns\name),
+        *> for the "Undefined constant" message
+        IF name-fq = 0 AND g-nsnlen > 0 AND g-nsnlen + 1 + name-len <= 200
+            MOVE SPACES TO qn
+            STRING g-nsname(1:g-nsnlen) "\" DELIMITED BY SIZE
+                g-heap(name-off:name-len) DELIMITED BY SIZE INTO qn
+            COMPUTE qn-len = g-nsnlen + 1 + name-len
+            CALL "const_str" USING qn qn-len n-d(me)
+        END-IF
     END-IF.
 
 DO-MATCH.

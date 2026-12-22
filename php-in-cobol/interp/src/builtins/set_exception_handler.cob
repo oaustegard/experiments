@@ -22,6 +22,14 @@ PROCEDURE DIVISION USING BI-CALL.
         MOVE g-exh-h TO R-H
         MOVE g-exh-i TO R-I
     END-IF
+    *> push the previous handler so restore_exception_handler can reinstate it
+    IF g-exhs-sp < 64
+        ADD 1 TO g-exhs-sp
+        MOVE R-T TO g-exhs-et(g-exhs-sp)
+        MOVE R-H TO g-exhs-eh(g-exhs-sp)
+        MOVE R-I TO g-exhs-ei(g-exhs-sp)
+        MOVE g-exh-set TO g-exhs-eo(g-exhs-sp)
+    END-IF
     CALL "bi_arg" USING BI-CALL one-n s
     MOVE s-t TO g-exh-t
     MOVE s-h TO g-exh-h

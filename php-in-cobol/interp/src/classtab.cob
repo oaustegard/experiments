@@ -66,6 +66,9 @@ PROCEDURE DIVISION USING p-name p-idx.
     PERFORM VARYING i FROM 1 BY 1 UNTIL i > g-nucls
         IF uc-lname(i) = lname2 AND uc-decl(i) = 1
             MOVE i TO p-idx
+            IF uc-kind(i) = CK-ALIAS
+                MOVE uc-parent(i) TO p-idx
+            END-IF
             EXIT PERFORM
         END-IF
     END-PERFORM
@@ -82,6 +85,7 @@ COPY "state.cpy".
 01 nm PIC X(48).
 01 o  BINARY-LONG.
 01 l  BINARY-LONG.
+01 k  BINARY-LONG.
 LINKAGE SECTION.
 01 p-off BINARY-LONG.
 01 p-len BINARY-LONG.
@@ -94,6 +98,16 @@ PROCEDURE DIVISION USING p-off p-len p-idx.
         ADD 1 TO o
         SUBTRACT 1 FROM l
     END-IF
+    *> an anonymous class's name goes on past a NUL (obj_class_name): its
+    *> record is named before the NUL
+    MOVE 1 TO k
+    PERFORM UNTIL k > l
+        IF g-heap(o + k - 1:1) = X"00"
+            COMPUTE l = k - 1
+            EXIT PERFORM
+        END-IF
+        ADD 1 TO k
+    END-PERFORM
     IF l < 1 OR l > 48 GOBACK END-IF
     MOVE SPACES TO nm
     MOVE g-heap(o:l) TO nm(1:l)

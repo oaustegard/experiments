@@ -78,15 +78,15 @@ stop point.
 
 ### Stage 2: classes, exceptions, closures and generators (quoted $50 to $200, go-ahead needed)
 
-- [ ] **8.** Before any swarm, decide (in the foundation model's session) how generators suspend in a
+- [x] **8.** Before any swarm, decide (in the foundation model's session) how generators suspend in a
   tree-walking COBOL interpreter: an explicit evaluation stack, or a rewrite to a state machine. If it
   needs a redesign of the core, stop and report.
-- [ ] **9.** Swarm on the rest of `Zend/tests`, escalating the leftover clusters to a stronger model
+- [x] **9.** Swarm on the rest of `Zend/tests`, escalating the leftover clusters to a stronger model
   in isolation, as haiku-cc did with Sonnet.
 
 ### Finish
 
-- [ ] **10.** Run one final measurement of every suite at the final commit (fan it out to sibling
+- [x] **10.** Run one final measurement of every suite at the final commit (fan it out to sibling
   sessions, haiku-cc lesson 2), and complete RESULTS.md, the README index row and METHODS entries
   according to the repo's CLAUDE.md.
 

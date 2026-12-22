@@ -25,6 +25,10 @@ PROCEDURE DIVISION.
     MOVE 0 TO g-ncl
     MOVE fn-entry(1) TO g-pc
     CALL "vm_run"
+    *> shutdown functions also run after a fatal error or uncaught exception
+    *> (the message is already printed); a fatal inside one stops the rest
+    MOVE 0 TO g-halt
+    CALL "shutdown_run"
     GOBACK.
 END PROGRAM vm_main.
 
@@ -49,9 +53,18 @@ LOCAL-STORAGE SECTION.
 01 k      BINARY-LONG.
 01 bx     BINARY-LONG.
 01 flag   BINARY-LONG.
+01 clo-h BINARY-LONG.
+01 sw-cell.
+   05 sw-t  BINARY-LONG.
+   05 sw-h  BINARY-LONG.
+   05 sw-i  BINARY-DOUBLE SIGNED.
 01 h      BINARY-LONG.
 01 n      BINARY-LONG.
 01 slot   BINARY-LONG.
+01 sf-cls BINARY-LONG.
+01 sf-n   BINARY-LONG.
+01 sx     BINARY-LONG.
+01 sj     BINARY-LONG.
 01 st     BINARY-LONG.
 01 r64    BINARY-DOUBLE SIGNED.
 01 cp     USAGE POINTER.
@@ -101,7 +114,7 @@ DISPATCH.
           L-PROPSET L-PROPLOC L-SPROPLOC L-SPROPGET L-UNSETPROP
           L-CLSCONST L-CLSNAME L-NEW L-INITCTOR L-INITM L-INITS L-CLONE
           L-UNSUPPORTED L-INCDECPROP L-DUP2 L-GENSTART L-YIELD L-YFSTART
-          L-YFROM L-MAKECLOS
+          L-YFROM L-MAKECLOS L-CLSCONSTD
         DEPENDING ON vop
     GO TO DISPATCH.
 
@@ -161,6 +174,13 @@ L-DUP.
 
 L-BIN.
     COMPUTE j = g-sp - 1
+    *> vb 1: the right operand was pushed first (a plain variable on the left
+    *> is read after it, as PHP does), so swap the two operands back
+    IF vb = 1
+        MOVE g-stk(j) TO sw-cell
+        MOVE g-stk(g-sp) TO g-stk(j)
+        MOVE sw-cell TO g-stk(g-sp)
+    END-IF
     IF sk-t(j) = T-INT AND sk-t(g-sp) = T-INT
         EVALUATE va
             WHEN B-LT
@@ -423,7 +443,7 @@ L-INITF.
     MOVE -1 TO cl-mgl(g-ncl)
     MOVE g-fp TO cl-fp(g-ncl)
     MOVE g-line TO cl-line(g-ncl)
-    MOVE 0 TO cl-argc(g-ncl)
+    MOVE -1 TO cl-argc(g-ncl)
     IF vb = 0
         MOVE 1 TO cl-kind(g-ncl)
         MOVE va TO cl-func(g-ncl)
@@ -462,7 +482,12 @@ L-SENDREF.
     GO TO DISPATCH.
 
 L-SENDSPREAD.
-    IF sk-t(g-sp) = T-UOBJ CALL "vm_unpack" END-IF
+    IF sk-t(g-sp) = T-UOBJ
+        CALL "vm_unpack"
+        IF vb = 0 AND sk-t(g-sp) = T-ARRAY
+            CALL "vm_warn_unpack" USING va sk-h(g-sp)
+        END-IF
+    END-IF
     CALL "vm_send_spread" USING va vb
     GO TO DISPATCH.
 
@@ -478,10 +503,12 @@ L-CHKREF.
     GO TO DISPATCH.
 
 L-DOCALL.
-    CALL "vm_invoke" USING zero-n
-    *> g-retbox names the box of a by-reference return; only the return of
-    *> this call may set it (a callback's return inside a builtin must not)
+    *> g-retbox names the box of a by-reference return; clear it before the
+    *> call, since a method's return runs inside vm_invoke and sets it there
     MOVE 0 TO g-retbox
+    *> vb: the call's named-argument table (0 none), read by vm_invoke
+    MOVE vb TO g-nmsite
+    CALL "vm_invoke" USING zero-n
     GO TO DISPATCH.
 
 L-RET.
@@ -510,6 +537,11 @@ L-RET.
         SUBTRACT 1 FROM g-fp
         GOBACK
     END-IF
+    IF fn-rtlen(fr-func(g-fp)) > 0
+        *> a declared int, float or bool return type converts the value
+        CALL "prop_type_check" USING tmp fn-rtoff(fr-func(g-fp))
+            fn-rtlen(fr-func(g-fp)) 0 st
+    END-IF
     MOVE fr-base(g-fp) TO ix
     MOVE fr-retpc(g-fp) TO g-pc
     MOVE fr-line(g-fp) TO g-line
@@ -531,22 +563,50 @@ L-RECVDEF.
     GO TO DISPATCH.
 
 L-STATICCHK.
-    IF g-stat(va) NOT = 0 MOVE vb TO g-pc END-IF
+    MOVE fr-class(g-fp) TO sf-cls
+    MOVE va TO sf-n
+    PERFORM STATIC-FIND
+    IF sx NOT = 0
+        IF stc-box(sx) NOT = 0 MOVE vb TO g-pc END-IF
+    END-IF
     GO TO DISPATCH.
 
 L-STATICSET.
     PERFORM SHARE-TOP
     CALL "vm_box" USING g-stk(g-sp)
-    MOVE sk-h(g-sp) TO g-stat(va)
+    MOVE fr-class(g-fp) TO sf-cls
+    MOVE va TO sf-n
+    PERFORM STATIC-FIND
+    IF sx = 0
+        ADD 1 TO g-nstc
+        MOVE g-nstc TO sx
+        MOVE sf-cls TO stc-cls(sx)
+        MOVE sf-n TO stc-n(sx)
+    END-IF
+    IF stc-box(sx) = 0
+        MOVE sk-h(g-sp) TO stc-box(sx)
+    END-IF
     SUBTRACT 1 FROM g-sp
     GO TO DISPATCH.
 
 L-STATICBIND.
     COMPUTE ix = fr-base(g-fp) + va - 1
+    MOVE fr-class(g-fp) TO sf-cls
+    MOVE vb TO sf-n
+    PERFORM STATIC-FIND
     MOVE T-REF TO sk-t(ix)
-    MOVE g-stat(vb) TO sk-h(ix)
+    MOVE stc-box(sx) TO sk-h(ix)
     MOVE 0 TO sk-i(ix)
     GO TO DISPATCH.
+
+*> find the g-stc entry of (sf-cls, sf-n); sx = its index or 0
+STATIC-FIND.
+    MOVE 0 TO sx
+    PERFORM VARYING sj FROM 1 BY 1 UNTIL sj > g-nstc OR sx NOT = 0
+        IF stc-cls(sj) = sf-cls AND stc-n(sj) = sf-n
+            MOVE sj TO sx
+        END-IF
+    END-PERFORM.
 
 L-GLOBALBIND.
     COMPUTE j = fr-base(1) + vb - 1
@@ -735,6 +795,8 @@ L-CLOSURE.
         CALL "rt_fatal_msg" USING "Allowed memory size exhausted\"
         GO TO DISPATCH
     END-IF
+    *> a closure is an object: it takes an object id, as in PHP
+    CALL "obj_new" USING CLS-CLOSURE clo-h
     ADD 1 TO g-nclos
     MOVE va TO co-func(g-nclos)
     MOVE 0 TO co-bound(g-nclos) co-this(g-nclos)
@@ -832,6 +894,11 @@ L-LISTFETCH.
     IF sk-t(j) = T-ARRAY
         CALL "vm_fetch" USING g-stk(j) g-stk(g-sp) zero-n g-stk(j)
     ELSE
+        IF va = 1 AND sk-t(j) = T-STRING
+            SUBTRACT 1 FROM g-sp
+            CALL "rt_throw" USING "Error\" "Cannot create references to/from string offsets\"
+            GO TO DISPATCH
+        END-IF
         MOVE T-NULL TO sk-t(j)
         MOVE 0 TO sk-h(j) sk-i(j)
     END-IF
@@ -873,6 +940,10 @@ L-SPROPGET.
 
 L-CLSCONST.
     CALL "vm_clsconst" USING va vb
+    GO TO DISPATCH.
+
+L-CLSCONSTD.
+    CALL "vm_clsconstd" USING va
     GO TO DISPATCH.
 
 L-CLSNAME.
@@ -945,6 +1016,7 @@ L-UNSUPPORTED.
         WHEN 7 CALL "unsupported" USING "generators\"
         WHEN 9 CALL "unsupported" USING "named arguments\"
         WHEN 10 CALL "rt_fatal_msg" USING "$GLOBALS can only be modified using the $GLOBALS[$name] = $value syntax\"
+        WHEN 11 CALL "rt_fatal_msg" USING "Cannot re-assign $this\"
         WHEN OTHER CALL "unsupported" USING "expression\"
     END-EVALUATE
     GO TO DISPATCH.
@@ -1047,7 +1119,7 @@ L-UNSETPROP.
 *> of a call, 2 = return of a non-variable. Binds to the box of a by-reference
 *> return when there is one (g-retbox), else boxes the value with a notice.
 L-TAKERET.
-    IF va NOT = 2 AND g-retbox > 0
+    IF va NOT = 2 AND va NOT = 3 AND g-retbox > 0
         MOVE T-REF TO sk-t(g-sp)
         MOVE g-retbox TO sk-h(g-sp)
         MOVE 0 TO sk-i(g-sp)
@@ -1058,8 +1130,13 @@ L-TAKERET.
                 CALL "rt_message" USING "Notice\"
                     "Only variables should be assigned by reference\" g-line
             ELSE
-                CALL "rt_message" USING "Notice\"
-                    "Only variable references should be returned by reference\" g-line
+                IF va = 3
+                    CALL "rt_message" USING "Notice\"
+                        "Only variable references should be yielded by reference\" g-line
+                ELSE
+                    CALL "rt_message" USING "Notice\"
+                        "Only variable references should be returned by reference\" g-line
+                END-IF
             END-IF
         END-IF
         CALL "vm_box" USING g-stk(g-sp)

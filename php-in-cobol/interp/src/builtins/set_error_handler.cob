@@ -20,6 +20,13 @@ PROCEDURE DIVISION USING BI-CALL.
         MOVE g-errh-h TO R-H
         MOVE g-errh-i TO R-I
     END-IF
+    IF g-errh-sp < 64
+        ADD 1 TO g-errh-sp
+        MOVE g-errh-t TO g-errh-et(g-errh-sp)
+        MOVE g-errh-h TO g-errh-eh(g-errh-sp)
+        MOVE g-errh-i TO g-errh-ei(g-errh-sp)
+        MOVE g-errh-on TO g-errh-eo(g-errh-sp)
+    END-IF
     CALL "bi_arg" USING BI-CALL one-n v
     IF v-t = T-NULL
         MOVE 0 TO g-errh-on

@@ -40,6 +40,7 @@ Do not use `php`: the expected output shown by `--show` is the specification.
 | `src/refs.cob` | reference holder counts: how many variables share one reference |
 | `src/parse_class.cob` | class, interface, trait and enum statements; fills the class table |
 | `src/classtab.cob`, `classlink.cob`, `clsinit.cob` | the class table and lookups; linking (inheritance, interfaces, traits, the fatal errors of a bad declaration); built-in classes |
+| `src/namedarg.cob`, `copy/state.cpy` (`g-named`) | named arguments of user functions: `na_find` (parameter by name), `vm_bind_named` (puts the arguments in parameter order at the call). `src/namedpar.cob` holds builtins' parameter names |
 | `src/calls.cob` | `new`, method and static calls, visibility of methods, `self`/`parent`/`static`, engine calls into PHP (`vm_callm`) |
 | `src/objs.cob` | class statement, instance creation helpers, static properties, class constants, clone, comparison, `__toString` |
 | `src/props.cob`, `typecheck.cob` | instance properties: visibility, magic methods, readonly, typed properties |
@@ -248,7 +249,7 @@ overriding signatures and magic method signatures; parameter checks against a cl
 type unless it is a plain class name (not `?T`, a union or an intersection);
 return type checks against classes; autoloading; namespaces; `Fiber`, `WeakMap`,
 `ArrayIterator`, Reflection; attributes (`#[...]` is skipped); `include`/`require`, `goto`,
-named arguments; `sprintf` padding beyond the common cases; most of the
+named arguments to a builtin not in `src/namedpar.cob`, to `__call` and native methods, or by reference through a method or constructor (`src/namedarg.cob` binds them for user functions); `sprintf` padding beyond the common cases; most of the
 standard library. `DateTime` only from a string in a UTC, GMT or numeric-offset
 zone, since there is no zone database.
 

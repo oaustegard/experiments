@@ -301,6 +301,8 @@ PROCEDURE DIVISION USING BI-CALL.
         IF FUNCTION MOD(new-v, 4) < 2 MOVE 1 TO now-s ELSE MOVE 0 TO now-s END-IF
         IF was-s = 0 AND now-s = 1 ADD 1000000 TO g-silence END-IF
         IF was-s = 1 AND now-s = 0 SUBTRACT 1000000 FROM g-silence END-IF
+        IF FUNCTION MOD(new-v, 16384) < 8192 MOVE 1 TO g-deprsil
+        ELSE MOVE 0 TO g-deprsil END-IF
         MOVE new-v TO level-v
     END-IF
     GOBACK.

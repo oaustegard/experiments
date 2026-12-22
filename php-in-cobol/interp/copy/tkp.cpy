@@ -46,7 +46,7 @@ NEW-NODE.
         ADD 1 TO g-nnode
         MOVE new-kind TO n-kind(g-nnode)
         MOVE 0 TO n-a(g-nnode) n-b(g-nnode) n-c(g-nnode) n-d(g-nnode)
-                  n-next(g-nnode) n-v(g-nnode)
+                  n-next(g-nnode) n-v(g-nnode) n-ns(g-nnode)
         MOVE cur-line TO n-line(g-nnode)
         MOVE g-nnode TO new-idx
     END-IF.

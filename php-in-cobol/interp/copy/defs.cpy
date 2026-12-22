@@ -256,7 +256,7 @@
 78 OP-YFSTART    VALUE 108. *> yield from: prepare the delegate on top
 78 OP-YFROM      VALUE 109. *> a: where to go when the delegate is done
 78 OP-MAKECLOS   VALUE 110. *> turn the pending call into a closure (f(...))
-78 OP-ENDSILENT  VALUE 111. *> unused
+78 OP-CLSCONSTD VALUE 111. *> a: class operand; pops name, pushes C::{name} (computed name)
 
 *> class operand of an opcode: a name constant (> 0), or
 78 CO-STACK   VALUE 0.    *> a class name or object on the stack
@@ -269,6 +269,7 @@
 78 CK-INTERFACE VALUE 1.
 78 CK-TRAIT     VALUE 2.
 78 CK-ENUM      VALUE 3.
+78 CK-ALIAS     VALUE 4.   *> class_alias: uc-parent is the class
 
 *> class flags (uc-flags)
 78 CF-ABSTRACT  VALUE 1.

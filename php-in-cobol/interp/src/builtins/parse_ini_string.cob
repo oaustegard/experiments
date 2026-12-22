@@ -42,6 +42,11 @@ PROCEDURE DIVISION USING BI-CALL.
     MOVE mode-w TO mode-v
     MOVE txt-i TO txt-len
     CALL "ini_parse" USING txt-h txt-len proc-f mode-v top-h
+    IF top-h < 0
+        MOVE T-FALSE TO R-T
+        MOVE 0 TO R-H R-I
+        GOBACK
+    END-IF
     MOVE T-ARRAY TO R-T
     MOVE top-h TO R-H
     MOVE 0 TO R-I

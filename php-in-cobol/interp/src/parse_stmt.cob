@@ -82,6 +82,16 @@ PROCEDURE DIVISION USING out-node.
         GOBACK
     END-IF
     IF cur-type = TK-EOF GOBACK END-IF
+    *> #[ReturnTypeWillChange] (marker from lex.cob) before a top-level function
+    IF cur-type = TK-IDENT AND cur-text = "__rtwc__"
+        PERFORM TK-NEXT
+        IF cur-type = TK-IDENT AND cur-text = "function"
+                AND g-pos < g-ntok AND tk-type(g-pos + 1) = TK-IDENT
+            MOVE cur-line TO g-line
+            CALL "rt_fatal_msg" USING "Attribute ""ReturnTypeWillChange"" cannot target function (allowed targets: method)\"
+            GOBACK
+        END-IF
+    END-IF
     IF cur-type = TK-HTML
         MOVE S-HTML TO new-kind PERFORM NEW-NODE MOVE new-idx TO me
         CALL "const_str" USING g-heap(cur-off:1) cur-len n-v(me)
@@ -142,7 +152,7 @@ PROCEDURE DIVISION USING out-node.
         WHEN "try" PERFORM PS-TRY
         WHEN "class" WHEN "interface" WHEN "trait" WHEN "abstract" WHEN "final"
         WHEN "readonly" WHEN "enum" WHEN "__allow_dynamic__" PERFORM PS-CLASS
-        WHEN "namespace" PERFORM PS-SKIP-TO-SEMI
+        WHEN "namespace" PERFORM PS-NAMESPACE
         WHEN "use" PERFORM PS-SKIP-USE
         WHEN "declare" PERFORM PS-DECLARE
         WHEN "goto" PERFORM PS-GOTO
@@ -352,6 +362,8 @@ PS-FOREACH.
         MOVE 1 TO n-v(me)
         MOVE n-a(e2) TO e2
     END-IF
+    CALL "ns_write_chk" USING e2 cur-line
+    IF g-halt NOT = 0 EXIT PARAGRAPH END-IF
     MOVE e2 TO n-c(me)
     MOVE ")" TO want PERFORM EXPECT
     PERFORM LOOP-BODY
@@ -583,6 +595,17 @@ PS-SKIP-TO-SEMI.
     END-PERFORM
     IF cur-type = TK-OP AND cur-text = ";" PERFORM TK-NEXT END-IF.
 
+*> namespace NAME; or namespace NAME { ... }: the name is kept for __CLASS__
+PS-NAMESPACE.
+    PERFORM TK-NEXT
+    MOVE 0 TO g-nsnlen
+    IF cur-type = TK-IDENT AND cur-len > 0 AND cur-len <= 120
+        MOVE cur-len TO g-nsnlen
+        MOVE SPACES TO g-nsname
+        MOVE g-heap(cur-off:cur-len) TO g-nsname(1:cur-len)
+    END-IF
+    PERFORM PS-SKIP-TO-SEMI.
+
 *> a use declaration is skipped to its semicolon. The items of a group
 *> (use A\{B, C};) are checked as PHP's grammar checks them: a name first
 *> (function or const are allowed there unless the use already says which),
@@ -682,6 +705,10 @@ CHECK-KW-NAME.
         MOVE SPACES TO gk-kw
         MOVE FUNCTION LOWER-CASE(g-heap(cur-off:cur-len)) TO gk-kw
         CALL "tk_is_kw" USING gk-kw gk-flag
+        *> "enum" is a keyword only before a class name (enum Foo): a function or constant may use it
+        IF gk-kw = "enum"
+            MOVE 0 TO gk-flag
+        END-IF
     END-IF.
 
 COPY "tkp.cpy".

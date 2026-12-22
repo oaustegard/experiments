@@ -81,6 +81,10 @@ COPY "state.cpy".
 01 magic BINARY-LONG.
 01 flag  BINARY-LONG.
 01 hasthis BINARY-LONG.
+01 kw    PIC X(6).
+01 fwd   BINARY-LONG.
+01 kwd   BINARY-LONG.
+01 dmsg  PIC X(4096).
 01 slot  BINARY-LONG.
 01 n     BINARY-LONG.
 01 bx    BINARY-LONG.
@@ -94,6 +98,9 @@ COPY "state.cpy".
    05 e2-i BINARY-DOUBLE SIGNED.
 01 inv   PIC X(8) VALUE "__invoke".
 01 l8    BINARY-LONG VALUE 8.
+01 w-prog PIC X(72).
+01 rs-miss  BINARY-LONG.
+COPY "bicall.cpy".
 LINKAGE SECTION.
 01 cell.
    05 c-t BINARY-LONG.
@@ -137,10 +144,10 @@ MAIN.
             PERFORM FIND-SEP
             IF sep > 0
                 MOVE ofs TO cofs
-                COMPUTE clen = sep - 1
-                COMPUTE ofs = ofs + sep + 1
-                COMPUTE len = len - sep - 1
-                CALL "cls_named" USING cofs clen cls
+                COMPUTE clen = sep
+                COMPUTE ofs = ofs + sep + 2
+                COMPUTE len = len - sep - 2
+                PERFORM NAMED-CLASS
                 IF cls = 0 GOBACK END-IF
                 PERFORM STATIC-METHOD
             ELSE
@@ -173,7 +180,25 @@ NOT-CALLABLE.
         " is not callable\" DELIMITED BY SIZE INTO msg
     CALL "rt_throw" USING "Error\" msg.
 
-*> sep = offset of "::" in the name at off, len (0 none)
+*> NAMED-CLASS: class named cofs, clen. self/parent/static written in a
+*> callable are deprecated (PHP 8.2), so warn before resolving the name.
+NAMED-CLASS.
+    MOVE SPACES TO kw
+    MOVE 0 TO fwd
+    IF clen >= 4 AND clen <= 6
+        MOVE FUNCTION LOWER-CASE(g-heap(cofs:clen)) TO kw(1:clen)
+        IF kw(1:clen) = "self" OR kw(1:clen) = "parent" OR kw(1:clen) = "static"
+            MOVE SPACES TO dmsg
+            STRING 'Use of "' DELIMITED BY SIZE kw(1:clen) DELIMITED BY SIZE
+                '" in callables is deprecated\' DELIMITED BY SIZE INTO dmsg
+            CALL "rt_deprecated" USING dmsg
+            IF g-halt NOT = 0 EXIT PARAGRAPH END-IF
+            MOVE 1 TO fwd
+        END-IF
+    END-IF
+    CALL "cls_named" USING cofs clen cls.
+
+*> sep = 0-based index of the first "::" in the name at off, len (0 none)
 FIND-SEP.
     MOVE 0 TO sep
     PERFORM VARYING i FROM 1 BY 1 UNTIL i + 1 >= len OR sep > 0
@@ -189,6 +214,22 @@ PLAIN-FUNCTION.
     IF l > 0 MOVE FUNCTION LOWER-CASE(g-heap(ofs:l)) TO nm END-IF
     IF nm(1:1) = "\"
         MOVE nm(2:63) TO nm
+    END-IF
+    *> a string callable names a global function: a builtin wins over a
+    *> user function of the same (flattened) name declared in a namespace
+    MOVE SPACES TO w-prog
+    STRING "bi_" DELIMITED BY SIZE nm DELIMITED BY SPACE INTO w-prog
+    MOVE 1 TO BI-MODE
+    MOVE 0 TO BI-REFMASK BI-ARGC BI-PREFER
+    MOVE nm TO BI-NAME
+    MOVE 0 TO rs-miss
+    CALL w-prog USING BI-CALL
+        ON EXCEPTION MOVE 1 TO rs-miss
+    END-CALL
+    IF rs-miss = 0
+        MOVE 2 TO p-kind
+        MOVE nm TO p-name
+        EXIT PARAGRAPH
     END-IF
     PERFORM VARYING i FROM 2 BY 1 UNTIL i > g-nfunc
         IF fn-name(i) = nm
@@ -221,6 +262,20 @@ PAIR-OF.
             END-IF
         END-PERFORM
     END-IF
+    *> [closure, "__invoke"] calls the closure itself
+    IF e1-t = T-CLOSURE AND e2-t = T-STRING AND e2-i = 8
+        IF FUNCTION LOWER-CASE(g-heap(e2-h:8)) = "__invoke"
+            AND co-func(e1-h) NOT = 0
+            MOVE e1-h TO h
+            MOVE 1 TO p-kind
+            MOVE co-func(h) TO p-func
+            MOVE h TO p-clos
+            MOVE co-this(h) TO g-rthis
+            MOVE co-scope(h) TO g-rscope
+            MOVE co-stat(h) TO g-rstatic
+            EXIT PARAGRAPH
+        END-IF
+    END-IF
     IF e2-t NOT = T-STRING OR (e1-t NOT = T-UOBJ AND e1-t NOT = T-STRING)
         CALL "rt_throw" USING "Error\" "Array callback must have exactly two elements\"
         EXIT PARAGRAPH
@@ -230,7 +285,8 @@ PAIR-OF.
         MOVE uo-cls(obj) TO cls
     ELSE
         MOVE e1-i TO clen
-        CALL "cls_named" USING e1-h clen cls
+        MOVE e1-h TO cofs
+        PERFORM NAMED-CLASS
         IF cls = 0 EXIT PARAGRAPH END-IF
     END-IF
     MOVE e2-h TO ofs
@@ -238,11 +294,14 @@ PAIR-OF.
     PERFORM FIND-SEP
     IF sep > 0
         MOVE ofs TO cofs
-        COMPUTE clen = sep - 1
-        COMPUTE ofs = ofs + sep + 1
-        COMPUTE len = len - sep - 1
-        CALL "cls_named" USING cofs clen cls
-        IF cls = 0 EXIT PARAGRAPH END-IF
+        COMPUTE clen = sep
+        COMPUTE ofs = ofs + sep + 2
+        COMPUTE len = len - sep - 2
+        PERFORM METHOD-KEYWORD
+        IF kwd = 0
+            PERFORM NAMED-CLASS
+        END-IF
+        IF cls = 0 OR g-halt NOT = 0 EXIT PARAGRAPH END-IF
     END-IF
     IF e1-t = T-UOBJ
         MOVE 1 TO hasthis
@@ -258,6 +317,42 @@ PAIR-OF.
         PERFORM STATIC-METHOD
     END-IF.
 
+*> self::m, parent::m or static::m as the method of a [class, method]
+*> callable: deprecated. kwd = 1 when it is one of them. The message names
+*> the array's class; self is the calling scope, parent the parent of the
+*> array's class, static the array's class.
+METHOD-KEYWORD.
+    MOVE 0 TO kwd fwd
+    IF clen < 4 OR clen > 6 EXIT PARAGRAPH END-IF
+    MOVE SPACES TO kw
+    MOVE FUNCTION LOWER-CASE(g-heap(cofs:clen)) TO kw(1:clen)
+    IF kw NOT = "self" AND kw NOT = "parent" AND kw NOT = "static"
+        EXIT PARAGRAPH
+    END-IF
+    MOVE 1 TO kwd
+    MOVE SPACES TO dmsg
+    IF e1-t = T-UOBJ
+        STRING 'Callables of the form ["' DELIMITED BY SIZE
+            uc-name(cls)(1:uc-nlen(cls)) DELIMITED BY SIZE
+            '", "' DELIMITED BY SIZE
+            g-heap(e2-h:e2-i) DELIMITED BY SIZE
+            '"] are deprecated\' DELIMITED BY SIZE INTO dmsg
+    ELSE
+        STRING 'Callables of the form ["' DELIMITED BY SIZE
+            g-heap(e1-h:e1-i) DELIMITED BY SIZE
+            '", "' DELIMITED BY SIZE
+            g-heap(e2-h:e2-i) DELIMITED BY SIZE
+            '"] are deprecated\' DELIMITED BY SIZE INTO dmsg
+    END-IF
+    CALL "rt_deprecated" USING dmsg
+    IF g-halt NOT = 0 EXIT PARAGRAPH END-IF
+    EVALUATE kw
+        WHEN "self"
+            IF fr-class(g-fp) NOT = 0 MOVE fr-class(g-fp) TO cls END-IF
+        WHEN "parent"
+            MOVE uc-parent(cls) TO cls
+    END-EVALUATE.
+
 *> cls::name at off, len
 STATIC-METHOD.
     MOVE 0 TO hasthis obj
@@ -271,6 +366,10 @@ STATIC-METHOD.
     CALL "meth_resolve" USING cls ofs len hasthis mm magic
     IF mm = 0 OR g-halt NOT = 0 EXIT PARAGRAPH END-IF
     MOVE cls TO g-rstatic
+    *> self::, parent:: and static:: keep the late static binding of the caller
+    IF fwd = 1 AND fr-static(g-fp) NOT = 0
+        MOVE fr-static(g-fp) TO g-rstatic
+    END-IF
     IF FUNCTION MOD(FUNCTION INTEGER(mm-flags(mm) / MF-STATIC), 2) = 0 OR (magic = 1 AND hasthis = 1)
         IF obj = 0 AND magic = 0
             MOVE SPACES TO msg
@@ -398,16 +497,34 @@ COPY "state.cpy".
 01 cn     PIC X(48).
 01 cnl    BINARY-LONG.
 01 kc     BINARY-LONG.
+01 site   BINARY-LONG.   *> named-argument table of the call (0 none)
+01 nmarr  BINARY-LONG.   *> variadic array that vm_bind_named built (0 none)
+01 nmk    BINARY-LONG.   *> constant of a named argument packed for __call
+01 mk.                   *> its key: a string cell
+   05 mk-t BINARY-LONG.
+   05 mk-h BINARY-LONG.
+   05 mk-i BINARY-DOUBLE SIGNED.
 LOCAL-STORAGE SECTION.
 01 mine   BINARY-LONG.   *> this activation's call entry (vm_invoke recurses)
 LINKAGE SECTION.
 01 p-flags BINARY-LONG.
 PROCEDURE DIVISION USING p-flags.
+    MOVE g-nmsite TO site
+    MOVE 0 TO g-nmsite
+    MOVE 0 TO nmarr
     IF g-ncl <= 0 GOBACK END-IF
     MOVE g-ncl TO n
     MOVE cl-kind(n) TO kind
     MOVE cl-base(n) TO basev
     COMPUTE argc = g-sp - basev + 1
+    PERFORM SPREAD-NAMES
+    IF site NOT = 0 AND (kind = 2 OR kind = 4)
+        *> named arguments bind to the parameters of a user function only
+        *> (a __call / __callStatic gets them under their names, PACK-MAGIC)
+        CALL "unsupported" USING "named arguments to a builtin or magic method\"
+        IF g-ncl = n SUBTRACT 1 FROM g-ncl END-IF
+        GOBACK
+    END-IF
     IF kind = 2
         *> the builtin's entry stays on the call stack while it runs, so
         *> that a stack trace can show it
@@ -431,6 +548,13 @@ PROCEDURE DIVISION USING p-flags.
     END-IF
     IF kind = 3
         *> no constructor: the arguments are dropped
+        IF site NOT = 0
+            CALL "vm_unknown_named" USING site argc
+            IF g-halt NOT = 0
+                MOVE basev TO g-sp
+                GOBACK
+            END-IF
+        END-IF
         MOVE basev TO g-sp
         MOVE T-NULL TO sk-t(g-sp)
         MOVE 0 TO sk-h(g-sp) sk-i(g-sp)
@@ -446,6 +570,15 @@ PROCEDURE DIVISION USING p-flags.
     IF kind NOT = 1
         MOVE basev TO g-sp
         GOBACK
+    END-IF
+    IF site NOT = 0
+        CALL "vm_bind_named" USING basev argc fx obj scope cl-refmask(n) site
+        MOVE g-nmarr TO nmarr
+        MOVE 0 TO g-nmarr
+        IF g-halt NOT = 0
+            MOVE basev TO g-sp
+            GOBACK
+        END-IF
     END-IF
     MOVE fn-nparams(fx) TO np
     MOVE fn-nlocals(fx) TO nl
@@ -478,7 +611,12 @@ PROCEDURE DIVISION USING p-flags.
     MOVE 0 TO fr-gen(g-fp)
     IF fn-variad(fx) = 1
         *> the last parameter collects the remaining arguments
-        CALL "arr_alloc" USING h
+        IF nmarr NOT = 0
+            *> with named arguments, vm_bind_named built the array
+            MOVE nmarr TO h
+        ELSE
+            CALL "arr_alloc" USING h
+        END-IF
         PERFORM VARYING i FROM np BY 1 UNTIL i > argc
             COMPUTE j = basev + i - 1
             CALL "arr_append" USING h g-stk(j) st
@@ -548,7 +686,12 @@ TYPE-CHECK.
     *> only a plain class or interface name is checked
     MOVE kn-i(vn-tc(v)) TO tnl
     CALL "cls_findk" USING kn-h(vn-tc(v)) tnl tcls
-    IF tcls = 0 EXIT PARAGRAPH END-IF
+    IF tcls = 0
+        *> a scalar or union type: the argument is converted in place as
+        *> non-strict mode converts it (a value that fits is left as it is)
+        CALL "prop_type_check" USING g-stk(slot) kn-h(vn-tc(v)) tnl 0 flag
+        EXIT PARAGRAPH
+    END-IF
     EVALUATE sk-t(slot)
         WHEN T-INT MOVE "int" TO gv
         WHEN T-FLOAT MOVE "float" TO gv
@@ -583,12 +726,44 @@ TYPE-CHECK.
     CALL "rt_throw" USING "TypeError\" msg.
 
 *> __call / __callStatic get the called name and the arguments as an array
+*> the arguments that a spread with string keys pushed are named: they
+*> get a call site of their own (g-named, after the compile-time entries).
+*> The marks are cleared whether or not they are used.
+SPREAD-NAMES.
+    MOVE 0 TO nmk
+    PERFORM VARYING j FROM basev BY 1 UNTIL j > g-sp
+        IF spn-ent(j) NOT = 0
+            MOVE 1 TO nmk
+        END-IF
+    END-PERFORM
+    IF nmk = 1 AND site = 0 AND g-nmn + argc <= 100000
+        COMPUTE site = g-nmn + 1
+        ADD argc TO g-nmn
+        PERFORM VARYING i FROM 1 BY 1 UNTIL i > argc
+            COMPUTE j = basev + i - 1
+            MOVE spn-ent(j) TO ng-ent(site + i - 1)
+        END-PERFORM
+    END-IF
+    PERFORM VARYING j FROM basev BY 1 UNTIL j > g-sp
+        MOVE 0 TO spn-ent(j)
+    END-PERFORM.
+
 PACK-MAGIC.
     CALL "arr_alloc" USING h
     PERFORM VARYING i FROM 1 BY 1 UNTIL i > argc
         COMPUTE j = basev + i - 1
-        CALL "arr_append" USING h g-stk(j) st
+        IF site NOT = 0 AND ng-ent(site + i - 1) NOT = 0
+            *> a named argument: its name is the key
+            MOVE ng-ent(site + i - 1) TO nmk
+            MOVE T-STRING TO mk-t
+            MOVE kn-h(nmk) TO mk-h
+            MOVE kn-i(nmk) TO mk-i
+            CALL "arr_set" USING h mk g-stk(j)
+        ELSE
+            CALL "arr_append" USING h g-stk(j) st
+        END-IF
     END-PERFORM
+    MOVE 0 TO site
     MOVE T-STRING TO sk-t(basev)
     MOVE mgh TO sk-h(basev)
     MOVE mgl TO sk-i(basev)
@@ -649,6 +824,20 @@ TOO-FEW.
             " on line " FUNCTION TRIM(ed3) " and " DELIMITED BY SIZE
             FUNCTION TRIM(word) DELIMITED BY SIZE
             " " FUNCTION TRIM(ed2) " expected\" DELIMITED BY SIZE INTO msg
+    END-IF
+    *> the trace shows the callee, called from the call site (g-line);
+    *> its frame is pushed only for the throw
+    IF g-fp < 9999
+        ADD 1 TO g-fp
+        MOVE fx TO fr-func(g-fp)
+        MOVE g-pc TO fr-retpc(g-fp)
+        MOVE basev TO fr-base(g-fp)
+        MOVE argc TO fr-argc(g-fp)
+        MOVE 0 TO fr-extra(g-fp) fr-dyn(g-fp)
+        MOVE g-line TO fr-line(g-fp)
+        MOVE p-flags TO fr-flags(g-fp)
+        MOVE clos TO fr-closure(g-fp)
+        MOVE nl TO fr-nl(g-fp)
     END-IF
     MOVE fn-line(fx) TO g-line
     CALL "rt_throw" USING "ArgumentCountError\" msg.
@@ -733,6 +922,10 @@ PROCEDURE DIVISION USING p-callable p-argc p-args p-result.
     MOVE g-line TO save-line
     CALL "vm_pending" USING p-callable
     IF g-halt NOT = 0 GOBACK END-IF
+    IF cl-kind(g-ncl) = 2
+        CALL "vm_dyncheck" USING cl-name(g-ncl)
+        IF g-halt NOT = 0 GOBACK END-IF
+    END-IF
     PERFORM VARYING i FROM 1 BY 1 UNTIL i > p-argc
         ADD 1 TO g-sp
         *> a reference argument reaches a by-value parameter as its value;
@@ -805,6 +998,15 @@ PROCEDURE DIVISION USING p-va p-vb.
             ADD 1 TO g-sp
             CALL "val_deref" USING e-val(slot) g-stk(g-sp)
             CALL "arr_share" USING g-stk(g-sp)
+            *> a string key is the name of a named argument
+            MOVE 0 TO spn-ent(g-sp)
+            IF e-kt(slot) = 2 AND g-nconst < 99999
+                ADD 1 TO g-nconst
+                MOVE T-STRING TO kn-t(g-nconst)
+                MOVE e-kh(slot) TO kn-h(g-nconst)
+                MOVE e-ki(slot) TO kn-i(g-nconst)
+                MOVE g-nconst TO spn-ent(g-sp)
+            END-IF
         END-IF
     END-PERFORM
     GOBACK.
@@ -908,7 +1110,8 @@ PROCEDURE DIVISION USING p-kind p-func p-this p-scope p-static.
     MOVE p-scope TO cl-scope(n)
     MOVE p-static TO cl-static(n)
     MOVE -1 TO cl-mgl(n)
-    MOVE 0 TO cl-mgh(n) cl-closure(n) cl-refmask(n) cl-argc(n)
+    MOVE 0 TO cl-mgh(n) cl-closure(n) cl-refmask(n)
+    MOVE -1 TO cl-argc(n)
     MOVE g-fp TO cl-fp(n)
     MOVE g-line TO cl-line(n)
     MOVE SPACES TO cl-name(n)

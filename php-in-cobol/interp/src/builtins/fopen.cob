@@ -23,6 +23,8 @@ COPY "defs.cpy".
 COPY "state.cpy".
 COPY "cell.cpy" REPLACING ==:X:== BY ==s==.
 COPY "cell.cpy" REPLACING ==:X:== BY ==md==.
+COPY "cell.cpy" REPLACING ==:X:== BY ==wr==.
+01 wflag   BINARY-LONG.
 01 two-n   BINARY-LONG VALUE 2.
 01 one-n   BINARY-LONG VALUE 1.
 01 ok      BINARY-LONG.
@@ -32,6 +34,7 @@ COPY "cell.cpy" REPLACING ==:X:== BY ==md==.
 01 hoff    BINARY-LONG.
 01 hlen    BINARY-LONG.
 01 sid     BINARY-LONG.
+01 pmem    BINARY-LONG.
 01 sid-i   BINARY-DOUBLE SIGNED.
 01 mi      BINARY-LONG.
 01 mn      BINARY-LONG.
@@ -46,6 +49,25 @@ PROCEDURE DIVISION USING BI-CALL.
     CALL "bi_str" USING BI-CALL one-n s
     CALL "bi_str" USING BI-CALL two-n md
     MOVE T-FALSE TO R-T
+    *> "scheme://" of a user stream wrapper (stream_wrapper_register)
+    CALL "wrap_open" USING BY CONTENT s md BY REFERENCE wr wflag
+    IF wflag = 1
+        MOVE wr-t TO R-T
+        MOVE wr-h TO R-H
+        MOVE wr-i TO R-I
+        GOBACK
+    END-IF
+    *> php://memory and php://temp: an empty stream with no file behind it
+    MOVE 0 TO pmem
+    IF s-i = 10 OR s-i = 12
+        IF g-heap(s-h:s-i) = "php://temp" OR g-heap(s-h:s-i) = "php://memory"
+            MOVE 1 TO pmem
+        END-IF
+    END-IF
+    IF pmem = 1
+        PERFORM OPEN-MEMORY
+        GOBACK
+    END-IF
     *> the mode is one letter r, w or a, with b and t ignored
     MOVE 0 TO mn
     MOVE SPACE TO mc
@@ -123,6 +145,21 @@ OPEN-READ.
     END-PERFORM
     CLOSE stm-file
     MOVE "00" TO ws-st.
+
+*> php://memory and php://temp: a stream with no contents (reads hit EOF)
+OPEN-MEMORY.
+    IF g-nstm >= 256
+        CALL "unsupported" USING "more than 256 open streams\"
+        EXIT PARAGRAPH
+    END-IF
+    ADD 1 TO g-nstm
+    MOVE g-nstm TO sid
+    MOVE 0 TO sm-pos(sid) sm-eof(sid) sm-h(sid) sm-len(sid)
+    MOVE 0 TO sm-dir(sid) sm-write(sid) sm-ph(sid) sm-plen(sid)
+    MOVE 1 TO sm-open(sid)
+    MOVE T-RES TO R-T
+    COMPUTE R-H = sid + 4
+    MOVE 0 TO R-I.
 
 *> create or truncate the file (w), or create it for appending (a)
 OPEN-WRITE.

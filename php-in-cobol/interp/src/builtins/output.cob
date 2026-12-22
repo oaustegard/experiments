@@ -58,6 +58,15 @@ LOCAL-STORAGE SECTION.
 01 ovis   BINARY-LONG.
 01 ocoff  BINARY-LONG.
 01 oclen  BINARY-LONG.
+01 dbg-name PIC X(48) VALUE "__debuginfo".
+01 dbg-mm   BINARY-LONG.
+01 dbg-argc BINARY-LONG.
+01 dbg-five BINARY-LONG VALUE 5.
+01 dbg-args PIC X(256).
+01 dbg-res.
+   05 dbg-res-t BINARY-LONG.
+   05 dbg-res-h BINARY-LONG.
+   05 dbg-res-i BINARY-DOUBLE SIGNED.
 01 onm.
    05 onm-t BINARY-LONG.
    05 onm-h BINARY-LONG.
@@ -423,6 +432,18 @@ PATH-PUSH.
 PATH-POP.
     IF dpush = 1 SUBTRACT 1 FROM dv-depth END-IF.
 
+*> var_dump shows the array returned by __debugInfo() in place of the
+*> properties, when the class has that method and it returns an array
+DEBUG-INFO.
+    CALL "cls_meth48" USING ocls dbg-name dbg-mm
+    IF dbg-mm NOT = 0
+        MOVE 0 TO dbg-argc
+        CALL "vm_callm" USING v-h dbg-mm dbg-argc dbg-args dbg-five dbg-res
+        IF g-halt = 0 AND dbg-res-t = T-ARRAY
+            MOVE dbg-res-h TO h
+        END-IF
+    END-IF.
+
 DUMP-OBJECT.
     PERFORM OBJECT-SETUP
     IF uc-kind(ocls) = CK-ENUM
@@ -438,6 +459,7 @@ DUMP-OBJECT.
         CALL "out_text" USING "*RECURSION*\"
         EXIT PARAGRAPH
     END-IF
+    PERFORM DEBUG-INFO
     CALL "out_text" USING "object(\"
     CALL "out_bytes" USING uc-name(ocls) uc-nlen(ocls)
     CALL "out_text" USING ")#\"

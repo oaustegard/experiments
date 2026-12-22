@@ -15,11 +15,18 @@ COPY "state.cpy".
 01 hc-end  BINARY-LONG.
 01 n        BINARY-LONG.
 01 ln       BINARY-LONG.
+01 ns-p0     BINARY-LONG.
+01 ns-pend   BINARY-LONG.
+01 nm-qual   BINARY-LONG.
+01 ns-fq     BINARY-LONG.
+01 fq-k     BINARY-LONG.
 01 sl       BINARY-LONG.
 01 i        BINARY-LONG.
 01 j        BINARY-LONG.
 01 nl-cnt   BINARY-LONG.
 01 msp      BINARY-LONG.
+01 attr-fcc BINARY-LONG.
+01 attr-empty BINARY-LONG.
 01 mode-stk.
    05 md OCCURS 64 TIMES.
       10 md-kind   BINARY-LONG.   *> 1 html, 2 php, 3 string body, 4 {$ } expression
@@ -30,6 +37,7 @@ COPY "state.cpy".
       10 md-end    BINARY-LONG.
       10 md-indent BINARY-LONG.
       10 md-next   BINARY-LONG.
+      10 md-nl     BINARY-LONG.   *> heredoc: 1 when the body has a line (closing line is not right after the header)
 01 chr1       PIC X.
 01 chr1n      REDEFINES chr1 BINARY-CHAR UNSIGNED.
 01 nx       PIC X.
@@ -191,16 +199,56 @@ LEX-PHP.
             PERFORM LIT-TEXT
             PERFORM EMIT
         END-IF
+        IF g-src(q:20) = "ReturnTypeWillChange"
+            MOVE TK-IDENT TO em-type
+            MOVE "__rtwc__" TO lit(1:8)
+            MOVE 8 TO litn
+            PERFORM LIT-TEXT
+            PERFORM EMIT
+        END-IF
         MOVE 1 TO j
         ADD 2 TO p
+        MOVE 0 TO attr-fcc attr-empty
         PERFORM UNTIL p > n OR j = 0
             EVALUATE g-src(p:1)
                 WHEN "[" ADD 1 TO j
                 WHEN "]" SUBTRACT 1 FROM j
                 WHEN x"0A" ADD 1 TO ln
             END-EVALUATE
+            *> a first-class callable argument, Foo(...), cannot be built at compile time
+            IF attr-fcc = 0 AND p + 4 <= n AND g-src(p:5) = "(...)"
+                MOVE 1 TO attr-fcc
+            END-IF
+            *> an empty array element: "[," or ",," (a trailing "," before "]" is legal)
+            IF attr-empty = 0 AND (g-src(p:1) = "[" OR g-src(p:1) = ",")
+                MOVE p TO q
+                ADD 1 TO q
+                PERFORM UNTIL q > n OR (g-src(q:1) NOT = " " AND g-src(q:1) NOT = x"09"
+                        AND g-src(q:1) NOT = x"0A")
+                    ADD 1 TO q
+                END-PERFORM
+                IF q <= n AND g-src(q:1) = ","
+                    MOVE 1 TO attr-empty
+                END-IF
+            END-IF
             ADD 1 TO p
         END-PERFORM
+        IF attr-empty = 1 AND attr-fcc = 0
+            CALL "rt_message" USING "Fatal error\" "Cannot use empty array elements in arrays\" ln
+            MOVE 1 TO g-halt
+            MOVE 255 TO g-exit
+        END-IF
+        IF attr-fcc = 1
+            *> PHP reports the line of the declaration the attribute is on
+            PERFORM UNTIL p > n OR (g-src(p:1) NOT = " " AND g-src(p:1) NOT = x"09"
+                    AND g-src(p:1) NOT = x"0A" AND g-src(p:1) NOT = x"0D")
+                IF g-src(p:1) = x"0A" ADD 1 TO ln END-IF
+                ADD 1 TO p
+            END-PERFORM
+            CALL "rt_message" USING "Fatal error\" "Cannot create Closure as attribute argument\" ln
+            MOVE 1 TO g-halt
+            MOVE 255 TO g-exit
+        END-IF
         EXIT PARAGRAPH
     END-IF
     IF chr1 = "$"
@@ -272,12 +320,27 @@ LEX-PHP.
             ADD 1 TO p
             EXIT PARAGRAPH
         END-IF
+        MOVE p TO ns-p0
         *> strip a leading namespace separator, keep only the last segment
         PERFORM VARYING i FROM q BY -1 UNTIL i <= p
             IF g-src(i - 1:1) = "\" EXIT PERFORM END-IF
         END-PERFORM
+        *> written with a namespace (\A\b or A\b): the token says so
+        MOVE 0 TO nm-qual
+        IF i > p MOVE 1 TO nm-qual END-IF
         IF i > p AND g-src(i - 1:1) = "\"
-            MOVE i TO p
+            *> \name( is a call to the global function: keep the leading
+            *> separator on the token so the call does not pick a same-named
+            *> function declared in a namespace
+            MOVE q TO fq-k
+            PERFORM UNTIL fq-k > n OR g-src(fq-k:1) NOT = " "
+                ADD 1 TO fq-k
+            END-PERFORM
+            IF i - 1 = p AND fq-k <= n AND g-src(fq-k:1) = "("
+                CONTINUE
+            ELSE
+                MOVE i TO p
+            END-IF
         END-IF
         COMPUTE sl = q - p
         IF sl = 15 AND FUNCTION UPPER-CASE(g-src(p:sl)) = "__HALT_COMPILER"
@@ -292,7 +355,17 @@ LEX-PHP.
         END-IF
         IF sl > 0
             MOVE TK-IDENT TO em-type
+            IF ns-pend = 1
+                *> the name after `namespace` is kept whole
+                MOVE ns-p0 TO p
+                COMPUTE sl = q - ns-p0
+            END-IF
+            MOVE 0 TO ns-pend
+            IF sl = 9 AND FUNCTION UPPER-CASE(g-src(p:sl)) = "NAMESPACE"
+                MOVE 1 TO ns-pend
+            END-IF
             PERFORM SRC-TEXT
+            MOVE nm-qual TO ns-fq
             PERFORM EMIT
         END-IF
         MOVE q TO p
@@ -579,12 +652,27 @@ LEX-HEREDOC.
         EXIT PARAGRAPH
     END-IF
     *> q = start of closing line, r = start of the closing identifier
+    *> the closing indentation may use tabs or spaces, not both
+    MOVE 0 TO oct-bad
+    MOVE 0 TO j
+    IF r > q
+        INSPECT g-src(q:r - q) TALLYING oct-bad FOR ALL " "
+        INSPECT g-src(q:r - q) TALLYING j FOR ALL x"09"
+    END-IF
+    IF oct-bad > 0 AND j > 0
+        MOVE SPACES TO bad-msg
+        STRING "Invalid indentation - tabs and spaces cannot be mixed\"
+               DELIMITED BY SIZE INTO bad-msg
+        CALL "err_parse_msg" USING ln bad-msg
+        EXIT PARAGRAPH
+    END-IF
     ADD 1 TO msp
     MOVE 3 TO md-kind(msp)
     MOVE 2 TO md-quote(msp)
     MOVE 0 TO md-parts(msp)
     COMPUTE md-indent(msp) = r - q
     COMPUTE md-next(msp) = r + hd-len
+    IF q > p MOVE 1 TO md-nl(msp) ELSE MOVE 0 TO md-nl(msp) END-IF
     *> body ends before the newline that precedes the closing line
     COMPUTE i = q - 1
     IF i >= p AND g-src(i:1) = x"0A" SUBTRACT 1 FROM i END-IF
@@ -604,7 +692,7 @@ LEX-HEREDOC.
         MOVE TK-STR TO em-type
         PERFORM LIT-TEXT
         PERFORM EMIT
-        IF md-end(msp) < md-next(msp) ADD 1 TO ln END-IF
+        IF md-nl(msp) = 1 ADD 1 TO ln END-IF
         MOVE md-next(msp) TO p
         SUBTRACT 1 FROM msp
     ELSE
@@ -700,7 +788,7 @@ CLOSE-STR.
     IF md-quote(msp) = 1
         ADD 1 TO p
     ELSE
-        IF md-end(msp) < md-next(msp) ADD 1 TO ln END-IF
+        IF md-nl(msp) = 1 ADD 1 TO ln END-IF
         MOVE md-next(msp) TO p
     END-IF
     SUBTRACT 1 FROM msp.
@@ -1065,5 +1153,7 @@ EMIT.
     MOVE em-type TO tk-type(g-ntok)
     MOVE em-off TO tk-off(g-ntok)
     MOVE em-len TO tk-len(g-ntok)
-    MOVE ln TO tk-line(g-ntok).
+    MOVE ln TO tk-line(g-ntok)
+    MOVE ns-fq TO tk-fq(g-ntok)
+    MOVE 0 TO ns-fq.
 END PROGRAM lex_run.

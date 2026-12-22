@@ -42,7 +42,9 @@ MAIN.
         *> builtins called from frame k run above frame k
         PERFORM UNTIL c < 1
             IF cl-fp(c) < k EXIT PERFORM END-IF
-            IF cl-kind(c) = 2
+            *> a builtin whose arguments are still being evaluated
+            *> (cl-argc -1) is not running yet: not in the trace
+            IF cl-kind(c) = 2 AND cl-argc(c) >= 0
                 *> mode 1: the calling builtin itself is not shown
                 IF skip-self = 1
                     MOVE 0 TO skip-self
@@ -100,7 +102,11 @@ PUT-CLASS.
 EMIT-BUILTIN.
     PERFORM EMIT-HEAD
     MOVE cl-line(c) TO vv
-    PERFORM PUT-FILE-LINE
+    IF vv = 0
+        CALL "out_text" USING "[internal function]: \"
+    ELSE
+        PERFORM PUT-FILE-LINE
+    END-IF
     MOVE SPACES TO tx
     MOVE cl-name(c) TO tx
     PERFORM PUT-NAME

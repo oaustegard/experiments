@@ -62,6 +62,8 @@ LOCAL-STORAGE SECTION.
 01 msg   PIC X(256).
 01 ed    PIC -(20)9.
 01 tn    PIC X(16).
+01 cnm   PIC X(48).
+01 cnml  BINARY-LONG.
 01 ns.
    05 ns-t BINARY-LONG.
    05 ns-h BINARY-LONG.
@@ -141,8 +143,9 @@ STRING-OFFSET.
     MOVE 0 TO st
     IF q-t = T-STRING
         CALL "val_numstr" USING keyc ns st
-        IF st = 1 AND ns-t = T-INT
+        IF st = 1 AND ns-t = T-INT AND p-quiet = 0
             *> leading-numeric key ("0idx"): warning, then use the integer
+            *> (isset/?? accept only a fully numeric key)
             IF p-quiet = 0
                 CALL "rt_warn" USING "Illegal string offset\"
             END-IF
@@ -156,6 +159,22 @@ STRING-OFFSET.
         END-IF
         MOVE ns-i TO ofs
     ELSE
+        IF p-quiet NOT = 0 AND (q-t = T-ARRAY OR q-t = T-RES)
+            *> isset on a string with an array or resource key: never set
+            EXIT PARAGRAPH
+        END-IF
+        IF q-t = T-UOBJ OR q-t = T-OBJECT
+            *> an object key is a TypeError (no conversion to int)
+            IF p-quiet = 0
+                CALL "obj_class_name" USING q-h cnm cnml
+                MOVE SPACES TO msg
+                STRING "Cannot access offset of type " DELIMITED BY SIZE
+                    cnm(1:cnml) DELIMITED BY SIZE
+                    " on string\" DELIMITED BY SIZE INTO msg
+                CALL "rt_throw" USING "TypeError\" msg
+            END-IF
+            EXIT PARAGRAPH
+        END-IF
         CALL "val_int" USING keyc ofs
     END-IF
     MOVE ofs TO ed
@@ -259,7 +278,7 @@ PROCEDURE DIVISION USING p-loc p-nkeys p-mode p-cell p-status.
                 END-IF
                 CALL "arr_new_cell" USING cell
             WHEN T-STRING
-                IF c-i = 0 AND p-mode NOT = 3
+                IF c-i = 0 AND p-mode NOT = 3 AND p-mode NOT = 4
                     CALL "arr_new_cell" USING cell
                 ELSE
                     IF k = p-nkeys AND p-mode = 1 AND sk-t(ki) NOT = T-APPEND
@@ -417,6 +436,8 @@ LOCAL-STORAGE SECTION.
 01 msg    PIC X(128).
 01 ed     PIC -(20)9.
 01 one-ch PIC X.
+01 cnm    PIC X(48).
+01 cnml   BINARY-LONG.
 LINKAGE SECTION.
 01 p-nkeys BINARY-LONG.
 01 cell.
@@ -466,6 +487,16 @@ STRING-SET.
         END-IF
         MOVE ns-i TO ofs
     ELSE
+        IF sk-t(ki) = T-UOBJ OR sk-t(ki) = T-OBJECT
+            *> an object offset is a TypeError (no conversion to int)
+            CALL "obj_class_name" USING sk-h(ki) cnm cnml
+            MOVE SPACES TO msg
+            STRING "Cannot access offset of type " DELIMITED BY SIZE
+                cnm(1:cnml) DELIMITED BY SIZE
+                " on string\" DELIMITED BY SIZE INTO msg
+            CALL "rt_throw" USING "TypeError\" msg
+            EXIT PARAGRAPH
+        END-IF
         CALL "val_int" USING g-stk(ki) ofs
     END-IF
     MOVE c-i TO oldl
@@ -814,6 +845,7 @@ COPY "state.cpy".
 LOCAL-STORAGE SECTION.
 01 loc    BINARY-LONG.
 01 st     BINARY-LONG.
+01 ki     BINARY-LONG.
 01 four-n BINARY-LONG VALUE 4.
 01 cp     USAGE POINTER.
 LINKAGE SECTION.
@@ -824,6 +856,21 @@ LINKAGE SECTION.
    05 c-i BINARY-DOUBLE SIGNED.
 PROCEDURE DIVISION USING p-nkeys.
     COMPUTE loc = g-sp - p-nkeys
+    IF p-nkeys = 0 AND sk-t(loc) = T-LOC
+        *> $GLOBALS['name'] as a whole (no further keys): box the variable's
+        *> own cell, not the value it dereferences to, so references stay shared
+        MOVE sk-i(loc) TO ki
+        EVALUATE sk-h(loc)
+            WHEN 1 SET cp TO ADDRESS OF g-stk(ki)
+            WHEN 2 SET cp TO ADDRESS OF g-box(ki)
+            WHEN OTHER SET cp TO ADDRESS OF e-val(ki)
+        END-EVALUATE
+        SET ADDRESS OF cell TO cp
+        CALL "vm_box" USING cell
+        MOVE cell TO g-stk(loc)
+        MOVE loc TO g-sp
+        GOBACK
+    END-IF
     CALL "vm_path" USING loc p-nkeys four-n cp st
     IF st = 0
         SET ADDRESS OF cell TO cp
@@ -886,6 +933,8 @@ LOCAL-STORAGE SECTION.
 01 cp     USAGE POINTER.
 01 tn     PIC X(16).
 01 msg    PIC X(128).
+01 trav-k BINARY-LONG.
+01 trav-f BINARY-LONG.
 LINKAGE SECTION.
 01 p-nkeys BINARY-LONG.
 01 cell.
@@ -921,6 +970,14 @@ PROCEDURE DIVISION USING p-nkeys.
         SET ADDRESS OF cell TO cp
     END-IF
     IF c-t = T-UOBJ
+        *> an Iterator (not a generator) cannot be walked by reference
+        MOVE CLS-TRAVERSABLE TO trav-k
+        CALL "cls_isa" USING uo-cls(c-h) trav-k trav-f
+        IF trav-f = 1 AND uo-cls(c-h) NOT = CLS-GENERATOR
+            CALL "rt_throw" USING "Error\" "An iterator cannot be used with foreach by reference\"
+            MOVE T-NULL TO sk-t(loc)
+            GOBACK
+        END-IF
         *> the properties are walked in place (T-OITER)
         MOVE T-OITER TO sk-t(loc)
         MOVE c-h TO sk-h(loc)
@@ -1127,6 +1184,10 @@ COPY "state.cpy".
    05 ev-t BINARY-LONG.
    05 ev-h BINARY-LONG.
    05 ev-i BINARY-DOUBLE SIGNED.
+01 dk.
+   05 dk-t BINARY-LONG.
+   05 dk-h BINARY-LONG.
+   05 dk-i BINARY-DOUBLE SIGNED.
 LINKAGE SECTION.
 01 p-out.
    05 o-t BINARY-LONG.
@@ -1147,6 +1208,18 @@ PROCEDURE DIVISION USING p-out.
             CALL "arr_set" USING h kv ev
         END-IF
     END-PERFORM
+    *> variables created by name ($GLOBALS['x'] = ..., $$v) live in fr-dyn
+    IF fr-dyn(1) NOT = 0
+        PERFORM VARYING i FROM 0 UNTIL i >= a-used(fr-dyn(1))
+            COMPUTE v = a-base(fr-dyn(1)) + i
+            IF e-kt(v) NOT = 0
+                CALL "arr_key" USING v dk
+                CALL "val_deref" USING e-val(v) ev
+                CALL "arr_share" USING ev
+                CALL "arr_set" USING h dk ev
+            END-IF
+        END-PERFORM
+    END-IF
     MOVE T-ARRAY TO o-t
     MOVE h TO o-h
     MOVE 0 TO o-i
@@ -1169,6 +1242,21 @@ COPY "state.cpy".
 01 kofs  BINARY-LONG.
 01 klen  BINARY-LONG.
 01 msg   PIC X(128).
+01 fq-hd BINARY-LONG.
+01 fq-iv BINARY-LONG.
+01 sx    BINARY-LONG.
+01 fqn   PIC X(200).
+01 ex-nm  PIC X(48).
+01 ex-idx BINARY-LONG.
+01 ex-h   BINARY-LONG.
+01 ex-ptr BINARY-LONG.
+01 ex-ml  BINARY-LONG.
+01 ex-code BINARY-DOUBLE SIGNED VALUE 0.
+01 ex-cell PIC X(16).
+01 lk-name.
+   05 lk-ty BINARY-LONG.
+   05 lk-hd BINARY-LONG.
+   05 lk-iv BINARY-DOUBLE SIGNED.
 LINKAGE SECTION.
 01 p-name.
    05 k-ty BINARY-LONG.
@@ -1179,29 +1267,49 @@ LINKAGE SECTION.
    05 o-h BINARY-LONG.
    05 o-i BINARY-DOUBLE SIGNED.
 PROCEDURE DIVISION USING p-name p-out.
-    CALL "arr_find" USING g-constarr p-name slot
+    *> a fully qualified name (\FOO) names the same constant as FOO
+    MOVE k-ty TO lk-ty
+    MOVE k-hd TO lk-hd
+    MOVE k-iv TO lk-iv
+    IF lk-iv > 1 AND g-heap(lk-hd:1) = "\"
+        ADD 1 TO lk-hd
+        SUBTRACT 1 FROM lk-iv
+    END-IF
+    *> the name as written (for the message); the lookup uses its last
+    *> segment, since namespaces are flattened
+    MOVE lk-hd TO fq-hd
+    MOVE lk-iv TO fq-iv
+    MOVE 0 TO sx
+    PERFORM VARYING sx FROM lk-iv BY -1
+            UNTIL sx < 1 OR g-heap(lk-hd + sx - 1:1) = "\"
+    END-PERFORM
+    IF sx >= 1
+        ADD sx TO lk-hd
+        SUBTRACT sx FROM lk-iv
+    END-IF
+    CALL "arr_find" USING g-constarr lk-name slot
     IF slot NOT = 0
         MOVE e-val(slot) TO p-out
         GOBACK
     END-IF
     *> "Class::NAME"
     MOVE 0 TO nsep
-    IF k-iv > 3
-        INSPECT g-heap(k-hd:k-iv) TALLYING nsep FOR CHARACTERS BEFORE INITIAL "::"
-        IF nsep < k-iv
-            CALL "cls_findk" USING k-hd nsep kcls
+    IF lk-iv > 3
+        INSPECT g-heap(lk-hd:lk-iv) TALLYING nsep FOR CHARACTERS BEFORE INITIAL "::"
+        IF nsep < lk-iv
+            CALL "cls_findk" USING lk-hd nsep kcls
             IF kcls NOT = 0
-                COMPUTE kofs = k-hd + nsep + 2
-                COMPUTE klen = k-iv - nsep - 2
+                COMPUTE kofs = lk-hd + nsep + 2
+                COMPUTE klen = lk-iv - nsep - 2
                 CALL "cls_const" USING kcls kofs klen p-out
                 GOBACK
             END-IF
         END-IF
     END-IF
-    MOVE k-iv TO l
+    MOVE lk-iv TO l
     IF l > 64 MOVE 64 TO l END-IF
     MOVE SPACES TO nm
-    IF l > 0 MOVE g-heap(k-hd:l) TO nm END-IF
+    IF l > 0 MOVE g-heap(lk-hd:l) TO nm END-IF
     IF nm(1:1) = "\"
         MOVE nm(2:63) TO nm
     END-IF
@@ -1210,10 +1318,25 @@ PROCEDURE DIVISION USING p-name p-out.
     IF found = 0
         MOVE T-NULL TO o-t
         MOVE 0 TO o-h o-i
-        MOVE SPACES TO msg
-        STRING 'Undefined constant "' DELIMITED BY SIZE nm DELIMITED BY SPACE
-            '"\' DELIMITED BY SIZE INTO msg
-        CALL "rt_throw" USING "Error\" msg
+        MOVE SPACES TO msg fqn
+        MOVE fq-iv TO l
+        IF l > 180 MOVE 180 TO l END-IF
+        IF l > 0 MOVE g-heap(fq-hd:l) TO fqn(1:l) END-IF
+        *> rt_throw cannot take a backslash in its text, and the name may
+        *> have one, so the Error is built here
+        MOVE 1 TO ex-ptr
+        STRING 'Undefined constant "' DELIMITED BY SIZE
+            fqn(1:l) DELIMITED BY SIZE '"' DELIMITED BY SIZE
+            INTO msg WITH POINTER ex-ptr
+        COMPUTE ex-ml = ex-ptr - 1
+        MOVE "Error" TO ex-nm
+        CALL "exc_lookup" USING ex-nm ex-idx
+        IF ex-idx = 0 MOVE 3 TO ex-idx END-IF
+        ADD CLS-EXC0 TO ex-idx
+        CALL "str_make" USING msg ex-ml ex-cell
+        CALL "exc_new" USING ex-idx ex-cell ex-code ex-h
+        CALL "vm_throw" USING ex-h
+        GOBACK
     END-IF
     GOBACK.
 END PROGRAM vm_const.

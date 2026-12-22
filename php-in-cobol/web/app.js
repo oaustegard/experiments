@@ -9,7 +9,7 @@ import htm from "htm";
 import { EXAMPLES } from "./examples.js";
 
 const html = htm.bind(h);
-const BUILD = "2026-12-22-ea536b4";
+const BUILD = "2026-12-22-38204f6";
 const TIMEOUT_MS = 20000;
 const MAX_REDIRECTS = 10;
 const REASONS = {

@@ -355,6 +355,8 @@ COPY "state.cpy".
 01 l    BINARY-LONG.
 01 p    BINARY-LONG.
 01 buf  PIC X(256).
+01 kw   PIC X(8).
+01 dmsg PIC X(128).
 01 e1.
    05 e1-t BINARY-LONG.
    05 e1-h BINARY-LONG.
@@ -389,7 +391,33 @@ PROCEDURE DIVISION USING p-val p-flag p-name.
         WHEN T-UOBJ MOVE uo-cls(e1-h) TO cls
         WHEN T-STRING
             MOVE e1-i TO l
-            CALL "cls_findk" USING e1-h l cls
+            *> self/parent/static in a callable: deprecated, resolved in scope
+            MOVE SPACES TO kw
+            IF l >= 4 AND l <= 6
+                MOVE FUNCTION LOWER-CASE(g-heap(e1-h:l)) TO kw(1:l)
+            END-IF
+            IF kw = "self" OR kw = "parent" OR kw = "static"
+                *> no class to resolve to means not callable, not an Error;
+                *> the deprecation is only reported when the keyword resolves
+                MOVE 0 TO cls
+                EVALUATE kw
+                    WHEN "self" MOVE fr-class(g-fp) TO cls
+                    WHEN "static" MOVE fr-static(g-fp) TO cls
+                    WHEN "parent"
+                        IF fr-class(g-fp) NOT = 0
+                            MOVE uc-parent(fr-class(g-fp)) TO cls
+                        END-IF
+                END-EVALUATE
+                IF cls NOT = 0
+                    MOVE SPACES TO dmsg
+                    STRING 'Use of "' DELIMITED BY SIZE kw DELIMITED BY SPACE
+                        '" in callables is deprecated\' DELIMITED BY SIZE INTO dmsg
+                    CALL "rt_deprecated" USING dmsg
+                    IF g-halt NOT = 0 GOBACK END-IF
+                END-IF
+            ELSE
+                CALL "cls_findk" USING e1-h l cls
+            END-IF
         WHEN OTHER GOBACK
     END-EVALUATE
     IF cls = 0 GOBACK END-IF
@@ -401,6 +429,10 @@ PROCEDURE DIVISION USING p-val p-flag p-name.
     ELSE
         IF FUNCTION MOD(mm-flags(mm), 2) = 1 OR fr-class(g-fp) = mm-cls(mm)
             MOVE 1 TO p-flag
+        END-IF
+        *> an abstract method has no body to call
+        IF FUNCTION MOD(FUNCTION INTEGER(mm-flags(mm) / MF-ABSTRACT), 2) = 1
+            MOVE 0 TO p-flag
         END-IF
     END-IF
     IF p-flag = 1
@@ -482,7 +514,9 @@ COPY "cell.cpy" REPLACING ==:X:== BY ==nm==.
 PROCEDURE DIVISION USING nm p-sep p-flag.
     MOVE 0 TO p-flag
     CALL "cls_findk" USING nm-h p-sep cls
+    *> a trait is not a class: its constants are not visible as Trait::NAME
     IF cls = 0 GOBACK END-IF
+    IF uc-kind(cls) = CK-TRAIT GOBACK END-IF
     COMPUTE o = nm-h + p-sep + 2
     COMPUTE l = nm-i - p-sep - 2
     CALL "tab_get" USING uc-consts(cls) o l cc
@@ -542,3 +576,62 @@ PROCEDURE DIVISION.
     END-IF
     GOBACK.
 END PROGRAM vm_unpack.
+
+*> vm_warn_unpack pos h: the array h came from a Traversable unpacked into
+*> the pending call; warn for each element at a by-reference position
+*> (it is passed by value). pos = argument number of the first element.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. vm_warn_unpack IS RECURSIVE.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY "defs.cpy".
+COPY "state.cpy".
+01 i     BINARY-LONG.
+01 slot  BINARY-LONG.
+01 argp   BINARY-LONG.
+01 n     BINARY-LONG.
+01 k     BINARY-LONG.
+01 flag  BINARY-LONG.
+01 pe    PIC Z(8)9.
+01 msg   PIC X(4096).
+LINKAGE SECTION.
+01 p-va BINARY-LONG.
+01 p-h  BINARY-LONG.
+PROCEDURE DIVISION USING p-va p-h.
+    *> the arguments already pushed, from the pending call base: exact even
+    *> after an earlier spread of unknown length
+    COMPUTE argp = g-sp - cl-base(g-ncl) + 1
+    PERFORM VARYING i FROM 0 BY 1 UNTIL i >= a-used(p-h) OR g-halt NOT = 0
+        COMPUTE slot = a-base(p-h) + i
+        IF e-kt(slot) NOT = 0
+            MOVE 0 TO flag
+            IF argp >= 1 AND argp <= 31
+                COMPUTE n = 2 ** (argp - 1)
+                DIVIDE cl-refmask(g-ncl) BY n GIVING k
+                DIVIDE k BY 2 GIVING k REMAINDER flag
+            END-IF
+            IF flag = 1
+                MOVE argp TO pe
+                MOVE SPACES TO msg
+                IF cl-kind(g-ncl) = 1
+                    STRING "Cannot pass by-reference argument " DELIMITED BY SIZE
+                        FUNCTION TRIM(pe) DELIMITED BY SIZE
+                        " of " DELIMITED BY SIZE
+                        FUNCTION TRIM(fn-name(cl-func(g-ncl))) DELIMITED BY SIZE
+                        "() by unpacking a Traversable, passing by-value instead\"
+                        DELIMITED BY SIZE INTO msg
+                ELSE
+                    STRING "Cannot pass by-reference argument " DELIMITED BY SIZE
+                        FUNCTION TRIM(pe) DELIMITED BY SIZE
+                        " of " DELIMITED BY SIZE
+                        FUNCTION TRIM(cl-name(g-ncl)) DELIMITED BY SIZE
+                        "() by unpacking a Traversable, passing by-value instead\"
+                        DELIMITED BY SIZE INTO msg
+                END-IF
+                CALL "rt_warn" USING msg
+            END-IF
+            ADD 1 TO argp
+        END-IF
+    END-PERFORM
+    GOBACK.
+END PROGRAM vm_warn_unpack.

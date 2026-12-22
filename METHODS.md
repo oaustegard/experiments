@@ -4185,6 +4185,9 @@ the judging cost. (`model-router/RESULTS.md` round 4)
 
 Also `cobc -fno-computed-goto`, since wasm has no computed goto.
 
+A `CALL` that passes fewer arguments than the program declares runs natively and traps in wasm. Pass `OMITTED` for each
+missing one, and read the `wasm-ld: function signature mismatch` warning: each is a crash waiting for that path.
+
 Two more traps in GnuCOBOL 3.1.2 and emscripten show up once a program touches files:
 
 - The `CBL_` file routines (`CBL_CREATE_DIR`, `CBL_CHANGE_DIR`, `CBL_DELETE_FILE`) turn a one-character path into an

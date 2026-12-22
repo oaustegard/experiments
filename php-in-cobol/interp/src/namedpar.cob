@@ -65,6 +65,38 @@ PROCEDURE DIVISION USING fname pidx pname pnl pdef pdl pok.
                 MOVE 5 TO pnl
                 MOVE 1 TO pok
             END-IF
+        WHEN "array_unique"
+            EVALUATE pidx
+                WHEN 1
+                    MOVE "array" TO pname
+                    MOVE 5 TO pnl
+                    MOVE 1 TO pok
+                WHEN 2
+                    MOVE "flags" TO pname
+                    MOVE 5 TO pnl
+                    MOVE "2" TO pdef
+                    MOVE 1 TO pdl
+                    MOVE 1 TO pok
+            END-EVALUATE
+        WHEN "ob_start"
+            EVALUATE pidx
+                WHEN 1
+                    MOVE "callback" TO pname
+                    MOVE 8 TO pnl
+                    MOVE 1 TO pok
+                WHEN 2
+                    MOVE "chunk_size" TO pname
+                    MOVE 10 TO pnl
+                    MOVE "0" TO pdef
+                    MOVE 1 TO pdl
+                    MOVE 1 TO pok
+                WHEN 3
+                    MOVE "flags" TO pname
+                    MOVE 5 TO pnl
+                    MOVE "112" TO pdef
+                    MOVE 3 TO pdl
+                    MOVE 1 TO pok
+            END-EVALUATE
     END-EVALUATE
     GOBACK.
 END PROGRAM np_lookup.

@@ -20,7 +20,7 @@ PROCEDURE DIVISION USING BI-CALL.
     CALL "cls_init"
     CALL "arr_alloc" USING h
     PERFORM VARYING i FROM 1 BY 1 UNTIL i > g-nucls
-        IF uc-kind(i) = CK-CLASS AND uc-decl(i) = 1 AND uc-nlen(i) > 0
+        IF (uc-kind(i) = CK-CLASS OR uc-kind(i) = CK-ALIAS) AND uc-decl(i) = 1 AND uc-nlen(i) > 0
             MOVE SPACES TO nm
             MOVE uc-name(i)(1:uc-nlen(i)) TO nm(1:uc-nlen(i))
             CALL "str_make" USING nm uc-nlen(i) v

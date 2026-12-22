@@ -25,6 +25,7 @@
    05 g-halt      BINARY-LONG.
    05 g-exit      BINARY-LONG.
    05 g-silence   BINARY-LONG.
+   05 g-deprsil   BINARY-LONG.    *> 1 when error_reporting clears E_DEPRECATED (8192)
    05 g-retbox   BINARY-LONG.    *> box of the last by-reference return (0 none)
    05 g-oblvl     BINARY-LONG.
    05 g-obtop     BINARY-LONG.
@@ -47,6 +48,8 @@
    05 g-brerr-tok BINARY-LONG.   *> token index of the first bracket error (0 none)
    05 g-yielded   BINARY-LONG.   *> parser: the body being parsed has a yield
    05 g-curcls    BINARY-LONG.   *> parser: class whose body is being parsed
+   05 g-nsname    PIC X(120).    *> parser: current namespace name (as written)
+   05 g-nsnlen    BINARY-LONG.   *> parser: its length, 0 for the global namespace
    05 g-kscr      BINARY-LONG.   *> 64 bytes of heap for lookup keys (cls_init)
    05 g-rthis     BINARY-LONG.   *> set by vm_resolve: $this,
    05 g-rscope    BINARY-LONG.   *> class scope,
@@ -68,6 +71,7 @@
       10 tk-off  BINARY-LONG.     *> text in g-heap
       10 tk-len  BINARY-LONG.
       10 tk-line BINARY-LONG.
+      10 tk-fq   BINARY-LONG.    *> name written with a namespace qualifier
 
 *> ---- AST ----------------------------------------------------------------
 01 g-nodes EXTERNAL.
@@ -80,6 +84,7 @@
       10 n-next BINARY-LONG.      *> next sibling in a list
       10 n-line BINARY-LONG.
       10 n-v    BINARY-LONG.      *> operator / flags / constant index
+      10 n-ns   BINARY-LONG.      *> 1 on an N-PROP/N-METHOD made by ?->
 
 *> ---- bytecode -----------------------------------------------------------
 01 g-codes EXTERNAL.
@@ -152,10 +157,17 @@
       10 fn-flags   BINARY-LONG.  *> 1 declared, 2 closure, 4 arrow
       10 fn-rstr    BINARY-LONG.  *> 1 when the return type is exactly "string"
       10 fn-rtyp    BINARY-LONG.  *> 1 declared non-void return type, 2 if it allows null
+      10 fn-rtoff  BINARY-LONG.  *> return type int, float or bool: its name in g-heap
+      10 fn-rtlen  BINARY-LONG.  *> (0 when the return type is not one of these)
       10 fn-cls     BINARY-LONG.  *> class it is written in (0 none)
       10 fn-this    BINARY-LONG.  *> local slot of $this (0 not used)
       10 fn-static  BINARY-LONG.  *> 1 for a static closure
       10 fn-gen     BINARY-LONG.  *> 1 when the body contains yield
+      10 fn-rgbad  BINARY-LONG.  *> 1 when the return type is not a supertype of Generator
+      10 fn-rgoff  BINARY-LONG.  *> that return type's source text in g-heap
+      10 fn-rglen  BINARY-LONG.
+      10 fn-rtxo   BINARY-LONG.  *> declared return type text in g-heap (any type)
+      10 fn-rtxl   BINARY-LONG.  *> (0 when there is no return type)
 01 g-varnames EXTERNAL.
    05 g-vn OCCURS 100000 TIMES.
       10 vn-off BINARY-LONG.
@@ -196,6 +208,22 @@
       10 cl-mgh     BINARY-LONG.  *> __call forwarding: called name (heap)
       10 cl-mgl     BINARY-LONG.  *> its length, -1 when not forwarding
 
+*> ---- named arguments ------------------------------------------------------
+*> A call with named arguments: DOCALL a = argument count, b = ng-base. Entry
+*> ng-base + j - 1 is the name constant of argument j (0: positional). The
+*> bytecode's name table is filled at compile time; g-nmsite hands ng-base
+*> from DOCALL to vm_invoke, which binds the names (vm_bind_named).
+01 g-named EXTERNAL.
+   05 g-nmn      BINARY-LONG.    *> entries used
+   05 ng-ent     BINARY-LONG OCCURS 100000 TIMES.
+*> g-spn: for each value stack slot filled by a spread (vm_send_spread) whose
+*> key was a string, the constant of that key (0 none). vm_invoke turns them
+*> into the call's named-argument site, and clears them.
+01 g-spn EXTERNAL.
+   05 spn-ent BINARY-LONG OCCURS 1000000 TIMES.
+01 g-nmsite EXTERNAL BINARY-LONG.
+01 g-nmarr  EXTERNAL BINARY-LONG.  *> the variadic array vm_bind_named built (0 none)
+
 *> ---- closures and static variables --------------------------------------
 01 g-closures EXTERNAL.
    05 g-clos OCCURS 100000 TIMES.
@@ -205,7 +233,11 @@
       10 co-scope BINARY-LONG.    *> class scope
       10 co-stat BINARY-LONG.   *> static:: class
 01 g-statics EXTERNAL.
-   05 g-stat BINARY-LONG OCCURS 20000 TIMES.   *> box index, 0 = not initialised
+   05 g-nstc BINARY-LONG.                       *> entries used in g-stc
+   05 g-stc OCCURS 200000 TIMES.                *> one static variable per (class scope, declaration)
+      10 stc-cls BINARY-LONG.                   *> class scope (fr-class), 0 outside a class
+      10 stc-n   BINARY-LONG.                   *> static declaration number (g-nstat)
+      10 stc-box BINARY-LONG.                   *> box index, 0 = not initialised
 
 *> ---- output buffering ----------------------------------------------------
 01 g-ob        PIC X(33554432) EXTERNAL.
@@ -229,6 +261,22 @@
 01 g-errh-st EXTERNAL.
    05 g-errh-on   BINARY-LONG.    *> 1 when a handler is set
    05 g-errh-busy BINARY-LONG.    *> 1 while the handler runs
+*> previous handlers for restore_error_handler: a stack of (type, h, i, on)
+01 g-errh-stk EXTERNAL.
+   05 g-errh-sp   BINARY-LONG.
+   05 g-errh-ent OCCURS 64 TIMES.
+      10 g-errh-et BINARY-LONG.
+      10 g-errh-eh BINARY-LONG.
+      10 g-errh-ei BINARY-DOUBLE SIGNED.
+      10 g-errh-eo BINARY-LONG.
+*> previous exception handlers for restore_exception_handler: (type, h, i, set)
+01 g-exhs-stk EXTERNAL.
+   05 g-exhs-sp   BINARY-LONG.
+   05 g-exhs-ent OCCURS 64 TIMES.
+      10 g-exhs-et BINARY-LONG.
+      10 g-exhs-eh BINARY-LONG.
+      10 g-exhs-ei BINARY-DOUBLE SIGNED.
+      10 g-exhs-eo BINARY-LONG.
 
 *> ---- reference holders (var_dump "&"): scan marks, see src/refs.cob ---------
 01 g-marks EXTERNAL.
@@ -256,6 +304,7 @@
       10 uc-pname BINARY-LONG.    *> parent name (const index), 0 none
       10 uc-ilist BINARY-LONG.    *> implements / interface extends: N-ITEM chain
       10 uc-tlist BINARY-LONG.    *> use Trait: N-ITEM chain
+      10 uc-alist BINARY-LONG.    *> use Trait { ... } rules: N-ITEM chain (n-v 1 insteadof, 2 as)
       10 uc-mfirst BINARY-LONG.   *> own members: lists in g-mm, g-pp, g-cc
       10 uc-mlast BINARY-LONG.
       10 uc-pfirst BINARY-LONG.
@@ -278,6 +327,8 @@
       10 uc-call  BINARY-LONG.
       10 uc-scall BINARY-LONG.
       10 uc-tostr BINARY-LONG.
+      10 uc-fname PIC X(120).    *> namespace-qualified name (for __CLASS__)
+      10 uc-fnlen BINARY-LONG.   *> its length, 0 when no namespace
 01 g-members EXTERNAL.
    05 g-nmm BINARY-LONG.
    05 g-mm OCCURS 4000 TIMES.    *> methods
@@ -312,6 +363,8 @@
       10 cc-h     BINARY-LONG.
       10 cc-l     BINARY-LONG.
       10 cc-state BINARY-LONG.    *> 1 while its expression is being evaluated
+      10 cc-th    BINARY-LONG.    *> declared type (string in g-heap), 0 when none
+      10 cc-tl    BINARY-LONG.
       10 cc-val.
          15 cc-t  BINARY-LONG.
          15 cc-vh BINARY-LONG.
@@ -385,6 +438,9 @@
 *> converted to a string; -1 is the shortest round trip. main.cob sets 14.
 01 g-prec BINARY-LONG EXTERNAL.
 
+*> ---- gc_enable / gc_disable: 1 while the collector is on (zend.enable_gc). main.cob sets 1.
+01 g-gcon BINARY-LONG EXTERNAL.
+
 *> ---- __HALT_COMPILER (lex.cob): the script's data after it ------------------
 01 g-hc EXTERNAL.
    05 g-hc-set BINARY-LONG.       *> 1 when __HALT_COMPILER(); was lexed
@@ -403,3 +459,12 @@
       10 sm-write BINARY-LONG.    *> 1 for a write stream (fopen w/a): writes append to the file
       10 sm-ph    BINARY-LONG.     *> write stream: heap offset of the file path
       10 sm-plen  BINARY-LONG.     *> write stream: length of the file path
+      10 sm-obj   BINARY-LONG.     *> user stream (stream_wrapper_register): object handle, 0 for a file
+
+*> ---- user stream wrappers (stream_wrapper_register): scheme -> class name --
+01 g-wregs EXTERNAL.
+   05 g-nwrap BINARY-LONG.        *> registered wrappers
+   05 g-wrap OCCURS 16 TIMES.
+      10 wreg-nlen BINARY-LONG.   *> length of the scheme name
+      10 wreg-name PIC X(32).     *> scheme name, without "://"
+      10 wreg-cls  PIC X(48).     *> class name of the wrapper

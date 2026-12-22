@@ -387,6 +387,8 @@ COPY "cell.cpy" REPLACING ==:X:== BY ==hres==.
 LINKAGE SECTION.
 01 msg PIC X(4096).
 PROCEDURE DIVISION USING msg.
+    *> nothing is reported once the run has halted (an uncaught exception)
+    IF g-halt NOT = 0 GOBACK END-IF
     IF g-errh-on = 1 AND g-errh-busy = 0
         *> call the user error handler (E_WARNING, message, file, line)
         MOVE 0 TO ml
@@ -417,15 +419,48 @@ PROCEDURE DIVISION USING msg.
 END PROGRAM rt_warn.
 
 IDENTIFICATION DIVISION.
-PROGRAM-ID. rt_deprecated.
+PROGRAM-ID. rt_deprecated IS RECURSIVE.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY "defs.cpy".
 COPY "state.cpy".
+LOCAL-STORAGE SECTION.
+COPY "cell.cpy" REPLACING ==:X:== BY ==hres==.
+01 hargs.
+   05 ha OCCURS 4 TIMES.
+      10 ha-t BINARY-LONG.
+      10 ha-h BINARY-LONG.
+      10 ha-i BINARY-DOUBLE SIGNED.
+01 ml BINARY-LONG.
+01 nargs BINARY-LONG.
 LINKAGE SECTION.
 01 msg PIC X(4096).
 PROCEDURE DIVISION USING msg.
-    IF g-silence = 0
+    IF g-halt NOT = 0 GOBACK END-IF
+    *> a user error handler gets E_DEPRECATED (8) first; a non-false result stops the message
+    IF g-errh-on = 1 AND g-errh-busy = 0
+        MOVE 0 TO ml
+        PERFORM UNTIL ml >= 4000 OR msg(ml + 1:1) = "\"
+            ADD 1 TO ml
+        END-PERFORM
+        MOVE T-INT TO ha-t(1)
+        MOVE 0 TO ha-h(1)
+        MOVE 8 TO ha-i(1)
+        MOVE T-STRING TO ha-t(2)
+        CALL "str_make" USING msg ml ha(2)
+        MOVE T-STRING TO ha-t(3)
+        CALL "str_make" USING g-filepath g-filelen ha(3)
+        MOVE T-INT TO ha-t(4)
+        MOVE 0 TO ha-h(4)
+        MOVE g-line TO ha-i(4)
+        MOVE 4 TO nargs
+        MOVE 1 TO g-errh-busy
+        CALL "vm_call" USING g-errh nargs hargs hres
+        MOVE 0 TO g-errh-busy
+        IF g-halt NOT = 0 GOBACK END-IF
+        IF hres-t NOT = T-FALSE GOBACK END-IF
+    END-IF
+    IF g-silence = 0 AND g-deprsil = 0
         CALL "rt_message" USING "Deprecated\" msg g-line
     END-IF
     GOBACK.
