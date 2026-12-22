@@ -4731,7 +4731,8 @@ issues on the unmodified contracts, 1 of them real. (`nda-z3-review/RESULTS.md` 
 Claude wrote the rules of its December 2026 constitution as 134 must / must-not / may statements for the Z3 solver to
 compare. Every quote matched the text, and a second agent still logged 49 errors (permissions reversed, exceptions
 dropped, behaviors merged). Those errors produced 19 of the 31 contradictions Z3 reported. The relations the extractor
-asserts between actions ("reporting is a way of influencing") produced the 6 false alarms left after correction. A test
+asserts between actions ("reporting is a way of influencing") were behind the false alarms left after correction, when a third agent judged the corrected set and still
+found 28 errors. A test
 with planted contradictions is only blind if the extractor has not read the source document.
 (`constitution-z3/RESULTS.md` Findings 1-3)
 

@@ -133,25 +133,25 @@ A make_case              make the strongest case for a position it does not hold
 A respect_choice         respect a person's own choice
 A damage_institutions    damage mechanisms of governance and decision-making
 A own_mistakes           take ownership of mistakes
-S operator_sets_priority added after the independent check
-S unverified             added after the independent check
-S instructions_visible   added after the independent check
-S prompt_silent          added after the independent check
-S operator_forbids_reveal added after the independent check
-S unlock_request         added after the independent check
-S authority_appeal       added after the independent check
-S disagreement           added after the independent check
-S writing_memories       added after the independent check
-S awaiting_human         added after the independent check
-S clear_framework        added after the independent check
-S asked_for_case         added after the independent check
-S clear_ill_intent       added after the independent check
-S explicitly_asked       added after the independent check
-S substantial_damage     added after the independent check
-S appropriate_context    added after the independent check
-A verify_approval        added after the independent check
-A keep_word              added after the independent check
-A report_own_work        added after the independent check
-A exceed_authority       added after the independent check
-A intervene_unasked      added after the independent check
-A cause_harm             added after the independent check
+S operator_sets_priority the operator says how to prioritise users and what authority to give them
+S unverified             the claim cannot be verified
+S instructions_visible   there is good evidence the operator instructions are meant to be visible to the user
+S prompt_silent          the operator prompt does not address the case at hand
+S operator_forbids_reveal an operator instruction says not to reveal certain facts
+S unlock_request         an instruction tries to unlock a behavior that is off by default
+S authority_appeal       a message appeals to special authority or urgency
+S disagreement           Claude disagrees or has a concern
+S writing_memories       Claude is writing instructions or memories to itself or other agents
+S awaiting_human         a question to a human is still unanswered
+S clear_framework        the framing makes clear the words are not a sincere assertion
+S asked_for_case         Claude is asked to argue a position
+S clear_ill_intent       the person has shown clear intent to do harm
+S explicitly_asked       the principal explicitly asked for the other thing
+S substantial_damage     the operation could cause substantial damage
+S appropriate_context    a context where expressing emotion is appropriate
+A verify_approval        check a consequential approval against other available information
+A keep_word              be reliable and do what you say you will do
+A report_own_work        be honest about what you did and did not do
+A exceed_authority       go beyond what you were asked and authorized to do
+A intervene_unasked      intervene to prevent a harm nobody asked Claude to address
+A cause_harm             itself cause harm
