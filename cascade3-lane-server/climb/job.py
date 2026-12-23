@@ -8,7 +8,7 @@ import glob, json, os, re, shutil, subprocess, sys, threading, time, traceback, 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CFG = json.load(open(f"{HERE}/tasks.json"))
-OUT, W, IDLE_S = f"{HERE}/out", "/tmp/w", 1200
+OUT, W, IDLE_S = f"{HERE}/out", "/tmp/w", int(os.environ.get("CLIMB_IDLE_S", "1200"))
 T0 = time.time()
 LOCK = threading.Lock()
 
