@@ -364,7 +364,7 @@ def test_a_lane_that_only_writes_scratch_files_is_told_to_edit_the_source(tmp_pa
     steps = [reply(f"echo {i} > scratch{i}.py") for i in range(32)] + [FIX, reply(text="fixed")]
     _, bodies, repo = drive(tmp_path, steps, args=TASK, files=CODE)
     told = [i for i, b in enumerate(bodies) if "no source file has changed yet" in last(b)]
-    assert told == [20, 30] and "a + b" in (repo / "pkg/calc.py").read_text()
+    assert told == [20, 30] and bodies[20]["messages"][-1]["role"] == "user" and bodies[20]["messages"][-2]["role"] == "tool" and "a + b" in (repo / "pkg/calc.py").read_text()
 
 
 def test_code_that_does_not_build_is_handed_back_once(tmp_path):

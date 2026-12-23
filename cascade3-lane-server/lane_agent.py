@@ -80,9 +80,9 @@ CHECKS_SAY, CHECKS_WARN, CHECKS_STOP = 2, 5, 9
 # Steps without a change to a source file. Of 20 lanes on fresh bugs, the 17 right ones made their first such change at step 25 or
 # earlier; the wrong ones at step 24, at step 32 and never.
 EDIT_SAY, EDIT_AGAIN = 20, 10
-EDIT_NOW = """
-<warning>{n} steps and no source file has changed yet; scratch files and tests do not count. Make your best change to the source \
-now with Edit, then test it. A wrong first change can be corrected.</warning>"""
+# It goes in a message of its own: added to a tool result, a lane took it for output of its own script.
+EDIT_NOW = """{n} steps and no source file has changed yet; scratch files and tests do not count. Make your best change to the source \
+now with Edit, then test it. A wrong first change can be corrected."""
 FIRST_TRY, SECOND_TRY_S = 0.6, int(os.environ.get("LANE_AGENT_SECOND_TRY_S", "150"))      # the first try's share of the time; a second one needs at least this many seconds
 AGAIN = """
 
@@ -797,6 +797,7 @@ def work(a, tools, allowed, plan, step, top, reads, gate, start, note="", best=N
             emit("tool_execution_end", toolCallId=i, toolName=name, isError=bad, result={"content": [{"type": "text", "text": body}]})
             results.append({"role": "tool", "tool_call_id": i, "content": body})
         emit("turn_end")
+        nudge = []
         say = None      # what to answer a reply that made no call, or a submission that is not accepted
         if not calls:
             if a.tools != "all" or misses or (source_changed() if a.task else tree() != start):
@@ -816,7 +817,7 @@ def work(a, tools, allowed, plan, step, top, reads, gate, start, note="", best=N
                 idle = 0 if a.tools != "all" or not a.task or source_changed() else idle + 1
                 if idle >= EDIT_SAY and (idle - EDIT_SAY) % EDIT_AGAIN == 0:
                     hard = True
-                    results[-1]["content"] += EDIT_NOW.replace("{n}", str(idle))
+                    nudge = [{"role": "user", "content": EDIT_NOW.replace("{n}", str(idle))}]
                 # a build may rewrite a list of authors or a lock file: only changed code is work that can be finished
                 if a.tools == "all" and state != start and (gate.ok or not gate.command) and code_changed():
                     if checks >= CHECKS_STOP:
@@ -849,7 +850,7 @@ def work(a, tools, allowed, plan, step, top, reads, gate, start, note="", best=N
             return submitted or last, "", "pass" if gate.command and not gate.soft else "none"
         if say and results:
             results[-1]["content"] = say
-        messages += results or [{"role": "user", "content": say}]
+        messages += (results or [{"role": "user", "content": say}]) + nudge
         if used > CONTEXT - 12000:
             return last, "the conversation filled the context window", "fail"
     return last, f"{MAX_STEPS} steps used", "fail"
