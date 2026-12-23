@@ -2,11 +2,12 @@
  "all": {
   "places": 12,
   "rides": 36,
-  "km": 15.8,
-  "outside_m": 0.64,
-  "falls": 1,
-  "top_kmh": 66,
-  "farthest_start_m": 996
+  "km": 16.0,
+  "outside_m": 2.4,
+  "falls": 3,
+  "top_kmh": 67,
+  "farthest_start_m": 996,
+  "longest_stand_s": 3.2
  },
  "vagen": {
   "kind": "road",
@@ -14,42 +15,42 @@
   "z": 23.1,
   "start_outside_m": 0,
   "straight": {
-   "m": 361,
-   "top_kmh": 34,
+   "m": 359,
+   "top_kmh": 35,
    "still_s": 1.3,
-   "jump_m": 0,
+   "jump_m": 0.1,
    "outside_m": 0.5,
    "over_1_m": "0%",
    "worst_at": [
-    -241.9,
-    -16.6,
-    21.2
+    -241.5,
+    -17,
+    21.4
    ]
   },
   "steer": {
-   "m": 460,
-   "top_kmh": 63,
-   "still_s": 0,
-   "jump_m": 0.2,
+   "m": 329,
+   "top_kmh": 34,
+   "still_s": 1.1,
+   "jump_m": 0.1,
    "outside_m": 0.5,
    "over_1_m": "0%",
    "worst_at": [
-    -229.9,
-    122.2,
-    2.6
+    -244.9,
+    -14.8,
+    21
    ]
   },
   "drag": {
-   "m": 450,
-   "top_kmh": 41,
-   "still_s": 0,
-   "jump_m": 0,
+   "m": 347,
+   "top_kmh": 36,
+   "still_s": 0.6,
+   "jump_m": 0.1,
    "outside_m": 0.5,
    "over_1_m": "0%",
    "worst_at": [
-    -217,
-    136.2,
-    2
+    -247.6,
+    -14.3,
+    21.4
    ]
   }
  },
@@ -68,29 +69,29 @@
    "worst_at": null
   },
   "steer": {
-   "m": 406,
+   "m": 402,
    "top_kmh": 43,
-   "still_s": 0.3,
+   "still_s": 0,
    "jump_m": 0.1,
    "outside_m": 0.5,
    "over_1_m": "0%",
    "worst_at": [
-    -106,
-    750.6,
+    -107.3,
+    730.6,
     2.3
    ]
   },
   "drag": {
-   "m": 366,
-   "top_kmh": 33,
-   "still_s": 1,
-   "jump_m": 0.1,
+   "m": 422,
+   "top_kmh": 35,
+   "still_s": 0,
+   "jump_m": 0,
    "outside_m": 0.5,
    "over_1_m": "0%",
    "worst_at": [
-    -241.3,
-    805,
-    1.9
+    91.4,
+    862.4,
+    2.6
    ]
   }
  },
@@ -113,74 +114,74 @@
    ]
   },
   "steer": {
-   "m": 340,
+   "m": 343,
    "top_kmh": 48,
    "still_s": 1.4,
    "jump_m": 0.1,
    "outside_m": 0.5,
    "over_1_m": "0%",
    "worst_at": [
-    117.1,
-    600.9,
-    20.4
+    138.7,
+    570.3,
+    18.5
    ]
   },
   "drag": {
-   "m": 372,
-   "top_kmh": 39,
-   "still_s": 1.3,
-   "jump_m": 0.1,
+   "m": 282,
+   "top_kmh": 34,
+   "still_s": 1.1,
+   "jump_m": 2,
    "outside_m": 0.5,
    "over_1_m": "0%",
    "worst_at": [
-    97.7,
-    603.5,
-    20.7
+    19.4,
+    640.5,
+    22.7
    ]
   }
  },
  "floyen": {
   "kind": "road",
   "start_m_from_view": 78,
-  "z": 323.7,
+  "z": 323.5,
   "start_outside_m": 0,
   "straight": {
-   "m": 603,
-   "top_kmh": 66,
+   "m": 599,
+   "top_kmh": 67,
    "still_s": 0.2,
    "jump_m": 0,
    "outside_m": 0.5,
    "over_1_m": "0%",
    "worst_at": [
-    946.6,
-    246.1,
-    297.2
+    971.3,
+    285.7,
+    303.1
    ]
   },
   "steer": {
-   "m": 280,
-   "top_kmh": 28,
-   "still_s": 0.5,
-   "jump_m": 0,
+   "m": 240,
+   "top_kmh": 26,
+   "still_s": 0.6,
+   "jump_m": 0.1,
    "outside_m": 0.5,
    "over_1_m": "0%",
    "worst_at": [
-    1147.8,
-    210.5,
-    320
+    1168.5,
+    187.9,
+    321.6
    ]
   },
   "drag": {
-   "m": 276,
+   "m": 273,
    "top_kmh": 25,
    "still_s": 0,
    "jump_m": 0,
    "outside_m": 0.5,
    "over_1_m": "0%",
    "worst_at": [
-    1448.8,
-    18,
-    349.5
+    1265.3,
+    118.3,
+    326.9
    ]
   }
  },
@@ -203,36 +204,36 @@
    ]
   },
   "steer": {
-   "m": 434,
+   "m": 440,
    "top_kmh": 53,
-   "still_s": 3.5,
-   "jump_m": 3.1,
-   "outside_m": 0.61,
+   "still_s": 3.2,
+   "jump_m": 6,
+   "outside_m": 0.58,
    "over_1_m": "0%",
    "worst_at": [
-    2655.5,
-    -3338.8,
-    117.8
+    2671.6,
+    -3306.5,
+    120.7
    ]
   },
   "drag": {
-   "m": 169,
-   "top_kmh": 24,
-   "still_s": 7.3,
-   "jump_m": 0.3,
+   "m": 257,
+   "top_kmh": 28,
+   "still_s": 0.5,
+   "jump_m": 0,
    "outside_m": 0.54,
    "over_1_m": "0%",
    "worst_at": [
-    2666.4,
-    -3356.2,
-    117.3
+    2794.9,
+    -3407.1,
+    139.8
    ]
   }
  },
  "sandviken": {
   "kind": "road",
   "start_m_from_view": 604,
-  "z": 2.9,
+  "z": 3,
   "start_outside_m": 0,
   "straight": {
    "m": 635,
@@ -244,74 +245,74 @@
    "worst_at": null
   },
   "steer": {
-   "m": 495,
+   "m": 458,
    "top_kmh": 45,
-   "still_s": 0,
-   "jump_m": 0,
-   "outside_m": 0.5,
-   "over_1_m": "0%",
-   "worst_at": [
-    6.9,
-    752.1,
-    2.1
-   ]
-  },
-  "drag": {
-   "m": 397,
-   "top_kmh": 37,
-   "still_s": 0.3,
+   "still_s": 0.5,
    "jump_m": 0.1,
    "outside_m": 0.5,
    "over_1_m": "0%",
    "worst_at": [
-    -202.2,
-    684,
-    2.3
+    -118.4,
+    736.8,
+    2.2
+   ]
+  },
+  "drag": {
+   "m": 417,
+   "top_kmh": 37,
+   "still_s": 0,
+   "jump_m": 0.1,
+   "outside_m": 0.5,
+   "over_1_m": "0%",
+   "worst_at": [
+    -106.7,
+    753.8,
+    2.1
    ]
   }
  },
  "nordhordlandsbrua": {
   "kind": "road",
-  "start_m_from_view": 261,
-  "z": 19.2,
+  "start_m_from_view": 278,
+  "z": 19.4,
   "start_outside_m": 0,
   "straight": {
-   "m": 548,
-   "top_kmh": 54,
+   "m": 630,
+   "top_kmh": 57,
    "still_s": 0.2,
    "jump_m": 0,
-   "outside_m": 0.53,
+   "outside_m": 0.24,
    "over_1_m": "0%",
    "worst_at": [
-    -1463.9,
-    13800.7,
-    16.7
+    -1461.3,
+    13800.3,
+    16.4
    ]
   },
   "steer": {
-   "m": 498,
-   "top_kmh": 53,
-   "still_s": 0.5,
+   "m": 441,
+   "top_kmh": 43,
+   "still_s": 0.6,
    "jump_m": 0.1,
-   "outside_m": 0.57,
-   "over_1_m": "0%",
+   "outside_m": 2.4,
+   "over_1_m": "0.9%",
    "worst_at": [
-    -1026.6,
-    13619.4,
-    15.5
+    -1024.6,
+    13605.9,
+    17
    ]
   },
   "drag": {
-   "m": 341,
-   "top_kmh": 36,
-   "still_s": 0,
-   "jump_m": 0,
-   "outside_m": 0.54,
+   "m": 369,
+   "top_kmh": 41,
+   "still_s": 1.1,
+   "jump_m": 4.7,
+   "outside_m": 0.58,
    "over_1_m": "0%",
    "worst_at": [
-    -901.5,
-    13790.9,
-    21.1
+    -922,
+    13768.1,
+    20.1
    ]
   }
  },
@@ -330,22 +331,38 @@
    "worst_at": null
   },
   "steer": {
-   "m": 261,
-   "top_kmh": 44,
-   "still_s": 6.6,
-   "jump_m": 0,
-   "outside_m": 0,
+   "m": 557,
+   "fell": [
+    [
+     "You landed too hard.",
+     -2597.9,
+     15522,
+     8.7
+    ]
+   ],
+   "top_kmh": 43,
+   "still_s": 2.5,
+   "jump_m": 4.5,
+   "outside_m": 0.99,
    "over_1_m": "0%",
-   "worst_at": null
+   "worst_at": [
+    -2598.4,
+    15521.9,
+    10.6
+   ]
   },
   "drag": {
-   "m": 401,
+   "m": 399,
    "top_kmh": 37,
    "still_s": 0,
    "jump_m": 0.1,
-   "outside_m": 0,
+   "outside_m": 0.5,
    "over_1_m": "0%",
-   "worst_at": null
+   "worst_at": [
+    -2637.1,
+    15486,
+    9.4
+   ]
   }
  },
  "haoytoppen": {
@@ -354,52 +371,52 @@
   "z": 19.9,
   "start_outside_m": 0,
   "straight": {
-   "m": 301,
-   "top_kmh": 56,
-   "still_s": 0.4,
-   "jump_m": 0,
-   "outside_m": 0.56,
+   "m": 297,
+   "top_kmh": 55,
+   "still_s": 0.9,
+   "jump_m": 0.1,
+   "outside_m": 0.57,
    "over_1_m": "0%",
    "worst_at": [
-    -3944.5,
-    16880.8,
-    2
+    -3944.1,
+    16881.2,
+    2.3
    ]
   },
   "steer": {
-   "m": 348,
-   "top_kmh": 55,
-   "still_s": 1.5,
+   "m": 322,
+   "top_kmh": 54,
+   "still_s": 2.1,
    "jump_m": 0.1,
-   "outside_m": 0.58,
-   "over_1_m": "0%",
-   "worst_at": [
-    -3944.4,
-    16880.8,
-    2
-   ]
-  },
-  "drag": {
-   "m": 277,
-   "top_kmh": 49,
-   "still_s": 0.5,
-   "jump_m": 0.1,
-   "outside_m": 0.59,
+   "outside_m": 0.57,
    "over_1_m": "0%",
    "worst_at": [
     -3944,
-    16881.2,
-    1.9
+    16881.3,
+    2.3
+   ]
+  },
+  "drag": {
+   "m": 260,
+   "top_kmh": 52,
+   "still_s": 0.8,
+   "jump_m": 0.1,
+   "outside_m": 0.56,
+   "over_1_m": "0%",
+   "worst_at": [
+    -3943.9,
+    16881.4,
+    2.3
    ]
   }
  },
  "knarvik": {
   "kind": "road",
-  "start_m_from_view": 47,
-  "z": 40.7,
+  "start_m_from_view": 46,
+  "z": 40.5,
   "start_outside_m": 0,
   "straight": {
-   "m": 333,
+   "m": 332,
    "top_kmh": 27,
    "still_s": 0.2,
    "jump_m": 0,
@@ -408,44 +425,44 @@
    "worst_at": null
   },
   "steer": {
-   "m": 716,
+   "m": 740,
    "fell": [
     [
      "You landed too hard.",
-     -1622.8,
-     17753.9,
-     8.4
+     -1605,
+     17731.4,
+     14.6
     ]
    ],
-   "top_kmh": 58,
-   "still_s": 0.2,
-   "jump_m": 0.1,
-   "outside_m": 0.57,
+   "top_kmh": 61,
+   "still_s": 0.4,
+   "jump_m": 0,
+   "outside_m": 0.54,
    "over_1_m": "0%",
    "worst_at": [
-    -1252.2,
-    17414.6,
-    57
+    -1364,
+    17570.2,
+    40.5
    ]
   },
   "drag": {
-   "m": 260,
-   "top_kmh": 22,
-   "still_s": 0.5,
+   "m": 351,
+   "top_kmh": 45,
+   "still_s": 1.6,
    "jump_m": 0.1,
-   "outside_m": 0.49,
+   "outside_m": 0.59,
    "over_1_m": "0%",
    "worst_at": [
-    -1522.1,
-    17664.2,
-    24
+    -1823.8,
+    17948.5,
+    8.9
    ]
   }
  },
  "manger": {
   "kind": "road",
   "start_m_from_view": 35,
-  "z": 23.6,
+  "z": 23.5,
   "start_outside_m": 0,
   "straight": {
    "m": 643,
@@ -457,39 +474,39 @@
    "worst_at": null
   },
   "steer": {
-   "m": 435,
+   "m": 439,
    "top_kmh": 54,
-   "still_s": 0.6,
-   "jump_m": 0.2,
-   "outside_m": 0.64,
+   "still_s": 0,
+   "jump_m": 0.1,
+   "outside_m": 0.6,
    "over_1_m": "0%",
    "worst_at": [
-    -14157.1,
-    27663.1,
-    10.1
+    -14198.6,
+    27646.5,
+    7.4
    ]
   },
   "drag": {
-   "m": 319,
-   "top_kmh": 27,
-   "still_s": 0,
-   "jump_m": 0,
-   "outside_m": 0.53,
+   "m": 362,
+   "top_kmh": 40,
+   "still_s": 0.2,
+   "jump_m": 0.1,
+   "outside_m": 0.52,
    "over_1_m": "0%",
    "worst_at": [
-    -14105.1,
-    27756.3,
-    16.4
+    -14032.1,
+    27427.7,
+    15.5
    ]
   }
  },
  "mongstad": {
   "kind": "road",
   "start_m_from_view": 54,
-  "z": 15.2,
+  "z": 15.1,
   "start_outside_m": 0,
   "straight": {
-   "m": 631,
+   "m": 626,
    "top_kmh": 46,
    "still_s": 0.2,
    "jump_m": 0,
@@ -498,30 +515,34 @@
    "worst_at": null
   },
   "steer": {
-   "m": 529,
-   "top_kmh": 42,
-   "still_s": 0.4,
-   "jump_m": 0.2,
+   "m": 545,
+   "top_kmh": 44,
+   "still_s": 0,
+   "jump_m": 0.1,
    "outside_m": 0.53,
    "over_1_m": "0%",
    "worst_at": [
-    -14145.1,
-    47132.2,
-    15.5
+    -14127.7,
+    47166.3,
+    15.9
    ]
   },
   "drag": {
-   "m": 499,
-   "top_kmh": 43,
+   "m": 469,
+   "fell": [
+    [
+     "You landed too hard.",
+     -13891,
+     47071.9,
+     9
+    ]
+   ],
+   "top_kmh": 45,
    "still_s": 1.1,
    "jump_m": 0.1,
-   "outside_m": 0.57,
+   "outside_m": 0,
    "over_1_m": "0%",
-   "worst_at": [
-    -14021.5,
-    46894.4,
-    16.5
-   ]
+   "worst_at": null
   }
  }
 }

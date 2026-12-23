@@ -88,16 +88,20 @@ square around Flatøy.
    and its edge touches a house wall in a few places. The cable car passes at least 6.0 m above the run on Ulriken. <!-- @evidence[[results/runs_ridden.json#down-ulriken.cabin_above_run_m]] -->
 11. A skier or mountain biker can also start from any of 65 named tops, <!-- @evidence[[results/runs_ridden.json#tops.tops]] --> where a helicopter sets them down, and choose a way down over the ground as it is, with its trees, walls and water.
    Seven of the tops are the mountains that Bergen counts as its seven: Ulriken, Rundemanen, Løvstakken, Sandviksfjellet, Fløyfjellet, Lyderhorn and Damsgårdsfjellet.
-12. The road bike keeps to the roads. A program rode it from 12 places, three minutes from each, 15.8 km in all. <!-- @evidence[[results/road_bike.json#all.km]] --> For one minute it did not steer, for one it steered at random, and for one it turned the view at random, which also turns the bike.
-   The bike was never more than 0.64 m past the edge of a road, <!-- @evidence[[results/road_bike.json#all.outside_m]] --> with 1 fall, <!-- @evidence[[results/road_bike.json#all.falls]] --> in a steep private yard near Knarvik, a town in Alver. Yards that touch a road count as road. From the summit of Ulriken, the farthest of the 12 places from a road, the ride began on a road 996 m away. <!-- @evidence[[results/road_bike.json#all.farthest_start_m]] -->
+12. The road bike keeps to the roads. A program rode it from 12 places, three minutes from each, 16.0 km in all. <!-- @evidence[[results/road_bike.json#all.km]] --> For one minute it did not steer, for one it steered at random, and for one it turned the view at random, which also turns the bike.
+   The bike was never more than 2.4 m past the edge of a road, <!-- @evidence[[results/road_bike.json#all.outside_m]] --> and fell 3 times, <!-- @evidence[[results/road_bike.json#all.falls]] --> each time off a bank or a wall beside the road while the program steered at random. Yards that touch a road count as road. From the summit of Ulriken, the farthest of the 12 places from a road, the ride began on a road 996 m away. <!-- @evidence[[results/road_bike.json#all.farthest_start_m]] -->
 13. Two courses of the 2017 UCI Road World Championships can be ridden on the road bike: one lap of the road race, which the men rode eleven times and the women eight, 19.07 km with 279 m of climbing, <!-- @evidence[[results/uci.json#uci-road.km]] --> <!-- @evidence[[results/uci.json#uci-road.climb_m]] --> and the men's time trial, 31.14 km from the city to the top of Fløyen with 666 m of climbing. <!-- @evidence[[results/uci.json#uci-tt.km]] --> <!-- @evidence[[results/uci.json#uci-tt.climb_m]] -->
    Published figures are 19.1 km and 281 m for the lap, and 31 km for the time trial. The course in the page lies a median of 2.0 m from the trace of the lap that the cycling site cyclingstage.com published, <!-- @evidence[[results/uci.json#uci-road.trace_off_median_m]] --> and 2.2 m from its trace of the time trial. <!-- @evidence[[results/uci.json#uci-tt.trace_off_median_m]] -->
    The page steers through the bends when the visitor does not. A program that held W and left the steering to the page rode both courses from start to finish, 50.2 km, <!-- @evidence[[results/race_ridden.json#both.km]] --> with 0 falls <!-- @evidence[[results/race_ridden.json#both.falls]] --> and without crossing a kerb. The women's time trial is left out, because its southern end lies beyond the 2 km squares, where the page has only the coarse land of the distant hills.
-14. In a test browser with a phone's settings, the largest amount of memory the page takes on a bus trip is between 758 and 915 MB, depending on the trip. <!-- @evidence[[results/memory.json#bus-austmarka]] --> <!-- @evidence[[results/memory.json#bus-adland]] -->
+14. Roads and paths go under each other at 140 more places than the three around Flatøy. <!-- @evidence[[results/low.json#opened]] --> A program walked every one of them from mouth to mouth and back, and none of the 292 walks was stopped. <!-- @evidence[[results/low_checks.json#walk.through]] -->
+   It then rode the road bike through all 31 road underpasses and the mountain bike through 12 of the foot ones, and got through 42 of the 43. <!-- @evidence[[results/low_checks.json#ride.through]] --> At the last one it steered into the water beside the exit.
+15. The public roads have 16 humps or dips of more than 1 m within 10 m of road, where the version before had 120. <!-- @evidence[[results/bumps.json#now.public.over_1_m]] --> <!-- @evidence[[results/bumps.json#before.public.over_1_m]] --> Six of the 16 are the E39 bridges at Flatøy, which the measurement takes for the road below them.
+   Near the borders of the 2 km squares the number fell from 54 to 10, <!-- @evidence[[results/bumps.json#before.within_8_m_of_a_border.over_1_m]] --> <!-- @evidence[[results/bumps.json#now.within_8_m_of_a_border.over_1_m]] --> and on private drives and other service roads from 774 to 215. <!-- @evidence[[results/bumps.json#before.service.over_1_m]] --> <!-- @evidence[[results/bumps.json#now.service.over_1_m]] -->
+16. In a test browser with a phone's settings, the largest amount of memory the page takes on a bus trip is between 758 and 915 MB, depending on the trip. <!-- @evidence[[results/memory.json#bus-austmarka]] --> <!-- @evidence[[results/memory.json#bus-adland]] -->
    An empty page takes about 100 MB there. An early build that took about 1,450 MB by this measure was closed by Oskar's phone. Whether the page stays open on a real phone at 915 MB has not been tested.
-15. The opening view is a 22.6 MB download. <!-- @evidence[[results/motion.json#first_view.mb]] -->
-   Flatøy is another 6.5 MB, <!-- @evidence[[results/build_region.json#flatoy_data_mb]] -->
-   and a 2 km square elsewhere is 133 kB at the median and 746 kB at most. <!-- @evidence[[results/build_region.json#cell_kb.median]] --> <!-- @evidence[[results/build_region.json#cell_kb.largest]] -->
+17. The opening view is a 23.1 MB download. <!-- @evidence[[results/motion.json#first_view.mb]] -->
+   Flatøy is another 6.9 MB, <!-- @evidence[[results/build_region.json#flatoy_data_mb]] -->
+   and a 2 km square elsewhere is 137 kB at the median and 772 kB at most. <!-- @evidence[[results/build_region.json#cell_kb.median]] --> <!-- @evidence[[results/build_region.json#cell_kb.largest]] -->
    At 960 × 540 pixels a frame in central Bergen takes 8 to 10 million triangles in about 800 to 1,000 draw calls, and one in Alver 1 to 5 million in 100 to 500, including the extra passes that draw the
    shadows and the reflections in the harbour. The page has four levels of detail and drops a level when frames take longer than
    27 ms. These figures are from the second highest level.
@@ -162,6 +166,10 @@ downloaded extract of OpenStreetMap. The scripts run in this order, once for eac
 12. `tops.py`
 13. `underpass.py`, with `AREA=flatoy`
 14. `uci.py`, without `AREA`
+15. `mend.py`
+
+`low.py` finds the underpasses that step 15 and the 2 km squares need. Run `low.py patch` before `grade.py` and `low.py` after it. When only the roads or the underpasses have changed, `cells.py anew` makes the ground of the squares again
+and leaves everything else in them as it is, and `extras.py roads` and `buses.py level` set the cars and buses on the new heights. `mend.py` does the same for the two detailed squares, traffic included.
 
 The text at the top of each of these scripts says what it does and what its arguments mean.
 
@@ -170,12 +178,15 @@ The text at the top of each of these scripts says what it does and what its argu
   roofs at 25 cm resolution and the ground at 50 cm. Elsewhere it uses the 1 m models, and for the distant hills 20 m data. A 1 m model flattens church spires, so outside
   the two squares 58 of the 72 churches have 25 cm roofs. <!-- @evidence[[results/build_region.json#churches_from_25_cm]] --> <!-- @evidence[[results/build_region.json#churches]] --> Each roof is a simplified mesh of the surface points inside an OpenStreetMap footprint.
 - **Roads.** `grade.py` gives the whole road network one smooth height profile that is level across each carriageway. The drawn ground, the cars and the buses all use it, and the ground's mesh has vertices along both edges of every road, so
-  that wheels and road meet. On the four bus trips the bus is more than 25 cm below the drawn road at 38 of 19,782 places checked, <!-- @evidence[[results/roads.json#in_all.bus_sunk25_of_n]] -->
+  that wheels and road meet. Service roads are levelled only where the survey is bumpy. On the four bus trips the bus is more than 25 cm below the drawn road at 42 of 19,782 places checked, <!-- @evidence[[results/roads.json#in_all.bus_sunk25_of_n]] -->
   mostly at bridge ends and beside rock. `buses.py lanes` works out the lane each bus drives in, and no tree or lamp post is placed there. In winter the snow stops at the edge of the carriageway.
 - **Underpasses.** The terrain model shows only the upper road where one road passes under another, so by itself it makes the two roads cross at one level. `underpass.py` opens the ground at the three places around Flatøy where a road for cars goes
   under another. The 25 cm surface model shows the upper road and the lower road at both mouths, and the floor between the mouths is drawn straight. The opening under the E39 at Flatøyvegen has
   4.3 m of headroom. <!-- @evidence[[results/underpasses.json#466694883.clearance_m]] --> The map has four overlapping bridges, one for each lane, where the main road E39 crosses road 564 at Flatøy. The same script draws them as the single 20.3 m wide deck <!-- @evidence[[results/underpasses.json#E39 over the 564.deck_width_m]] -->
-  that the survey shows. Foot and cycle underpasses, and the short road underpasses outside Flatøy, are drawn with both ways at one level.
+  that the survey shows.
+  `low.py` looks for the others. It takes every road and path that the map marks as going under something, and opens the ones where the survey shows a step down at both ends. The ground on top stays whole. A slot is cut in it at each mouth, and the page
+  hangs a floor, walls and a ceiling below it (`js/low.js`). It opens 140 passages, 31 of them for cars, <!-- @evidence[[results/low.json#opened]] --> <!-- @evidence[[results/low.json#opened_car]] --> with a median headroom of 2.7 m. <!-- @evidence[[results/low.json#headroom_m]] -->
+  The headroom is an estimate, since the survey does not see the ceiling. At 18 places the terrain model leaves out the bridge on top, and the surface model fills it in. Passages longer than 130 m stay closed, and so do those where the survey shows no step, which are mostly under buildings.
 - **Trees.** 44,000 crowns in Bergen and 38,000 at Flatøy were found where the surface model stands above the terrain outside
   buildings. In Bergen, a tree is drawn as an evergreen if it is taller than 6 m, stands more than 45 m above the sea, and is dark in the
   near infrared in a satellite image, as conifers are. One in eight of the other tall trees that high up is made evergreen at random,
@@ -222,7 +233,7 @@ The text at the top of each of these scripts says what it does and what its argu
   mirrored view of the city for the harbour's reflections.
 - **Checks.** `pipeline/check_motion.js` steps the clock and measures clearances, and `pipeline/check_walk.js` walks into a house
   front, a quay edge and a lake shore, where the walker should stop. `pipeline/check_lamps.js` counts the lamps and confirms that none stands in a roadway. `pipeline/check_roads.js` drives the four bus trips, looks for trees and lamps in the lane,
-  and measures how far the wheels are from the drawn road. `pipeline/check_runs.js` sends the program of finding 10 down every laid-out run on skis and a snowboard, and down Håøy also on the mountain bike, measures what stands on or over each run, and tries the start on every top. `pipeline/check_road_bike.js` does the rides of finding 12, `pipeline/check_race.js` those of finding 13, and `pipeline/check_underpasses.js` rides through and over the underpasses. To use one of these scripts,
+  and measures how far the wheels are from the drawn road. `pipeline/check_runs.js` sends the program of finding 10 down every laid-out run on skis and a snowboard, and down Håøy also on the mountain bike, measures what stands on or over each run, and tries the start on every top. `pipeline/check_road_bike.js` does the rides of finding 12, `pipeline/check_race.js` those of finding 13, and `pipeline/check_underpasses.js` rides through and over the three underpasses at Flatøy that `underpass.py` opens. `pipeline/check_low.js` and `pipeline/check_low_ride.js` do the walks and rides of finding 14, and `pipeline/bumps.py` measures the humps of finding 15. To use one of these scripts,
   paste it into the page's browser console between `await (async () => {` and `})()`. Screenshots of every viewpoint, ride
   and tour stop were looked at, along with the four seasons, rain and night.
 
@@ -244,3 +255,5 @@ Sources and licences are in [`data/LICENSE.md`](https://github.com/oaustegard/oa
 - 2026-12-23: opened three road underpasses at Flatøy that were drawn as level crossings, and drew the E39 bridge over road 564 as one deck, where before railings ran down the middle of the road. On touch screens the stick is now on the right and the jump button on the left, with
   a setting that swaps them.
 - 2026-12-23: added two courses of the 2017 cycling world championships, the road race lap and the men's time trial, with other riders and a crowd waving Norwegian flags.
+- 2026-12-23: smoothed the roads. Humps came from ground points too far from the road's edge where map squares meet, from drives that were never levelled, and from roads that were left as surveyed because some part of them ran off the map. Opened 140 more underpasses, set the
+  cars and buses on the new heights, and freed the road bike when it gets wedged beside a road.

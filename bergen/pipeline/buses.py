@@ -3,6 +3,7 @@
   python3 buses.py fetch     departures of a weekday, a Saturday and a Sunday into raw/entur/
   python3 buses.py lanes     the lane each ride drives in: work/region/lanes.pkl, for grade.py and cells.py
   python3 buses.py trips     the rides with their heights: data/region/trips.bin.gz
+  python3 buses.py level     sets the published rides on the road levels again after a new run of grade.py, without the timetable
   python3 buses.py table     results/buses.json and results/buses.md"""
 import collections, json, sys, urllib.request
 from pathlib import Path
@@ -188,6 +189,16 @@ def trips(lanes=False):
     if lanes: return pickle.dump(dict(p=np.vstack(LANE), n=np.array([len(v) for v in LANE])), open(cells.WORK / "lanes.pkl", "wb"))
     json.dump({m["id"]: dict(line=m["line"], km=round(float(np.hypot(*np.diff(q[:, :2] / 8, axis=0).T).sum()) / 1000, 1), stops=len(m["stops"]), tunnels=len(m["tubes"])) for m, q in zip(meta, full)}, open(RES / "trips.json", "w"), indent=1)
     B = np.vstack(blob); export.pack("trips", dict(p=export.split(np.vstack([B[:, 0], B[:, 1], B[:, 2]]).ravel().astype("i4")), v=np.concatenate([out[m["id"]] for m in meta]), n=np.array(n, "i4")), dict(trips=meta))
+def level():
+    import numpy as np, cells, export, region; from scipy import ndimage as ni; from mend import unpack, join
+    d, m = unpack(cells.OUT / "trips.bin.gz"); q = join(d["p"], "<i4").reshape(3, -1).T.astype("i4"); at = np.r_[0, np.cumsum(d["n"])]; road = cells.Roads(); out = []
+    for a, b, t in zip(at[:-1], at[1:], m["trips"]):
+        p = np.cumsum(q[a:b], 0); z = p[:, 2] / 20; x = p[:, :2] / 8; lev = road.level(x); on = np.isfinite(lev) & (np.abs(lev - z) < 3) & ~np.isfinite(road.deck(x, 4.))
+        for e, f in t["tubes"]: on[int(e):int(f) + 1] = False
+        dz = np.where(on, np.nan_to_num(lev) - z, 0)
+        for bx in region.HERO["flatoy"]: k = (x > bx[:2]).all(1) & (x < bx[2:]).all(1) & (np.abs(dz) > .3); on[k] = False; dz[k] = 0     # the decks of the E39 stand on their own there
+        i = np.nonzero(on)[0]; gap = ~on & (ni.binary_closing(on, iterations=2)); dz[gap] = np.interp(np.nonzero(gap)[0], i, dz[i]); lev = np.where(gap, z + dz, lev); on |= gap; w = ni.uniform_filter1d(on.astype(float), 5); dz = ni.uniform_filter1d(dz, 5) / np.maximum(w, .2); dz = np.where(on & (w > .99), np.nan_to_num(lev) - z, dz); new = p.copy(); new[:, 2] = np.round((z + dz) * 20); print(t["id"], f"{on.mean() * 100:.0f}% on levelled road, moved by", np.percentile(np.abs(dz), [50, 95, 99.9]).round(2), "steepest", (np.abs(np.diff(new[:, 2] / 20)) / np.maximum(np.hypot(*np.diff(x, axis=0).T), .5)).max().round(2), "was", (np.abs(np.diff(z)) / np.maximum(np.hypot(*np.diff(x, axis=0).T), .5)).max().round(2)); out.append(np.diff(new, axis=0, prepend=np.zeros((1, 3), "i4")))
+    B = np.vstack(out); export.OUT = cells.OUT; export.pack("trips", dict(d, p=export.split(np.vstack([B[:, 0], B[:, 1], B[:, 2]]).ravel().astype("i4"))), m)
 def table():
     """Every departure from the two stops on Flatøy, by line, last stop and sequence of stops after Flatøy."""
     HOME = {"63509": "Flatøy terminal", "33711": "Blandeverket"}; G = collections.OrderedDict(); raw = 0
@@ -216,5 +227,5 @@ def table():
     (RES / "buses.md").write_text("\n".join(M) + "\n")
     only = [q for q in V if q["stop"] == "Blandeverket"]; far = set().union(*[q["ids"] for q in V if q["stop"] == "Flatøy terminal"])
     print("Blandeverket without Flatøy terminal:", [(q["line"], q["destination"], [len(q[d]) for d in DAYS], len(q["ids"] - far)) for q in only if q["ids"] - far]); print(len(V), "variants")
-if __name__ == "__main__" and sys.argv[1] in ("fetch", "ways", "trips", "table"): globals()[sys.argv[1]]()
+if __name__ == "__main__" and sys.argv[1] in ("fetch", "ways", "trips", "level", "table"): globals()[sys.argv[1]]()
 if __name__ == "__main__" and sys.argv[1] == "lanes": trips(True)

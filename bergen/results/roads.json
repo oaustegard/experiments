@@ -6,7 +6,7 @@
   "bus": {
    "town": {
     "n": 390,
-    "sunk10": 10,
+    "sunk10": 6,
     "sunk25": 5,
     "worst": [
      1.02,
@@ -17,19 +17,19 @@
    "flatoy": {
     "n": 550,
     "sunk10": 9,
-    "sunk25": 6,
+    "sunk25": 9,
     "worst": [
-     1.03,
-     -2586,
-     15521
+     6.25,
+     -2596,
+     15519
     ]
    },
    "cells": {
     "n": 3859,
-    "sunk10": 22,
+    "sunk10": 7,
     "sunk25": 4,
     "worst": [
-     0.44,
+     0.47,
      3444,
      9566
     ]
@@ -37,33 +37,33 @@
   },
   "cars": {
    "town": {
-    "n": 11661,
-    "sunk10": 112,
-    "sunk25": 38,
+    "n": 11660,
+    "sunk10": 75,
+    "sunk25": 36,
     "worst": [
-     1.96,
-     -392,
-     -1415
+     1.91,
+     -388,
+     -1404
     ]
    },
    "flatoy": {
-    "n": 12488,
-    "sunk10": 599,
-    "sunk25": 45,
+    "n": 12489,
+    "sunk10": 455,
+    "sunk25": 11,
     "worst": [
-     0.52,
-     -1119,
-     16480
+     0.51,
+     -1862,
+     16542
     ]
    },
    "cells": {
-    "n": 5033,
-    "sunk10": 38,
-    "sunk25": 11,
+    "n": 8117,
+    "sunk10": 4,
+    "sunk25": 0,
     "worst": [
-     0.94,
-     3594,
-     9850
+     0.12,
+     -6055,
+     18903
     ]
    }
   }
@@ -75,34 +75,34 @@
   "bus": {
    "flatoy": {
     "n": 1011,
-    "sunk10": 18,
-    "sunk25": 8,
+    "sunk10": 34,
+    "sunk25": 17,
     "worst": [
-     0.96,
-     -1278,
-     16760
+     6.11,
+     -2602,
+     15513
     ]
    },
    "cells": {
     "n": 2699,
-    "sunk10": 9,
-    "sunk25": 6,
+    "sunk10": 5,
+    "sunk25": 5,
     "worst": [
-     0.51,
-     -6004,
-     24195
+     0.56,
+     -3153,
+     19172
     ]
    }
   },
   "cars": {
    "cells": {
-    "n": 2674,
-    "sunk10": 14,
-    "sunk25": 4,
+    "n": 9422,
+    "sunk10": 3,
+    "sunk25": 2,
     "worst": [
-     0.56,
-     -6003,
-     24255
+     0.42,
+     -4124,
+     13556
     ]
    }
   }
@@ -124,24 +124,24 @@
    },
    "cells": {
     "n": 6461,
-    "sunk10": 13,
-    "sunk25": 7,
+    "sunk10": 7,
+    "sunk25": 2,
     "worst": [
-     1.16,
-     -14851,
-     24001
+     0.31,
+     -13682,
+     19267
     ]
    }
   },
   "cars": {
    "cells": {
-    "n": 6748,
-    "sunk10": 13,
-    "sunk25": 10,
+    "n": 9422,
+    "sunk10": 3,
+    "sunk25": 2,
     "worst": [
-     0.77,
-     -14849,
-     24000
+     0.42,
+     -4124,
+     13556
     ]
    }
   }
@@ -156,36 +156,56 @@
     "sunk10": 11,
     "sunk25": 0,
     "worst": [
-     0.14,
-     -2695,
-     15410
+     0.13,
+     -2849,
+     15255
     ]
    },
    "cells": {
     "n": 3627,
-    "sunk10": 6,
-    "sunk25": 2,
+    "sunk10": 1,
+    "sunk25": 0,
     "worst": [
-     0.36,
-     -4066,
-     16656
+     0.1,
+     -6101,
+     18786
     ]
    }
   },
   "cars": {
-   "cells": {
-    "n": 3084,
-    "sunk10": 3,
-    "sunk25": 1,
+   "town": {
+    "n": 11660,
+    "sunk10": 75,
+    "sunk25": 36,
     "worst": [
-     0.27,
-     -4319,
-     16816
+     1.91,
+     -388,
+     -1404
+    ]
+   },
+   "flatoy": {
+    "n": 12489,
+    "sunk10": 455,
+    "sunk25": 11,
+    "worst": [
+     0.51,
+     -1862,
+     16542
+    ]
+   },
+   "cells": {
+    "n": 8117,
+    "sunk10": 4,
+    "sunk25": 0,
+    "worst": [
+     0.12,
+     -6055,
+     18903
     ]
    }
   }
  },
- "note": "check_roads.js; n: positions looked at, sunk10 and sunk25: how many of them stand more than 10 and 25 cm below the drawn surface, worst: [m, x, y]",
+ "note": "check_roads.js; n: positions looked at, sunk10 and sunk25: how many of them stand more than 10 and 25 cm below the drawn surface, worst: [m, x, y]. The cars are those near the trips of a run; bus-flatoy and bus-adland were run together, and so were the other two",
  "before": {
   "note": "the version published on 2026-12-22",
   "bus-flatoy": {
@@ -217,12 +237,12 @@
  },
  "in_all": {
   "bus_sunk25_of_n": [
-   38,
+   42,
    19782
   ],
   "cars_in_squares_sunk25_of_n": [
-   11,
-   5033
+   2,
+   17539
   ]
  }
 }
