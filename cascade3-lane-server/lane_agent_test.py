@@ -184,3 +184,18 @@ def test_a_wrong_directory_is_corrected_when_only_one_file_can_be_meant(tmp_path
     _, bodies, repo = drive(tmp_path, [fix, reply(tool="Read", file_path="/x/none.py"), reply(SUBMIT)], files=CODE)
     assert "This is pkg/calc.py" in last(bodies[1]) and "a + b" in (repo / "pkg/calc.py").read_text()
     assert "Read failed" in last(bodies[2])
+
+
+def test_a_lane_that_keeps_checking_a_finished_change_is_told_to_stop_then_stopped(tmp_path):
+    s, bodies, repo = drive(tmp_path, [FIX] + [reply(f"echo {i}") for i in range(20)], args=TASK, files=CODE)
+    assert len(bodies) == 10 and s["parsed"][0] == "none" and "a + b" in (repo / "pkg/calc.py").read_text()
+    assert "finish now" not in last(bodies[2]) and "finish now" in last(bodies[3]) and "5 steps since" in last(bodies[6])
+
+
+def test_a_new_change_or_a_failing_check_restarts_the_count(tmp_path):
+    more = [reply(f"echo {i} > new{i}") if i % 4 == 0 else reply(f"echo {i}") for i in range(16)]
+    _, bodies, _ = drive(tmp_path, [FIX, *more, reply(SUBMIT)], args=TASK, files=CODE)
+    assert len(bodies) == 18
+    (tmp_path / "b").mkdir()
+    _, bodies, _ = drive(tmp_path / "b", [reply("echo a > y")] + [reply(f"echo {i}") for i in range(14)] + [reply("echo a > x")], gate="test -f x")
+    assert len(bodies) > 15 and not any("steps since" in last(b) for b in bodies[:16])

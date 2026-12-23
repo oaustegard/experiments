@@ -62,6 +62,9 @@ TOOLS = {t["function"]["name"]: t for t in (
          pattern=("string", "The regular expression"), path=("string", "File or directory to search"), glob=("string", "Only files like this, for example *.py")),
     tool("Bash", "Run a bash command in the repository.", "command", command=("string", "The command")))}
 TOOL_SETS = {"all": "Read Edit Write Grep Bash", "read": "Read Grep Bash", "bash": "Bash"}
+# Steps after the last change to the repository. In the first Kaggle comparison a lane spent up to 29 of its 57 steps there,
+# debugging its own scratch scripts and rereading a fix that was already right.
+CHECKS_SAY, CHECKS_WARN, CHECKS_STOP = 2, 5, 9
 NOTHING_DONE = "No file has changed yet. Do the task with tool calls. If the code already does what the task asks, say so again."
 REVIEW = """Before this is accepted, compare the change with the task once:
 
@@ -354,6 +357,7 @@ def main():
     messages += already_read(reads) if a.tools == "all" else []
     misses, used, refused, last, reviewed = 0, 0, None, "", not a.review
     repeated, times, hard = None, 0, True
+    seen, checks = start, 0
 
     for _ in range(MAX_STEPS):
         t = time.time()
@@ -399,6 +403,18 @@ def main():
                 extra = gate.after_turn()
                 hard = hard or "fail" in extra[:40]
                 results[-1]["content"] += extra
+                state = tree()
+                checks = 0 if state != seen else checks + 1
+                seen = state
+                if a.tools == "all" and state != start and (gate.ok or not gate.command):
+                    if checks >= CHECKS_STOP:
+                        return finish(last, "", "pass" if gate.command and not gate.soft else "none")
+                    if checks >= CHECKS_WARN:
+                        hard = False
+                        results[-1]["content"] += (f"\n<warning>{checks} steps since your last change to the repository. Either change the repository "
+                                                   "now because a result was wrong, or finish: one sentence, no tool call.</warning>")
+                    elif checks >= CHECKS_SAY:
+                        results[-1]["content"] += "\n(If the task's examples came out right, finish now: one sentence, no tool call.)"
             if times >= REPEAT_STOP:
                 return finish(last, f"the same call was repeated {times} times")
         elif gate.command:

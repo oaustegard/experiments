@@ -337,8 +337,8 @@ How to work:
 - The code the task names is read for you first. Do not read it again; use Read and Grep only for what is missing.
 - Decide on the change, then make it with Edit. Make the smallest change that does all of the task, in the style of the code around it.
 - {tests}
-- Then run every example and every condition the task states, together in one Bash command, and look at the output. Let the code tell you what it does; do not work it out in your head.
-- Stop when they are right: reply with one sentence saying what you changed, and no tool call. Do not go on testing what has passed.
+- Then run the examples and conditions the task states, together in one short `python3 -c` or shell command, and look at the output. Do not write test scripts or debug them. Let the code tell you what it does; do not work it out in your head.
+- Stop when they are right: reply with one sentence saying what you changed, and no tool call. Do not go on testing what has passed, compare with the old code, reread the diff or check the formatting.
 - Do not change files the task does not need, or existing tests unless the task asks for it. Do not commit. Put scratch files in $HOME. Commands must not wait for input.
 {context}
 <task>
