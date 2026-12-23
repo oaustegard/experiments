@@ -256,4 +256,4 @@ Sources and licences are in [`data/LICENSE.md`](https://github.com/oaustegard/oa
   a setting that swaps them.
 - 2026-12-23: added two courses of the 2017 cycling world championships, the road race lap and the men's time trial, with other riders and a crowd waving Norwegian flags.
 - 2026-12-23: smoothed the roads. Humps came from ground points too far from the road's edge where map squares meet, from drives that were never levelled, and from roads that were left as surveyed because some part of them ran off the map. Opened 140 more underpasses, set the
-  cars and buses on the new heights, and freed the road bike when it gets wedged beside a road.
+  cars and buses on the new heights, and freed the road bike when it gets wedged beside a road. The first version published that day counted a spot of about 2 by 2 m at 171 of the 286 mouths as sea. `pipeline/check_low_ground.js` finds such spots, and none are left.

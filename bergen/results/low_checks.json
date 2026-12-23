@@ -3,12 +3,19 @@
   "passages": 140,
   "crossings": 292,
   "through": 292,
-  "wall_tries": 566,
-  "walls_held": 566,
+  "wall_tries": 572,
+  "walls_held": 572,
   "largest_step_m": 0.06
  },
  "ride": {
   "passages": 43,
   "through": 42
+ },
+ "ground": {
+  "note": "check_low_ground.js: mouths with ground far below the floor or far above the cover within 8 m",
+  "mouths": 286,
+  "flagged_before_fix": 171,
+  "flagged": 5,
+  "why_flagged": "shore slopes that are as low in the version without these passages"
  }
 }
