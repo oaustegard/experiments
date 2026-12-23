@@ -1,0 +1,70 @@
+# Montgomery County and Washington in the browser, built from open survey data
+
+This is a web page that shows southern Montgomery County, Maryland, and Northwest Washington, D.C., in 3D, to walk, fly or cycle through: <https://austegard.com/fun-and-games/moco/>.
+It covers 1,059 km² from the Lincoln Memorial and Silver Spring west to Poolesville and White's Ferry and north to Sugarloaf Mountain. W, A, S and D move, E and Q go up and down, dragging looks around, F
+switches between walking and flying, and G starts a bike ride from the current spot. The Ride menu takes a GPX, TCX or JSON file, such as a route exported from Strava, and rides along it. The file stays in the browser. The page needs a browser with WebGL 2.
+
+Oskar Austegard asked for it on 2026-12-22 as the ground for an indoor cycling simulator on a laptop, where a smart trainer and handlebar buttons drive the bike. Neither is supported yet; the keyboard and a touch stick are. He asked for blocks of at most a square kilometre or a
+square mile, and for a way to add rides at any time, with his own saved Strava routes loaded the same way as anyone's.
+
+## Answer
+
+Open data is enough to build the whole area. The page has 1,059 blocks of 1 km² with 356,364 buildings and 5,588,268 trees, and 316,491 of the roofs follow a laser survey. The
+blocks take 206 MB in all. A visitor downloads 8 MB first and then a median of 151 kB for each block that comes near.
+
+The page can follow a real route. A simulated bike rode three of his Strava routes, 180 km in all, without stopping, and was on a mapped road or path for 98% of the distance.
+
+The weakest part is houses under trees. A laser pulse can bounce off a crown first and the roof last, and the pipeline kept only the highest return, so a crown hides the roof below it. A rule in `pipeline/roofs.py`
+estimates those roofs from the lowest common height. Reading the survey again for the last returns would show the real ones.
+
+## Findings
+
+1. **Size** (Round 1, `results/build.json`). The page has 356,364 buildings, 5,588,268 trees, 1,846 bridge decks and 92,184 street lamps. <!-- @evidence[[results/build.json#buildings]] --> The largest block is 1,234 kB, on the east side of Dupont Circle. The roofs without a survey height are plain shapes at the height on the map.
+
+2. **Rides** (Round 1, `results/rides.json`). A simulated rider at 220 W (the page starts at 200 W) followed three of Oskar's Strava routes from start to finish, named here as he names them. No point of any route lay outside the blocks. <!-- @evidence[[results/rides.json#rides]] -->
+
+   | Route | km | On a mapped road or path | Climbed on the page, m | Climb in the route file, m | Height steps over 25 cm |
+   |---|---|---|---|---|---|
+   | FT2 | 52.5 | 99.8% | 473 | 412 | 1 |
+   | Goon | 44 | 97.5% | 429 | 380 | 1 |
+   | N2 | 83.5 | 98.3% | 1000 | 938 | 2 |
+
+   The page's climb is 7 to 15% higher than the route file's. A height step is a jump of the wheels within a twenty-fifth of a second. The rest of the distance is where the route file leaves the mapped lines. Which of the two climbs is closer to the real road was not checked.
+
+3. **Roads under bridges** (Round 1, `pipeline/grade.py`). The federal ground survey counts some railway bridges as ground. Taken as it is, it makes Beach Drive climb 15 m where the road passes under the railway. `pipeline/grade.py` finds such rises, keeps the road level and
+puts a railway deck above it. A road below a motorway bridge keeps its own level too.
+
+4. **House heights** (Round 1, `pipeline/roofs.py`). In 22 blocks around Potomac, 1.6% of the houses under 400 m² are modelled more than 12 m tall. Taking the highest laser return as the roof gave 10.8% in the same neighbourhood (25 blocks). Some houses are still too tall.
+
+5. **Known faults** (Round 1, pictures of the page). Some tall buildings have streaked, uneven walls, because their roofs follow a noisy surface at the edges. Washington National Cathedral has its three towers but no finer shape. Cars do not stop at red lights.
+
+## Method
+
+**Ground.** 1 m elevation from the USGS 3D Elevation Program, three collections of 2021 to 2025, with Washington's own terrain model of 2024 in the gaps. Roads get one smooth height profile each, which the ground, the
+cars and the bikes share. Road bridges come from the same laser data as the roofs.
+
+**Roofs and trees.** In Maryland, 486 tiles of the 2018 Montgomery County lidar from NOAA, reduced to the highest return per half metre. In Washington, the District's surface model of 2024. Where neither survey reaches, trees
+come from the 1 m canopy heights by Meta and the World Resources Institute.
+
+**Map.** Building outlines, roads, water and land cover from Overture Maps (release 2026-12-16.0), and lane counts, crossings and signals from OpenStreetMap. Ground colour, leaf type and evergreen woods come from
+Sentinel-2 pictures of June and March.
+
+**Blocks.** `pipeline/cells.py` builds each block of 1 km² on its own: a ground mesh that is finer near roads and houses, walls and roofs, trees, water, paint on the roads and a ground picture of 1,024 × 1,024 pixels. Wall colours, windows and moving cars are invented. Files are named by
+their content hash and lie in a public bucket, so an extension of the area uploads only new blocks.
+
+**Page.** three.js, with web workers that unpack each block and triangulate its ground. The code derives from [`bergen/`](../bergen/RESULTS.md), a similar page of Bergen, Norway. It has seasons, live weather and moving cars. Code, controls and how to run it: the page's
+[README](https://github.com/oaustegard/oaustegard.github.io/tree/main/fun-and-games/moco).
+
+**Bike.** Speed is computed from power, slope, air and tyres: 86 kg with the rider, drag area 0.33 m², rolling resistance 0.0045 on a road, 3% lost in the drivetrain, 200 W unless changed. The bike keeps to the right side of the mapped road and slows for bends.
+
+**Checks.** Roofs against the survey, block by block. House heights against the heights on the map. A simulated ride along each saved route. Pictures of the page by day, at night, in rain and in snow, on a desktop and on a phone screen,
+all in headless Chromium with software rendering, so the frame rate on real hardware is not measured here.
+
+**Prior work.** [GlobeRide](https://github.com/masonwyatt23/globeride) rides a GPX track over satellite imagery in Cesium with a smart trainer, and [Cycloscape](https://www.saashub.com/cycloscape) makes invented scenery along one. Washington publishes its own 3D buildings.
+A web search on 2026-12-23 found no 3D buildings for Montgomery County.
+
+## Log
+
+### Round 1, 2026-12-22 and 2026-12-23: the area, the page and the rides
+
+The area was built, the page was derived from Bergen's, and the three routes were ridden in simulation. The published data is the second full build, which keeps roads level under bridges.

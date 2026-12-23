@@ -2,6 +2,13 @@
   "_doc": "Pages published to https://experiments.austegard.com/ (the site's Experiments page; austegard.com has no other list of them) by .github/workflows/pages.yml. Opt-in: an experiment's HTML is served only when listed here. `path` is a file or a directory (a directory ships its web files: html, js, css, json, images, fonts, wasm, bin). `url` instead links a page hosted elsewhere. Built by _lib/pages_site.py, which fails on a missing path. Every experiment `web` directory with an HTML file is either listed here or named under `unlisted` with the reason it is not a page for readers; the build warns about the rest and test_every_web_dir_is_listed fails. `added` (YYYY-MM-DD, the day the page first shipped) orders the page newest first.",
   "pages": [
     {
+      "title": "Montgomery County and Washington: walk, fly and ride",
+      "experiment": "moco",
+      "added": "2026-12-23",
+      "url": "https://austegard.com/fun-and-games/moco/",
+      "blurb": "Southern Montgomery County, Maryland, and Northwest Washington, D.C., rebuilt from open laser surveys and maps: 356,364 buildings and 5,588,268 trees. Fly over Great Falls, walk downtown Bethesda, or load a GPX file and ride it on a road bike whose speed follows from your watts and the hills. You can set the hour, the season and the weather. About 8 MB to download, and more as you move"
+    },
+    {
       "title": "Bergen: walk and fly through the city centre",
       "experiment": "bergen",
       "added": "2026-12-22",

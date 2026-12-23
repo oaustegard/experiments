@@ -7202,6 +7202,22 @@ such reuse with a noise floor: the same tokens prefilled in different chunks, ex
 grade of 4 of 54 answers in bf16 (net +2) at a median answer KL of 0.0047. HyPIC (arXiv 2607.01299) uses the same
 composition; LinearKV (arXiv 2608.11231) reports that composing all cached states lowered quality on a Mamba-2 model.
 
+### Building an American county from open data (moco)
+
+[`moco`](moco/RESULTS.md) is a page with southern Montgomery County, Maryland, and Northwest Washington, D.C., in blocks of 1 km², for walking, flying and cycling.
+
+- **Under trees, read the last laser returns as well as the first.** A pulse can bounce off a crown first and the roof last. A raster of the highest return per cell gives a house the height of the tree above it:
+  without a correction, 11% of the houses under 400 m² in one leafy suburb came out over 12 m tall. With only that raster, this rule brought it to 1.6%. Fit a plane to the 3 × 3 cells (half a metre each) around every cell and call the cell smooth
+  when the residual is under 0.1 m. Take the height that 35% of the smooth cells lie below as the roof, and drop cells more than 5 m above it. If few cells are smooth and that height is far above the building height in
+  Overture Maps, use the Overture height (`moco/pipeline/roofs.py`).
+- **Compare every fitted roof with the survey it was fitted to.** The roofs come from growing flat planes over the laser heights inside each outline. Cells that fit no plane take a neighbour's, and a steep neighbour then runs far
+  past the roof: the National Cathedral became one slanted sheet. Where the fitted roof stands more than 1 m above the survey, use the survey. In one block of Washington, 19% of roofs had over 5% of their area more than 1.5 m too high without this and the next rule, and 5% with them.
+- **Building outlines and lidar disagree by a metre or two, so an outline contains some ground.** A plane fit takes those cells for a low flat roof and draws a rim around the house. Leave out cells less than 1.8 m above the
+  ground before fitting. In one block, 14.5% of roofs had a rim or a hole without this and 3.2% with it.
+- **Overture Maps, an open map dataset, merges OpenStreetMap with machine-read outlines but drops lane counts, crossings and signals.** Read those from OpenStreetMap.
+- **A page that logs to a server should take private data out of the address before the logger loads.** Browsers never send the part after the `#`, but a logging script can read and send it. The `moco` page accepts links with a whole
+  bike ride in that part. An inline script placed first copies `location.hash` and clears it with `history.replaceState`. Test it by searching every outgoing request.
+
 ### Rebuilding a Norwegian city from open data (bergen)
 
 [`bergen`](bergen/RESULTS.md) is a three.js page of central Bergen to walk and fly through, built from a laser survey, OpenStreetMap
