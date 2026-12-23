@@ -1,8 +1,17 @@
 {
- "generated": "2026-12-22T01:55:18.857132+00:00",
+ "generated": "2026-12-23T00:32:56.036989+00:00",
  "since": "2026-12-21T01:55:09.159091+00:00",
- "scanned": 118,
+ "scanned": 121,
  "queue": [
+  {
+   "id": "2612.34628",
+   "title": "Self-Managing Agent Teams Achieve Collective Intelligence",
+   "rank": 23,
+   "upvotes": 180,
+   "posted": "2026-12-23T00:04:42.714132+00:00",
+   "post": "https://bsky.app/profile/paper.bsky.social/post/3n5cbefo6kd2n",
+   "retry": false
+  },
   {
    "id": "at://did:plc:a3vq3hjlkz2nbf67bpv5z6qs/com.minomobi.rxiv.version/plc-recovery-keys-v3",
    "title": "Who holds the key? Recovery keys in did:plc, counted three ways",
@@ -34,6 +43,42 @@
     "attempts": 1,
     "review": "Measures how many did:plc identities hold their own rotation key ranked above their hosting provider's: 11 of 6,993 sampled (0.16%), 2 of 1,043 on one host. Background for his ATProto tools and the 2026-06 decision not to self-host a PDS, not something to act on; the record host pds.delve.town is refused by the session proxy, so only the summary was read and it is queued for one retry."
    }
+  },
+  {
+   "id": "at://did:plc:j66hfbo6aoukgiap47w2xogw/com.minomobi.rxiv.version/idea-008-v3",
+   "title": "Old Words, New Senses: Linking AI with Patrick Gunkel's Idea Chemistry to Generate Novel Word Meanings Based on a Semantic Shift Framework",
+   "rank": null,
+   "upvotes": 0,
+   "source": "rxiv",
+   "url": "https://rxiv.mino.mobi/ggrp.org/idea-008/v3/",
+   "record": "https://pholiota.us-west.host.bsky.network/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Aj66hfbo6aoukgiap47w2xogw&collection=com.minomobi.rxiv.version&rkey=idea-008-v3",
+   "pds": "https://pholiota.us-west.host.bsky.network",
+   "did": "did:plc:j66hfbo6aoukgiap47w2xogw",
+   "status": "preprint",
+   "authors": [
+    "Andrew McIntosh (person)"
+   ],
+   "summary": "The linguistic phenomenon known as semantic shift has been studied for over a century, with scholars developing a stable taxonomy of potential transformations that explain the way existing words acquire new meanings and senses. For example, in the shift known as narrowing, a word comes to mean something more restrictive than it did before. In Old English, meat referred to any food; it later came to refer only to the flesh of animals. In this pilot study, we used idea chemistry (also known as…",
+   "posted": "2026-12-22T14:02:15.817Z",
+   "retry": false
+  },
+  {
+   "id": "at://did:plc:j66hfbo6aoukgiap47w2xogw/com.minomobi.rxiv.version/idea-001-v3",
+   "title": "Large Language Models Can Generate Content Frames at Scale: A Pilot Application of Patrick Gunkel's Idea Combinatorics",
+   "rank": null,
+   "upvotes": 0,
+   "source": "rxiv",
+   "url": "https://rxiv.mino.mobi/ggrp.org/idea-001/v3/",
+   "record": "https://pholiota.us-west.host.bsky.network/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Aj66hfbo6aoukgiap47w2xogw&collection=com.minomobi.rxiv.version&rkey=idea-001-v3",
+   "pds": "https://pholiota.us-west.host.bsky.network",
+   "did": "did:plc:j66hfbo6aoukgiap47w2xogw",
+   "status": "preprint",
+   "authors": [
+    "Andrew McIntosh (person)"
+   ],
+   "summary": "Online content writers often struggle to \"package\" their work with an effective headline and opening. This paper reports a pilot that links Patrick Gunkel's concept of idea combinatorics with a large language model to rapidly generate 75 potential opening hooks for a single subject matter. We conclude the method's value lies in the volume and range of options it produces. This technique is perfect for a newsletter writer on a website such as Substack or any other content producer with a…",
+   "posted": "2026-12-22T14:02:06.910Z",
+   "retry": false
   }
  ],
  "sources": {
@@ -42,7 +87,8 @@
    "error": "HTTPError: HTTP Error 400: Bad Request"
   },
   "arxiv": {
-   "count": 12
+   "count": null,
+   "error": "HTTPError: HTTP Error 503: Service Unavailable"
   },
   "s2_recommendations": {
    "count": 20
@@ -87,6 +133,15 @@
    ],
    "published": "2026-12-02",
    "abstract": "Teams build agentic systems on a frontier language model, then move to a smaller and cheaper one for production. Performance drops, and neither benchmark scores nor raw execution traces tell a developer which part of the system broke. We present comparison analytics, a capability deployed in IBM AgMentor that treats a successful run as a demonstration and finds where a failed run of the same task first departs from it. Comparing the two runs component by component localizes the earliest behavioral difference rather than the symptoms that follow from it, and pooling those differences across many runs yields recurring failure patterns with proposed changes that a developer reviews, applies and revalidates. Across three agentic systems, trace-guided changes improve task success and run-to-run reliability. In the CUGA backbone-migration experiment, they recover roughly $40\\%$ of the AppWorld performance lost when the backbone is swapped; in self-comparison, they substantially improve ..."
+  },
+  {
+   "id": "2612.29806",
+   "title": "DuoGate: Action and Context Control for Reliable Language Agents",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "published": "2026-12-18",
+   "abstract": "LLM agents can report success without executing the actions a task requires. When runtime checks correct such failures, their explanations provide learning signals beyond the final task outcome. Using this feedback effectively requires deciding when an interaction warrants learning and which lessons to retain. We introduce DuoGate, a framework that connects action control with selective context adaptation through execution feedback. Its action branch checks selected proposals against available evidence, directs recovery toward detected gaps, and preserves correction feedback for learning. Its context branch uses outcomes and execution signals to select learning updates. For these updates, a reflection and curation workflow derives candidate guidance from the interaction and correction reasons. Separate admission checks screen this guidance before it enters a playbook for later prompts, so an intervention need not become a retained lesson. We evaluate DuoGate on AppWorld, ..."
   }
  ]
 }
