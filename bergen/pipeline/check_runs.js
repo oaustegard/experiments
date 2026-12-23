@@ -3,9 +3,9 @@
 if (!bergen.north) await bergen.fetchNorth();
 const { hill, nav, state, M, ground, region, T } = bergen, out = {}, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), cabins = [];
 for (let t = 0; t < 480; t += .5) { M.cable.update(t); for (const q of M.cable.q) cabins.push([q.x, q.y, q.z]); }
-const tops = hill.runs.filter((r) => !Array.isArray(r.p[0])), path = hill.runs.find((r) => r.wild && !tops.includes(r)), beat = () => new Promise((f) => setTimeout(f, 0)), dress = (g) => { const snow = g === "ski" || g === "board"; state.real.value = false; state.weather.value = snow ? 3 : 0; state.season.value = snow ? "winter" : "summer"; state[snow ? "gear" : "bike"].value = g; state.relight(); };
+const tops = hill.runs.filter((r) => r.p && !Array.isArray(r.p[0])), path = hill.runs.find((r) => r.wild && !tops.includes(r)), beat = () => new Promise((f) => setTimeout(f, 0)), dress = (g) => { const snow = g === "ski" || g === "board"; state.real.value = false; state.weather.value = snow ? 3 : 0; state.season.value = snow ? "winter" : "summer"; state[snow ? "gear" : "bike"].value = g; state.relight(); };
 dress("ski");
-for (const r of hill.runs.filter((r) => !r.wild && !tops.includes(r))) {
+for (const r of hill.runs.filter((r) => r.p && !r.wild && !tops.includes(r))) {
   const o = out[r.id] = {};
   for (const gear of ["ski", "board"]) {
     state.gear.value = gear; await hill.start(r.id); nav.ride = { id: r.id, run: hill }; const d = hill, P = d.run.piste; let t = 0, off = 0, sunk = 0, low = 1e9, slow = 0;

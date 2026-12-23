@@ -1,0 +1,11 @@
+// Run in the page (bergen.* debug handle): rides one of the race courses of 2017 with W held and nobody steering, and prints the largest step in height between two frames, the farthest from the level of the road and across it,
+// the falls, the seconds spent standing still and the time. PLACES_ONLY holds the course and the first and last kilometre, for example ["uci-tt", "27.7", "31.2"]; without it the whole road race is ridden, which takes a few minutes.
+const [id, a, e] = globalThis.PLACES_ONLY || ["uci-road", "0", "20"], { hill: h, nav, state, region } = bergen, HZ = 30, at = () => +(P.hit.r / 500).toFixed(2); let P; const wait = (ms) => new Promise((f) => setTimeout(f, ms));
+state.race(id, +a); for (let k = 0; k < 600 && nav.ride?.id !== id; k++) await wait(50); P = h.run.piste; state.paused.value = false; const draw = globalThis.requestAnimationFrame; globalThis.requestAnimationFrame = () => 0; nav.keys.add("KeyW");
+const worst = {}, falls = [], f = h.tumble, bad = (k, v) => { if (!(k in worst) || Math.abs(v) > Math.abs(worst[k][0])) worst[k] = [+v.toFixed(2), at()]; }; h.tumble = function (w) { falls.push([w, at()]); f.call(this, w); }; let z = h.z, t = 0, n = 0, seen = -1e9, stuck = 0, crowd = 0; const T0 = performance.now();
+while (P.hit.r / 500 < +e && !h.done && t < 6000) {
+  if (Math.abs(P.hit.r * 2 - seen) > 250) { seen = P.hit.r * 2; const i = Math.min(P.n - 1, P.i + 100); await region.settle({ x: P.X[i], y: P.Y[i], z: h.z }, 450); }
+  const r = P.hit.r; h.update(1 / HZ); t += 1 / HZ; n++; bad("step", h.z - z); z = h.z; bad("above the road", h.z - P.val(P.zc, P.hit.r)); bad("beyond the kerb", Math.max(0, Math.abs(P.hit.o) - P.val(P.W, P.hit.r))); bad("metres in a frame", (P.hit.r - r) * 2); if (Math.hypot(h.vx, h.vy) < 1 && t > 10) stuck += 1 / HZ; crowd += P.crowd.n - P.crowd.free.length;
+  for (const q of P.bunch.R) if (q.v > 1) { bad("another rider above the road", q.z - P.val(P.zc, q.s / 2)); bad("lean of another rider", q.lean); }
+}
+nav.keys.delete("KeyW"); h.tumble = f; globalThis.requestAnimationFrame = draw; return JSON.stringify({ course: id, from_km: +a, to_km: at(), seconds: Math.round(t), kmh: +((at() - +a) / t * 3600).toFixed(1), falls, still_s: +stuck.toFixed(1), worst, people: Math.round(crowd / n), ms_per_update: +((performance.now() - T0) / n).toFixed(2), finished: !!h.done }) + "\n";
