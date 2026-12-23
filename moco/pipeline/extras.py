@@ -51,8 +51,9 @@ def far(p):
     i, j = map(int, p.stem.split("_")); R = []
     def rect(g):
         q = np.array(g.minimum_rotated_rectangle.exterior.coords)[:4]; e = q[1] - q[0], q[2] - q[1]; l = [np.hypot(*v) for v in e]; k = int(l[1] > l[0]); f = min(1, np.sqrt(g.area / max(l[0] * l[1], 1))); return *q.mean(0), l[k] * f, l[1 - k] * f, np.arctan2(e[k][1], e[k][0]) % np.pi
-    for b, (st, w, r) in zip(pickle.load(open(p, "rb"))["bld"], PAINT.get(p.stem, [])):
-        if b["poly"].area < 34: continue
+    import homes as known       # the records and the photo, where a block has them
+    for b, (st, w, r) in zip(*known.apply(p.stem, pickle.load(open(p, "rb"))["bld"], PAINT.get(p.stem, []))[:2]):
+        if b["poly"].area < 34 or cells.modelled(b["poly"]): continue
         x, y, l, d, a = rect(b["poly"]); low = cells.low(b); R.append((x - i * C, y - j * C, b["zb"], l, d, a, low or max(b["eave"] - b["zb"], 2.2), max(b["zt"] - b["eave"], 0) if b["slope"] > .2 and not low else 0, *w, *r))
     return i, j, np.array(R)
 def homes():

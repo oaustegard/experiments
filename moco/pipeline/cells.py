@@ -196,7 +196,9 @@ def mesh(i, j, H, L, SH):
 def sheet(w, i, j):
     """The surface of the water as triangles, positions in 1/32 m from the middle of the block. A river is cut into squares of 40 m, so that it can fall along its course."""
     b = box(*w); V, F, K, n = [], [], [], 0; P = (w[0] - PAD, w[1] - PAD, w[2] + PAD, w[3] + PAD); Z = None; o = np.array([i * C + C // 2, j * C + C // 2])
-    for k, g, z in hits("water", b):
+    import homes; own = homes.ground(w); ponds = list(hits("water", b)); level = lambda g: float(G["Z"].at(*np.vstack([np.array(g.exterior.coords), g.representative_point().coords[:]]).T).max()) + .27
+    if own: ponds += [("pool", g, level(g)) for q in own["pool"] for g in polys(q) if not any(g.intersects(t) for _, t, _ in ponds)]      # the county knows more pools than the map
+    for k, g, z in ponds:
         parts = [g.intersection(b)]
         if k == "river":
             if Z is None: q = water(P); Z = grid.Grid(fill(q), P, 1)
@@ -225,12 +227,14 @@ def sample(a, b, w, n):
 def ndvi(a): return (a[..., 3] - a[..., 0]) / (a[..., 3] + a[..., 0] + 1)
 def cover(w, nd):
     """Signed distances to the edges of carriageways, paving and grass as one 1024 px picture."""
-    b = box(*w).buffer(10); n = 2048; res = C / n; car, paved, green, gravel, yard = [], [], [], [], []
+    import homes; own = homes.ground(w); b = box(*w).buffer(10); n = 4096 if own else 2048; res = C / n; car, paved, green, gravel, yard = [], [], [], [], []
     for t, c in hits("road", b):
         g = LineString(c); h = t["highway"]; k = width(t)
         if t.get("bridge") or not k: continue
+        if own and (t.get("footway") in ("sidewalk", "crossing") or t.get("service") == "driveway"): continue      # drawn better by the county
         rough = t.get("surface") in ("ground", "fine_gravel", "gravel", "dirt", "compacted", "earth", "rock", "wood", "grass", "unpaved", "wood", "woodchips", "sand")
-        if h in CAR and not (rough and h == "service"):
+        if own and h in CAR and h != "service": car.append(g.buffer(min(k / 2, 2.2)))       # the county has the real outline
+        elif h in CAR and not (rough and h == "service"):
             car.append(g.buffer(k / 2))
             if t.get("sidewalk") in ("both", "yes"): paved.append(g.buffer(k / 2 + 1.9))
             elif t.get("sidewalk") in ("left", "right"): paved.append(g.buffer((k / 2 + 1.9) * (1 if t["sidewalk"] == "left" else -1), single_sided=True))
@@ -245,12 +249,14 @@ def cover(w, nd):
         elif any(t.get(k) in v for k, v in GREEN.items()) and t.get("surface") not in ("asphalt", "paving_stones", "sett", "gravel", "fine_gravel", "concrete", "tartan", "acrylic", "hard", "clay"): green.append(g)
         elif t.get("leisure") == "pitch": paved.append(g)
         elif t.get("landuse") in YARD: yard.append(g)
+    if own: paved += own["drive"] + own["sidewalk"] + own["walk"] + own["pad"] + own["pool"]; car += own["road"]; green += [g.buffer(16) for g in own["lot"]]
     R = lambda gs: burn(gs, w, res); car, paved, green, gravel, yard = map(R, (car, paved, green, gravel, yard)); nd = cv2.resize(nd, (n, n), interpolation=cv2.INTER_LINEAR)
-    grass = (green | (nd > .5)) & ~car & ~paved & ~gravel; car |= yard & (nd < .33) & ~grass & ~paved; paved &= ~car
+    grass = (green | (nd > .5)) & ~car & ~paved & ~gravel; car |= yard & (nd < .33) & ~grass & ~paved; paved &= ~car; street = car
+    if own: car = car | R(own["dark"] + own["parking"]); paved &= ~car; grass &= ~car
     def sdf(m):
         m = m.astype("u1"); d = np.minimum(cv2.distanceTransform(m, cv2.DIST_L2, 5), 5.3 / res) - np.minimum(cv2.distanceTransform(1 - m, cv2.DIST_L2, 5), 5.3 / res)
         return np.clip(128 + cv2.resize(d * res, (n // 2, n // 2), interpolation=cv2.INTER_AREA) * SD, 0, 255).astype("u1")
-    return np.dstack([sdf(grass), sdf(paved), sdf(car)]), car      # blue, green, red: OpenCV's order
+    return np.dstack([sdf(grass), sdf(paved), sdf(car)]), street      # blue, green, red: OpenCV's order
 
 TREE = 6.25         # metres: one tree at most in each square of this size
 def woods(w, can, bare):
@@ -269,7 +275,7 @@ def jhash(a, b):
 def clearing(ij, w, code, spot):
     """Keep trunks and crowns off the roads, and trunks off the footpaths: a tree on its own moves within its square if that is enough, any other is left out."""
     n = code.shape[0]; r, c = np.mgrid[0:n, 0:n]; a, b = jhash(ij[0] * 8191 + c, ij[1] * 131071 + r), jhash(r + 77, c + ij[0]); kind, h = code >> 6, code & 63; r0 = np.where(kind == 1, 1.1 + h * .15, 1.3 + h * .19); room = .8 + np.where(h > 11, .3, .6) * r0      # the crown of a tall tree hangs over the road
-    walk = [LineString(q).buffer(width(t) / 2 + .4) for t, q in hits("road", box(*w)) if t["highway"] not in CAR or t["highway"] == "service"]; foot = shapely.STRtree(walk)
+    walk = [LineString(q).buffer(width(t) / 2 + .4) for t, q in hits("road", box(*w)) if t["highway"] not in CAR or t["highway"] == "service"]; import homes; own = homes.ground(w); walk += [g.buffer(.5) for k in ("road", "drive", "dark", "walk", "sidewalk", "pool") for g in own[k]] if own else []; foot = shapely.STRtree(walk)
     def bad(x, y, m): q = np.column_stack([x, y]); v = G["grade"].beside(q, True) < m; v[foot.query(shapely.points(q), predicate="within")[0]] = True; return v
     place = lambda fx, fy, k: (w[0] + (c[k] + fx) * TREE, w[3] - (r[k] + fy) * TREE); opts = [(((q & 7) + .5) / 8, ((q >> 3) + .5) / 8) for q in range(64)]; moved = lost = 0
     for turn in range(12):
@@ -386,7 +392,7 @@ def cell(ij):
         elif q: print("roof", oid, q["err"])
     R["bld"] = B; a = lambda n: sample(G["s2"], WIDE, w, n); nd = a(500); R["ground"], car = cover(w, ndvi(nd))
     can = cv2.resize(top, None, fx=.5, fy=.5, interpolation=cv2.INTER_NEAREST); can = np.maximum.reduce([top[q::2, r::2] for q in (0, 1) for r in (0, 1)])[20:-20, 20:-20]
-    off = burn([g.buffer(1) for _, _, g in hits("bld", b.buffer(5))] + [LineString(c).buffer(width(t) / 2 + 1.5) for t, c in hits("bridge", b)] + [g for _, g, _ in hits("water", b)] + [g for g in hits("pier", b)], w)
+    off = burn([g.buffer(7 if modelled(g) else 1) for _, _, g in hits("bld", b.buffer(8))] + [LineString(c).buffer(width(t) / 2 + 1.5) for t, c in hits("bridge", b)] + [g for _, g, _ in hits("water", b)] + [g for g in hits("pier", b)], w)
     wire = burn([g.buffer(16 if t["power"] == "line" else 5) for t, g in hits("wire", b)], w); can = np.where(wire, cv2.morphologyEx(np.clip(can, -1, 60).astype("f4"), cv2.MORPH_OPEN, np.ones((3, 3), "u1")), can)
     can = np.where(off, 0, np.clip(can, 0, 45)).astype("f4"); n = round(C / TREE); s = sample(G["s2"], WIDE, w, n); R["trees"], R["spot"], *R["cleared"] = clearing(ij, w, *woods(w, can, (s[..., 5] - s[..., 4]) / (s[..., 5] + s[..., 4] + 1)))
     R["top"] = cv2.resize(H, (C // 10, C // 10), interpolation=cv2.INTER_AREA), cv2.resize(can * (ni.uniform_filter((can > 2).astype("f4"), 9) > .45), (C // 10, C // 10), interpolation=cv2.INTER_AREA)      # for extras.py wide
@@ -400,6 +406,9 @@ def run(ij):
 # ---- colours and files -------------------------------------------------------------------------------------------------
 FLOOR = np.array([2.75, 3.5, 3.45, 4.5, 6, 3])      # storey height by style
 def files(): return sorted((WORK / "cells").glob("*.pkl"))
+# buildings that the page draws from a model of its own (js/landmarks.js): their centres
+MODELS = [(16162.5, -4634.1), (15500.3, -13888.4), (21590.4, -13718.3), (13646.7, -5932.2), (17187.5, -18513.2), (17245.7, -18513.5), (18483.0, -18519.6), (18389.6, -17608.0), (18390.4, -17587.3), (16719.6, -17766.5), (20759.9, -18532.5)]
+def modelled(g): c = g.centroid; return any(abs(c.x - x) + abs(c.y - y) < 1 for x, y in MODELS)
 SMALL = {"garage", "garages", "shed", "boathouse", "carport", "hut", "greenhouse", "cabin", "roof", "outbuilding", "toilets", "kiosk", "service", "farm_auxiliary"}
 def low(b):
     """A garage or a hut under a tree got the height of the tree: such small buildings get the height of their kind. None when the survey is believable."""
@@ -408,7 +417,7 @@ def low(b):
     return 9.5 if a < 70 and h > 11.5 and t not in ("church", "chapel", "tower", "yes", "industrial", "storage_tank", "silo") else None
 def houses(B, col, o):
     """Roof corners and surfaces; the page puts up the walls from the outline of each roof. Positions in 1/32 m from the middle of the cell."""
-    V, N, F, T, A = [], [], [], [], []
+    V, N, F, T, A, O = [], [], [], [], [], []
     for b, (st, w, r) in zip(B, col):
         W = b["walls"]; n = len(W)        # wall k runs from outline corner k to the next one of its ring
         v = b["v"]; f = b["f"]; e = v[f].astype("f8"); f = f[np.linalg.norm(np.cross(e[:, 1] - e[:, 0], e[:, 2] - e[:, 0]), axis=1) > 1e-3]
@@ -416,29 +425,31 @@ def houses(B, col, o):
         # a ring ends where a wall does not start at the end of the last one; a face begins where u0 is 0
         first = np.r_[0, np.nonzero(np.hypot(*(W[1:, :2] - W[:-1, 2:4]).T) > .02)[0] + 1]; flag = (W[:, 6] < 1e-3).astype(int); flag[first] |= 2
         q = np.round((v[:, :2] - o) * Q).astype(int); z0 = b["zb"]; cap = low(b) or 250; z = np.clip(np.round((v[:, 2] - z0) * 16), 0, cap * 16).astype(int); z[:n] = np.clip(np.round((W[:, 4] - z0) * 16), 0, cap * 16)
-        V.append(np.column_stack([q, z])); N.append((len(v), n, len(f))); F.append(f.astype("u2")); T.append(flag); A.append((round(z0 * 16), round((z0 - (b["zmin"] - .8)) * 8), st, *w, *r))
+        V.append(np.column_stack([q, z])); N.append((len(v), n, len(f))); F.append(f.astype("u2")); T.append(flag); A.append((round(z0 * 16), round((z0 - (b["zmin"] - .8)) * 8), st, *w, *r)); O.append(b.get("own", (0,) * 8))
+        if modelled(b["poly"]): GONE.append(len(V) - 1)
     if not V: return {}
     D = np.vstack([np.diff(v, axis=0, prepend=[[0, 0, 0]]) for v in V]); start = np.array([v[0, :2] for v in V]); k = np.cumsum([0] + [len(v) for v in V[:-1]]); D[k, :2] = np.diff(start, axis=0, prepend=[[0, 0]])
     a = np.array(A); from paint import split
-    return dict(hv=split(D.astype("i2").T.copy()), hn=np.array(N).astype("u1").T.copy() if np.max(N) < 256 else np.array(N).astype("<u2").T.copy(), hf=(lambda q: q.astype("u1") if q.max() < 256 else q.astype("<u2"))(np.concatenate([f.T.ravel() for f in F])), hk=np.concatenate(T).astype("u1"), hz=split(a[:, 0].astype("i2")), hb=np.clip(a[:, 1], 0, 255).astype("u1"), hc=a[:, 2:].astype("u1").T.copy())
-SKIP = []
-SKIP, PAINT = [], {}
+    return (dict(hx=np.array(O).astype("u1").T.copy()) if np.any(O) else {}) | dict(hv=split(D.astype("i2").T.copy()), hn=np.array(N).astype("u1").T.copy() if np.max(N) < 256 else np.array(N).astype("<u2").T.copy(), hf=(lambda q: q.astype("u1") if q.max() < 256 else q.astype("<u2"))(np.concatenate([f.T.ravel() for f in F])), hk=np.concatenate(T).astype("u1"), hz=split(a[:, 0].astype("i2")), hb=np.clip(a[:, 1], 0, 255).astype("u1"), hc=a[:, 2:].astype("u1").T.copy())
+SKIP, GONE, PAINT = [], [], {}
 def pack_one(p):
     from paint import split
-    SKIP.clear(); R = pickle.load(open(p, "rb")); i, j = R["cell"]; o = np.array([i * C + C // 2, j * C + C // 2]); M = R["mesh"]; w = (i * C, j * C, i * C + C, j * C + C); A = {}
+    SKIP.clear(); GONE.clear(); R = pickle.load(open(p, "rb")); i, j = R["cell"]; o = np.array([i * C + C // 2, j * C + C // 2]); M = R["mesh"]; w = (i * C, j * C, i * C + C, j * C + C); A = {}
     ring = np.vstack(M["rings"]); A["o"] = split(np.vstack([np.diff(r[:, :3], axis=0, prepend=[[0, 0, 0]]) for r in M["rings"]]).astype("<i4").T.copy()); A["on"] = np.array([len(r) for r in M["rings"]]).astype("<u2"); A["v"] = split(np.diff(M["inner"], axis=0, prepend=[[0, 0, 0]]).astype("i2").T.copy())
-    A |= houses(R["bld"], PAINT.get(p.stem, []), o); A["t"], A["ts"] = R["trees"], R["spot"]; im = lambda a, q: np.frombuffer(cv2.imencode(".webp", a, [cv2.IMWRITE_WEBP_QUALITY, q])[1].tobytes(), "u1"); A["g"] = im(R["ground"], 62)
+    import homes; bld, col, more = homes.apply(p.stem, R["bld"], PAINT.get(p.stem, [])); A |= houses(bld, col, o)
+    if more: A["hq"] = split(np.array([["dpgc".index(k), *np.round((np.array(q[:2]) - o) * Q), round(q[2] * 16), round(q[3] % (2 * np.pi) * 5000 - 16000), *np.round(np.array((list(q[4:]) + [0, 0, 0])[:3]) * 100)] for k, *q in more]).astype("<i2").T.copy())
+    A["t"], A["ts"] = R["trees"], R["spot"]; im = lambda a, q: np.frombuffer(cv2.imencode(".webp", a, [cv2.IMWRITE_WEBP_QUALITY, q])[1].tobytes(), "u1"); A["g"] = im(R["ground"], 70 if more else 62)
     c = sample(np.load(RAW / "s2.npy", mmap_mode="r"), WIDE, (w[0] - 20, w[1] - 20, w[2] + 20, w[3] + 20), 104)[..., :3]; A["c"] = im((np.sqrt(np.clip(c / 1e4 * 4, 0, 1)) * 255).astype("u1")[..., ::-1], 84)
     if len(R["lamps"]): l = np.round((R["lamps"][:, :2] - o) * 8).astype("i2"); A["l"] = split(l.T.copy()); A["la"] = np.round(R["lamps"][:, 2] % (2 * np.pi) / (2 * np.pi) * 255).astype("u1")
     if len(R["signals"]): s = R["signals"]; A["s"] = split(np.round((s[:, :2] - o) * 8).astype("i2").T.copy()); A["sa"] = np.round(s[:, 2] % (2 * np.pi) / (2 * np.pi) * 255).astype("u1"); A["sr"] = np.round(s[:, 3] * 16).astype("u1")
     if R["water"] is not None: v, f, k = R["water"]; A["wk"] = k; A["wv"] = split(np.diff(v, axis=0, prepend=[[0, 0, 0]]).astype("<i4").T.copy()); A["wf"] = split(np.diff(f.ravel(), prepend=0).astype("<i4"))
     import marks
     if L := marks.lines(i, j): A["mp"] = split(np.vstack([np.diff(np.round((q[3] - o) * 16), axis=0, prepend=[[0, 0]]) for q in L]).astype("<i2").T.copy()); A["mn"] = np.array([len(q[3]) for q in L]).astype("<u2"); A["mk"] = np.array([[q[0], q[1], min(255, round(q[2] * 8))] for q in L]).astype("u1").T.copy()
-    m = dict(cell=[i, j], piers=R["piers"], bridges=R["bridges"]); h, blob = {}, b""
+    m = dict(cell=[i, j], piers=R["piers"], bridges=R["bridges"]) | (dict(gone=list(GONE)) if GONE else {}); h, blob = {}, b""
     for k, a in A.items(): a = np.ascontiguousarray(a); blob += b"\0" * (-len(blob) % 8); h[k] = [str(a.dtype), list(a.shape), len(blob)]; blob += a.tobytes()
     q = json.dumps(dict(arrays=h, meta=m), separators=(",", ":")).encode(); q += b" " * (-(len(q) + 4) % 8); z = gzip.compress(np.uint32(len(q)).tobytes() + q + blob, 9, mtime=0); (PACK / f"{p.stem}.bin.gz").write_bytes(z)
     gz = lambda *k: sum(len(gzip.compress(np.ascontiguousarray(A[q]).tobytes(), 9)) for q in k if q in A) / 1e3
-    return p.stem, dict(kb=round(len(z) / 1e3, 1), ground=gz("o", "on", "v"), houses=gz("hv", "hn", "hf", "hk", "hz", "hb", "hc"), trees=gz("t", "ts"), cover=len(A["g"]) / 1e3, colour=len(A["c"]) / 1e3, water=gz("wv", "wf"), paint=gz("mp", "mn", "mk"), n=len(R["bld"]), skipped=len(SKIP))
+    return p.stem, dict(kb=round(len(z) / 1e3, 1), ground=gz("o", "on", "v"), houses=gz("hv", "hn", "hf", "hk", "hz", "hb", "hc", "hx", "hq"), trees=gz("t", "ts"), cover=len(A["g"]) / 1e3, colour=len(A["c"]) / 1e3, water=gz("wv", "wf"), paint=gz("mp", "mn", "mk"), n=len(R["bld"]), skipped=len(SKIP))
 def pack(names=()):
     PAINT.update(pickle.load(open(WORK / "paint.pkl", "rb"))); F = [p for p in files() if not names or p.stem in names]; S = {}
     with Pool(4) as p:

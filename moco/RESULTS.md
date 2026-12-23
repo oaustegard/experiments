@@ -40,7 +40,15 @@ puts a railway deck above it. A road below a motorway bridge keeps its own level
 
 5. **House heights** (Round 1, `pipeline/roofs.py`). Trees over a house hide its roof from the laser, so `pipeline/roofs.py` estimates such roofs from the lower heights inside the outline. A house under 400 m² that comes out more than 12 m tall is probably wrong. With this rule 1.6% of them do in 22 blocks around Potomac, against 10.8% without it in 25 blocks of the same area. Some houses are still too tall.
 
-6. **Known faults** (Round 1, pictures of the page). Some tall buildings have streaked, uneven walls, because their roofs follow a noisy surface at the edges. Washington National Cathedral has its three towers but no finer shape. Cars do not stop at red lights.
+6. **Known faults** (Round 1, pictures of the page). Some tall buildings have streaked, uneven walls, because their roofs follow a noisy surface at the edges. Cars do not stop at red lights.
+
+7. **Houses from public records** (Round 3, `pipeline/homes.py`, `results/homes.json`). As a trial of making a neighbourhood recognisable, 2,091 houses in four blocks around Parkwood, between Bethesda and Kensington, were matched to Maryland's property assessments. <!-- @evidence[[results/homes.json#total]] --> The records give the wall material, the number of storeys, and porches and garages. An aerial photo of 2023 gives the colours of roofs and driveways, and county maps give the outlines of driveways, front walks and pools.
+   The laser saw enough of the roof to measure the eaves, the lower edge of the roof, on 729 of the houses. On 624 of those (86%) the height lies in the range expected for the recorded storeys, for example 2.0 to 4.7 m for one storey and 4.2 to 7.5 m for two. The other houses were not checked. The four blocks grew from 1,463 to 1,500 kB.
+
+   The records do not give the colour of bricks and boards, so wall, door and shutter colours are still invented. Which side of a house the front door is on is worked out from the nearest street and front walk, not recorded. Of the chimneys, 878 were seen in the laser survey and 1,034 were placed by guess. No resident has yet said whether the streets are recognisable.
+
+8. **Landmarks** (Round 3, `js/landmarks.js` in the page). Nine buildings are modelled by hand: the Capitol, the White House, the Washington Monument, the Lincoln Memorial, the Kennedy Center, the National Cathedral, the Basilica of the National Shrine, the Washington D.C. Temple and the tower of the naval hospital in Bethesda.
+   Seven follow the outlines and heights in the laser survey, except the height of the Washington Monument, which the pipeline cuts off at 120 m. The survey leaves out the Capitol and the White House. Those two have the right outline and position from the map, but their heights and details are approximate: they were written from memory of commonly quoted dimensions and not checked against drawings. The page used to show the Capitol as a plain block 88 m tall.
 
 ## Method
 
@@ -53,7 +61,7 @@ come from the 1 m canopy heights by Meta and the World Resources Institute.
 **Map.** Building outlines, roads, water and land cover from Overture Maps (release 2026-12-16.0), and lane counts, crossings and signals from OpenStreetMap. Ground colour, leaf type and evergreen woods come from
 Sentinel-2 pictures of June and March.
 
-**Blocks.** `pipeline/cells.py` builds each block of 1 km² on its own: a ground mesh that is finer near roads and houses, walls and roofs, trees, water, paint on the roads and a ground picture of 1,024 × 1,024 pixels. Wall colours, windows and moving cars are invented. Files are named by
+**Blocks.** `pipeline/cells.py` builds each block of 1 km² on its own: a ground mesh that is finer near roads and houses, walls and roofs, trees, water, paint on the roads and a ground picture of 1,024 × 1,024 pixels. Wall colours, windows and moving cars are invented, except in the four blocks of finding 7. Files are named by
 their content hash and lie in a public bucket, so an extension of the area uploads only new blocks.
 
 **Page.** three.js, with web workers that unpack each block and triangulate its ground. The code derives from [`bergen/`](../bergen/RESULTS.md), a similar page of Bergen, Norway. It has seasons, live weather and moving cars. Code, controls and how to run it: the page's
@@ -76,3 +84,7 @@ The area was built, the page was derived from Bergen's, and the three routes wer
 ### Round 2, 2026-12-23: riding a route
 
 Oskar asked for rides that begin on the bike, a map of the whole route before the start, a small map on the way, signs at the turns and a small group of riders. `extras.py streets` writes the street names and lines that the maps and the signs need. The three routes were ridden again in simulation, with the six riders.
+
+### Round 3, 2026-12-23: houses from records, and landmarks
+
+Oskar asked how to make a neighbourhood recognisable, and then for a trial in Parkwood, on the border of Bethesda and Kensington, with property records and an aerial photo. He also asked for landmarks that are easier to recognise. A first attempt took the driveways from the aerial photo alone. It failed because the photo was taken in March, when dry grass has the colour of concrete, so the county's maps of paved surfaces took its place. To check that the new houses and driveways did not disturb the rides, the three routes of finding 2 were ridden again in simulation. Each was on a mapped road or path for at least 99.7% of the distance.
