@@ -30,6 +30,7 @@ def get_tasks():
     sh("curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh")
     sh("curl -sfL https://nodejs.org/dist/v22.12.0/node-v22.12.0-linux-x64.tar.xz | tar -xJ -C /usr/local --strip-components=1")
     os.environ["UV_PYTHON_INSTALL_DIR"] = "/opt/uvpy"
+    sh(f"rm -rf {W}/base {W}/check /opt/env")       # a restarted job sets the tasks up again
     for t in CFG["tasks"]:
         base = f"{W}/base/{t['id']}"
         os.makedirs(base)
@@ -73,7 +74,7 @@ SERVER = {"proc": None, "extra": None}
 
 def get_vllm():
     sh("curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh")
-    sh("uv venv -q -p 3.12 /opt/vllm && uv pip install -q --python /opt/vllm/bin/python 'vllm==0.35.0' huggingface_hub hf_transfer")
+    sh("[ -x /opt/vllm/bin/vllm ] || (uv venv -q -p 3.12 /opt/vllm && uv pip install -q --python /opt/vllm/bin/python 'vllm==0.35.0' huggingface_hub hf_transfer)")
     say("vllm installed")
     sh("HF_HUB_ENABLE_HF_TRANSFER=1 /opt/vllm/bin/python -c \"from huggingface_hub import snapshot_download as d, hf_hub_download as f; import shutil; "
        f"d('{CFG['weights']}', local_dir='{MODEL}', ignore_patterns=['*.py']); "
