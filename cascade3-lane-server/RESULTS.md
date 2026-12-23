@@ -58,7 +58,10 @@ clearly rescued one bug of twenty.
 
 The two lanes without a change wrote scratch scripts until the end. The agent reminds a lane to edit the source after 20 steps
 without a source change. In this run the reminder stood at the end of a tool's output, and the mathjs lane took it for output of
-the script it had just run. The agent's code sends the reminder as a separate message since then, which no run has measured.
+the script it had just run. Sent as a separate message, and with a try that only wrote
+scratch files counted as failed, a new run of the four missed bugs fixed 3 <!-- @evidence[[results/rerun_4_2026_12_23.json#right]] -->. The itertools lane edited the source right after the
+reminder. A second attempt at a missed bug can also succeed by chance, as one of the tomlkit bugs did on its first try, so the
+score for the set stays 16.
 
 The bugs, reports and per-bug results are in `results/fresh_bugs_2_2026_12_23.json`.
 
