@@ -1,7 +1,7 @@
 # downskill-agent-skill
 
 Can a stronger model make an agent skill work for a cheap one, by reading the cheap model's failed attempts and the subject's
-source, and editing the skill? One round took Claude Haiku 5.5 from 10 to 15 and from 12 to 17 passes in 18 held-out runs, with two skills for writing Tiny
+source, and editing the skill? The idea is from [acumen](https://arxiv.org/abs/2612.27552) (Badia-i-Mompel et al., 2026). One round took Claude Haiku 5.5 from 10 to 15 and from 12 to 17 passes in 18 held-out runs, with two skills for writing Tiny
 Little Office documents. No rewrite without the attempts was run for comparison. [`RESULTS.md`](RESULTS.md) has the details. To use the method on another skill, take the script in
 [`optimizing-skills`](https://github.com/oaustegard/claude-skills/tree/main/optimizing-skills). The files in this folder are the ones the experiment used.
 

@@ -1,7 +1,9 @@
 # downskill-agent-skill
 
 An agent skill is a folder of instructions that a model reads when a request matches it. Can a stronger model make a skill
-work for a cheap one, by reading the cheap model's failed attempts and editing the skill? The cheap model is Claude Haiku 5.5.
+work for a cheap one, by reading the cheap model's failed attempts and editing the skill? The question comes from
+[acumen](https://arxiv.org/abs/2612.27552) (Badia-i-Mompel et al., 2026), which optimized skills for a Python package this way, with Claude Fable 5.1 and GPT-6 Astra as editors
+and over several rounds. This is a smaller test with a cheaper editor and one round, and it does not reproduce the paper. The cheap model is Claude Haiku 5.5.
 The editor is Claude Opus 5.6, following the
 [`down-skilling`](https://github.com/oaustegard/claude-skills/tree/main/down-skilling) instructions for writing prompts for smaller
 models. The method is packaged as a script in the [`optimizing-skills`](https://github.com/oaustegard/claude-skills/tree/main/optimizing-skills) skill.
