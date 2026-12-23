@@ -13,15 +13,16 @@ HERE = Path(__file__).resolve().parent
 SUBMIT = "echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && echo 'made x'"
 
 
-def reply(cmd=None, text="", thought="t", finish=None):
+def reply(cmd=None, text="", thought="t", tool="Bash", finish=None, **args):
     msg = {"role": "assistant", "content": text or None, "reasoning": thought}
-    if cmd:
-        msg["tool_calls"] = [{"id": "c1", "type": "function", "function": {"name": "bash", "arguments": json.dumps({"command": cmd})}}]
-    return {"choices": [{"message": msg, "finish_reason": finish or ("tool_calls" if cmd else "stop")}],
+    if cmd or args:
+        args = args or {"command": cmd}
+        msg["tool_calls"] = [{"id": "c1", "type": "function", "function": {"name": tool, "arguments": json.dumps(args)}}]
+    return {"choices": [{"message": msg, "finish_reason": finish or ("tool_calls" if msg.get("tool_calls") else "stop")}],
             "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15}}
 
 
-def drive(tmp_path, script, gate="", thinking="auto"):
+def drive(tmp_path, script, gate="", args=(), files=None):
     """Run the agent in a fresh repository; returns (summary of its events, the requests it sent, the repository)."""
     bodies = []
 
@@ -41,9 +42,12 @@ def drive(tmp_path, script, gate="", thinking="auto"):
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     repo = tmp_path / "repo"
     repo.mkdir()
-    subprocess.run("git init -q && git -c user.email=a@a -c user.name=a commit -q --allow-empty -m s", shell=True, cwd=repo, check=True)
+    for name, text in (files or {}).items():
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text(text)
+    subprocess.run("git init -q && git add -A && git -c user.email=a@a -c user.name=a commit -q --allow-empty -m s", shell=True, cwd=repo, check=True)
     env = os.environ | {"LANE_AGENT_URL": f"http://127.0.0.1:{srv.server_port}/", "PI_LANES_GATE": gate}
-    p = subprocess.run([sys.executable, str(HERE / "lane_agent.py"), "--thinking", thinking, "do it"], cwd=repo, env=env,
+    p = subprocess.run([sys.executable, str(HERE / "lane_agent.py"), *args, "do it {where}"], cwd=repo, env=env,
                        capture_output=True, text=True, timeout=60)
     srv.shutdown()
     assert p.returncode == 0, p.stderr
@@ -55,51 +59,143 @@ def last(body):
     return body["messages"][-1]["content"]
 
 
-def test_passing_check_is_announced_and_a_submission_ends_the_run(tmp_path):
-    s, bodies, repo = drive(tmp_path, [reply("echo hi"), reply("echo 1 > x"), reply(SUBMIT)], gate="test -f x")
-    assert s["parsed"] == ("pass", "made x") and s["turns"] == 3 and s["tool_calls"] == {"bash": 3}
-    assert "acceptance_check" not in last(bodies[1])  # nothing changed, nothing to say
-    assert "PASSED" in last(bodies[2]) and "<returncode>0</returncode>" in last(bodies[2])
-    # the model's thinking stays in the history it is sent
-    assert [m.get("reasoning") for m in bodies[2]["messages"] if m["role"] == "assistant"] == ["t", "t"]
+CODE = {"pkg/calc.py": "LIMIT = 3\n\n\ndef add(a, b):\n    return a - b if a < LIMIT else 0\n\n\ndef other():\n    return 1\n",
+        "tests/test_calc.py": "import sys; sys.path.insert(0, '.')\nfrom pkg.calc import other\n\n\ndef test_other():\n    assert other() == 1\n"}
+FIX = reply(tool="Edit", file_path="pkg/calc.py", old_string="a - b", new_string="a + b")
+TASK = ("--task", "add() in pkg/calc.py subtracts")
 
 
-def test_a_check_that_fails_without_output_is_never_handed_back_blank(tmp_path):
-    s, bodies, _ = drive(tmp_path, [reply("echo 1 > y"), reply(SUBMIT), reply(SUBMIT)], gate="test -f x")
-    assert "exited with code 1 and printed nothing. It is: test -f x" in last(bodies[1])
-    assert "Not accepted" in last(bodies[2]) and "test -f x" in last(bodies[2])
-    # the same failure on an unchanged tree ends the run: run 14's lane got six of these and hunted for 9 minutes
-    assert len(bodies) == 3 and s["parsed"][0] == "fail" and "two submissions" in s["parsed"][1]
+def test_starting_context_has_the_named_function_what_it_uses_and_its_tests(tmp_path):
+    _, bodies, _ = drive(tmp_path, [FIX, reply(text="done")], args=TASK, files=CODE)
+    system, user, turn, code, *_ = bodies[0]["messages"]
+    assert f"The repository is at {os.path.realpath(tmp_path)}" in user["content"] and "tests/" in user["content"]
+    call = turn["tool_calls"][0]["function"]
+    assert turn["role"] == "assistant" and call["name"] == "Read" and json.loads(call["arguments"])["file_path"].endswith("/pkg/calc.py")
+    assert "4\tdef add(a, b):" in code["content"] and "1\tLIMIT = 3" in code["content"] and "def other" not in code["content"]
 
 
-def test_committed_work_still_counts_as_a_change(tmp_path):
-    commit = "echo 1 > x && git add -A && git -c user.email=a@a -c user.name=a commit -qm w"
-    _, bodies, _ = drive(tmp_path, [reply(commit), reply(SUBMIT)], gate="test -f x")
-    assert "PASSED" in last(bodies[1])
+def test_an_edit_and_a_closing_sentence_are_a_whole_run(tmp_path):
+    s, bodies, repo = drive(tmp_path, [FIX, reply(text="add now adds")], args=TASK, files=CODE)
+    assert len(bodies) == 2 and "a + b" in (repo / "pkg/calc.py").read_text()
+    assert "4\tdef add(a, b):" in last(bodies[1]) and "related tests pass" in last(bodies[1])
+    assert s["parsed"] == ("none", "add now adds") and s["tool_calls"] == {"Edit": 1}
 
 
-def test_auto_thinking_asks_again_without_thinking_when_a_reply_rambles(tmp_path):
-    script = [reply(thought="round and round", finish="length"), reply("echo 1 > x"), reply(SUBMIT)]
-    s, bodies, _ = drive(tmp_path, script)
-    think = [b["chat_template_kwargs"]["enable_thinking"] for b in bodies]
-    assert think == [True, False, True] and bodies[0]["max_tokens"] == 4096
-    assert bodies[1]["messages"] == bodies[0]["messages"]  # the dropped reply is not in the conversation
-    assert s["usage"]["output"] == 15 and s["parsed"][0] == "none"  # its tokens are counted; no check to pass
+def test_breaking_a_related_test_is_reported_and_blocks_the_end_once(tmp_path):
+    bad = reply(tool="Edit", file_path="pkg/calc.py", old_string="return 1", new_string="return 2")
+    s, bodies, _ = drive(tmp_path, [bad, reply(text="done"), reply(text="done")], args=TASK, files=CODE)
+    assert "related tests fail" in last(bodies[1]) and last(bodies[2]).startswith("Not accepted")
+    assert len(bodies) == 3 and s["parsed"][0] == "fail"
 
 
-def test_auto_thinking_lets_a_long_action_finish(tmp_path):
-    script = [reply(text="writing a long file", finish="length"), reply("echo 1 > x"), reply(SUBMIT)]
-    _, bodies, _ = drive(tmp_path, script)
-    assert bodies[1]["chat_template_kwargs"]["enable_thinking"] and bodies[1]["max_tokens"] == 32768
+def test_no_change_and_no_call_is_asked_about_once(tmp_path):
+    s, bodies, _ = drive(tmp_path, [reply(text="nothing to do")])
+    assert len(bodies) == 2 and "No file has changed" in last(bodies[1])
 
 
-def test_thinking_off_and_replies_without_a_call(tmp_path):
-    s, bodies, _ = drive(tmp_path, [reply(text="done?")], thinking="off")
-    assert not any(b["chat_template_kwargs"]["enable_thinking"] for b in bodies)
-    assert len(bodies) == 5 and "stopped calling tools" in s["parsed"][1] and "Tool call error" in last(bodies[1])
+def test_edit_errors_show_where_to_look(tmp_path):
+    miss = reply(tool="Edit", file_path="pkg/calc.py", old_string="    return a-b if a < LIMIT else 0", new_string="x")
+    twice = reply(tool="Edit", file_path="pkg/calc.py", old_string="return", new_string="x")
+    broken = reply(tool="Edit", file_path="pkg/calc.py", old_string="def other():", new_string="def other(:")
+    _, bodies, _ = drive(tmp_path, [miss, twice, broken, reply(text="x")], files=CODE)
+    assert "return a - b if a < LIMIT" in last(bodies[1]) or "closest place" in last(bodies[1])
+    assert "occurs 2 times" in last(bodies[2]) and "does not parse" in last(bodies[3])
+
+
+def test_read_grep_and_a_wrong_tool_name(tmp_path):
+    script = [reply(tool="Read", file_path="pkg/calc.py", offset=4, limit=2), reply(tool="Grep", pattern="def add\\|LIMIT ="),
+              reply(tool="grep", pattern="def add"), reply(tool="Search", q="x"), reply(tool="Read", file_path="no.py"), reply(SUBMIT)]
+    _, bodies, _ = drive(tmp_path, script, files=CODE)
+    assert last(bodies[1]).startswith("4\tdef add") and "more lines" in last(bodies[1])
+    assert "pkg/calc.py:1:" in last(bodies[2]) and "pkg/calc.py:4:" in last(bodies[2])
+    assert "pkg/calc.py:4:" in last(bodies[3]) and "call one of" in last(bodies[4]) and "Read failed" in last(bodies[5])
+
+
+def test_thinking_budget_is_large_first_and_after_a_failure_and_small_otherwise(tmp_path):
+    _, bodies, _ = drive(tmp_path, [reply("true"), reply("false"), reply("true"), reply(SUBMIT)], args=("--thinking", "4096:512"))
+    assert [b["thinking_token_budget"] for b in bodies] == [4096, 512, 4096, 512]
+    _, bodies, _ = drive(tmp_path / "b", [reply(SUBMIT)], args=("--thinking", "off")) if (tmp_path / "b").mkdir() is None else None
+    assert bodies[0]["chat_template_kwargs"]["enable_thinking"] is False and "thinking_token_budget" not in bodies[0]
+
+
+def test_review_shows_the_change_once_before_the_end(tmp_path):
+    _, bodies, _ = drive(tmp_path, [FIX, reply(text="done"), reply(text="checked")], args=(*TASK, "--review"), files=CODE)
+    assert len(bodies) == 3 and "+    return a + b" in last(bodies[2])
+
+
+def test_the_callers_check_is_announced_and_decides(tmp_path):
+    s, bodies, _ = drive(tmp_path, [reply("echo a > y"), reply("echo a > x"), reply(SUBMIT)], gate="test -f x")
+    assert "still fails" in last(bodies[1]) and "exited with code 1 and printed nothing" in last(bodies[1])
+    assert "PASSED" in last(bodies[2]) and s["parsed"] == ("pass", "made x")
+
+
+def test_a_failing_check_refuses_the_submission_and_ends_after_two(tmp_path):
+    s, bodies, _ = drive(tmp_path, [reply(SUBMIT)], gate="test -f x")
+    assert len(bodies) == 2 and s["parsed"][0] == "fail"
+
+
+def test_a_repeated_call_is_warned_about_then_stopped(tmp_path):
+    s, bodies, _ = drive(tmp_path, [reply("cat nowhere.py")])
+    assert len(bodies) == 8 and s["parsed"][0] == "fail"
+    results = [m["content"] for m in bodies[-1]["messages"] if m["role"] == "tool"]
+    assert "exact call" not in results[1] and "3 times in a row" in results[2]
+
+
+def test_repeats_with_other_work_between_them_are_allowed(tmp_path):
+    _, bodies, _ = drive(tmp_path, [reply("cat nowhere.py"), reply("ls")] * 6 + [reply(SUBMIT)])
+    assert len(bodies) == 13
+
+
+def test_bash_only_lanes_get_one_tool_and_their_reply_is_the_report(tmp_path):
+    s, bodies, _ = drive(tmp_path, [reply("ls"), reply(text="the report")], args=("--tools", "bash"))
+    assert [t["function"]["name"] for t in bodies[0]["tools"]] == ["Bash"] and s["parsed"][1] == "the report"
 
 
 def test_a_hung_command_is_stopped_and_reported(tmp_path, monkeypatch):
     monkeypatch.setenv("LANE_AGENT_CMD_TIMEOUT", "1")
-    s, bodies, _ = drive(tmp_path, [reply("echo a; sleep 30"), reply(SUBMIT)])
-    assert "stopped after 1 s" in last(bodies[1]) and "<output>\na\n</output>" in last(bodies[1]) and s["tool_errors"] == {"bash": 1}
+    _, bodies, _ = drive(tmp_path, [reply("echo hi; sleep 30"), reply(SUBMIT)])
+    assert "stopped after 1 s" in last(bodies[1]) and "hi" in last(bodies[1])
+
+
+def test_a_small_named_class_is_whole_and_files_outside_the_repository_are_never_read(tmp_path, monkeypatch):
+    import context_pack
+    (tmp_path / "secret.py").write_text("def outside(): pass\n")
+    repo = tmp_path / "r"
+    repo.mkdir()
+    (repo / "a.py").write_text("import os\n\nclass A:\n    def go(self):\n        return self.step()\n\n    def step(self):\n        return 1\n")
+    subprocess.run("git init -q && git add -A && git -c user.email=a@a -c user.name=a commit -qm s", shell=True, cwd=repo, check=True)
+    monkeypatch.chdir(repo)
+    _, calls, command = context_pack.collect("In a.py, A.go is wrong. See missing.py and ../secret.py")
+    assert calls == [("Read", {"file_path": "a.py", "offset": 3, "limit": 6})] and command == ""
+
+
+def test_a_property_made_from_a_method_brings_the_method(tmp_path, monkeypatch):
+    import context_pack
+    body = "".join(f"    def m{i}(self):\n        return {i}\n\n" for i in range(80))
+    (tmp_path / "s.py").write_text(f"class S:\n{body}    def _calc(self):\n        return 0.0\n    kurt = Prop('kurt', _calc)\n")
+    subprocess.run("git init -q && git add -A && git -c user.email=a@a -c user.name=a commit -qm s", shell=True, cwd=tmp_path, check=True)
+    monkeypatch.chdir(tmp_path)
+    _, calls, _ = context_pack.collect("In s.py, S.kurt ignores the default")
+    assert calls == [("Read", {"file_path": "s.py", "offset": 242, "limit": 3})]
+
+
+def test_a_wrong_directory_is_corrected_when_only_one_file_can_be_meant(tmp_path):
+    fix = reply(tool="Edit", file_path="/root/pkgg/calc.py", old_string="a - b", new_string="a + b")
+    _, bodies, repo = drive(tmp_path, [fix, reply(tool="Read", file_path="/x/none.py"), reply(SUBMIT)], files=CODE)
+    assert "This is pkg/calc.py" in last(bodies[1]) and "a + b" in (repo / "pkg/calc.py").read_text()
+    assert "Read failed" in last(bodies[2])
+
+
+def test_a_lane_that_keeps_checking_a_finished_change_is_told_to_stop_then_stopped(tmp_path):
+    s, bodies, repo = drive(tmp_path, [FIX] + [reply(f"echo {i}") for i in range(20)], args=TASK, files=CODE)
+    assert len(bodies) == 10 and s["parsed"][0] == "none" and "a + b" in (repo / "pkg/calc.py").read_text()
+    assert "finish now" not in last(bodies[2]) and "finish now" in last(bodies[3]) and "5 steps since" in last(bodies[6])
+
+
+def test_a_new_change_or_a_failing_check_restarts_the_count(tmp_path):
+    more = [reply(f"echo {i} > new{i}") if i % 4 == 0 else reply(f"echo {i}") for i in range(16)]
+    _, bodies, _ = drive(tmp_path, [FIX, *more, reply(SUBMIT)], args=TASK, files=CODE)
+    assert len(bodies) == 18
+    (tmp_path / "b").mkdir()
+    _, bodies, _ = drive(tmp_path / "b", [reply("echo a > y")] + [reply(f"echo {i}") for i in range(14)] + [reply("echo a > x")], gate="test -f x")
+    assert len(bodies) > 15 and not any("steps since" in last(b) for b in bodies[:16])

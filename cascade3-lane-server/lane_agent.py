@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
-"""The agent a lane runs: one `bash` tool, a linear conversation, and the caller's check run for it.
+"""The agent a lane runs: a linear conversation with Cascade-3 and five tools.
 
-It follows mini-swe-agent (MIT, github.com/SWE-agent/mini-swe-agent), the harness NVIDIA measured
-Nemotron-Labs Cascade-3 with: the same tool, observation format and submit command. The prompt is built
-by lanes.py. What it adds:
-
-- Thinking. "on" lets a reply think up to the token limit, "off" uses the model's instruct mode, and "auto"
-  thinks up to THINK_CAP tokens per reply; a reply still thinking there is dropped and asked again in instruct
-  mode, because cutting it short leaves a half-made plan that the model restarts on the next turn.
-- The check (PI_LANES_GATE). After a turn that changed files the agent runs it and adds the outcome to the
-  tool output, so the model learns at once that it is done or what still fails. Submitting while it fails hands
-  the failure back; the same failure twice with no change in between ends the run.
+- Tools: Read, Edit, Write, Grep and Bash, with Claude Code's names and arguments, one of the harnesses NVIDIA lists
+  for this model. `--tools bash` leaves only Bash, as in mini-swe-agent; `--tools read` leaves out Edit and Write.
+- Starting context (--task): context_pack.py finds the source and tests the task names. The conversation starts as if the
+  model had already read them, so no step is spent on that.
+- Thinking (--thinking): "on" has no cap, "off" is the model's instruct mode, and "PLAN:STEP" caps the thinking of a
+  reply at PLAN tokens when there is something to work out (the first reply, and after a failure) and at STEP tokens
+  otherwise. The server closes the thinking when the cap is spent and the reply goes on from there.
+- Tests: after a turn that changed files the caller's check runs (PI_LANES_GATE), or else the tests that cover the
+  code, and the outcome is added to the result.
+- The end: a reply without a tool call, once files have changed, or the submit command. A failing check hands the
+  work back. The same command with the same result eight times in a row ends the run.
 
 It prints one JSON event per line in the shape lanes.summarize_events reads (pi's event names).
-Standard library only: python3 lane_agent.py --thinking auto PROMPT
+Standard library only: python3 lane_agent.py --thinking 4096:1024 --task "TASK" PROMPT
 """
 import argparse
+import difflib
 import hashlib
 import json
 import os
@@ -27,24 +29,49 @@ import time
 import urllib.error
 import urllib.request
 
+import context_pack
+
 URL = os.environ.get("LANE_AGENT_URL", "http://127.0.0.1:8000/v1/chat/completions")
 MODEL = os.environ.get("LANE_AGENT_MODEL", "nemotron-cascade-3")
 CONTEXT = int(os.environ.get("LANE_AGENT_CONTEXT", "131072"))
-THINK_CAP = int(os.environ.get("LANE_AGENT_THINK_CAP", "4096"))
 MAX_REPLY = int(os.environ.get("LANE_AGENT_MAX_REPLY", "32768"))
-CMD_TIMEOUT = int(os.environ.get("LANE_AGENT_CMD_TIMEOUT", "180"))
+CMD_TIMEOUT = int(os.environ.get("LANE_AGENT_CMD_TIMEOUT", "120"))
 GATE_TIMEOUT = 300
 SLOW_GATE_S = 30          # a check slower than this runs only when the agent submits
 MAX_STEPS = 250
+T0 = time.time()
+REPEAT_WARN, REPEAT_STOP = 3, 8  # the same command with the same output, this many times in a row
 SUBMIT = "COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT"
 SYSTEM = "You are a helpful assistant that can interact with a computer shell to solve programming tasks."
-BASH = {"type": "function", "function": {
-    "name": "bash", "description": "Execute a bash command",
-    "parameters": {"type": "object", "required": ["command"], "properties": {
-        "command": {"type": "string", "description": "The bash command to execute"}}}}}
-NO_CALL = ("Tool call error:\n\n<error>\nNo tool calls found in the response. Every response MUST include at least one "
-           "tool call.\n</error>\n\nEvery response needs to use the 'bash' tool at least once to execute commands. If you "
-           "have completed your assignment, submit it as the first message describes.")
+
+
+def tool(name, description, required, **props):
+    return {"type": "function", "function": {"name": name, "description": description, "parameters": {
+        "type": "object", "required": required.split(), "properties": {k: {"type": t, "description": d} for k, (t, d) in props.items()}}}}
+
+
+TOOLS = {t["function"]["name"]: t for t in (
+    tool("Read", "Read a file, with line numbers.", "file_path", file_path=("string", "Path of the file"),
+         offset=("integer", "First line to read"), limit=("integer", "Number of lines to read")),
+    tool("Edit", "Replace exact text in a file. old_string must occur exactly once, without line numbers, unless replace_all is true.",
+         "file_path old_string new_string", file_path=("string", "Path of the file"), old_string=("string", "The text to replace"),
+         new_string=("string", "The text to put in its place"), replace_all=("boolean", "Replace every occurrence")),
+    tool("Write", "Create a file, or replace all of its content.", "file_path content", file_path=("string", "Path of the file"),
+         content=("string", "The content of the file")),
+    tool("Grep", "Search file contents with an extended regular expression. Returns file:line:text.", "pattern",
+         pattern=("string", "The regular expression"), path=("string", "File or directory to search"), glob=("string", "Only files like this, for example *.py")),
+    tool("Bash", "Run a bash command in the repository.", "command", command=("string", "The command")))}
+TOOL_SETS = {"all": "Read Edit Write Grep Bash", "read": "Read Grep Bash", "bash": "Bash"}
+# Steps after the last change to the repository. In the first Kaggle comparison a lane spent up to 29 of its 57 steps there,
+# debugging its own scratch scripts and rereading a fix that was already right.
+CHECKS_SAY, CHECKS_WARN, CHECKS_STOP = 2, 5, 9
+NOTHING_DONE = "No file has changed yet. Do the task with tool calls. If the code already does what the task asks, say so again."
+REVIEW = """Before this is accepted, compare the change with the task once:
+
+{diff}
+
+Go through the task sentence by sentence. For each condition it states, and each input it mentions, name the line that handles
+it. Then run all of them in one Bash command. If one is wrong, fix it. If all are right, reply with one sentence and no tool call."""
 
 
 def emit(type_, **fields):
@@ -65,7 +92,7 @@ def run(command, timeout):
     """(exit code, or None when it was killed at the timeout; combined output)"""
     env = {k: v for k, v in os.environ.items() if not k.startswith("LANE_AGENT_")}
     p = subprocess.Popen(["bash", "-c", command], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                         start_new_session=True, env=env | {"PAGER": "cat", "GIT_PAGER": "cat"})
+                         start_new_session=True, env=env | {"PAGER": "cat", "GIT_PAGER": "cat", "PYTHONDONTWRITEBYTECODE": "1"})
     try:
         out, _ = p.communicate(timeout=timeout)
         code = p.returncode
@@ -90,12 +117,15 @@ def tree():
 
 
 class Gate:
-    def __init__(self, command):
-        self.command, self.seconds, self.ok, self.out = command, 0.0, None, ""
-        self.at = self.failed_before = None
+    """The caller's check, or (soft) the related tests, which count only if they passed before the work began."""
+
+    def __init__(self, command, soft=False):
+        self.command, self.seconds, self.ok, self.out, self.soft = command, 0.0, None, "", soft
+        self.at = None
         if command:
             self.check(tree())
-            self.failed_before = not self.ok
+            if soft and (not self.ok or self.seconds > SLOW_GATE_S):
+                self.command = ""
 
     def check(self, state):
         t = time.time()
@@ -115,6 +145,9 @@ class Gate:
             return ""
         was = self.ok
         self.check(state)
+        if self.soft:
+            return ("\n<tests>\nThe related tests pass.\n</tests>" if self.ok else
+                    f"\n<tests>\nThe related tests fail:\n{self.out}\n</tests>")
         if self.ok:
             return "" if was else ("\n<acceptance_check>\nPASSED. If every part of the task is done, submit now.\n</acceptance_check>")
         return f"\n<acceptance_check>\nstill fails:\n{self.out}\n</acceptance_check>"
@@ -140,66 +173,205 @@ def reasoning(msg):
     return msg.get("reasoning") or msg.get("reasoning_content") or ""
 
 
-def ask(messages, thinking, used):
-    """One reply: (assistant message, finish reason, usage, tokens thrown away)."""
-    def once(think, limit):
-        limit = max(1024, min(limit, CONTEXT - used - 1024))
-        r = post({"model": MODEL, "messages": messages, "tools": [BASH], "max_tokens": limit,
-                  "chat_template_kwargs": {"enable_thinking": think, "truncate_history_thinking": False}})
-        c = r["choices"][0]
-        return c["message"], c["finish_reason"], r.get("usage") or {}
-
-    if thinking == "off":
-        return (*once(False, MAX_REPLY), 0)
-    if thinking == "on":
-        return (*once(True, MAX_REPLY), 0)
-    msg, stop, usage = once(True, THINK_CAP)
-    if stop != "length":
-        return msg, stop, usage, 0
-    if (msg.get("content") or "").strip() or msg.get("tool_calls"):  # done thinking, cut while acting: allow it room
-        msg, stop, usage2 = once(True, MAX_REPLY)
-        return msg, stop, usage2, usage.get("completion_tokens", 0)
-    dropped = usage.get("completion_tokens", 0)
-    return (*once(False, MAX_REPLY), dropped)
+def parse_thinking(s):
+    """None for no cap, 0 for no thinking, as (first reply and after a failure, other replies)."""
+    if s in ("on", "off"):
+        return (None, None) if s == "on" else (0, 0)
+    plan, _, step = s.partition(":")
+    return int(plan), int(step or plan)
 
 
-def commands(msg):
-    """The bash commands of a reply; None stands for a call that cannot be run."""
+def ask(messages, tools, budget, used):
+    """One reply: (assistant message, finish reason, usage)."""
+    body = {"model": MODEL, "messages": messages, "tools": tools, "max_tokens": max(1024, min(MAX_REPLY, CONTEXT - used - 1024)),
+            "chat_template_kwargs": {"enable_thinking": budget != 0, "truncate_history_thinking": False}}
+    if budget:
+        body["thinking_token_budget"] = budget
+    r = post(body)
+    c = r["choices"][0]
+    return c["message"], c["finish_reason"], r.get("usage") or {}
+
+
+def numbered(lines, first):
+    return "\n".join(f"{i}\t{x[:400]}" for i, x in enumerate(lines, first))
+
+
+def read(a):
+    with open(a["file_path"], errors="replace") as f:
+        lines = f.read().split("\n")
+    first = max(1, int(a.get("offset") or 1))
+    part = lines[first - 1:first - 1 + int(a.get("limit") or 300)]
+    rest = len(lines) - (first - 1 + len(part))
+    return numbered(part, first) + (f"\n({rest} more lines; the file has {len(lines)})" if rest > 0 else "")
+
+
+def syntax(path, text):
+    if path.endswith(".py"):
+        try:
+            compile(text, path, "exec", dont_inherit=True)
+        except (SyntaxError, ValueError) as e:
+            return f"\nThe file does not parse now: {e}"
+    return ""
+
+
+def write(a):
+    path = a["file_path"]
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w") as f:
+        f.write(a["content"])
+    return f"Wrote {path}." + syntax(path, a["content"])
+
+
+def edit(a):
+    path, old, new = a["file_path"], a["old_string"], a["new_string"]
+    with open(path, newline="") as f:
+        text = f.read()
+    n = text.count(old) if old else 0
+    if n != 1 and not (n and a.get("replace_all")):
+        if n:
+            at = [text[:m.start()].count("\n") + 1 for m in re.finditer(re.escape(old), text)][:10]
+            raise ValueError(f"old_string occurs {n} times (lines {at}). Add surrounding lines to make it unique, or set replace_all.")
+        lines, want = text.split("\n"), next((x for x in old.split("\n") if x.strip()), "")
+        near = difflib.get_close_matches(want, lines, 1, 0.5)
+        i = lines.index(near[0]) if near else 0
+        size = len(old.split("\n")) + 3
+        where = f" The closest place is:\n{numbered(lines[max(0, i - 2):i + size], max(1, i - 1))}" if near else ""
+        raise ValueError(f"old_string is not in {path}. It must match exactly, indentation included.{where}")
+    done = text.replace(old, new) if a.get("replace_all") else text.replace(old, new, 1)
+    with open(path, "w", newline="") as f:
+        f.write(done)
+    line = text[:text.index(old)].count("\n") + 1
+    after = done.split("\n")
+    a0 = max(1, line - 2)
+    return f"Edited {path}. It now reads:\n{numbered(after[a0 - 1:line + len(new.split(chr(10))) + 2][:60], a0)}" + syntax(path, done)
+
+
+def grep(a):
+    cmd = ["grep", "-rnIE", "--exclude-dir=.git", "--exclude-dir=node_modules", "--exclude-dir=__pycache__"]
+    if a.get("glob"):
+        cmd.append(f"--include={a['glob']}")
+    pattern = a["pattern"].replace("\\|", "|")
+    p = subprocess.run([*cmd, "-e", pattern, a.get("path") or "."], capture_output=True, text=True, errors="replace", timeout=60)
+    if p.returncode > 1:
+        raise ValueError(p.stderr.strip()[:300])
+    rows = [x.removeprefix("./").removeprefix(os.getcwd() + "/")[:300] for x in p.stdout.splitlines()]
+    return "\n".join(rows[:80]) + (f"\n({len(rows) - 80} more matches)" if len(rows) > 80 else "") if rows else "No matches."
+
+
+def bash(a):
+    """(text for the model, failed, the submission or None)"""
+    code, out = run(a["command"], CMD_TIMEOUT)
+    first, _, rest = out.lstrip().partition("\n")
+    submitted = rest.strip() if code == 0 and first.strip() == SUBMIT else None
+    killed = f"<exception>The command was stopped after {CMD_TIMEOUT} s.</exception>\n" if code is None else ""
+    return f"{killed}<returncode>{-1 if code is None else code}</returncode>\n{clip(out)}", code != 0, submitted
+
+
+def call(name, args, allowed):
+    """Run one tool call: (text for the model, failed, the submission or None)"""
+    # models trained on several harnesses mix up the names of the same tool
+    name = next((t for t in allowed if t.lower() == str(name).lower()), None)
+    if name is None or not isinstance(args, dict):
+        return f"Tool call error: call one of {', '.join(allowed)} with its arguments as an object.", True, None
+    missing = [k for k in TOOLS[name]["function"]["parameters"]["required"] if not isinstance(args.get(k), str)]
+    if missing:
+        return f"Tool call error: {name} needs {', '.join(missing)} as text.", True, None
+    if name == "Bash":
+        return bash(args)
+    try:
+        note, key = "", "path" if name == "Grep" else "file_path"
+        if args.get(key) and name != "Write" and (real := find(args[key])) != args[key]:
+            note, args = f"({args[key]} does not exist. This is {real}.)\n", args | {key: real}
+        text = note + {"Read": read, "Edit": edit, "Write": write, "Grep": grep}[name](args)
+        return text if len(text) < 30000 else clip(text, 30000), False, None
+    except (OSError, ValueError, subprocess.TimeoutExpired) as e:
+        return f"{name} failed: {e}", True, None
+
+
+def calls_of(msg):
     out = []
     for c in msg.get("tool_calls") or []:
         f = c.get("function") or {}
         try:
             args = json.loads(f.get("arguments") or "{}")
         except ValueError:
-            args = {}
-        cmd = args.get("command") if isinstance(args, dict) and f.get("name") == "bash" else None
-        out.append((c.get("id"), cmd if isinstance(cmd, str) else None))
+            args = None
+        out.append((c.get("id"), f.get("name"), args))
     return out
+
+
+def already_read(reads):
+    """The starting context as a turn of the model's own: its calls, and what they returned."""
+    calls, results = [], []
+    for i, (name, args) in enumerate(reads):
+        path = os.path.abspath(args["file_path" if name == "Read" else "path"])
+        args = args | {"file_path" if name == "Read" else "path": path}
+        body, bad, _ = call(name, args, [name])
+        if not bad and body != "No matches.":
+            calls.append({"id": f"start{i}", "type": "function", "function": {"name": name, "arguments": json.dumps(args)}})
+            results.append({"role": "tool", "tool_call_id": f"start{i}", "content": body})
+    return [{"role": "assistant", "content": "I'll read the code the task names and see which tests cover it.", "tool_calls": calls}, *results] if calls else []
+
+
+def find(path):
+    """The path itself, or the one tracked file it must mean: a wrong directory or a misspelled one is common."""
+    if os.path.exists(path):
+        return path
+    names = subprocess.run(["git", "ls-files"], capture_output=True, text=True).stdout.split("\n")
+    parts = path.strip("/").split("/")
+    for n in range(len(parts), 0, -1):
+        hits = [f for f in names if f == "/".join(parts[-n:]) or f.endswith("/" + "/".join(parts[-n:]))]
+        if hits:
+            return hits[0] if len(hits) == 1 else path
+    return path
+
+
+def change():
+    """The work so far as a diff, new files included."""
+    run("git add -AN", 60)
+    return run("git diff HEAD", 60)[1]
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--thinking", choices=["on", "off", "auto"], default="auto")
+    ap.add_argument("--thinking", default="on")
+    ap.add_argument("--tools", choices=TOOL_SETS, default="all")
+    ap.add_argument("--task", default="", help="collect starting context for this task and add it to the prompt")
+    ap.add_argument("--review", action="store_true", help="have the model compare its change with the task once")
     ap.add_argument("prompt")
     a = ap.parse_args()
-    gate = Gate(os.environ.get("PI_LANES_GATE", ""))
-    messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": a.prompt}]
-    misses, used, refused, last = 0, 0, None, ""
+    plan, step = parse_thinking(a.thinking)
+    allowed = TOOL_SETS[a.tools].split()
+    tools = [TOOLS[t] for t in allowed]
+    top, reads, related = "", [], ""
+    if a.task:
+        try:
+            top, reads, related = context_pack.collect(a.task)
+        except Exception as e:  # the lane can still find its own way
+            print(f"no starting context: {e!r}", file=sys.stderr)
+    check = os.environ.get("PI_LANES_GATE", "")
+    gate = Gate(check or (related if a.tools == "all" else ""), soft=not check)
+    start = tree()
+    where = f"The repository is at {os.getcwd()}" + (f". Top level: {top}" if top else "")
+    messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": a.prompt.replace("{where}", where)}]
+    messages += already_read(reads) if a.tools == "all" else []
+    misses, used, refused, last, reviewed = 0, 0, None, "", not a.review
+    repeated, times, hard = None, 0, True
+    seen, checks = start, 0
+
     for _ in range(MAX_STEPS):
         t = time.time()
-        msg, stop, usage, dropped = ask(messages, a.thinking, used)
+        msg, stop, usage = ask(messages, tools, plan if hard else step, used)
         used = usage.get("total_tokens", used)
-        calls = commands(msg)
-        text = msg.get("content") or ""
+        calls, text = calls_of(msg), msg.get("content") or ""
         last = text.strip() or last
         cached = (usage.get("prompt_tokens_details") or {}).get("cached_tokens") or 0
         emit("message_end", message={
             "role": "assistant", "stopReason": {"length": "length", "stop": "stop"}.get(stop, "toolUse"),
-            "durationMs": round(1000 * (time.time() - t)), "dropped": dropped,
-            "usage": {"input": usage.get("prompt_tokens", 0) - cached, "cacheRead": cached,
-                      "output": usage.get("completion_tokens", 0) + dropped},
+            "durationMs": round(1000 * (time.time() - t)), "at": round(t - T0, 1),
+            "usage": {"input": usage.get("prompt_tokens", 0) - cached, "cacheRead": cached, "output": usage.get("completion_tokens", 0)},
             "content": [{"type": "thinking", "thinking": reasoning(msg)}, {"type": "text", "text": text}]
-            + [{"type": "toolCall", "id": i, "name": "bash", "arguments": {"command": c}} for i, c in calls]})
+            + [{"type": "toolCall", "id": i, "name": n, "arguments": g} for i, n, g in calls]})
         # only the fields the chat template reads; the thinking stays in the history, as NVIDIA serves it
         keep = {"role": "assistant", "content": text}
         if reasoning(msg):  # vLLM reads the first name, the model's template the second
@@ -207,46 +379,62 @@ def main():
         if msg.get("tool_calls"):
             keep["tool_calls"] = msg["tool_calls"]
         messages.append(keep)
-        if not calls:
-            misses += 1
-            emit("turn_end")
-            if misses >= 5:
-                return finish(last, "the model stopped calling tools")
-            messages.append({"role": "user", "content": NO_CALL})
-            continue
-        misses, submitted = 0, None
-        results = []
-        for i, cmd in calls:
-            if cmd is None:
-                body, bad = "Tool call error: call the 'bash' tool with one argument, {\"command\": \"...\"}.", True
-            else:
-                code, out = run(cmd, CMD_TIMEOUT)
-                first, _, rest = out.lstrip().partition("\n")
-                if code == 0 and first.strip() == SUBMIT:
-                    submitted = rest.strip()
-                bad = code != 0
-                killed = f"<exception>The command was stopped after {CMD_TIMEOUT} s.</exception>\n" if code is None else ""
-                body = f"{killed}<returncode>{-1 if code is None else code}</returncode>\n{clip(out)}"
-            emit("tool_execution_end", toolCallId=i, toolName="bash", isError=bad, result={"content": [{"type": "text", "text": body}]})
+        results, submitted, hard = [], None, False
+        for i, name, args in calls:
+            body, bad, done = call(name, args, allowed)
+            submitted = done if done is not None else submitted
+            times = times + 1 if (name, args, body) == repeated else 1
+            repeated = (name, args, body)
+            if times >= REPEAT_WARN:
+                body += (f"\n<warning>You have made this exact call {times} times in a row with the same result. Making it again "
+                         f"will not help. Do something different; the repository is at {os.getcwd()}.</warning>")
+            hard = hard or bad
+            emit("tool_execution_end", toolCallId=i, toolName=name, isError=bad, result={"content": [{"type": "text", "text": body}]})
             results.append({"role": "tool", "tool_call_id": i, "content": body})
+        emit("turn_end")
+        say = None      # what to answer a reply that made no call, or a submission that is not accepted
+        if not calls:
+            if a.tools != "all" or tree() != start or misses:
+                submitted = text.strip()
+            else:
+                misses, say = misses + 1, NOTHING_DONE
         if submitted is None:
-            results[-1]["content"] += gate.after_turn()
+            if results:
+                extra = gate.after_turn()
+                hard = hard or "fail" in extra[:40]
+                results[-1]["content"] += extra
+                state = tree()
+                checks = 0 if state != seen else checks + 1
+                seen = state
+                if a.tools == "all" and state != start and (gate.ok or not gate.command):
+                    if checks >= CHECKS_STOP:
+                        return finish(last, "", "pass" if gate.command and not gate.soft else "none")
+                    if checks >= CHECKS_WARN:
+                        hard = False
+                        results[-1]["content"] += (f"\n<warning>{checks} steps since your last change to the repository. Either change the repository "
+                                                   "now because a result was wrong, or finish: one sentence, no tool call.</warning>")
+                    elif checks >= CHECKS_SAY:
+                        results[-1]["content"] += "\n(If the task's examples came out right, finish now: one sentence, no tool call.)"
+            if times >= REPEAT_STOP:
+                return finish(last, f"the same call was repeated {times} times")
         elif gate.command:
             state = tree()
             if state != gate.at or not gate.ok:
                 gate.check(state)
             if not gate.ok:
                 if refused == (state, gate.out):
-                    emit("turn_end")
                     return finish(submitted or last, "the check fails the same way after two submissions")
-                refused = (state, gate.out)
-                results[-1]["content"] = ("<acceptance_check>\nNot accepted: the acceptance check fails. Fix the cause in the "
-                                          f"code, then submit again.\n{gate.out}\n</acceptance_check>")
-                submitted = None
-        messages += results
-        emit("turn_end")
+                refused, hard, submitted = (state, gate.out), True, None
+                what = "the related tests, which passed before your change, fail" if gate.soft else "the acceptance check fails"
+                say = f"Not accepted: {what}. Fix the cause in the code, then finish again.\n{gate.out}"
+        if submitted is not None and not reviewed and tree() != start:
+            reviewed, hard, submitted = True, True, None
+            say = REVIEW.replace("{diff}", clip(change(), 12000))
         if submitted is not None:
-            return finish(submitted or last, "", "pass" if gate.command else "none")
+            return finish(submitted or last, "", "pass" if gate.command and not gate.soft else "none")
+        if say and results:
+            results[-1]["content"] = say
+        messages += results or [{"role": "user", "content": say}]
         if used > CONTEXT - 12000:
             return finish(last, "the conversation filled the context window")
     return finish(last, f"{MAX_STEPS} steps used")

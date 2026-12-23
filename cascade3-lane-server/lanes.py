@@ -84,6 +84,7 @@ image = (
     .env({"VLLM_USE_DEEP_GEMM": "0"})
     .add_local_dir(Path(__file__).resolve().parent / "pi_ext", "/opt/pi-ext")
     .add_local_file(Path(__file__).resolve().parent / "lane_agent.py", "/opt/lane-agent/lane_agent.py")
+    .add_local_file(Path(__file__).resolve().parent / "context_pack.py", "/opt/lane-agent/context_pack.py")
 )
 front_image = modal.Image.debian_slim(python_version="3.12").apt_install("git").pip_install("mcp>=2.2,<3")
 
@@ -328,40 +329,46 @@ When you're done, write your report to $HOME/report.md and check it. Then submit
 echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat $HOME/report.md
 ```
 """
-CODE_FLOW = """\
-1. Analyze the codebase by finding and reading relevant files
-2. Edit the source code to do the task
-3. Run the code or its tests, and fix what fails
-4. Test edge cases to ensure your change is robust"""
+# The implement role's first message. lane_agent.py fills in {where}, and has the code the task names read already.
+IMPLEMENT_PROMPT = """\
+Do one task in a git repository. {where}
+
+How to work:
+- The code the task names is read for you first. Do not read it again; use Read and Grep only for what is missing.
+- Decide on the change, then make it with Edit. Make the smallest change that does all of the task, in the style of the code around it.
+- {tests}
+- Then run the examples and conditions the task states, together in one short `python3 -c` or shell command, and look at the output. Do not write test scripts or debug them. Let the code tell you what it does; do not work it out in your head.
+- Stop when they are right: reply with one sentence saying what you changed, and no tool call. Do not go on testing what has passed, compare with the old code, reread the diff or check the formatting.
+- Do not change files the task does not need, or existing tests unless the task asks for it. Do not commit. Put scratch files in $HOME. Commands must not wait for input.
+{context}
+<task>
+{task}
+</task>"""
+TESTS_RUN = "After each change the tests that cover the code run by themselves, and the outcome is added to the result."
+CHECK_RUNS = ("An acceptance check decides whether the work is accepted. It runs by itself after each change, and the outcome is added "
+              "to the result. The check is: `{check}`")
 
 
 def agent_prompt(role, task, context="", check=""):
     """The first message for lane_agent.py. Roles other than implement keep the rules of their pi template."""
     if role == "implement":
-        rules = ("- MODIFY: only the files the task needs. Make the smallest change that does all of it\n"
-                 "- DO NOT MODIFY: files the task tells you to leave alone, or existing tests, unless the task asks for it")
-        flow, submission = CODE_FLOW, CODE_SUBMIT
-        overview = ("You'll be helping implement necessary changes to meet requirements in the PR description. Your task is "
-                    "specifically to make changes to files in the current directory in a way that is general and consistent with the codebase.")
-        if check:
-            flow += ("\n\nAn acceptance check decides whether the work is accepted. It runs by itself after a command that changes "
-                     f"files, and its outcome is added to the output. The check is:\n\n```bash\n{check}\n```")
-    else:
-        t = ROLES[role]["template"]
-        overview = t.splitlines()[0]
-        rules = t[t.index("Rules:\n") + 7:].replace(PARTS_RULE + "\n", "").replace("End your final message", "End your report").strip()
-        reports = ROLES[role]["writes"] == "none"
-        submission = REPORT_SUBMIT if reports else CODE_SUBMIT.replace("'<what you changed>'", "'RESULT: <pass|fail|none> - <what you changed>'")
-        flow = "1. Read the relevant files\n2. Do the work, running commands to check what you think" + ("\n3. Write the report" if reports else "")
+        out = IMPLEMENT_PROMPT.replace("{tests}", CHECK_RUNS.replace("{check}", check) if check else TESTS_RUN)
+        return out.replace("{context}", f"\n{context}\n" if context else "").replace("{task}", task)
+    t = ROLES[role]["template"]
+    overview = t.splitlines()[0]
+    rules = t[t.index("Rules:\n") + 7:].replace(PARTS_RULE + "\n", "").replace("End your final message", "End your report").strip()
+    reports = ROLES[role]["writes"] == "none"
+    submission = REPORT_SUBMIT if reports else CODE_SUBMIT.replace("'<what you changed>'", "'RESULT: <pass|fail|none> - <what you changed>'")
+    flow = "1. Read the relevant files\n2. Do the work, running commands to check what you think" + ("\n3. Write the report" if reports else "")
     out = AGENT_PROMPT.replace("{overview}", overview).replace("{rules}", rules).replace("{workflow}", flow).replace("{submission}", submission)
     return out.replace("{context}", f"\n{context}\n" if context else "").replace("{task}", task)
 
 
 def agent_thinking(thinking):
-    """lane_agent.py's --thinking for start_tasks' thinking argument. No cap is the default: it passed
-    10 of 10 small fixes, a 4,096-token cap 8 of 10 (results/kaggle_2026_12_22.json)."""
+    """lane_agent.py's --thinking for start_tasks' thinking argument: "PLAN:STEP" caps the thinking of a reply that has
+    something to work out (the first, and after a failure) and of any other reply."""
     level = str(thinking).strip().lower()
-    return {"false": "off", "off": "off", "minimal": "auto", "low": "auto", "medium": "auto"}.get(level, "on")
+    return {"false": "off", "off": "off", "low": "1024:512", "minimal": "1024:512", "high": "on", "on": "on", "max": "on"}.get(level, "4096:1024")
 
 
 def build_prompt(role, task, context="", template=None):
@@ -763,7 +770,8 @@ class Lanes:
                            "--thinking", thinking_level(spec.get("thinking", True)), "--tools", tools,
                            build_prompt(role, task, context)]
                 else:
-                    cmd = ["python3", AGENT, "--thinking", agent_thinking(spec.get("thinking", True)),
+                    how = ["--task", task] if role == "implement" else ["--tools", "bash"]
+                    cmd = ["python3", AGENT, "--thinking", agent_thinking(spec.get("thinking", True)), *how,
                            agent_prompt(role, task, context, gate)]
                 p = await asyncio.create_subprocess_exec(*cmd, cwd=cwd, env=env, **as_user,
                                                          stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
@@ -1169,8 +1177,8 @@ def front():
         `git push origin HEAD:wip/<name>` and pass that branch. tasks: one short sentence each;
         the server adds standing rules. attempts: independent lanes per task (max 8). check: a
         shell command run after the agent finishes (e.g. `python -m pytest -q`); its exit code
-        sets result to pass or fail. thinking: true (no cap per reply), false (off), or
-        "medium" (4096 tokens per reply, then the reply is redone without thinking).
+        sets result to pass or fail. thinking: true or "medium" (up to 4096
+        tokens in the first reply and after a failure, 1024 in the others), "low" (1024 and 512), "high" (no cap) or false.
         role: implement (default), test (changes only under test paths), or review, security,
         ideate (read-only tools; a report, no commit). timeout_s: seconds the agent may run once
         its lane starts (default 3600); a lane killed at it still commits and checks its work. target: a lane

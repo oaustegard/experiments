@@ -618,15 +618,16 @@ def test_thinking_level_maps_start_tasks_argument():
     assert lanes.thinking_level("LOW") == "low" and lanes.thinking_level("bogus") == "medium"
 
 
-def test_thinking_cap_named_in_start_tasks_docstring_matches_the_agent():
+def test_thinking_caps_named_in_start_tasks_docstring_match_the_agent():
     import inspect
 
     import lane_agent
     import lanes
 
     src = " ".join(inspect.getsource(lanes).split())
-    assert f'"medium" ({lane_agent.THINK_CAP} tokens per reply' in src
-    assert json.loads(lanes.SETTINGS_JSON)["thinkingBudgets"]["medium"] == lane_agent.THINK_CAP
+    medium, low = (lane_agent.parse_thinking(lanes.agent_thinking(x)) for x in ("medium", "low"))
+    assert "up to {} tokens in the first reply and after a failure, {} in the others".format(*medium) in src
+    assert '"low" ({} and {})'.format(*low) in src
 
 
 def test_serve_uses_full_kv_cache_and_card_sampling():
@@ -924,12 +925,12 @@ def test_agent_prompts_carry_the_task_the_check_and_the_roles_rules():
     import lanes
 
     p = lanes.agent_prompt("implement", "add {x} to y", "CTX", "node t.mjs")
-    assert "add {x} to y" in p and "CTX" in p and "```bash\nnode t.mjs\n```" in p and "Do NOT commit" in p
-    assert "acceptance check" not in lanes.agent_prompt("implement", "t").lower()
-    for role in lanes.ROLES:
+    assert p.rstrip().endswith("add {x} to y\n</task>") and "CTX" in p and "`node t.mjs`" in p and "Do not commit" in p
+    q = lanes.agent_prompt("implement", "another task")
+    assert "acceptance check" not in q.lower() and "{where}" in q
+    for role in set(lanes.ROLES) - {"implement"}:
         p = lanes.agent_prompt(role, "t")
         assert "COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT" in p and not re.search(r"\{[a-z]+\}", p), role
-        assert (lanes.ROLES[role]["writes"] == "none") == ("report.md" in p), role
-        assert role == "implement" or "RESULT:" in p
-    assert [lanes.agent_thinking(t) for t in (True, None, "medium", False, "off", "high", "on")] == [
-        "on", "on", "auto", "off", "off", "on", "on"]
+        assert (lanes.ROLES[role]["writes"] == "none") == ("report.md" in p) and "RESULT:" in p, role
+    assert [lanes.agent_thinking(t) for t in (None, "medium", False, "off", "high")] == [
+        lanes.agent_thinking(True), lanes.agent_thinking(True), "off", "off", "on"]
