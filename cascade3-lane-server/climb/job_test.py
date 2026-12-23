@@ -40,6 +40,8 @@ def test_a_round_forks_grades_and_sums_up(tmp_path, monkeypatch, capsys):
             fix = {"id": "c", "type": "function", "function": {"name": "Edit", "arguments": json.dumps({"file_path": "calc.py", "old_string": "a - b", "new_string": "a + b"})}}
             check = q["messages"][-1]["content"] == lane_agent.ASK_CHECK
             msg = {"role": "assistant", "content": "```python\nfrom calc import add\nassert add(1, 2) == 3\n```"} if check else {"role": "assistant", "content": None, "tool_calls": [fix]}
+            if any(c["function"]["name"] == "Edit" for m in q["messages"] for c in m.get("tool_calls") or []):       # its edit is made
+                msg = {"role": "assistant", "content": "DONE"}
             self.send(json.dumps({"choices": [{"message": msg, "finish_reason": "stop"}], "usage": {"prompt_tokens": 9, "completion_tokens": 5, "total_tokens": 14}}).encode())
 
     model = ThreadingHTTPServer(("127.0.0.1", 0), Model)
@@ -71,5 +73,5 @@ def test_a_round_forks_grades_and_sums_up(tmp_path, monkeypatch, capsys):
     space["run_round"](rnd)
     s = json.loads((here / "out/r1/fork.summary.json").read_text())
     row = json.loads((here / "out/r1/toy--fork-0.json").read_text())
-    assert s["passed"] == 2 and s["of"] == 2 and s["tokens"] == 60, capsys.readouterr().out
+    assert s["passed"] == 2 and s["of"] == 2 and s["tokens"] == 80, capsys.readouterr().out
     assert row["fork"]["settled"] and row["fork"]["checks_that_count"] == 2 and "+    return a + b" in row["diff"]

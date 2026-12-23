@@ -29,6 +29,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -80,8 +81,9 @@ Go through the task sentence by sentence. For each condition it states, and each
 it. Then run all of them in one Bash command. If one is wrong, fix it. If all are right, reply with one sentence and no tool call."""
 
 
-ASK_CHANGE = """Make the whole change now, in this one reply: all the Edit or Write calls it needs, in every file it needs, and nothing \
-else. You will not get another turn, so do not read, run or test anything first."""
+ASK_CHANGE = """You have read enough. Make the whole change the task asks for now, with Edit or Write calls, in every file it needs. \
+Do not run or test anything. When the change is complete, reply DONE without a tool call."""
+DRAFT_REPLIES = 6
 ASK_CHECK = """Do not change the code. Write one Python script that tells whether the task has been done, for running from the top of the \
 repository. Use only what the task text states: each example and each condition gets a plain assert with the value the task \
 requires, not the value the current code gives. The script must fail on the current code and pass once the task is done. No \
@@ -378,50 +380,99 @@ def restore(files):
                 f.write(data)
 
 
-def draft(msg):
-    """The files one reply's Edit and Write calls would leave, as {path: bytes}, or None if a call fails. The tree is put back."""
-    edits = [(n, g) for _, n, g in calls_of(msg) if n in ("Edit", "Write") and isinstance(g, dict) and isinstance(g.get("file_path"), str)]
-    if not edits:
-        return None
-    paths = {g["file_path"] if n == "Write" else find(g["file_path"]) for n, g in edits}
-    before = snapshot(paths)
-    try:
-        for n, g in edits:
-            text, bad, _ = call(n, g, ["Edit", "Write"])
-            if bad:
-                return None
-        after = snapshot(paths)
-        broken = any(p.endswith(".py") and syntax(p, d.decode(errors="replace")) for p, d in after.items() if d is not None)
-        return None if broken or after == before else after
-    finally:
-        restore(before)
+def kept(msg):
+    """A reply as it goes back into the history: the fields the chat template reads, the thinking included, as NVIDIA serves it."""
+    keep = {"role": "assistant", "content": msg.get("content") or ""}
+    if reasoning(msg):  # vLLM reads the first name, the model's template the second
+        keep["reasoning"] = keep["reasoning_content"] = reasoning(msg)
+    if msg.get("tool_calls"):
+        keep["tool_calls"] = msg["tool_calls"]
+    return keep
 
 
-def fork(messages, tools, patches, checks, budget, used, gate):
+TREE = threading.Lock()
+
+
+def draft(history, msg, reply):
+    """One whole change, as {path: bytes}, or None. The model edits over several replies, starting from `msg` when it is given.
+
+    Drafts are written at the same time but share one tree, so each keeps its files apart: they are put in the tree for its own
+    calls, under a lock, and taken out again. `reply(history, first)` returns the next message, or None to stop.
+    """
+    files, history = {}, list(history)
+    for n in range(DRAFT_REPLIES):
+        msg = msg or reply(history, n == 0)
+        calls = calls_of(msg) if msg else []
+        if not calls:
+            break
+        history.append(kept(msg))
+        with TREE:
+            paths = set(files) | {g["file_path"] if name == "Write" else find(g["file_path"]) for _, name, g in calls
+                                  if name in ("Edit", "Write") and isinstance(g, dict) and isinstance(g.get("file_path"), str)}
+            before = snapshot(paths)
+            restore(files)
+            try:
+                for i, name, g in calls:
+                    body = call(name, g, ["Read", "Grep", "Edit", "Write"])[0]
+                    history.append({"role": "tool", "tool_call_id": i, "content": body})
+                files = snapshot(paths)
+            finally:
+                restore(before)
+        msg = None
+    with TREE:
+        same = files == snapshot(files)
+    broken = any(p.endswith(".py") and syntax(p, d.decode(errors="replace")) for p, d in files.items() if d is not None)
+    return None if broken or same else files
+
+
+def script_of(msg):
+    """The check script in a reply: a fenced block, or, since the model likes its tools, a file it writes or Python it runs."""
+    found = re.findall(r"```(?:python|py)?\n(.*?)```", msg.get("content") or "", re.S)
+    for _, name, g in calls_of(msg):
+        if name == "Write" and isinstance(g, dict):
+            found.append(str(g.get("content", "")))
+        elif name == "Bash" and isinstance(g, dict):
+            found += [m[1] for m in re.findall(r"<<-?\s*['\"]?(\w+)['\"]?[^\n]*\n(.*?)\n\1", str(g.get("command", "")), re.S)]
+    found = [f for f in found if "assert" in f and not syntax("check.py", f)]
+    return found[-1] if found else None
+
+
+def fork(messages, tools, patches, checks, budget, used, gate, first=None, step=None):
     """Ask for complete changes and check scripts at once, run each change against each check, and leave the best one in the tree.
 
     A check counts if it fails on the code as it was. Changes that pass the same checks form a group; the group with the most
     replies times checks wins, as in CodeT (arXiv 2207.10397), because independent wrong answers rarely agree. Returns (settled,
     message for the model, log): settled when the related tests pass and the change passes most of the checks that count.
     """
-    def sample(text):
+    spent = []
+
+    def reply(history, opening=True):
         try:
-            return ask([*messages, {"role": "user", "content": text}], tools, budget, used)
+            msg, _, usage = ask(history, tools, budget if opening or step is None else step, used)
         except RuntimeError:
             return None
+        spent.append(usage.get("completion_tokens", 0))
+        return msg
+
+    def sample(i):
+        if i == 0 and first:                # the reply that wanted to edit is the first draft
+            return draft(messages, first, reply)
+        if i < patches:
+            return draft([*messages, {"role": "user", "content": ASK_CHANGE}], None, reply)
+        return reply([*messages, {"role": "user", "content": ASK_CHECK}])
 
     t = time.time()
     with ThreadPoolExecutor(patches + checks) as pool:
-        got = list(pool.map(sample, [ASK_CHANGE] * patches + [ASK_CHECK] * checks))
-    log = {"patches": patches, "checks": checks, "ask_s": round(time.time() - t, 1), "tokens": sum((g[2].get("completion_tokens", 0) for g in got if g))}
+        got = list(pool.map(sample, range(patches + checks)))
+    log = {"patches": patches, "checks": checks, "ask_s": round(time.time() - t, 1), "tokens": sum(spent)}
     drafts, votes = {}, Counter()
-    for g in got[:patches]:
-        files = draft(g[0]) if g else None
+    for files in got[:patches]:
         if files:
             key = tuple(sorted(files.items(), key=lambda x: x[0]))
             drafts[key] = files
             votes[key] += 1
-    scripts = [m[-1] for g in got[patches:] if g and (m := re.findall(r"```(?:python|py)?\n(.*?)```", g[0].get("content") or "", re.S))]
+    scripts = [found for g in got[patches:] if g and (found := script_of(g))]
+    log["check_replies"] = [{"text": (g.get("content") or "")[:1500], "calls": [[n, str(c)[:1500]] for _, n, c in calls_of(g)]} if g else None for g in got[patches:]]
     box, names, others = tempfile.mkdtemp(), [], untracked()
     for i, text in enumerate(scripts):
         names.append(os.path.join(box, f"check{i}.py"))
@@ -433,7 +484,9 @@ def fork(messages, tools, patches, checks, budget, used, gate):
         return code == 0, "\n".join(out.strip().splitlines()[-4:])[-500:]
 
     with ThreadPoolExecutor(8) as pool:
-        names = [n for n, (ok, _) in zip(names, pool.map(passes, names)) if not ok]
+        at_start = dict(zip(names, pool.map(passes, names)))
+        log["scripts"], log["at_start"] = len(names), [[ok, out[-200:]] for ok, out in at_start.values()]
+        names = [n for n in names if not at_start[n][0]]
         rows = []
         for key, files in drafts.items():
             before = snapshot(files)
@@ -524,7 +577,7 @@ def main():
             + [{"type": "toolCall", "id": i, "name": n, "arguments": g} for i, n, g in calls]})
         if patches and any(n in ("Edit", "Write") and isinstance(g, dict) and in_repo(g.get("file_path")) for _, n, g in calls):
             # the reply that wanted to edit is one draft's worth of opinion; ask for several, whole ones, from the same point
-            settled, say, log = fork(messages, tools, patches, scripts, plan, used, gate)
+            settled, say, log = fork(messages, tools, patches, scripts, plan, used, gate, msg, step)
             patches = 0
             emit("fork", **log)
             emit("message_end", message={"role": "assistant", "stopReason": "stop", "content": [], "usage": {"input": 0, "cacheRead": 0, "output": log["tokens"]}})
@@ -533,15 +586,9 @@ def main():
                               "", "pass" if not gate.soft and gate.command else "none")
             if say:
                 messages.append({"role": "user", "content": say})
-                hard, seen = True, tree()
+                hard, seen, checks = True, tree(), 0      # exploring does not count as checking
                 continue
-        # only the fields the chat template reads; the thinking stays in the history, as NVIDIA serves it
-        keep = {"role": "assistant", "content": text}
-        if reasoning(msg):  # vLLM reads the first name, the model's template the second
-            keep["reasoning"] = keep["reasoning_content"] = reasoning(msg)
-        if msg.get("tool_calls"):
-            keep["tool_calls"] = msg["tool_calls"]
-        messages.append(keep)
+        messages.append(kept(msg))
         results, submitted, hard = [], None, False
         for i, name, args in calls:
             body, bad, done = call(name, args, allowed)
