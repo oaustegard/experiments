@@ -1,7 +1,7 @@
 # Bergen and Alver in the browser, built from open survey data
 
 This is a web page showing Bergen, Norway, and the coast north of it in 3D, to walk, fly, cycle or ski through: <https://austegard.com/fun-and-games/bergen/>.
-It covers the city with the seven mountains around it, Åsane, and the whole municipality of Alver as far as the refinery at Mongstad, 50 km north of the centre. The page
+It covers the city with the seven mountains around it, Åsane, and the whole municipality of Alver as far as the refinery at Mongstad, 50 km north of the centre. Åsane is the northern part of the city. The page
 opens in the weather that MET Norway, the national weather service, gives for the hour at Flatøy, an island 15 km north of the city.
 W, A, S and D move, E and Q go up and down, dragging looks around, and F switches between walking and flying. A touch screen gets an
 on-screen stick. G starts a bike ride from the current spot, or skiing when the page shows winter. The menus at the bottom offer six guided tours, four bus trips, eight other rides on vehicles and boats, three laid-out runs down a mountain, 65 hilltops to start from on skis or a bike, thirty viewpoints, five speeds of movement, and a choice of hour,
@@ -36,8 +36,8 @@ Yes for the shape of the land and the buildings, partly for their surfaces. In t
 survey data gives the roofs and trees at 25 cm resolution and the ground at 50 cm. Elsewhere in the page it gives both at 1 m, apart from the distant hills. OpenStreetMap gives footprints, roads
 and tracks. Openly licensed, straight-on street photographs are scarce, so only the seventeen gables along Bryggen are textured
 from a photograph. Eight landmark buildings have windows modelled after photographs, and all other walls have generated ones.
-Everything on the list is in the page. The page has been run only on a CPU, without a graphics card, so its speed on ordinary
-computers and phones is not known.
+Everything on the list is in the page. Its speed has been
+measured only on a CPU, without a graphics card, so how fast it runs on ordinary computers and phones is not known.
 
 ## Findings
 
@@ -87,7 +87,7 @@ square around Flatøy.
 11. A skier or cyclist can also start from any of 65 named tops, <!-- @evidence[[results/runs_ridden.json#tops.tops]] --> where a helicopter sets them down, and choose a way down over the ground as it is, with its trees, walls and water.
    Seven of the tops are the mountains that Bergen counts as its seven: Ulriken, Rundemanen, Løvstakken, Sandviksfjellet, Fløyfjellet, Lyderhorn and Damsgårdsfjellet.
 12. In a test browser with a phone's settings, the largest amount of memory the page takes on a bus trip is between 758 and 915 MB, depending on the trip. <!-- @evidence[[results/memory.json#bus-austmarka]] --> <!-- @evidence[[results/memory.json#bus-adland]] -->
-   An empty page takes about 100 MB there. At 1,450 MB, Oskar's phone closed the page. It has not been tried on a real phone at the present size.
+   An empty page takes about 100 MB there. Oskar's phone closed the page when it took about 1,450 MB by this measure. Whether the page stays open on a real phone at 915 MB has not been tested.
 13. The opening view is a 22.6 MB download. <!-- @evidence[[results/motion.json#first_view.mb]] -->
    Flatøy is another 6.5 MB, <!-- @evidence[[results/build_region.json#flatoy_data_mb]] -->
    and a 2 km square elsewhere is 133 kB at the median and 746 kB at most. <!-- @evidence[[results/build_region.json#cell_kb.median]] --> <!-- @evidence[[results/build_region.json#cell_kb.largest]] -->
