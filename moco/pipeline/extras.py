@@ -112,14 +112,14 @@ def roads():
 # Classes in streets.bin.gz, by how wide the maps of a ride draw them; 0 is a path
 STREET = dict(motorway=5, trunk=4, primary=4, motorway_link=3, trunk_link=3, primary_link=3, secondary=3, secondary_link=3, tertiary=2, tertiary_link=2, unclassified=1, residential=1, living_street=1, cycleway=0)
 def streets():
-    """Middle lines and names of the streets and the named paths, for the maps and the turn signs of a ride: metres, thinned to 1.5 m."""
+    """Middle lines and names of the streets and the named paths, for the maps and the turn signs of a ride: metres, thinned to 1.5 m. A one-way street has 8 added to its class and runs in the direction of its traffic."""
     G = {}; names = {"": 0}; L = []
     for t, c in pickle.load(open(WORK / "roads.pkl", "rb")):
         h, n = t["highway"], t.get("name") or t.get("ref") or ""
         if t.get("footway") == "sidewalk" or h not in STREET and not n or h in ("steps", "service") and not n: continue
-        G.setdefault((n, STREET.get(h, 0)), []).append(LineString(np.asarray(c)[:, :2]))
+        c = np.asarray(c)[:, :2]; one = STREET.get(h, 0) and (t.get("oneway") in ("yes", "1", "-1") or h == "motorway"); G.setdefault((n, STREET.get(h, 0) | (8 if one else 0)), []).append(LineString(c[::-1] if t.get("oneway") == "-1" else c))
     for (n, k), g in sorted(G.items(), key=lambda q: (q[0][1], q[0][0])):
-        m = shapely.line_merge(shapely.multilinestrings(g)); i = names.setdefault(n, len(names))
+        m = shapely.line_merge(shapely.multilinestrings(g), directed=k > 7); i = names.setdefault(n, len(names))
         for l in (m.geoms if hasattr(m, "geoms") else [m]):
             p = np.round(shapely.get_coordinates(l.simplify(1.5))).astype("i4"); p = p[np.r_[True, np.any(np.diff(p, axis=0) != 0, axis=1)]]
             if len(p) > 1: L.append((p, i, k))

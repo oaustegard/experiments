@@ -25,13 +25,13 @@ estimates those roofs from the lower heights measured inside each outline. Readi
 
    | Route | km | On a mapped road or path | Climbed on the page, m | Climb in the route file, m | Height steps over 25 cm |
    |---|---|---|---|---|---|
-   | FT2 | 52.5 | 99.8% | 476 | 412 | 1 |
-   | Goon | 44 | 99.6% | 416 | 380 | 1 |
-   | N2 | 83.5 | 99.7% | 989 | 938 | 1 |
+   | FT2 | 52.4 | 99.8% | 476 | 412 | 1 |
+   | Goon | 43.8 | 99.7% | 413 | 380 | 1 |
+   | N2 | 83.3 | 99.7% | 982 | 938 | 2 |
 
-   The remaining 0.2 to 0.4% is where the route file leaves the mapped roads. Where a route was drawn along a sidewalk, the bike takes the road beside it. The page's climb is 5 to 16% higher than the route file's, and which of the two is closer to the real road was not checked. A height step means that the wheels rose or dropped by more than 25 cm within 1/25 of a second.
+   The remaining 0.2 to 0.3% is where a route crosses a car park or a service road that the page does not count as a road. Strava had drawn parts of the routes along sidewalks, although the real rides keep to the roads, so the page first moves the line of a ride to the nearest road. After that, no part of the three routes lies on a sidewalk or a footpath. The larger of the two steps on N2, 47 cm, is at the end of a bridge deck on Grosvenor Lane. The page's climb is 5 to 16% higher than the route file's, and which of the two is closer to the real road was not checked. A height step means that the wheels rose or dropped by more than 25 cm within 1/25 of a second.
 
-3. **Turns** (Round 2, `results/rides.json`). `js/streets.js` finds the turns of a route from its bends and the names of the streets on both sides: 32 on FT2, 29 on Goon and 32 on N2. <!-- @evidence[[results/rides.json#rides]] --> Every one has a sign behind the corner, and 81 of the 93 have another up to 90 m before it. The other 12 follow the start or the previous turn too closely for one. The lists were read through, but not compared with a printed list of turns.
+3. **Turns** (Round 2, `results/rides.json`). `js/streets.js` finds the turns of a route from its bends and the names of the streets on both sides: 27 on FT2, 25 on Goon and 35 on N2. <!-- @evidence[[results/rides.json#rides]] --> Every one has a sign behind the corner, and 80 of the 87 have another up to 90 m before it. The other 7 follow the start or the previous turn too closely for one. The lists were read through, but not compared with a printed list of turns.
 
 4. **Roads under bridges** (Round 1, `pipeline/grade.py`). The federal ground survey counts some railway bridges as ground. Taken as it is, it makes Beach Drive climb 15 m where the road passes under the railway. `pipeline/grade.py` finds such rises, keeps the road level and
 puts a railway deck above it. A road below a motorway bridge keeps its own level too.
