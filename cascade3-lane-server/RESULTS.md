@@ -33,30 +33,34 @@ but the caller's text was over half as long as the module.
 The server runs `lane_agent.py`, an agent whose one tool is a bash shell, on QubridAI's int4 (W4A16)
 copy of the model with 8 lanes at once.
 
-## Twenty more bugs, with a second try per bug (2026-12-23)
+## Twenty bugs with a second try, against Haiku (2026-12-23)
 
-On twenty other bugs from the same kinds of project, drawn and graded as in the next section, Cascade-3 fixed 16 and Haiku 5.5
-19 or 20. Cascade-3 did no better than on the first twenty bugs, where it fixed 17, although its agent now gives a lane that runs
-out of time a second try. The two sets hold different bugs, so the difference of one says little.
+On this set of twenty small bugs, Cascade-3 fixed 16, Haiku 5.5 fixed 20 at low reasoning effort and 19 at medium effort.
+
+The bugs come from open-source projects such as dateutil, networkx, pflag, qs and itertools: 6 in Python, 6 in Go, 5 in
+JavaScript and 3 in Rust. Each model got the code from before the maintainers' change and a written bug report. A patch is right
+when the maintainers' tests, which the model did not see, pass and the wider test suite has no new failure. Cascade-3 worked on up
+to 16 bugs at once, each in a separate agent run, called a lane.
 
 | | Cascade-3 | Haiku 5.5, low effort | Haiku 5.5, medium effort |
 |---|---|---|---|
 | Right, of 20 | 16 <!-- @evidence[[results/fresh_bugs_2_2026_12_23.json#cascade_right]] --> | 20 <!-- @evidence[[results/fresh_bugs_2_2026_12_23.json#haiku_low_right]] --> | 19 <!-- @evidence[[results/fresh_bugs_2_2026_12_23.json#haiku_medium_right]] --> |
 | Median seconds per bug, without queueing | 329 | 26 | 38.5 |
-| Cents per bug | about 6, GPU start-up included | 0.34 | 0.40 |
+| Cents per bug | about 6, all GPU time included | 0.34 | 0.40 |
 
-By language, Cascade-3 fixed 4 of 6 in Python, 6 of 6 in Go, 4 of 5 in JavaScript and 2 of 3 in Rust.
+Cascade-3 missed two Python bugs, both in tomlkit, one in JavaScript (mathjs) and one in Rust (itertools). Haiku at medium effort
+missed the mathjs bug.
 
-A lane has 20 minutes. When the first try has not finished after about 60% of that, the agent restores the original code and
-starts again. Five lanes needed this. The second try finished with a right patch for dateutil and networkx; the first networkx try
-had already left a patch that passed the related tests. For tomlkit it finished with a patch that breaks existing tests, and for
-itertools and mathjs it left the source unchanged. The fourth miss, also in tomlkit, fixed slices and overlooked the last
-requirement of the report.
+A lane has 20 minutes for a bug. If it has not finished after about 60% of that, the agent restores the original code and starts a
+second try. Five lanes got one: two ended with a right patch, one with a wrong patch and two without any change to the source. In
+one of the two right cases the first try had already left a patch that passed the project's related tests, so the second try
+clearly rescued one bug of twenty.
 
-The itertools and mathjs lanes wrote scratch scripts until the end. The agent reminds a lane to edit the source after 20
-steps without a source change, but the reminder was appended to a tool result and the mathjs lane took it for output of its own
-script. The code now sends it as a separate message, and does not accept a scratch file as finished work. Neither change has
-been tried on a real lane.
+The two lanes without a change wrote scratch scripts until the end. The agent reminds a lane to edit the source after 20 steps
+without a source change. In this run the reminder stood at the end of a tool's output, and the mathjs lane took it for output of
+the script it had just run. The agent's code sends the reminder as a separate message since then, which no run has measured.
+
+The bugs, reports and per-bug results are in `results/fresh_bugs_2_2026_12_23.json`.
 
 ## Twenty bugs in four languages, against Haiku (2026-12-23)
 
@@ -90,11 +94,13 @@ after a leftover scratch test was removed, because the test setup had refused Ha
 
 The bugs, reports and per-bug results are in `results/fresh_bugs_2026_12_23.json`.
 
-## Tuning on 21 bugs (2026-12-23)
+## Choosing the number of lanes, on 21 bugs (2026-12-23)
 
-The rebuilt agent, with thinking capped at 1,024 tokens for the first reply and after a failure and 512 otherwise, ran on
-21 bugs: ten from the owner's projects and eleven in boltons. Each setup had one attempt per bug, so a difference of one
-or two fixes may be chance. The costs leave out about 4.5 minutes of start-up.
+Sixteen lanes, which means sixteen bugs worked on at once, fixed as many of 21 bugs as eight lanes, in less time and at a lower
+cost, so the server runs 16. Ten bugs come from this repository owner's projects and eleven from boltons, a Python library. A
+"forked" lane asks the model for four changes and three check scripts at its first edit and keeps the change most of them agree
+on. Each setup had one attempt per bug, so a difference of one or two fixes may be chance. The costs leave out about 4.5 minutes
+of GPU start-up, about 22 cents per run.
 
 | | 8 lanes | 8 lanes, forked | 16 lanes |
 |---|---|---|---|
@@ -104,20 +110,14 @@ or two fixes may be chance. The costs leave out about 4.5 minutes of start-up.
 | Cents per fix | 5.8 <!-- @evidence[[results/l40s_climb_2026_12_23.json#setups.plain8.cents_per_fix]] --> | 7.0 <!-- @evidence[[results/l40s_climb_2026_12_23.json#setups.fork8.cents_per_fix]] --> | 4.2 <!-- @evidence[[results/l40s_climb_2026_12_23.json#setups.plain16.cents_per_fix]] --> |
 
 Sixteen lanes reached 17 fixes in 522 <!-- @evidence[[results/l40s_climb_2026_12_23.json#setups.plain16.s_to_17_fixes]] --> seconds, eight lanes in 727 <!-- @evidence[[results/l40s_climb_2026_12_23.json#setups.plain8.s_to_17_fixes]] -->.
-A run with 24 lanes was stopped to save money after 11 bugs, all fixed; the slow bugs had not finished, so it settles nothing.
 In every setup one or two slow bugs kept the GPU nearly idle for the last minutes.
 
-A forked lane asks for four changes and three check scripts at its first edit and keeps the change most of them agree on. It
-cost more tokens and fixed no more bugs, so it is off by default. Few of the check scripts it asked for ever came: the model
-often opened a file or started editing instead. The agent now asks up to three times, which has not been run with the model.
-The same version, deployed as the live server, got seven of the boltons bugs through the MCP tools and fixed 6 <!-- @evidence[[results/live_check_2026_12_23.json#passed]] -->
-of them. The seventh fix handled the reported example and failed the wider test. One lane also committed a stray script,
-because the Write tool took `$HOME` in a path literally; that is corrected.
+Forking cost more tokens and fixed no more bugs, so it is off by default.
 
-Against Haiku 5.5 on the eleven boltons bugs, graded by the same tests: 16 lanes fixed 10 and 8 lanes 9; Haiku fixed 9 at low
-and 10 at medium effort (run 17), in a median of 10 and 12 seconds and at under half a cent a bug.
+Seven of the boltons bugs were also sent through the deployed server, as a user would send them. It fixed 6 <!-- @evidence[[results/live_check_2026_12_23.json#passed]] --> of them.
 
-No setup fixed `bolt-fastomd`. `own-60ec695f` and `bolt-spooled` came out differently from one setup to the next.
+On the eleven boltons bugs, 16 lanes fixed 10 and 8 lanes 9. Haiku 5.5 fixed 9 at low and 10 at medium effort, in a median of 10
+and 12 seconds and at under half a cent a bug.
 
 ## Findings
 
