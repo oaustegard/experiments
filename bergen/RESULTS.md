@@ -112,7 +112,7 @@ These parts are not based on any measurement:
 - The groomed runs on Ulriken and Fløyen, which are not copied from real ones. A program chose where they go, using the survey and the map. The snow, the ramps for jumping, the grip and the glide are made up too, and so are the skier, the snowboarder, the cyclists and the helicopter.
 - The state of the roads in winter. All of them are drawn as cleared of snow.
 - Most of the street lamps. OpenStreetMap has 314 in the centre of Bergen. The page adds others along streets and paths, for a
-  total of 1,772 there and 520 at Flatøy. <!-- @evidence[[results/motion.json#street_lamps.bergen.standing]] --> <!-- @evidence[[results/motion.json#street_lamps.flatoy.standing]] -->
+  total of 1,715 there and 511 at Flatøy. <!-- @evidence[[results/motion.json#street_lamps.bergen.standing]] --> <!-- @evidence[[results/motion.json#street_lamps.flatoy.standing]] -->
 - Which individual trees are evergreen in Bergen, and which of the evergreens at Flatøy are spruce or pine. Method has the rules.
 - The people on the hill of Håøy, and the flag there. The survey shows the flagpole, but whether a flag flies from it every day was not checked.
 - The exact spot of the Christmas tree, which appears in winter on Torgallmenningen, the main square. The city of Bergen does put a
@@ -155,6 +155,7 @@ downloaded extract of OpenStreetMap. The scripts run in this order, once for eac
 10. `buses.py` with `trips` and `table`
 11. `pistes.py`
 12. `tops.py`
+13. `underpass.py`, with `AREA=flatoy` again
 
 The text at the top of each of these scripts says what it does and what its arguments mean.
 
@@ -165,6 +166,10 @@ The text at the top of each of these scripts says what it does and what its argu
 - **Roads.** `grade.py` gives the whole road network one smooth height profile that is level across each carriageway. The drawn ground, the cars and the buses all use it, and the ground's mesh has vertices along both edges of every road, so
   that wheels and road meet. On the four bus trips the bus is more than 25 cm below the drawn road at 38 of 19,782 places checked, <!-- @evidence[[results/roads.json#in_all.bus_sunk25_of_n]] -->
   mostly at bridge ends and beside rock. `buses.py lanes` works out the lane each bus drives in, and no tree or lamp post is placed there. In winter the snow stops at the edge of the carriageway.
+- **Underpasses.** The terrain model shows only the upper road where one road passes under another, so there the page used to draw a level crossing. `underpass.py` opens the ground at the three places around Flatøy where a road for cars goes
+  under another. The 25 cm surface model shows the upper road and the lower road at both mouths, and the floor between the mouths is drawn straight. The opening under the E39 at Flatøyvegen has
+  4.3 m of headroom. <!-- @evidence[[results/underpasses.json#466694883.clearance_m]] --> The same script replaces four overlapping bridges on the E39 at Flatøy, one for each lane on the map, with the single 20.3 m wide deck <!-- @evidence[[results/underpasses.json#E39 over the 564.deck_width_m]] -->
+  that the survey shows. Foot and cycle underpasses, and the short road underpasses outside Flatøy, are still drawn as level crossings.
 - **Trees.** 44,000 crowns in Bergen and 38,000 at Flatøy were found where the surface model stands above the terrain outside
   buildings. In Bergen, a tree is drawn as an evergreen if it is taller than 6 m, stands more than 45 m above the sea, and is dark in the
   near infrared in a satellite image, as conifers are. One in eight of the other tall trees that high up is made evergreen at random,
@@ -208,7 +213,7 @@ The text at the top of each of these scripts says what it does and what its argu
   mirrored view of the city for the harbour's reflections.
 - **Checks.** `pipeline/check_motion.js` steps the clock and measures clearances, and `pipeline/check_walk.js` walks into a house
   front, a quay edge and a lake shore, where the walker should stop. `pipeline/check_lamps.js` counts the lamps and confirms that none stands in a roadway. `pipeline/check_roads.js` drives the four bus trips, looks for trees and lamps in the lane,
-  and measures how far the wheels are from the drawn road. `pipeline/check_runs.js` sends the program of finding 10 down every laid-out run on skis and a snowboard, and down Håøy also on the mountain bike, measures what stands on or over each run, and tries the start on every top. `pipeline/check_road_bike.js` does the rides of finding 12. To use one of these scripts,
+  and measures how far the wheels are from the drawn road. `pipeline/check_runs.js` sends the program of finding 10 down every laid-out run on skis and a snowboard, and down Håøy also on the mountain bike, measures what stands on or over each run, and tries the start on every top. `pipeline/check_road_bike.js` does the rides of finding 12, and `pipeline/check_underpasses.js` rides through and over the underpasses. To use one of these scripts,
   paste it into the page's browser console between `await (async () => {` and `})()`. Screenshots of every viewpoint, ride
   and tour stop were looked at, along with the four seasons, rain and night.
 
@@ -227,3 +232,5 @@ Sources and licences are in [`data/LICENSE.md`](https://github.com/oaustegard/oa
 - 2026-12-23: levelled the roads and cleared trees and lamps from the bus lanes, and kept the roads free of snow in winter. Added skiing and cycling from anywhere, flights to 65 tops, and the mountains south and
   west of the centre. Made the way down Håøy an unprepared path to the sea. Cut the memory the page takes on phones.
 - 2026-12-23: made the road bike keep to the roads and start on the nearest one, where before it rode anywhere and could start on a mountain top. Fixed jumps to a named place that was not loaded yet, which left the visitor where they were.
+- 2026-12-23: opened three road underpasses at Flatøy that were drawn as level crossings, and drew the E39 bridge over road 564 as one deck, where before railings ran down the middle of the road. On touch screens the stick is now on the right and the jump button on the left, with
+  a setting that swaps them.
