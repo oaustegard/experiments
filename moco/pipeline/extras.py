@@ -3,6 +3,7 @@
   python3 extras.py wide      data/wide.bin.gz, the land around as small meshes; data/sat.webp, the satellite picture at 25 m, with water in its fourth channel
   python3 extras.py homes     data/homes.bin.gz, every house as a box with a roof, for looking at from afar
   python3 extras.py roads     data/roads.bin.gz, through roads for moving traffic
+  python3 extras.py streets   data/streets.bin.gz, middle lines and names of the streets, for the maps and turn signs of a ride
   python3 extras.py index     data/index.json, the list of blocks and the place names
   python3 extras.py report    results/build.json, the counts quoted in RESULTS.md"""
 import hashlib, gzip, json, pickle, sys, time
@@ -108,10 +109,25 @@ def roads():
         thin.append(q[g + [len(q) - 1]])
     I = [np.round(q * [4, 4, 32]).astype("i4") for q in thin]; d = np.vstack([np.diff(q, axis=0, prepend=[[0, 0, 0]]) for q in I]).astype("<i4")
     pack("roads", dict(p=split(d.T.copy()), n=np.array([len(q) for q in I]).astype("<u2"), k=np.array([(o[1] << 1) | o[2] for o in out]).astype("u1"), w=np.array([round(o[3] * 10) for o in out]).clip(0, 255).astype("u1")), {}); print(len(out), "routes", "%.0f km" % (sum(np.hypot(*np.diff(o[0][:, :2], axis=0).T).sum() for o in out) / 1e3), len(d), "points")
+# Classes in streets.bin.gz, by how wide the maps of a ride draw them; 0 is a path
+STREET = dict(motorway=5, trunk=4, primary=4, motorway_link=3, trunk_link=3, primary_link=3, secondary=3, secondary_link=3, tertiary=2, tertiary_link=2, unclassified=1, residential=1, living_street=1, cycleway=0)
+def streets():
+    """Middle lines and names of the streets and the named paths, for the maps and the turn signs of a ride: metres, thinned to 1.5 m."""
+    G = {}; names = {"": 0}; L = []
+    for t, c in pickle.load(open(WORK / "roads.pkl", "rb")):
+        h, n = t["highway"], t.get("name") or t.get("ref") or ""
+        if t.get("footway") == "sidewalk" or h not in STREET and not n or h in ("steps", "service") and not n: continue
+        G.setdefault((n, STREET.get(h, 0)), []).append(LineString(np.asarray(c)[:, :2]))
+    for (n, k), g in sorted(G.items(), key=lambda q: (q[0][1], q[0][0])):
+        m = shapely.line_merge(shapely.multilinestrings(g)); i = names.setdefault(n, len(names))
+        for l in (m.geoms if hasattr(m, "geoms") else [m]):
+            p = np.round(shapely.get_coordinates(l.simplify(1.5))).astype("i4"); p = p[np.r_[True, np.any(np.diff(p, axis=0) != 0, axis=1)]]
+            if len(p) > 1: L.append((p, i, k))
+    d = np.vstack([np.diff(p, axis=0, prepend=[[0, 0]]) for p, _, _ in L]).astype("<i4"); pack("streets", dict(p=split(d.T.copy()), n=np.array([len(p) for p, _, _ in L]).astype("<u2"), i=np.array([i for _, i, _ in L]).astype("<u2"), k=np.array([k for _, _, k in L]).astype("u1")), dict(names=list(names))); print(len(L), "lines", len(d), "points", len(names), "names")
 def index():
     """What the page loads first: every packed block with the hash that is part of its file name, and the names of places."""
     have = {p.name.split(".")[0]: hash8(p) for p in sorted(PACK.glob("*_*.bin.gz"))}; U = shapely.prepared.prep(shapely.union_all([box(i * C, j * C, i * C + C, j * C + C) for i, j in (map(int, h.split("_")) for h in have)]).buffer(400)); names = [q for q in json.loads((WORK / "places.json").read_text()) if U.contains(Point(q[1], q[2]))]
-    tag = hashlib.sha256(b"".join(hash8(OUT / n).encode() for n in ("wide.bin.gz", "sat.webp", "homes.bin.gz", "roads.bin.gz"))).hexdigest()[:8]; (OUT / "index.json").write_text(json.dumps(dict(tag=tag, base=PUBLIC + STORE + "/", cells=have, places=names), ensure_ascii=False, separators=(",", ":"))); print(len(have), "blocks", len(names), "names", (OUT / "index.json").stat().st_size, "bytes; total MB", round(sum(p.stat().st_size for p in PACK.glob("*_*.bin.gz")) / 1e6, 1), "tag", tag)
+    tag = hashlib.sha256(b"".join(hash8(OUT / n).encode() for n in ("wide.bin.gz", "sat.webp", "homes.bin.gz", "roads.bin.gz", "streets.bin.gz"))).hexdigest()[:8]; (OUT / "index.json").write_text(json.dumps(dict(tag=tag, base=PUBLIC + STORE + "/", cells=have, places=names), ensure_ascii=False, separators=(",", ":"))); print(len(have), "blocks", len(names), "names", (OUT / "index.json").stat().st_size, "bytes; total MB", round(sum(p.stat().st_size for p in PACK.glob("*_*.bin.gz")) / 1e6, 1), "tag", tag)
 def hash8(p): return hashlib.sha256(p.read_bytes()).hexdigest()[:8]
 def report():
     """The counts quoted in RESULTS.md, read from the files the page loads and from the built blocks."""
@@ -121,4 +137,4 @@ def report():
     out = dict(blocks=len(kb), area_km2=len(kb) * C * C // 10 ** 6, **n, blocks_mb=mb(PACK.glob("*_*.bin.gz")), first_load_mb=mb(OUT.glob("*")), block_kb=dict(median=kb[len(kb) // 2], largest=kb[-1]), traffic_routes=r, place_names=len(json.loads((OUT / "index.json").read_text())["places"])); (ROOT / "results").mkdir(exist_ok=True); (ROOT / "results" / "build.json").write_text(json.dumps(out, indent=1) + "\n"); print(json.dumps(out))
 def tally(p): R = pickle.load(open(p, "rb")); return dict(buildings=len(R["bld"]), roofs_from_the_survey=sum(b["src"] == "survey" for b in R["bld"]), trees=int((R["trees"] > 0).sum()), bridges=len(R["bridges"]), street_lamps=len(R["lamps"]), traffic_signals=len(R["signals"]))
 if __name__ == "__main__":
-    for c in sys.argv[1:]: t = time.time(); dict(wide=wide, homes=homes, roads=roads, index=index, report=report)[c](); print(c, f"{time.time() - t:.0f}s", flush=True)
+    for c in sys.argv[1:]: t = time.time(); dict(wide=wide, homes=homes, roads=roads, streets=streets, index=index, report=report)[c](); print(c, f"{time.time() - t:.0f}s", flush=True)

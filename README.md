@@ -2702,7 +2702,7 @@ NFCorpus, above Shimmer and the highest of any single model. See [`RESULTS.md`](
 
 A three.js page of 1,059 km² from the Lincoln Memorial west to White's Ferry and north to Sugarloaf Mountain, with 356,364 buildings, 5,588,268 trees and 1,846 bridges. The ground comes from
 the USGS 3D Elevation Program, roofs and trees from the 2018 Montgomery County lidar and Washington's 2024 surface model, and the map from Overture and OpenStreetMap. The land is cut into blocks of 1 km²
-that load as the visitor comes near. The Ride menu takes GPX, TCX and JSON files, dropped files and pasted tracks, and keeps them in the browser. `pipeline/rides.py` reads the same formats, and the blocks along
+that load as the visitor comes near. The Ride menu takes GPX, TCX and JSON files, dropped files and pasted tracks, and keeps them in the browser. A ride opens with a map of its whole route, has signs at the turns, and brings six other riders along. `pipeline/rides.py` reads the same formats, and the blocks along
 every ride it knows are built first. The scripts in `pipeline/` rebuild everything in the order given in [`RESULTS.md`](moco/RESULTS.md). The page's code is in `oaustegard.github.io` under
 [`fun-and-games/moco/`](https://github.com/oaustegard/oaustegard.github.io/tree/main/fun-and-games/moco).
 

@@ -12,31 +12,33 @@ square mile, and for a way to add rides at any time, with his own saved Strava r
 Open data is enough to build the whole area. The page has 1,059 blocks of 1 km² with 356,364 buildings and 5,588,268 trees, and 316,491 of the roofs follow a laser survey. The
 blocks take 206 MB in all. A visitor downloads 8 MB first and then a median of 151 kB for each block that comes near.
 
-The page can follow a real route. A simulated bike rode three of his Strava routes, 180 km in all, without stopping, and was on a mapped road or path for 98% of the distance.
+The page can follow a real route. A simulated bike rode three of Oskar's Strava routes, 180 km in all, without stopping, and was on a mapped road or path for more than 99% of the distance. A ride opens with a map of the whole route. Signs at the roadside show the turns, and six other riders keep the visitor's pace.
 
 The weakest part is houses under trees. A laser pulse can bounce off a crown first and the roof last, and the pipeline kept only the highest return, so a crown hides the roof below it. A rule in `pipeline/roofs.py`
-estimates those roofs from the lowest common height. Reading the survey again for the last returns would show the real ones.
+estimates those roofs from the lower heights measured inside each outline. Reading the survey again for the last returns would show the real ones.
 
 ## Findings
 
 1. **Size** (Round 1, `results/build.json`). The page has 356,364 buildings, 5,588,268 trees, 1,846 bridge decks and 92,184 street lamps. <!-- @evidence[[results/build.json#buildings]] --> The largest block is 1,234 kB, on the east side of Dupont Circle. The roofs without a survey height are plain shapes at the height on the map.
 
-2. **Rides** (Round 1, `results/rides.json`). A simulated rider at 220 W (the page starts at 200 W) followed three of Oskar's Strava routes from start to finish, named here as he names them. No point of any route lay outside the blocks. <!-- @evidence[[results/rides.json#rides]] -->
+2. **Rides** (Round 2, `results/rides.json`). A simulated rider at 220 W (the page starts at 200 W) followed three of Oskar's Strava routes from start to finish, named here as he names them. No point of any route lay outside the blocks. <!-- @evidence[[results/rides.json#rides]] -->
 
    | Route | km | On a mapped road or path | Climbed on the page, m | Climb in the route file, m | Height steps over 25 cm |
    |---|---|---|---|---|---|
-   | FT2 | 52.5 | 99.8% | 473 | 412 | 1 |
-   | Goon | 44 | 97.5% | 429 | 380 | 1 |
-   | N2 | 83.5 | 98.3% | 1000 | 938 | 2 |
+   | FT2 | 52.5 | 99.8% | 476 | 412 | 1 |
+   | Goon | 44 | 99.6% | 416 | 380 | 1 |
+   | N2 | 83.5 | 99.7% | 989 | 938 | 1 |
 
-   The page's climb is 7 to 15% higher than the route file's. A height step is a jump of the wheels within a twenty-fifth of a second. The rest of the distance is where the route file leaves the mapped lines. Which of the two climbs is closer to the real road was not checked.
+   The remaining 0.2 to 0.4% is where the route file leaves the mapped roads. Where a route was drawn along a sidewalk, the bike takes the road beside it. The page's climb is 5 to 16% higher than the route file's, and which of the two is closer to the real road was not checked. A height step means that the wheels rose or dropped by more than 25 cm within 1/25 of a second.
 
-3. **Roads under bridges** (Round 1, `pipeline/grade.py`). The federal ground survey counts some railway bridges as ground. Taken as it is, it makes Beach Drive climb 15 m where the road passes under the railway. `pipeline/grade.py` finds such rises, keeps the road level and
+3. **Turns** (Round 2, `results/rides.json`). `js/streets.js` finds the turns of a route from its bends and the names of the streets on both sides: 32 on FT2, 29 on Goon and 32 on N2. <!-- @evidence[[results/rides.json#rides]] --> Every one has a sign behind the corner, and 81 of the 93 have another up to 90 m before it. The other 12 follow the start or the previous turn too closely for one. The lists were read through, but not compared with a printed list of turns.
+
+4. **Roads under bridges** (Round 1, `pipeline/grade.py`). The federal ground survey counts some railway bridges as ground. Taken as it is, it makes Beach Drive climb 15 m where the road passes under the railway. `pipeline/grade.py` finds such rises, keeps the road level and
 puts a railway deck above it. A road below a motorway bridge keeps its own level too.
 
-4. **House heights** (Round 1, `pipeline/roofs.py`). In 22 blocks around Potomac, 1.6% of the houses under 400 m² are modelled more than 12 m tall. Taking the highest laser return as the roof gave 10.8% in the same neighbourhood (25 blocks). Some houses are still too tall.
+5. **House heights** (Round 1, `pipeline/roofs.py`). In 22 blocks around Potomac, 1.6% of the houses under 400 m² are modelled more than 12 m tall. Taking the highest laser return as the roof gave 10.8% in the same neighbourhood (25 blocks). Some houses are still too tall.
 
-5. **Known faults** (Round 1, pictures of the page). Some tall buildings have streaked, uneven walls, because their roofs follow a noisy surface at the edges. Washington National Cathedral has its three towers but no finer shape. Cars do not stop at red lights.
+6. **Known faults** (Round 1, pictures of the page). Some tall buildings have streaked, uneven walls, because their roofs follow a noisy surface at the edges. Washington National Cathedral has its three towers but no finer shape. Cars do not stop at red lights.
 
 ## Method
 
@@ -55,7 +57,7 @@ their content hash and lie in a public bucket, so an extension of the area uploa
 **Page.** three.js, with web workers that unpack each block and triangulate its ground. The code derives from [`bergen/`](../bergen/RESULTS.md), a similar page of Bergen, Norway. It has seasons, live weather and moving cars. Code, controls and how to run it: the page's
 [README](https://github.com/oaustegard/oaustegard.github.io/tree/main/fun-and-games/moco).
 
-**Bike.** Speed is computed from power, slope, air and tyres: 86 kg with the rider, drag area 0.33 m², rolling resistance 0.0045 on a road, 3% lost in the drivetrain, 200 W unless changed. The bike keeps to the right side of the mapped road and slows for bends.
+**Bike.** Speed is computed from power, slope, air and tyres: 86 kg with the rider, drag area (frontal area times drag coefficient) 0.33 m², rolling resistance 0.0045 on a road, 3% lost in the drivetrain, 200 W unless changed. The bike keeps to the right side of the mapped road and slows for bends. On a saved ride six other riders each keep a set distance from the visitor, from 9 m behind to 21 m ahead, and now and then two of them swap. Riding close behind one takes up to 28% off the air drag.
 
 **Checks.** Roofs against the survey, block by block. House heights against the heights on the map. A simulated ride along each saved route. Pictures of the page by day, at night, in rain and in snow, on a desktop and on a phone screen,
 all in headless Chromium with software rendering, so the frame rate on real hardware is not measured here.
@@ -68,3 +70,7 @@ A web search on 2026-12-23 found no 3D buildings for Montgomery County.
 ### Round 1, 2026-12-22 and 2026-12-23: the area, the page and the rides
 
 The area was built, the page was derived from Bergen's, and the three routes were ridden in simulation. The published data is the second full build, which keeps roads level under bridges.
+
+### Round 2, 2026-12-23: riding a route
+
+Oskar asked for rides that begin on the bike, a map of the whole route before the start, a small map on the way, signs at the turns and a small group of riders. `extras.py streets` writes the street names and lines that the maps and the signs need. The three routes were ridden again in simulation, with the six riders.
