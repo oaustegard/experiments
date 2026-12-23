@@ -1,0 +1,101 @@
+[
+ {
+  "id": "2612.34628",
+  "title": "Self-Managing Agent Teams Achieve Collective Intelligence",
+  "rank": 23,
+  "upvotes": 180,
+  "read": "full",
+  "practical": "MEDIUM",
+  "signal": "Cites Recursive Collective Intelligence (2611.32606) for fact-sharing across agents, the recipe inkling-fact-forwarding found null; its only fact-sharing evidence is a shared-board ablation on coding tasks (+2.3 to 3.7 points) with no fixed-lane forwarding arm, so it neither replicates nor refutes that null.",
+  "review": "Microsoft's SMAT lets every agent recruit, wake, retire peers and edit a shared board; one SMAT run beats the oracle union of 16 independent runs by 8.36 points at 35% lower cost on five ProgramBench rebuilds. Runs use GPT-6.x at $100-740 per task with single-run ProgramBench numbers, so only the mechanism (recruit/retire/board as tool calls) is cheap to prototype with Haiku subagents; code is promised at github.com/microsoft/SMAT."
+ },
+ {
+  "id": "at://did:plc:a3vq3hjlkz2nbf67bpv5z6qs/com.minomobi.rxiv.version/plc-recovery-keys-v3",
+  "title": "Who holds the key? Recovery keys in did:plc, counted three ways",
+  "rank": null,
+  "upvotes": 0,
+  "read": "none",
+  "practical": "LOW",
+  "review": "Measures how many did:plc identities hold a rotation key ranked above their host's: 11 of 6,993 sampled (0.16%), at most 4 user-chosen. Background for his ATProto tools and the 2026-06 decision not to self-host a PDS; pds.delve.town is still refused by the session proxy, so the second attempt again read only the queue summary."
+ },
+ {
+  "id": "at://did:plc:j66hfbo6aoukgiap47w2xogw/com.minomobi.rxiv.version/idea-008-v3",
+  "title": "Old Words, New Senses: Linking AI with Patrick Gunkel's Idea Chemistry to Generate Novel Word Meanings Based on a Semantic Shift Framework",
+  "rank": null,
+  "upvotes": 0,
+  "read": "abstract",
+  "practical": "NONE",
+  "review": "Single-author pilot forcing 25 nouns through 11 semantic-shift types with an LLM; 181 of 275 senses were new by two dictionaries. Computational-creativity linguistics with nothing for his systems; record read, body blob on the bsky R2 host refused by the session proxy."
+ },
+ {
+  "id": "at://did:plc:j66hfbo6aoukgiap47w2xogw/com.minomobi.rxiv.version/idea-001-v3",
+  "title": "Large Language Models Can Generate Content Frames at Scale: A Pilot Application of Patrick Gunkel's Idea Combinatorics",
+  "rank": null,
+  "upvotes": 0,
+  "read": "abstract",
+  "practical": "NONE",
+  "review": "Single-author pilot using Gunkel's idea combinatorics with an LLM to generate 75 newsletter opening hooks for one subject, judged by volume and range. A prompting anecdote with no measurement; record read, body blob on the bsky R2 host refused by the session proxy."
+ },
+ {
+  "id": "2612.22634",
+  "title": "AS1Bench: Evaluating System-One Decisions Across the Agent Lifecycle",
+  "rank": null,
+  "upvotes": 0,
+  "sources": [
+   "s2_recommendations"
+  ],
+  "read": "full",
+  "practical": "HIGH",
+  "signal": "Laya-421M reaches near-best ECE (0.065) with a poor AURC (0.426), so the haiku-decider's ECE 0.035 vs Jev 0.144 claim needs AURC and Sel@50 before it says the confidences are usable for gating.",
+  "review": "Tencent WeChat's 15,696-item benchmark of System-One agent decisions (skill selection, memory relevance, rubric grading, safety) in Jev's /v1/systemone request shape; Piccolo-27B 76.2%, WeMM-JEV 75.6%, Jev-1.13.0 71.6% (ECE 0.094), direct Qwen3.5-27B judge 70.2%. The dataset with scoring scripts is live at huggingface.co/datasets/tencent/AS1Bench and Haiku is not evaluated, so running the deciding-with-confidence Haiku stand-in on it gives a same-item comparison with Jev."
+ },
+ {
+  "id": "2612.09551",
+  "title": "I Told You Not To: Coding Agents Break Owner Rules They Can Still See",
+  "rank": null,
+  "upvotes": 0,
+  "sources": [
+   "s2_recommendations"
+  ],
+  "read": "full",
+  "practical": "MEDIUM",
+  "signal": "An owner rule kept in AGENTS.md (system prompt, never compacted) was broken in 38.1% of tempted runs and one 27k tokens back in 32.8%, versus 1.7% when restated just before the task: bears on enforcing CLAUDE.md/boot-loaded rules by placement alone rather than hooks.",
+  "review": "1,138 paired OpenClaw runs show rules still in the input get broken unless restated at the point of risk; a 4B LoRA checker (Chaperone, weights on HF) cut violating runs 11 to 2 on 20 pairs. Only gpt-oss-120b was tested, so the Claude case is open, and a restate-before-risky-tool hook is a day's test."
+ },
+ {
+  "id": "2612.04118",
+  "title": "Trace Comparison for Actionable Diagnostics and Improvement of Agentic Systems",
+  "rank": null,
+  "upvotes": 0,
+  "sources": [
+   "s2_recommendations"
+  ],
+  "read": "full",
+  "practical": "MEDIUM",
+  "signal": "Trace-guided harness edits recovered 39% of the Opus 4.5 to GPT-OSS-120B drop on AppWorld (35.9% to 45.3%) but only +2.2 points on Hard tasks: harness fixes repair a cheaper model's unreliability, not capability gaps (agent-routing escalation).",
+  "review": "IBM AgMentor pairs a successful and a failed run of the same task, finds the first diverging component, and aggregates divergences into proposed fixes a developer applies. In-sample, single runs on 128 tasks and no code, but the first-divergence diff is simple to rebuild on his own subagent traces when moving work to a cheaper tier."
+ },
+ {
+  "id": "2612.08326",
+  "title": "Programmatic Inference: Compiling Language-Model Requests into Self-Verifying Programs",
+  "rank": null,
+  "upvotes": 0,
+  "sources": [
+   "s2_recommendations"
+  ],
+  "read": "full",
+  "practical": "LOW",
+  "signal": "Programs whose own checks all passed still failed the official verifier on 7.2% (3B) to 8.9% (8B) of tasks (Table 12): generator-written verifiers share the generator's blind spot, as in the CacheSpec cache-hit errors.",
+  "review": "IBM ProgInf trains Granite-4.1 3B/8B (LoRA SFT + GRPO, GPT-OSS-120B as teacher and judge) to compile each request into a checked Python program, gaining about 5 points on instruction following; untrained prompted programs trail direct answering by 30+ points and the generator weights are not released. The gain lives in the trained generator, which is not a weeks-scale replication."
+ },
+ {
+  "id": "2612.29806",
+  "title": "DuoGate: Action and Context Control for Reliable Language Agents",
+  "sources": [
+   "s2_recommendations"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "DuoGate's playbook admission checks decide what guidance enters later prompts, loosely near neural context management, but the abstract names no measured number on any active thread."
+ }
+]
