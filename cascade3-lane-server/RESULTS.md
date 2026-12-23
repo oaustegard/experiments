@@ -33,6 +33,31 @@ but the caller's text was over half as long as the module.
 The server runs `lane_agent.py`, an agent whose one tool is a bash shell, on QubridAI's int4 (W4A16)
 copy of the model with 8 lanes at once.
 
+## Twenty more bugs, with a second try per bug (2026-12-23)
+
+On twenty other bugs from the same kinds of project, drawn and graded as in the next section, Cascade-3 fixed 16 and Haiku 5.5
+19 or 20. Cascade-3 did no better than on the first twenty bugs, where it fixed 17, although its agent now gives a lane that runs
+out of time a second try. The two sets hold different bugs, so the difference of one says little.
+
+| | Cascade-3 | Haiku 5.5, low effort | Haiku 5.5, medium effort |
+|---|---|---|---|
+| Right, of 20 | 16 <!-- @evidence[[results/fresh_bugs_2_2026_12_23.json#cascade_right]] --> | 20 <!-- @evidence[[results/fresh_bugs_2_2026_12_23.json#haiku_low_right]] --> | 19 <!-- @evidence[[results/fresh_bugs_2_2026_12_23.json#haiku_medium_right]] --> |
+| Median seconds per bug, without queueing | 329 | 26 | 38.5 |
+| Cents per bug | about 6, GPU start-up included | 0.34 | 0.40 |
+
+By language, Cascade-3 fixed 4 of 6 in Python, 6 of 6 in Go, 4 of 5 in JavaScript and 2 of 3 in Rust.
+
+A lane has 20 minutes. When the first try has not finished after about 60% of that, the agent restores the original code and
+starts again. Five lanes needed this. The second try finished with a right patch for dateutil and networkx; the first networkx try
+had already left a patch that passed the related tests. For tomlkit it finished with a patch that breaks existing tests, and for
+itertools and mathjs it left the source unchanged. The fourth miss, also in tomlkit, fixed slices and overlooked the last
+requirement of the report.
+
+The itertools and mathjs lanes wrote scratch scripts until the end. The agent reminds a lane to edit the source after 20
+steps without a source change, but the reminder was appended to a tool result and the mathjs lane took it for output of its own
+script. The code now sends it as a separate message, and does not accept a scratch file as finished work. Neither change has
+been tried on a real lane.
+
 ## Twenty bugs in four languages, against Haiku (2026-12-23)
 
 On twenty small bugs, Cascade-3 fixed three fewer than Haiku 5.5 at medium effort, took about eight times as long per bug
@@ -87,7 +112,7 @@ cost more tokens and fixed no more bugs, so it is off by default. Few of the che
 often opened a file or started editing instead. The agent now asks up to three times, which has not been run with the model.
 The same version, deployed as the live server, got seven of the boltons bugs through the MCP tools and fixed 6 <!-- @evidence[[results/live_check_2026_12_23.json#passed]] -->
 of them. The seventh fix handled the reported example and failed the wider test. One lane also committed a stray script,
-because the Write tool took `$HOME` in a path literally; that is corrected in the code and not deployed yet.
+because the Write tool took `$HOME` in a path literally; that is corrected.
 
 Against Haiku 5.5 on the eleven boltons bugs, graded by the same tests: 16 lanes fixed 10 and 8 lanes 9; Haiku fixed 9 at low
 and 10 at medium effort (run 17), in a median of 10 and 12 seconds and at under half a cent a bug.

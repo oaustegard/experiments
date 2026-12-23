@@ -1,0 +1,656 @@
+{
+ "date": "2026-12-23",
+ "note": "second batch; agent with a second try, best version and build check. Haiku rerun after a first run in which the sandbox refused every test command",
+ "cascade_right": 16,
+ "haiku_low_right": 20,
+ "haiku_medium_right": 19,
+ "of": 20,
+ "cascade_tokens": 448134,
+ "bugs": [
+  {
+   "id": "tomlkit-d41d23",
+   "lang": "py",
+   "url": "https://github.com/python-poetry/tomlkit",
+   "start": "29c31d2d08f6e6070345e07c8e0a0b9bb8a2ed85",
+   "fix": "d41d237103c368c28a760bf57ed5b3d5e6b0c504",
+   "report": "In tomlkit/items.py, assigning to a slice of an array of tables (AoT) breaks the document. After doc = tomlkit.parse('[[a]]\\nx = 1\\n[[a]]\\nx = 2\\n[[a]]\\nx = 3\\n') and doc['a'][0:1] = [{'x': 4}, {'x': 5}], doc['a'] must hold x = 4, 5, 2, 3, each entry must be a Table, and doc.as_string(), doc.unwrap(), json.dumps(doc) and comparing doc['a'] with a list of dicts must all agree. The same goes for inserting (a[1:1] = [...]), an empty replacement, a[:] = [], negative bounds and steps such as a[::2] and a[::-2]. A Table that is assigned must be kept as the same object. An extended slice of the wrong length must raise ValueError ('extended slice') and change nothing. Assigning to an index, a[0] = {'x': 3}, must also show up in json.dumps(doc) and in comparisons, and deleting an entry after a slice insertion must work.",
+   "cascade": {
+    "right": false,
+    "seconds": 358,
+    "tries": [
+     {
+      "ended": true,
+      "problem": "",
+      "at": 358.4
+     }
+    ]
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 38,
+     "usd": 0.006215704999999999
+    },
+    "medium": {
+     "right": true,
+     "seconds": 46,
+     "usd": 0.00771496
+    }
+   }
+  },
+  {
+   "id": "dateutil-393c77",
+   "lang": "py",
+   "url": "https://github.com/dateutil/dateutil",
+   "start": "d7bf2e478ee5d7dd72a07b2c9c5558bc71dcd09a",
+   "fix": "393c770c418401bde68bf3d457f1545f5aa11e34",
+   "report": "In src/dateutil/tz/_tzfile.py, tzfile.fromutc never sets fold=1 in a zone that has exactly one transition and no daylight saving rule, when that transition moves the clock back. Example: UTC+0 until 1976-12-01 00:00 UTC, UTC-3 afterwards. 1976-12-01 00:00 UTC converts to 1976-11-30 21:00 local time, which is ambiguous; the result must have fold=1 so that converting it back gives 00:00 UTC again, and so on until 02:59 UTC. Earlier times (1976-11-30 21:00 UTC and 22:00 UTC) and times after the fold (1976-12-01 03:00 UTC) must have fold=0.",
+   "cascade": {
+    "right": true,
+    "seconds": 1111,
+    "tries": [
+     {
+      "ended": false,
+      "problem": "out of time",
+      "at": 702.4
+     },
+     {
+      "ended": true,
+      "problem": "",
+      "at": 1111.3
+     }
+    ]
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 44,
+     "usd": 0.007222900000000001
+    },
+    "medium": {
+     "right": true,
+     "seconds": 36,
+     "usd": 0.005872315
+    }
+   }
+  },
+  {
+   "id": "tomlkit-55d076",
+   "lang": "py",
+   "url": "https://github.com/python-poetry/tomlkit",
+   "start": "3cc03fe34d522becf689bc9a72c1781ce7356115",
+   "fix": "55d07680cabf023885d511d2bf2000963e4e3dc7",
+   "report": "In tomlkit/container.py, updating a key of a table that is defined in several places loses other keys. After doc = tomlkit.parse('[y.y.b]\\nc = 1\\n[y]\\nd = 1\\n[y.b]\\ne = 2\\n[y.y]\\n'), doc['y'].update({'y': {'z': 1}, 'b': {'e': -0.5}}) must give {'y': {'y': {'z': 1}, 'd': 1, 'b': {'e': -0.5}}}, for doc['y'].unwrap(), doc.unwrap() and for parsing doc.as_string() again; now the other entries of [y] disappear. It must also work with the two updates in the other order, when the new value for 'y' is a list of tables [{'z': 1}] or the number 1, and when doc['y']['y'].pop('b') was called before.",
+   "cascade": {
+    "right": false,
+    "seconds": 834,
+    "tries": [
+     {
+      "ended": false,
+      "problem": "out of time",
+      "at": 703.3
+     },
+     {
+      "ended": true,
+      "problem": "",
+      "at": 834.4
+     }
+    ]
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 27,
+     "usd": 0.00408414
+    },
+    "medium": {
+     "right": true,
+     "seconds": 45,
+     "usd": 0.00825664
+    }
+   }
+  },
+  {
+   "id": "networkx-d0e6fa",
+   "lang": "py",
+   "url": "https://github.com/networkx/networkx",
+   "start": "c53aed5e4a7c574112b957a0eb6b49d98cddb3dd",
+   "fix": "d0e6fafb92f35f7171f7c16cc5063f425562ae4e",
+   "report": "In networkx/algorithms/approximation/traveling_salesman.py, asadpour_atsp changes the graph it is given: after the call every node has a 'demand' attribute, and a 'demand' value the caller had set is overwritten. After the call, all node and edge attributes of the input graph must be exactly as they were before, including an existing 'demand' attribute on a node. The tour returned must not change.",
+   "cascade": {
+    "right": true,
+    "seconds": 1082,
+    "tries": [
+     {
+      "ended": false,
+      "problem": "out of time",
+      "at": 706.4
+     },
+     {
+      "ended": true,
+      "problem": "",
+      "at": 1082.3
+     }
+    ]
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 612,
+     "usd": 0.005544250000000001
+    },
+    "medium": {
+     "right": true,
+     "seconds": 208,
+     "usd": 0.003394115
+    }
+   }
+  },
+  {
+   "id": "markdown-it-py-6c6877",
+   "lang": "py",
+   "url": "https://github.com/executablebooks/markdown-it-py",
+   "start": "d8bffe2fff25a1410dbb2554309b1734600cc8a0",
+   "fix": "6c68771988a82fc03e39e2f8383019d23cbcf421",
+   "report": "In markdown_it/rules_inline/escape.py, a backslash before a space swallows the space, so a hard line break after it is lost. MarkdownIt('commonmark').render('a\\\\  \\nb') (one backslash, two spaces, newline) should give '<p>a\\\\<br />\\nb</p>\\n' but gives a soft break. The backslash is literal there. 'a\\\\ b' must still give '<p>a\\\\ b</p>\\n', and with a single space before the newline, 'a\\\\ \\nb', the result must be '<p>a\\\\\\nb</p>\\n'. Other escapes must work as now.",
+   "cascade": {
+    "right": true,
+    "seconds": 320,
+    "tries": [
+     {
+      "ended": true,
+      "problem": "",
+      "at": 320.4
+     }
+    ]
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 18,
+     "usd": 0.002050865
+    },
+    "medium": {
+     "right": true,
+     "seconds": 12,
+     "usd": 0.0016599499999999999
+    }
+   }
+  },
+  {
+   "id": "python-dotenv-e0310e",
+   "lang": "py",
+   "url": "https://github.com/theskumar/python-dotenv",
+   "start": "a00cb2eed0704cd6d2071b2004c37e95ccc86ee5",
+   "fix": "e0310e5bb3f2b701b11bbc007ca0c82c1bd56f38",
+   "report": "In src/dotenv/cli.py, `dotenv run --no-override` expands variables with the wrong value. With a .env file of BASE=file and DERIVED=${BASE}/suffix, and BASE=environment already set in the environment, `dotenv run --no-override` keeps BASE=environment but sets DERIVED=file/suffix; it should be environment/suffix. If BASE is set to an empty string in the environment, DERIVED should be /suffix. With --override, BASE is file and DERIVED is file/suffix, as now.",
+   "cascade": {
+    "right": true,
+    "seconds": 122,
+    "tries": [
+     {
+      "ended": true,
+      "problem": "",
+      "at": 121.8
+     }
+    ]
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 21,
+     "usd": 0.0033069749999999998
+    },
+    "medium": {
+     "right": true,
+     "seconds": 21,
+     "usd": 0.0036498299999999997
+    }
+   }
+  },
+  {
+   "id": "go-humanize-528b6f",
+   "lang": "go",
+   "url": "https://github.com/dustin/go-humanize",
+   "start": "2ccb40ff40263df6ede3d42093de3b7b0eaeb4ae",
+   "fix": "528b6f774c2b2dee6e5b25ab302774b530ae6bd0",
+   "report": "In times.go, RelTime with empty labels leaves a space at the end. RelTime(now.Add(-3*Week), now, \"\", \"\") returns \"3 weeks \" and should return \"3 weeks\"; the same for a time in the future with an empty label. With labels nothing changes: \"3 weeks ago\".",
+   "cascade": {
+    "right": true,
+    "seconds": 106,
+    "tries": [
+     {
+      "ended": true,
+      "problem": "",
+      "at": 106.5
+     }
+    ]
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 16,
+     "usd": 0.0010465300000000002
+    },
+    "medium": {
+     "right": true,
+     "seconds": 21,
+     "usd": 0.00126663
+    }
+   }
+  },
+  {
+   "id": "gjson-a825fa",
+   "lang": "go",
+   "url": "https://github.com/tidwall/gjson",
+   "start": "690362d6edf4bcbde1e9f54d552d3814f1cd5bcb",
+   "fix": "a825fa56d6aca9ba0ac2a103cba8041c898b7d39",
+   "report": "In gjson.go, unescaping a JSON string loses characters after a broken surrogate pair. A high surrogate such as \\ud83d that is not followed by a low surrogate should become the replacement character U+FFFD, and what follows it must be kept. Parse(`\"a\\ud83d\\u2026b\"`).String() loses the \\u2026, and Parse(`\"\\ud83d\\ud83d\\ude00\"`).String() loses the valid emoji that follows. Both results should be the same as those of encoding/json's Unmarshal.",
+   "cascade": {
+    "right": true,
+    "seconds": 375,
+    "tries": [
+     {
+      "ended": true,
+      "problem": "",
+      "at": 375.4
+     }
+    ]
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 32,
+     "usd": 0.0013170249999999999
+    },
+    "medium": {
+     "right": true,
+     "seconds": 12,
+     "usd": 0.0017422450000000001
+    }
+   }
+  },
+  {
+   "id": "pflag-85d4c9",
+   "lang": "go",
+   "url": "https://github.com/spf13/pflag",
+   "start": "f046c9c1eac1eb9eef807a7ff4a1b052da2eaec9",
+   "fix": "85d4c918f5b640fdb97fb7926c6be4d38c6ab580",
+   "report": "In golangflag.go, CopyToGoFlagSet does not restore flags that came from a Go flag set. Take a Go flag set with a bool flag verbose and an int flag count, add it to a pflag set with AddGoFlagSet, then copy that to a new Go flag set with CopyToGoFlagSet. On the copy, Lookup(\"count\").Value no longer implements flag.Getter, and parsing \"-count=3 -verbose file.txt\" takes file.txt as the value of -verbose. It should parse as with the original flags: count 3, verbose true, Args() [\"file.txt\"], the source variables updated, and Get() on the count flag's value returning 3.",
+   "cascade": {
+    "right": true,
+    "seconds": 357,
+    "tries": [
+     {
+      "ended": true,
+      "problem": "",
+      "at": 357.1
+     }
+    ]
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 25,
+     "usd": 0.0013085100000000001
+    },
+    "medium": {
+     "right": true,
+     "seconds": 26,
+     "usd": 0.0013104599999999998
+    }
+   }
+  },
+  {
+   "id": "chi-96afd8",
+   "lang": "go",
+   "url": "https://github.com/go-chi/chi",
+   "start": "843cbef288a6b5a0c38e68591e67e0376e2a85bd",
+   "fix": "96afd85283141620483d79cde88468226a4c0c6b",
+   "report": "In tree.go, a regexp placeholder that is followed by a literal suffix matches across slashes. With the route /re/{name:[^.]+}.json, the path /re/a/b.json matches with name \"a/b\"; a placeholder must stay within one path segment. When /re/{category}/{id:[^.]+}.json is registered as well, /re/a/b.json must reach that route with category \"a\" and id \"b\", and /re/a.json must still reach the first one. This also holds for a regexp that allows slashes itself: with /assets/{path:[a-z/]+}.css, /assets/style.css matches and /assets/theme/dark.css is a 404.",
+   "cascade": {
+    "right": true,
+    "seconds": 279,
+    "tries": [
+     {
+      "ended": true,
+      "problem": "",
+      "at": 279.1
+     }
+    ]
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 67,
+     "usd": 0.004624545
+    },
+    "medium": {
+     "right": true,
+     "seconds": 74,
+     "usd": 0.004225195
+    }
+   }
+  },
+  {
+   "id": "pflag-9c6d78",
+   "lang": "go",
+   "url": "https://github.com/spf13/pflag",
+   "start": "046b0d889369e6f70ae31483dffad578ffb10e2e",
+   "fix": "9c6d78e4347309f201698b7940b7929d990e6b21",
+   "report": "In flag.go, FlagUsagesWrapped indents a multi-line usage text wrongly when the width is too small to wrap. With f.String(\"name\", \"\", \"first line\\nsecond line\"), f.FlagUsagesWrapped(20) prints the second line indented by 16 columns, not lined up with the first line. In that case, where the text is not wrapped at all, the output must equal f.FlagUsagesWrapped(0).",
+   "cascade": {
+    "right": true,
+    "seconds": 252,
+    "tries": [
+     {
+      "ended": true,
+      "problem": "",
+      "at": 251.9
+     }
+    ]
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 19,
+     "usd": 0.00202835
+    },
+    "medium": {
+     "right": true,
+     "seconds": 31,
+     "usd": 0.0033164199999999996
+    }
+   }
+  },
+  {
+   "id": "markdown-d58f5a",
+   "lang": "go",
+   "url": "https://github.com/gomarkdown/markdown",
+   "start": "eaf2a29f1c9b206d2dd174328cc5efd9c9be58d6",
+   "fix": "d58f5a94403802e525b09d30e7e1b4ca9cca1ed7",
+   "report": "In md/md_renderer.go, rendering an ordered list with a zero value renderer panics (assignment to entry in nil map). markdown.Render(markdown.Parse([]byte(\"1. a\\n2. b\\n\"), nil), &Renderer{}) should return \"1. a\\n2. b\\n\\n\", as it does with a renderer made by NewRenderer.",
+   "cascade": {
+    "right": true,
+    "seconds": 70,
+    "tries": [
+     {
+      "ended": true,
+      "problem": "",
+      "at": 70.4
+     }
+    ]
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 21,
+     "usd": 0.002149885
+    },
+    "medium": {
+     "right": true,
+     "seconds": 23,
+     "usd": 0.00309096
+    }
+   }
+  },
+  {
+   "id": "qs-2d57fa",
+   "lang": "js",
+   "url": "https://github.com/ljharb/qs",
+   "start": "77ae3f21a318c649c9968ad53813fb675b8ff52e",
+   "fix": "2d57faaa95e01690d134aad9838e787fbe90725b",
+   "report": "In lib/utils.js, isBuffer throws for an object whose constructor.isBuffer is not a function. qs.stringify({ a: { constructor: { isBuffer: 'x' } } }) throws a TypeError; it should return 'a%5Bconstructor%5D%5BisBuffer%5D=x'. The same goes for a number, true, an array or an object as the value, for objects without a prototype, and for what qs.parse('x[constructor][isBuffer]=y', { plainObjects: true }) or { allowPrototypes: true } returns. utils.isBuffer must return false for such objects, and still return true when constructor.isBuffer is a function that returns true.",
+   "cascade": {
+    "right": true,
+    "seconds": 48,
+    "tries": [
+     {
+      "ended": true,
+      "problem": "",
+      "at": 47.7
+     }
+    ]
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 10,
+     "usd": 0.0014370849999999998
+    },
+    "medium": {
+     "right": true,
+     "seconds": 81,
+     "usd": 0.00175983
+    }
+   }
+  },
+  {
+   "id": "qs-9adf55",
+   "lang": "js",
+   "url": "https://github.com/ljharb/qs",
+   "start": "71cdda58c0559df78d210c6a32a97c93dfb042b6",
+   "fix": "9adf55705ec6fd6d0f555f058a433de23e7f267b",
+   "report": "In lib/parse.js, the allowDots option also changes dots inside brackets. qs.parse('outer[a.b]=1', { allowDots: true }) returns { outer: { 'a[b]': '1' } }; it should return { outer: { 'a.b': '1' } }, as with allowDots: false. Dots outside brackets must still work: 'a.b=c' gives { a: { b: 'c' } }.",
+   "cascade": {
+    "right": true,
+    "seconds": 208,
+    "tries": [
+     {
+      "ended": true,
+      "problem": "",
+      "at": 207.6
+     }
+    ]
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 38,
+     "usd": 0.004601095
+    },
+    "medium": {
+     "right": true,
+     "seconds": 100,
+     "usd": 0.0028569249999999997
+    }
+   }
+  },
+  {
+   "id": "mathjs-2f97b8",
+   "lang": "js",
+   "url": "https://github.com/josdejong/mathjs",
+   "start": "7107a4458b2012205f08d61d1f1c76fa903a3531",
+   "fix": "2f97b8c4cc51c6d16ab64929373266e150d65d70",
+   "report": "In src/function/trigonometry/atan2.js and src/function/arithmetic/gcd.js, results are wrong for sparse matrices where an entry is zero in only one of the two arguments: the zero is skipped although atan2(0, -1) is pi, atan2(2, 0) is pi/2 and gcd(-6, 0) is 6. For y = [[0, 0, 2], [-2, 0, 0]] and x = [[-1, 0, 0], [0, 0, -1]], atan2 divided by pi should be [[1, 0, 0.5], [-0.5, 0, 1]], and for a = [[-6, 0, 0], [0, -4, 9]] and b = [[0, 0, -3], [-8, 0, 0]], gcd should be [[6, 0, 3], [8, 4, 9]], when one or both arguments are sparse. With a scalar: atan2(sparse([[0, 1], [0, 0]]), -1) divided by pi is [[1, 0.75], [1, 1]], and gcd(sparse([[0, 6], [-4, 0]]), -3) is [[3, 3], [1, 3]], also with the arguments swapped. The result is sparse only when both arguments are sparse; a sparse matrix with a dense matrix, an array or a scalar gives a DenseMatrix. Three existing atan2 tests expect a sparse matrix there and have to change.",
+   "cascade": {
+    "right": false,
+    "seconds": 824,
+    "tries": [
+     {
+      "ended": false,
+      "problem": "out of time",
+      "at": 714.3
+     },
+     {
+      "ended": true,
+      "problem": "",
+      "at": 824.5
+     }
+    ]
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 45,
+     "usd": 0.010112075000000002
+    },
+    "medium": {
+     "right": false,
+     "seconds": 67,
+     "usd": 0.01581606
+    }
+   }
+  },
+  {
+   "id": "postcss-0c8638",
+   "lang": "js",
+   "url": "https://github.com/postcss/postcss",
+   "start": "10883c499027720e199f5da67ef56e43c68b959f",
+   "fix": "0c86386e3a41908645d178540631bc9f0d9fdb7f",
+   "report": "In lib/list.js, list.space() does not split on every whitespace character of CSS. list.space('a\\rb') and list.space('a\\fb') should both return ['a', 'b'], as with a space, a newline or a tab.",
+   "cascade": {
+    "right": true,
+    "seconds": 61,
+    "tries": [
+     {
+      "ended": true,
+      "problem": "",
+      "at": 61.2
+     }
+    ]
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 14,
+     "usd": 0.00168314
+    },
+    "medium": {
+     "right": true,
+     "seconds": 150,
+     "usd": 0.0012354100000000002
+    }
+   }
+  },
+  {
+   "id": "postcss-97e8a4",
+   "lang": "js",
+   "url": "https://github.com/postcss/postcss",
+   "start": "85fc9ca820c3e86c2b2497d4c8588dab4e948e06",
+   "fix": "97e8a40e953b1e49b8d3da5754faa13f3e5831f9",
+   "report": "In lib/container.js, some methods fail on a container without children, such as the at-rule in '@import \"a.css\";', whose nodes is undefined. For rule = postcss.parse('@import \"a.css\";').first: rule.every(() => false) should return true, rule.some(() => true) should return false, rule.index(rule) should return -1, and rule.removeAll() should return rule. Afterwards rule.nodes must still be undefined and rule.toString() must still give '@import \"a.css\"'.",
+   "cascade": {
+    "right": true,
+    "seconds": 178,
+    "tries": [
+     {
+      "ended": true,
+      "problem": "",
+      "at": 178.1
+     }
+    ]
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 14,
+     "usd": 0.003364495
+    },
+    "medium": {
+     "right": true,
+     "seconds": 16,
+     "usd": 0.0032261800000000004
+    }
+   }
+  },
+  {
+   "id": "minijinja-fc636f",
+   "lang": "rs",
+   "url": "https://github.com/mitsuhiko/minijinja",
+   "start": "f6f9857d201a3e759f168c3e6fcd909e69a240ef",
+   "fix": "fc636f07a18489b3489e3db2ea784a6d99aadfed",
+   "report": "In minijinja/src/compiler/lexer.rs, compiling an expression that contains }} can panic with 'empty lexer stack'. env.compile_expression(\"}} x\") must return an error of kind SyntaxError with the detail \"unexpected end of variable block\"; the same for \"}}\", \"-}} x\", \"+}} x\", \"}} }} x\" and \"}}) else False\". \"a }} b\" and \"x }}\" must give the detail \"unexpected input after expression\", and \"foo(}} x)\" must give \"unexpected `}`\".",
+   "cascade": {
+    "right": true,
+    "seconds": 635,
+    "tries": [
+     {
+      "ended": true,
+      "problem": "",
+      "at": 634.8
+     }
+    ]
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 10,
+     "usd": 0.001951655
+    },
+    "medium": {
+     "right": true,
+     "seconds": 52,
+     "usd": 0.00473626
+    }
+   }
+  },
+  {
+   "id": "itertools-ca423f",
+   "lang": "rs",
+   "url": "https://github.com/rust-itertools/itertools",
+   "start": "fd619332f002979c3d7958fe0fc45509f84fdb8d",
+   "fix": "ca423f43d5031d032b4f3b9a18c1cfa038fac467",
+   "report": "In src/exactly_one_err.rs, ExactlyOneError implements Debug and std::error::Error only when the iterator itself implements Debug. So iter.exactly_one().expect(\"...\") and at_most_one().expect(\"...\") do not compile for an impl Iterator<Item = i32>, nor does using ? to turn the error into Box<dyn Error>. Only the items should have to implement Debug. The debug output must then leave out the inner iterator and show that something is missing: \"ExactlyOneError { first: 1, second: 2, .. }\", after taking one item \"ExactlyOneError { second: 2, .. }\", and \"ExactlyOneError { .. }\" when no buffered items are left; {:#?} gives the usual multi-line form. Formatting must not advance the iterator.",
+   "cascade": {
+    "right": true,
+    "seconds": 337,
+    "tries": [
+     {
+      "ended": true,
+      "problem": "",
+      "at": 337.0
+     }
+    ]
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 38,
+     "usd": 0.0016639149999999998
+    },
+    "medium": {
+     "right": true,
+     "seconds": 33,
+     "usd": 0.00170732
+    }
+   }
+  },
+  {
+   "id": "itertools-e800c6",
+   "lang": "rs",
+   "url": "https://github.com/rust-itertools/itertools",
+   "start": "ec8cc6696eaf22977547f38942f46098715de6ff",
+   "fix": "e800c65c16b5c25fcb2d309a067261a79c955c29",
+   "report": "In src/flatten_ok.rs, fold and rfold of FlattenOk can disagree with next and next_back when the source iterator returns None and later returns more items. Take a source that yields Some(Ok([0, 1])), None, Some(Err('x')), Some(Ok([4, 5])) in this order from the front, and the reverse from the back. After one next_back() (which gives Ok(5)), calling next() until it returns None gives Ok(0), Ok(1), Ok(4), Err('x'), and fold must visit the same items in the same order. Likewise, for Some(Ok([0, 1])), Some(Err('x')), None, Some(Ok([4, 5])) after one next() (Ok(0)), rfold must visit Ok(5), Ok(4), Ok(1), Err('x'), as next_back() does. next and next_back themselves are right.",
+   "cascade": {
+    "right": false,
+    "seconds": 1170,
+    "tries": [
+     {
+      "ended": false,
+      "problem": "out of time",
+      "at": 713.5
+     },
+     {
+      "ended": false,
+      "problem": "out of time",
+      "at": 1170.0
+     }
+    ]
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 41,
+     "usd": 0.002466775
+    },
+    "medium": {
+     "right": true,
+     "seconds": 41,
+     "usd": 0.00274126
+    }
+   }
+  }
+ ]
+}
