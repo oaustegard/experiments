@@ -330,3 +330,89 @@ def test_starting_context_in_other_languages(tmp_path, monkeypatch, path, text, 
     monkeypatch.chdir(tmp_path)
     _, calls, got = context_pack.collect(f"In {path}, `{name}` is wrong")
     assert calls[0] == ("Read", {"file_path": path, "offset": first, "limit": last - first + 1}) and got == command
+
+
+BREAK = reply(tool="Edit", file_path="pkg/calc.py", old_string="a + b", new_string="a + (")
+SLOW = reply("sleep 30")
+
+
+def tries(tmp_path, script, seconds, files=CODE, **kw):
+    s, bodies, repo = drive(tmp_path, script, args=(*TASK, "--time", str(seconds)), files=files, **kw)
+    return s, bodies, (repo / "pkg/calc.py").read_text()
+
+
+def test_out_of_time_ends_on_the_last_version_that_builds_and_passes(tmp_path):
+    s, bodies, text = tries(tmp_path, [FIX, BREAK, SLOW], 12)
+    assert "a + b if" in text and s["parsed"][0] == "fail" and "out of time" in s["final_message"] and len(bodies) == 3
+
+
+def test_a_failed_try_is_followed_by_a_fresh_one(tmp_path, monkeypatch):
+    monkeypatch.setenv("LANE_AGENT_SECOND_TRY_S", "3")
+    s, bodies, text = tries(tmp_path, [reply("echo x > scratch.py"), SLOW, FIX, reply(text="fixed")], 14)
+    again = bodies[2]["messages"]
+    assert "a + b" in text and "fixed" in s["final_message"] and "out of time, and no source file had changed" in again[1]["content"]
+    assert not (tmp_path / "repo/scratch.py").exists() and len(again) == len(bodies[0]["messages"])
+
+
+def test_the_better_try_is_kept(tmp_path, monkeypatch):
+    monkeypatch.setenv("LANE_AGENT_SECOND_TRY_S", "3")
+    s, bodies, text = tries(tmp_path, [FIX, SLOW, SLOW], 14)
+    assert "a + b" in text and len(bodies) == 3
+
+
+def test_a_lane_that_only_writes_scratch_files_is_told_to_edit_the_source(tmp_path):
+    steps = [reply(f"echo {i} > scratch{i}.py") for i in range(32)] + [FIX, reply(text="fixed")]
+    _, bodies, repo = drive(tmp_path, steps, args=TASK, files=CODE)
+    told = [i for i, b in enumerate(bodies) if "no source file has changed yet" in last(b)]
+    assert told == [20, 30] and "a + b" in (repo / "pkg/calc.py").read_text()
+
+
+def test_code_that_does_not_build_is_handed_back_once(tmp_path):
+    files = {"go.mod": "module x\n\ngo 1.21\n", "pkg/calc.go": "package pkg\n\nfunc Add(a, b int) int { return a - b }\n", "pkg/calc.py": ""}
+    bad = reply(tool="Edit", file_path="pkg/calc.go", old_string="a - b", new_string="a + c")
+    good = reply(tool="Edit", file_path="pkg/calc.go", old_string="a + c", new_string="a + b")
+    s, bodies, repo = drive(tmp_path, [bad, reply(text="done"), good, reply(text="fixed")], args=("--task", "Add in pkg/calc.go subtracts", "--time", "50"), files=files)
+    assert "does not build" in last(bodies[2]) and "undefined: c" in last(bodies[2]) and "a + b" in (repo / "pkg/calc.go").read_text() and "fixed" in s["final_message"]
+
+
+BREAK = reply(tool="Edit", file_path="pkg/calc.py", old_string="a + b", new_string="a + (")
+SLOW = reply("sleep 30")
+
+
+def tries(tmp_path, script, seconds, files=CODE, **kw):
+    s, bodies, repo = drive(tmp_path, script, args=(*TASK, "--time", str(seconds)), files=files, **kw)
+    return s, bodies, (repo / "pkg/calc.py").read_text()
+
+
+def test_out_of_time_ends_on_the_last_version_that_builds_and_passes(tmp_path):
+    s, bodies, text = tries(tmp_path, [FIX, BREAK, SLOW], 12)
+    assert "a + b if" in text and s["parsed"][0] == "fail" and "out of time" in s["final_message"] and len(bodies) == 3
+
+
+def test_a_failed_try_is_followed_by_a_fresh_one(tmp_path, monkeypatch):
+    monkeypatch.setenv("LANE_AGENT_SECOND_TRY_S", "3")
+    s, bodies, text = tries(tmp_path, [reply("echo x > scratch.py"), SLOW, FIX, reply(text="fixed")], 14)
+    again = bodies[2]["messages"]
+    assert "a + b" in text and "fixed" in s["final_message"] and "out of time, and no source file had changed" in again[1]["content"]
+    assert not (tmp_path / "repo/scratch.py").exists() and len(again) == len(bodies[0]["messages"])
+
+
+def test_the_better_try_is_kept(tmp_path, monkeypatch):
+    monkeypatch.setenv("LANE_AGENT_SECOND_TRY_S", "3")
+    s, bodies, text = tries(tmp_path, [FIX, SLOW, SLOW], 14)
+    assert "a + b" in text and len(bodies) == 3
+
+
+def test_a_lane_that_only_writes_scratch_files_is_told_to_edit_the_source(tmp_path):
+    steps = [reply(f"echo {i} > scratch{i}.py") for i in range(32)] + [FIX, reply(text="fixed")]
+    _, bodies, repo = drive(tmp_path, steps, args=TASK, files=CODE)
+    told = [i for i, b in enumerate(bodies) if "no source file has changed yet" in last(b)]
+    assert told == [20, 30] and "a + b" in (repo / "pkg/calc.py").read_text()
+
+
+def test_code_that_does_not_build_is_handed_back_once(tmp_path):
+    files = {"go.mod": "module x\n\ngo 1.21\n", "pkg/calc.go": "package pkg\n\nfunc Add(a, b int) int { return a - b }\n", "pkg/calc.py": ""}
+    bad = reply(tool="Edit", file_path="pkg/calc.go", old_string="a - b", new_string="a + c")
+    good = reply(tool="Edit", file_path="pkg/calc.go", old_string="a + c", new_string="a + b")
+    s, bodies, repo = drive(tmp_path, [bad, reply(text="done"), good, reply(text="fixed")], args=("--task", "Add in pkg/calc.go subtracts", "--time", "50"), files=files)
+    assert "does not build" in last(bodies[2]) and "undefined: c" in last(bodies[2]) and "a + b" in (repo / "pkg/calc.go").read_text() and "fixed" in s["final_message"]

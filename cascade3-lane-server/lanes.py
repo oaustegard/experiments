@@ -775,7 +775,8 @@ class Lanes:
                            "--thinking", thinking_level(spec.get("thinking", True)), "--tools", tools,
                            build_prompt(role, task, context)]
                 else:
-                    how = ["--task", task] if role == "implement" else ["--tools", "bash"]
+                    limit = spec.get("timeout_s", LANE_TIMEOUT_S)      # the agent stops by itself a little before the server stops it
+                    how = ["--task", task, "--time", str(max(limit - 30, limit * 0.9))] if role == "implement" else ["--tools", "bash"]
                     cmd = ["python3", AGENT, "--thinking", agent_thinking(spec.get("thinking", True)), *how,
                            agent_prompt(role, task, context, gate)]
                 p = await asyncio.create_subprocess_exec(*cmd, cwd=cwd, env=env, **as_user,
@@ -1186,7 +1187,8 @@ def front():
         tokens in the first reply and after a failure, 512 in the others), "high" (no cap) or false.
         role: implement (default), test (changes only under test paths), or review, security,
         ideate (read-only tools; a report, no commit). timeout_s: seconds the agent may run once
-        its lane starts (default 3600); a lane killed at it still commits and checks its work. target: a lane
+        its lane starts (default 3600); an implement
+        lane whose first try fails starts a second one within that time and returns the better of the two. target: a lane
         job id whose commit the lane reads (repo and ref then come from that lane), or a branch
         or SHA of repo to check out and read, diffed against ref when ref is given.
         team: true lets these lanes mail each other and share notes (mail_send, remember); use it

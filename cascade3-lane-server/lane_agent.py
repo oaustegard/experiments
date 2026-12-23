@@ -13,8 +13,11 @@
 - Fork (--fork PATCHES:CHECKS): where the first edit would be made, the lane asks for that many complete changes and check
   scripts at once. They share the cached conversation, so only their own tokens cost time. Every change runs against every
   check, and the change that most replies and checks agree on is kept (fork() below).
-- The end: a reply without a tool call, once files have changed, or the submit command. A failing check hands the
-  work back. The same command with the same result eight times in a row ends the run.
+- The end: a reply without a tool call, once files have changed, or the submit command. A failing check, or code that does
+  not build, hands the work back. The same command with the same result eight times in a row ends the run.
+- Time (--time SECONDS): a first try gets 60% of it. If that ends without a submission, a second one starts from the
+  original code with what is left. Each try ends on the best version it had (one that builds and passes the related
+  tests, else one that builds), and the better of the two is kept.
 
 It prints one JSON event per line in the shape lanes.summarize_events reads (pi's event names).
 Standard library only: python3 lane_agent.py --thinking 4096:1024 --task "TASK" PROMPT
@@ -74,6 +77,17 @@ TOOL_SETS = {"all": "Read Edit Write Grep Bash", "read": "Read Grep Bash", "bash
 # Steps after the last change to the repository. In the first Kaggle comparison a lane spent up to 29 of its 57 steps there,
 # debugging its own scratch scripts and rereading a fix that was already right.
 CHECKS_SAY, CHECKS_WARN, CHECKS_STOP = 2, 5, 9
+# Steps without a change to a source file. Of 20 lanes on fresh bugs, the 17 right ones made their first such change at step 25 or
+# earlier; the wrong ones at step 24, at step 32 and never.
+EDIT_SAY, EDIT_AGAIN = 20, 10
+EDIT_NOW = """
+<warning>{n} steps and no source file has changed yet; scratch files and tests do not count. Make your best change to the source \
+now with Edit, then test it. A wrong first change can be corrected.</warning>"""
+FIRST_TRY, SECOND_TRY_S = 0.6, int(os.environ.get("LANE_AGENT_SECOND_TRY_S", "150"))      # the first try's share of the time; a second one needs at least this many seconds
+AGAIN = """
+
+An earlier try at this task ended without a result ({why}). The repository is back in its original state. Keep the change small: \
+edit the source early, then test it."""
 NOTHING_DONE = "No file has changed yet. Do the task with tool calls. If the code already does what the task asks, say so again."
 REVIEW = """Before this is accepted, compare the change with the task once:
 
@@ -113,6 +127,23 @@ def clip(text, limit=10000):
     return ("<warning>\nThe output of your last command was too long. Use head, tail, sed or a more selective search to "
             f"see less.\n</warning>\n<output_head>\n{text[:half]}\n</output_head>\n<elided_chars>\n{len(text) - limit} "
             f"characters elided\n</elided_chars>\n<output_tail>\n{text[-half:]}\n</output_tail>")
+
+
+class TimeUp(Exception):
+    pass
+
+
+END = [None]        # when the current try has to stop, as time.time(); None for no limit
+
+
+def left(most):
+    """Seconds something may take: `most`, or less near the end of the try."""
+    if END[0] is None:
+        return most
+    rest = END[0] - time.time()
+    if rest <= 0:
+        raise TimeUp
+    return min(most, rest)
 
 
 TOP = os.getcwd()
@@ -161,7 +192,9 @@ class Gate:
 
     def check(self, state):
         t = time.time()
-        code, out = run(self.command, GATE_TIMEOUT)
+        code, out = run(self.command, left(GATE_TIMEOUT))
+        if code is None:
+            left(1)     # stopped because the try is over, which says nothing about the code
         self.seconds, self.ok, self.at = time.time() - t, code == 0, state
         tail = "\n".join(out.strip().splitlines()[-15:])[-1500:]
         how = f"timed out after {GATE_TIMEOUT} s" if code is None else f"exited with code {code}"
@@ -189,13 +222,14 @@ def post(body):
     for attempt in range(5):
         try:
             req = urllib.request.Request(URL, json.dumps(body).encode(), {"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=3600) as r:
+            with urllib.request.urlopen(req, timeout=left(3600)) as r:
                 return json.load(r)
         except urllib.error.HTTPError as e:
             text = e.read().decode(errors="replace")
             if e.code < 500 and e.code != 429:
                 raise RuntimeError(f"the model server answered {e.code}: {text[:500]}") from None
         except OSError as e:
+            left(1)
             text = repr(e)
         time.sleep(3 * (attempt + 1))
     raise RuntimeError(f"the model server failed five times: {text[:500]}")
@@ -314,7 +348,7 @@ def grep(a):
 
 def bash(a):
     """(text for the model, failed, the submission or None)"""
-    code, out = run(a["command"], CMD_TIMEOUT)
+    code, out = run(a["command"], left(CMD_TIMEOUT))
     first, _, rest = out.lstrip().partition("\n")
     submitted = rest.strip() if code == 0 and first.strip() == SUBMIT else None
     killed = f"<exception>The command was stopped after {CMD_TIMEOUT} s.</exception>\n" if code is None else ""
@@ -584,6 +618,7 @@ def main():
     ap.add_argument("--task", default="", help="collect starting context for this task and add it to the prompt")
     ap.add_argument("--review", action="store_true", help="have the model compare its change with the task once")
     ap.add_argument("--fork", default="", help="PATCHES:CHECKS, how many changes and check scripts to ask for at the first edit")
+    ap.add_argument("--time", type=float, default=0, help="seconds this run may take, with a second try if the first one fails")
     ap.add_argument("prompt")
     a = ap.parse_args()
     plan, step = parse_thinking(a.thinking)
@@ -602,12 +637,122 @@ def main():
     check = os.environ.get("PI_LANES_GATE", "")
     gate = Gate(check or (related if a.tools == "all" else ""), soft=not check)
     start = tree()
+    if not (a.time and a.task and a.tools == "all"):
+        return finish(*work(a, tools, allowed, plan, step, top, reads, gate, start))
+    # two tries, each kept as (ended by itself, how good, what it said, its files)
+    original, over, tries, note = save(), T0 + a.time, [], ""
+    for share in (FIRST_TRY, 1):
+        if tries:
+            go_back(original)
+            gate.ok, gate.at = gate_at_start
+        gate_at_start = gate.ok, gate.at
+        END[0] = time.time() + (over - time.time()) * share
+        best = Best(gate, original)
+        try:
+            said = work(a, tools, allowed, plan, step, top, reads, gate, start, note, best)
+        except TimeUp:
+            said = SAID[0], "out of time", "fail"
+        END[0] = None
+        best.settle(keep=not said[1])
+        tries.append((not said[1], best.rank, said, best.files))
+        emit("try", ended=not said[1], rank=best.rank, problem=said[1], at=round(time.time() - T0, 1))
+        if not said[1] or over - time.time() < SECOND_TRY_S:
+            break
+        note = AGAIN.replace("{why}", said[1] + ("" if best.rank else ", and no source file had changed"))
+    chosen = max(tries, key=lambda t: (t[0] and t[1] > 0, t[1], t[0]))
+    if chosen is not tries[-1]:
+        go_back(chosen[3])
+    return finish(*chosen[2])
+
+
+SAID = [""]     # the last text of the current try, for when the time runs out in the middle of a step
+
+
+def source_changed():
+    """Whether a source file differs from the start, leaving out tests and scratch files."""
+    tracked = run("git diff --name-only HEAD", 60)[1].split("\n")
+    new = [f for f in untracked() if not re.search(r"scratch|check|repro|verify|debug|tmp|(^|/)zz", f, re.IGNORECASE)]
+    return any(f.endswith(context_pack.CODE_EXT) and not context_pack.is_test(f) for f in tracked + new)
+
+
+def save():
+    """The working tree, new files included, as a git tree; ignored files are left out."""
+    index = os.path.join(tempfile.gettempdir(), f"lane-index-{os.getpid()}")
+    code, out = run(f"export GIT_INDEX_FILE={shlex.quote(index)}; rm -f $GIT_INDEX_FILE; git read-tree HEAD && git add -A && git write-tree", 60)
+    if code:
+        raise RuntimeError(f"cannot save the working tree: {out[-300:]}")
+    return out.split()[-1]
+
+
+def go_back(files):
+    code, out = run(f"git add -A && git read-tree --reset -u {files} && git reset -q", 60)
+    if code:
+        raise RuntimeError(f"cannot restore the working tree: {out[-300:]}")
+
+
+def builds(known={}):
+    """(whether the changed code builds, else what is wrong with it). A build that also fails on the original code says nothing."""
+    names = [f for f in run("git diff --name-only HEAD", 60)[1].split("\n") + sorted(untracked()) if f.endswith(context_pack.CODE_EXT) and os.path.isfile(f)]
+    commands = set()
+    for f in names:
+        if f.endswith(".go"):
+            commands.add(f"go test -run '^$' ./{os.path.dirname(f)}")
+        elif f.endswith(".rs"):
+            up = os.path.dirname(f)
+            while up and not os.path.exists(f"{up}/Cargo.toml"):
+                up = os.path.dirname(up)
+            commands.add(f"cd ./{up} && cargo check -q --tests")
+        else:
+            with open(f, errors="replace") as h:
+                if wrong := syntax(f, h.read()).strip():
+                    return False, f"{f}: {wrong}"
+    for c in sorted(commands):
+        code, out = run(c, left(180))
+        if code is None:
+            left(1)
+        if code:
+            if c not in known:
+                now = save()
+                go_back(run("git rev-parse HEAD^{tree}", 60)[1].strip())
+                known[c] = run(c, left(180))[0] == 0
+                go_back(now)
+            if known[c]:
+                return False, out.strip()[-1500:]
+    return True, ""
+
+
+class Best:
+    """The best version of a try: 0 no source change, 1 does not build, 2 builds, 3 builds and the related tests pass."""
+    def __init__(self, gate, original):
+        self.gate, self.rank, self.files = gate, 0, original
+
+    def look(self, state):
+        if not source_changed():
+            return
+        rank = 1
+        if builds()[0]:
+            g = self.gate
+            rank = 2 if g.command and not (g.ok and g.at == state) else 3
+        if rank >= self.rank:
+            self.rank, self.files = rank, save()
+
+    def settle(self, keep):
+        """End on the best version; a try that ended by itself keeps what it has."""
+        if keep:
+            self.rank, self.files = 0, save()
+            self.look(tree())
+        else:
+            go_back(self.files)
+
+
+def work(a, tools, allowed, plan, step, top, reads, gate, start, note="", best=None):
+    """One conversation, to its end: (what it said last, what went wrong or "", the result)."""
     where = f"The repository is at {os.getcwd()}" + (f". Top level: {top}" if top else "")
-    messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": a.prompt.replace("{where}", where)}]
+    messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": a.prompt.replace("{where}", where) + note}]
     messages += already_read(reads) if a.tools == "all" else []
     misses, used, refused, last, reviewed = 0, 0, None, "", not a.review
     repeated, times, hard = None, 0, True
-    seen, checks = start, 0
+    seen, checks, idle, unbuilt = start, 0, 0, False
     patches, scripts = (int(x) for x in a.fork.split(":")) if a.fork else (0, 0)
 
     for _ in range(MAX_STEPS):
@@ -615,7 +760,7 @@ def main():
         msg, stop, usage = ask(messages, tools, plan if hard else step, used)
         used = usage.get("total_tokens", used)
         calls, text = calls_of(msg), msg.get("content") or ""
-        last = text.strip() or last
+        last = SAID[0] = text.strip() or last
         cached = (usage.get("prompt_tokens_details") or {}).get("cached_tokens") or 0
         emit("message_end", message={
             "role": "assistant", "stopReason": {"length": "length", "stop": "stop"}.get(stop, "toolUse"),
@@ -630,8 +775,8 @@ def main():
             emit("fork", **log)
             emit("message_end", message={"role": "assistant", "stopReason": "stop", "content": [], "usage": {"input": 0, "cacheRead": 0, "output": log["tokens"]}})
             if settled:
-                return finish("Changed " + ", ".join(run("git diff --name-only HEAD", 60)[1].split()) + ": the draft most replies and checks agreed on.",
-                              "", "pass" if not gate.soft and gate.command else "none")
+                return ("Changed " + ", ".join(run("git diff --name-only HEAD", 60)[1].split()) + ": the draft most replies and checks agreed on.",
+                        "", "pass" if not gate.soft and gate.command else "none")
             if say:
                 messages.append({"role": "user", "content": say})
                 hard, seen, checks = True, tree(), 0      # exploring does not count as checking
@@ -663,11 +808,17 @@ def main():
                 results[-1]["content"] += extra
                 state = tree()
                 checks = 0 if state != seen else checks + 1
+                if state != seen and best:
+                    best.look(state)
                 seen = state
+                idle = 0 if a.tools != "all" or not a.task or source_changed() else idle + 1
+                if idle >= EDIT_SAY and (idle - EDIT_SAY) % EDIT_AGAIN == 0:
+                    hard = True
+                    results[-1]["content"] += EDIT_NOW.replace("{n}", str(idle))
                 # a build may rewrite a list of authors or a lock file: only changed code is work that can be finished
                 if a.tools == "all" and state != start and (gate.ok or not gate.command) and code_changed():
                     if checks >= CHECKS_STOP:
-                        return finish(last, "", "pass" if gate.command and not gate.soft else "none")
+                        return last, "", "pass" if gate.command and not gate.soft else "none"
                     if checks >= CHECKS_WARN:
                         hard = False
                         results[-1]["content"] += (f"\n<warning>{checks} steps since your last change to the repository. Either change the repository "
@@ -675,28 +826,31 @@ def main():
                     elif checks >= CHECKS_SAY:
                         results[-1]["content"] += "\n(If the task's examples came out right, finish now: one sentence, no tool call.)"
             if times >= REPEAT_STOP:
-                return finish(last, f"the same call was repeated {times} times")
+                return last, f"the same call was repeated {times} times", "fail"
         elif gate.command:
             state = tree()
             if state != gate.at or not gate.ok:
                 gate.check(state)
             if not gate.ok:
                 if refused == (state, gate.out):
-                    return finish(submitted or last, "the check fails the same way after two submissions")
+                    return submitted or last, "the check fails the same way after two submissions", "fail"
                 refused, hard, submitted = (state, gate.out), True, None
                 what = "the related tests, which passed before your change, fail" if gate.soft else "the acceptance check fails"
                 say = f"Not accepted: {what}. Fix the cause in the code, then finish again.\n{gate.out}"
+        if submitted is not None and best and not unbuilt and tree() != start and (broken := builds()[1]):
+            unbuilt, hard, submitted = True, True, None
+            say = f"Not accepted: the code does not build. Fix that, then finish again.\n{broken}"
         if submitted is not None and not reviewed and tree() != start:
             reviewed, hard, submitted = True, True, None
             say = REVIEW.replace("{diff}", clip(change(), 12000))
         if submitted is not None:
-            return finish(submitted or last, "", "pass" if gate.command and not gate.soft else "none")
+            return submitted or last, "", "pass" if gate.command and not gate.soft else "none"
         if say and results:
             results[-1]["content"] = say
         messages += results or [{"role": "user", "content": say}]
         if used > CONTEXT - 12000:
-            return finish(last, "the conversation filled the context window")
-    return finish(last, f"{MAX_STEPS} steps used")
+            return last, "the conversation filled the context window", "fail"
+    return last, f"{MAX_STEPS} steps used", "fail"
 
 
 def code_changed():
