@@ -33,22 +33,37 @@ but the caller's text was over half as long as the module.
 The server runs `lane_agent.py`, an agent whose one tool is a bash shell, on QubridAI's int4 (W4A16)
 copy of the model with 8 lanes at once.
 
-## Twenty fresh bugs in four languages (2026-12-23)
+## Twenty bugs in four languages, against Haiku (2026-12-23)
 
-Twenty recent upstream fixes, drawn at random from 14 projects (6 Python, 6 Go, 5 JavaScript, 3 Rust), none used in tuning.
-A patch is right when the upstream tests pass and the wider suite has no new failure. One attempt each.
+On twenty small bugs, Cascade-3 fixed three fewer than Haiku 5.5 at medium effort, took about eight times as long per bug
+and cost about ten times as much on a rented GPU.
 
-| | Cascade-3, 16 lanes | Haiku 5.5 low | Haiku 5.5 medium |
+The bugs are recent ones that the maintainers of 14 open-source projects had already fixed, drawn at random: 6 bugs in
+Python, 6 in Go, 5 in JavaScript and 3 in Rust. Each model got the code from before the maintainers' change and a written
+report of the wrong behaviour with examples, one attempt per bug. It was not given the maintainers' tests. A patch is right
+when those tests pass and the wider test suite has no new failure. Cascade-3 worked in this repository's agent
+(`lane_agent.py`) on up to 16 bugs at once, with 20 minutes for each; Haiku worked in Claude Code on up to 4 at once,
+with 15 minutes for each.
+
+| | Cascade-3 | Haiku 5.5, low effort | Haiku 5.5, medium effort |
 |---|---|---|---|
-| Right | 17 of 20 <!-- @evidence[[results/fresh_bugs_2026_12_23.json#cascade_right]] --> | 19 <!-- @evidence[[results/fresh_bugs_2026_12_23.json#haiku_low_right]] --> | 20 <!-- @evidence[[results/fresh_bugs_2026_12_23.json#haiku_medium_right]] --> |
-| Median seconds | 275 | 28 | 36.5 |
-| Cents per bug | about 5 (no start-up or idle) | 0.35 | 0.52 |
+| Right, of 20 | 17 <!-- @evidence[[results/fresh_bugs_2026_12_23.json#cascade_right]] --> | 19 <!-- @evidence[[results/fresh_bugs_2026_12_23.json#haiku_low_right]] --> | 20 <!-- @evidence[[results/fresh_bugs_2026_12_23.json#haiku_medium_right]] --> |
+| Median seconds per bug, without queueing | 275 | 28 | 36.5 |
+| Cents per bug | about 5; about 9 with GPU start-up and idle time | 0.35 | 0.52 |
 
-Cascade missed one Go, one JavaScript and one Rust bug. Two lanes ran into the 20-minute limit, one with a patch that does
-not compile and one that had only written scratch tests; the third handled everything but an array that contains itself.
-A first attempt on an outdated server is not counted; it led to one change in the agent (a file rewritten by a build is
-not a finished change), seen on one of these bugs. One Haiku patch counts as right after removing a scratch test that the
-sandbox kept it from deleting.
+Cascade-3's cents are the Modal L40S at $2.88 an hour divided by twenty; Haiku's are the cost Claude Code reported.
+
+Cascade-3's three misses:
+
+- pflag (Go): out of time, with a patch that does not compile.
+- itertools (Rust): out of time, with only scratch tests written.
+- qs (JavaScript): dates in nested arrays come out right, except in an array that contains itself.
+
+Two things to know about the scores. The agent's rule for ending a run was changed after a discarded run on these same
+bugs showed one ending too early, which favours Cascade-3 slightly. One patch by Haiku at medium effort counts as right
+after a leftover scratch test was removed, because the test setup had refused Haiku permission to delete it.
+
+The bugs, reports and per-bug results are in `results/fresh_bugs_2026_12_23.json`.
 
 ## Tuning on 21 bugs (2026-12-23)
 
