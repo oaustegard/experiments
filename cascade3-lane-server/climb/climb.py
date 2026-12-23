@@ -35,7 +35,7 @@ def main(argv):
         for a in rest[2:] if serve else rest:
             label, n, reps, args = a.split(":", 3)
             arms.append({"name": label, "lanes": int(n), "reps": int(reps), "args": shlex.split(args)})
-        out.write_text(json.dumps({"name": name, "serve": serve, "limit_s": 900, "arms": arms, "prompt": lanes.agent_prompt("implement", "@TASK@"),
+        out.write_text(json.dumps({"name": name, "serve": serve, "limit_s": 1800, "arms": arms, "prompt": lanes.agent_prompt("implement", "@TASK@"),
                                    "agent": {f: (ROOT / f).read_text() for f in ("lane_agent.py", "context_pack.py")}}))
         print(name, [(a["name"], a["lanes"], a["reps"], a["args"]) for a in arms])
     else:

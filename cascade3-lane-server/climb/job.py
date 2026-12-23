@@ -86,8 +86,10 @@ def serve(extra):
     """Start vLLM with a round's extra arguments, unless the running one already has them."""
     if SERVER["proc"] and SERVER["extra"] == extra and SERVER["proc"].poll() is None:
         return
-    if SERVER["proc"]:
+    if SERVER["proc"] and SERVER["proc"].poll() is None:
         os.killpg(SERVER["proc"].pid, 15); SERVER["proc"].wait(120)
+    # a server left by an earlier job would answer the health check and hold the GPU; [v] keeps the shell from matching itself
+    sh("pkill -9 -f '[v]llm serve'; pkill -9 -f '[V]LLM::'; sleep 3", check=False)
     t = time.time()
     log = open(f"{HERE}/vllm.log", "w")
     args = [x.replace("@MODEL@", MODEL).replace("@PARSER@", PARSER) for x in CFG["serve"]] + extra
