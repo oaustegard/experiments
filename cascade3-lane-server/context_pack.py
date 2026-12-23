@@ -7,6 +7,7 @@ them: given the same source as text in the prompt, the model read the files agai
 finding these by hand.
 """
 import ast
+import json
 import os
 import re
 import subprocess
@@ -15,7 +16,7 @@ TOTAL_LINES = 420   # source lines shown in all
 ONE_DEF = 170       # a longer function is cut here
 HELPER = 30         # a helper or constant longer than this is only named
 TESTS = 3
-CODE_EXT = (".py", ".js", ".mjs", ".ts", ".tsx", ".go", ".rs", ".java", ".c", ".h", ".cpp", ".rb", ".sh")
+CODE_EXT = (".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".go", ".rs", ".java", ".c", ".h", ".cpp", ".rb", ".sh")
 OUTLINE = r"^ *(export |default |async |pub |static )*(function|class|def|fn|func|impl|struct|enum|interface) "
 
 
@@ -47,7 +48,8 @@ def named_files(task, tracked):
 
 def is_test(path):
     base = os.path.basename(path)
-    return base.startswith("test_") or base.endswith("_test.py") or re.search(r"(^|/)tests?/", path) is not None
+    return (base.startswith("test_") or re.search(r"_test\.(py|go)$|\.(test|spec)\.\w+$", base) is not None
+            or re.search(r"(^|/)(tests?|__tests__|spec)/", path) is not None)
 
 
 def files_defining(names, tracked):
@@ -55,7 +57,8 @@ def files_defining(names, tracked):
     names = [n for n in names if len(n) > 3][:20]
     if not names:
         return []
-    rows = git("grep", "-l", "-E", r"^\s*(async )?(def|class) (" + "|".join(map(re.escape, names)) + r")\b", "--", "*.py").split("\n")
+    rows = git("grep", "-l", "-E", r"^\s*(pub(\(\w+\))? |export |default |async )*(def|class|func|function|fn|struct|enum|type)( \([^)]*\))? ("
+               + "|".join(map(re.escape, names)) + r")\b", "--", *("*" + e for e in CODE_EXT)).split("\n")
     return [f for f in rows if f in tracked and not is_test(f)][:3]
 
 
@@ -106,6 +109,85 @@ class Source:
             else:
                 out.append([i, i])
         return [x for x in out if x[1] > x[0] or len(out) <= most][:most]
+
+
+# how a definition of NAME begins, in languages without a parser here
+BEGINS = {
+    "go": r"func (\([^)]*\) )?NAME\b|(type|var|const) NAME\b",
+    "rs": r"(pub(\([\w:]+\))? )?((async|const|unsafe) )*(fn|struct|enum|trait|type|const|static|macro_rules!) NAME\b",
+    "js": r"(export )?(default )?(async )?(function\*? ?|class |interface |type |enum )NAME\b"
+          r"|(export )?(const|let|var) NAME\b.*(=>|function|[{(\[])\s*$|[\w.]+\.NAME = |NAME: (async )?function"
+          r"|((static|async|get|set|private|public|protected) )*#?NAME\(.*\{$",
+}
+KIND = {".go": "go", ".rs": "rs", ".js": "js", ".mjs": "js", ".cjs": "js", ".ts": "js", ".tsx": "js"}
+
+
+class TextSource(Source):
+    """Definitions found by how their first line looks; one ends at the closing bracket with the same indentation."""
+    def __init__(self, path):
+        self.path, self.shown = path, set()
+        self.begins = BEGINS[KIND[os.path.splitext(path)[1]]]
+        with open(path, errors="replace") as f:
+            self.lines = f.read().split("\n")
+
+    def find(self, name):
+        want = re.compile(r"\s*(?:" + self.begins.replace("NAME", re.escape(name)) + ")")
+        return [self.extent(i) for i, line in enumerate(self.lines) if want.match(line)]
+
+    def extent(self, i):
+        line = self.lines[i]
+        indent = line[:len(line) - len(line.lstrip())]
+        end = i
+        if not (line.count("{") + line.count("(") + line.count("[") == line.count("}") + line.count(")") + line.count("]")
+                and re.search(r"[;})\]]\s*$", line)):
+            end = next((j for j in range(i + 1, min(i + 2000, len(self.lines)))
+                        if re.match(re.escape(indent) + r"[})\]]", self.lines[j]) and not self.lines[j].rstrip().endswith("{")), i)
+        first = i
+        while first and re.match(r"\s*(//|\*|/\*|#\[)", self.lines[first - 1]) and i - first < 25:
+            first -= 1
+        return first + 1, end + 1
+
+
+def pick_text(src, code, plain, budget):
+    found, path = [], set(re.findall(r"\w+", src.path))      # the words of the path are in every task that names the file
+    for name in [w for w in code + [w for w in plain if len(w) > 3] if w not in path]:
+        spans = src.find(name)
+        if spans and len(spans) <= 4 and len(src.shown) < budget:
+            found.append(name)
+            for a, b in spans:
+                src.shown |= set(range(a, min(b, a + ONE_DEF - 1) + 1))
+    # one step out: small definitions in the same file that the shown code calls
+    text = "\n".join(src.lines[i - 1] for i in sorted(src.shown))
+    for name in list(dict.fromkeys(re.findall(r"\b([A-Za-z_]\w{2,})\(", text)))[:60]:
+        if len(src.spans(most=99)) >= 8:        # spans() keeps the first eight: leave none of the named ones out
+            break
+        for a, b in src.find(name)[:1] if name not in found else []:
+            if b - a < HELPER and len(src.shown) + b - a < budget:
+                src.shown |= set(range(a, b + 1))
+    return found
+
+
+def other_tests(files, tracked):
+    """(test files, command) for a change outside Python"""
+    kind = KIND.get(os.path.splitext(files[0])[1]) if files else None
+    here = os.path.dirname(files[0]) if files else ""
+    stem = re.sub(r"\.\w+$", "", os.path.basename(files[0])) if files else ""
+    near = sorted((f for f in tracked if is_test(f) and KIND.get(os.path.splitext(f)[1]) == kind),
+                  key=lambda f: (stem not in os.path.basename(f), os.path.dirname(f) != here, f))
+    if kind == "go":
+        near = [f for f in near if os.path.dirname(f) == here]
+        return near[:TESTS], f"go test ./{here}" if near else ""
+    if kind == "rs":
+        up = here
+        while up and f"{up}/Cargo.toml" not in tracked:
+            up = os.path.dirname(up)
+        return near[:TESTS], f"cd {up or '.'} && cargo test -q"
+    if kind == "js" and "package.json" in tracked:
+        with open("package.json") as f:
+            scripts = json.load(f).get("scripts") or {}
+        name = next((k for k in ("test:unit", "unit", "test-unit", "mocha", "tests-only", "test") if k in scripts), None)
+        return near[:TESTS], f"npm run -s {name}" if name else ""
+    return [], ""
 
 
 def pick(src, code, plain, budget):
@@ -176,10 +258,10 @@ def collect(task):
     files = [f for f in files if not is_test(f)][:4]
     for f in files:
         try:
-            src = Source(f) if f.endswith(".py") else None
+            src = Source(f) if f.endswith(".py") else TextSource(f) if os.path.splitext(f)[1] in KIND else None
         except (SyntaxError, ValueError, RecursionError):
             src = None
-        found = pick(src, code, plain, left) if src else []
+        found = (pick_text if isinstance(src, TextSource) else pick)(src, code, plain, left) if src else []
         names += found
         if src and found:
             left -= len(src.shown)
@@ -191,6 +273,10 @@ def collect(task):
     if tests and names:
         calls.append(("Grep", {"pattern": "def test.*(" + "|".join(names) + ")", "path": tests[0]}))
     command = "python3 -m pytest -q -x -p no:cacheprovider " + " ".join(tests) if tests else ""
+    if files and not files[0].endswith(".py"):
+        tests, command = other_tests(files, known)
+        if tests and names:
+            calls.append(("Grep", {"pattern": "|".join(names), "path": tests[0]}))
     return " ".join(top), calls, command
 
 

@@ -25,6 +25,8 @@ import hashlib
 import json
 import os
 import re
+import shlex
+import shutil
 import signal
 import subprocess
 import sys
@@ -241,7 +243,29 @@ def syntax(path, text):
             compile(text, path, "exec", dont_inherit=True)
         except (SyntaxError, ValueError) as e:
             return f"\nThe file does not parse now: {e}"
+    tool = {".go": ["gofmt", "-e", "-l"], ".js": ["node", "--check"], ".mjs": ["node", "--check"], ".cjs": ["node", "--check"]}.get(os.path.splitext(path)[1])
+    if tool and os.path.isfile(path) and shutil.which(tool[0]):
+        p = subprocess.run([*tool, path], capture_output=True, text=True, errors="replace", timeout=20)
+        if p.returncode:
+            return f"\nThe file does not parse now: {clip(p.stderr.strip(), 600)}"
     return ""
+
+
+def install():
+    """Fetch what the project's own tests need, so the related tests can run from the start. Failing is not fatal."""
+    if os.path.exists("package.json") and not os.path.isdir("node_modules"):
+        how = "ci" if os.path.exists("package-lock.json") else "install --no-package-lock"
+        run(f"npm {how} --ignore-scripts --no-audit --no-fund", 150)
+    if os.path.exists("pyproject.toml"):
+        import tomllib
+        with open("pyproject.toml", "rb") as f:
+            d = tomllib.load(f)
+        need = list((d.get("project") or {}).get("dependencies") or [])
+        extra = [x for t in ((d.get("project") or {}).get("optional-dependencies") or {}, d.get("dependency-groups") or {})
+                 for k, v in t.items() if k.startswith("test") for x in v if isinstance(x, str)]
+        for want in (need, extra):
+            if want:
+                run("python3 -m pip install --user -q --only-binary=:all: " + " ".join(map(shlex.quote, want)), 120)
 
 
 def write(a):
@@ -568,6 +592,10 @@ def main():
     top, reads, related = "", [], ""
     if a.task:
         try:
+            install()
+        except Exception as e:
+            print(f"dependencies not installed: {e!r}", file=sys.stderr)
+        try:
             top, reads, related = context_pack.collect(a.task)
         except Exception as e:  # the lane can still find its own way
             print(f"no starting context: {e!r}", file=sys.stderr)
@@ -636,7 +664,8 @@ def main():
                 state = tree()
                 checks = 0 if state != seen else checks + 1
                 seen = state
-                if a.tools == "all" and state != start and (gate.ok or not gate.command):
+                # a build may rewrite a list of authors or a lock file: only changed code is work that can be finished
+                if a.tools == "all" and state != start and (gate.ok or not gate.command) and code_changed():
                     if checks >= CHECKS_STOP:
                         return finish(last, "", "pass" if gate.command and not gate.soft else "none")
                     if checks >= CHECKS_WARN:
@@ -668,6 +697,11 @@ def main():
         if used > CONTEXT - 12000:
             return finish(last, "the conversation filled the context window")
     return finish(last, f"{MAX_STEPS} steps used")
+
+
+def code_changed():
+    names = run("git diff --name-only HEAD", 60)[1].split("\n") + sorted(untracked())
+    return any(f.endswith(context_pack.CODE_EXT) for f in names)
 
 
 def finish(summary, problem, result="fail"):

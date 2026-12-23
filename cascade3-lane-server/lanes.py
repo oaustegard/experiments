@@ -75,6 +75,11 @@ image = (
         "npm install -g playwright",
         "PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers playwright install --with-deps chromium",
         "useradd --create-home --shell /bin/bash lane",
+        # Go and Rust, linked where every lane's PATH finds them
+        "apt-get install -y build-essential && curl -fsSL https://go.dev/dl/go1.25.0.linux-amd64.tar.gz | tar -C /usr/local -xz",
+        "curl -fsSL https://static.rust-lang.org/dist/rust-1.97.0-x86_64-unknown-linux-gnu.tar.xz | tar -xJ -C /tmp"
+        " && /tmp/rust-1.97.0-x86_64-unknown-linux-gnu/install.sh --prefix=/usr/local --without=rust-docs && rm -rf /tmp/rust-1.97.0*",
+        "ln -s /usr/local/go/bin/go /usr/local/go/bin/gofmt /usr/local/bin/",
         "git config --system --add safe.directory '*'",
     )
     .pip_install("vllm>=0.34", "mcp>=2.2,<3", "aiohttp", "pytest")

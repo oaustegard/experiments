@@ -7,6 +7,8 @@ import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
+import pytest
+
 import lane_agent
 import lanes
 
@@ -221,6 +223,12 @@ def test_a_lane_that_keeps_checking_a_finished_change_is_told_to_stop_then_stopp
     assert "finish now" not in last(bodies[2]) and "finish now" in last(bodies[3]) and "5 steps since" in last(bodies[6])
 
 
+def test_a_file_a_build_rewrites_is_not_a_finished_change(tmp_path):
+    steps = [reply("echo x >> AUTHORS")] + [reply(f"echo {i}") for i in range(12)] + [FIX, reply(text="fixed")]
+    _, bodies, repo = drive(tmp_path, steps, args=TASK, files=CODE | {"AUTHORS": "a\n"})
+    assert len(bodies) == 15 and "a + b" in (repo / "pkg/calc.py").read_text()
+
+
 def test_a_new_change_or_a_failing_check_restarts_the_count(tmp_path):
     more = [reply(f"echo {i} > new{i}") if i % 4 == 0 else reply(f"echo {i}") for i in range(16)]
     _, bodies, _ = drive(tmp_path, [FIX, *more, reply(SUBMIT)], args=TASK, files=CODE)
@@ -305,3 +313,20 @@ def test_a_scratch_file_does_not_start_the_fork(tmp_path):
     scratch = reply(tool="Write", file_path=str(tmp_path / "scratch.py"), content="1")
     _, bodies, _ = drive(tmp_path, [scratch, reply(SUBMIT)], args=("--fork", "2:2"))
     assert len(bodies) == 2
+
+
+@pytest.mark.parametrize("path,text,name,first,last,command", [
+    ("a/x.go", "package a\n\n// Add adds.\nfunc (t *T) Add(a int) int {\n\tif a > 1 {\n\t\treturn 1\n\t}\n\treturn a\n}\n\nfunc B() {}\n", "Add", 3, 9, "go test ./a"),
+    ("src/x.rs", "impl T {\n    /// Adds.\n    pub fn add(a: i32) -> i32 {\n        a\n    }\n}\n", "add", 2, 5, "cd . && cargo test -q"),
+    ("lib/x.js", "const y = 1;\nclass A {\n  static add(a) {\n    return a;\n  }\n}\n", "add", 3, 5, "npm run -s test"),
+    ("lib/x.ts", "export const add = (\n  a: number,\n) => {\n  return a;\n};\n", "add", 1, 5, "npm run -s test")])
+def test_starting_context_in_other_languages(tmp_path, monkeypatch, path, text, name, first, last, command):
+    import context_pack
+    test = "a/x_test.go" if path.endswith(".go") else "test/x" + os.path.splitext(path)[1]
+    for f, body in ((path, text), (test, "x\n"), ("package.json", '{"scripts": {"test": "node t.js"}}')):
+        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / f).write_text(body)
+    subprocess.run("git init -q && git add -A", shell=True, cwd=tmp_path, check=True)
+    monkeypatch.chdir(tmp_path)
+    _, calls, got = context_pack.collect(f"In {path}, `{name}` is wrong")
+    assert calls[0] == ("Read", {"file_path": path, "offset": first, "limit": last - first + 1}) and got == command
