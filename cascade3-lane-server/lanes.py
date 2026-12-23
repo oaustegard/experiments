@@ -80,7 +80,7 @@ image = (
     .pip_install("vllm>=0.34", "mcp>=2.2,<3", "aiohttp", "pytest")
     # one user per lane (LANE_USERS); "lanes" is the group a team's lanes share a mailbox through
     .run_commands("groupadd lanes",
-                  "for i in $(seq 0 31); do useradd --no-create-home --groups lanes lane$i; done")
+                  "for i in $(seq 0 63); do useradd --no-create-home --groups lanes lane$i; done")
     .env({"VLLM_USE_DEEP_GEMM": "0"})
     .add_local_dir(Path(__file__).resolve().parent / "pi_ext", "/opt/pi-ext")
     .add_local_file(Path(__file__).resolve().parent / "lane_agent.py", "/opt/lane-agent/lane_agent.py")
@@ -101,11 +101,11 @@ JOB_ID = r"[0-9a-f]{12}"
 # falls below reserveTokens, so the reserve must exceed MAX_OUT or a long conversation sends a
 # request whose input plus max_tokens is over the 131072-token window, which vLLM rejects.
 MAX_OUT = 32768
-# Lanes that run pi at once on the one GPU; the rest wait as "queued". At 18 lanes the KV cache
-# sat at 86-99% with preemptions, generation fell to 10-20 tokens/s per lane, and all 20 lanes of
-# benchmark round 2 hit their timeout while still working (2026-12-21). A lane's timeout starts
-# when it gets a slot, so waiting does not use it up.
-MAX_LANES = 8
+# Lanes that run their agent at once on the one GPU; the rest wait as "queued". The int4 weights leave a cache of about
+# 3.2M tokens, 24 lanes at the full 131,072-token context. On the same 21 bugs 16 lanes finished sooner than 8 with as many
+# fixed (RESULTS.md, 2026-12-23); more than 16 has not been measured with the agent.
+# A lane's timeout starts when it gets a slot, so waiting does not use it up.
+MAX_LANES = 16
 # One Unix user per running lane, so it can neither read nor write another's clone: two lanes sharing a
 # user overwrote and committed each other's files (2026-12-22). More users than lanes, because a lane
 # keeps its user while its check runs, after it has given up its slot.
@@ -368,7 +368,7 @@ def agent_thinking(thinking):
     """lane_agent.py's --thinking for start_tasks' thinking argument: "PLAN:STEP" caps the thinking of a reply that has
     something to work out (the first, and after a failure) and of any other reply."""
     level = str(thinking).strip().lower()
-    return {"false": "off", "off": "off", "low": "1024:512", "minimal": "1024:512", "high": "on", "on": "on", "max": "on"}.get(level, "4096:1024")
+    return {"false": "off", "off": "off", "high": "on", "on": "on", "max": "on"}.get(level, "1024:512")
 
 
 def build_prompt(role, task, context="", template=None):
@@ -467,7 +467,7 @@ Workflow (every input and output goes by git reference; never paste code into an
    check="<test command, e.g. python -m pytest -q tests/test_x.py>", attempts=1).
    Name the files or tests in each task. The server adds standing rules (minimal change, run
    tests, no commit). Use attempts=2-3 when unsure; each attempt is an independent lane.
-3. wait_all(job_ids) until "running" is empty; each call waits up to 55 s. At most 8 lanes run
+3. wait_all(job_ids) until "running" is empty; each call waits up to 55 s. At most 16 lanes run
    at once; the rest wait as "queued", and a lane's timeout starts only when it runs. A row has result
    (pass/fail from your check, else the model's own claim), summary, sha, diffstat, files and a
    `fetch` command.
@@ -1177,8 +1177,8 @@ def front():
         `git push origin HEAD:wip/<name>` and pass that branch. tasks: one short sentence each;
         the server adds standing rules. attempts: independent lanes per task (max 8). check: a
         shell command run after the agent finishes (e.g. `python -m pytest -q`); its exit code
-        sets result to pass or fail. thinking: true or "medium" (up to 4096
-        tokens in the first reply and after a failure, 1024 in the others), "low" (1024 and 512), "high" (no cap) or false.
+        sets result to pass or fail. thinking: true, "medium" or "low" (up to 1024
+        tokens in the first reply and after a failure, 512 in the others), "high" (no cap) or false.
         role: implement (default), test (changes only under test paths), or review, security,
         ideate (read-only tools; a report, no commit). timeout_s: seconds the agent may run once
         its lane starts (default 3600); a lane killed at it still commits and checks its work. target: a lane

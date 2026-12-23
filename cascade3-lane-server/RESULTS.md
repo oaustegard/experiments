@@ -33,6 +33,28 @@ but the caller's text was over half as long as the module.
 The server runs `lane_agent.py`, an agent whose one tool is a bash shell, on QubridAI's int4 (W4A16)
 copy of the model with 8 lanes at once.
 
+## Tuning on 21 bugs (2026-12-23)
+
+The rebuilt agent, with thinking capped at 1,024 tokens for the first reply and after a failure and 512 otherwise, ran on
+21 bugs: ten from the owner's projects and eleven in boltons. Each setup had one attempt per bug, so a difference of one
+or two fixes may be chance. The costs leave out about 4.5 minutes of start-up.
+
+| | 8 lanes | 8 lanes, forked | 16 lanes |
+|---|---|---|---|
+| Fixed, of 21 | 19 <!-- @evidence[[results/l40s_climb_2026_12_23.json#setups.plain8.passed]] --> | 18 <!-- @evidence[[results/l40s_climb_2026_12_23.json#setups.fork8.passed]] --> | 19 <!-- @evidence[[results/l40s_climb_2026_12_23.json#setups.plain16.passed]] --> |
+| Seconds for the set | 1,379 <!-- @evidence[[results/l40s_climb_2026_12_23.json#setups.plain8.wall_s]] --> | 1,564 <!-- @evidence[[results/l40s_climb_2026_12_23.json#setups.fork8.wall_s]] --> | 1,005 <!-- @evidence[[results/l40s_climb_2026_12_23.json#setups.plain16.wall_s]] --> |
+| Tokens written | 453,434 <!-- @evidence[[results/l40s_climb_2026_12_23.json#setups.plain8.tokens]] --> | 732,884 <!-- @evidence[[results/l40s_climb_2026_12_23.json#setups.fork8.tokens]] --> | 343,649 <!-- @evidence[[results/l40s_climb_2026_12_23.json#setups.plain16.tokens]] --> |
+| Cents per fix | 5.8 <!-- @evidence[[results/l40s_climb_2026_12_23.json#setups.plain8.cents_per_fix]] --> | 7.0 <!-- @evidence[[results/l40s_climb_2026_12_23.json#setups.fork8.cents_per_fix]] --> | 4.2 <!-- @evidence[[results/l40s_climb_2026_12_23.json#setups.plain16.cents_per_fix]] --> |
+
+Sixteen lanes reached 17 fixes in 522 <!-- @evidence[[results/l40s_climb_2026_12_23.json#setups.plain16.s_to_17_fixes]] --> seconds, eight lanes in 727 <!-- @evidence[[results/l40s_climb_2026_12_23.json#setups.plain8.s_to_17_fixes]] -->.
+A run with 24 lanes was stopped to save money after 11 bugs, all fixed; the slow bugs had not finished, so it settles nothing.
+In every setup one or two slow bugs kept the GPU nearly idle for the last minutes.
+
+A forked lane asks for four changes and three check scripts at its first edit and keeps the change most of them agree on. It
+cost more tokens and fixed no more bugs, so it is off by default. Few of the check scripts it asked for ever came: the model
+often opened a file or started editing instead. The agent now asks up to three times, which has not been run with the model.
+No setup fixed `bolt-fastomd`. `own-60ec695f` and `bolt-spooled` came out differently from one setup to the next.
+
 ## Findings
 
 Findings 1 and 2 used `lane_agent.py`. The rest used pi on the L40S; there, "the

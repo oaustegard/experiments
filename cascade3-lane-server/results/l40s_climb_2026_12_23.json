@@ -1,0 +1,739 @@
+{
+ "gpu": "L40S",
+ "bugs": 21,
+ "usd_per_hour": 2.88,
+ "setups": {
+  "plain8": {
+   "round": "m1",
+   "arm": "plain8",
+   "args": [
+    "--thinking",
+    "1024:512"
+   ],
+   "lanes": 8,
+   "serve": [],
+   "passed": 19,
+   "of": 21,
+   "wall_s": 1379,
+   "tokens": 453434,
+   "tok_s": 328.9,
+   "fixes_per_hour": 49.6,
+   "lane_s_median": 187.5,
+   "preemptions": 0.0,
+   "usd": 1.1,
+   "cents_per_fix": 5.8,
+   "s_to_17_fixes": 727
+  },
+  "fork8": {
+   "round": "m1",
+   "arm": "fork8",
+   "args": [
+    "--thinking",
+    "1024:512",
+    "--fork",
+    "4:3"
+   ],
+   "lanes": 8,
+   "serve": [],
+   "passed": 18,
+   "of": 21,
+   "wall_s": 1564,
+   "tokens": 732884,
+   "tok_s": 468.6,
+   "fixes_per_hour": 41.4,
+   "lane_s_median": 439.9,
+   "preemptions": 0.0,
+   "usd": 1.25,
+   "cents_per_fix": 7.0
+  },
+  "plain16": {
+   "round": "m1",
+   "arm": "plain16",
+   "args": [
+    "--thinking",
+    "1024:512"
+   ],
+   "lanes": 16,
+   "serve": [],
+   "passed": 19,
+   "of": 21,
+   "wall_s": 1005,
+   "tokens": 343649,
+   "tok_s": 342.0,
+   "fixes_per_hour": 68.1,
+   "lane_s_median": 288.1,
+   "preemptions": 0.0,
+   "usd": 0.8,
+   "cents_per_fix": 4.2,
+   "s_to_17_fixes": 522
+  }
+ },
+ "lanes": [
+  {
+   "at_s": 334,
+   "task": "own-3a1d1c01",
+   "setup": "plain8",
+   "pass": true,
+   "wall_s": 64,
+   "turns": 17,
+   "tokens": 2945
+  },
+  {
+   "at_s": 410,
+   "task": "own-28517e2e",
+   "setup": "plain8",
+   "pass": true,
+   "wall_s": 140,
+   "turns": 17,
+   "tokens": 7841
+  },
+  {
+   "at_s": 426,
+   "task": "own-9d9f870c",
+   "setup": "plain8",
+   "pass": true,
+   "wall_s": 156,
+   "turns": 18,
+   "tokens": 9123
+  },
+  {
+   "at_s": 458,
+   "task": "own-5f5b3dcc",
+   "setup": "plain8",
+   "pass": true,
+   "wall_s": 187,
+   "turns": 23,
+   "tokens": 11055
+  },
+  {
+   "at_s": 542,
+   "task": "bolt-navigate",
+   "setup": "plain8",
+   "pass": true,
+   "wall_s": 112,
+   "turns": 23,
+   "tokens": 6829
+  },
+  {
+   "at_s": 560,
+   "task": "own-5e2a071e",
+   "setup": "plain8",
+   "pass": true,
+   "wall_s": 290,
+   "turns": 26,
+   "tokens": 17233
+  },
+  {
+   "at_s": 612,
+   "task": "own-a5f3837f",
+   "setup": "plain8",
+   "pass": true,
+   "wall_s": 342,
+   "turns": 32,
+   "tokens": 20753
+  },
+  {
+   "at_s": 698,
+   "task": "bolt-reverse",
+   "setup": "plain8",
+   "pass": true,
+   "wall_s": 134,
+   "turns": 17,
+   "tokens": 8119
+  },
+  {
+   "at_s": 708,
+   "task": "own-23fd1f43",
+   "setup": "plain8",
+   "pass": true,
+   "wall_s": 296,
+   "turns": 27,
+   "tokens": 17893
+  },
+  {
+   "at_s": 713,
+   "task": "bolt-timedelta",
+   "setup": "plain8",
+   "pass": true,
+   "wall_s": 97,
+   "turns": 11,
+   "tokens": 6104
+  },
+  {
+   "at_s": 782,
+   "task": "bolt-asciify",
+   "setup": "plain8",
+   "pass": true,
+   "wall_s": 80,
+   "turns": 11,
+   "tokens": 5068
+  },
+  {
+   "at_s": 801,
+   "task": "bolt-kurtosis",
+   "setup": "plain8",
+   "pass": true,
+   "wall_s": 14,
+   "turns": 7,
+   "tokens": 804
+  },
+  {
+   "at_s": 837,
+   "task": "own-e44f32e4",
+   "setup": "plain8",
+   "pass": true,
+   "wall_s": 502,
+   "turns": 64,
+   "tokens": 31141
+  },
+  {
+   "at_s": 848,
+   "task": "bolt-millennium",
+   "setup": "plain8",
+   "pass": true,
+   "wall_s": 43,
+   "turns": 12,
+   "tokens": 2481
+  },
+  {
+   "at_s": 882,
+   "task": "bolt-totext",
+   "setup": "plain8",
+   "pass": true,
+   "wall_s": 41,
+   "turns": 6,
+   "tokens": 2597
+  },
+  {
+   "at_s": 967,
+   "task": "bolt-daterange",
+   "setup": "plain8",
+   "pass": true,
+   "wall_s": 250,
+   "turns": 23,
+   "tokens": 16012
+  },
+  {
+   "at_s": 996,
+   "task": "bolt-relseek",
+   "setup": "plain8",
+   "pass": true,
+   "wall_s": 450,
+   "turns": 41,
+   "tokens": 29816
+  },
+  {
+   "at_s": 1091,
+   "task": "own-60ec695f",
+   "setup": "plain8",
+   "pass": true,
+   "wall_s": 821,
+   "turns": 111,
+   "tokens": 51042
+  },
+  {
+   "at_s": 1209,
+   "task": "own-0319e2dc",
+   "setup": "plain8",
+   "pass": true,
+   "wall_s": 935,
+   "turns": 45,
+   "tokens": 53557
+  },
+  {
+   "at_s": 1458,
+   "task": "bolt-spooled",
+   "setup": "plain8",
+   "pass": false,
+   "wall_s": 999,
+   "turns": 115,
+   "tokens": 75845
+  },
+  {
+   "at_s": 1648,
+   "task": "bolt-fastomd",
+   "setup": "plain8",
+   "pass": false,
+   "wall_s": 940,
+   "turns": 120,
+   "tokens": 77176
+  },
+  {
+   "at_s": 1745,
+   "task": "own-3a1d1c01",
+   "setup": "fork8",
+   "pass": true,
+   "wall_s": 96,
+   "turns": 14,
+   "tokens": 9400
+  },
+  {
+   "at_s": 1992,
+   "task": "own-9d9f870c",
+   "setup": "fork8",
+   "pass": true,
+   "wall_s": 344,
+   "turns": 19,
+   "tokens": 27068
+  },
+  {
+   "at_s": 2045,
+   "task": "own-0319e2dc",
+   "setup": "fork8",
+   "pass": true,
+   "wall_s": 393,
+   "turns": 18,
+   "tokens": 31473
+  },
+  {
+   "at_s": 2089,
+   "task": "own-5f5b3dcc",
+   "setup": "fork8",
+   "pass": true,
+   "wall_s": 440,
+   "turns": 32,
+   "tokens": 36081
+  },
+  {
+   "at_s": 2110,
+   "task": "own-60ec695f",
+   "setup": "fork8",
+   "pass": false,
+   "wall_s": 461,
+   "turns": 45,
+   "tokens": 35917
+  },
+  {
+   "at_s": 2119,
+   "task": "own-28517e2e",
+   "setup": "fork8",
+   "pass": true,
+   "wall_s": 470,
+   "turns": 24,
+   "tokens": 37257
+  },
+  {
+   "at_s": 2195,
+   "task": "own-a5f3837f",
+   "setup": "fork8",
+   "pass": true,
+   "wall_s": 546,
+   "turns": 33,
+   "tokens": 39846
+  },
+  {
+   "at_s": 2205,
+   "task": "own-5e2a071e",
+   "setup": "fork8",
+   "pass": true,
+   "wall_s": 556,
+   "turns": 45,
+   "tokens": 43072
+  },
+  {
+   "at_s": 2251,
+   "task": "bolt-navigate",
+   "setup": "fork8",
+   "pass": true,
+   "wall_s": 202,
+   "turns": 30,
+   "tokens": 16858
+  },
+  {
+   "at_s": 2329,
+   "task": "bolt-asciify",
+   "setup": "fork8",
+   "pass": true,
+   "wall_s": 120,
+   "turns": 8,
+   "tokens": 14373
+  },
+  {
+   "at_s": 2347,
+   "task": "bolt-timedelta",
+   "setup": "fork8",
+   "pass": false,
+   "wall_s": 152,
+   "turns": 12,
+   "tokens": 18708
+  },
+  {
+   "at_s": 2496,
+   "task": "own-23fd1f43",
+   "setup": "fork8",
+   "pass": true,
+   "wall_s": 502,
+   "turns": 35,
+   "tokens": 39429
+  },
+  {
+   "at_s": 2514,
+   "task": "own-e44f32e4",
+   "setup": "fork8",
+   "pass": true,
+   "wall_s": 768,
+   "turns": 63,
+   "tokens": 46112
+  },
+  {
+   "at_s": 2519,
+   "task": "bolt-reverse",
+   "setup": "fork8",
+   "pass": true,
+   "wall_s": 396,
+   "turns": 36,
+   "tokens": 31442
+  },
+  {
+   "at_s": 2549,
+   "task": "bolt-daterange",
+   "setup": "fork8",
+   "pass": true,
+   "wall_s": 216,
+   "turns": 13,
+   "tokens": 26208
+  },
+  {
+   "at_s": 2618,
+   "task": "bolt-totext",
+   "setup": "fork8",
+   "pass": true,
+   "wall_s": 99,
+   "turns": 5,
+   "tokens": 12965
+  },
+  {
+   "at_s": 2752,
+   "task": "bolt-spooled",
+   "setup": "fork8",
+   "pass": true,
+   "wall_s": 659,
+   "turns": 62,
+   "tokens": 47938
+  },
+  {
+   "at_s": 2756,
+   "task": "bolt-relseek",
+   "setup": "fork8",
+   "pass": true,
+   "wall_s": 642,
+   "turns": 48,
+   "tokens": 52324
+  },
+  {
+   "at_s": 2848,
+   "task": "bolt-kurtosis",
+   "setup": "fork8",
+   "pass": true,
+   "wall_s": 497,
+   "turns": 5,
+   "tokens": 39529
+  },
+  {
+   "at_s": 2924,
+   "task": "bolt-millennium",
+   "setup": "fork8",
+   "pass": true,
+   "wall_s": 424,
+   "turns": 8,
+   "tokens": 39850
+  },
+  {
+   "at_s": 3212,
+   "task": "bolt-fastomd",
+   "setup": "fork8",
+   "pass": false,
+   "wall_s": 961,
+   "turns": 116,
+   "tokens": 87034
+  },
+  {
+   "at_s": 3279,
+   "task": "bolt-navigate",
+   "setup": "plain16",
+   "pass": true,
+   "wall_s": 62,
+   "turns": 7,
+   "tokens": 2350
+  },
+  {
+   "at_s": 3307,
+   "task": "own-3a1d1c01",
+   "setup": "plain16",
+   "pass": true,
+   "wall_s": 94,
+   "turns": 14,
+   "tokens": 3654
+  },
+  {
+   "at_s": 3316,
+   "task": "bolt-asciify",
+   "setup": "plain16",
+   "pass": true,
+   "wall_s": 99,
+   "turns": 9,
+   "tokens": 3937
+  },
+  {
+   "at_s": 3356,
+   "task": "bolt-kurtosis",
+   "setup": "plain16",
+   "pass": true,
+   "wall_s": 35,
+   "turns": 10,
+   "tokens": 1397
+  },
+  {
+   "at_s": 3379,
+   "task": "bolt-millennium",
+   "setup": "plain16",
+   "pass": true,
+   "wall_s": 19,
+   "turns": 7,
+   "tokens": 705
+  },
+  {
+   "at_s": 3380,
+   "task": "bolt-timedelta",
+   "setup": "plain16",
+   "pass": true,
+   "wall_s": 163,
+   "turns": 13,
+   "tokens": 6624
+  },
+  {
+   "at_s": 3442,
+   "task": "bolt-reverse",
+   "setup": "plain16",
+   "pass": true,
+   "wall_s": 225,
+   "turns": 20,
+   "tokens": 8832
+  },
+  {
+   "at_s": 3445,
+   "task": "bolt-totext",
+   "setup": "plain16",
+   "pass": true,
+   "wall_s": 62,
+   "turns": 11,
+   "tokens": 2560
+  },
+  {
+   "at_s": 3486,
+   "task": "own-5f5b3dcc",
+   "setup": "plain16",
+   "pass": true,
+   "wall_s": 272,
+   "turns": 22,
+   "tokens": 11330
+  },
+  {
+   "at_s": 3494,
+   "task": "bolt-daterange",
+   "setup": "plain16",
+   "pass": true,
+   "wall_s": 182,
+   "turns": 11,
+   "tokens": 7697
+  },
+  {
+   "at_s": 3504,
+   "task": "own-e44f32e4",
+   "setup": "plain16",
+   "pass": true,
+   "wall_s": 288,
+   "turns": 22,
+   "tokens": 12074
+  },
+  {
+   "at_s": 3506,
+   "task": "own-9d9f870c",
+   "setup": "plain16",
+   "pass": true,
+   "wall_s": 293,
+   "turns": 24,
+   "tokens": 12245
+  },
+  {
+   "at_s": 3564,
+   "task": "own-23fd1f43",
+   "setup": "plain16",
+   "pass": true,
+   "wall_s": 350,
+   "turns": 25,
+   "tokens": 14601
+  },
+  {
+   "at_s": 3573,
+   "task": "own-28517e2e",
+   "setup": "plain16",
+   "pass": true,
+   "wall_s": 360,
+   "turns": 25,
+   "tokens": 15511
+  },
+  {
+   "at_s": 3617,
+   "task": "own-a5f3837f",
+   "setup": "plain16",
+   "pass": true,
+   "wall_s": 404,
+   "turns": 30,
+   "tokens": 18827
+  },
+  {
+   "at_s": 3646,
+   "task": "own-60ec695f",
+   "setup": "plain16",
+   "pass": false,
+   "wall_s": 433,
+   "turns": 53,
+   "tokens": 20739
+  },
+  {
+   "at_s": 3649,
+   "task": "bolt-spooled",
+   "setup": "plain16",
+   "pass": true,
+   "wall_s": 432,
+   "turns": 33,
+   "tokens": 20734
+  },
+  {
+   "at_s": 3734,
+   "task": "own-5e2a071e",
+   "setup": "plain16",
+   "pass": true,
+   "wall_s": 521,
+   "turns": 50,
+   "tokens": 28348
+  },
+  {
+   "at_s": 3831,
+   "task": "own-0319e2dc",
+   "setup": "plain16",
+   "pass": true,
+   "wall_s": 615,
+   "turns": 58,
+   "tokens": 22547
+  },
+  {
+   "at_s": 4172,
+   "task": "bolt-fastomd",
+   "setup": "plain16",
+   "pass": false,
+   "wall_s": 892,
+   "turns": 106,
+   "tokens": 80671
+  },
+  {
+   "at_s": 4217,
+   "task": "bolt-relseek",
+   "setup": "plain16",
+   "pass": true,
+   "wall_s": 1000,
+   "turns": 66,
+   "tokens": 48266
+  },
+  {
+   "at_s": 4249,
+   "task": "bolt-millennium",
+   "setup": "plain24",
+   "pass": true,
+   "wall_s": 27,
+   "turns": 6,
+   "tokens": 739
+  },
+  {
+   "at_s": 4251,
+   "task": "bolt-kurtosis",
+   "setup": "plain24",
+   "pass": true,
+   "wall_s": 29,
+   "turns": 6,
+   "tokens": 840
+  },
+  {
+   "at_s": 4259,
+   "task": "bolt-totext",
+   "setup": "plain24",
+   "pass": true,
+   "wall_s": 37,
+   "turns": 5,
+   "tokens": 1114
+  },
+  {
+   "at_s": 4282,
+   "task": "bolt-asciify",
+   "setup": "plain24",
+   "pass": true,
+   "wall_s": 60,
+   "turns": 6,
+   "tokens": 1990
+  },
+  {
+   "at_s": 4329,
+   "task": "own-3a1d1c01",
+   "setup": "plain24",
+   "pass": true,
+   "wall_s": 110,
+   "turns": 18,
+   "tokens": 3690
+  },
+  {
+   "at_s": 4332,
+   "task": "bolt-navigate",
+   "setup": "plain24",
+   "pass": true,
+   "wall_s": 109,
+   "turns": 9,
+   "tokens": 3885
+  },
+  {
+   "at_s": 4357,
+   "task": "own-9d9f870c",
+   "setup": "plain24",
+   "pass": true,
+   "wall_s": 138,
+   "turns": 13,
+   "tokens": 5289
+  },
+  {
+   "at_s": 4358,
+   "task": "bolt-timedelta",
+   "setup": "plain24",
+   "pass": true,
+   "wall_s": 136,
+   "turns": 10,
+   "tokens": 5228
+  },
+  {
+   "at_s": 4390,
+   "task": "bolt-daterange",
+   "setup": "plain24",
+   "pass": true,
+   "wall_s": 168,
+   "turns": 9,
+   "tokens": 6527
+  },
+  {
+   "at_s": 4421,
+   "task": "own-5f5b3dcc",
+   "setup": "plain24",
+   "pass": true,
+   "wall_s": 203,
+   "turns": 21,
+   "tokens": 8388
+  },
+  {
+   "at_s": 4431,
+   "task": "own-28517e2e",
+   "setup": "plain24",
+   "pass": true,
+   "wall_s": 213,
+   "turns": 29,
+   "tokens": 8544
+  }
+ ]
+}

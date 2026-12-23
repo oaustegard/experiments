@@ -605,7 +605,7 @@ def test_row_of_lane_that_passed_after_timeout_stays_visible():
 def test_lane_cap_is_stated_where_callers_read_it():
     import lanes
 
-    assert lanes.MAX_LANES == 8
+    assert lanes.MAX_LANES == 16
     assert f"At most {lanes.MAX_LANES} lanes run" in " ".join(lanes.INSTRUCTIONS.split())
     assert "queued_s" in lanes.KEEP
 
@@ -627,7 +627,7 @@ def test_thinking_caps_named_in_start_tasks_docstring_match_the_agent():
     src = " ".join(inspect.getsource(lanes).split())
     medium, low = (lane_agent.parse_thinking(lanes.agent_thinking(x)) for x in ("medium", "low"))
     assert "up to {} tokens in the first reply and after a failure, {} in the others".format(*medium) in src
-    assert '"low" ({} and {})'.format(*low) in src
+    assert low == medium and 'true, "medium" or "low" (up to' in src
 
 
 def test_serve_uses_full_kv_cache_and_card_sampling():
