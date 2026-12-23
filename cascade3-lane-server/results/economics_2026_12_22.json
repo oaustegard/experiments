@@ -1,0 +1,40 @@
+{
+ "date": "2026-12-22",
+ "basis": "eleven boltons bugs, results/boltons_vs_haiku_2026_12_22.json; one attempt each",
+ "tokens_per_bug": {
+  "cascade3_written": 20023,
+  "haiku_medium_written": 4953,
+  "cascade3_read_total_11": 9885079,
+  "haiku_medium_read_total_11": 706732
+ },
+ "usd_per_bug": {
+  "modal_as_run": 0.131,
+  "modal_fully_busy_500_tok_s": 0.032,
+  "haiku_medium": 0.0042,
+  "haiku_low": 0.0024,
+  "rtx5090_electricity_estimate": 0.0026
+ },
+ "same_tokens_at_haiku_prices_usd_11": {
+  "cascade3": 0.272,
+  "haiku_medium_actual": 0.046
+ },
+ "rtx5090": {
+  "street_usd": 6499,
+  "street_source": "capitalandcompute.net/gpu-prices/nvidia, updated 2026-12-02",
+  "watts": 575,
+  "tok_s": 229,
+  "tok_s_source": "published Cascade-2 figure for one stream, not measured here",
+  "seconds_writing_per_bug": 87,
+  "usd_per_kwh": 0.1864,
+  "kwh_source": "EIA Electric Power Monthly table 5.3, residential, October 2026, preliminary",
+  "bugs_to_repay_ignoring_power": 1540000,
+  "bugs_to_repay_net_of_power": 4000000
+ },
+ "excluded": "prompt reading time, idle power, the rest of the computer, the frontier model that wrote the bug reports",
+ "hosted_similar_size": {
+  "model": "qwen/qwen4-35b-a3b on OpenRouter, 2026-12-22",
+  "usd_per_million_read": 0.02,
+  "usd_per_million_written": 0.15,
+  "usd_per_bug_with_cascade3_tokens_no_cache_discount": 0.021
+ }
+}

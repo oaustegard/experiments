@@ -487,3 +487,19 @@ off and the effort pinned; its scores were 7 (low) and 9 (medium), and
 both batches are in the results file. Five commands were still refused in the second batch, and the low-effort
 run on `fastomd`, a miss, reported that it could not run its tests for that reason. Two hidden checks were changed for every agent after the first grading,
 because they asked for things the reports did not.
+
+Every one of the eleven bugs already had an open pull request at `mahmoud/boltons` when the run took place, which was only
+checked afterwards (#652, #630, #633, #709, #691, #842, #620, #688 and #869, #783, #722, #712). The lanes had network access;
+a search of all eleven logs found no command that fetched anything. The Haiku runs had no network.
+
+### Cost on your own hardware
+An estimate, worked from the run above (`results/economics_2026_12_22.json`). An RTX 5090 drawing 575 W and writing 229 tokens per second,
+a published figure for the previous Cascade model, takes 87 seconds to write the 20,023 tokens pi-lanes averaged per bug. At 18.64 cents per kWh that
+is 0.26 cents of electricity, against 0.42 cents for Haiku at medium effort. A card bought at $6,499 to replace Haiku would pay for itself after about
+1.5 million such bugs if power were free, and about 4 million with power counted. Prompt reading, idle power and the rest of the computer are left out.
+Priced at Haiku's own rates, the tokens pi-lanes used would have cost $0.27, against $0.046 for Haiku's.
+
+Hosting does not change the order. At OpenRouter's price for Qwen4 35B, a different open model of similar size ($0.02 per million tokens read, $0.15 written), the tokens
+pi-lanes used would have cost about 2 cents per bug before any discount for cached text.
+
+Post: https://muninn.austegard.com/blog/a-30b-open-model-against-haiku-on-small-bugs
