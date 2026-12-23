@@ -1,0 +1,12 @@
+Improve the agent skill in `skill/` so that Claude Haiku 5.5 succeeds with it, using the down-skilling method in `method/`.
+
+Start with `method/SKILL.md`; it tells you which of its other files to read. Follow its procedure for Haiku 5.5. The "prompt" it talks about is, here, this agent skill: `skill/SKILL.md` plus `skill/references/*.md`. An agent running Haiku opens it, reads the parts that fit its task, and writes a TLO document for Tiny Little Office (a browser office suite). It has no network and cannot run the app.
+
+# What you can read
+- `attempts/<task>-<n>/`: practice runs of Haiku 5.5 with the current skill. `prompt.txt` is the request, `doc.tlo` is what Haiku wrote, `problems.txt` is what was wrong when the app's own code read it (or OK), and `run.md` is what Haiku read and did. Work out from these why each miss happened: a fact the skill lacks, a rule it states badly, a rule Haiku read past, or a slip.
+- `source/`: the app's source and user docs, the ground truth for what draws. Confirm every rule you add or change there.
+
+# What to deliver
+Edit `skill/` in place. Keep the frontmatter `name: tinyoffice` and a description that says when to use it. The skill is scored on requests you have not seen, across all of the app's document types, so fix the general cause of each miss and never copy a name, number or label from the practice requests. Keep what already works. The reader pays for every line, so do not pad.
+
+Finish by rereading your edited files once for contradictions, then list each change and the miss it answers in a few lines.

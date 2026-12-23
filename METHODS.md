@@ -33,6 +33,10 @@ and leave a one-line pointer here.
 
 ## Cross-cutting principles
 
+- **When every run fails a check in the same way, read a failing document before calling it a gap in the model or the
+  prompt.** In `downskill-agent-skill`, a diagram grader took an arrow's label from the arrow running the opposite way, so it failed
+  correct diagrams. The repeated failure looked like a missing rule in the skill. The grader had passed its
+  one known-good answer per task, so that check did not catch it. Test a grader with several good answers written in different ways. (`downskill-agent-skill/RESULTS.md`)
 - **Before saying an optimiser "discovered" a value, compare it with the centre of its search range, then fix it on a
   grid and optimise everything else.** In `raven-first-flight`, an evolutionary search over 14 flight settings settled near 4
   wingbeats a second, about what Pennycuick's 1996 formula gives for a raven. The range for that setting was centred on 4.5. With the wingbeat fixed anywhere from

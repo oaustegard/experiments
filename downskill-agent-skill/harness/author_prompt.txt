@@ -1,0 +1,24 @@
+You are writing the FIRST agent skill for the TLO document format of Tiny Little Office (a browser office suite; apps: write, outline, deck, sheet, calc, draw, diagram, anim, cal, trip).
+
+A skill is documentation written for an agent, not a human. Its only purpose is to make an agent that has never seen TLO write documents that draw correctly on the first try. The agent arrives with a goal in plain English, no network, and no way to run the app; the skill routes it to the right app, kind and syntax.
+
+# What you can read
+- `transcripts/<task>/run.md`: runs of agents WITHOUT any skill, with why each failed; `expected.json` is what the grader looks for. READ THESE FIRST.
+- `source/`: the app's source and user docs. This is the ground truth for what draws and what is silently dropped.
+- These four tasks are examples. The skill is scored on unseen requests, so cover the format, not the examples.
+
+# Verify by running
+`python3 checker/check.pyc transcripts/<task>/expected.json yourdoc.tlo` prints problems or OK. Before you finish, write a document for each of the four tasks using ONLY what your skill says and get OK on all four. Do not trust a rule you have not confirmed in the source or the checker.
+
+# What you must write
+`skill/SKILL.md`, beginning with YAML frontmatter with `name: tinyoffice` and a one-sentence `description`, plus optional `skill/references/*.md`.
+
+# The description is the trigger
+It is the ONE sentence an agent sees, among more than 130 other skills, before deciding whether to open this one. State the situations and goals a user would phrase, in their words. Widen to the category of goal, never to the instances you saw. Do not claim coverage the body does not deliver.
+
+# How to write the body
+- Organize around goals, not modules.
+- Write what is not guessable: what an agent would get WRONG, especially input that is accepted but not drawn.
+- Never name a dataset, value or label from the example tasks.
+- Keep SKILL.md short; route depth to references/*.md. A correct short example beats a paragraph.
+- Verify before you write. No hedging.
