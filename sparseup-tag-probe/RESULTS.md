@@ -6,6 +6,12 @@ errors in [`ERRORS.md`](ERRORS.md). This file has three parts: the answer as it
 stands, the findings that support it, and the chronological log the answer was
 extracted from. Only the first two are maintained; the log is append-only.
 
+The corpus is Muninn's memory store: 3,457 notes that Muninn, an AI assistant,
+wrote for itself, each tagged by the model that wrote it ("human tags" in the
+title and older rounds means these). A note can cite earlier notes; the retrieval
+tests ask whether a note finds the ones it cites. SPARSEUP is a sparse text
+encoder whose dimensions are vocabulary tokens.
+
 ## Answer
 
 Do a learned sparse encoder's vocabulary dimensions map onto a human tag
@@ -13,7 +19,8 @@ vocabulary? Not usefully: untrained, a memory's tags are among SPARSEUP's top-32
 expansion terms 16 to 24% of the time, and trained, a linear map from its
 vector to the tags (micro-AP 0.612) is below word and character n-gram TF-IDF
 over the same text (0.664). An encoder built to have named concepts as
-dimensions, UCE Gemma, does worse (0.572). The tags themselves are the finding. A binary
+dimensions, UCE Gemma, does worse (0.572) than
+the embedding it reads (0.622). The tags themselves are the finding. A binary
 vector over the store's own tag inventory retrieves cited memories as well as a
 dense text embedding, gte-small (R@10 0.667 vs 0.648), complements it (fusion +0.06), and
 owes that to its rare members, not its frequent ones. A cheap model can write
@@ -62,10 +69,11 @@ Ordered by weight, each with its round and the number that carries it.
    (a table read against the prediction; the scheduled adversarial pass), not
    by re-running. (ERRORS #3 to #5)
 
-9. **Named concept dimensions do not fix this.** UCE Gemma's 62,311 labelled
-   concepts, computed from EmbeddingGemma 2 (EG2), score below EG2 itself on tag prediction:
-   micro-AP 0.572 for concept scores and 0.396 for the default on/off output, against 0.622 for mean-centred EG2. <!-- @evidence[[results/uce_probe.json#/arms/uce-scores_full/micro_ap]] --> <!-- @evidence[[results/uce_probe.json#/arms/uce-binary_full/micro_ap]] --> <!-- @evidence[[results/uce_probe.json#/arms/eg2-centred_full/micro_ap]] -->
-   IDF-weighted on/off concepts retrieve cited memories at R@10 0.322 (concept scores: 0.609), against 0.667 for the human tags. <!-- @evidence[[results/uce_retrieval.json#/metrics/uce-binary idf/recall@10]] --> <!-- @evidence[[results/uce_retrieval.json#/metrics/tag-binary/recall@10]] -->
+9. **Named concept dimensions predict the tags worse than the embedding they are computed from.**
+   [UCE Gemma](https://huggingface.co/klpeng/uce-gemma) scores 62,311 labelled concepts from an
+   EmbeddingGemma 2 (EG2) vector and keeps the top 128; by default it returns only which ones pass a cutoff (on/off).
+   Micro-AP is 0.572 for the scores and 0.396 for on/off, against 0.622 for the mean-centred EG2 vector and 0.664 for TF-IDF. <!-- @evidence[[results/uce_probe.json#/arms/uce-scores_full/micro_ap]] --> <!-- @evidence[[results/uce_probe.json#/arms/uce-binary_full/micro_ap]] --> <!-- @evidence[[results/uce_probe.json#/arms/eg2-centred_full/micro_ap]] --> <!-- @evidence[[results/uce_probe.json#/arms/tfidf_word+char/micro_ap]] -->
+   Retrieving cited memories, R@10 is 0.609 for the scores and 0.322 for IDF-weighted on/off, against 0.704 for EG2 and 0.667 for the store's tags. <!-- @evidence[[results/uce_retrieval.json#/metrics/uce-scores/recall@10]] --> <!-- @evidence[[results/uce_retrieval.json#/metrics/uce-binary idf/recall@10]] --> <!-- @evidence[[results/uce_retrieval.json#/metrics/eg2_full/recall@10]] --> <!-- @evidence[[results/uce_retrieval.json#/metrics/tag-binary/recall@10]] -->
    (Round 7)
 
 ## Method
@@ -611,10 +619,10 @@ Paired bootstrap over memories, 100 resamples, micro-AP:
 | representation | R@10 | MRR |
 |---|---|---|
 | TF-IDF word+char | 0.808 | 0.619 |
-| human tags fused with EG2 (RRF) | 0.759 | 0.605 |
+| the store's tags fused with EG2 (RRF) | 0.759 | 0.605 |
 | EG2 centred | 0.716 | 0.564 |
 | EG2 | 0.704 | 0.557 |
-| human tags, binary | 0.667 | 0.566 |
+| the store's tags, binary | 0.667 | 0.566 |
 | UCE top-128 scores | 0.609 | 0.442 |
 | UCE top 128 set to 1, IDF-weighted | 0.606 | 0.472 |
 | UCE on/off fused with EG2 (RRF) | 0.539 | 0.396 |
@@ -633,7 +641,7 @@ Paired bootstrap over memories, 100 resamples, micro-AP:
 
 - **The cutoff loses the most.** Keeping 128 concepts costs 0.05 micro-AP
   against EG2; applying the released cutoff costs another 0.18. It leaves 8.2
-  concepts per memory, comparable to 5.7 human tags, yet those concepts
+  concepts per memory, comparable to the 5.7 tags a memory carries, yet those concepts
   retrieve half as well as the tags.
 - **The concepts that fire are general or lexical.** The most frequent is
   "Artificial intelligence and machine learning topics", on 649 of 3,457

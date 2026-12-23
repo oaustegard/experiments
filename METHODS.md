@@ -6187,15 +6187,17 @@ original tags stayed at 0.34 across rounds 5 and 6 while retrieval rose, so
 agreement is the wrong yardstick for a tagger. (`sparseup-tag-probe/RESULTS.md`,
 round 6)
 
-### A sparse encoder with named concepts loses to the embedding it reads; its on/off cutoff loses most
+### A named-concept layer loses to the embedding it reads; run that embedding as the control
 
-UCE Gemma scores 62,311 labelled concepts from an EmbeddingGemma 2 vector. On
-3,315 tagged technical notes its top-128 scores predict tags at micro-AP 0.572
-against 0.622 for the vector itself and 0.664 for TF-IDF; its default on/off
-output drops to 0.396, and retrieves cited notes at R@10 0.322 against 0.667 for
-about as many human tags. Always run the source embedding as the control for a
-concept layer, and use `binary=False` if you use the package for matching.
-(`sparseup-tag-probe/RESULTS.md`, round 7)
+[UCE Gemma](https://huggingface.co/klpeng/uce-gemma) is a published model that
+turns an EmbeddingGemma 2 (EG2) vector into scores for 62,311 labelled concepts,
+keeps the top 128, and by default returns only which ones pass a cutoff. On
+3,315 tagged notes, a linear classifier predicts the tags at micro-average
+precision 0.572 from the scores and 0.396 from the on/off output, against 0.622
+from the mean-centred EG2 vector (0.614 uncentred) and 0.664 from TF-IDF. For
+finding the notes a note cites, recall@10 is 0.609 from the scores, 0.322 from
+on/off with IDF weights, and 0.704 from EG2. If you use UCE for matching, call
+`encode(texts, binary=False)`. (`sparseup-tag-probe/RESULTS.md`, round 7)
 
 ### Transcript text trips provider WAFs; the AI Gateway reports it as a 402
 
