@@ -39,7 +39,10 @@ def drive(tmp_path, script, gate="", args=(), files=None, drafts=None, forked=No
             bodies.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
             asked = bodies[-1]["messages"][-1]["content"]
             kind = next((k for k, text in (("changes", lane_agent.ASK_CHANGE), ("checks", lane_agent.ASK_CHECK)) if asked == text), None)
-            if kind:        # a fork's requests arrive in any order
+            if asked == lane_agent.ASK_SCRIPT:
+                forked.append(bodies.pop())
+                out = json.dumps(drafts.get("again", [reply(text="no")])[0]).encode()
+            elif kind:        # a fork's requests arrive in any order
                 forked.append(bodies.pop())
                 got = drafts[kind].pop()
                 got = got if isinstance(got, list) else [got]
@@ -271,6 +274,16 @@ def test_a_draft_may_take_several_replies_and_a_check_may_come_as_a_tool_call(tm
     _, bodies, repo = drive(tmp_path, [WORSE, DONE], args=(*TASK, "--fork", "3:1"), files=CODE,
                             drafts={"changes": [[one, two]] * 2, "checks": [check]})
     assert len(bodies) == 2 and "a + b + c" in (repo / "pkg/calc.py").read_text()
+
+
+def test_a_check_that_opens_a_file_first_is_asked_for_again(tmp_path):
+    asked = []
+    look, edit = reply(tool="Read", file_path="pkg/calc.py"), WORSE
+    s, bodies, repo = drive(tmp_path, [FIX, DONE], args=(*TASK, "--fork", "2:2"), files=CODE, forked=asked,
+                            drafts={"changes": [FIX], "checks": [look, edit], "again": [RIGHT]})
+    assert len(bodies) == 2 and "a + b" in (repo / "pkg/calc.py").read_text()       # settled, so the lane went no further
+    again = [b["messages"] for b in asked if b["messages"][-1]["content"] == lane_agent.ASK_SCRIPT]
+    assert len(again) == 2 and sum("Not run" in m[-2]["content"] for m in again) == 1
 
 
 def test_exploring_before_a_fork_does_not_count_as_checking(tmp_path):

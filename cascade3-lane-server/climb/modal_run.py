@@ -1,7 +1,7 @@
 """The tuning job on a Modal L40S: job.py unchanged, with the rounds it is given, then it stops.
 
-From cascade3-lane-server/, with tasks.json and the round files in climb/run/ (not in git):
-  python3 /home/user/claude-workspace/scripts/modal_relay.py --dir . --out climb/run/ -- run climb/modal_run.py
+From climb/, with tasks.json and the round files in run/ (not in git):
+  python3 /home/user/claude-workspace/scripts/modal_relay.py --dir . -- run modal_run.py
 TIMEOUT_S is the spending limit: 4,800 s at about $2.88/h is $3.84. Results reach the volume after every lane, so a run that
 is cut off keeps what it finished: `modal volume get cascade3-lane-server-out climb`.
 """

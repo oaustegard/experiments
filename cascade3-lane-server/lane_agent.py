@@ -83,7 +83,8 @@ it. Then run all of them in one Bash command. If one is wrong, fix it. If all ar
 
 ASK_CHANGE = """You have read enough. Make the whole change the task asks for now, with Edit or Write calls, in every file it needs. \
 Do not run or test anything. When the change is complete, reply DONE without a tool call."""
-DRAFT_REPLIES = 6
+DRAFT_REPLIES, CHECK_REPLIES = 6, 3
+ASK_SCRIPT = "Now reply with the check script itself, in one ```python block with asserts. No tool call, and no change to the code."
 ASK_CHECK = """Do not change the code. Write one Python script that tells whether the task has been done, for running from the top of the \
 repository. Use only what the task text states: each example and each condition gets a plain assert with the value the task \
 requires, not the value the current code gives. The script must fail on the current code and pass once the task is done. No \
@@ -459,7 +460,18 @@ def fork(messages, tools, patches, checks, budget, used, gate, first=None, step=
             return draft(messages, first, reply)
         if i < patches:
             return draft([*messages, {"role": "user", "content": ASK_CHANGE}], None, reply)
-        return reply([*messages, {"role": "user", "content": ASK_CHECK}])
+        history = [*messages, {"role": "user", "content": ASK_CHECK}]
+        for n in range(CHECK_REPLIES):
+            msg = reply(history, n == 0)
+            if not msg or script_of(msg) or n == CHECK_REPLIES - 1:
+                return msg
+            # the model often opens one more file, or starts on the change, before it writes the script
+            history.append(kept(msg))
+            for i, name, g in calls_of(msg):
+                with TREE:
+                    body = call(name, g, ["Read", "Grep"])[0] if name in ("Read", "Grep") else "Not run. Only Read and Grep work here."
+                history.append({"role": "tool", "tool_call_id": i, "content": body})
+            history.append({"role": "user", "content": ASK_SCRIPT})
 
     t = time.time()
     with ThreadPoolExecutor(patches + checks) as pool:
