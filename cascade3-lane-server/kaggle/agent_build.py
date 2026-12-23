@@ -56,6 +56,8 @@ cfg = {"tasks": tasks, "reports": {t["id"]: reports[t["id"]] for t in tasks}, "a
        "agents": {"old": {"lane_agent.py": show("lane_agent.py")},
                   "new": {f: (ROOT / f).read_text() for f in ("lane_agent.py", "context_pack.py")}},
        "prompts": {"old": old["agent_prompt"]("implement", "@TASK@"), "new": lanes.agent_prompt("implement", "@TASK@")}}
+if sys.argv[1].endswith(".json"):
+    Path(sys.argv[1]).write_text(json.dumps(cfg)); sys.exit()
 job = (HERE / "agent_job.py").read_text().replace("__CFG__", base64.b64encode(json.dumps(cfg).encode()).decode())
 compile(job, "job", "exec"); Path(sys.argv[1]).write_text(job)
 print(len(job), "bytes;", len(tasks), "tasks;", [(a["name"], a["reps"]) for a in arms])

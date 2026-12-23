@@ -10,6 +10,9 @@
   otherwise. The server closes the thinking when the cap is spent and the reply goes on from there.
 - Tests: after a turn that changed files the caller's check runs (PI_LANES_GATE), or else the tests that cover the
   code, and the outcome is added to the result.
+- Fork (--fork PATCHES:CHECKS): where the first edit would be made, the lane asks for that many complete changes and check
+  scripts at once. They share the cached conversation, so only their own tokens cost time. Every change runs against every
+  check, and the change that most replies and checks agree on is kept (fork() below).
 - The end: a reply without a tool call, once files have changed, or the submit command. A failing check hands the
   work back. The same command with the same result eight times in a row ends the run.
 
@@ -25,9 +28,12 @@ import re
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 
 import context_pack
 
@@ -72,6 +78,22 @@ REVIEW = """Before this is accepted, compare the change with the task once:
 
 Go through the task sentence by sentence. For each condition it states, and each input it mentions, name the line that handles
 it. Then run all of them in one Bash command. If one is wrong, fix it. If all are right, reply with one sentence and no tool call."""
+
+
+ASK_CHANGE = """Make the whole change now, in this one reply: all the Edit or Write calls it needs, in every file it needs, and nothing \
+else. You will not get another turn, so do not read, run or test anything first."""
+ASK_CHECK = """Do not change the code. Write one Python script that tells whether the task has been done, for running from the top of the \
+repository. Use only what the task text states: each example and each condition gets a plain assert with the value the task \
+requires, not the value the current code gives. The script must fail on the current code and pass once the task is done. No \
+test framework, no network, under 40 lines. Reply with the script in one ```python block and nothing else."""
+FORKED = """This change was chosen from several drafts and is in the repository now:
+
+{diff}
+
+{tests}
+{checks}
+
+Decide from the task text whether the change or the check is wrong. Correct the change if it is wrong or incomplete, then finish."""
 
 
 def emit(type_, **fields):
@@ -326,6 +348,132 @@ def find(path):
     return path
 
 
+def in_repo(path):
+    return isinstance(path, str) and os.path.abspath(find(path)).startswith(os.getcwd() + os.sep)
+
+
+def untracked():
+    return set(run("git ls-files -o --exclude-standard", 60)[1].split("\n")) - {""}
+
+
+def snapshot(paths):
+    out = {}
+    for p in paths:
+        try:
+            with open(p, "rb") as f:
+                out[p] = f.read()
+        except OSError:
+            out[p] = None
+    return out
+
+
+def restore(files):
+    for p, data in files.items():
+        if data is None:
+            if os.path.exists(p):
+                os.remove(p)
+        else:
+            os.makedirs(os.path.dirname(p) or ".", exist_ok=True)
+            with open(p, "wb") as f:
+                f.write(data)
+
+
+def draft(msg):
+    """The files one reply's Edit and Write calls would leave, as {path: bytes}, or None if a call fails. The tree is put back."""
+    edits = [(n, g) for _, n, g in calls_of(msg) if n in ("Edit", "Write") and isinstance(g, dict) and isinstance(g.get("file_path"), str)]
+    if not edits:
+        return None
+    paths = {g["file_path"] if n == "Write" else find(g["file_path"]) for n, g in edits}
+    before = snapshot(paths)
+    try:
+        for n, g in edits:
+            text, bad, _ = call(n, g, ["Edit", "Write"])
+            if bad:
+                return None
+        after = snapshot(paths)
+        broken = any(p.endswith(".py") and syntax(p, d.decode(errors="replace")) for p, d in after.items() if d is not None)
+        return None if broken or after == before else after
+    finally:
+        restore(before)
+
+
+def fork(messages, tools, patches, checks, budget, used, gate):
+    """Ask for complete changes and check scripts at once, run each change against each check, and leave the best one in the tree.
+
+    A check counts if it fails on the code as it was. Changes that pass the same checks form a group; the group with the most
+    replies times checks wins, as in CodeT (arXiv 2207.10397), because independent wrong answers rarely agree. Returns (settled,
+    message for the model, log): settled when the related tests pass and the change passes most of the checks that count.
+    """
+    def sample(text):
+        try:
+            return ask([*messages, {"role": "user", "content": text}], tools, budget, used)
+        except RuntimeError:
+            return None
+
+    t = time.time()
+    with ThreadPoolExecutor(patches + checks) as pool:
+        got = list(pool.map(sample, [ASK_CHANGE] * patches + [ASK_CHECK] * checks))
+    log = {"patches": patches, "checks": checks, "ask_s": round(time.time() - t, 1), "tokens": sum((g[2].get("completion_tokens", 0) for g in got if g))}
+    drafts, votes = {}, Counter()
+    for g in got[:patches]:
+        files = draft(g[0]) if g else None
+        if files:
+            key = tuple(sorted(files.items(), key=lambda x: x[0]))
+            drafts[key] = files
+            votes[key] += 1
+    scripts = [m[-1] for g in got[patches:] if g and (m := re.findall(r"```(?:python|py)?\n(.*?)```", g[0].get("content") or "", re.S))]
+    box, names, others = tempfile.mkdtemp(), [], untracked()
+    for i, text in enumerate(scripts):
+        names.append(os.path.join(box, f"check{i}.py"))
+        with open(names[-1], "w") as f:
+            f.write(text)
+
+    def passes(name):
+        code, out = run(f"PYTHONPATH=.:$PYTHONPATH timeout 20 python3 {name}", 25)
+        return code == 0, "\n".join(out.strip().splitlines()[-4:])[-500:]
+
+    with ThreadPoolExecutor(8) as pool:
+        names = [n for n, (ok, _) in zip(names, pool.map(passes, names)) if not ok]
+        rows = []
+        for key, files in drafts.items():
+            before = snapshot(files)
+            restore(files)
+            tests = True
+            if gate.command:
+                gate.check(None)
+                tests = gate.ok
+            res = dict(zip(names, pool.map(passes, names)))
+            rows.append({"files": files, "votes": votes[key], "tests": tests, "out": gate.out, "res": res,
+                         "good": frozenset(n for n in names if res[n][0]), "size": sum(len(d or b"") for d in files.values())})
+            restore(before)
+    log |= {"distinct": len(rows), "checks_that_count": len(names), "seconds": round(time.time() - t, 1),
+            "rows": [[w["votes"], w["tests"], len(w["good"])] for w in rows]}
+    if not rows:
+        return False, "", log
+    group = Counter()
+    for w in rows:
+        group[(w["tests"], w["good"])] += w["votes"]
+    for extra in untracked() - others:      # a check script may leave files behind
+        os.remove(extra)
+    best = max(rows, key=lambda w: (w["tests"], group[(w["tests"], w["good"])] * len(w["good"]), group[(w["tests"], w["good"])], w["votes"], -w["size"]))
+    restore(best["files"])
+    agree = group[(best["tests"], best["good"])]
+    decided = bool(gate.command) and not gate.soft      # the caller's own check needs no vote
+    settled = best["tests"] and (decided or (agree >= 2 and len(names) > 0 and 2 * len(best["good"]) > len(names)))
+    log |= {"agree": agree, "passed": len(best["good"]), "settled": settled}
+    if gate.command:
+        gate.ok, gate.out, gate.at = best["tests"], best["out"], tree()
+    failed = [n for n in names if n not in best["good"]][:2]
+    shown = []
+    for n in failed:
+        with open(n) as f:
+            shown.append(f"This check, written from the task text by another reply, fails on it:\n```python\n{f.read().strip()}\n```\n{best['res'][n][1]}")
+    say = FORKED.replace("{diff}", clip(change(), 8000)).replace(
+        "{tests}", "" if not gate.command else "The related tests pass." if best["tests"] else f"The tests fail on it:\n{best['out']}").replace(
+        "{checks}", "\n\n".join(shown) or "No check written from the task text fails on it.")
+    return settled, say, log
+
+
 def change():
     """The work so far as a diff, new files included."""
     run("git add -AN", 60)
@@ -338,6 +486,7 @@ def main():
     ap.add_argument("--tools", choices=TOOL_SETS, default="all")
     ap.add_argument("--task", default="", help="collect starting context for this task and add it to the prompt")
     ap.add_argument("--review", action="store_true", help="have the model compare its change with the task once")
+    ap.add_argument("--fork", default="", help="PATCHES:CHECKS, how many changes and check scripts to ask for at the first edit")
     ap.add_argument("prompt")
     a = ap.parse_args()
     plan, step = parse_thinking(a.thinking)
@@ -358,6 +507,7 @@ def main():
     misses, used, refused, last, reviewed = 0, 0, None, "", not a.review
     repeated, times, hard = None, 0, True
     seen, checks = start, 0
+    patches, scripts = (int(x) for x in a.fork.split(":")) if a.fork else (0, 0)
 
     for _ in range(MAX_STEPS):
         t = time.time()
@@ -372,6 +522,19 @@ def main():
             "usage": {"input": usage.get("prompt_tokens", 0) - cached, "cacheRead": cached, "output": usage.get("completion_tokens", 0)},
             "content": [{"type": "thinking", "thinking": reasoning(msg)}, {"type": "text", "text": text}]
             + [{"type": "toolCall", "id": i, "name": n, "arguments": g} for i, n, g in calls]})
+        if patches and any(n in ("Edit", "Write") and isinstance(g, dict) and in_repo(g.get("file_path")) for _, n, g in calls):
+            # the reply that wanted to edit is one draft's worth of opinion; ask for several, whole ones, from the same point
+            settled, say, log = fork(messages, tools, patches, scripts, plan, used, gate)
+            patches = 0
+            emit("fork", **log)
+            emit("message_end", message={"role": "assistant", "stopReason": "stop", "content": [], "usage": {"input": 0, "cacheRead": 0, "output": log["tokens"]}})
+            if settled:
+                return finish("Changed " + ", ".join(run("git diff --name-only HEAD", 60)[1].split()) + ": the draft most replies and checks agreed on.",
+                              "", "pass" if not gate.soft and gate.command else "none")
+            if say:
+                messages.append({"role": "user", "content": say})
+                hard, seen = True, tree()
+                continue
         # only the fields the chat template reads; the thinking stays in the history, as NVIDIA serves it
         keep = {"role": "assistant", "content": text}
         if reasoning(msg):  # vLLM reads the first name, the model's template the second

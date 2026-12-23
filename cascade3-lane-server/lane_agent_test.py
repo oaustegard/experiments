@@ -7,6 +7,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
+import lane_agent
 import lanes
 
 HERE = Path(__file__).resolve().parent
@@ -22,9 +23,9 @@ def reply(cmd=None, text="", thought="t", tool="Bash", finish=None, **args):
             "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15}}
 
 
-def drive(tmp_path, script, gate="", args=(), files=None):
+def drive(tmp_path, script, gate="", args=(), files=None, drafts=None, forked=None):
     """Run the agent in a fresh repository; returns (summary of its events, the requests it sent, the repository)."""
-    bodies = []
+    bodies, forked = [], [] if forked is None else forked
 
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):
@@ -32,7 +33,13 @@ def drive(tmp_path, script, gate="", args=(), files=None):
 
         def do_POST(self):
             bodies.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
-            out = json.dumps(script[min(len(bodies), len(script)) - 1]).encode()
+            asked = bodies[-1]["messages"][-1]["content"]
+            kind = next((k for k, text in (("changes", lane_agent.ASK_CHANGE), ("checks", lane_agent.ASK_CHECK)) if asked == text), None)
+            if kind:        # a fork's requests arrive in any order
+                forked.append(bodies.pop())
+                out = json.dumps(drafts[kind].pop()).encode()
+            else:
+                out = json.dumps(script[min(len(bodies), len(script)) - 1]).encode()
             self.send_response(200)
             self.send_header("Content-Length", str(len(out)))
             self.end_headers()
@@ -199,3 +206,53 @@ def test_a_new_change_or_a_failing_check_restarts_the_count(tmp_path):
     (tmp_path / "b").mkdir()
     _, bodies, _ = drive(tmp_path / "b", [reply("echo a > y")] + [reply(f"echo {i}") for i in range(14)] + [reply("echo a > x")], gate="test -f x")
     assert len(bodies) > 15 and not any("steps since" in last(b) for b in bodies[:16])
+
+
+def script(text):
+    return reply(text=f"```python\n{text}\n```")
+
+
+PATH = "import sys; sys.path.insert(0, '.')\nfrom pkg.calc import add\n"
+RIGHT = script(PATH + "assert add(1, 2) == 3")
+ALSO_RIGHT = script(PATH + "open('left.txt', 'w').write('x')\nassert add(2, 2) == 4")
+WRONG = script(PATH + "assert add(1, 2) == 5")
+USELESS = script(PATH + "assert add(9, 9) == 0")      # passes before the change, so it says nothing
+WORSE = reply(tool="Edit", file_path="pkg/calc.py", old_string="a - b", new_string="a * b")
+BROKEN = reply(tool="Edit", file_path="pkg/calc.py", old_string="def other():\n    return 1", new_string="def other():\n    return 2")
+
+
+def test_a_fork_keeps_the_change_most_replies_and_checks_agree_on(tmp_path):
+    asked = []
+    s, bodies, repo = drive(tmp_path, [FIX], args=(*TASK, "--fork", "5:4"), files=CODE, forked=asked, drafts={
+        "changes": [WORSE, FIX, BROKEN, FIX, reply(text="I would edit add")], "checks": [RIGHT, WRONG, USELESS, ALSO_RIGHT]})
+    assert len(bodies) == 1 and len(asked) == 9 and "a + b" in (repo / "pkg/calc.py").read_text()
+    assert s["parsed"][0] == "none" and "pkg/calc.py" in s["parsed"][1] and s["usage"]["output"] == 5 + 9 * 5
+    assert not (repo / "left.txt").exists()
+    start = bodies[0]["messages"]
+    assert all(b["messages"][:-1] == start and b["tools"] == bodies[0]["tools"] for b in asked), "they share the cached prompt"
+
+
+def test_a_fork_without_agreement_hands_the_best_draft_and_the_failing_check_to_the_lane(tmp_path):
+    s, bodies, repo = drive(tmp_path, [WORSE, FIX, reply(text="fixed")], args=(*TASK, "--fork", "2:1"), files=CODE,
+                            drafts={"changes": [WORSE, BROKEN], "checks": [RIGHT]})
+    said = bodies[1]["messages"][-1]
+    assert said["role"] == "user" and "a * b" in said["content"] and "assert add(1, 2) == 3" in said["content"]
+    assert "return 1" in (repo / "pkg/calc.py").read_text()
+
+
+def test_a_fork_with_no_usable_draft_goes_on_as_before(tmp_path):
+    _, bodies, repo = drive(tmp_path, [FIX, reply(text="done")], args=(*TASK, "--fork", "1:1"), files=CODE,
+                            drafts={"changes": [reply(text="no")], "checks": [reply(text="no")]})
+    assert len(bodies) == 2 and "a + b" in (repo / "pkg/calc.py").read_text()
+
+
+def test_the_callers_check_settles_a_fork_by_itself(tmp_path):
+    s, bodies, _ = drive(tmp_path, [FIX], gate="grep -q 'a + b' pkg/calc.py", args=(*TASK, "--fork", "2:0"), files=CODE,
+                         drafts={"changes": [WORSE, FIX], "checks": []})
+    assert len(bodies) == 1 and s["parsed"][0] == "pass"
+
+
+def test_a_scratch_file_does_not_start_the_fork(tmp_path):
+    scratch = reply(tool="Write", file_path=str(tmp_path / "scratch.py"), content="1")
+    _, bodies, _ = drive(tmp_path, [scratch, reply(SUBMIT)], args=("--fork", "2:2"))
+    assert len(bodies) == 2
