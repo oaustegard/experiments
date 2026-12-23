@@ -298,12 +298,13 @@ def deck(z, step):
     D = np.diff(np.eye(n), 2, axis=0); D = D.T @ D * (45 / step) ** 4 * .02; q = np.linspace(np.median(z[:3]), np.median(z[-3:]), n) if n < 8 else ni.median_filter(z, 7, mode="nearest")
     for _ in range(40): r = z - q; q = np.linalg.solve(np.diag(1 / np.maximum(np.abs(r), .05) ** 1.4 * .05 ** .4 + 1e-6) + D * .05, z / np.maximum(np.abs(r), .05) ** 1.4 * .05 ** .4 + 1e-6 * z)
     return q
-def span(c, k):
-    """A bridge deck of width k along the line c at the height of the surface model: points every 4 m, and the ground below them."""
+def span(c, k, meet=False):
+    """A bridge deck of width k along the line c at the height of the surface model: points every 4 m, and the ground below them. With `meet` the whole deck is tilted so that both ends lie on the ground."""
     p = resample(c, 4); d = np.gradient(p, axis=0); n = np.column_stack([-d[:, 1], d[:, 0]]) / np.maximum(np.linalg.norm(d, axis=1), 1e-6)[:, None]; W = (int(p[:, 0].min()) - 12, int(p[:, 1].min()) - 12, int(p[:, 0].max()) + 13, int(p[:, 1].max()) + 13)
     g = grid.Grid(fill(raw("dtm", W)), W, 1).at(*p.T); D = grid.Grid(surface(W), W, .5); z = np.percentile(np.stack([D.at(*(p + n * o).T) for o in np.linspace(-k * .3, k * .3, 7)]), 25, axis=0)
     # both ends lie on the ground beside the bridge
     if len(z) > 3: z[0], z[-1] = np.clip(z[0], g[0] - .3, g[0] + 1.5), np.clip(z[-1], g[-1] - .3, g[-1] + 1.5)
+    if meet: q = deck(z, 4)[1:-1]; q = np.r_[q[0], q, q[-1]]; z = q + np.linspace(g[0] - q[0], g[-1] - q[-1], len(q)); return np.column_stack([p, z, np.minimum(g, z)])
     return np.column_stack([p, np.maximum(deck(z, 4), g + .02), g])
 def bridges(w):
     """Bridge decks at the height of the surface model. A bridge belongs to the block its middle is in."""
@@ -311,7 +312,7 @@ def bridges(w):
     for t, c in hits("bridge", b):
         g = LineString(c)
         if not b.contains(g.interpolate(.5, normalized=True)) or g.length < 6: continue
-        k = width(t) or 3.5; q = span(c, k); z = road.deck(q[:, :2], 1.) if t.get("highway") in ORDER else np.full(len(q), np.nan); q[:, 2] = np.where(np.isfinite(z), z, q[:, 2]); out.append(dict(w=round(float(k + 1.2), 1), k=t.get("highway", "rail"), p=np.round(q[:, :3], 2).tolist(), g=np.round(q[:, 3], 1).tolist()))
+        k = width(t) or 3.5; q = span(c, k, "meet" in t); z = road.deck(q[:, :2], 1.) if t.get("highway") in ORDER else np.full(len(q), np.nan); q[:, 2] = np.where(np.isfinite(z), z, q[:, 2]); out.append(dict(w=round(float(k + 1.2), 1), k=t.get("highway", "rail"), p=np.round(q[:, :3], 2).tolist(), g=np.round(q[:, 3], 1).tolist()))
     return out + trestles(b)
 def trestles(b):
     """Railway bridges that the survey counts as ground: grade.py took them off the road below, and this puts a deck there."""

@@ -25,16 +25,18 @@ estimates those roofs from the lower heights measured inside each outline. Readi
 
    | Route | km | On a mapped road or path | Climbed on the page, m | Climb in the route file, m | Height steps over 25 cm |
    |---|---|---|---|---|---|
-   | FT2 | 52.4 | 99.8% | 476 | 412 | 1 |
-   | Goon | 43.8 | 99.7% | 413 | 380 | 1 |
-   | N2 | 83.3 | 99.7% | 982 | 938 | 2 |
+   | FT2 | 52.4 | 99.8% | 475 | 412 | 1 |
+   | Goon | 43.8 | 99.7% | 416 | 380 | 1 |
+   | N2 | 83.3 | 99.7% | 984 | 938 | 1 |
 
-   "Mapped road or path" counts streets, cycle paths and roads closed to cars. The other 0.2 to 0.3% of the distance crosses car parks and service roads. Before a ride starts, the page moves its line to the nearest road that runs the same way within 32 m, because route planners often draw along the sidewalk. No part of these three lines then lies on a sidewalk or a footpath. The climb on the page is 5 to 16% higher than in the route file, and which of the two is closer to the real road was not checked. A height step is a fault in the ground model that the rider sees as a bump: the wheels rise or drop by more than 25 cm within 1/25 of a second. The largest is 47 cm, on N2 at the end of a bridge.
+   "Mapped road or path" counts streets, cycle paths and roads closed to cars. The other 0.2 to 0.3% of the distance crosses car parks and service roads. Before a ride starts, the page moves its line to the nearest road that runs the same way within 32 m, because route planners often draw along the sidewalk. No part of these three lines then lies on a sidewalk or a footpath. The climb on the page is 5 to 16% higher than in the route file, and which of the two is closer to the real road was not checked. A height step is a fault in the ground model that the rider sees as a bump: the wheels rise or drop by more than 25 cm within 1/25 of a second. The largest is about 30 cm.
 
 3. **Turns** (Round 2, `results/rides.json`). `js/streets.js` finds the turns of a route from its bends and the street names before and after each one: 27 on FT2, 25 on Goon and 35 on N2. <!-- @evidence[[results/rides.json#rides]] --> Every one has a sign on the far side of the junction, facing the rider, and 80 of the 87 have another up to 90 m before it. The other 7 follow the start or the previous turn too closely for one. Whether the lists match the turns a rider would name was not checked.
 
-4. **Roads under bridges** (Round 1, `pipeline/grade.py`). The federal ground survey counts some railway bridges as ground. Taken as it is, it makes Beach Drive climb 15 m where the road passes under the railway. `pipeline/grade.py` finds such rises, keeps the road level and
+4. **Bridges** (Rounds 1 and 2, `pipeline/grade.py`). The federal ground survey counts some railway bridges as ground. Taken as it is, it makes Beach Drive climb 15 m where the road passes under the railway. `pipeline/grade.py` finds such rises, keeps the road level and
 puts a railway deck above it. A road below a motorway bridge keeps its own level too.
+
+   The map can also draw a bridge shorter than it is, and the road then dips down the embankment at both ends. `SHORT` in `pipeline/mapdata.py` lists such bridges with the missing metres. It has one so far, Grosvenor Lane over the I-270 spur, and the other bridges were not checked for this.
 
 5. **House heights** (Round 1, `pipeline/roofs.py`). Trees over a house hide its roof from the laser, so `pipeline/roofs.py` estimates such roofs from the lower heights inside the outline. A house under 400 m² that comes out more than 12 m tall is probably wrong. With this rule 1.6% of them do in 22 blocks around Potomac, against 10.8% without it in 25 blocks of the same area. Some houses are still too tall.
 

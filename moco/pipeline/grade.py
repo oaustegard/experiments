@@ -56,7 +56,7 @@ def build():
     for p, w in zip(piece, way):
         if isb[w]: decks.setdefault(w, []).append(p)
     for w, P in decks.items():
-        c = R[w][1]; q = cells.span(c, width(R[w][0])); s = LineString(q[:, :2])
+        c = R[w][1]; q = cells.span(c, width(R[w][0]), "meet" in R[w][0]); s = LineString(q[:, :2])
         for p in P: z0[p] = np.interp(shapely.line_locate_point(s, shapely.points(X[p])), np.r_[0, np.cumsum(np.hypot(*np.diff(q[:, :2], axis=0).T))], q[:, 2]); pin[p] = True
     ok = np.isfinite(z0); z0[~ok] = 0; E = np.array(E); f = ok[E].all(1); E = E[f]; A = sparse.coo_matrix((np.ones(2 * len(E)), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), (n, n)).tocsr(); A.data[:] = 1; deg = np.asarray(A.sum(1)).ravel()
     # the survey counts some bridges as ground, so a road below one climbs it: a sudden rise within 60 m that ends as suddenly is taken off

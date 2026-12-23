@@ -65,6 +65,18 @@ def roads():
             if t.get("lanes"): n += 1
             road.append((t, c))
     print(len(road), "road pieces,", n, "with a lane count,", len(rail), "of rail", flush=True); return road, rail
+# Bridges that the map draws too short: a place on the deck, and the metres missing at the west and the east end. Their decks are also tilted to meet the road at both ends (cells.py span)
+SHORT = [(12639, -3602, 22, 16)]      # Grosvenor Lane over the I-270 spur
+def longer(R):
+    R = list(R)
+    for x, y, west, east in SHORT:
+        near = lambda q, f: min((k for k, (t, c) in enumerate(R) if f(t)), key=lambda k: LineString(R[k][1]).distance(shapely.Point(q))); b = near((x, y), lambda t: t.get("bridge") and t.get("highway") in WID and t.get("name")); t, c = R[b]; c = c if c[0, 0] < c[-1, 0] else c[::-1]; add = []
+        for end, m in ((c[0], west), (c[-1], east)):
+            k = near(end, lambda q: q.get("name") == t["name"] and not q.get("bridge")); u, l = R[k]; flip = np.hypot(*(l[0] - end)) > np.hypot(*(l[-1] - end)); l = LineString(l[::-1] if flip else l)
+            if l.length < m + 1 or l.distance(shapely.Point(end)) > .1: raise SystemExit(f"the road beside the bridge at {x}, {y} is not as expected")
+            add.append(np.asarray(shapely.ops.substring(l, 0, m).coords)[1:]); rest = np.asarray(shapely.ops.substring(l, m, l.length).coords); R[k] = (u, rest[::-1] if flip else rest)
+        one = np.vstack([add[0][::-1], c, add[1]]); R[b] = ({**t, "meet": 1}, one if R[b][1][0, 0] < R[b][1][-1, 0] else one[::-1])
+    return R
 def joined(B):
     """Pieces of one bridge that follow each other become one line, so that its deck has no steps."""
     by = {}; out = []
@@ -75,7 +87,7 @@ def joined(B):
 def tags(r): return {k: v for k, v in r["source_tags"]} if val(r.get("source_tags")) else {}
 def read():
     t0 = time.time(); F = {}; say = lambda *a: print(*a, f"{time.time() - t0:.0f}s", flush=True)
-    F["road"], F["rail"] = roads(); F["bridge"] = joined([(t, c) for t, c in F["road"] + F["rail"] if t.get("bridge") and not t.get("tunnel")]); F["road"] = daylight(F["road"])
+    F["road"], F["rail"] = roads(); F["road"] = longer(F["road"]); F["bridge"] = joined([(t, c) for t, c in F["road"] + F["rail"] if t.get("bridge") and not t.get("tunnel")]); F["road"] = daylight(F["road"])
     R, G = table("building", ["id", "names", "sources", "level", "height", "is_underground", "num_floors", "class", "subtype", "roof_shape", "roof_color", "facade_color"]); F["bld"] = []
     for r, g in zip(R, G):
         if r["is_underground"] is True or val(r["level"]) and r["level"] < 0: continue
