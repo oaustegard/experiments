@@ -33,6 +33,23 @@ but the caller's text was over half as long as the module.
 The server runs `lane_agent.py`, an agent whose one tool is a bash shell, on QubridAI's int4 (W4A16)
 copy of the model with 8 lanes at once.
 
+## Twenty fresh bugs in four languages (2026-12-23)
+
+Twenty recent upstream fixes, drawn at random from 14 projects (6 Python, 6 Go, 5 JavaScript, 3 Rust), none used in tuning.
+A patch is right when the upstream tests pass and the wider suite has no new failure. One attempt each.
+
+| | Cascade-3, 16 lanes | Haiku 5.5 low | Haiku 5.5 medium |
+|---|---|---|---|
+| Right | 17 of 20 <!-- @evidence[[results/fresh_bugs_2026_12_23.json#cascade_right]] --> | 19 <!-- @evidence[[results/fresh_bugs_2026_12_23.json#haiku_low_right]] --> | 20 <!-- @evidence[[results/fresh_bugs_2026_12_23.json#haiku_medium_right]] --> |
+| Median seconds | 275 | 28 | 36.5 |
+| Cents per bug | about 5 (no start-up or idle) | 0.35 | 0.52 |
+
+Cascade missed one Go, one JavaScript and one Rust bug. Two lanes ran into the 20-minute limit, one with a patch that does
+not compile and one that had only written scratch tests; the third handled everything but an array that contains itself.
+A first attempt on an outdated server is not counted; it led to one change in the agent (a file rewritten by a build is
+not a finished change), seen on one of these bugs. One Haiku patch counts as right after removing a scratch test that the
+sandbox kept it from deleting.
+
 ## Tuning on 21 bugs (2026-12-23)
 
 The rebuilt agent, with thinking capped at 1,024 tokens for the first reply and after a failure and 512 otherwise, ran on

@@ -1,0 +1,511 @@
+{
+ "date": "2026-12-23",
+ "note": "haiku medium go-humanize: right after removing a scratch test the sandbox kept it from deleting",
+ "cascade_right": 17,
+ "haiku_low_right": 19,
+ "haiku_medium_right": 20,
+ "of": 20,
+ "cascade_tokens": 305511,
+ "bugs": [
+  {
+   "id": "tomlkit-f91f20",
+   "lang": "py",
+   "url": "https://github.com/python-poetry/tomlkit",
+   "start": "543fcef39c6aceb4f5ebca15ec0def00d5568386",
+   "fix": "f91f20ca955cb526b154cc58fb937c4be68a2bc1",
+   "report": "In tomlkit/container.py, tomlkit.parse rejects a valid document. '[a]\\nb.c = 1\\nb.d = 2\\n\\n[x]\\ny = 1\\n\\n[a.b.e]\\nf = 3\\n' raises an error about a duplicate or redefined table; it should parse to {'a': {'b': {'c': 1, 'd': 2, 'e': {'f': 3}}}, 'x': {'y': 1}} and as_string() should return the original text. With only one dotted key (without the line b.d = 2) it already works. Documents that really define a table or key twice must still be rejected.",
+   "cascade": {
+    "right": true,
+    "seconds": 162,
+    "timed_out": false
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 35,
+     "usd": 0.005689765
+    },
+    "medium": {
+     "right": true,
+     "seconds": 57,
+     "usd": 0.011611019999999998
+    }
+   }
+  },
+  {
+   "id": "more-itertools-af341a",
+   "lang": "py",
+   "url": "https://github.com/more-itertools/more-itertools",
+   "start": "4aeb4338ae1407d8da9723e86da99efeb446f719",
+   "fix": "af341af7fd98bd77246930eed7260ee64f83201e",
+   "report": "In more_itertools/more.py, replace() goes wrong for an empty iterable when window_size is greater than 1. list(replace([], lambda *a: False, [9], window_size=2)) returns [None], and the predicate is called with a None that was never in the input. For an empty iterable the result must be empty for every window_size, whatever the predicate returns, and the predicate must not be called.",
+   "cascade": {
+    "right": true,
+    "seconds": 298,
+    "timed_out": false
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 11,
+     "usd": 0.0020279549999999997
+    },
+    "medium": {
+     "right": true,
+     "seconds": 10,
+     "usd": 0.00147496
+    }
+   }
+  },
+  {
+   "id": "tomlkit-096148",
+   "lang": "py",
+   "url": "https://github.com/python-poetry/tomlkit",
+   "start": "5fe4329fee7943d2376104e5977f3e3baa6d6abd",
+   "fix": "096148f8947adbfbae7b36bce356a3da7fc1dbf1",
+   "report": "In tomlkit/items.py, a carriage return that is not followed by a line feed is written raw into multiline strings, which is invalid TOML. tomlkit.string('My\\rString', multiline=True).as_string() should give the triple-quoted string with the carriage return escaped as a backslash and the letter r. A \\r\\n line ending must stay as it is, unescaped. A multiline literal string (multiline=True, literal=True) cannot escape anything, so a value with a lone carriage return, such as 'My\\rString' or 'My\\r\\nMy\\rString', must raise InvalidStringError there, while \\r\\n stays allowed.",
+   "cascade": {
+    "right": true,
+    "seconds": 452,
+    "timed_out": false
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 20,
+     "usd": 0.003199155
+    },
+    "medium": {
+     "right": true,
+     "seconds": 29,
+     "usd": 0.00518308
+    }
+   }
+  },
+  {
+   "id": "markdown-it-py-690131",
+   "lang": "py",
+   "url": "https://github.com/executablebooks/markdown-it-py",
+   "start": "f252b007263fa6aa3a86f220a2d8d1f843450ca1",
+   "fix": "6901312f089ab56ab9d9cfa2459aec1677f626bf",
+   "report": "In markdown_it/rules_block/fence.py, an unclosed code fence inside a block quote loses its last line when that line is blank and the text has no final newline. MarkdownIt('commonmark').parse('> ```\\n>  ') should give a fence token with map [0, 2] and content ' ', but the last line is missing from both. For '> ~~~\\n> a\\n>  ' it should be map [0, 3] and content 'a\\n '. The same holds for nested quotes and for quotes in lists. A fence that is closed, and an unquoted whitespace-only last line, must behave as now.",
+   "cascade": {
+    "right": true,
+    "seconds": 725,
+    "timed_out": false
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 37,
+     "usd": 0.005936015
+    },
+    "medium": {
+     "right": true,
+     "seconds": 39,
+     "usd": 0.005756135000000001
+    }
+   }
+  },
+  {
+   "id": "markdown-it-py-8ef7b5",
+   "lang": "py",
+   "url": "https://github.com/executablebooks/markdown-it-py",
+   "start": "d1887045fed6e9e24968ccd0fb7acbb6ea4304da",
+   "fix": "8ef7b5a729085c37ce956b822ae69434a399d2ad",
+   "report": "In markdown_it/rules_inline/autolink.py, an autolink is accepted when its destination ends in a newline. MarkdownIt('commonmark').renderInline('<http://example.com\\n>') makes a link; it should return '&lt;http://example.com\\n&gt;'. The same is true for e-mail addresses: '<a@example.com\\n>' should return '&lt;a@example.com\\n&gt;'. Valid autolinks must keep working.",
+   "cascade": {
+    "right": true,
+    "seconds": 207,
+    "timed_out": false
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 13,
+     "usd": 0.00167572
+    },
+    "medium": {
+     "right": true,
+     "seconds": 11,
+     "usd": 0.0012236299999999999
+    }
+   }
+  },
+  {
+   "id": "pygments-409514",
+   "lang": "py",
+   "url": "https://github.com/pygments/pygments",
+   "start": "a33b28f4dc5c7e9abe1f62e888ad500c48dc81a1",
+   "fix": "4095143fc88d5833b4a8b9059253c66a7f15198c",
+   "report": "In pygments/lexers/tnt.py, TNTLexer loops forever on malformed input that has no trailing newline. list(TNTLexer(ensurenl=False).get_tokens('a')) never ends; the same goes for 'S', '(' and \"a'\". It should end, and the token values joined together must equal the input.",
+   "cascade": {
+    "right": true,
+    "seconds": 254,
+    "timed_out": false
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 10,
+     "usd": 0.00191106
+    },
+    "medium": {
+     "right": true,
+     "seconds": 186,
+     "usd": 0.003980475000000001
+    }
+   }
+  },
+  {
+   "id": "markdown-23cd35",
+   "lang": "go",
+   "url": "https://github.com/gomarkdown/markdown",
+   "start": "78fd43063199052605481efd2fd0b12ea2810cc0",
+   "fix": "23cd359f5cbf61a6452bc6c5a3bebe0fbbccfd8e",
+   "report": "In parser/inline.go, with the SuperSubscript extension an opening ^ or ~ that has no closing one is still turned into a tag. '# x^2' renders a superscript and should render <h1>x^2</h1>; 'a^' loses the caret and should render <p>a^</p>; 'H~2O' should render <p>H~2O</p>; '[x^2](u)' should keep x^2 as the plain link text. '2^10^' and 'H~2~O' must still work.",
+   "cascade": {
+    "right": true,
+    "seconds": 229,
+    "timed_out": false
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 26,
+     "usd": 0.00289262
+    },
+    "medium": {
+     "right": true,
+     "seconds": 34,
+     "usd": 0.0034011050000000006
+    }
+   }
+  },
+  {
+   "id": "pflag-a044bc",
+   "lang": "go",
+   "url": "https://github.com/spf13/pflag",
+   "start": "c966cfef47379dcb01e7929504d66d94b540945b",
+   "fix": "a044bc737c0eada3567ce022cfdba548aacc0794",
+   "report": "In ipmask.go, ParseIPv4Mask accepts IPv6 addresses. ParseIPv4Mask(\"2001:db8::1\") and ParseIPv4Mask(\"::\") return a mask made of the last four bytes; they should return nil, so that setting an IPMask flag to such a value is an error and leaves the flag unchanged. \"255.255.255.0\", \"ffffff00\" and \"::ffff:255.255.255.0\" must still give 255.255.255.0.",
+   "cascade": {
+    "right": true,
+    "seconds": 130,
+    "timed_out": false
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 29,
+     "usd": 0.002320995
+    },
+    "medium": {
+     "right": true,
+     "seconds": 34,
+     "usd": 0.002822705
+    }
+   }
+  },
+  {
+   "id": "go-humanize-1b1d99",
+   "lang": "go",
+   "url": "https://github.com/dustin/go-humanize",
+   "start": "71f653b2f435ca3898cffe7097697aa59227a87e",
+   "fix": "1b1d99a68861dff795f33e1e86eba4ef2b12602e",
+   "report": "In si.go, ComputeSI returns wrong numbers outside the range of SI prefixes (10^-30 to 10^30). ComputeSI(9.1093837015e-31) returns (910.938, \"\"), which loses the magnitude; it should return (0.91093837015, \"q\"). ComputeSI(1e34) should return (10000, \"Q\") and ComputeSI(1e-45) should return (1e-15, \"q\"). Beyond the smallest or largest prefix, that prefix must be used and the value must carry the rest, so value times prefix always equals the input, for negative numbers and up to math.MaxFloat64.",
+   "cascade": {
+    "right": true,
+    "seconds": 109,
+    "timed_out": false
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 9,
+     "usd": 0.001551135
+    },
+    "medium": {
+     "right": true,
+     "seconds": 22,
+     "usd": 0.0021194750000000004
+    }
+   }
+  },
+  {
+   "id": "pflag-9a98e1",
+   "lang": "go",
+   "url": "https://github.com/spf13/pflag",
+   "start": "f8a990678a6d44385313e9b19e40737f889f9b14",
+   "fix": "9a98e1e7b0df6f5087e8b2b695a1f2766f85664d",
+   "report": "In flag.go, SetInterspersed(false) together with ParseErrorsAllowlist.UnknownFlagsHandling = PassUnknownFlagToArgs keeps parsing after an unknown flag. With a bool flag --known (-k), Parse([\"--unknown\", \"--known\"]) sets known; it should leave it false and Args() should be [\"--unknown\", \"--known\"]. When not interspersed, parsing must stop at the first unknown flag and pass it and everything after it on unchanged. That includes shorthand clusters: [\"-uk\", \"--known\"] should give Args() [\"-uk\", \"--known\"] with known false, and [\"-ku\", \"--after\"] should set known and give Args() [\"-u\", \"--after\"]. The same applies to ParseAll. Interspersed parsing must not change.",
+   "cascade": {
+    "right": false,
+    "seconds": 1200,
+    "timed_out": true
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 58,
+     "usd": 0.0058217699999999995
+    },
+    "medium": {
+     "right": true,
+     "seconds": 56,
+     "usd": 0.005382110000000001
+    }
+   }
+  },
+  {
+   "id": "decimal-4ce352",
+   "lang": "go",
+   "url": "https://github.com/shopspring/decimal",
+   "start": "540b9153592dd656f22f0135f8b8b479d21fab72",
+   "fix": "4ce352fe1580995cb2664a16f78600b661453ffb",
+   "report": "In decimal.go, QuoRem and DivRound do not detect overflow when the precision is math.MinInt32. New(1, math.MinInt32).QuoRem(New(1, 0), math.MinInt32) does not panic; it should panic like the other overflows in QuoRem, and so should DivRound with these arguments. A precision of math.MinInt32+1 must keep working: New(1, math.MaxInt32).QuoRem(New(1, 0), math.MinInt32+1) has the quotient New(1, math.MaxInt32).",
+   "cascade": {
+    "right": true,
+    "seconds": 437,
+    "timed_out": false
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 45,
+     "usd": 0.0025804549999999997
+    },
+    "medium": {
+     "right": true,
+     "seconds": 16,
+     "usd": 0.00265957
+    }
+   }
+  },
+  {
+   "id": "chi-843cbe",
+   "lang": "go",
+   "url": "https://github.com/go-chi/chi",
+   "start": "0dcaf76138c83279bb7f656c55392001526f936c",
+   "fix": "843cbef288a6b5a0c38e68591e67e0376e2a85bd",
+   "report": "In middleware/compress.go, the compressor compares content types too literally. A response with Content-Type \"Text/HTML\" or \"text/html ; charset=utf-8\" is not compressed although text/html is a compressible type. Content types are case-insensitive and may have spaces around them. The types given to NewCompressor need the same treatment: \" Text/HTML \" and \"TEXT/*\" must both match text/html, and an empty or blank type in that list must be ignored. The panic message for an unsupported wildcard pattern must still show the pattern as the caller wrote it.",
+   "cascade": {
+    "right": true,
+    "seconds": 205,
+    "timed_out": false
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 58,
+     "usd": 0.00205938
+    },
+    "medium": {
+     "right": true,
+     "seconds": 64,
+     "usd": 0.0030887450000000004
+    }
+   }
+  },
+  {
+   "id": "acorn-ac794b",
+   "lang": "js",
+   "url": "https://github.com/acornjs/acorn",
+   "start": "b119e6def870d9046c896e77904580c1d3a02bf2",
+   "fix": "ac794b1532dcc5031adb49c44bd5214a61ef8eb5",
+   "report": "In acorn/src/statement.js, a class expression may be named eval or arguments, which is a syntax error in JavaScript because class code is strict. acorn.parse('(class arguments {})', {ecmaVersion: 6}) succeeds; it should raise 'Binding arguments in strict mode (1:7)', and '(class eval {})' should raise 'Binding eval in strict mode (1:7)'. Class declarations already do this. Naming a class expression like a variable that already exists must stay allowed.",
+   "cascade": {
+    "right": true,
+    "seconds": 228,
+    "timed_out": false
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 26,
+     "usd": 0.00413823
+    },
+    "medium": {
+     "right": true,
+     "seconds": 25,
+     "usd": 0.004127775
+    }
+   }
+  },
+  {
+   "id": "qs-2c7a29",
+   "lang": "js",
+   "url": "https://github.com/ljharb/qs",
+   "start": "70e13c84bb9a2ae35223805a76a3b45a5fa68991",
+   "fix": "2c7a2903ea09f2ae83bfbea7375bec159c8930f9",
+   "report": "In lib/stringify.js, with arrayFormat 'comma' a Date inside a nested array is not serialized with serializeDate. qs.stringify({ a: [[new Date(0)], 'x'] }, { arrayFormat: 'comma', encode: false }) gives the date as locale text; it should be 'a=1970-01-01T00:00:00.000Z,x'. This must work at any depth and with a custom serializeDate, and must not change the input. An array that contains itself must still join as empty at that point: for c = [new Date(0)] with c pushed onto itself, { a: c } should give 'a=1970-01-01T00:00:00.000Z,1970-01-01T00:00:00.000Z,'. Nested arrays without dates must give the same output as now.",
+   "cascade": {
+    "right": false,
+    "seconds": 778,
+    "timed_out": false
+   },
+   "haiku": {
+    "low": {
+     "right": false,
+     "seconds": 28,
+     "usd": 0.00442928
+    },
+    "medium": {
+     "right": true,
+     "seconds": 167,
+     "usd": 0.014974395
+    }
+   }
+  },
+  {
+   "id": "qs-8cb979",
+   "lang": "js",
+   "url": "https://github.com/ljharb/qs",
+   "start": "3a14373ab7df065d78930bfdb429e52fef5c8a3a",
+   "fix": "8cb979f6de6de16fb5703b50b3dfc9e14b1dacac",
+   "report": "In lib/stringify.js, the charsetSentinel option ignores the delimiter option. qs.stringify({ a: 1, b: 2 }, { charsetSentinel: true, delimiter: ';' }) returns 'utf8=%E2%9C%93&a=1;b=2'; it should return 'utf8=%E2%9C%93;a=1;b=2'. The same goes for charset 'iso-8859-1'.",
+   "cascade": {
+    "right": true,
+    "seconds": 101,
+    "timed_out": false
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 89,
+     "usd": 0.002139165
+    },
+    "medium": {
+     "right": true,
+     "seconds": 84,
+     "usd": 0.0018428049999999999
+    }
+   }
+  },
+  {
+   "id": "mathjs-f1135b",
+   "lang": "js",
+   "url": "https://github.com/josdejong/mathjs",
+   "start": "20784452aa607b065461d07b0a20a2a4a617891b",
+   "fix": "f1135be4ff1c077da02f23c07df8b16fbdfd2bdc",
+   "report": "In src/utils/collection.js (reduce) and src/function/matrix/mapSlices.js, reducing a one-dimensional Matrix along dimension 0 throws 'TypeError: Unsupported type of data (number)'. math.max(math.matrix([2, 6, 4]), 0) should return 6, as math.max([2, 6, 4], 0) does for an Array. The same goes for min, mean, sum, variance, std and mapSlices. When the callback given to mapSlices returns an array, as with math.sort, the result must still be a Matrix.",
+   "cascade": {
+    "right": true,
+    "seconds": 312,
+    "timed_out": false
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 16,
+     "usd": 0.0028108100000000004
+    },
+    "medium": {
+     "right": true,
+     "seconds": 12,
+     "usd": 0.0021704600000000004
+    }
+   }
+  },
+  {
+   "id": "mathjs-4f5d04",
+   "lang": "js",
+   "url": "https://github.com/josdejong/mathjs",
+   "start": "f8887ed3fa67897cae0f5f85bb3e39572df3927c",
+   "fix": "4f5d049e8d6790d6774acbf73e774c19f5e20db7",
+   "report": "In src/type/unit/Unit.js, the acre has a rounded value, so it does not equal its definition of exactly 4840 square yards. new Unit(1, 'acre').equals(new Unit(4840, 'sqyd')) returns false, and so does the comparison with 43560 sqft; both should return true.",
+   "cascade": {
+    "right": true,
+    "seconds": 183,
+    "timed_out": false
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 12,
+     "usd": 0.0015637800000000003
+    },
+    "medium": {
+     "right": true,
+     "seconds": 14,
+     "usd": 0.010274295
+    }
+   }
+  },
+  {
+   "id": "minijinja-6b14db",
+   "lang": "rs",
+   "url": "https://github.com/mitsuhiko/minijinja",
+   "start": "2f4b47866bb1702b112c4af94c00e68fdca4a4eb",
+   "fix": "6b14dbb3ffca28b31081c4a9f9ba98c22b98bdd3",
+   "report": "In minijinja/src/value/ops.rs, dividing by zero in a template gives inf or NaN. {{ 1 / 0 }}, {{ -1 / 0 }}, {{ 0 / 0 }} and {{ 10.0 / 0.0 }} should fail with an InvalidOperation error like other failed calculations ('unable to calculate 1 / 0'), as in Jinja2. The existing snapshot for float_div_by_zero.txt expects inf and has to change with this.",
+   "cascade": {
+    "right": true,
+    "seconds": 369,
+    "timed_out": false
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 100,
+     "usd": 0.005085275
+    },
+    "medium": {
+     "right": true,
+     "seconds": 109,
+     "usd": 0.004570895
+    }
+   }
+  },
+  {
+   "id": "itertools-6e45d5",
+   "lang": "rs",
+   "url": "https://github.com/rust-itertools/itertools",
+   "start": "e800c65c16b5c25fcb2d309a067261a79c955c29",
+   "fix": "6e45d516d0ac403c616e5a7639c52529778611e1",
+   "report": "In src/flatten_ok.rs, FlattenOk gives items in the wrong order when its source iterator is not fused, that is, when the source returns None and later returns more items. Like the standard library's flatten, flatten_ok() must treat the first None from the source, from either end, as the end of the source, and then only finish the inner iterators it has already opened at the front and the back. next, next_back, fold and rfold must agree with each other, also after switching direction.",
+   "cascade": {
+    "right": false,
+    "seconds": 1200,
+    "timed_out": true
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 28,
+     "usd": 0.005333465
+    },
+    "medium": {
+     "right": true,
+     "seconds": 75,
+     "usd": 0.00415711
+    }
+   }
+  },
+  {
+   "id": "minijinja-eaeb37",
+   "lang": "rs",
+   "url": "https://github.com/mitsuhiko/minijinja",
+   "start": "4b05f6b47a0305723eade101eaaa81d0dc799aef",
+   "fix": "eaeb376229f71b709616de174e3525f225d21852",
+   "report": "In minijinja/src/formatting.rs, the format filter panics for a large precision: '%.65536f' | format(1.0) panics inside Rust's formatting code, which supports precisions only up to 65535. It should return the number with 65536 digits after the point (65538 characters, padded with zeros). The other float formats (e, g and %) must not panic at such precisions either.",
+   "cascade": {
+    "right": true,
+    "seconds": 621,
+    "timed_out": false
+   },
+   "haiku": {
+    "low": {
+     "right": true,
+     "seconds": 62,
+     "usd": 0.0072677900000000005
+    },
+    "medium": {
+     "right": true,
+     "seconds": 93,
+     "usd": 0.013293635000000002
+    }
+   }
+  }
+ ]
+}
