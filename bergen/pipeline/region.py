@@ -12,12 +12,13 @@ from common import *
 
 C = 2000
 # The detailed squares, which the cells leave out. Flatøy's also takes in the hill Håøy and the south end of the bridge.
-HERO = dict(bergen=[(-1500, -1700, 1700, 1500)], flatoy=[(-3300, 13960, -100, 17160), (-4060, 16620, -2540, 17560), (-1760, 13700, -1350, 13960)])
+HERO = dict(bergen=[(-1500, -1700, 1700, 1500)], flatoy=[(-3300, 13960, -100, 17160), (-4060, 16620, -2540, 17560)])
 HEROES = unary_union([box(*b) for q in HERO.values() for b in q])
 RING = (-4000, -4000, 6000, 4000)           # around the centre: Laksevåg, Landås, Ulriken, Sandviken
+SOUTH = (-8000, -6000, 4000, 0)             # Løvstakken, Damsgårdsfjellet and Lyderhorn, whole
 CORRIDOR = (-6000, 2000, 10000, 14000)      # Bergen north of it: Eidsvåg, Åsane, Salhus, Hylkje
 WIDE = (-36000, -20000, 32000, 60000)       # the coarse hills around everything
-BOX = (-29000, -5500, 25000, 52500)         # what is taken from the map: every cell and a margin
+BOX = (-29000, -7500, 25000, 52500)         # what is taken from the map: every cell and a margin
 SCENES = ["20250323", "20250405", "20240316", "20230401", "20220401", "20190407"]      # before the leaves come out
 BARE = {("KN", d): i for d, i in zip(SCENES, ["S2A_32VKN_20250323_1_L2A", "S2B_32VKN_20250405_0_L2A", "S2A_32VKN_20240316_0_L2A", "S2A_32VKN_20230401_0_L2A", "S2B_32VKN_20220401_0_L2A", "S2B_32VKN_20190407_0_L2A"])}
 BARE |= {("LN", d): f"{s}_32VLN_{d}_0_L2A" for d, s in zip(SCENES, ("S2B", "S2B", "S2A", "S2A", "S2B", "S2B"))}
@@ -30,12 +31,12 @@ def alver():
     return translate(shape(json.loads(p.read_text())["omrade"]), -ORIGIN[0], -ORIGIN[1]).buffer(0)
 
 def candidates():
-    """Cells that touch Alver or lie in the two rectangles, before anyone has looked for land in them."""
+    """Cells that touch Alver or lie in the three rectangles, before anyone has looked for land in them."""
     A = alver(); out = []; x0, y0, x1, y1 = [int(v // C) for v in A.bounds]
     inside = lambda b, i, j: b[0] <= i * C < b[2] and b[1] <= j * C < b[3]
     for i in range(min(x0, CORRIDOR[0] // C), x1 + 1):
-        for j in range(RING[1] // C, y1 + 1):
-            if inside(RING, i, j) or inside(CORRIDOR, i, j) or A.intersection(box(i * C, j * C, i * C + C, j * C + C)).area > 2e4: out.append((i, j))
+        for j in range(SOUTH[1] // C, y1 + 1):
+            if inside(RING, i, j) or inside(SOUTH, i, j) or inside(CORRIDOR, i, j) or A.intersection(box(i * C, j * C, i * C + C, j * C + C)).area > 2e4: out.append((i, j))
     return out
 
 def heights():

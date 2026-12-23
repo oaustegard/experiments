@@ -5,7 +5,7 @@
    "s": 157.8,
    "top_kmh": 78,
    "falls": 0,
-   "beyond_edge_m": 0.5,
+   "beyond_edge_m": 0,
    "under_snow_m": 0,
    "below_12_kmh_s": 0
   },
@@ -14,14 +14,14 @@
    "s": 157.8,
    "top_kmh": 78,
    "falls": 0,
-   "beyond_edge_m": 0.5,
+   "beyond_edge_m": 0,
    "under_snow_m": 0,
    "below_12_kmh_s": 0
   },
   "buildings_on_run": 0,
   "water_on_run": 0,
   "rim_above_ground_m": -0.5,
-  "cabin_above_run_m": 6.1,
+  "cabin_above_run_m": 6,
   "steepest": 0.69,
   "jumps": 4
  },
@@ -45,38 +45,14 @@
    "below_12_kmh_s": 0
   },
   "where": [
-   [
-    194,
-    -3.9
-   ],
-   [
-    252,
-    3.1
-   ],
-   [
-    254,
-    3.1
-   ],
-   [
-    256,
-    3
-   ],
-   [
-    262,
-    -3
-   ],
-   [
-    264,
-    -3
-   ],
-   [
-    266,
-    -3
-   ],
-   [
-    268,
-    -3
-   ]
+   [194, -3.9],
+   [252, 3.1],
+   [254, 3.1],
+   [256, 3],
+   [262, -3],
+   [264, -3],
+   [266, -3],
+   [268, -3]
   ],
   "buildings_on_run": 8,
   "water_on_run": 0,
@@ -88,27 +64,45 @@
  "down-haoy": {
   "ski": {
    "finished": true,
-   "s": 42.4,
-   "top_kmh": 73,
-   "falls": 0,
-   "beyond_edge_m": 0,
-   "under_snow_m": 0,
-   "below_12_kmh_s": 0
+   "s": 207.9,
+   "top_kmh": 38,
+   "falls": 5,
+   "off_the_path_m": 3.9
   },
   "board": {
    "finished": true,
-   "s": 42.4,
-   "top_kmh": 73,
-   "falls": 0,
-   "beyond_edge_m": 0,
-   "under_snow_m": 0,
-   "below_12_kmh_s": 0
+   "s": 207.9,
+   "top_kmh": 38,
+   "falls": 5,
+   "off_the_path_m": 3.9
   },
-  "buildings_on_run": 0,
-  "water_on_run": 0,
-  "rim_above_ground_m": -0.5,
-  "cabin_above_run_m": null,
-  "steepest": 0.64,
-  "jumps": 1
+  "mtb": {
+   "finished": true,
+   "s": 198.6,
+   "top_kmh": 38,
+   "falls": 2,
+   "off_the_path_m": 3.7
+  },
+  "road": {
+   "finished": true,
+   "s": 216.9,
+   "top_kmh": 38,
+   "falls": 2,
+   "off_the_path_m": 3.4
+  },
+  "boards": 11
+ },
+ "tops": {
+  "tops": 65,
+  "short": [
+   ["Kjeringfjellet", "ski", 15, 0],
+   ["Kjeringfjellet", "mtb", 15, 0],
+   ["Blåfjell", "ski", 39, -0.2]
+  ],
+  "falls": {
+   "ski": 14,
+   "mtb": 15
+  },
+  "worst": []
  }
 }

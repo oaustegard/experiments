@@ -1,6 +1,7 @@
 """The 2 km cells of region.py, from the 1 m survey models and the map. Needs AREA=region, region.py, osm_pbf.py and trim.py first.
 
   python3 cells.py features         read the map once: work/region/features.pkl
+  python3 grade.py                  one smooth height profile for all roads: work/region/grade.pkl
   python3 cells.py build [i,j ...]  geometry of every cell, or of the ones named: work/region/cells/I_J.pkl
   python3 cells.py paint            house colours, decided over the whole region: work/region/paint.pkl
   python3 cells.py pack             data/region/I_J.bin.gz, one file per cell, and data/region/index.json
@@ -17,12 +18,14 @@ from scipy.spatial import Delaunay, cKDTree
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import polygonize, unary_union
 import grid, osm, region
+from grade import VERGE, Roads
 from common import *
 from region import C, HEROES, WIDE
 
 Q = 32              # vertices sit on a grid of 1/32 m
 Z0 = 480            # and their heights are counted from here
 PAD = 48            # metres read around a window, more than any filter below reaches
+CAR = ("motorway", "trunk", "primary", "secondary", "tertiary", "motorway_link", "trunk_link", "primary_link", "secondary_link", "unclassified", "residential", "living_street", "road", "busway", "service")
 OBJ = unary_union([HEROES, box(-3760, 16040, -3300, 16500)])     # piers and boats in here belong to the detailed squares
 ERR = (2., .8)      # largest height error of the ground in metres: in open country, and by roads and houses
 G = {}
@@ -49,8 +52,8 @@ def fill(a):
     if bad.all(): return np.zeros_like(a)
     if bad.any(): i = ni.distance_transform_edt(bad, return_distances=False, return_indices=True); a = a[i[0], i[1]]
     return a
-def height(w):
-    """Bare ground over a window: carried level out to the coastline, lakes sunk a little below their surface. Also the land mask."""
+def height(w, roads=True):
+    """Bare ground over a window: carried level out to the coastline, lakes sunk a little below their surface, roads levelled by grade.py. Also the land mask."""
     p = (w[0] - PAD, w[1] - PAD, w[2] + PAD, w[3] + PAD); b = box(*p); a = fill(raw("dtm", p)); m = burn(hits("land", b), p)
     inner = ni.binary_erosion(m, iterations=2, border_value=1) & (a > .5)
     if inner.any():
@@ -60,6 +63,8 @@ def height(w):
     for g, z in hits("lake", b):
         k = burn([g], p)
         if k.any(): a = np.where(k, z - np.minimum(cv2.distanceTransform(k.astype("u1"), cv2.DIST_L2, 5) * .4, 1.6), a)
+    if roads and (P := G["grade"].pieces(p)):
+        r, c = np.nonzero(burn([LineString(q[:, :2]).buffer(q[0, 3] + VERGE) for q in P], p)); z = G["grade"].level(np.column_stack([p[0] + c + .5, p[3] - r - .5])); k = np.isfinite(z); a[r[k], c[k]] = np.maximum(z[k], .7)
     s = np.s_[PAD:-PAD, PAD:-PAD]; return a[s].astype("f4"), m[s]
 
 def rdp(s, z, tol, gap):
@@ -67,19 +72,51 @@ def rdp(s, z, tol, gap):
     while st:
         a, b = st.pop()
         if b - a < 2: continue
-        d = np.abs(z[a + 1:b] - np.interp(s[a + 1:b], [s[a], s[b]], [z[a], z[b]])); i = int(d.argmax())
-        if d[i] > tol or s[b] - s[a] > gap: i = i + a + 1 if d[i] > tol else (a + b) // 2; keep.add(i); st += [(a, i), (i, b)]
+        d = np.abs(z[a + 1:b] - np.interp(s[a + 1:b], [s[a], s[b]], [z[a], z[b]])) / tol[a + 1:b]; i = int(d.argmax())
+        if d[i] > 1 or s[b] - s[a] > gap[a:b + 1].min(): i = i + a + 1 if d[i] > 1 else (a + b) // 2; keep.add(i); st += [(a, i), (i, b)]
     return sorted(keep)
 def edge(ax, c, o):
     """The shared border x = c (ax 0) or y = c (ax 1) from o to o + 2000: positions along it and heights, the same whichever side asks."""
     w = (c - 3, o - 2, c + 3, o + C + 2) if ax == 0 else (o - 2, c - 3, o + C + 2, c + 3); h, _ = height(w)
     s = np.arange(0, C + 1); H = grid.Grid(cv2.GaussianBlur(h, (0, 0), .8), w, 1); z = H.at(np.full(len(s), c), o + s) if ax == 0 else H.at(o + s, np.full(len(s), c))
-    k = rdp(s, z, .3, 80); return o + s[k].astype(float), np.maximum(z[k], -5)
+    # exact and close-set on a road, wider apart the farther from one
+    q = np.column_stack([np.full(len(s), c), o + s] if ax == 0 else [o + s, np.full(len(s), c)]); v = G["grade"].level(q); z = np.where(np.isfinite(v), v, z); d = G["grade"].beside(q, reach=60.)
+    k = rdp(s, z, np.where(d < VERGE + .2, .05, .3), np.where(d < 4.5, 2, np.clip(d * 1.4, 6, 80))); return o + s[k].astype(float), np.maximum(z[k], -5)
 
 # ---- ground mesh -----------------------------------------------------------------------------------------------------
 def tin(a, w, err):
     t = Delatin(np.ascontiguousarray(a), max_error=err); v = np.array(t.vertices).reshape(-1, 3)
     return np.column_stack([w[0] + v[:, 0] + .5, w[1] + v[:, 1] + .5, v[:, 2]])      # Delatin's row 0 is the south edge
+APART = 6           # metres between the vertices along the edge of a road
+def kerbside(w, HG, links=False):
+    """Vertices along both edges of every levelled road, and a second row where the verge meets the terrain: x, y and height. The page's triangulation then
+    spans the carriageway from edge to edge, because nothing else stands within half the distance between two of them. Without the heights HG: the edges alone.
+    With links, also the pairs of vertices that follow each other along an edge."""
+    A, B, line, mid = [], [], [], []
+    for q in G["grade"].pieces((w[0] - 12, w[1] - 12, w[2] + 12, w[3] + 12)):
+        c, z, n = q[:, :2], q[:, 2], len(q); d = c[np.minimum(np.arange(n) + 2, n - 1)] - c[np.maximum(np.arange(n) - 2, 0)]; d /= np.maximum(np.hypot(*d.T), 1e-6)[:, None]; nx = np.column_stack([-d[:, 1], d[:, 0]]); k = [0]
+        # another road right beside this one, often on another level: vertices close enough that the strip between the two stays out of both
+        far = np.full(n, APART) if links else np.where(np.minimum(*(G["grade"].beside(c + s * nx * (q[0, 3] + VERGE + 1.5)) for s in (1, -1))) < VERGE + .4, 2, APART)
+        while k[-1] < n - 1:
+            a = k[-1]; b = min(a + int(far[a:a + APART].min()), n - 1)
+            while b > a + 1:
+                t = np.arange(1, b - a) / (b - a); e = c[a + 1:b] - (c[a] + (c[b] - c[a]) * t[:, None])
+                if np.hypot(*e.T).max() < .12 and np.abs(z[a + 1:b] - (z[a] + (z[b] - z[a]) * t)).max() < .04: break
+                b -= 1
+            k.append(b)
+        mid.append(np.column_stack([c[k], z[k], nx[k] * (q[0, 3] + VERGE)]))
+        for s in (1, -1): line.append(np.full(len(k), len(A))); A.append(np.column_stack([c[k] + nx[k] * s * (q[0, 3] + VERGE), z[k]])); B.append(c[k] + nx[k] * s * (q[0, 3] + VERGE + 3.2))
+    if not A: return (np.zeros((0, 3)), np.zeros((0, 2), int)) if links else np.zeros((0, 3))
+    A, B = np.vstack(A), np.vstack(B); on = G["grade"].beside(A[:, :2]) > VERGE - .25; line = np.concatenate(line)[on]; A = A[on]; B = B[G["grade"].beside(B) > VERGE + 1.6] if HG else B[:0]; V = np.vstack([A, np.column_stack([B, HG.at(*B.T)])]) if len(B) else A
+    # where two carriageways run into each other there is no kerb between them: their middles hold the two levels
+    M = np.vstack(mid); lost = np.minimum(*(G["grade"].beside(M[:, :2] + s * M[:, 3:]) for s in (1, -1))) <= VERGE - .25; M = M[lost, :3]; V = np.vstack([V, M[np.abs(G["grade"].level(M[:, :2]) - M[:, 2]) < .03]])
+    dead = np.zeros(len(V), bool)
+    for a, b in sorted(cKDTree(V[:, :2]).query_pairs(1.3)): dead[b] |= not dead[a] and (links or abs(V[a, 2] - V[b, 2]) < .3 or np.hypot(*(V[a, :2] - V[b, :2])) < .5)
+    if not links: return V[~dead]
+    a = np.nonzero(~dead[:len(A)])[0]; k = (line[a][1:] == line[a][:-1]) & (np.hypot(*(A[a][1:, :2] - A[a][:-1, :2]).T) < APART + 1.5); L = np.column_stack([np.arange(len(a) - 1), np.arange(1, len(a))])[k]
+    # from one piece of road to the next, where the edge runs on
+    e = np.nonzero(np.bincount(L.ravel(), minlength=len(a)) < 2)[0]; m = cKDTree(A[a[e], :2]).query_pairs(APART + 1.5, output_type="ndarray"); b = G["grade"].beside(np.vstack([A[a[e[m[:, 0]]], :2] * (1 - f) + A[a[e[m[:, 1]]], :2] * f for f in (.25, .5, .75)]) if len(m) else np.zeros((0, 2))).reshape(3, -1)
+    return V[~dead], np.vstack([L, e[m[((b > VERGE - .3) & (b < VERGE + .7)).all(0)]]]) if len(m) else L
 def lines_of(i, j):
     """Border lines a cell may have vertices on: (axis, value, positions, heights), the detailed squares first."""
     x0, y0 = i * C, j * C; L = [l for l in G["hero"]]
@@ -107,7 +144,7 @@ def mesh(i, j, H, wet, L):
                     ax, c, s, z = l; k = (s > min(a[1 - ax], b[1 - ax]) + .06) & (s < max(a[1 - ax], b[1 - ax]) - .06); t, u = s[k], z[k]
                     if d[1 - ax] < 0: t, u = t[::-1], u[::-1]
                     pts = [a, *np.column_stack([np.full(len(t), c), t] if ax == 0 else [t, np.full(len(t), c)])]; zz = [None, *u]
-                else: n = max(1, int(np.hypot(*d) / 30)); pts = [a + d * k / n for k in range(n)]; zz = [None] * n
+                else: n = max(1, int(np.hypot(*d) / np.clip(1.4 * G["grade"].beside(a + d * np.linspace(0, 1, 9)[:, None], reach=30.).min(), 6, 30))); pts = [a + d * k / n for k in range(n)]; zz = [None] * n
                 for p, h in zip(pts, zz):
                     if h is None: h = border(p)
                     p = qz(p); h = max(float(HG.at(*(p / Q))[0]) if h is None else h, .7)
@@ -121,11 +158,11 @@ def mesh(i, j, H, wet, L):
     if wet.any(): f = ni.distance_transform_edt(wet, return_distances=False, return_indices=True); a = a[f[0], f[1]]
     a = cv2.GaussianBlur(a, (0, 0), .8); near = burn([LineString(c).buffer(16) for _, c in hits("road", box(*w))] + [g.buffer(14) for _, _, g in hits("bld", box(*w))], w)
     A, B = tin(a, w, ERR[0]), tin(a, w, ERR[1]); at = lambda v: near[np.clip((w[3] - v[:, 1]).astype(int), 0, C - 1), np.clip((v[:, 0] - w[0]).astype(int), 0, C - 1)]
-    I = np.vstack([A[~at(A)], B[at(B)]])[:, :2]; I = np.unique(np.round(I * 4).astype(int) * (Q // 4), axis=0); shapely.prepare(land)
+    I = np.vstack([A[~at(A)], B[at(B)]])[:, :2]; I = I[G["grade"].beside(I) > VERGE + 2.4]; K = kerbside(w, HG); I, ZI = np.vstack([K[:, :2], I]), np.r_[K[:, 2], np.full(len(I), np.nan)]; I, k = np.unique(np.round(I * 4).astype(int) * (Q // 4), axis=0, return_index=True); ZI = ZI[k]; shapely.prepare(land)
     def segments(): return np.array([(*R[k][:2], *R[(k + 1) % len(R)][:2]) for R in rings for k in range(len(R))], float)
-    s = segments(); ln = shapely.multilinestrings([shapely.linestrings(s.reshape(-1, 2, 2))])[0]; pt = shapely.points(I / Q); I = I[shapely.contains(land, pt) & (shapely.distance(shapely.affinity.scale(ln, 1 / Q, 1 / Q, origin=(0, 0)), pt) > 2)]
+    s = segments(); ln = shapely.multilinestrings([shapely.linestrings(s.reshape(-1, 2, 2))])[0]; pt = shapely.points(I / Q); k = shapely.contains(land, pt) & (shapely.distance(shapely.affinity.scale(ln, 1 / Q, 1 / Q, origin=(0, 0)), pt) > 1.2); I, ZI = I[k], ZI[k]
     # nothing may stand inside the circle on an outline piece
-    T = cKDTree(I); m, r = (s[:, :2] + s[:, 2:]) / 2, np.hypot(*(s[:, 2:] - s[:, :2]).T) / 2; dead = np.unique(np.concatenate([np.array(q, int) for q in T.query_ball_point(m, r + 8)])) if len(I) else []; I = np.delete(I, dead, 0)
+    T = cKDTree(I); m, r = (s[:, :2] + s[:, 2:]) / 2, np.hypot(*(s[:, 2:] - s[:, :2]).T) / 2; dead = np.unique(np.concatenate([np.array(q, int) for q in T.query_ball_point(m, r + 8)])) if len(I) else np.zeros(0, int); I, ZI = np.delete(I, dead, 0), np.delete(ZI, dead)
     for turn in range(14):
         V = np.array([p[:2] for R in rings for p in R] + I.tolist()); u, inv = np.unique(V, axis=0, return_inverse=True); inv = inv.ravel(); f = Delaunay(u - u[0]).simplices; E = np.sort(np.vstack([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), 1); E = set((E[:, 0].astype("i8") * len(u) + E[:, 1]).tolist()); k = 0; miss = 0; out = []
         for R in rings:
@@ -138,9 +175,9 @@ def mesh(i, j, H, wet, L):
             k += len(R); out.append(S)
         rings = out
         if not miss: break
-    z = HG.at(I[:, 0] / Q, I[:, 1] / Q); o = np.array([x0 + C // 2, y0 + C // 2])
+    z = np.where(np.isfinite(ZI), ZI, HG.at(I[:, 0] / Q, I[:, 1] / Q)); o = np.array([x0 + C // 2, y0 + C // 2])
     m = lambda x, y: sum(((x >> b & 1) << 2 * b | (y >> b & 1) << 2 * b + 1) for b in range(12)); g = np.argsort(m((I[:, 0] // Q - x0) // 12, (I[:, 1] // Q - y0) // 12), kind="stable"); I, z = I[g], z[g]
-    return dict(rings=[np.array([(p[0] - o[0] * Q, p[1] - o[1] * Q, round((max(p[2], .7) - Z0) * Q), p[3]) for p in R]) for R in rings], inner=np.column_stack([(I - o * Q) // (Q // 4), np.round((z - Z0) * 8)]).astype(int), missed=miss, area=float(sum(p.area for p in P)))
+    return dict(rings=[np.array([(p[0] - o[0] * Q, p[1] - o[1] * Q, round((max(p[2], .7) - Z0) * Q), p[3]) for p in R]) for R in rings], inner=np.column_stack([(I - o * Q) // (Q // 4), np.round((z - Z0) * 16)]).astype(int), missed=miss, area=float(sum(p.area for p in P)))
 
 # ---- what lies on the ground -------------------------------------------------------------------------------------------
 GREEN = dict(leisure=("park", "garden", "pitch", "playground", "golf_course"), landuse=("grass", "cemetery", "village_green", "recreation_ground", "allotments", "meadow", "farmland", "orchard", "farmyard"), natural=("grassland",))
@@ -194,8 +231,26 @@ def woods(w, can, bare):
     H = np.zeros((n, n), "f4"); P = np.zeros((n, n), int); H[R, K] = h; P[R, K] = ((r + .5) / TREE % 1 * 8).astype(int) * 8 + ((c + .5) / TREE % 1 * 8).astype(int)     # the tallest is written last
     ever, spring = bare; rng = np.random.default_rng(5); e = ever + rng.normal(0, .02, (n, n)) > 0; kind = np.where(e, np.where((spring + rng.normal(0, .015, (n, n)) > .785) & (H > 8), 1, 2), 0)
     t = H > 0; H = np.where(t & (spring < .3) & (H < 5), 0, H); t = H > 0      # low things on bare ground are not trees
-    dense = ni.uniform_filter(t.astype("f4"), 3) > .5; code = np.where(t, np.clip(np.round(H), 2, 63).astype(int) | kind << 6, 0).astype("u1"); return code, P[t & ~dense].astype("u1"), dense
+    dense = ni.uniform_filter(t.astype("f4"), 3) > .5; code = np.where(t, np.clip(np.round(H), 2, 63).astype(int) | kind << 6, 0).astype("u1"); return code, P
 
+def jhash(a, b):
+    """The page's hash(a, b), which places the trees of a dense wood."""
+    m = 0xffffffff; h = (np.asarray(a, "i8") * 374761393 + np.asarray(b, "i8") * 668265263) & m; h = ((h ^ h >> 13) * 1274126177) & m; return (h ^ h >> 16) / 4294967296
+def clearing(ij, w, code, spot):
+    """Keep trunks and crowns off the roads, and trunks off the footpaths: a tree on its own moves within its square if that is enough, any other is left out."""
+    n = code.shape[0]; r, c = np.mgrid[0:n, 0:n]; a, b = jhash(ij[0] * 8191 + c, ij[1] * 131071 + r), jhash(r + 77, c + ij[0]); kind, h = code >> 6, code & 63; room = .8 + .6 * np.where(kind == 1, 1.1 + h * .15, 1.3 + h * .19)
+    walk = [LineString(q).buffer(width(t) / 2 + .4) for t, q in hits("road", box(*w)) if 0 < width(t) < 5 and t["highway"] not in CAR]; foot = shapely.STRtree(walk)
+    def bad(x, y, m): q = np.column_stack([x, y]); v = (G["grade"].beside(q, True) < m) | (G["lane"].beside(q) < np.minimum(m, 1.2)); v[foot.query(shapely.points(q), predicate="within")[0]] = True; return v
+    place = lambda fx, fy, k: (w[0] + (c[k] + fx) * TREE, w[3] - (r[k] + fy) * TREE); opts = [(((q & 7) + .5) / 8, ((q >> 3) + .5) / 8) for q in range(64)]; moved = lost = 0
+    for turn in range(12):
+        t = code > 0; dense = ni.uniform_filter(t.astype("f4"), 3) > .5; k = np.nonzero(t); fx = np.where(dense[k], a[k], ((spot[k] & 7) + .5) / 8); fy = np.where(dense[k], b[k], ((spot[k] >> 3) + .5) / 8); v = bad(*place(fx, fy, k), room[k])
+        if not v.any(): break
+        k = (k[0][v], k[1][v]); fx, fy = fx[v], fy[v]; best = np.full(len(fx), 99.); to = np.zeros(len(fx), int)
+        for q, (u, s) in enumerate(opts):
+            d = np.hypot(u - fx, s - fy); m = np.nonzero(~dense[k] & (d < best) & (d < .6))[0]
+            if len(m): m = m[~bad(*place(u, s, (k[0][m], k[1][m])), room[k][m])]; best[m] = d[m]; to[m] = q
+        go = best < 9; spot[k[0][go], k[1][go]] = to[go]; code[k[0][~go], k[1][~go]] = 0; moved += int(go.sum()); lost += int((~go).sum())
+    t = code > 0; dense = ni.uniform_filter(t.astype("f4"), 3) > .5; return code, spot[t & ~dense].astype("u1"), moved, lost
 def boats(w, H, wet):
     """Moored boats: small things that stand up from the water within 26 m of a pier. The 1 m model is enlarged four times first."""
     from objects import comps
@@ -232,17 +287,18 @@ def deck(z, step):
     D = np.diff(np.eye(n), 2, axis=0); D = D.T @ D * (45 / step) ** 4 * .02; q = np.linspace(np.median(z[:3]), np.median(z[-3:]), n) if n < 8 else ni.median_filter(z, 7, mode="nearest")
     for _ in range(40): r = z - q; q = np.linalg.solve(np.diag(1 / np.maximum(np.abs(r), .05) ** 1.4 * .05 ** .4 + 1e-6) + D * .05, z / np.maximum(np.abs(r), .05) ** 1.4 * .05 ** .4 + 1e-6 * z)
     return q
+def span(c, k):
+    """A bridge deck of width k along the line c at the height of the surface model: points every 4 m, and the ground below them."""
+    p = resample(c, 4); d = np.gradient(p, axis=0); n = np.column_stack([-d[:, 1], d[:, 0]]) / np.maximum(np.linalg.norm(d, axis=1), 1e-6)[:, None]; W = (int(p[:, 0].min()) - 12, int(p[:, 1].min()) - 12, int(p[:, 0].max()) + 13, int(p[:, 1].max()) + 13)
+    D = grid.Grid(np.nan_to_num(raw("dom", W)), W, 1); z = deck(np.percentile(np.stack([D.at(*(p + n * o).T) for o in np.linspace(-k * .3, k * .3, 5)]), 25, axis=0), 4)
+    h, m = height(W, False); g = np.where(grid.Grid(m.astype("f4"), W, 1).at(*p.T) > .5, grid.Grid(h, W, 1).at(*p.T), 0); return np.column_stack([p, np.maximum(z, g + .02), g])
 def bridges(w):
     """Bridge decks at the height of the surface model. A bridge belongs to the cell its middle is in."""
     out = []; b = box(*w)
     for t, c in hits("bridge", b):
         g = LineString(c)
         if not b.contains(g.interpolate(.5, normalized=True)) or HEROES.contains(g) or g.length < 6: continue
-        k = width(t) or 3.5; p = resample(c, 4); d = np.gradient(p, axis=0); n = np.column_stack([-d[:, 1], d[:, 0]]) / np.maximum(np.linalg.norm(d, axis=1), 1e-6)[:, None]; W = (int(p[:, 0].min()) - 12, int(p[:, 1].min()) - 12, int(p[:, 0].max()) + 13, int(p[:, 1].max()) + 13)
-        D = grid.Grid(np.nan_to_num(raw("dom", W)), W, 1); z = np.percentile(np.stack([D.at(*(p + n * o).T) for o in np.linspace(-k * .3, k * .3, 5)]), 25, axis=0)
-        z = deck(z, 4)
-        h, m = height(W); g0 = np.where(grid.Grid(m.astype("f4"), W, 1).at(*p.T) > .5, grid.Grid(h, W, 1).at(*p.T), 0); z = np.maximum(z, g0 + .02)
-        out.append(dict(w=round(float(k), 1), k=t.get("highway", "rail"), p=np.round(np.column_stack([p, z]), 2).tolist(), g=np.round(g0, 1).tolist()))
+        k = width(t) or 3.5; q = span(c, k); out.append(dict(w=round(float(k), 1), k=t.get("highway", "rail"), p=np.round(q[:, :3], 2).tolist(), g=np.round(q[:, 3], 1).tolist()))
     return out
 def lamps(w, car):
     """Street lamps every 38 m along roads mapped as lit, or that run between houses."""
@@ -258,7 +314,7 @@ def lamps(w, car):
             m = np.bincount(T.query(shapely.points(p), predicate="dwithin", distance=70)[0], minlength=len(p)); p, d, l = p[m > 4], d[m > 4], l[m > 4]
         for i, (a, e, r) in enumerate(zip(p, d, l)):
             o = (width(t) / 2 + 1.3) * (1 if h not in ("motorway", "trunk") or i % 2 else -1); x, y = a[0] - e[1] / r * o, a[1] + e[0] / r * o
-            if not (w[0] < x < w[2] and w[1] < y < w[3]) or HEROES.contains(Point(x, y)) or car[int((w[3] - y) / res), int((x - w[0]) / res)] or len(T.query(Point(x, y), predicate="intersects")): continue
+            if not (w[0] < x < w[2] and w[1] < y < w[3]) or HEROES.contains(Point(x, y)) or G["grade"].beside(np.array([[x, y]]), True)[0] < .7 or G["lane"].beside(np.array([[x, y]]))[0] < .9 or car[int((w[3] - y) / res), int((x - w[0]) / res)] or len(T.query(Point(x, y), predicate="intersects")): continue
             out.append((x, y, np.arctan2(-(x - a[0]), (y - a[1])) + np.pi / 2))
     out = np.array(out).reshape(-1, 3)
     if len(out) < 2: return out
@@ -303,17 +359,19 @@ def cell(ij):
     s2 = sample(G["s2"], WIDE, w, 200); nd = ndvi(sample(G["s2"], WIDE, w, 1000)); R["ground"], car = cover(w, nd); R["colour"] = s2[..., :3]
     can = np.nan_to_num(dom)[20:-20, 20:-20] - H; off = burn([g.buffer(1) for _, _, g in hits("bld", b.buffer(5))] + [LineString(c).buffer(width(t) / 2 + 1) for t, c in hits("road", b) if t.get("bridge")] + [g for g, _ in hits("lake", b)] + [g for g in hits("pier", b)], w) | ~land
     wire = burn([LineString(c).buffer(14 if t["power"] == "line" else 5) for t, c in hits("wire", b)], w); can = np.where(wire, cv2.morphologyEx(np.clip(can, -1, 60).astype("f4"), cv2.MORPH_OPEN, np.ones((3, 3), "u1")), can)
-    can = np.where(off | burn([HEROES], w), 0, np.clip(can, 0, 40)).astype("f4"); n = round(C / TREE); R["trees"], R["spot"], dense = woods(w, can, spring(w, n))
+    can = np.where(off | burn([HEROES], w), 0, np.clip(can, 0, 40)).astype("f4"); n = round(C / TREE); R["trees"], R["spot"], *R["cleared"] = clearing(ij, w, *woods(w, can, spring(w, n)))
     R["top"] = cv2.resize(np.where(land, H, -4).astype("f4"), (200, 200), interpolation=cv2.INTER_AREA), cv2.resize(can * (ni.uniform_filter((can > 2).astype("f4"), 9) > .45), (200, 200), interpolation=cv2.INTER_AREA)      # for wide.py
     R["lakes"] = [(p.simplify(.5), z) for g, z in hits("lake", b) for p in osm.polys(g.intersection(D)) if p.area > 60]; R["piers"] = piers(w); R["boats"] = boats(w, H, ~land); R["bridges"] = bridges(w); R["lamps"] = lamps(w, car); R["secs"] = time.time() - t0
     return R
+def ground(ij):
+    i, j = ij; p = WORK / "cells" / f"{i}_{j}.pkl"; R = pickle.load(open(p, "rb")); H, land = height((i * C, j * C, i * C + C, j * C + C)); n = len(R["mesh"]["inner"]); M = mesh(i, j, H, ~land, lines_of(i, j)); R["mesh"] = M; pickle.dump(R, open(p, "wb")); return ij, len(M["inner"]) - n, M["missed"]
 def run(ij):
     try: R = cell(ij)
     except Exception as e:
         import traceback; return ij, traceback.format_exc()[-900:]
     p = WORK / "cells" / f"{ij[0]}_{ij[1]}.pkl"
     if R is None: p.unlink(missing_ok=True); return ij, None
-    pickle.dump(R, open(p, "wb")); return ij, dict(outline=sum(map(len, R["mesh"]["rings"])), verts=len(R["mesh"]["inner"]), missed=R["mesh"]["missed"], bld=len(R["bld"]), trees=int((R["trees"] > 0).sum()), spots=len(R["spot"]), piers=len(R["piers"]), boats=len(R["boats"]), bridges=len(R["bridges"]), lamps=len(R["lamps"]), secs=round(R["secs"], 1))
+    pickle.dump(R, open(p, "wb")); return ij, dict(outline=sum(map(len, R["mesh"]["rings"])), verts=len(R["mesh"]["inner"]), missed=R["mesh"]["missed"], bld=len(R["bld"]), trees=int((R["trees"] > 0).sum()), moved=R["cleared"][0], lost=R["cleared"][1], spots=len(R["spot"]), piers=len(R["piers"]), boats=len(R["boats"]), bridges=len(R["bridges"]), lamps=len(R["lamps"]), secs=round(R["secs"], 1))
 
 # ---- the map, read once ------------------------------------------------------------------------------------------------
 def read():
@@ -360,11 +418,12 @@ def read():
         a = raw("dtm", W); m = burn([g.buffer(-4)], W); m = m if m.sum() > 9 else burn([g], W); v = a[m & np.isfinite(a)]
         if len(v) > 9 and np.median(v) > .8: out.append((g, float(np.median(v))))
     F["lake"] = out; pickle.dump(F, open(WORK / "features.pkl", "wb")); print("lakes", len(out), f"{time.time() - t0:.0f}s")
-def ready():
+def ready(level=True):
     import spans
     F = pickle.load(open(WORK / "features.pkl", "rb")); geo = dict(bld=lambda v: v[2], road=lambda v: LineString(v[1]), bridge=lambda v: LineString(v[1]), wire=lambda v: LineString(v[1]), area=lambda v: v[1], lake=lambda v: v[0], pier=lambda v: v, land=lambda v: v)
     F["bridge"] = [v[:2] for v in F["bridge"] if v[2] not in spans.DRAWN]
     for k, f in geo.items(): G[k] = (shapely.STRtree([f(v) for v in F[k]]), F[k])
+    if level: G["grade"] = Roads(); G["lane"] = Roads("lanes.pkl")
     G["s2"] = np.load(RAW / "s2.npy", mmap_mode="r"); G["bare"] = np.load(RAW / "s2_bare.npy", mmap_mode="r"); G["hero"] = pickle.load(open(WORK / "hero_lines.pkl", "rb"))
     cores = [box(*q[0]) for q in region.HERO.values()]; G["inhero"] = lambda g: any(c.contains(g) for c in cores)
 # ---- colours and files -------------------------------------------------------------------------------------------------
@@ -469,6 +528,12 @@ def main():
                 S["%d_%d" % ij] = r
                 if len(todo) < 12 or k % 20 == 0: print(f"{time.time() - t0:.0f}s {k + 1}/{len(todo)}", ij, r, flush=True)
         if len(sys.argv) == 2: (WORK / "stats.json").write_text(json.dumps(S))
+        return
+    if cmd == "mesh":       # the ground alone, with everything that stands on it kept
+        ready(); t0 = time.time()
+        with Pool(4) as p:
+            for k, r in enumerate(p.imap_unordered(ground, [tuple(map(int, a.split(","))) for a in sys.argv[2:]] or [tuple(map(int, f.stem.split("_"))) for f in files()])):
+                if k % 40 == 0 or r[2]: print(f"{time.time() - t0:.0f}s {k + 1}", r, flush=True)
         return
     if cmd == "decks": ready(); names = decks(); paint(); return pack(names)
     if cmd == "churches":

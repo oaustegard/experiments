@@ -1,10 +1,10 @@
 # Bergen and Alver in the browser, built from open survey data
 
-This is a web page showing Bergen, Norway, and the coast north of it in 3D, to walk or fly through: <https://austegard.com/fun-and-games/bergen/>.
-It covers the city, Åsane, and the whole municipality of Alver as far as the refinery at Mongstad, 50 km north of the centre. The page
+This is a web page showing Bergen, Norway, and the coast north of it in 3D, to walk, fly, cycle or ski through: <https://austegard.com/fun-and-games/bergen/>.
+It covers the city with the seven mountains around it, Åsane, and the whole municipality of Alver as far as the refinery at Mongstad, 50 km north of the centre. The page
 opens in the weather that MET Norway, the national weather service, gives for the hour at Flatøy, an island 15 km north of the city.
 W, A, S and D move, E and Q go up and down, dragging looks around, and F switches between walking and flying. A touch screen gets an
-on-screen stick. The menus at the bottom offer six guided tours, four bus trips, eight other rides, three runs to ski or snowboard down, thirty viewpoints, five speeds, and a choice of hour,
+on-screen stick. G starts a bike ride from the current spot, or skiing when the page shows winter. The menus at the bottom offer six guided tours, four bus trips, eight other rides on vehicles and boats, three laid-out runs down a mountain, 65 hilltops to start from on skis or a bike, thirty viewpoints, five speeds of movement, and a choice of hour,
 season and weather. A tour flies from sight to sight and shows a short text at each; the visitor can go back or ahead, stay, or leave at any point.
 Leafy trees turn in autumn and are bare in winter. The address bar always describes the current view, so a copied link opens on
 the same scene; its parameters are listed in the [README](../README.md#bergen--bergen-and-alver-from-open-survey-data-to-walk-and-fly-through).
@@ -26,8 +26,9 @@ with these things in it:
 - the railway yard by the station
 - bus trips from Bergen to Flatøy and from Flatøy to places in Alver, at four times the real speed
 - runs down Ulriken, Fløyen and Håøy, on Telemark skis or a snowboard
+- skiing anywhere in winter and cycling anywhere in the other seasons, with a flight to the start on any named top, among them the seven mountains of Bergen
 
-![Vågen with Statsraad Lehmkuhl and Bryggen](results/gallery/vagen.jpg) ![Bryggen from the quay](results/gallery/bryggen.jpg) ![Alversundbrua](results/gallery/alversundbrua.jpg) ![The railway yard](results/gallery/railway-yard.jpg) ![The bus to Flatøy](results/gallery/bus-to-flatoy.jpg) ![A Telemark turn on Ulriken](results/gallery/telemark-ulriken.jpg) ![On a snowboard down Fløyen](results/gallery/snowboard-floyen.jpg) ![Snow at Manger](results/gallery/snow-at-manger.jpg) ![Mongstad](results/gallery/mongstad.jpg) ![Fløibanen, half way](results/gallery/floibanen.jpg) ![On board a funicular car](results/gallery/on-board.jpg) ![Ulriksbanen](results/gallery/ulriksbanen.jpg) ![Vågen on a December afternoon](results/gallery/winter-dusk.jpg) ![Nordhordlandsbrua](results/gallery/nordhordlandsbrua.jpg) ![The top of Håøy](results/gallery/haoytoppen.jpg) ![The Sailors' Monument on Torgallmenningen](results/gallery/sailors-monument.jpg) ![Autumn by Lille Lungegårdsvann](results/gallery/autumn.jpg) ![The Christmas tree on Torgallmenningen](results/gallery/christmas-tree.jpg)
+![Vågen with Statsraad Lehmkuhl and Bryggen](results/gallery/vagen.jpg) ![Bryggen from the quay](results/gallery/bryggen.jpg) ![Alversundbrua](results/gallery/alversundbrua.jpg) ![The railway yard](results/gallery/railway-yard.jpg) ![The bus to Flatøy](results/gallery/bus-to-flatoy.jpg) ![A Telemark turn on Ulriken](results/gallery/telemark-ulriken.jpg) ![On a snowboard down Fløyen](results/gallery/snowboard-floyen.jpg) ![Set down on Ulriken by helicopter](results/gallery/ulriken-by-helicopter.jpg) ![On a mountain bike down Håøy](results/gallery/mountain-bike-haoy.jpg) ![On a road bike towards Nordhordlandsbrua](results/gallery/road-bike-nordhordlandsbrua.jpg) ![Snow at Manger](results/gallery/snow-at-manger.jpg) ![Mongstad](results/gallery/mongstad.jpg) ![Fløibanen, half way](results/gallery/floibanen.jpg) ![On board a funicular car](results/gallery/on-board.jpg) ![Ulriksbanen](results/gallery/ulriksbanen.jpg) ![Vågen on a December afternoon](results/gallery/winter-dusk.jpg) ![Nordhordlandsbrua](results/gallery/nordhordlandsbrua.jpg) ![The top of Håøy](results/gallery/haoytoppen.jpg) ![The Sailors' Monument on Torgallmenningen](results/gallery/sailors-monument.jpg) ![Autumn by Lille Lungegårdsvann](results/gallery/autumn.jpg) ![The Christmas tree on Torgallmenningen](results/gallery/christmas-tree.jpg)
 
 ## Answer
 
@@ -35,7 +36,7 @@ Yes for the shape of the land and the buildings, partly for their surfaces. In t
 survey data gives the roofs and trees at 25 cm resolution and the ground at 50 cm. Elsewhere in the page it gives both at 1 m, apart from the distant hills. OpenStreetMap gives footprints, roads
 and tracks. Openly licensed, straight-on street photographs are scarce, so only the seventeen gables along Bryggen are textured
 from a photograph. Eight landmark buildings have windows modelled after photographs, and all other walls have generated ones.
-Everything on the list is in the page. It has been run only on a CPU, without a graphics card, so its speed on ordinary
+Everything on the list is in the page. The page has been run only on a CPU, without a graphics card, so its speed on ordinary
 computers and phones is not known.
 
 ## Findings
@@ -43,10 +44,10 @@ computers and phones is not known.
 The *centre* below is the square of 3.2 by 3.2 km around the harbour. It is modelled in full detail, and so is an equally large
 square around Flatøy.
 
-1. The page has 80,354 buildings on 952 square kilometres of land (`results/build_region.json`). <!-- @evidence[[results/build_region.json#buildings_in_all]] --> <!-- @evidence[[results/build_region.json#land_km2]] -->
+1. The page has 99,608 buildings on 989 square kilometres of land (`results/build_region.json`). <!-- @evidence[[results/build_region.json#buildings_in_all]] --> <!-- @evidence[[results/build_region.json#land_km2]] -->
    7,198 of the buildings stand in the centre and 1,321 at Flatøy. <!-- @evidence[[results/build_region.json#buildings_in_the_centre]] --> <!-- @evidence[[results/build_region.json#buildings_at_flatoy]] -->
-   The rest of the land is cut into 343 squares of 2 km, <!-- @evidence[[results/build_region.json#cells]] -->
-   which the page fetches as the visitor comes near. They hold 6,221,514 trees and 470 bridges. <!-- @evidence[[results/build_region.json#trees]] --> <!-- @evidence[[results/build_region.json#bridges]] -->
+   The rest of the land is cut into 353 squares of 2 km, <!-- @evidence[[results/build_region.json#cells]] -->
+   which the page fetches as the visitor comes near. They hold 6,434,408 trees and 562 bridges. <!-- @evidence[[results/build_region.json#trees]] --> <!-- @evidence[[results/build_region.json#bridges]] -->
    Where the survey shows no roof, a building is a flat block with a height from the map or a default.
 2. One photograph taken from Fløyen, matched to the survey by solving for the camera's position and angle, gave a wall colour for 12.3% <!-- @evidence[[results/build.json#core_wall_share]] -->
    of the buildings in the centre and a roof colour for 15.0%. <!-- @evidence[[results/build.json#core_roof_share]] -->
@@ -54,8 +55,7 @@ square around Flatøy.
 3. The photograph that textures Bryggen was taken in 2005. With each gable scaled so that its width matches the survey, the
    height of its ridge in the photograph differs from the surveyed height by a median of 0.53 m, and by 1.7 m at most. <!-- @evidence[[results/build.json#gable_median_abs_m]] --> <!-- @evidence[[results/build.json#gable_max_abs_m]] -->
    Each picture is stretched to the surveyed height.
-4. The survey shows two of the cable car's three towers 10 m and 14 m from where the map has them, and
-   29.8 m and 45.2 m tall. The page uses the surveyed positions. <!-- @evidence[[results/build.json#cable_pylon_m.1]] --> <!-- @evidence[[results/build.json#cable_pylon_m.2]] -->
+4. The cable car has three towers. The survey shows two of them, 29.8 m and 45.2 m tall, and they stand 10 m and 14 m from where the map has them. The page uses the surveyed positions. <!-- @evidence[[results/build.json#cable_pylon_m.1]] --> <!-- @evidence[[results/build.json#cable_pylon_m.2]] -->
    The third tower could not be told from the trees around it, so its height is a guess.
 5. Over a full round trip the floor of the cable car stays at least 3.3 m above the ground, <!-- @evidence[[results/motion.json#cable_car_lowest_clearance_m.on_the_way]] -->
    except in the last 50 m below the top station, where the hillside comes within 2.2 m of it. <!-- @evidence[[results/motion.json#cable_car_lowest_clearance_m.within_50_m_of_the_top_station]] -->
@@ -70,22 +70,27 @@ square around Flatøy.
 8. The survey also shows what stood on the tracks in the railway yard by Bergen station on the day it was flown: 87 wagons, 48 coaches and 198 containers. <!-- @evidence[[results/rail.json#wagons]] --> <!-- @evidence[[results/rail.json#coaches]] --> <!-- @evidence[[results/rail.json#containers]] -->
    The page puts them where they stood. The 42.1 km of railway and light rail track come from the map. <!-- @evidence[[results/rail.json#track_km]] -->
 9. Four bus lines call at Flatøy terminal: 300, 300E, 310 and 313. [`results/buses.md`](results/buses.md) lists where every trip from the
-   terminal goes on a weekday, a Saturday and a Sunday. The page has one bus trip on each line: from Bergen to Flatøy on the 300E, and from Flatøy to Austmarka on the 300, to Skjelanger on the 310 and to Ådland on the 313. Each follows the roads of a real trip, and they are 15.0 to 26.6 km long. <!-- @evidence[[results/trips.json#bus-austmarka.km]] --> <!-- @evidence[[results/trips.json#bus-skjelanger.km]] -->
+   terminal goes on a weekday, a Saturday and a Sunday. The page has one bus trip on each line: from Bergen to Flatøy on the 300E, and from Flatøy to Austmarka on the 300, to Skjelanger on the 310 and to Ådland on the 313. Each follows the roads of a real trip, and they are 15.0 to 26.8 km long. <!-- @evidence[[results/trips.json#bus-austmarka.km]] --> <!-- @evidence[[results/trips.json#bus-skjelanger.km]] -->
    The trip from Bergen runs through six tunnels. <!-- @evidence[[results/trips.json#bus-flatoy.tunnels]] -->
-10. Ulriken, Fløyen and Håøy each have a ski run. A scripted skier that only steers, aiming for the middle, gets down all three without a fall,
-   and so does a scripted snowboarder, in the same times.
+10. Three runs down a mountain are laid out in advance. Ulriken and Fløyen have groomed ski runs. The way down Håøy follows the footpath on the map from the top to the sea, over ungroomed ground, with orange boards at 11 sharp turns. <!-- @evidence[[results/runs_ridden.json#down-haoy.boards]] -->
+   A program that steers towards a point further down the run, as a skier would, was used to test them.
 
-   | Ski run | From | To | Length | Drop | Time |
+   | Run | From | To | Length | Drop | Time of the program on skis |
    |---|---|---|---|---|---|
-   | Ulriken | top station of the cable car | its lower station | 1,906 m <!-- @evidence[[results/runs.json#ulriken.length_m]] --> | 510 m <!-- @evidence[[results/runs.json#ulriken.drop_m]] --> | 158 s |
-   | Fløyen | viewpoint by the top station of the funicular | Skansen, above the city centre | 811 m <!-- @evidence[[results/runs.json#floyen.length_m]] --> | 239 m <!-- @evidence[[results/runs.json#floyen.drop_m]] --> | 61 s |
-   | Håøy | summit | the shore on its east side | 597 m <!-- @evidence[[results/runs.json#haoy.length_m]] --> | 158 m <!-- @evidence[[results/runs.json#haoy.drop_m]] --> | 42 s |
+   | Ulriken | top station of the cable car | its lower station | 1,906 m <!-- @evidence[[results/runs.json#ulriken.length_m]] --> | 510 m <!-- @evidence[[results/runs.json#ulriken.drop_m]] --> | 158 s, no falls |
+   | Fløyen | viewpoint by the top station of the funicular | Skansen, above the city centre | 811 m <!-- @evidence[[results/runs.json#floyen.length_m]] --> | 239 m <!-- @evidence[[results/runs.json#floyen.drop_m]] --> | 61 s, no falls |
+   | Håøy | summit | the shore | 1,108 m <!-- @evidence[[results/runs.json#haoy.length_m]] --> | 165 m <!-- @evidence[[results/runs.json#haoy.drop_m]] --> | 208 s, five falls |
 
-   The times are from `results/runs_ridden.json`. On Fløyen the run narrows to 6.0 m between the houses, <!-- @evidence[[results/runs.json#floyen.narrowest_m]] -->
-   and its edge touches a house wall in a few places. The cable car passes at least 6.1 m above the run on Ulriken. <!-- @evidence[[results/runs_ridden.json#down-ulriken.cabin_above_run_m]] -->
-11. The opening view is a 22.5 MB download. <!-- @evidence[[results/motion.json#first_view.mb]] -->
-   Flatøy is another 7.0 MB, <!-- @evidence[[results/build_region.json#flatoy_data_mb]] -->
-   and a 2 km square elsewhere is 125 kB at the median and 647 kB at most. <!-- @evidence[[results/build_region.json#cell_kb.median]] --> <!-- @evidence[[results/build_region.json#cell_kb.largest]] -->
+   The times are from `results/runs_ridden.json`, and they are the same on a snowboard. On Håøy the program keeps within 3.9 m of the path, <!-- @evidence[[results/runs_ridden.json#down-haoy.ski.off_the_path_m]] -->
+   and on a mountain bike it takes 199 s there with two falls. On Fløyen the run narrows to 6.0 m between the houses, <!-- @evidence[[results/runs.json#floyen.narrowest_m]] -->
+   and its edge touches a house wall in a few places. The cable car passes at least 6.0 m above the run on Ulriken. <!-- @evidence[[results/runs_ridden.json#down-ulriken.cabin_above_run_m]] -->
+11. A skier or cyclist can also start from any of 65 named tops, <!-- @evidence[[results/runs_ridden.json#tops.tops]] --> where a helicopter sets them down, and choose a way down over the ground as it is, with its trees, walls and water.
+   Seven of the tops are the mountains that Bergen counts as its seven: Ulriken, Rundemanen, Løvstakken, Sandviksfjellet, Fløyfjellet, Lyderhorn and Damsgårdsfjellet.
+12. In a test browser with a phone's settings, the largest amount of memory the page takes on a bus trip is between 758 and 915 MB, depending on the trip. <!-- @evidence[[results/memory.json#bus-austmarka]] --> <!-- @evidence[[results/memory.json#bus-adland]] -->
+   An empty page takes about 100 MB there. At 1,450 MB, Oskar's phone closed the page. It has not been tried on a real phone at the present size.
+13. The opening view is a 22.6 MB download. <!-- @evidence[[results/motion.json#first_view.mb]] -->
+   Flatøy is another 6.5 MB, <!-- @evidence[[results/build_region.json#flatoy_data_mb]] -->
+   and a 2 km square elsewhere is 133 kB at the median and 746 kB at most. <!-- @evidence[[results/build_region.json#cell_kb.median]] --> <!-- @evidence[[results/build_region.json#cell_kb.largest]] -->
    At 960 × 540 pixels a frame in central Bergen takes 8 to 10 million triangles in about 800 to 1,000 draw calls, and one in Alver 1 to 5 million in 100 to 500, including the extra passes that draw the
    shadows and the reflections in the harbour. The page has four levels of detail and drops a level when frames take longer than
    27 ms. These figures are from the second highest level.
@@ -101,9 +106,10 @@ These parts are not based on any measurement:
 - The bus trips' timing. At the speed setting 1× the bus drives at the speed limit, slows for bends and stops only at terminals. A trip starts at 4×.
 - The insides of the funicular cars, the cable car and the buses, and the hall of the lower funicular station. The real funicular
   cars have a stepped floor, large windows and a glass roof, and so do these. The seats, colours and fittings are made up.
-- The ski runs. None is copied from a real run. A program chose where they go, using the survey and the map. The snow, the ramps for jumping, the grip and the glide are made up too, and so are the skier and the snowboarder.
+- The groomed runs on Ulriken and Fløyen, which are not copied from real ones. A program chose where they go, using the survey and the map. The snow, the ramps for jumping, the grip and the glide are made up too, and so are the skier, the snowboarder, the cyclists and the helicopter.
+- The state of the roads in winter. All of them are drawn as cleared of snow.
 - Most of the street lamps. OpenStreetMap has 314 in the centre of Bergen. The page adds others along streets and paths, for a
-  total of 1,772 there and 527 at Flatøy. <!-- @evidence[[results/motion.json#street_lamps.bergen.standing]] --> <!-- @evidence[[results/motion.json#street_lamps.flatoy.standing]] -->
+  total of 1,772 there and 520 at Flatøy. <!-- @evidence[[results/motion.json#street_lamps.bergen.standing]] --> <!-- @evidence[[results/motion.json#street_lamps.flatoy.standing]] -->
 - Which individual trees are evergreen in Bergen, and which of the evergreens at Flatøy are spruce or pine. Method has the rules.
 - The people on the hill of Håøy, and the flag there. The survey shows the flagpole, but whether a flag flies from it every day was not checked.
 - The exact spot of the Christmas tree, which appears in winter on Torgallmenningen, the main square. The city of Bergen does put a
@@ -137,19 +143,25 @@ downloaded extract of OpenStreetMap. The scripts run in this order, once for eac
 1. `region.py`
 2. `osm_pbf.py`
 3. `cells.py features`
-4. `trim.py`
-5. `cells.py` with `build`, `paint` and `pack`
-6. `extras.py` with `wide`, `homes`, `roads`, `index` and `report`
-7. `rail.py` with `build` and `ground`
-8. `buses.py` with `fetch`, `ways`, `trips` and `table`
-9. `pistes.py`
+4. `buses.py` with `fetch` and `lanes`
+5. `grade.py`
+6. `trim.py`
+7. `cells.py` with `build`, `paint` and `pack`
+8. `extras.py` with `wide`, `homes`, `roads`, `index` and `report`
+9. `rail.py` with `build` and `ground`
+10. `buses.py` with `trips` and `table`
+11. `pistes.py`
+12. `tops.py`
 
-The text at the top of `cells.py`, `extras.py` and `rail.py` says what each argument does.
+The text at the top of each of these scripts says what it does and what its arguments mean.
 
 - **Ground and roofs.** Kartverket, the national mapping authority, publishes a terrain model (bare ground) and a surface model
   (with buildings and trees). In the centre of Bergen, and in an equally large square around Flatøy, the page uses
-  roofs at 25 cm resolution and the ground at 50 cm. Elsewhere it uses the 1 m models, and for the distant hills 20 m data. Church spires came out flat at 1 m, so outside
-  the two squares 52 of the 63 churches have 25 cm roofs. <!-- @evidence[[results/build_region.json#churches_from_25_cm]] --> <!-- @evidence[[results/build_region.json#churches]] --> Each roof is a simplified mesh of the surface points inside an OpenStreetMap footprint.
+  roofs at 25 cm resolution and the ground at 50 cm. Elsewhere it uses the 1 m models, and for the distant hills 20 m data. A 1 m model flattens church spires, so outside
+  the two squares 58 of the 72 churches have 25 cm roofs. <!-- @evidence[[results/build_region.json#churches_from_25_cm]] --> <!-- @evidence[[results/build_region.json#churches]] --> Each roof is a simplified mesh of the surface points inside an OpenStreetMap footprint.
+- **Roads.** `grade.py` gives the whole road network one smooth height profile that is level across each carriageway. The drawn ground, the cars and the buses all use it, and the ground's mesh has vertices along both edges of every road, so
+  that wheels and road meet. On the four bus trips the bus is more than 25 cm below the drawn road at 38 of 19,782 places checked, <!-- @evidence[[results/roads.json#in_all.bus_sunk25_of_n]] -->
+  mostly at bridge ends and beside rock. `buses.py lanes` works out the lane each bus drives in, and no tree or lamp post is placed there. In winter the snow stops at the edge of the carriageway.
 - **Trees.** 44,000 crowns in Bergen and 38,000 at Flatøy were found where the surface model stands above the terrain outside
   buildings. In Bergen, a tree is drawn as an evergreen if it is taller than 6 m, stands more than 45 m above the sea, and is dark in the
   near infrared in a satellite image, as conifers are. One in eight of the other tall trees that high up is made evergreen at random,
@@ -173,21 +185,25 @@ The text at the top of `cells.py`, `extras.py` and `rail.py` says what each argu
   harbour, with a higher cost near land, piers and berthed ships. Every position is a function of one clock, so the page can be
   set to any moment and checked. On board a funicular car, the cable car or a bus, the page hides that vehicle's outside and draws
   its inside (`js/inside.js`).
-- **Ski runs.** The Tours and Ride menus start them, on Telemark skis or a snowboard. A and D steer, W tucks for speed and S brakes. Holding Space and letting go
-  jumps, and R goes back to the run or to its top. On a touch screen the stick steers and a button jumps. `pipeline/pistes.py` searches a 3 m grid of the survey for the cheapest way down. Steep ground, side slopes, rough ground and
+- **Skiing and cycling.** The Bike menu, which is called Ski in winter, starts a run from where the visitor is, from a named top, or down one of the three laid-out runs. Winter has Telemark skis and a snowboard, and the other seasons have a mountain bike and a road bike.
+  A and D steer, W is for speed and S brakes. Holding Space and letting go jumps, and R goes back to a laid-out run or, elsewhere, to the place where the visitor set off. On a touch screen the stick steers and a button jumps. The rider moves as a single point with weight, friction, air drag and limited grip,
+  computed 120 times a second. On the flat and uphill, W pushes or pedals. Hitting a tree or a wall, landing badly or going into the water means a fall, after which the visitor gets up and goes on, from the shore if the fall was into water.
+- **Laid-out runs.** For Ulriken and Fløyen, `pipeline/pistes.py` searches a 3 m grid of the survey for the cheapest way down. Steep ground, side slopes, rough ground and
   trees cost extra, and the search may not cross buildings, water or the open track of the funicular. The page (`js/downhill.js`) lays a groomed band of
   snow with a few ramps along that line. The band is smoothed along its length, tilts sideways by at most 14%, and is cut into the hillside on one side and built up on the other.
-  Trees and street lamps that stand on it are not drawn. The skier or snowboarder moves as a single point with weight, friction, air drag and limited grip,
-  computed 120 times a second. Hitting a tree or a wall, landing badly or
-  going into the water means a fall, after which the visitor gets up and goes on. The finish shows the time, the top speed and the falls. In a Telemark turn the outer ski slides forward and the inner knee drops. Starting a run sets the light to a sunny afternoon in March with
-  snow down to the sea, and the page goes back to the previous hour, season and weather afterwards.
+  Trees and street lamps that stand on it are not drawn. Starting one of these two sets the light to a sunny afternoon in March with
+  snow down to the sea, and the page goes back to the previous hour, season and weather afterwards. The finish shows the time, the top speed and the falls. On Håøy the ground is as surveyed, without the trees that stand on the footpath.
+- **Tops.** `pipeline/tops.py` takes the named peaks on the map that are the highest within 1.3 km and have at least 90 m of slope below them, and the seven mountains of Bergen [as the city lists them](https://www.bergen.kommune.no/omkommunen/fakta-om-bergen/kuriosa/bergens-fjell-hvor-hoye-er-de).
+  The visitor starts facing the way with the most fall that has no cliff or house close by.
+- **Detail near the visitor.** The 2 km squares are fetched as the visitor comes near and dropped behind them. On a phone, a square's picture of the ground has a quarter of the pixels until the visitor is within 350 m.
+  The centre of Bergen and Flatøy are each fetched as one large block. A phone keeps a block in memory within about 4 km of the centre or 5.5 km of Flatøy. Further away, and while a block is on its way back, the coarse land of the distant hills stands in its place.
 - **Weather.** The page asks MET Norway's forecast service for the weather at Flatøy and picks fair, overcast, rain or snow from it. The answer is kept
   for as long as the service says it is good for, usually half an hour. Snow also changes the season to winter. When the service cannot be reached, the page opens in fair weather.
 - **Rendering.** three.js with custom WebGL 2 shaders: a computed sky for any date and hour, three nested shadow maps, and a
   mirrored view of the city for the harbour's reflections.
 - **Checks.** `pipeline/check_motion.js` steps the clock and measures clearances, and `pipeline/check_walk.js` walks into a house
-  front, a quay edge and a lake shore. `pipeline/check_lamps.js` counts the lamps and confirms that none stands in a roadway. `pipeline/check_runs.js` sends the scripted skier down
-  every run, repeats this on a snowboard, and measures what stands on or over each run. To use one of these scripts,
+  front, a quay edge and a lake shore, where the walker should stop. `pipeline/check_lamps.js` counts the lamps and confirms that none stands in a roadway. `pipeline/check_roads.js` drives the four bus trips, looks for trees and lamps in the lane,
+  and measures how far the wheels are from the drawn road. `pipeline/check_runs.js` sends the program of finding 10 down every laid-out run on skis and a snowboard, and down Håøy also on both bikes, measures what stands on or over each run, and tries the start on every top. To use one of these scripts,
   paste it into the page's browser console between `await (async () => {` and `})()`. Screenshots of every viewpoint, ride
   and tour stop were looked at, along with the four seasons, rain and night.
 
@@ -203,3 +219,5 @@ Sources and licences are in [`data/LICENSE.md`](https://github.com/oaustegard/oa
 - 2026-12-22: moved the page to austegard.com. Added the land from Bergen to Mongstad with all of Alver, snow, the weather of the moment, the railway yard, a tour of Alver,
   and four bus trips.
 - 2026-12-22: added the runs down Ulriken, Fløyen and Håøy.
+- 2026-12-23: levelled the roads and cleared trees and lamps from the bus lanes, and kept the roads free of snow in winter. Added skiing and cycling from anywhere, flights to 65 tops, and the mountains south and
+  west of the centre. Made the way down Håøy an unprepared path to the sea. Cut the memory the page takes on phones.

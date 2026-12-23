@@ -15,7 +15,7 @@ from shapely.ops import unary_union
 import grid, osm
 from common import *
 SD = 24.0   # levels per metre
-WID = dict(motorway=8, trunk=8, trunk_link=5.5, primary=7.5, secondary=7, tertiary=6.5, unclassified=5.5, residential=5, living_street=5, service=3.6, busway=6.5, road=5)
+WID = dict(motorway=8, trunk=8, motorway_link=5.5, trunk_link=5.5, primary_link=5.5, secondary_link=5, primary=7.5, secondary=7, tertiary=6.5, unclassified=5.5, residential=5, living_street=5, service=3.6, busway=6.5, road=5)
 FOOT = dict(footway=2.4, path=1.6, cycleway=3, steps=2.2, pedestrian=6, platform=3, track=2.8, corridor=2)
 
 def is_lowered(t): return t.get("tunnel") in ("yes", "building_passage", "covered") or t.get("layer", "0").startswith("-") or t.get("indoor") == "yes"

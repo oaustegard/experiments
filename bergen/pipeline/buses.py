@@ -1,6 +1,8 @@
 """The bus routes from Flatøy, from Entur's journey planner: a table for results/buses.md, and the rides of the page.
 
   python3 buses.py fetch     departures of a weekday, a Saturday and a Sunday into raw/entur/
+  python3 buses.py lanes     the lane each ride drives in: work/region/lanes.pkl, for grade.py and cells.py
+  python3 buses.py trips     the rides with their heights: data/region/trips.bin.gz
   python3 buses.py table     results/buses.json and results/buses.md"""
 import collections, json, sys, urllib.request
 from pathlib import Path
@@ -31,7 +33,78 @@ def ways():
             if j["line"]["publicCode"] == line and n[-1] == end and a in n and b in n[n.index(a):]: break
         else: raise SystemExit("no trip for " + k)
         d = ask(WAY, id=j["id"])["serviceJourney"]; json.dump(d, open(RAW / f"{k}.json", "w"), ensure_ascii=False); print(k, j["id"], len(d["estimatedCalls"]), "stops", d["pointsOnLink"] and d["pointsOnLink"]["length"], "points", d["estimatedCalls"][0]["aimedDepartureTime"][11:16], d["estimatedCalls"][-1]["aimedArrivalTime"][11:16])
-def trips():
+# Where the timetable's line is wrong: from here, to there (None: the end), by way of these. It cuts across the grass at Flatøy terminal, where the only way in and out
+# is by the roundabout, and it leaves Fløyfjelltunnelen by a side tunnel.
+MEND = {"bus-flatoy": [((3, 2462), (-302, 2587), [(-45, 2433), (-89, 2454), (-180, 2499), (-224, 2521), (-278, 2562), (-285, 2570)]), ((-2697, 15453), None, [(-2698, 15447), (-2694, 15436), (-2683, 15431), (-2680, 15424), (-2647, 15390), (-2628, 15363), (-2626, 15354), (-2631, 15346), (-2638, 15346), (-2649, 15355), (-2657, 15363)])]}
+MEND["bus-skjelanger"] = MEND["bus-adland"] = [((-2680, 15391), (-2715, 15391), [(-2683, 15395), (-2700, 15413), (-2685, 15431), (-2674, 15434), (-2667, 15446), (-2669, 15453), (-2676, 15461), (-2690, 15461), (-2698, 15447), (-2701, 15433), (-2709, 15406)])]
+def match(p, S, TAG, WAYS):
+    """The timetable's line runs up to ten metres beside the road and straight across roundabouts. Follow the roads of the map instead: of all drives along
+    them, in the direction of travel, the one that keeps closest to the line. Returns its corners, the road each stretch belongs to, and how far along it each
+    point of p lies."""
+    import heapq, numpy as np; from scipy.spatial import cKDTree
+    T = cKDTree(S[:, :2]); tube = np.array([TAG[int(v)].get("tunnel") == "yes" for v in S[:, 3]]); g = np.gradient(p, axis=0); an = np.arctan2(g[:, 1], g[:, 0]); obs = np.unique(np.r_[np.arange(0, len(p), 3), len(p) - 1])
+    N, X, out = {}, [], []; E = {}
+    def node(c):
+        k = tuple(np.round(c * 50).astype(int))
+        if k not in N: N[k] = len(X); X.append(c); out.append([])
+        return N[k]
+    for w in {int(v) for i in T.query_ball_point(p[::4], 90) for v in S[i, 3]}:
+        t = TAG[w]; c = np.asarray(WAYS[w], float)[:, :2]; q = [node(v) for v in c]; L = np.hypot(*np.diff(c, axis=0).T); one = (t.get("oneway") in ("yes", "-1") or t.get("junction") == "roundabout" or t["highway"] == "motorway") and "no" not in (t.get("oneway:bus"), t.get("oneway:psv")); fw, bw = t.get("oneway") != "-1", not one or t.get("oneway") == "-1"; E[w] = c, q, L, fw, bw
+        for a, b, l in zip(q[:-1], q[1:], L):
+            if fw: out[a].append((b, l, w))
+            if bw: out[b].append((a, l, w))
+    def cands(q):
+        x = p[q]; C = []
+        for w in {int(S[i, 3]) for i in T.query_ball_point(x, 60) if tube[i] or np.hypot(*(S[i, :2] - x)) < 26}:
+            c, _, L, *_ = E[w]; d = np.diff(c, axis=0); f = np.clip(((x - c[:-1]) * d).sum(1) / np.maximum(L ** 2, 1e-9), 0, 1); e = np.hypot(*(c[:-1] + d * f[:, None] - x).T); k = int(e.argmin()); t = TAG[w]
+            C.append((w, k, float(f[k]), c[k] + d[k] * f[k], (e[k] / (16 if t.get("tunnel") == "yes" else 7)) ** 2 + 3 * (1 - abs(np.cos(np.arctan2(d[k, 1], d[k, 0]) - an[q]))) + (.4 if t["highway"] == "service" else 0)))
+        C.append((-1, 0, 0., x, 14.)); return C
+    def reach(a, far):
+        """Shortest drives from a place on a road to all corners within `far` metres."""
+        w, k, f, x, _ = a; D, B, H = {}, {}, []
+        if w < 0: return D, B
+        c, q, L, fw, bw = E[w]
+        if fw: H.append(((1 - f) * L[k], q[k + 1], -1, w))
+        if bw: H.append((f * L[k], q[k], -1, w))
+        heapq.heapify(H)
+        while H:
+            d, v, u, w = heapq.heappop(H)
+            if v in D or d > far: continue
+            D[v] = d; B[v] = u, w
+            for b, l, w in out[v]:
+                if b not in D: heapq.heappush(H, (d + l, b, v, w))
+        return D, B
+    def drive(a, b, D):
+        """Length of the drive from a to b and the corner it comes through; None when there is none."""
+        if a[0] < 0 or b[0] < 0: return None
+        c, q, L, fw, bw = E[b[0]]; k, f = b[1:3]; R = []
+        if a[0] == b[0] and a[1] == k and (fw and f >= a[2] or bw and f <= a[2]): R.append((abs(f - a[2]) * L[k], -1))
+        if fw and q[k] in D: R.append((D[q[k]] + f * L[k], q[k]))
+        if bw and q[k + 1] in D: R.append((D[q[k + 1]] + (1 - f) * L[k], q[k + 1]))
+        return min(R, key=lambda r: r[0]) if R else None
+    prev = cands(obs[0]); cost = np.array([c[4] for c in prev]); K = [prev]; back = []; skip = []; o = obs[0]; used = [o]
+    for q in obs[1:]:
+        C = cands(q)
+        if len(C) < 2 and q != obs[-1]: skip.append(q); continue      # deep in a tunnel, which the timetable draws as a few straight lines
+        gc = np.hypot(*np.diff(p[o:q + 1], axis=0).T).sum(); M = np.full((len(C), len(prev)), 1e9); V = {}
+        for j, a in enumerate(prev):
+            D = reach(a, 3 * gc + 200)
+            for i, b in enumerate(C):
+                r = drive(a, b, D[0]); jump = np.hypot(*(b[3] - a[3])); M[i, j] = cost[j] + (abs(r[0] - gc) / 6 if r else 30 + abs(jump - gc) / 6 if a[0] >= 0 and b[0] >= 0 else 3 + abs(jump - gc) / 6); V[i, j] = r, D[1]
+        k = M.argmin(1); cost = M[np.arange(len(C)), k] + np.array([c[4] for c in C]); back.append([(int(j), *V[i, int(j)]) for i, j in enumerate(k)]); prev = C; K.append(C); o = q; used.append(q)
+    i = int(cost.argmin()); R, W = [K[-1][i][3]], []; at = [0]     # read backwards
+    for n in range(len(back) - 1, -1, -1):
+        j, r, B = back[n][i]; a, b = K[n][j], K[n + 1][i]
+        if r:
+            v, w = r[1], b[0]
+            while v >= 0: R.append(X[v]); W.append(w); v, w = B[v]
+            W.append(w)
+        else: W.append(-1)
+        R.append(a[3]); at.append(len(R) - 1); i = j
+    R = np.array(R[::-1]); W = np.array(W[::-1]); at = len(R) - 1 - np.array(at[::-1]); L = np.r_[0, np.cumsum(np.hypot(*np.diff(R, axis=0).T))]
+    for q in np.nonzero(W < 0)[0]: print(f"   leaves the roads from {R[q].round()} to {R[q + 1].round()}")
+    return R, W, np.interp(np.arange(len(p)), used, L[at])
+def trips(lanes=False):
     """Put the four rides on the roads as drawn: heights from the ground, the drawn bridge decks, or a slope through each tunnel. Needs AREA=region."""
     import pickle, numpy as np, shapely, shapely.ops
     from shapely.geometry import LineString, Point; from scipy import ndimage as ni; from scipy.spatial import cKDTree
@@ -39,13 +112,13 @@ def trips():
     S, TAG, WAYS = [], [], []
     for _, t, c in rail.osm("way"):
         h = t.get("highway", "")
-        if h.split("_")[0] not in ("motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "service", "busway", "living") or len(c) < 2: continue
+        if h.split("_")[0] not in ("motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "service", "busway", "living") or len(c) < 2 or t.get("name") == "Munkebotntunnelen": continue      # a side tunnel off Fløyfjelltunnelen that no ride takes
         WAYS.append(c); p = rail.even(c, 6); d = np.gradient(p, axis=0); S.append(np.column_stack([p, np.arctan2(d[:, 1], d[:, 0]), np.full(len(p), len(TAG))])); TAG.append(t)
-    S = np.vstack(S); tree = cKDTree(S[:, :2]); num = lambda v, d: float(v) if str(v).isdigit() else d
-    decks = []; page = cells.OUT.parent
+    S = np.vstack(S); num = lambda v, d: float(v) if str(v).isdigit() else d
+    decks = []; page = cells.OUT.parent; LANE = []; road = None if lanes else cells.Roads()
     for f in (page / "scene.json", page / "flatoy/scene.json"): decks += [(LineString(b["p"]), b["w"]) for b in json.load(open(f))["bridges"]]
     for r in json.load(open(page / "flatoy/scene.json"))["roads"]: decks.append((LineString(r["p"]), 9))
-    for f in cells.files(): decks += [(LineString(b["p"]), b["w"]) for b in pickle.load(open(f, "rb"))["bridges"]]
+    for f in [] if lanes else cells.files(): decks += [(LineString(b["p"]), b["w"]) for b in pickle.load(open(f, "rb"))["bridges"]]
     from shapely import STRtree
     T2 = STRtree([l for l, _ in decks]); out = {}; full = []; blob = []; n = []; meta = []
     for k, (line, a, b, end) in TRIPS.items():
@@ -59,14 +132,9 @@ def trips():
                     if q < 32: break
                 r.append(~(v >> 1) if v & 1 else v >> 1)
             la += r[0]; lo += r[1]; P.append((lo / 1e5, la / 1e5))
-        P = np.column_stack(proj(*np.array(P).T)); l = LineString(P)
-        # Entur draws a long tunnel as a few straight lines; the map has its curves
-        for v, tg in enumerate(TAG):
-            if tg.get("tunnel") != "yes" or tg.get("oneway") != "yes" or len(WAYS[v]) < 2: continue
-            w = LineString(WAYS[v]); e, f = Point(w.coords[0]), Point(w.coords[-1])
-            if w.length < 100 or l.distance(e) > 60 or l.distance(f) > 60: continue
-            s, u = l.project(e), l.project(f)
-            if u > s and .85 < w.length / (u - s) < 1.15: l = LineString([*shapely.ops.substring(l, 0, s - 20).coords, *w.coords, *shapely.ops.substring(l, u + 20, l.length).coords]); print("  ", tg.get("name"), round(w.length), "m")
+        P = np.column_stack(proj(*np.array(P).T))
+        for c0, c1, by in MEND.get(k, []): near = lambda c: int(np.hypot(*(P[:60 if k != "bus-flatoy" else None] - c).T).argmin()); P = np.vstack([P[:near(c0) + 1], by, P[near(c1):] if c1 else np.zeros((0, 2))])
+        l = LineString(P)
         calls = [(c["quay"]["stopPlace"]["name"], *[float(v) for v in proj(c["quay"]["longitude"], c["quay"]["latitude"])]) for c in d["estimatedCalls"]]
         # stops in order along the line, each after the one before
         at, s0 = [], 0.; L = l.length; grid_ = np.arange(0, L, 4); G = shapely.get_coordinates(shapely.line_interpolate_point(l, grid_)); left = len(calls)
@@ -84,15 +152,17 @@ def trips():
             keep[lo_:hi] = False; print(f"   turn on the spot left out at {p[i].round()}, {(hi - lo_) * 5} m")
         # The bus terminal in Bergen lies under the roof of a building that is drawn solid: the ride begins where the bus comes out.
         g0, top_ = rail.survey(p[:80]); roof = top_ - g0 > 4; out_ = next(i for i in range(70) if not roof[i:i + 8].any()); out_ += 5 * (out_ > 0); keep[:out_] = False; print(f"   starts {out_ * 5} m from the stop") if out_ else None
-        left = np.cumsum(keep) - 1; p = p[keep]; m = len(p) - 1
-        g = np.gradient(p, axis=0); an = np.arctan2(g[:, 1], g[:, 0]); D, I = tree.query(p, k=12, distance_upper_bound=25); tag = np.full(m + 1, -1)
-        for q in range(m + 1):
-            best = 1e9
-            for e, w in zip(D[q], I[q]):
-                if w < len(S) and (c := e + 14 * abs(np.sin(S[w, 2] - an[q]))) < best: best, tag[q] = c, int(S[w, 3])
+        left = np.cumsum(keep) - 1; p = p[keep]; m = len(p) - 1; R, W, along = match(p, S, TAG, WAYS); m = max(1, round(along[-1] / 5)); step = along[-1] / m; u = np.linspace(0, along[-1], m + 1); L_ = np.r_[0, np.cumsum(np.hypot(*np.diff(R, axis=0).T))]; q = np.column_stack([np.interp(u, L_, v) for v in R.T]); tag = W[np.clip(np.searchsorted(L_, u, side="right") - 1, 0, len(W) - 1)]; d0 = np.array([np.hypot(*(p - v).T).min() for v in q]); print(f"   {along[-1]:.0f} m, {d0.mean():.1f} m from the timetable's line, at most {d0.max():.1f} m"); left = np.round(along / step).astype(int)[np.clip(left, 0, len(along) - 1)]; p = np.column_stack([ni.gaussian_filter1d(v, .8, mode="nearest") for v in q.T])
         flag = lambda f: np.array([v >= 0 and bool(f(TAG[v])) for v in tag]); run = lambda m, k: ni.binary_opening(ni.binary_closing(np.pad(m, 9), iterations=k), iterations=k)[9:-9]
         tun = flag(lambda t: t.get("tunnel") == "yes")
         tun = ni.binary_closing(np.pad(tun, 9), iterations=6)[9:-9]; g = np.gradient(p, axis=0); an = np.arctan2(g[:, 1], g[:, 0]); br = ni.binary_closing(np.pad(flag(lambda t: t.get("bridge") not in (None, "no")), 9), iterations=2)[9:-9] & ~tun; one = ni.uniform_filter1d(flag(lambda t: t.get("oneway") == "yes" or t.get("junction") == "roundabout" or t.get("highway") == "motorway").astype(float), 9)
+        # drive on the right, in the middle of the lane: a wide one-way road has two of them
+        wide = np.array([cells.width(TAG[v]) if v >= 0 else 5. for v in tag]); off = ni.gaussian_filter1d(np.where(one > .5, np.where(wide > 6, np.minimum(wide / 4, 1.75), 0), np.clip(wide / 4, 1.3, 1.8)), 2.5); axis = p; p = p + np.column_stack([np.sin(an), -np.cos(an)]) * off[:, None]; p = np.column_stack([ni.gaussian_filter1d(v, 1., mode="nearest") for v in p.T])
+        if lanes:
+            for r in np.split(np.arange(m + 1), np.nonzero(np.diff(tun.astype(int)))[0] + 1):
+                if tun[r[0]] or len(r) < 3: continue
+                l = LineString(p[r]); u = shapely.get_coordinates(shapely.line_interpolate_point(l, np.arange(0, l.length, 1.))); LANE.append(np.column_stack([u, np.zeros(len(u)), np.full(len(u), 1.4), np.zeros((len(u), 2)), np.full(len(u), len(LANE))]))
+            continue
         top = np.array([num(TAG[v].get("maxspeed"), 50 if v >= 0 else 40) if v >= 0 else 40 for v in tag]); zt, _ = rail.survey(p); z = zt.copy(); miss = 0
         for q in np.nonzero(br)[0]:
             c = [(decks[i][0].distance(Point(p[q])) - decks[i][1] / 2, i) for i in T2.query(Point(p[q]).buffer(12))]; c = [v for v in c if v[0] < 3.5]
@@ -112,10 +182,10 @@ def trips():
                 if f < m - 8 and zt[f + 1] > zt[f + 2] + .45: f += 1
             e -= 1; f += 1; h0, h1 = np.nanmedian(z[max(0, e - 4):e + 1]), np.nanmedian(z[f:f + 5]); z[e:f + 1] = np.linspace(h0, h1, f - e + 1); room = np.where((np.arange(e, f + 1) > e + 8) & (np.arange(e, f + 1) < f - 8), zt[e:f + 1] - 9 - z[e:f + 1], 0); dip = ni.gaussian_filter1d(ni.minimum_filter1d(np.minimum(room, 0), 41), 14); w = np.minimum(np.arange(f - e + 1), np.arange(f - e + 1)[::-1]); z[e:f + 1] += dip * np.minimum(1, w / 12); tubes.append((int(e), int(f)))
         ok = np.isfinite(z); z = np.interp(np.arange(m + 1), np.nonzero(ok)[0], z[ok]); inside = np.zeros(m + 1, bool); [inside.__setitem__(slice(e, f + 1), True) for e, f in tubes]; soft = ni.gaussian_filter1d(ni.median_filter(z, 5), 1.6); z = np.where(br, ni.gaussian_filter1d(z, 1.2), soft); w = ni.gaussian_filter1d(ni.maximum_filter1d((np.abs(np.gradient(z)) / step > .14).astype(float), 13), 3); z = z * (1 - w) + ni.gaussian_filter1d(z, 5) * w      # no bus climbs a step in the survey
-        nx = np.column_stack([np.sin(an), -np.cos(an)]); p = p + nx * (1.55 * (1 - np.clip(one, 0, 1)))[:, None]      # drive on the right
-        p = np.column_stack([ni.gaussian_filter1d(p[:, 0], 1.3), ni.gaussian_filter1d(p[:, 1], 1.3)])      # a bus swings wide round a corner
+        lev = road.level(axis); lev = np.where(np.isfinite(lev), lev, road.level(p)); on = np.isfinite(lev) & ~br & ~inside; lev = np.interp(np.arange(m + 1), np.nonzero(on)[0], lev[on]); w = np.clip(ni.gaussian_filter1d(on.astype(float), 1.) * 2 - 1, 0, 1); z = z * (1 - w) + lev * w      # the levelled roads of grade.py
         slope = np.abs(np.gradient(z)) / step; print(f"{k}: {u1 - u0:.0f} m, {i1 - i0 + 1} stops, tunnels {[round((f - e) * step) for e, f in tubes]}, bridges {br.mean() * 100:.1f}% (no deck {miss}), off road {(tag < 0).sum()}, steepest {slope.max() * 100:.0f}% at {p[slope.argmax()].round()}, off the ground {np.abs(np.where(br | inside, 0, z - zt)).max():.1f} m")
         q = np.column_stack([p * 8, z * 20]).round().astype("i4"); full.append(q); blob.append(np.diff(q, axis=0, prepend=np.zeros((1, 3), "i4"))); n.append(len(q)); meta.append(dict(id=k, line=line, stops=[[calls[i][0], int(max(0, left[where[i]]))] for i in range(i0, i1 + 1)], tubes=tubes)); out[k] = (top / 10).round().astype("u1")
+    if lanes: return pickle.dump(dict(p=np.vstack(LANE), n=np.array([len(v) for v in LANE])), open(cells.WORK / "lanes.pkl", "wb"))
     json.dump({m["id"]: dict(line=m["line"], km=round(float(np.hypot(*np.diff(q[:, :2] / 8, axis=0).T).sum()) / 1000, 1), stops=len(m["stops"]), tunnels=len(m["tubes"])) for m, q in zip(meta, full)}, open(RES / "trips.json", "w"), indent=1)
     B = np.vstack(blob); export.pack("trips", dict(p=export.split(np.vstack([B[:, 0], B[:, 1], B[:, 2]]).ravel().astype("i4")), v=np.concatenate([out[m["id"]] for m in meta]), n=np.array(n, "i4")), dict(trips=meta))
 def table():
@@ -147,3 +217,4 @@ def table():
     only = [q for q in V if q["stop"] == "Blandeverket"]; far = set().union(*[q["ids"] for q in V if q["stop"] == "Flatøy terminal"])
     print("Blandeverket without Flatøy terminal:", [(q["line"], q["destination"], [len(q[d]) for d in DAYS], len(q["ids"] - far)) for q in only if q["ids"] - far]); print(len(V), "variants")
 if __name__ == "__main__" and sys.argv[1] in ("fetch", "ways", "trips", "table"): globals()[sys.argv[1]]()
+if __name__ == "__main__" and sys.argv[1] == "lanes": trips(True)

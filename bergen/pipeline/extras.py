@@ -75,16 +75,16 @@ def roads():
     for t, c in F["road"]:
         h = t["highway"]
         if h not in MAIN or t.get("tunnel"): continue
-        g = LineString(c); n = max(1, int(np.ceil(g.length / 15))); p = np.array([g.interpolate(k / n, normalized=True).coords[0] for k in range(n + 1)]); one = t.get("oneway") == "yes" or h == "motorway" or t.get("junction") == "roundabout"
+        g = LineString(c); n = max(1, int(np.ceil(g.length / 5))); p = np.array([g.interpolate(k / n, normalized=True).coords[0] for k in range(n + 1)]); one = t.get("oneway") == "yes" or h == "motorway" or t.get("junction") == "roundabout"
         if t.get("oneway") == "-1": p = p[::-1]; one = True
         if t.get("junction") != "roundabout": W.append(dict(p=p, one=one, fast=MAIN[h], bridge=bool(t.get("bridge")), wid=cells.width(t)))
-    # heights: ground, or the lower surface of the deck on a bridge
-    A = np.vstack([w["p"] for w in W]); at = np.cumsum([0] + [len(w["p"]) for w in W]); br = np.concatenate([np.full(len(w["p"]), w["bridge"]) for w in W]); Z = np.full(len(A), np.nan); key = np.floor(A / C).astype(int)
-    for i, j in np.unique(key, axis=0):
-        k = np.nonzero((key == [i, j]).all(1))[0]
+    # heights: the levelled road, or the deck on a bridge; the survey where grade.py knows neither
+    A = np.vstack([w["p"] for w in W]); at = np.cumsum([0] + [len(w["p"]) for w in W]); br = np.concatenate([np.full(len(w["p"]), w["bridge"]) for w in W]); road = cells.Roads(); Z, D = road.level(A), road.deck(A); Z = np.where(br & np.isfinite(D) | ~np.isfinite(Z), D, Z); key = np.floor(A / C).astype(int); miss = ~np.isfinite(Z)
+    for i, j in np.unique(key[miss], axis=0):
+        k = np.nonzero((key == [i, j]).all(1) & miss)[0]
         if not (RAW / f"dtm_{i}_{j}.npy").exists(): continue
-        w = (i * C, j * C, i * C + C, j * C + C); W1 = (w[0] - 8, w[1] - 8, w[2] + 8, w[3] + 8); D = grid.Grid(cells.fill(cells.raw("dtm", W1)), W1, 1); Z[k] = D.at(*A[k].T); b = k[br[k]]
-        if len(b): S = grid.Grid(cells.fill(cells.raw("dom", W1)), W1, 1); Z[b] = np.maximum(Z[b], np.percentile([S.at(A[b, 0] + u, A[b, 1] + v) for u, v in ((0, 0), (1.5, 0), (-1.5, 0), (0, 1.5), (0, -1.5))], 25, axis=0))
+        W1 = (i * C - 8, j * C - 8, i * C + C + 8, j * C + C + 8); Z[k] = grid.Grid(cells.fill(cells.raw("dtm", W1)), W1, 1).at(*A[k].T)
+    print(int(miss.sum()), "of", len(A), "points beside the levelled roads")
     for w, a, b in zip(W, at[:-1], at[1:]): w["p"] = np.column_stack([w["p"], Z[a:b]])
     # join ways end to end, straight on where there is a choice
     r = lambda p: (round(float(p[0]), 1), round(float(p[1]), 1)); ends = {}
@@ -108,19 +108,18 @@ def roads():
             if not one: p = p[::-1]
         ok = np.isfinite(p[:, 2]) & ~shapely.contains_xy(HEROES, p[:, 0], p[:, 1])
         for s in np.split(np.arange(len(p)), np.nonzero(np.diff(ok.astype(int)))[0] + 1):
-            if not ok[s[0]] or len(s) < 9: continue
+            if not ok[s[0]] or len(s) < 25: continue
             q = p[s].copy()
-            for _ in range(2): q[1:-1, 2] = (q[:-2, 2] + 2 * q[1:-1, 2] + q[2:, 2]) / 4
             out.append((q, one, W[k]["fast"], W[k]["wid"]))
     # points that the straight line between their neighbours already gives are left out
     thin = []
     for q, *m in out:
         g = [0]; 
         for i in range(1, len(q) - 1):
-            a, b = q[g[-1]], q[i + 1]; s = np.linalg.norm(b - a); mid = q[g[-1] + 1:i + 1]; t = np.linalg.norm(mid[:, :2] - a[:2], axis=1)[:, None] / max(np.linalg.norm(b[:2] - a[:2]), 1e-6); e = np.abs(mid - (a + (b - a) * t)).max()
-            if e > .25 or s > 120: g.append(i)
+            a, b = q[g[-1]], q[i + 1]; s = np.linalg.norm(b - a); mid = q[g[-1] + 1:i + 1]; t = np.linalg.norm(mid[:, :2] - a[:2], axis=1)[:, None] / max(np.linalg.norm(b[:2] - a[:2]), 1e-6); e = (np.abs(mid - (a + (b - a) * t)) / [.25, .25, .05]).max()
+            if e > 1 or s > 120: g.append(i)
         thin.append(q[g + [len(q) - 1]])
-    I = [np.round(q * [4, 4, 8]).astype("i4") for q in thin]; d = np.vstack([np.diff(q, axis=0, prepend=[[0, 0, 0]]) for q in I]).astype("<i4"); export.OUT = OUT
+    I = [np.round(q * [4, 4, 32]).astype("i4") for q in thin]; d = np.vstack([np.diff(q, axis=0, prepend=[[0, 0, 0]]) for q in I]).astype("<i4"); export.OUT = OUT
     export.pack("roads", dict(p=export.split(d.T.copy()), n=np.array([len(q) for q in I]).astype("<u2"), k=np.array([(o[1] << 1) | o[2] for o in out]).astype("u1"), w=np.array([round(o[3] * 10) for o in out]).clip(0, 255).astype("u1")), {}); print(len(out), "routes", "%.0f km" % (sum(np.hypot(*np.diff(o[0][:, :2], axis=0).T).sum() for o in out) / 1e3), len(d), "points")
 
 RANK = dict(city=0, town=1, suburb=2, quarter=2, village=2, neighbourhood=3, hamlet=4)

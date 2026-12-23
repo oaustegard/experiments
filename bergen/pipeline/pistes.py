@@ -1,9 +1,9 @@
-"""The ski runs of the page: a way down Ulriken, Fløyen and Håøy for skis or a snowboard. Needs AREA=region and cells.py features first.
+"""The ways down of the page: groomed ski runs on Ulriken and Fløyen, and the footpath from the top of Håøy to the sea. Needs AREA=region and cells.py features first.
 
   python3 pistes.py          data/region/runs.json and results/runs.json
 
-Each run is the cheapest path over a 3 m grid of the survey: downhill and not too steep, off cliffs, clear of buildings and water, and better through open ground than
-through trees. The page clears the trees within the width given at each point."""
+A groomed run is the cheapest path over a 3 m grid of the survey: downhill and not too steep, off cliffs, clear of buildings and water, and better through open ground than
+through trees. The page clears the trees within the width given at each point. The way down Håøy is the path on the map, on the ground as it is."""
 import heapq, json, pickle, sys
 import numpy as np, shapely
 from scipy import ndimage as ni
@@ -16,7 +16,9 @@ R, RES = 3, ROOT / "results"
 RUNS = {          # name, first point, last point, the lift that goes back up, the box to look in, and what the menu says
     "ulriken": ("Ulriken", (3196, -2168), (2236, -2475), "cab0", (1700, -3500, 4000, -1100), "From the top station of Ulriksbanen down to the lower one."),
     "floyen": ("Fløyen", (1192, -162), (553, 161), "fun0", (300, -900, 1700, 800), "From the viewpoint at Fløibanen's top station down to Skansen."),
-    "haoy": ("Håøy", (-3598, 17104), (-3078, 17006), None, (-4080, 16400, -2050, 17600), "From the summit down to the shore on its east side."),
+}
+TRAILS = {        # name, first point, last point, and what the menu says
+    "haoy": ("Håøy", (-3598, 17104), (-3069, 16942), "The footpath from the top down to the sea, unprepared, with markers at the sharp turns."),
 }
 
 def grid(b):
@@ -61,12 +63,34 @@ def way(name, a, b, B):
         M = P.copy(); M[1:-1] = (P[:-2] + P[2:]) / 2; near = at(free, M) < 4; M[near] = P[near]; M[[0, -1]] = P[[0, -1]]; P = P * .5 + M * .5
     P = even(P, 6); w = ni.gaussian_filter1d(np.clip(at(free, P) - 2, 3, 7), 1); z = at(Z, P); return P, w, z, dict(tree=at(tree, P), steep=at(G, P), clear=at(clear, P), Z=Z, B=B)
 
+def trail(a, b):
+    """The shortest way along mapped paths from a to b, with a point every 2 m."""
+    B = box(min(a[0], b[0]) - 300, min(a[1], b[1]) - 300, max(a[0], b[0]) + 300, max(a[1], b[1]) + 300); E = {}; node = lambda p: (round(p[0], 1), round(p[1], 1))
+    for t, c in grid.F["road"]:
+        c = np.asarray(c, float)[:, :2]
+        if t.get("highway") not in ("path", "footway", "track", "steps") or not LineString(c).intersects(B): continue
+        for p, q in zip(c, c[1:]): p, q = node(p), node(q); L = float(np.hypot(p[0] - q[0], p[1] - q[1])); E.setdefault(p, []).append((q, L)); E.setdefault(q, []).append((p, L))
+    near = lambda p: min(E, key=lambda q: np.hypot(q[0] - p[0], q[1] - p[1])); s, e = near(a), near(b); D, prev, Q = {s: 0.}, {}, [(0., s)]
+    while Q:
+        d, p = heapq.heappop(Q)
+        if p == e: break
+        if d > D[p]: continue
+        for q, L in E[p]:
+            if d + L < D.get(q, 1e9): D[q] = d + L; prev[q] = p; heapq.heappush(Q, (d + L, q))
+    P = [e]
+    while P[-1] != s: P.append(prev[P[-1]])
+    P = np.array(P[::-1]); c = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; t = np.linspace(0, c[-1], int(c[-1] / 2) + 1); P = np.column_stack([np.interp(t, c, P[:, k]) for k in (0, 1)]); return np.column_stack([ni.gaussian_filter1d(P[:, k], 1.2, mode="nearest") for k in (0, 1)])
+
 def main():
     grid.F = pickle.load(open(WORK / "features.pkl", "rb")); out, res = [], {}
     for k, (name, a, b, lift, B, about) in RUNS.items():
         P, w, z, q = way(name, a, b, B); L = float(np.hypot(*np.diff(P, axis=0).T).sum()); climb = float(np.clip(np.diff(z), 0, None).sum())
         res[k] = dict(length_m=round(L), drop_m=round(float(z[0] - z[-1])), climb_m=round(climb), steepest_percent=round(float(np.max(-np.diff(z) / 6) * 100)), through_trees_percent=round(float((q["tree"] > 2).mean() * 100)), narrowest_m=round(float(2 * w.min()), 1)); print(k, res[k], flush=True)
         out.append(dict(id="down-" + k, name=name, lift=lift, about=about, drop=res[k]["drop_m"], length=round(L, -1), p=[[round(float(x), 1), round(float(y), 1), round(float(v), 1)] for (x, y), v in zip(P, w)])); main.dbg[k] = (P, w, z, q)
+    for k, (name, a, b, about) in TRAILS.items():
+        P = trail(a, b); B = [int(v) for v in (P[:, 0].min() - 20, P[:, 1].min() - 20, P[:, 0].max() + 20, P[:, 1].max() + 20)]; z = ni.gaussian_filter(np.nan_to_num(raw("dtm", tuple(B))), 1); z = ni.map_coordinates(z, [B[3] - P[:, 1] - .5, P[:, 0] - B[0] - .5], order=1, mode="nearest"); L = float(np.hypot(*np.diff(P, axis=0).T).sum())
+        res[k] = dict(length_m=round(L), drop_m=round(float(z[0] - z[-1])), climb_m=round(float(np.clip(np.diff(ni.gaussian_filter1d(z, 2)), 0, None).sum())), steepest_percent=round(float(np.max(z[:-5] - z[5:]) / 10 * 100))); print(k, res[k], [round(float(v)) for v in z[::25]], flush=True)
+        out.append(dict(id="down-" + k, name=name, wild=True, about=about, drop=res[k]["drop_m"], length=round(L, -1), p=[[round(float(x), 1), round(float(y), 1)] for x, y in P]))
     (cells.OUT / "runs.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":"))); json.dump(res, open(RES / "runs.json", "w"), indent=1)
 main.dbg = {}
 if __name__ == "__main__": main()

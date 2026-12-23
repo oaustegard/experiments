@@ -1,0 +1,228 @@
+{
+ "bus-flatoy": {
+  "trunks_in_lane": 0,
+  "crowns_in_lane": 0,
+  "lamps_in_lane": 0,
+  "bus": {
+   "town": {
+    "n": 390,
+    "sunk10": 10,
+    "sunk25": 5,
+    "worst": [
+     1.02,
+     740,
+     -1196
+    ]
+   },
+   "flatoy": {
+    "n": 550,
+    "sunk10": 9,
+    "sunk25": 6,
+    "worst": [
+     1.03,
+     -2586,
+     15521
+    ]
+   },
+   "cells": {
+    "n": 3859,
+    "sunk10": 22,
+    "sunk25": 4,
+    "worst": [
+     0.44,
+     3444,
+     9566
+    ]
+   }
+  },
+  "cars": {
+   "town": {
+    "n": 11661,
+    "sunk10": 112,
+    "sunk25": 38,
+    "worst": [
+     1.96,
+     -392,
+     -1415
+    ]
+   },
+   "flatoy": {
+    "n": 12488,
+    "sunk10": 599,
+    "sunk25": 45,
+    "worst": [
+     0.52,
+     -1119,
+     16480
+    ]
+   },
+   "cells": {
+    "n": 5033,
+    "sunk10": 38,
+    "sunk25": 11,
+    "worst": [
+     0.94,
+     3594,
+     9850
+    ]
+   }
+  }
+ },
+ "bus-austmarka": {
+  "trunks_in_lane": 0,
+  "crowns_in_lane": 0,
+  "lamps_in_lane": 0,
+  "bus": {
+   "flatoy": {
+    "n": 1011,
+    "sunk10": 18,
+    "sunk25": 8,
+    "worst": [
+     0.96,
+     -1278,
+     16760
+    ]
+   },
+   "cells": {
+    "n": 2699,
+    "sunk10": 9,
+    "sunk25": 6,
+    "worst": [
+     0.51,
+     -6004,
+     24195
+    ]
+   }
+  },
+  "cars": {
+   "cells": {
+    "n": 2674,
+    "sunk10": 14,
+    "sunk25": 4,
+    "worst": [
+     0.56,
+     -6003,
+     24255
+    ]
+   }
+  }
+ },
+ "bus-skjelanger": {
+  "trunks_in_lane": 0,
+  "crowns_in_lane": 0,
+  "lamps_in_lane": 0,
+  "bus": {
+   "flatoy": {
+    "n": 413,
+    "sunk10": 24,
+    "sunk25": 0,
+    "worst": [
+     0.14,
+     -2848,
+     15256
+    ]
+   },
+   "cells": {
+    "n": 6461,
+    "sunk10": 13,
+    "sunk25": 7,
+    "worst": [
+     1.16,
+     -14851,
+     24001
+    ]
+   }
+  },
+  "cars": {
+   "cells": {
+    "n": 6748,
+    "sunk10": 13,
+    "sunk25": 10,
+    "worst": [
+     0.77,
+     -14849,
+     24000
+    ]
+   }
+  }
+ },
+ "bus-adland": {
+  "trunks_in_lane": 0,
+  "crowns_in_lane": 0,
+  "lamps_in_lane": 0,
+  "bus": {
+   "flatoy": {
+    "n": 772,
+    "sunk10": 11,
+    "sunk25": 0,
+    "worst": [
+     0.14,
+     -2695,
+     15410
+    ]
+   },
+   "cells": {
+    "n": 3627,
+    "sunk10": 6,
+    "sunk25": 2,
+    "worst": [
+     0.36,
+     -4066,
+     16656
+    ]
+   }
+  },
+  "cars": {
+   "cells": {
+    "n": 3084,
+    "sunk10": 3,
+    "sunk25": 1,
+    "worst": [
+     0.27,
+     -4319,
+     16816
+    ]
+   }
+  }
+ },
+ "note": "check_roads.js; n: positions looked at, sunk10 and sunk25: how many of them stand more than 10 and 25 cm below the drawn surface, worst: [m, x, y]",
+ "before": {
+  "note": "the version published on 2026-12-22",
+  "bus-flatoy": {
+   "trunks_in_lane": 10,
+   "crowns_in_lane": 9,
+   "lamps_in_lane": 11
+  },
+  "bus-austmarka": {
+   "trunks_in_lane": 4,
+   "crowns_in_lane": 5,
+   "lamps_in_lane": 2
+  },
+  "bus-skjelanger": {
+   "trunks_in_lane": 18,
+   "crowns_in_lane": 105,
+   "lamps_in_lane": 1
+  },
+  "bus-adland": {
+   "trunks_in_lane": 10,
+   "crowns_in_lane": 49,
+   "lamps_in_lane": 3
+  },
+  "cars_sunk25_of_n": {
+   "cells": [
+    854,
+    6722
+   ]
+  }
+ },
+ "in_all": {
+  "bus_sunk25_of_n": [
+   38,
+   19782
+  ],
+  "cars_in_squares_sunk25_of_n": [
+   11,
+   5033
+  ]
+ }
+}
