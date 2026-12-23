@@ -88,7 +88,7 @@ AGAIN = """
 
 An earlier try at this task ended without a result ({why}). The repository is back in its original state. Keep the change small: \
 edit the source early, then test it."""
-NOTHING_DONE = "No file has changed yet. Do the task with tool calls. If the code already does what the task asks, say so again."
+NOTHING_DONE = "No source file has changed yet. Do the task with tool calls. If the code already does what the task asks, say so again."
 REVIEW = """Before this is accepted, compare the change with the task once:
 
 {diff}
@@ -653,6 +653,8 @@ def main():
         except TimeUp:
             said = SAID[0], "out of time", "fail"
         END[0] = None
+        if not said[1] and tree() != start and not source_changed():
+            said = said[0], "only scratch or test files were changed", "fail"
         best.settle(keep=not said[1])
         tries.append((not said[1], best.rank, said, best.files))
         emit("try", ended=not said[1], rank=best.rank, problem=said[1], at=round(time.time() - T0, 1))
@@ -797,7 +799,7 @@ def work(a, tools, allowed, plan, step, top, reads, gate, start, note="", best=N
         emit("turn_end")
         say = None      # what to answer a reply that made no call, or a submission that is not accepted
         if not calls:
-            if a.tools != "all" or tree() != start or misses:
+            if a.tools != "all" or misses or (source_changed() if a.task else tree() != start):
                 submitted = text.strip()
             else:
                 misses, say = misses + 1, NOTHING_DONE
