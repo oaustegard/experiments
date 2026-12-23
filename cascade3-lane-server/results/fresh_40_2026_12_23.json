@@ -1,0 +1,55 @@
+{
+ "date": "2026-12-23",
+ "note": "the two batches of twenty fresh bugs pooled; the agent changed between them. Rented cost: $1.90 and $1.22 of L40S time at $2.88 an hour. Home electricity: 229 tokens/s published for Cascade-2 on an RTX 5090, 575 W, 18.64 cents/kWh, idle and prompt reading left out",
+ "of": 40,
+ "projects": 19,
+ "cascade": {
+  "right": 33,
+  "median_s": 305,
+  "tokens_written_per_bug": 18841,
+  "tokens_read_per_bug": 1233851,
+  "cents_rented": 7.8,
+  "cents_home_electricity": 0.24,
+  "cents_if_hosted_like_qwen4_35b": 2.75
+ },
+ "haiku_low": {
+  "right": 39,
+  "median_s": 27.5,
+  "cents": 0.347,
+  "tokens_written_per_bug": 3215,
+  "tokens_read_per_bug": 69163
+ },
+ "haiku_medium": {
+  "right": 39,
+  "median_s": 37.5,
+  "cents": 0.459,
+  "tokens_written_per_bug": 4260,
+  "tokens_read_per_bug": 108300
+ },
+ "right_by_language": {
+  "python": {
+   "of": 12,
+   "cascade": 10,
+   "haiku_low": 12,
+   "haiku_medium": 12
+  },
+  "go": {
+   "of": 12,
+   "cascade": 11,
+   "haiku_low": 12,
+   "haiku_medium": 12
+  },
+  "javascript": {
+   "of": 10,
+   "cascade": 8,
+   "haiku_low": 9,
+   "haiku_medium": 9
+  },
+  "rust": {
+   "of": 6,
+   "cascade": 4,
+   "haiku_low": 6,
+   "haiku_medium": 6
+  }
+ }
+}
