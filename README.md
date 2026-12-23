@@ -2716,8 +2716,8 @@ The address bar always describes the view, and these parameters can also be writ
 | `at` | a named place, such as `bryggen`, `torget`, `nordhordlandsbrua` or `mongstad` |
 | `cam`, `walk` | a free camera `x,y,z,heading,pitch` in metres and degrees; `walk=1` puts it on foot |
 | `ride` | `fun0` and `fun1` (the funicular's two cars), `cab0` (cable car), `bus`, `beffen` (harbour ferry), `sail`, `express`, `nhb` (a bus over Nordhordlandsbrua); a bus trip: `bus-flatoy`, `bus-austmarka`, `bus-skjelanger`, `bus-adland`; a run down a mountain: `down-ulriken`, `down-floyen`, `down-haoy`; or a start on a top: `top-` and its name in small letters with hyphens for spaces, such as `top-ulriken` or `top-løvstakken` |
-| `glide` | with `cam`: `glide=1` starts a ride on skis or a bike from there |
-| `on` | what to ride: `ski` (Telemark skis) or `board` (snowboard), which make it winter, or `mtb` (mountain bike) or `road` (road bike), which make it another season |
+| `glide` | with `cam`: `glide=1` starts a ride on skis or a bike from there; the road bike starts on the nearest road |
+| `on` | what to ride: `ski` (Telemark skis) or `board` (snowboard), which make it winter, or `mtb` (mountain bike) or `road` (road bike), which make it another season; a start on a top or a run down a mountain takes the mountain bike instead of the road bike |
 | `outside`, `look`, `run` | with `ride`: `outside=1` follows the vehicle from outside; a run down a mountain is already seen from behind, and `outside=0` shows the view from the skis or the board instead; `look=heading,pitch` in degrees is where the passenger looks, except on a run down a mountain; `run` is seconds into the trip, for the funicular, the cable car and the bus trips |
 | `tour`, `stop` | `harbour`, `peaks`, `centre`, `flatoy`, `alver` or `winter`, and the stop, counted from 1 |
 | `hour`, `season`, `weather`, `live` | 0 to 23.99; `spring` to `winter`; `now` (the weather of the moment), `fair`, `overcast`, `rain` or `snow`; `live=1` follows the real sun |

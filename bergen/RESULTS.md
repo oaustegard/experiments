@@ -4,7 +4,7 @@ This is a web page showing Bergen, Norway, and the coast north of it in 3D, to w
 It covers the city with the seven mountains around it, Åsane, and the whole municipality of Alver as far as the refinery at Mongstad, 50 km north of the centre. Åsane is the northern part of the city. The page
 opens in the weather that MET Norway, the national weather service, gives for the hour at Flatøy, an island 15 km north of the city.
 W, A, S and D move, E and Q go up and down, dragging looks around, and F switches between walking and flying. A touch screen gets an
-on-screen stick. G starts a bike ride from the current spot, or skiing when the page shows winter. The menus at the bottom offer six guided tours, four bus trips, eight other rides on vehicles and boats, three laid-out runs down a mountain, 65 hilltops to start from on skis or a bike, thirty viewpoints, five speeds of movement, and a choice of hour,
+on-screen stick. G starts a bike ride, or skiing when the page shows winter. A mountain bike goes anywhere and starts on the spot. A road bike stays on the roads and starts on the nearest one within 1.5 km. The menus at the bottom offer six guided tours, four bus trips, eight other rides on vehicles and boats, three laid-out runs down a mountain, 65 hilltops to start from on skis or a mountain bike, thirty viewpoints, five speeds of movement, and a choice of hour,
 season and weather. A tour flies from sight to sight and shows a short text at each; the visitor can go back or ahead, stay, or leave at any point.
 Leafy trees turn in autumn and are bare in winter. The address bar always describes the current view, so a copied link opens on
 the same scene; its parameters are listed in the [README](../README.md#bergen--bergen-and-alver-from-open-survey-data-to-walk-and-fly-through).
@@ -26,7 +26,7 @@ with these things in it:
 - the railway yard by the station
 - bus trips from Bergen to Flatøy and from Flatøy to places in Alver, at four times the real speed
 - runs down Ulriken, Fløyen and Håøy, on Telemark skis or a snowboard
-- skiing anywhere in winter and cycling anywhere in the other seasons, with a flight to the start on any named top, among them the seven mountains of Bergen
+- skiing anywhere in winter and, in the other seasons, cycling anywhere on a mountain bike or along the roads on a road bike, with a flight to the start on any named top on skis or a mountain bike, among them the seven mountains of Bergen
 
 ![Vågen with Statsraad Lehmkuhl and Bryggen](results/gallery/vagen.jpg) ![Bryggen from the quay](results/gallery/bryggen.jpg) ![Alversundbrua](results/gallery/alversundbrua.jpg) ![The railway yard](results/gallery/railway-yard.jpg) ![The bus to Flatøy](results/gallery/bus-to-flatoy.jpg) ![A Telemark turn on Ulriken](results/gallery/telemark-ulriken.jpg) ![On a snowboard down Fløyen](results/gallery/snowboard-floyen.jpg) ![Set down on Ulriken by helicopter](results/gallery/ulriken-by-helicopter.jpg) ![On a mountain bike down Håøy](results/gallery/mountain-bike-haoy.jpg) ![On a road bike towards Nordhordlandsbrua](results/gallery/road-bike-nordhordlandsbrua.jpg) ![Snow at Manger](results/gallery/snow-at-manger.jpg) ![Mongstad](results/gallery/mongstad.jpg) ![Fløibanen, half way](results/gallery/floibanen.jpg) ![On board a funicular car](results/gallery/on-board.jpg) ![Ulriksbanen](results/gallery/ulriksbanen.jpg) ![Vågen on a December afternoon](results/gallery/winter-dusk.jpg) ![Nordhordlandsbrua](results/gallery/nordhordlandsbrua.jpg) ![The top of Håøy](results/gallery/haoytoppen.jpg) ![The Sailors' Monument on Torgallmenningen](results/gallery/sailors-monument.jpg) ![Autumn by Lille Lungegårdsvann](results/gallery/autumn.jpg) ![The Christmas tree on Torgallmenningen](results/gallery/christmas-tree.jpg)
 
@@ -84,11 +84,13 @@ square around Flatøy.
    The times are from `results/runs_ridden.json`, and they are the same on a snowboard. On Håøy the program keeps within 3.9 m of the path, <!-- @evidence[[results/runs_ridden.json#down-haoy.ski.off_the_path_m]] -->
    and on a mountain bike it takes 199 s there with two falls. On Fløyen the run narrows to 6.0 m between the houses, <!-- @evidence[[results/runs.json#floyen.narrowest_m]] -->
    and its edge touches a house wall in a few places. The cable car passes at least 6.0 m above the run on Ulriken. <!-- @evidence[[results/runs_ridden.json#down-ulriken.cabin_above_run_m]] -->
-11. A skier or cyclist can also start from any of 65 named tops, <!-- @evidence[[results/runs_ridden.json#tops.tops]] --> where a helicopter sets them down, and choose a way down over the ground as it is, with its trees, walls and water.
+11. A skier or mountain biker can also start from any of 65 named tops, <!-- @evidence[[results/runs_ridden.json#tops.tops]] --> where a helicopter sets them down, and choose a way down over the ground as it is, with its trees, walls and water.
    Seven of the tops are the mountains that Bergen counts as its seven: Ulriken, Rundemanen, Løvstakken, Sandviksfjellet, Fløyfjellet, Lyderhorn and Damsgårdsfjellet.
-12. In a test browser with a phone's settings, the largest amount of memory the page takes on a bus trip is between 758 and 915 MB, depending on the trip. <!-- @evidence[[results/memory.json#bus-austmarka]] --> <!-- @evidence[[results/memory.json#bus-adland]] -->
+12. The road bike keeps to the roads. A program rode it from 12 places, three minutes from each, 15.8 km in all. <!-- @evidence[[results/road_bike.json#all.km]] --> For one minute it did not steer, for one it steered at random, and for one it turned the view at random.
+   The bike was never more than 0.64 m past the edge of a road, <!-- @evidence[[results/road_bike.json#all.outside_m]] --> with 1 fall, <!-- @evidence[[results/road_bike.json#all.falls]] --> in a steep yard near Knarvik. Of the 12 places, the summit of Ulriken was farthest from the start of its ride, 996 m. <!-- @evidence[[results/road_bike.json#all.farthest_start_m]] -->
+13. In a test browser with a phone's settings, the largest amount of memory the page takes on a bus trip is between 758 and 915 MB, depending on the trip. <!-- @evidence[[results/memory.json#bus-austmarka]] --> <!-- @evidence[[results/memory.json#bus-adland]] -->
    An empty page takes about 100 MB there. Oskar's phone closed the page when it took about 1,450 MB by this measure. Whether the page stays open on a real phone at 915 MB has not been tested.
-13. The opening view is a 22.6 MB download. <!-- @evidence[[results/motion.json#first_view.mb]] -->
+14. The opening view is a 22.6 MB download. <!-- @evidence[[results/motion.json#first_view.mb]] -->
    Flatøy is another 6.5 MB, <!-- @evidence[[results/build_region.json#flatoy_data_mb]] -->
    and a 2 km square elsewhere is 133 kB at the median and 746 kB at most. <!-- @evidence[[results/build_region.json#cell_kb.median]] --> <!-- @evidence[[results/build_region.json#cell_kb.largest]] -->
    At 960 × 540 pixels a frame in central Bergen takes 8 to 10 million triangles in about 800 to 1,000 draw calls, and one in Alver 1 to 5 million in 100 to 500, including the extra passes that draw the
@@ -186,6 +188,8 @@ The text at the top of each of these scripts says what it does and what its argu
   set to any moment and checked. On board a funicular car, the cable car or a bus, the page hides that vehicle's outside and draws
   its inside (`js/inside.js`).
 - **Skiing and cycling.** The Bike menu, which is called Ski in winter, starts a run from where the visitor is, from a named top, or down one of the three laid-out runs. Winter has Telemark skis and a snowboard, and the other seasons have a mountain bike and a road bike.
+  The tops and the laid-out runs are for skis, the snowboard and the mountain bike. The road bike starts on the road nearest to the visitor, if there is one within 1.5 km, and a double tap or double click on a spot in the view moves it to the road nearest there.
+  The bike reads where the roads are from the same pictures that draw them on the ground, and learns from the map which bridges carry a road. At the edge of the road it slides along the kerb instead of crossing it, and in a bend it follows the road by itself unless the visitor steers. Private yards that touch a road count as road.
   A and D steer, W is for speed and S brakes. Holding Space and letting go jumps, and R goes back to a laid-out run or, elsewhere, to the place where the visitor set off. On a touch screen the stick steers and a button jumps. The rider moves as a single point with weight, friction, air drag and limited grip,
   computed 120 times a second. On the flat and uphill, W pushes or pedals. Hitting a tree or a wall, landing badly or going into the water means a fall, after which the visitor gets up and goes on, from the shore if the fall was into water.
 - **Laid-out runs.** For Ulriken and Fløyen, `pipeline/pistes.py` searches a 3 m grid of the survey for the cheapest way down. Steep ground, side slopes, rough ground and
@@ -203,7 +207,7 @@ The text at the top of each of these scripts says what it does and what its argu
   mirrored view of the city for the harbour's reflections.
 - **Checks.** `pipeline/check_motion.js` steps the clock and measures clearances, and `pipeline/check_walk.js` walks into a house
   front, a quay edge and a lake shore, where the walker should stop. `pipeline/check_lamps.js` counts the lamps and confirms that none stands in a roadway. `pipeline/check_roads.js` drives the four bus trips, looks for trees and lamps in the lane,
-  and measures how far the wheels are from the drawn road. `pipeline/check_runs.js` sends the program of finding 10 down every laid-out run on skis and a snowboard, and down Håøy also on both bikes, measures what stands on or over each run, and tries the start on every top. To use one of these scripts,
+  and measures how far the wheels are from the drawn road. `pipeline/check_runs.js` sends the program of finding 10 down every laid-out run on skis and a snowboard, and down Håøy also on the mountain bike, measures what stands on or over each run, and tries the start on every top. `pipeline/check_road_bike.js` does the rides of finding 12. To use one of these scripts,
   paste it into the page's browser console between `await (async () => {` and `})()`. Screenshots of every viewpoint, ride
   and tour stop were looked at, along with the four seasons, rain and night.
 
@@ -221,3 +225,4 @@ Sources and licences are in [`data/LICENSE.md`](https://github.com/oaustegard/oa
 - 2026-12-22: added the runs down Ulriken, Fløyen and Håøy.
 - 2026-12-23: levelled the roads and cleared trees and lamps from the bus lanes, and kept the roads free of snow in winter. Added skiing and cycling from anywhere, flights to 65 tops, and the mountains south and
   west of the centre. Made the way down Håøy an unprepared path to the sea. Cut the memory the page takes on phones.
+- 2026-12-23: made the road bike keep to the roads and start on the nearest one, where before it rode anywhere and could start on a mountain top. Fixed jumps to a named place that was not loaded yet, which left the visitor where they were.

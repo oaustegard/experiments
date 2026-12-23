@@ -1,5 +1,5 @@
 // Run in the page (bergen.* debug handle), in snow with the ground north fetched. A simple pilot goes down the groomed runs on skis and on a snowboard, and what stands on or over them is measured.
-// Another follows the marked path down Håøy on skis, a snowboard and both bikes. Last, a rider sets off from every top and holds W for ten seconds, on skis and on a mountain bike.
+// Another follows the marked path down Håøy on skis, a snowboard and the mountain bike. The road bike has check_road_bike.js. Last, a rider sets off from every top and holds W for ten seconds, on skis and on a mountain bike.
 if (!bergen.north) await bergen.fetchNorth();
 const { hill, nav, state, M, ground, region, T } = bergen, out = {}, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), cabins = [];
 for (let t = 0; t < 480; t += .5) { M.cable.update(t); for (const q of M.cable.q) cabins.push([q.x, q.y, q.z]); }
@@ -21,7 +21,7 @@ for (const r of hill.runs.filter((r) => !r.wild && !tops.includes(r))) {
   Object.assign(o, { buildings_on_run: house, water_on_run: wet, rim_above_ground_m: +gap.toFixed(2), cabin_above_run_m: cab < 1e9 ? +cab.toFixed(1) : null, steepest: +Math.max(...Array.from({ length: P.n }, (_, i) => P.slope(i))).toFixed(2), jumps: P.kick.length });
 }
 const W = out[path.id] = {};
-for (const gear of ["ski", "board", "mtb", "road"]) {
+for (const gear of ["ski", "board", "mtb"]) {
   dress(gear); await hill.start(path.id); nav.ride = { id: path.id, run: hill }; const h = hill, L = h.made.get(path.id), K = nav.keys; let t = 0, off = 0;
   for (; t < 500 && !h.done; t += 1 / 60) {
     const f = L.find(h.x, h.y, true), v = Math.hypot(h.vx, h.vy), j = Math.min(L.n - 1, f.i + 3 + Math.round(v * .45)), d = wrap(Math.atan2(L.Y[j] - h.y, L.X[j] - h.x) - (v > 1 ? Math.atan2(h.vy, h.vx) : h.h)); let bend = 0; for (let q = 4; q < 14; q++) { const a = Math.min(L.n - 2, f.i + q); bend = Math.max(bend, Math.abs(Math.atan2(L.ty[a] * L.tx[f.i] - L.tx[a] * L.ty[f.i], L.tx[a] * L.tx[f.i] + L.ty[a] * L.ty[f.i]))); }
