@@ -1,7 +1,7 @@
 # RESULTS: SPARSEUP sparse vectors as predictors of Muninn's human tags
 
 Issue: [muninn-utilities#137](https://github.com/oaustegard/muninn-utilities/issues/137).
-Six rounds, 2026-09-21 to 2026-09-22; predictions for each in [`PLAN.md`](PLAN.md),
+Seven rounds, 2026-09-21 to 2026-12-23; predictions for each in [`PLAN.md`](PLAN.md),
 errors in [`ERRORS.md`](ERRORS.md). This file has three parts: the answer as it
 stands, the findings that support it, and the chronological log the answer was
 extracted from. Only the first two are maintained; the log is append-only.
@@ -12,9 +12,10 @@ Do a learned sparse encoder's vocabulary dimensions map onto a human tag
 vocabulary? Not usefully: untrained, a memory's tags are among SPARSEUP's top-32
 expansion terms 16 to 24% of the time, and trained, a linear map from its
 vector to the tags (micro-AP 0.612) is below word and character n-gram TF-IDF
-over the same text (0.664). The tags themselves are the finding. A binary
+over the same text (0.664). An encoder built to have named concepts as
+dimensions, UCE Gemma, does worse (0.572). The tags themselves are the finding. A binary
 vector over the store's own tag inventory retrieves cited memories as well as a
-dense text embedding (R@10 0.667 vs 0.648), complements it (fusion +0.06), and
+dense text embedding, gte-small (R@10 0.667 vs 0.648), complements it (fusion +0.06), and
 owes that to its rare members, not its frequent ones. A cheap model can write
 such tags to within 0.06 of frontier-written ones when it is asked for proper
 nouns, shown the tags of the memories the new one cites, and snapped onto the
@@ -60,6 +61,12 @@ Ordered by weight, each with its round and the number that carries it.
    fixed 0.5 threshold ordering arms by calibration. Both found by structure
    (a table read against the prediction; the scheduled adversarial pass), not
    by re-running. (ERRORS #3 to #5)
+
+9. **Named concept dimensions do not fix this.** UCE Gemma's 62,311 labelled
+   concepts, computed from EmbeddingGemma 2 (EG2), score below EG2 itself on tag prediction:
+   micro-AP 0.572 for concept scores and 0.396 for the default on/off output, against 0.622 for mean-centred EG2. <!-- @evidence[[results/uce_probe.json#/arms/uce-scores_full/micro_ap]] --> <!-- @evidence[[results/uce_probe.json#/arms/uce-binary_full/micro_ap]] --> <!-- @evidence[[results/uce_probe.json#/arms/eg2-centred_full/micro_ap]] -->
+   IDF-weighted on/off concepts retrieve cited memories at R@10 0.322 (concept scores: 0.609), against 0.667 for the human tags. <!-- @evidence[[results/uce_retrieval.json#/metrics/uce-binary idf/recall@10]] --> <!-- @evidence[[results/uce_retrieval.json#/metrics/tag-binary/recall@10]] -->
+   (Round 7)
 
 ## Method
 
@@ -559,3 +566,91 @@ Where the series leaves the store, in one line each:
 What that buys, measured: a flash-lite tagger at a few cents per thousand
 memories retrieves cited memories within 0.06 of tags written by a frontier
 model with the session open, in both directions, and ties the text embedding.
+
+### Round 7 (2026-12-23): UCE Gemma, dimensions that are named concepts
+
+[`klpeng/uce-gemma`](https://huggingface.co/klpeng/uce-gemma) (Peng, Kleinberg,
+Garg) turns a text into a sparse vector over 62,311 concepts, each with a
+natural-language name. EmbeddingGemma 2 (EG2) embeds the text in 768 dimensions
+and one linear layer scores the concepts; the top 128 are kept, and by default
+a concept is on when its score passes 0.92278. The concepts come from a sparse
+autoencoder trained on Gemini embeddings and were named by a language model.
+Round 1 found that a learned sparse encoder's dimensions are not the tag
+vocabulary. These dimensions were built to be concepts, so they get the same test.
+
+Fixture, folds, classifier and per-arm C selection are round 1's; the retrieval
+test is round 3's. The control is the EG2 vector itself, because every concept
+score is computed from it. "Centred" means the corpus mean was subtracted.
+
+**Tag prediction**, full text unless marked:
+
+| representation | micro-AP | macro-AP | P@5 |
+|---|---|---|---|
+| TF-IDF word+char (re-run) | **0.664** | **0.586** | **0.432** |
+| EG2 768-d, centred | 0.622 | 0.560 | 0.413 |
+| EG2 768-d | 0.614 | 0.560 | 0.408 |
+| EG2 768-d, centred, 512-token window | 0.614 | 0.552 | 0.410 |
+| SPARSEUP (round 1, 512 tokens) | 0.612 | 0.511 | 0.430 |
+| gte-small (round 1, 512 tokens) | 0.576 | 0.512 | 0.389 |
+| UCE top-128 scores | 0.572 | 0.500 | 0.387 |
+| UCE top-128 scores, 512-token window | 0.564 | 0.492 | 0.384 |
+| UCE top 128, each set to 1 | 0.551 | 0.473 | 0.386 |
+| UCE on/off at the released cutoff | 0.396 | 0.324 | 0.297 |
+
+Paired bootstrap over memories, 100 resamples, micro-AP:
+
+| difference | |
+|---|---|
+| UCE scores - TF-IDF | -0.092 [-0.099, -0.084] |
+| UCE scores - EG2 centred | -0.050 [-0.055, -0.045] |
+| EG2 centred - TF-IDF | -0.042 [-0.049, -0.035] |
+| UCE scores - UCE on/off | +0.176 [+0.167, +0.185] |
+
+**Citation retrieval**, 235 queries, 466 relevant pairs:
+
+| representation | R@10 | MRR |
+|---|---|---|
+| TF-IDF word+char | 0.808 | 0.619 |
+| human tags fused with EG2 (RRF) | 0.759 | 0.605 |
+| EG2 centred | 0.716 | 0.564 |
+| EG2 | 0.704 | 0.557 |
+| human tags, binary | 0.667 | 0.566 |
+| UCE top-128 scores | 0.609 | 0.442 |
+| UCE top 128 set to 1, IDF-weighted | 0.606 | 0.472 |
+| UCE on/off fused with EG2 (RRF) | 0.539 | 0.396 |
+| UCE on/off, IDF-weighted | 0.322 | 0.265 |
+| UCE on/off | 0.281 | 0.232 |
+
+| quantity | predicted | measured |
+|---|---|---|
+| EG2 full text, best of raw and centred, micro-AP | 0.62 | 0.622 |
+| UCE top-128 scores, micro-AP | 0.54 | 0.572 |
+| UCE on/off, micro-AP | 0.48 | 0.396 |
+| best UCE below TF-IDF | yes | yes, by 0.092 |
+| best UCE below EG2 by 0.05 or more | yes | yes, by 0.050 |
+| 512-token window within 0.015 of full text, EG2 | yes | yes, 0.007 |
+| retrieval R@10, EG2 / UCE on/off with IDF | 0.70 / 0.55 | 0.704 / 0.322 |
+
+- **The cutoff loses the most.** Keeping 128 concepts costs 0.05 micro-AP
+  against EG2; applying the released cutoff costs another 0.18. It leaves 8.2
+  concepts per memory, comparable to 5.7 human tags, yet those concepts
+  retrieve half as well as the tags.
+- **The concepts that fire are general or lexical.** The most frequent is
+  "Artificial intelligence and machine learning topics", on 649 of 3,457
+  memories, followed by software bug reports on 600. Of all activations, 55%
+  are in the package's lexical category (concepts such as "The word 'memory'"), which n-grams
+  already cover. This fits finding 2: the retrieval value of tags is in the rare,
+  specific ones, and a fixed general vocabulary has few for this store.
+- **Scope.** One corpus, one author, technical notes. The package's own purpose,
+  describing what is in a dataset, was not tested.
+
+Checks and limits. Only the package's weights were used; `uce_encode.py`
+re-implements the encoder and reproduces 66 of the 67 concepts active in the
+published examples, with scores within 0.007. TF-IDF, tag and citation-pair
+numbers match September's. Three memories were edited since the fixture was
+pinned; they were kept with their new text. SPARSEUP and gte-small were not
+re-run, so their rows have no paired interval. The on/off arm's C grid was
+extended to 0.1 after its best value sat at the grid's lower edge.
+
+Cost: 23 minutes of CPU encoding, about 50 minutes of classifier fits, no API spend.
+Run: `uce_encode.py`, `uce_probe.py`.

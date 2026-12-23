@@ -251,3 +251,37 @@ Predictions, written before the first call:
 Null reading: if the cited memories' tags add nothing beyond the neighbours',
 forward and Jaccard match round 5 (0.565, 0.34). The refutation: a forward win
 that is entirely the no-model copy, and no movement on the reverse direction.
+
+## Round 7 (2026-12-23): UCE Gemma, dimensions that are named concepts
+
+Oskar shared `klpeng/uce-gemma` (Peng, Kleinberg, Garg) as reminiscent of this
+work. It maps EmbeddingGemma 2 (EG2, 768-d) through one linear layer to 62,311
+concepts with natural-language names, at most 128 per text, binary by default.
+Finding 4 here was that SPARSEUP's dimensions are not the tag vocabulary; these
+dimensions were built to be concepts. Same fixture, folds, classifier and
+per-arm C selection by micro-AP as round 1; the round-3 citation retrieval test
+is repeated on the same vectors.
+
+The control is the raw EG2 vector. Every concept score is a function of it, so
+UCE can only add sparsity and nonlinearity, never information. TF-IDF
+word+char is re-run at C = 10000 for paired differences and as a check that the
+fixture still reproduces 0.664. EG2 is run on the full text (8,192-token
+limit) and on a 512-token window, the window gte-small and SPARSEUP saw.
+
+Only the package's weights and labels are used. The encoder is re-implemented
+in `uce_encode.py` and checked against the package's `example_outputs.json`.
+
+Predictions, written before any encoding:
+
+| quantity | prediction |
+|---|---|
+| EG2 768-d, full text, best of raw and centred, micro-AP | 0.62 |
+| UCE top-128 scores, full text, micro-AP | 0.54 |
+| UCE binary at the released cutoff, micro-AP | 0.48 |
+| UCE (best form) below TF-IDF word+char's 0.664 | yes |
+| UCE (best form) below its own EG2 control | yes, by 0.05 or more |
+| 512-token window against full text, EG2 | within 0.015 |
+| citation retrieval R@10: EG2 / UCE binary (IDF-weighted) | 0.70 / 0.55 |
+
+What would refute the reading "named concepts cost accuracy": UCE at or above
+the EG2 control on micro-AP.

@@ -6187,6 +6187,16 @@ original tags stayed at 0.34 across rounds 5 and 6 while retrieval rose, so
 agreement is the wrong yardstick for a tagger. (`sparseup-tag-probe/RESULTS.md`,
 round 6)
 
+### A sparse encoder with named concepts loses to the embedding it reads; its on/off cutoff loses most
+
+UCE Gemma scores 62,311 labelled concepts from an EmbeddingGemma 2 vector. On
+3,315 tagged technical notes its top-128 scores predict tags at micro-AP 0.572
+against 0.622 for the vector itself and 0.664 for TF-IDF; its default on/off
+output drops to 0.396, and retrieves cited notes at R@10 0.322 against 0.667 for
+about as many human tags. Always run the source embedding as the control for a
+concept layer, and use `binary=False` if you use the package for matching.
+(`sparseup-tag-probe/RESULTS.md`, round 7)
+
 ### Transcript text trips provider WAFs; the AI Gateway reports it as a 402
 
 Sending chunks of Claude Code session transcripts to Jev through the Cloudflare
