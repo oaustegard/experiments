@@ -200,6 +200,14 @@ def test_a_property_made_from_a_method_brings_the_method(tmp_path, monkeypatch):
     assert calls == [("Read", {"file_path": "s.py", "offset": 242, "limit": 3})]
 
 
+def test_a_scratch_script_in_home_stays_out_of_the_repository_and_can_import_it(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.delenv("PYTHONPATH", raising=False)
+    wrote = reply(tool="Write", file_path="$HOME/check.py", content="from pkg.calc import add\nprint('sum', add(2, 5))\n")
+    _, bodies, repo = drive(tmp_path, [wrote, reply("python3 $HOME/check.py"), FIX, reply(text="fixed")], args=TASK, files=CODE)
+    assert "sum -3" in last(bodies[2]) and (tmp_path / "check.py").exists() and not (repo / "$HOME").exists()
+
+
 def test_a_wrong_directory_is_corrected_when_only_one_file_can_be_meant(tmp_path):
     fix = reply(tool="Edit", file_path="/root/pkgg/calc.py", old_string="a - b", new_string="a + b")
     _, bodies, repo = drive(tmp_path, [fix, reply(tool="Read", file_path="/x/none.py"), reply(SUBMIT)], files=CODE)

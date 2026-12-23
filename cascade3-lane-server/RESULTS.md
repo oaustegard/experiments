@@ -53,6 +53,13 @@ In every setup one or two slow bugs kept the GPU nearly idle for the last minute
 A forked lane asks for four changes and three check scripts at its first edit and keeps the change most of them agree on. It
 cost more tokens and fixed no more bugs, so it is off by default. Few of the check scripts it asked for ever came: the model
 often opened a file or started editing instead. The agent now asks up to three times, which has not been run with the model.
+The same version, deployed as the live server, got seven of the boltons bugs through the MCP tools and fixed 6 <!-- @evidence[[results/live_check_2026_12_23.json#passed]] -->
+of them. The seventh fix handled the reported example and failed the wider test. One lane also committed a stray script,
+because the Write tool took `$HOME` in a path literally; that is corrected in the code and not deployed yet.
+
+Against Haiku 5.5 on the eleven boltons bugs, graded by the same tests: 16 lanes fixed 10 and 8 lanes 9; Haiku fixed 9 at low
+and 10 at medium effort (run 17), in a median of 10 and 12 seconds and at under half a cent a bug.
+
 No setup fixed `bolt-fastomd`. `own-60ec695f` and `bolt-spooled` came out differently from one setup to the next.
 
 ## Findings

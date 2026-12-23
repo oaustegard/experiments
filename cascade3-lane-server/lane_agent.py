@@ -113,9 +113,14 @@ def clip(text, limit=10000):
             f"characters elided\n</elided_chars>\n<output_tail>\n{text[-half:]}\n</output_tail>")
 
 
+TOP = os.getcwd()
+
+
 def run(command, timeout):
     """(exit code, or None when it was killed at the timeout; combined output)"""
     env = {k: v for k, v in os.environ.items() if not k.startswith("LANE_AGENT_")}
+    # a scratch script outside the repository imports the code it checks, as `python3 -c` does from the top level
+    env.setdefault("PYTHONPATH", ":".join(d for d in (os.path.join(TOP, "src"), TOP) if os.path.isdir(d)))
     p = subprocess.Popen(["bash", "-c", command], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                          start_new_session=True, env=env | {"PAGER": "cat", "GIT_PAGER": "cat", "PYTHONDONTWRITEBYTECODE": "1"})
     try:
@@ -321,6 +326,9 @@ def calls_of(msg):
             args = json.loads(f.get("arguments") or "{}")
         except ValueError:
             args = None
+        for k in ("file_path", "path"):     # $HOME/check.py is a path in the shell, so the model expects it here too
+            if isinstance(args, dict) and isinstance(args.get(k), str):
+                args[k] = os.path.expanduser(os.path.expandvars(args[k]))
         out.append((c.get("id"), f.get("name"), args))
     return out
 
