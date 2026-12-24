@@ -105,12 +105,12 @@ square around Flatøy.
    It then rode the road bike through all 31 of them that are for cars and the mountain bike through 12 of the others, and got through 42 of the 43. <!-- @evidence[[results/low_checks.json#ride.through]] --> At the one that failed it steered into the water beside the exit.
 15. The public roads have 16 places where the road rises or dips more than 1 m from the straight line between points 5 m before and 5 m after. <!-- @evidence[[results/bumps.json#now.public.over_1_m]] --> Six of them are not real: there the E39 crosses other roads on bridges at Flatøy, and the measurement mixes up the bridge and the road below.
    Private drives and other service roads have 215 such places. <!-- @evidence[[results/bumps.json#now.service.over_1_m]] -->
-16. The visitor can see the detailed square around Flatøy as it was in 1931, 1947, 1984 and 1996. Old maps, the building register and aerial photographs show for nearly every house which of those years it stood in.
-   The open building register gives no building years. It does mark the buildings that existed when it was set up, around 1983, and the serial numbers it has given to new buildings since then rise with time. Aerial photographs of 21 June 1996 show how far the numbers had come by that day.
+16. The visitor can see the detailed square around Flatøy as it was in 1931, 1947, 1984 and 1996. Old maps, the Norwegian building register and aerial photographs show for nearly every house which of those years it stood in.
+   The open version of the register gives no building years. It does mark the buildings that existed when it was set up, around 1983, and the serial numbers it has given to new buildings since then rise with time. Aerial photographs of 21 June 1996 show how far the numbers had come by that day.
    Of the 1,321 buildings in the square today, 720 stood in 1984, 258 were built between then and June 1996, and 343 later. <!-- @evidence[[results/past.json#classes.0]] --> <!-- @evidence[[results/past.json#classes.1]] --> <!-- @evidence[[results/past.json#classes.2]] -->
-   On the island of Flatøy alone it is 242, 66 and 110. <!-- @evidence[[results/past.json#island.0]] --> <!-- @evidence[[results/past.json#island.1]] --> <!-- @evidence[[results/past.json#island.2]] -->
+   On the island of Flatøy alone, 242 of today's buildings stood in 1984, 66 were built by June 1996, and 110 later. <!-- @evidence[[results/past.json#island.0]] --> <!-- @evidence[[results/past.json#island.1]] --> <!-- @evidence[[results/past.json#island.2]] -->
 
-   For 1931 and 1947 the source is a map that shows houses one by one, and SEFRAK, the national register of old buildings. The page keeps the buildings of today that stood then and adds plain ones for those that are gone:
+   For 1931 and 1947 the sources are a 1:25,000 map surveyed from 1926 to 1931, its revision of 1947, and SEFRAK, the national register of old buildings. The page keeps the buildings of today that stood then and adds plain ones for those that are gone. Among these are the hangars and sheds of a seaplane station that the navy built on the west shore of Flatøy around the end of the First World War:
 
    | | 1931 | 1947 |
    |---|---|---|
@@ -121,13 +121,13 @@ square around Flatøy.
    | Barns added by guess, at farms where no source shows one | 8 | 7 |
    | All added buildings | 40 <!-- @evidence[[results/past.json#years.1931.put_back]] --> | 57 <!-- @evidence[[results/past.json#years.1947.put_back]] --> |
 
-   The navy built the seaplane station on the west shore of Flatøy around the end of the First World War.
+   In 1984 the page adds 5 buildings that are gone, all from SEFRAK, <!-- @evidence[[results/past.json#years.1984.put_back]] --> and in 1996 none, so other buildings torn down since those years are missing.
 
    ![The same view of Flatøy in 1931, 1947, 1984, 1996 and today](results/gallery/flatoy-years.jpg)
 
    Each year is a download of 485 to 789 kB, on top of the 6.9 MB for Flatøy today. <!-- @evidence[[results/past.json#years.1931.kb]] --> <!-- @evidence[[results/past.json#years.1984.kb]] -->
 17. In a test browser with a phone's settings, the largest amount of memory the page takes on a bus trip is between 758 and 915 MB, depending on the trip. <!-- @evidence[[results/memory.json#bus-austmarka]] --> <!-- @evidence[[results/memory.json#bus-adland]] -->
-   An empty page takes about 100 MB there. A real phone closed the page when it took about 1,450 MB by this measure. Whether one keeps it open at 915 MB has not been tested.
+   An empty page takes about 100 MB there. A real phone closed the page when it took about 1,450 MB by this measure. Whether a phone keeps it open at 915 MB has not been tested.
 18. The opening view is a 23.1 MB download. <!-- @evidence[[results/motion.json#first_view.mb]] -->
    Flatøy is another 6.9 MB, <!-- @evidence[[results/build_region.json#flatoy_data_mb]] -->
    and a 2 km square elsewhere is 137 kB at the median and 772 kB at most. <!-- @evidence[[results/build_region.json#cell_kb.median]] --> <!-- @evidence[[results/build_region.json#cell_kb.largest]] -->
@@ -144,7 +144,7 @@ These parts are not based on any measurement:
 - Nearly every wall and roof colour away from central Bergen. The exceptions are the 145 buildings at Flatøy in finding 2 and the few that have a colour on the map.
 - The colours of the containers, wagons and coaches, and the train that comes and goes, with its timetable.
 - The bus trips' timing. At the speed setting 1× the bus drives at the speed limit, slows for bends and stops only at terminals. A trip starts at 4×.
-- In the earlier years of Flatøy (finding 16): the look of the buildings that are gone, which can also be 10 to 20 m from their real place, the barns added by guess, the shapes of the hangars, the rowing boats, and the ground where the main road and the quays are now.
+- In the earlier years of Flatøy (finding 16): the look of the buildings that are gone, which can also be 10 to 20 m from their real place, the barns added by guess, the shapes of the hangars at the seaplane station, the rowing boats along the shore, and the ground where the main road and the quays are now.
 - The insides of the funicular cars, the cable car and the buses, and the hall of the lower funicular station. The real funicular
   cars have a stepped floor, large windows and a glass roof, and so do these. The seats, colours and fittings are made up.
 - The groomed runs on Ulriken and Fløyen, which are not copied from real ones. A program chose where they go, using the survey and the map. The snow, the ramps for jumping, the grip and the glide are made up too, and so are the skier, the snowboarder, the cyclists and the helicopter.

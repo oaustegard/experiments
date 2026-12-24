@@ -2711,22 +2711,22 @@ The address bar always describes the view. These parameters can also be written 
 
 ### `bergen/` — Bergen and Alver from open survey data, to walk and fly through
 
-A three.js page with 99,608 buildings, from the centre of Bergen to Mongstad, 50 km north. The roofs, trees and ground come from
-Kartverket's laser survey. In a square around the centre of Bergen and another around Flatøy, the roofs and trees are at 25 cm
+A three.js page, live at <https://austegard.com/fun-and-games/bergen/>, with 99,608 buildings, from the centre of Bergen to Mongstad, 50 km north. The roofs, trees and ground come from
+Kartverket's laser survey. In a square around the centre of Bergen and another around Flatøy, an island 15 km north of it, the roofs and trees are at 25 cm
 resolution and the ground at 50 cm. Elsewhere all three are at 1 m, apart from the distant hills. Each of those two squares loads whole.
 The rest of the land is cut into 353 squares of 2 km that load as the visitor comes near. The seventeen gables of Bryggen come from one
 photograph. Eight landmark buildings have windows modelled after photographs, and all other walls have generated ones. Buses follow the real routes of Skyss, the local operator, and the Fløibanen funicular and Ulriksbanen cable car follow their
 mapped tracks. The page opens in the weather that MET Norway gives for Flatøy. The scripts in `pipeline/` rebuild the data from the public sources in the order given in
 [`RESULTS.md`](bergen/RESULTS.md). `export.py` rewrites `scene.json`, so run `lanes.py` after it. To try the page
-locally, serve the root of `oaustegard.github.io`, which holds the page in `fun-and-games/bergen/`. `AREA=flatoy` makes the
-pipeline build the Flatøy data, and `AREA=region` the rest. [`results/buses.md`](bergen/results/buses.md) has every bus route from Flatøy.
+locally, serve the root of `oaustegard.github.io`, which holds the page in `fun-and-games/bergen/`. The environment variable `AREA=flatoy` makes the
+pipeline build the Flatøy data and `AREA=region` the land outside the two squares; without it, the scripts build the centre. [`results/buses.md`](bergen/results/buses.md) has every bus route from Flatøy.
 
 The address bar always describes the view, and these parameters can also be written by hand:
 
 | Parameter | Values |
 |---|---|
 | `at` | a named place, such as `bryggen`, `torget`, `nordhordlandsbrua` or `mongstad` |
-| `cam`, `walk` | a free camera `x,y,z,heading,pitch` in metres and degrees; `walk=1` puts it on foot |
+| `cam`, `walk` | a free camera `x,y,z,heading,pitch`: metres east and north of the centre of Bergen, metres above the sea, degrees clockwise from north, and degrees up (negative is down); `walk=1` puts it on foot |
 | `ride` | `fun0` and `fun1` (the funicular's two cars), `cab0` (cable car), `bus`, `beffen` (harbour ferry), `sail`, `express`, `nhb` (a bus over Nordhordlandsbrua); a bus trip: `bus-flatoy`, `bus-austmarka`, `bus-skjelanger`, `bus-adland`; a run down a mountain: `down-ulriken`, `down-floyen`, `down-haoy`; a course of the 2017 cycling world championships, always on the road bike: `uci-road` (one lap of the road race) or `uci-tt` (the men's time trial); or a start on a top: `top-` and its name in small letters with hyphens for spaces, such as `top-ulriken` or `top-løvstakken` |
 | `km` | with `uci-road` or `uci-tt`: where on the course to start, in kilometres from its start |
 | `glide` | with `cam`: `glide=1` starts a ride from there on what `on` names, or without it on the one last chosen on this device, at first the mountain bike (in winter, skis); the road bike starts on the nearest road within 1.5 km |
@@ -2734,7 +2734,7 @@ The address bar always describes the view, and these parameters can also be writ
 | `outside`, `look`, `run` | with `ride`: `outside=1` follows the vehicle from outside; a run down a mountain and a race course are seen from behind without it, and `outside=0` shows the view from the skis, the board or the bike; `look=heading,pitch` in degrees is where the passenger looks, except on a run down a mountain or a race course; `run` is seconds into the trip, for the funicular, the cable car and the bus trips |
 | `tour`, `stop` | `harbour`, `peaks`, `centre`, `flatoy`, `alver` or `winter`, and the stop, counted from 1 |
 | `hour`, `season`, `weather`, `live` | 0 to 23.99; `spring` to `winter`; `now` (the weather of the moment), `fair`, `overcast`, `rain` or `snow`; `live=1` follows the real sun |
-| `year` | `1931`, `1947`, `1984` or `1996` shows Flatøy, the island 15 km north of Bergen, as it was in that year; it needs a `cam` in the 3.2 km square around the island or within 2.5 km of it, or an `at` that is a place there |
+| `year` | `1931`, `1947`, `1984` or `1996` shows Flatøy as it was in that year; it needs a `cam` in the 3.2 km square around the island or within 2.5 km of it, or `at=flatoy` |
 | `speed` | 0.5, 1, 2, 4 or 8 times the normal walking and flying speed; on a bus trip, that many times the real speed of the bus |
 | `paused`, `t` | `paused=1` stops the city; `t` sets its clock, in seconds |
 | `ui`, `detail` | `ui=0` hides the controls; `detail` is `low` or `high`, the lowest or highest of four levels, instead of the automatic choice |
