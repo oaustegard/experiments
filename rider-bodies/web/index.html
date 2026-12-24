@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rider bodies</title>
+<meta name="description" content="The cyclists, skier and snowboarder of two 3D maps, built from rigid parts and with a body from Google's GNM model, side by side.">
+<link rel="stylesheet" href="style.css">
+<canvas id="c" aria-label="Two figures side by side: on the left built from rigid parts, on the right with a body from a body model"></canvas>
+<header><h1>Rider bodies</h1><p>Left: a rider from the <a href="https://austegard.com/fun-and-games/bergen/">Bergen</a> or <a href="https://austegard.com/fun-and-games/moco/">Montgomery County</a> map, built from rigid parts. Right: the same rider with a body made from GNM, Google’s open model of the human body. Drag to look around, scroll or pinch to come closer.</p></header>
+<div id="labels" aria-hidden="true"><span>Rigid parts</span><span>Body model</span></div>
+<nav aria-label="Figure and view">
+  <div class="group" id="who" role="group" aria-label="Figure"></div>
+  <div class="group" id="view" role="group" aria-label="View"></div>
+  <div class="group" id="act" role="group" aria-label="Movement"></div>
+</nav>
+<p id="err" role="alert" hidden></p>
+<script src="https://experiments.austegard.com/gpu-bridge/web/relay.js"></script>
+<script>globalThis.Relay && Relay.start({ page: "rider-bodies", build: "2026-12-24-a" });</script>
+<script type="module" src="js/stage.js"></script>
+</html>

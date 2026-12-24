@@ -1,0 +1,10 @@
+<!-- Reads where the Bergen page's own figures put each part of the body, for the poses that the bodies are baked in. Served from web/, run by dump_poses.js. -->
+<script type="module">
+import { Cyclist, FRAMES } from "./js/bike.js"; import { bones, settle, BONES } from "./js/body.js"; import { Skier, Rider, V3, UP } from "./js/figures.js";
+const O = V3(), X = V3(1, 0, 0), out = {}, grab = (f, kind) => { settle(f, kind); return { bones: Object.fromEntries(bones(f, kind).map((m, i) => [BONES[i], [...m.elements]])), ...Object.fromEntries(Object.entries(f.part).map(([k, m]) => [k, [m].flat().map((q) => [...q.matrix.elements])])) }; };
+// Both feet in the middle of the pedal stroke, which is as far as possible from either end of it.
+for (const k of ["road", "mtb"]) { const c = new Cyclist(k), l = FRAMES[k].crank; FRAMES[k].crank = 0; Object.assign(c.pose, { tuck: k === "road" ? .4 : 0, stand: k === "mtb" ? .35 : 0 }); c.draw(O, X, UP, UP); FRAMES[k].crank = l; out[k] = grab(c, k); }
+{ const s = new Skier(); s.pose.crouch = .45; s.draw(O, X, UP, UP, X); out.ski = grab(s, "ski"); }
+{ const s = new Rider(); s.pose.crouch = .4; s.draw(O, X, UP, UP, 1, X); out.board = grab(s, "board"); }
+window.out = out;
+</script>
