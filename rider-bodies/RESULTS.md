@@ -17,12 +17,12 @@ The road cyclists look somewhat better there, with slimmer hips and visible slee
 
 These are the judgements of the AI model that built the bodies (Claude), from still screenshots. Nobody else has compared them.
 
-A body has 6,000 to 6,500 triangles and is about 100 KB to download. With seven riders in view in the Montgomery County page, the graphics card gets 120 fewer drawing commands per frame, <!-- @evidence[[results/moco_page.json#fewer_calls]] -->
-933 against 1,053, <!-- @evidence[[results/moco_page.json#new.draw_calls]] --> <!-- @evidence[[results/moco_page.json#old.draw_calls]] -->
-and 1.6% more triangles, most of the scene being buildings and trees. <!-- @evidence[[results/moco_page.json#more_triangles_share]] -->
+A body has 6,000 to 6,500 triangles and is about 100 KB to download. With seven riders in view in the Montgomery County page, the graphics card gets 90 fewer drawing commands per frame, <!-- @evidence[[results/moco_page.json#fewer_calls]] -->
+850 against 940, <!-- @evidence[[results/moco_page.json#new.draw_calls]] --> <!-- @evidence[[results/moco_page.json#old.draw_calls]] -->
+and 1.3% more triangles, most of the scene being buildings and trees. <!-- @evidence[[results/moco_page.json#more_triangles_share]] -->
 The frame rate on a real graphics card has not been measured; a clear drop there would change the answer.
 
-The bodies are not in the two map pages yet.
+The Montgomery County page has used the new bodies since 2026-12-24. The Bergen page has not got them.
 
 ## Findings
 
@@ -33,11 +33,11 @@ The bodies are not in the two map pages yet.
    Posing it takes 5.3 microseconds of processor time, <!-- @evidence[[results/cost.json#road.new.us]] --> which is negligible.
 3. The four bodies together are 405 KB compressed. <!-- @evidence[[results/cost.json#gzip_kb_all]] --> The Montgomery County page needs only the road cyclist's, 105 KB. <!-- @evidence[[results/cost.json#road.gzip_kb]] -->
 4. Each file holds a man's and a woman's body and can blend between them, so the riders in the group can differ in build.
-5. The fingers are the worst fault. On the road bike they stick out past the brake levers, which shows when you look down in first person. The skier's thumbs stick out from the poles.
+5. Hands close around the handlebar and the poles, which shows when you look down in first person.
    ![Looking down in first person: rigid parts on the left, body model on the right](results/gallery/first.jpg)
 6. Faces are coarse up close, because few of the triangles are left for the mouth and nose.
 7. Some clothing differs from the rigid riders'. Ski and snowboard boots are lower and rounder, the mountain biker has no white band on the chest, the snowboarder has no belt or strap, and the road shoes are dark.
-   The Hulk, one of the riders in the Montgomery County group, keeps his printed jersey, helmet and hair, but his sleeves lack the yellow stripes and he has no gloves.
+   The Hulk, one of the riders in the Montgomery County group, keeps his printed jersey, striped sleeves, fingerless gloves, helmet and hair.
 
 Not tried: the other racers and the crowd on the Bergen page's two race courses, and the pedestrians in Bergen, whom you can walk right up to.
 
@@ -57,10 +57,10 @@ Ulriken, a mountain in Bergen. The mountain biker was compared from behind only 
 **To rebuild the bodies.** Download [`gnm_body.npz`](https://huggingface.co/google/gnm-v4/tree/main/v4_0) to `~/.cache/gnm/`, run `pip install numpy scipy pillow trimesh rtree fast_simplification`, then `python3 pipeline/bake.py` in this folder. The rigid riders' poses that it
 fits are in `pipeline/poses.json`; `pipeline/dump_poses.js` writes them again if the riders change.
 
-**To repeat the measurements.** With the server running and Playwright installed for Node, `pipeline/cost.js` measures one rider of each kind and `pipeline/moco_page.js` the Montgomery County page with and without the patch. The usage is in the first lines of each.
+**To repeat the measurements.** With the server running and Playwright installed for Node, `pipeline/cost.js` measures one rider of each kind and `pipeline/moco_page.js` the Montgomery County page with and without the bodies; commit `d210724` of `oaustegard.github.io` has the page without them. The usage is in the first lines of each.
 
-**To put the bodies into the map pages.** Their source is in [`oaustegard.github.io`](https://github.com/oaustegard/oaustegard.github.io/tree/main/fun-and-games), in `fun-and-games/moco` and `fun-and-games/bergen`. In either folder, copy `web/js/body.js` to `js/` and the contents of `web/data/` to `data/bodies/`, then
-apply `pipeline/moco.patch` or `pipeline/bergen.patch` with `patch -p1`. `body.js` reads the named parts of these two pages' figures, so it does not fit other figures without changes to its `bones()` function.
+**To put the bodies into the Bergen page.** Its source is in [`oaustegard.github.io`](https://github.com/oaustegard/oaustegard.github.io/tree/main/fun-and-games/bergen), in `fun-and-games/bergen`. In that folder, copy `web/js/body.js` to `js/` and the contents of `web/data/` to `data/bodies/`, then
+apply `pipeline/bergen.patch` with `patch -p1`. `body.js` reads the named parts of the two map pages' figures, so it does not fit other figures without changes to its `bones()` function.
 
 ## Log
 
@@ -71,3 +71,10 @@ Built the four bodies, the comparison page and the two patches. Faults found on 
 - The map pages switch the rigid torso on again in every frame, so it first showed through the new body in the Montgomery County page. `body.js` now keeps the hidden parts hidden.
 - The rigid riders have long necks, which looked wrong on a real body. The head, helmet and glasses sit 3.5 to 5 cm lower with the new body.
 - Choosing another rider in the comparison page caused an error while the new one loaded, because the first rider got the second one's movement. Fixed.
+
+### 2026-12-24: hands, the Hulk, and the live page
+
+- The fingers stuck out past the brake levers, because they were bent too little and the thumb not at all. `bake.py` now closes the hand.
+- The Hulk had lost the stripes on his sleeves and his gloves. `body.js` can now paint up to five coloured bands around the arms.
+- The first counts (120 fewer drawing commands, 1.6% more triangles) were taken while blocks of the city were still loading. `moco_page.js` now waits until the count stops changing: 90 fewer and 1.3% more.
+- The bodies went into the live Montgomery County page.

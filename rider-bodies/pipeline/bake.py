@@ -19,12 +19,12 @@ POSES = json.loads((HERE / "poses.json").read_text())
 BONES = ["pelvis", "torso", "head", "upper0", "upper1", "fore0", "fore1", "hand0", "hand1", "thigh0", "thigh1", "shin0", "shin1", "foot0", "foot1"]
 UPPER, FORE = .28, .25                                  # shoulder to elbow, elbow to wrist
 X, Y, Z = np.eye(3)
-# curl: how far the fingers are bent, in degrees at each joint. flex: the bend of the back at each of its joints. palm: from the wrist to the middle of the fist.
+# curl: how far the fingers are bent, in degrees at each joint. flex: the bend of the back at each of its joints. thumb: how far it turns over the palm, and its bend at each joint.
 KIND = {
-    "road": dict(flex=13, curl=(48, 62, 35), tris=6500),
-    "mtb": dict(flex=9, curl=(62, 80, 50), tris=6500),
-    "ski": dict(flex=5, curl=(66, 82, 50), tris=6000),
-    "board": dict(flex=7, curl=(22, 28, 18), tris=6000),
+    "road": dict(flex=13, curl=(70, 88, 50), thumb=(15, 38), tris=6500),
+    "mtb": dict(flex=9, curl=(74, 90, 55), thumb=(15, 38), tris=6500),
+    "ski": dict(flex=5, curl=(74, 90, 55), thumb=(15, 38), tris=6000),
+    "board": dict(flex=7, curl=(22, 28, 18), thumb=(0, 8), tris=6000),
 }
 MAN, WOMAN = {0: -.5, 1: -1.9}, {0: -1., 1: .35}
 M = Model()
@@ -127,7 +127,12 @@ def pose(kind, modes):
             for g in range(1, 5):
                 q = j[f"{s}_hand_{f}_{g}"]; o = Pw[po] + Rw[po] @ (J1[q] - J1[po])
                 if f == "thumb":
-                    a_ = np.radians([0, 18, 22, 0][g - 1]) * (.6 if kind == "board" else 1); Rf = turn(unit(hd * .6 + axis * .5), a_ * (1 if i else 1) * 0) @ Rf
+                    # the thumb lies over the palm, then bends towards the fingertips
+                    to, bend = K["thumb"]
+                    if g == 1:
+                        Rf = turn(hd, np.radians(to) * np.sign(np.cross(hd, th) @ palm)) @ Rf
+                    elif g < 4:
+                        d = Rf @ unit(J1[j[f"{s}_hand_thumb_{g + 1}"]] - J1[q]); Rf = turn(unit(np.cross(d, unit(hd - th * .5 - palm * .1))), np.radians(bend)) @ Rf
                 elif g < 4:
                     Rf = turn(axis, np.radians(K["curl"][g - 1])) @ Rf
                 Rw[q], Pw[q] = Rf, o; po = q
