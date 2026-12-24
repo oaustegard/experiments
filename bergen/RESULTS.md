@@ -54,6 +54,13 @@ square around Flatøy.
 2. One photograph taken from Fløyen, matched to the survey by solving for the camera's position and angle, gave a wall colour for 12.3% <!-- @evidence[[results/build.json#core_wall_share]] -->
    of the buildings in the centre and a roof colour for 15.0%. <!-- @evidence[[results/build.json#core_roof_share]] -->
    A few more have a colour in OpenStreetMap. The others borrow one from a nearby building, so a given house may well have the wrong colour.
+   At Flatøy, 145 of the 1,321 buildings, or 11.0%, have the colours they had on 21 June 1996, <!-- @evidence[[results/flatoy_colours.json#houses]] --> <!-- @evidence[[results/flatoy_colours.json#buildings]] --> <!-- @evidence[[results/flatoy_colours.json#share]] -->
+   read from 64 aerial photographs. <!-- @evidence[[results/flatoy_colours.json#photos]] --> A house that has been painted or got a new roof since then has the wrong colour in the page. A house painted in two colours gets one of them.
+
+   ![An aerial photograph of Flatøy from 1996 beside the same view in the page](results/gallery/flatoy-1996.jpg)
+
+   Left: Flatøy on 21 June 1996, photograph by Fjellanger Widerøe, National Library of Norway, public domain. Right: the page from the same point in the air.
+
 3. The photograph that textures Bryggen was taken in 2005. With each gable scaled so that its width matches the survey, the
    height of its ridge in the photograph differs from the surveyed height by a median of 0.53 m, and by 1.7 m at most. <!-- @evidence[[results/build.json#gable_median_abs_m]] --> <!-- @evidence[[results/build.json#gable_max_abs_m]] -->
    Each picture is stretched to the surveyed height.
@@ -112,7 +119,7 @@ These parts are not based on any measurement:
 - The ships. *Statsraad Lehmkuhl* lies at its mapped berth, but which way its bow points is a guess. The two cruise ships
   resemble no particular vessel.
 - The bus colours, orange and light grey, which were not checked against a source.
-- Nearly every wall colour away from central Bergen. A few are on the map.
+- Nearly every wall colour away from central Bergen, apart from the 145 buildings at Flatøy in finding 2. A few others are on the map.
 - The colours of the containers, wagons and coaches, and the train that comes and goes, with its timetable.
 - The bus trips' timing. At the speed setting 1× the bus drives at the speed limit, slows for bends and stops only at terminals. A trip starts at 4×.
 - The insides of the funicular cars, the cable car and the buses, and the hall of the lower funicular station. The real funicular
@@ -167,6 +174,7 @@ downloaded extract of OpenStreetMap. The scripts run in this order, once for eac
 13. `underpass.py`, with `AREA=flatoy`
 14. `uci.py`, without `AREA`
 15. `mend.py`
+16. `wideroe.py`, with `AREA=flatoy`
 
 `low.py` finds the underpasses that step 15 and the 2 km squares need. Run `low.py patch` before `grade.py` and `low.py` after it. When only the roads or the underpasses have changed, `cells.py anew` makes the ground of the squares again
 and leaves everything else in them as it is, and `extras.py roads` and `buses.py level` set the cars and buses on the new heights. `mend.py` does the same for the two detailed squares, traffic included.
@@ -197,6 +205,8 @@ The text at the top of each of these scripts says what it does and what its argu
   from the leafless season, the type agrees in 80% of cases. <!-- @evidence[[results/flatoy_trees.json#agree_now_percent]] --> The rule was tuned on that picture, so this is not an independent test. All leafy trees lose their leaves in winter.
 - **Colours away from the centre.** The ground takes its colours from a Sentinel-2 image of May 2025 and from the map's roads, fields and woods. Walls and roofs
   get a colour from the map where it has one. The others get a common house colour drawn at random.
+  At Flatøy, `wideroe.py` replaces these with colours from the 1996 photographs. Each photograph's camera was fitted to the survey, as for the one from Fløyen. A point on a sunlit wall and one on the roof of each building were then picked by eye. They are listed in `pipeline/wideroe.json`.
+  The colours are corrected so that the 40 white walls in the photographs come out white. <!-- @evidence[[results/flatoy_colours.json#white_walls]] --> Roofs are also darkened and made less pale by an amount chosen by eye, until the page looked like the photographs. Buildings that did not match the photographs, because they are newer or were rebuilt, were left alone.
 - **Landmarks.** These are modelled one by one in `js/landmarks.js` and `js/bridges.js`: Rosenkrantz Tower, Håkonshallen,
   Mariakirken, the cathedral, Korskirken, Nykirken, Johanneskirken, Kjøttbasaren, six statues and monuments, the fish market stalls,
   the three bridges at Flatøy, and Alversundbrua. Plans, wall lines and heights come from the survey where it shows them. Windows, spires, carvings and
@@ -257,3 +267,4 @@ Sources and licences are in [`data/LICENSE.md`](https://github.com/oaustegard/oa
 - 2026-12-23: added two courses of the 2017 cycling world championships, the road race lap and the men's time trial, with other riders and a crowd waving Norwegian flags.
 - 2026-12-23: smoothed the roads. Humps came from ground points too far from the road's edge where map squares meet, from drives that were never levelled, and from roads that were left as surveyed because some part of them ran off the map. Opened 140 more underpasses, set the
   cars and buses on the new heights, and freed the road bike when it gets wedged beside a road. The first version published that day counted a spot of about 2 by 2 m at 171 of the 286 mouths as sea. `pipeline/check_low_ground.js` finds such spots, and none are left.
+- 2026-12-24: gave 145 buildings at Flatøy the colours they have in aerial photographs from 1996.
