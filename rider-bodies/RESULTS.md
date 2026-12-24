@@ -22,7 +22,7 @@ A body has 6,000 to 6,500 triangles and is about 100 KB to download. With seven 
 and 1.3% more triangles, most of the scene being buildings and trees. <!-- @evidence[[results/moco_page.json#more_triangles_share]] -->
 The frame rate on a real graphics card has not been measured; a clear drop there would change the answer.
 
-The Montgomery County page has used the new bodies since 2026-12-24. The Bergen page has not got them.
+The Montgomery County page has used the new bodies since 2026-12-24. So has the Bergen page, whose hikers and skaters are made from GNM too, by `bergen/pipeline/people.py`.
 
 ## Findings
 
@@ -59,8 +59,8 @@ fits are in `pipeline/poses.json`; `pipeline/dump_poses.js` writes them again if
 
 **To repeat the measurements.** With the server running and Playwright installed for Node, `pipeline/cost.js` measures one rider of each kind and `pipeline/moco_page.js` the Montgomery County page with and without the bodies; commit `d210724` of `oaustegard.github.io` has the page without them. The usage is in the first lines of each.
 
-**To put the bodies into the Bergen page.** Its source is in [`oaustegard.github.io`](https://github.com/oaustegard/oaustegard.github.io/tree/main/fun-and-games/bergen), in `fun-and-games/bergen`. In that folder, copy `web/js/body.js` to `js/` and the contents of `web/data/` to `data/bodies/`, then
-apply `pipeline/bergen.patch` with `patch -p1`. `body.js` reads the named parts of the two map pages' figures, so it does not fit other figures without changes to its `bones()` function.
+**How the bodies were put into the Bergen page.** Its source is in [`oaustegard.github.io`](https://github.com/oaustegard/oaustegard.github.io/tree/main/fun-and-games/bergen), in `fun-and-games/bergen`. In that folder, `web/js/body.js` went to `js/` and the contents of `web/data/` to `data/bodies/`, and
+`pipeline/bergen.patch` was applied with `patch -p1`. `body.js` reads the named parts of the two map pages' figures, so it does not fit other figures without changes to its `bones()` function.
 
 ## Log
 

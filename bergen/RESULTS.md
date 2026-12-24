@@ -30,6 +30,7 @@ with these things in it:
 - a flight to the start of a ski or mountain bike run on any named top, including the seven mountains of Bergen
 - the courses of the 2017 UCI Road World Championships in Bergen, road race and time trial, with a small bunch of riders and spectators waving Norwegian flags
 - Flatøy as it was in earlier years, with the boats, ferries and quays of the time
+- the undergrowth, rock and rough ground of Flatøy, grass that follows the seasons, and Skøytedammen, a pond there, with skaters in the winters when it froze
 
 ![Vågen with Statsraad Lehmkuhl and Bryggen](results/gallery/vagen.jpg) ![Bryggen from the quay](results/gallery/bryggen.jpg) ![Alversundbrua](results/gallery/alversundbrua.jpg) ![The railway yard](results/gallery/railway-yard.jpg) ![The bus to Flatøy](results/gallery/bus-to-flatoy.jpg) ![A Telemark turn on Ulriken](results/gallery/telemark-ulriken.jpg) ![On a snowboard down Fløyen](results/gallery/snowboard-floyen.jpg) ![Set down on Ulriken by helicopter](results/gallery/ulriken-by-helicopter.jpg) ![On a mountain bike down Håøy](results/gallery/mountain-bike-haoy.jpg) ![On a road bike towards Nordhordlandsbrua](results/gallery/road-bike-nordhordlandsbrua.jpg) ![Up Landåslien in the 2017 road race](results/gallery/worlds-2017-salmon-hill.jpg) ![The first bends towards Fløyen in the 2017 time trial](results/gallery/worlds-2017-time-trial.jpg) ![Snow at Manger](results/gallery/snow-at-manger.jpg) ![Mongstad](results/gallery/mongstad.jpg) ![Fløibanen, half way](results/gallery/floibanen.jpg) ![On board a funicular car](results/gallery/on-board.jpg) ![Ulriksbanen](results/gallery/ulriksbanen.jpg) ![Vågen on a December afternoon](results/gallery/winter-dusk.jpg) ![Nordhordlandsbrua](results/gallery/nordhordlandsbrua.jpg) ![The top of Håøy](results/gallery/haoytoppen.jpg) ![The Sailors' Monument on Torgallmenningen](results/gallery/sailors-monument.jpg) ![Autumn by Lille Lungegårdsvann](results/gallery/autumn.jpg) ![The Christmas tree on Torgallmenningen](results/gallery/christmas-tree.jpg)
 
@@ -144,7 +145,7 @@ square around Flatøy.
    By the same measure an empty page takes 101 MB. <!-- @evidence[[results/memory.json#empty_page]] --> The one known limit is from an earlier version that took about 1,450 MB <!-- @evidence[[results/memory.json#phone_closed_page_at_earlier]] --> in the test browser: a phone closed that page. Which model it was is not recorded. How a phone keeps its use down is under "Detail near the visitor" in Method.
    The figures leave out memory used for drawing. In Safari's source code before WebKit branch 7626, that could be about 350 MB more for each frame at the start of the trip from Bergen to Flatøy: 334 draws, <!-- @evidence[[results/memory.json#flat_index_draws.a_frame]] --> each with a copy of its index data in a buffer of 1.04 MB. <!-- @evidence[[results/memory.json#flat_index_draws.largest_mb]] --> This is calculated and has not been measured on a phone. The page avoids the copies by asking for the WebGL extension `WEBGL_provoking_vertex`. [METHODS.md](../METHODS.md) explains why they are made, in the lesson on `flat` varyings.
 19. The opening view is a 23.1 MB download. <!-- @evidence[[results/motion.json#first_view.mb]] -->
-   Flatøy is another 6.9 MB, <!-- @evidence[[results/build_region.json#flatoy_data_mb]] -->
+   Flatøy is another 7.8 MB, <!-- @evidence[[results/build_region.json#flatoy_data_mb]] -->
    and a 2 km square elsewhere is 137 kB at the median and 772 kB at most. <!-- @evidence[[results/build_region.json#cell_kb.median]] --> <!-- @evidence[[results/build_region.json#cell_kb.largest]] -->
    At 960 × 540 pixels a frame in central Bergen takes 8 to 10 million triangles in about 800 to 1,000 draw calls, and one in Alver 1 to 5 million in 100 to 500, including the extra passes that draw the
    shadows and the reflections in the harbour. The page has four levels of detail and drops a level when frames take longer than
@@ -170,7 +171,9 @@ These parts are not based on any measurement:
 - Most of the street lamps. OpenStreetMap has 314 in the centre of Bergen. The page adds others along streets and paths, for a
   total of 1,715 there and 511 at Flatøy. <!-- @evidence[[results/motion.json#street_lamps.bergen.standing]] --> <!-- @evidence[[results/motion.json#street_lamps.flatoy.standing]] -->
 - Which individual trees are evergreen in Bergen, and which of the evergreens at Flatøy are spruce or pine. Method has the rules.
-- The people on the hill of Håøy, and the flag there. The survey shows the flagpole, but whether a flag flies from it every day was not checked.
+- The people on the hill of Håøy other than the three at the top, and the faces of all of them. The survey shows the flagpole, but whether a pennant always flies from it was not checked.
+- Every single plant and loose stone on Flatøy. The survey says where the ground is overgrown, not with what.
+- At Skøytedammen: the depth, the look of the dam, the number of skaters, and the lower water without a dam in 1931 and 1947. Open water in every winter from 1996 on is a choice, and so is ice in every winter before that.
 - The exact spot of the Christmas tree, which appears in winter on Torgallmenningen, the main square. The city of Bergen does put a
   Christmas tree on that square.
 
@@ -264,8 +267,14 @@ The text at the top of each of these scripts says what it does and what its argu
   Mariakirken, the cathedral, Korskirken, Nykirken, Johanneskirken, Kjøttbasaren, six statues and monuments, the fish market stalls,
   the three bridges at Flatøy, and Alversundbrua. Plans, wall lines and heights come from the survey where it shows them. Windows, spires, carvings and
   colours follow published photographs and descriptions, simplified.
-- **Flags.** The flag on Håøy and the flags on the ships follow the Norwegian flag times: up at 08:00, or 09:00 from November to
+- **Flags.** Håøy flies a pennant (*vimpel*), which stays up day and night, as is the custom on mountain tops and at cabins. The flags on the ships follow the Norwegian flag times: up at 08:00, or 09:00 from November to
   February, and down at sunset, by 21:00 at the latest. In midwinter, when the sun rises after 09:00, they go up at sunrise.
+- **Rough ground.** `pipeline/rough.py` reads the 50 cm survey of Flatøy and writes two pictures: the slope of the ground and the bare rock at 1 m, and how uneven and overgrown it is at 2 m. The page shades the ground with them. Within about 45 m of the visitor, `js/scrub.js` plants grass, heather, bilberry, bracken and mossy stones where they say the ground is wild, and
+  shorter grass on open land. Lawns within 11 m of a house stay mown. Grass is at full height in summer, about half of it in spring, and withered in autumn and winter. The kinds of plants and the look of the ground follow photographs from Flatøy that are not on the page. The survey is from today, and the earlier years use the same pictures.
+- **Skøytedammen.** `pipeline/pond.py` takes the outline of the pond from the survey, where it is one stretch of water of 2,300 m². By local account it has been dammed since the 1960s at the latest and froze over with some regularity until the 1990s. The maps of 1931 and 1947 show a bog there. The page (`js/pond.js`) has no dam in those two years. In winter it is frozen, with skaters
+  on it by day, up to and including 1984. In 1996 and today it is open water all winter.
+- **People on Flatøy.** The hikers on Håøy, the skaters and the riders of bikes, skis and snowboards have bodies from [GNM](https://github.com/google/GNM), Google's statistical model of the human body. `pipeline/people.py` poses, dresses and shrinks the hikers and skaters, and ties each to 15 bones; `js/folk.js` moves them. The riders come from [`rider-bodies`](https://github.com/oaustegard/experiments/tree/main/rider-bodies).
+  In summer, by day, three people rest at the top of Håøy, after a photograph from late summer 2019. Their poses and clothes follow the picture, and their faces are the model's own.
 - **Tours.** The text at each of the 65 stops was written from published sources, mostly encyclopedias, museums, the city archive and
   the owners of the buildings ([list](results/tour-sources.md)). Where they disagree or only repeat a tradition, the text says so.
 - **Movement.** The city's buses follow 22 route patterns of Skyss, the local bus operator, from Entur, the national journey planner. <!-- @evidence[[results/build.json#bus_routes]] -->
@@ -337,3 +346,5 @@ Sources and licences are in [`data/LICENSE.md`](https://github.com/oaustegard/oa
 - 2026-12-24: took a house from the early 1970s at Østergården out of the 1947 view and put in the older one across the road.
 - 2026-12-24: made the ferry quays of 1931, 1947 and 1984 solid. Those on the far shores were drawn but could not be stood on, so someone who biked off a ferry there ended up in the sea beside the quay. A bike ride that starts on a ferry now starts on the quay.
 - 2026-12-24: made the speed setting work on the road bike, up to eight times the real speed.
+- 2026-12-24: made the ground of Flatøy rougher, with rock and undergrowth from the survey and grass that follows the seasons, and let the trees there lean. Built Skøytedammen anew, with skaters up to 1984. Put a pennant instead of a flag on Håøy, and three people after a photograph. The hikers and riders now have bodies made from GNM. Widened the picture that reflections are read from: at the left and right edge of
+  the screen the waves asked for points outside it, and the reflections were missing there.
