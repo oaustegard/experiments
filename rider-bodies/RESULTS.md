@@ -33,7 +33,7 @@ The Montgomery County page has used the new bodies since 2026-12-24. The Bergen 
    Posing it takes 5.3 microseconds of processor time, <!-- @evidence[[results/cost.json#road.new.us]] --> which is negligible.
 3. The four bodies together are 405 KB compressed. <!-- @evidence[[results/cost.json#gzip_kb_all]] --> The Montgomery County page needs only the road cyclist's, 105 KB. <!-- @evidence[[results/cost.json#road.gzip_kb]] -->
 4. Each file holds a man's and a woman's body and can blend between them, so the riders in the group can differ in build.
-5. Hands close around the handlebar and the poles, which shows when you look down in first person.
+5. The road cyclist's hands close around the handlebar, which shows when you look down in first person. The skier's do not hold the poles: the grip lies beside the closed fist.
    ![Looking down in first person: rigid parts on the left, body model on the right](results/gallery/first.jpg)
 6. Faces are coarse up close, because few of the triangles are left for the mouth and nose.
 7. Some clothing differs from the rigid riders'. Ski and snowboard boots are lower and rounder, the mountain biker has no white band on the chest, the snowboarder has no belt or strap, and the road shoes are dark.
