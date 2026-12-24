@@ -2749,7 +2749,7 @@ The address bar always describes the view, and these parameters can also be writ
 | `glide` | with `cam`: `glide=1` starts a ride from there on what `on` names, or without it on the one last chosen on this device, at first the mountain bike (in winter, skis); the road bike starts on the nearest road within 1.5 km |
 | `on` | what to ride: `ski` (Telemark skis) or `board` (snowboard), which make it winter, or `mtb` (mountain bike) or `road` (road bike), which make it another season; with a `ride` that begins with `top-`, or with `down-haoy`, `road` gives the mountain bike |
 | `outside`, `look`, `run` | with `ride`: `outside=1` follows the vehicle from outside; a run down a mountain and a race course are seen from behind without it, and `outside=0` shows the view from the skis, the board or the bike; `look=heading,pitch` in degrees is where the passenger looks, except on a run down a mountain or a race course; `run` is seconds into the trip, for the funicular, the cable car, the bus trips and the boats at Flatøy |
-| `tour`, `stop` | `harbour`, `peaks`, `centre`, `flatoy`, `alver` or `winter`, and the stop, counted from 1 |
+| `tour`, `stop` | `harbour`, `peaks`, `centre`, `flatoy`, `years`, `alver` or `winter`, and the stop, counted from 1 |
 | `hour`, `season`, `weather`, `live` | 0 to 23.99; `spring` to `winter`; `now` (the weather of the moment), `fair`, `overcast`, `rain` or `snow`; `live=1` follows the real sun |
 | `year` | `1931`, `1947`, `1984` or `1996` shows Flatøy as it was in that year; it needs a `cam` in the 3.2 km square around the island or within 2.5 km of it, or `at=flatoy` |
 | `speed` | 0.5, 1, 2, 4 or 8 times the normal walking and flying speed; on a bus trip or a boat at Flatøy, that many times its real speed |
