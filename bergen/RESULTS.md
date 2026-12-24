@@ -30,7 +30,7 @@ with these things in it:
 - a flight to the start of a ski or mountain bike run on any named top, including the seven mountains of Bergen
 - the courses of the 2017 UCI Road World Championships in Bergen, road race and time trial, with a small bunch of riders and spectators waving Norwegian flags
 - Flatøy as it was in earlier years, with the boats, ferries and quays of the time
-- the undergrowth, rock and rough ground of Flatøy, grass that follows the seasons, and Skøytedammen, a pond there, with skaters in the winters when it froze
+- the undergrowth, rock and rough ground of Flatøy, grass that follows the seasons, and Skøytedammen, a pond there, with skaters in the winters of the earlier years
 
 ![Vågen with Statsraad Lehmkuhl and Bryggen](results/gallery/vagen.jpg) ![Bryggen from the quay](results/gallery/bryggen.jpg) ![Alversundbrua](results/gallery/alversundbrua.jpg) ![The railway yard](results/gallery/railway-yard.jpg) ![The bus to Flatøy](results/gallery/bus-to-flatoy.jpg) ![A Telemark turn on Ulriken](results/gallery/telemark-ulriken.jpg) ![On a snowboard down Fløyen](results/gallery/snowboard-floyen.jpg) ![Set down on Ulriken by helicopter](results/gallery/ulriken-by-helicopter.jpg) ![On a mountain bike down Håøy](results/gallery/mountain-bike-haoy.jpg) ![On a road bike towards Nordhordlandsbrua](results/gallery/road-bike-nordhordlandsbrua.jpg) ![Up Landåslien in the 2017 road race](results/gallery/worlds-2017-salmon-hill.jpg) ![The first bends towards Fløyen in the 2017 time trial](results/gallery/worlds-2017-time-trial.jpg) ![Snow at Manger](results/gallery/snow-at-manger.jpg) ![Mongstad](results/gallery/mongstad.jpg) ![Fløibanen, half way](results/gallery/floibanen.jpg) ![On board a funicular car](results/gallery/on-board.jpg) ![Ulriksbanen](results/gallery/ulriksbanen.jpg) ![Vågen on a December afternoon](results/gallery/winter-dusk.jpg) ![Nordhordlandsbrua](results/gallery/nordhordlandsbrua.jpg) ![The top of Håøy](results/gallery/haoytoppen.jpg) ![The Sailors' Monument on Torgallmenningen](results/gallery/sailors-monument.jpg) ![Autumn by Lille Lungegårdsvann](results/gallery/autumn.jpg) ![The Christmas tree on Torgallmenningen](results/gallery/christmas-tree.jpg)
 
@@ -134,7 +134,7 @@ square around Flatøy.
 
    ![The pump works and the shore in 1931, 1984, 1996 and today](results/gallery/flatoy-shore.jpg)
 
-   Each year is a download of 490 to 810 kB, on top of the 6.9 MB for Flatøy today. <!-- @evidence[[results/past.json#years.1931.kb]] --> <!-- @evidence[[results/past.json#years.1984.kb]] -->
+   Each year is a download of 490 to 810 kB, on top of the 7.8 MB for Flatøy today. <!-- @evidence[[results/past.json#years.1931.kb]] --> <!-- @evidence[[results/past.json#years.1984.kb]] -->
 17. In 1931, 1947 and 1984 ships that served the district in those years sail around Flatøy, at their real sizes. Fjord steamers call at the west and east quays of the island in 1931. In 1947 a motor ship and the car ferry *Torefjell* are there too. In 1984 car ferries cross from Knarvik and Frekhaug to the Bergen side, and a fast catamaran runs between Knarvik and Frekhaug.
    In 1996 there are none, because Nordhordlandsbrua had replaced the ferries. In the view of today the Hurtigruten ship *Nordnorge* passes Flatøy, as she did when she was photographed there. The calls come from timetables and ship lists where those were found. [`results/boats.md`](results/boats.md) lists each vessel with its size, its route and the source, and says which parts are guesses.
    The Ride menu has 8 rides on these boats, <!-- @evidence[[results/boats.json#rides]] --> seven in the earlier years and one on *Nordnorge*. A test boarded all 8 from the centre of Bergen, 15 km away, and each began on the right boat in the right year. <!-- @evidence[[results/boats.json#rides_kept]] -->
@@ -150,6 +150,9 @@ square around Flatøy.
    At 960 × 540 pixels a frame in central Bergen takes 8 to 10 million triangles in about 800 to 1,000 draw calls, and one in Alver 1 to 5 million in 100 to 500, including the extra passes that draw the
    shadows and the reflections in the harbour. The page has four levels of detail and drops a level when frames take longer than
    27 ms. These figures are from the second highest level.
+20. The 50 cm laser survey is detailed enough to show where the ground on Flatøy is bare rock, uneven or overgrown. The page draws rock and slopes from it, and on foot the visitor walks among grass, heather, bilberry, bracken and mossy stones. The grass is tall in summer, about half as high in spring, and withered in autumn and winter.
+   Skøytedammen, a pond in the hills of Flatøy, is dammed today, and the survey shows it as one stretch of water of 2,300 m². In the winters of 1931, 1947 and 1984 the page shows it frozen, with skaters by day. In 1996 and today it is open water all winter.
+   On Håøy a pennant in the colours of the flag flies from the pole. In summer three people rest beside it: a man on the stone and two young people in front of him, posed and dressed after a photograph from late summer 2019. They, the hikers, the skaters and the riders have bodies made from GNM, Google's statistical model of the human body.
 
 These parts are not based on any measurement:
 
@@ -171,9 +174,9 @@ These parts are not based on any measurement:
 - Most of the street lamps. OpenStreetMap has 314 in the centre of Bergen. The page adds others along streets and paths, for a
   total of 1,715 there and 511 at Flatøy. <!-- @evidence[[results/motion.json#street_lamps.bergen.standing]] --> <!-- @evidence[[results/motion.json#street_lamps.flatoy.standing]] -->
 - Which individual trees are evergreen in Bergen, and which of the evergreens at Flatøy are spruce or pine. Method has the rules.
-- The people on the hill of Håøy other than the three at the top, and the faces of all of them. The survey shows the flagpole, but whether a pennant always flies from it was not checked.
+- The hikers on Håøy, and the faces of everyone there. The three resting at the top follow a photograph (finding 20), but their faces are the body model's own. Whether a pennant always flies from the pole was not checked.
 - Every single plant and loose stone on Flatøy. The survey says where the ground is overgrown, not with what.
-- At Skøytedammen: the depth, the look of the dam, the number of skaters, and the lower water without a dam in 1931 and 1947. Open water in every winter from 1996 on is a choice, and so is ice in every winter before that.
+- At Skøytedammen: the depth, the look of the dam, the number of skaters, and the lower water in 1931 and 1947, when the maps show a bog and the page has no dam. By local account the pond froze with some regularity until the 1990s. The page simplifies that to ice in every winter up to 1984 and none from 1996 on, as a comment on global warming.
 - The exact spot of the Christmas tree, which appears in winter on Torgallmenningen, the main square. The city of Bergen does put a
   Christmas tree on that square.
 
@@ -198,6 +201,7 @@ The data for Flatøy, in `data/flatoy/`, comes from the same scripts run with `A
 join them: `osm_api.py` fetches the map from the OpenStreetMap API, and `spans.py` measures the decks, towers, cables and pontoons of
 the three bridges in the survey. The order is `fetch`, `osm_api`, `sentinel`, `land`, `spans`, `terrain`, `roofs`, `ground`, `objects`,
 `routes`, `export`, `report`.
+After them, `rough.py` makes the pictures of slopes, rock and undergrowth, and `pond.py` the ground around Skøytedammen. `people.py` makes the bodies in `data/bodies/` and needs the GNM weights, which [`rider-bodies`](https://github.com/oaustegard/experiments/tree/main/rider-bodies) says how to get.
 
 The data for the rest of the land, in `data/region/`, needs `AREA=region` and the finished files of the other two areas. `osm_pbf.py` reads a
 downloaded extract of OpenStreetMap. The scripts run in this order, once for each argument:

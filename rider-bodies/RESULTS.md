@@ -22,7 +22,7 @@ A body has 6,000 to 6,500 triangles and is about 100 KB to download. With seven 
 and 1.3% more triangles, most of the scene being buildings and trees. <!-- @evidence[[results/moco_page.json#more_triangles_share]] -->
 The frame rate on a real graphics card has not been measured; a clear drop there would change the answer.
 
-The Montgomery County page has used the new bodies since 2026-12-24. So has the Bergen page, whose hikers and skaters are made from GNM too, by `bergen/pipeline/people.py`.
+Both map pages use these bodies. What they cost to draw was measured only in the Montgomery County page. The Bergen page also has hikers and skaters made from GNM, by [`bergen/pipeline/people.py`](https://github.com/oaustegard/experiments/blob/main/bergen/pipeline/people.py), which uses the posing code of `pipeline/bake.py`.
 
 ## Findings
 
@@ -49,7 +49,7 @@ made in, and starting from the middle of the movement keeps those bends small.
 
 **Drawing it.** The shader colours each point by its distance along the arm, along the leg and above the hip, so the edge of a sleeve or sock is sharp at any triangle count. Light and shadows use the Bergen page's shader code, so the comparison shows what a visitor would see.
 
-**Comparing.** Besides the comparison page, local copies of both map pages got the new bodies. The same frames were taken with and without them: behind the road cyclist, beside the Hulk, in first person looking ahead and down, and behind the skier and the snowboarder on
+**Comparing.** Besides the comparison page, the two map pages were compared, as local copies with and without the bodies. The same frames were taken in both: behind the road cyclist, beside the Hulk, in first person looking ahead and down, and behind the skier and the snowboarder on
 Ulriken, a mountain in Bergen. The mountain biker was compared from behind only on the comparison page. The browser ran without a graphics card, so no frame rate was measured.
 
 **To see it locally.** Run `python3 -m http.server 8765` in `web/` and open `http://localhost:8765/`.
@@ -59,8 +59,8 @@ fits are in `pipeline/poses.json`; `pipeline/dump_poses.js` writes them again if
 
 **To repeat the measurements.** With the server running and Playwright installed for Node, `pipeline/cost.js` measures one rider of each kind and `pipeline/moco_page.js` the Montgomery County page with and without the bodies; commit `d210724` of `oaustegard.github.io` has the page without them. The usage is in the first lines of each.
 
-**How the bodies were put into the Bergen page.** Its source is in [`oaustegard.github.io`](https://github.com/oaustegard/oaustegard.github.io/tree/main/fun-and-games/bergen), in `fun-and-games/bergen`. In that folder, `web/js/body.js` went to `js/` and the contents of `web/data/` to `data/bodies/`, and
-`pipeline/bergen.patch` was applied with `patch -p1`. `body.js` reads the named parts of the two map pages' figures, so it does not fit other figures without changes to its `bones()` function.
+**Where the bodies are in the Bergen page.** Its source is in [`oaustegard.github.io`](https://github.com/oaustegard/oaustegard.github.io/tree/main/fun-and-games/bergen), in `fun-and-games/bergen`. There `js/body.js` is a copy of `web/js/body.js`, and `data/bodies/` has the files of `web/data/`, so rebuilt bodies must be copied over by hand.
+`pipeline/bergen.patch` shows the lines in `js/downhill.js` that call them, and the page already has it. `body.js` reads the named parts of the two map pages' figures, so it does not fit other figures without changes to its `bones()` function.
 
 ## Log
 
