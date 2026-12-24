@@ -2734,7 +2734,7 @@ The address bar always describes the view, and these parameters can also be writ
 | `outside`, `look`, `run` | with `ride`: `outside=1` follows the vehicle from outside; a run down a mountain and a race course are seen from behind without it, and `outside=0` shows the view from the skis, the board or the bike; `look=heading,pitch` in degrees is where the passenger looks, except on a run down a mountain or a race course; `run` is seconds into the trip, for the funicular, the cable car and the bus trips |
 | `tour`, `stop` | `harbour`, `peaks`, `centre`, `flatoy`, `alver` or `winter`, and the stop, counted from 1 |
 | `hour`, `season`, `weather`, `live` | 0 to 23.99; `spring` to `winter`; `now` (the weather of the moment), `fair`, `overcast`, `rain` or `snow`; `live=1` follows the real sun |
-| `year` | `1931`, `1947`, `1984` or `1996` shows Flatøy, the island 15 km north of Bergen, as it was in that year; it needs a `cam` within 5 km of the island, or `at=flatoy` |
+| `year` | `1931`, `1947`, `1984` or `1996` shows Flatøy, the island 15 km north of Bergen, as it was in that year; it needs a `cam` in the 3.2 km square around the island or within 2.5 km of it, or an `at` that is a place there |
 | `speed` | 0.5, 1, 2, 4 or 8 times the normal walking and flying speed; on a bus trip, that many times the real speed of the bus |
 | `paused`, `t` | `paused=1` stops the city; `t` sets its clock, in seconds |
 | `ui`, `detail` | `ui=0` hides the controls; `detail` is `low` or `high`, the lowest or highest of four levels, instead of the automatic choice |
