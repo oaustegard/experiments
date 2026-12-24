@@ -54,8 +54,8 @@ square around Flatøy.
 2. One photograph taken from Fløyen, matched to the survey by solving for the camera's position and angle, gave a wall colour for 12.3% <!-- @evidence[[results/build.json#core_wall_share]] -->
    of the buildings in the centre and a roof colour for 15.0%. <!-- @evidence[[results/build.json#core_roof_share]] -->
    A few more have a colour in OpenStreetMap. The others borrow one from a nearby building, so a given house may well have the wrong colour.
-   At Flatøy, 145 of the 1,321 buildings, or 11.0%, have the colours they had on 21 June 1996, <!-- @evidence[[results/flatoy_colours.json#houses]] --> <!-- @evidence[[results/flatoy_colours.json#buildings]] --> <!-- @evidence[[results/flatoy_colours.json#share]] -->
-   read from 64 aerial photographs. <!-- @evidence[[results/flatoy_colours.json#photos]] --> A house that has been painted or got a new roof since then has the wrong colour in the page. A house painted in two colours gets one of them.
+   At Flatøy, 145 of the 1,321 buildings, or 11.0%, have wall and roof colours read from aerial photographs taken on 21 June 1996, <!-- @evidence[[results/flatoy_colours.json#houses]] --> <!-- @evidence[[results/flatoy_colours.json#buildings]] --> <!-- @evidence[[results/flatoy_colours.json#share]] -->
+   64 of them in all. <!-- @evidence[[results/flatoy_colours.json#photos]] --> The photographs cover only part of the area, and most of the other buildings have a colour drawn at random. A house that has been painted or got a new roof since then has the wrong colour in the page. A house painted in two colours gets one of them.
 
    ![An aerial photograph of Flatøy from 1996 beside the same view in the page](results/gallery/flatoy-1996.jpg)
 
@@ -100,12 +100,12 @@ square around Flatøy.
 13. Two courses of the 2017 UCI Road World Championships can be ridden on the road bike: one lap of the road race, which the men rode eleven times and the women eight, 19.07 km with 279 m of climbing, <!-- @evidence[[results/uci.json#uci-road.km]] --> <!-- @evidence[[results/uci.json#uci-road.climb_m]] --> and the men's time trial, 31.14 km from the city to the top of Fløyen with 666 m of climbing. <!-- @evidence[[results/uci.json#uci-tt.km]] --> <!-- @evidence[[results/uci.json#uci-tt.climb_m]] -->
    Published figures are 19.1 km and 281 m for the lap, and 31 km for the time trial. The course in the page lies a median of 2.0 m from the trace of the lap that the cycling site cyclingstage.com published, <!-- @evidence[[results/uci.json#uci-road.trace_off_median_m]] --> and 2.2 m from its trace of the time trial. <!-- @evidence[[results/uci.json#uci-tt.trace_off_median_m]] -->
    The page steers through the bends when the visitor does not. A program that held W and left the steering to the page rode both courses from start to finish, 50.2 km, <!-- @evidence[[results/race_ridden.json#both.km]] --> with 0 falls <!-- @evidence[[results/race_ridden.json#both.falls]] --> and without crossing a kerb. The women's time trial is left out, because its southern end lies beyond the 2 km squares, where the page has only the coarse land of the distant hills.
-14. Roads and paths go under each other at 140 more places than the three around Flatøy. <!-- @evidence[[results/low.json#opened]] --> A program walked every one of them from mouth to mouth and back, and none of the 292 walks was stopped. <!-- @evidence[[results/low_checks.json#walk.through]] -->
-   It then rode the road bike through all 31 road underpasses and the mountain bike through 12 of the foot ones, and got through 42 of the 43. <!-- @evidence[[results/low_checks.json#ride.through]] --> At the last one it steered into the water beside the exit.
-15. The public roads have 16 humps or dips of more than 1 m within 10 m of road, where the version before had 120. <!-- @evidence[[results/bumps.json#now.public.over_1_m]] --> <!-- @evidence[[results/bumps.json#before.public.over_1_m]] --> Six of the 16 are the E39 bridges at Flatøy, which the measurement takes for the road below them.
-   Near the borders of the 2 km squares the number fell from 54 to 10, <!-- @evidence[[results/bumps.json#before.within_8_m_of_a_border.over_1_m]] --> <!-- @evidence[[results/bumps.json#now.within_8_m_of_a_border.over_1_m]] --> and on private drives and other service roads from 774 to 215. <!-- @evidence[[results/bumps.json#before.service.over_1_m]] --> <!-- @evidence[[results/bumps.json#now.service.over_1_m]] -->
+14. Besides the three road underpasses around Flatøy, there are 140 places where one road or path goes under another. <!-- @evidence[[results/low.json#opened]] --> A program walked through every one of them in both directions, <!-- @evidence[[results/low_checks.json#walk.passages]] --> and was never stopped.
+   It then rode the road bike through all 31 of them that are for cars and the mountain bike through 12 of the others, and got through 42 of the 43. <!-- @evidence[[results/low_checks.json#ride.through]] --> At the one that failed it steered into the water beside the exit.
+15. The public roads have 16 places where the road rises or dips more than 1 m from the straight line between points 5 m before and 5 m after. <!-- @evidence[[results/bumps.json#now.public.over_1_m]] --> Six of them are not real: there the E39 crosses other roads on bridges at Flatøy, and the measurement mixes up the bridge and the road below.
+   Private drives and other service roads have 215 such places. <!-- @evidence[[results/bumps.json#now.service.over_1_m]] -->
 16. In a test browser with a phone's settings, the largest amount of memory the page takes on a bus trip is between 758 and 915 MB, depending on the trip. <!-- @evidence[[results/memory.json#bus-austmarka]] --> <!-- @evidence[[results/memory.json#bus-adland]] -->
-   An empty page takes about 100 MB there. An early build that took about 1,450 MB by this measure was closed by Oskar's phone. Whether the page stays open on a real phone at 915 MB has not been tested.
+   An empty page takes about 100 MB there. A real phone closed the page when it took about 1,450 MB by this measure. Whether one keeps it open at 915 MB has not been tested.
 17. The opening view is a 23.1 MB download. <!-- @evidence[[results/motion.json#first_view.mb]] -->
    Flatøy is another 6.9 MB, <!-- @evidence[[results/build_region.json#flatoy_data_mb]] -->
    and a 2 km square elsewhere is 137 kB at the median and 772 kB at most. <!-- @evidence[[results/build_region.json#cell_kb.median]] --> <!-- @evidence[[results/build_region.json#cell_kb.largest]] -->
@@ -119,7 +119,7 @@ These parts are not based on any measurement:
 - The ships. *Statsraad Lehmkuhl* lies at its mapped berth, but which way its bow points is a guess. The two cruise ships
   resemble no particular vessel.
 - The bus colours, orange and light grey, which were not checked against a source.
-- Nearly every wall colour away from central Bergen, apart from the 145 buildings at Flatøy in finding 2. A few others are on the map.
+- Nearly every wall and roof colour away from central Bergen. The exceptions are the 145 buildings at Flatøy in finding 2 and the few that have a colour on the map.
 - The colours of the containers, wagons and coaches, and the train that comes and goes, with its timetable.
 - The bus trips' timing. At the speed setting 1× the bus drives at the speed limit, slows for bends and stops only at terminals. A trip starts at 4×.
 - The insides of the funicular cars, the cable car and the buses, and the hall of the lower funicular station. The real funicular
@@ -163,7 +163,7 @@ downloaded extract of OpenStreetMap. The scripts run in this order, once for eac
 2. `osm_pbf.py`
 3. `cells.py features`
 4. `buses.py` with `fetch` and `lanes`
-5. `grade.py`
+5. `low.py patch`, `grade.py`, then `low.py`
 6. `trim.py`
 7. `cells.py` with `build`, `paint` and `pack`
 8. `extras.py` with `wide`, `homes`, `roads`, `index` and `report`
@@ -176,8 +176,10 @@ downloaded extract of OpenStreetMap. The scripts run in this order, once for eac
 15. `mend.py`
 16. `wideroe.py`, with `AREA=flatoy`
 
-`low.py` finds the underpasses that step 15 and the 2 km squares need. Run `low.py patch` before `grade.py` and `low.py` after it. When only the roads or the underpasses have changed, `cells.py anew` makes the ground of the squares again
-and leaves everything else in them as it is, and `extras.py roads` and `buses.py level` set the cars and buses on the new heights. `mend.py` does the same for the two detailed squares, traffic included.
+`low.py` finds the underpasses. `mend.py` finds the places in the two detailed squares where the drawn ground leaves the level of a road, and makes the ground there again. Steps 13, 15 and 16 change the files of the centre and Flatøy, so run them again when either is rebuilt.
+
+When only the roads or the underpasses have changed, `cells.py anew` makes the ground of the squares again
+and leaves everything else in them as it is, and `extras.py roads` and `buses.py level` set the cars and buses on the new heights. `mend.py` does all of this for the two detailed squares.
 
 The text at the top of each of these scripts says what it does and what its arguments mean.
 
@@ -201,12 +203,12 @@ The text at the top of each of these scripts says what it does and what its argu
   to mix the woods. At Flatøy the type comes from six Sentinel-2 satellite images taken in March and April, 2019 to 2025, when leafy trees
   are bare: a tree found in the survey is evergreen if its place is green in those images. Evergreens over 8 m tall in the greenest
   places are drawn as spruce and the others as pine, which is an assumption. That gives 18,059 leafy trees, 2,751 spruces and 17,658 pines. <!-- @evidence[[results/build_flatoy.json#trees.leafy]] --> <!-- @evidence[[results/build_flatoy.json#trees.spruce]] --> <!-- @evidence[[results/build_flatoy.json#trees.pine]] -->
-  In the 2 km squares there is at most one tree in each 6.25 m, and the same early-spring images decide its type. One satellite pixel is 10 m wide, so single trees in mixed woods can be wrong. For about 5,100 trees that are clearly green or clearly bare in a Google Maps aerial picture
+  In the 2 km squares there is at most one tree in each square of 6.25 by 6.25 m, and the same early-spring images decide its type. One satellite pixel is 10 m wide, so single trees in mixed woods can be wrong. For about 5,100 trees that are clearly green or clearly bare in a Google Maps aerial picture
   from the leafless season, the type agrees in 80% of cases. <!-- @evidence[[results/flatoy_trees.json#agree_now_percent]] --> The rule was tuned on that picture, so this is not an independent test. All leafy trees lose their leaves in winter.
 - **Colours away from the centre.** The ground takes its colours from a Sentinel-2 image of May 2025 and from the map's roads, fields and woods. Walls and roofs
-  get a colour from the map where it has one. The others get a common house colour drawn at random.
-  At Flatøy, `wideroe.py` replaces these with colours from the 1996 photographs. Each photograph's camera was fitted to the survey, as for the one from Fløyen. A point on a sunlit wall and one on the roof of each building were then picked by eye. They are listed in `pipeline/wideroe.json`.
-  The colours are corrected so that the 40 white walls in the photographs come out white. <!-- @evidence[[results/flatoy_colours.json#white_walls]] --> Roofs are also darkened and made less pale by an amount chosen by eye, until the page looked like the photographs. Buildings that did not match the photographs, because they are newer or were rebuilt, were left alone.
+  get a colour from the map where it has one. The others get a common house colour drawn at random. Close to the centre, some have a colour from the photograph taken from Fløyen.
+  For the 145 buildings of finding 2, `wideroe.py` takes the colours from [aerial photographs of 1996](https://www.nb.no/items/URN:NBN:no-nb_digifoto_AE0100049716_1376) by Fjellanger Widerøe, which it downloads from the National Library of Norway. Each photograph's camera was fitted to the survey, as for the one from Fløyen. A point on a sunlit wall and one on the roof of each building were then picked by eye. The points and the photographs' file numbers are in `pipeline/wideroe.json`.
+  The colours are corrected so that the 40 white walls in the photographs come out white. <!-- @evidence[[results/flatoy_colours.json#white_walls]] --> Roofs are also darkened and made less pale by an amount chosen by eye, until the page looked like the photographs. Buildings that are outside the photographs, hidden in them, or newer than they are keep the colour they had.
 - **Landmarks.** These are modelled one by one in `js/landmarks.js` and `js/bridges.js`: Rosenkrantz Tower, Håkonshallen,
   Mariakirken, the cathedral, Korskirken, Nykirken, Johanneskirken, Kjøttbasaren, six statues and monuments, the fish market stalls,
   the three bridges at Flatøy, and Alversundbrua. Plans, wall lines and heights come from the survey where it shows them. Windows, spires, carvings and
@@ -230,13 +232,13 @@ The text at the top of each of these scripts says what it does and what its argu
   snow with a few ramps along that line. The band is smoothed along its length, tilts sideways by at most 14%, and is cut into the hillside on one side and built up on the other.
   Trees and street lamps that stand on it are not drawn. Starting one of these two sets the light to a sunny afternoon in March with
   snow down to the sea, and the page goes back to the previous hour, season and weather afterwards. The finish shows the time, the top speed and the falls. On Håøy the ground is as surveyed, without the trees that stand on the footpath.
-- **Race courses.** The two courses of finding 13 are ridden on the road bike, from the start or from a few named places along the way, and R goes back to where the ride began. If the page shows winter, it changes to summer. `pipeline/uci.py` takes the traces of the [road race](https://www.cyclingstage.com/world-championships-2017-bergen/route-road-race-wc-2017/) and the [time trial](https://www.cyclingstage.com/world-championships-2017-bergen/route-itt-wc-2017/) from cyclingstage.com, finds the streets of OpenStreetMap that it follows, and moves the line to the middle of the road as the page draws it. Its output is these street lines; the traces themselves are not copied, since their terms of use are not known. Heights come from the survey. Both courses go through the road tunnels Sydnestunnelen and Haukelandtunnelen, where the height is a straight line between the mouths.
+- **Race courses.** The two courses of finding 13 are ridden on the road bike, from the start or from a few named places along the way, and R goes back to where the ride began. If the page shows winter, it changes to summer. `pipeline/uci.py` takes the traces of the [road race](https://www.cyclingstage.com/world-championships-2017-bergen/route-road-race-wc-2017/) and the [time trial](https://www.cyclingstage.com/world-championships-2017-bergen/route-itt-wc-2017/) from cyclingstage.com, finds the streets of OpenStreetMap that they follow, and moves the line to the middle of the road as the page draws it. Its output is these street lines; the traces themselves are not copied, since their terms of use are not known. Heights come from the survey. Both courses go through the road tunnels Sydnestunnelen and Haukelandtunnelen, where the height is a straight line between the mouths.
   `js/race.js` steers the bike round the bends and brakes for them unless the visitor steers. In the road race the visitor rides with a bunch of 15 others, or 9 on a phone. The bunch slows down for a visitor who falls behind, and close behind another rider the air drag is up to a third lower. In the time trial there are four others, spread along the road. Where the drawn ground is more than 25 cm off the level of the road, the page lays a strip of road over it.
   A visitor who rides from the start gets a comparison with 2017 at the finish: Tom Dumoulin's winning time in the time trial, 44:41, and for the road race the 27:40 that one lap takes at the average speed of its winner, Peter Sagan.
 - **Tops.** `pipeline/tops.py` takes the named peaks on the map that are the highest within 1.3 km and have at least 90 m of slope below them, and the seven mountains of Bergen [as the city lists them](https://www.bergen.kommune.no/omkommunen/fakta-om-bergen/kuriosa/bergens-fjell-hvor-hoye-er-de).
-  The visitor starts facing the way with the most fall that has no cliff or house close by.
+  The visitor starts facing the steepest way down that has no cliff or house close by.
 - **Detail near the visitor.** The 2 km squares are fetched as the visitor comes near and dropped behind them. On a phone, a square's picture of the ground has a quarter of the pixels until the visitor is within 350 m.
-  The centre of Bergen and Flatøy are each fetched as one large block. A phone keeps a block in memory within about 4 km of the centre or 5.5 km of Flatøy. Further away, and while a block is on its way back, the coarse land of the distant hills stands in its place.
+  The centre of Bergen and Flatøy are each fetched as one large block. A phone keeps a block in memory within about 4 km of the centre or 5.5 km of Flatøy. Further away, and while a block is being fetched again, the coarse land of the distant hills stands in its place.
 - **Weather.** The page asks MET Norway's forecast service for the weather at Flatøy and picks fair, overcast, rain or snow from it. The answer is kept
   for as long as the service says it is good for, usually half an hour. Snow also changes the season to winter. When the service cannot be reached, the page opens in fair weather.
 - **Rendering.** three.js with custom WebGL 2 shaders: a computed sky for any date and hour, three nested shadow maps, and a
