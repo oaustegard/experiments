@@ -1,4 +1,4 @@
-// Gate A: web/engine.js on onnxruntime-node against the Python run with the same weight files, from the same gray pixels.
+// web/engine.js on onnxruntime-node against the Python run with the same weight files, from the same gray pixels.
 //   node run/parity.mjs FX --ort                          the fixture pages: markdown, markdown with furniture, doc
 //   node run/parity.mjs --cases DIR --want DIR --ort      other pages: DIR/cases.json is [{name, w, h, opts?}], with the pixels
 //                                                         in DIR/gray/NAME.bin; WANT/NAME.json is what opb_eval.py wrote
@@ -100,7 +100,7 @@ function watched(nets, tape, seen, crops = null) {
     mathFree(s) { nets.mathFree(s.net); if (s.tape) tape.mathFree(s.tape); } };
 }
 
-// Crops that the plan lets differ from OpenCV's and Pillow's by a few pixels
+// Crops that may differ from OpenCV's and Pillow's by a few pixels
 const LOOSE = { mathEnc: 2e-4, "rec:hw_latin": 1e-3 };
 const reader = async (nets) => { nets.ensure ??= async () => {}; return load(nets); };
 async function diagnose(page, gray, want, nets, opts) {

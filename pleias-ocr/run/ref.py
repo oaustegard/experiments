@@ -331,7 +331,7 @@ class Recorder:
         s.close()
         cv2.imwrite(str(d / "page.png"), gray)
 
-    # -- nets, as PLAN.md section 3 defines them
+    # -- nets, as web/nets.d.ts defines them
     def on_net(self, out, sess, *a):
         name = NETS[Path(sess.path).name]
         p, s = f"net{self.k}.", self.s

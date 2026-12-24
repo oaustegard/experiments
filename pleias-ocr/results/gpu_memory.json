@@ -1,0 +1,47 @@
+{
+ "how": "node run/check_nets.mjs FX --gpu; SwiftShader; fp32 files; peak of every buffer on the device, weights of every net loaded so far included",
+ "unit": "MB",
+ "budget_256": {
+  "orientPage": 145,
+  "det": 443,
+  "orientLine": 140,
+  "routeEnc": 203,
+  "routePage": 138,
+  "rec_base": 177,
+  "rel2": 402,
+  "rec_cjk": 210,
+  "rec_rtl": 111,
+  "mathEnc": 220,
+  "mathStep": 180,
+  "rec_world": 167,
+  "linenet": 769,
+  "rec_hw_latin": 206
+ },
+ "budget_96": {
+  "orientPage": 126,
+  "det": 442,
+  "orientLine": 112,
+  "routeEnc": 117,
+  "routePage": 127,
+  "rec_base": 134,
+  "rel2": 402,
+  "rec_cjk": 119,
+  "rec_rtl": 80,
+  "mathEnc": 149,
+  "mathStep": 158,
+  "rec_world": 121,
+  "linenet": 769,
+  "rec_hw_latin": 120
+ },
+ "over_256_unsplittable": {
+  "det_1472x2016": 294,
+  "det_1120x2560": 315,
+  "linenet_1600x640": 404,
+  "det_1664x1344": 297,
+  "linenet_1600x1280": 769,
+  "linenet_1600x1120": 686,
+  "det_2016x1440": 354,
+  "det_2560x1536": 443,
+  "rel2_709": 402
+ }
+}

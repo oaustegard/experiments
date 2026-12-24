@@ -1,4 +1,4 @@
-// Detection, routing and reading (web/det.js, route.js, rec.js, hw.js) against the recorded Python run, PLAN.md T4.
+// Detection, routing and reading (web/det.js, route.js, rec.js, hw.js) against the recorded Python run.
 //   node run/check_read.mjs FX [--weights DIR] [--pages 01,02] [--verbose]
 // DIR holds vocabs.json and manifest.json (default FX/../pleias/repo/onnx). No model runs: the nets answer from the
 // tape, which takes each input only in Python's order and bit for bit. Pixels of the handwriting net's input may

@@ -1,4 +1,4 @@
-// The line-math reader of pleias_ocr/math1d.py (PLAN.md 4.8): which lines go to it (pregate), the greedy decoder
+// The line-math reader of pleias_ocr/math1d.py: which lines go to it (pregate), the greedy decoder
 // loop, the detokenizer, which readings replace the recognizer's text (accept), and the splice that restores
 // accented prose from the recognizer's draft. Strings are counted by code point. The BPE vocabulary, its config
 // and the two gates are the parsed JSON files of the bundle; uprops.js needs its exceptions first.

@@ -1,0 +1,36 @@
+PASS resize area: cases 63, differing 0 (0.0000%), largest 0
+PASS resize linear: cases 19, differing 0 (0.0000%), largest 0
+PASS resize cubic: cases 40, differing 113 (0.0028%), largest 1
+PASS adaptiveInv: cases 4, differing 0 (0.0000%), largest 0
+PASS openLine: cases 68, differing 0 (0.0000%), largest 0
+PASS components: cases 20, differing 0 (0.0000%), largest 0
+PASS closeEllipse15: cases 10, differing 0 (0.0000%), largest 0
+PASS dilate3x5: cases 10, differing 0 (0.0000%), largest 0
+PASS percentileHist: cases 40, differing 0 (0.0000%), largest 0
+PASS percentileF32: cases 40, differing 0 (0.0000%), largest 0
+PASS histogram: cases 40, differing 0 (0.0000%), largest 0
+PASS median: cases 63, differing 0 (0.0000%), largest 0
+PASS perspective: cases 240, differing 0 (0.0000%), largest 0
+PASS invert3: cases 240, differing 0 (0.0000%), largest 0
+PASS warpPerspective 255: cases 60, differing 0 (0.0000%), largest 0
+PASS warpPerspective replicate: cases 60, differing 0 (0.0000%), largest 0
+PASS fillPolygon: cases 60, differing 0 (0.0000%), largest 0
+PASS pyRound: cases 12, differing 0 (0.0000%), largest 0
+PASS img: cases 1, differing 0 (0.0000%), largest 0
+PASS rot90: cases 62, differing 0 (0.0000%), largest 0
+PASS letterbox: cases 47, differing 0 (0.0000%), largest 0
+PASS cropBox32: cases 120, differing 0 (0.0000%), largest 0
+PASS packInk: cases 117, differing 0 (0.0000%), largest 0
+PASS routeCrop: cases 7372, differing 0 (0.0000%), largest 0
+PASS cropLine quad: cases 4854, differing 0 (0.0000%), largest 0
+PASS cropLine box f64: cases 2254, differing 0 (0.0000%), largest 0
+PASS packImgs: cases 1254, differing 0 (0.0000%), largest 0
+PASS mathCrop: cases 186, differing 1041 (0.0046%), largest 1
+PASS mathCrop width: cases 180, differing 0 (0.0000%), largest 0
+PASS hwPrep: cases 24, differing 0 (0.0000%), largest 0
+PASS cropLine box f32: cases 114, differing 0 (0.0000%), largest 0
+PASS tightenStrip: cases 8, differing 0 (0.0000%), largest 0
+PASS stripCrop: cases 4, differing 0 (0.0000%), largest 0
+36 pages; 53 handwriting crops cut along a polygon are left to check_read.mjs
+ms for a 1457x2000 page: resize area 21.3, letterbox 22.6, adaptiveInv 16.9, openLine across 8.0, openLine down 8.5, components 45.7, closeEllipse15 280.5, dilate3x5 29.7
+all checks passed

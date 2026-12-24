@@ -1,5 +1,5 @@
 // Reading the lines (rec.py, TextRecognizer): crops in chunks of similar width, greedy CTC, then the second
-// readings: handwriting, empty or unsure lines, and pages in two scripts. PLAN.md 4.6.
+// readings: handwriting, empty or unsure lines, and pages in two scripts.
 // pytext.js needs setExceptions() of uprops.js to have been called.
 import { cropLine, stripCrop, hwPrep, packImgs } from "./crops.js";
 import { chars, strip as trim, isAlpha } from "./pytext.js";

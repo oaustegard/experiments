@@ -1,0 +1,113 @@
+{
+ "unit": "bytes: [upstream file, file served]",
+ "files": {
+  "accept_v2.json": [
+   1644,
+   1644
+  ],
+  "det.onnx": [
+   945570,
+   283924
+  ],
+  "linenet_v4.onnx": [
+   2329730,
+   647334
+  ],
+  "manifest.json": [
+   1908,
+   1908
+  ],
+  "math1d_v2_config.json": [
+   205,
+   205
+  ],
+  "math1d_v2_dec_step_kv.onnx": [
+   9662621,
+   2943240
+  ],
+  "math1d_v2_enc.onnx": [
+   10997250,
+   3152955
+  ],
+  "math1d_v2_vocab.json": [
+   45831,
+   45831
+  ],
+  "orient2_line.onnx": [
+   669261,
+   176414
+  ],
+  "orient2_page.onnx": [
+   2637747,
+   674089
+  ],
+  "pregate_v0.json": [
+   1248,
+   1248
+  ],
+  "rec_base.onnx": [
+   11206021,
+   2915080
+  ],
+  "rec_cjk.onnx": [
+   11526288,
+   3030165
+  ],
+  "rec_hw_latin.onnx": [
+   35397135,
+   9050358
+  ],
+  "rec_rtl.onnx": [
+   5070092,
+   1353552
+  ],
+  "rec_world.onnx": [
+   5858024,
+   1558170
+  ],
+  "rel2.onnx": [
+   12885483,
+   3357264
+  ],
+  "rel2_gemb.npy": [
+   3145856,
+   1572992
+  ],
+  "route_v2_enc.onnx": [
+   790532,
+   205624
+  ],
+  "route_v2_page.onnx": [
+   1088543,
+   300907
+  ],
+  "vocabs.json": [
+   171746,
+   171746
+  ]
+ },
+ "total_mb": {
+  "upstream": 114.4,
+  "served": 31.4
+ },
+ "onnx_mb": {
+  "upstream": 111.1
+ },
+ "first_mb": 9.7,
+ "first_download_files": [
+  "det.onnx",
+  "orient2_page.onnx",
+  "orient2_line.onnx",
+  "route_v2_enc.onnx",
+  "route_v2_page.onnx",
+  "rel2.onnx",
+  "rel2_gemb.npy",
+  "rec_base.onnx",
+  "vocabs.json",
+  "manifest.json",
+  "math1d_v2_vocab.json",
+  "math1d_v2_config.json",
+  "pregate_v0.json",
+  "accept_v2.json"
+ ]
+}

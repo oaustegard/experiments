@@ -1,0 +1,215 @@
+{
+ "how": "points out of 100, from the opb480_*.json files",
+ "overall": {
+  "browser_int8": 66.2,
+  "fp32": 65.7,
+  "indra": 69.5,
+  "int8_ort_default": 66.6,
+  "ocria_nano_1_5": 68.2,
+  "nemotron_3_5_parse": 69.5
+ },
+ "families": {
+  "browser_int8": {
+   "text": 72.3,
+   "tables": 56.5,
+   "layout": 69.7
+  },
+  "fp32": {
+   "text": 72.3,
+   "tables": 55.3,
+   "layout": 69.5
+  },
+  "indra": {
+   "text": 75.1,
+   "tables": 65.3,
+   "layout": 68.1
+  }
+ },
+ "categories": {
+  "blank_pages": {
+   "browser_int8": 80.8,
+   "fp32": 82.7,
+   "indra": 90.4,
+   "tests": 52
+  },
+  "books_bhl": {
+   "browser_int8": 72.6,
+   "fp32": 70.5,
+   "indra": 73.0,
+   "tests": 241
+  },
+  "books_math": {
+   "browser_int8": 60.2,
+   "fp32": 62.5,
+   "indra": 54.5,
+   "tests": 88
+  },
+  "docparsing_images": {
+   "browser_int8": 66.2,
+   "fp32": 64.2,
+   "indra": 66.2,
+   "tests": 151
+  },
+  "forms_documentcloud": {
+   "browser_int8": 63.1,
+   "fp32": 63.9,
+   "indra": 68.0,
+   "tests": 122
+  },
+  "forms_filled": {
+   "browser_int8": 69.2,
+   "fp32": 70.9,
+   "indra": 67.5,
+   "tests": 117
+  },
+  "frbench_handwriting": {
+   "browser_int8": 51.8,
+   "fp32": 54.3,
+   "indra": 37.0,
+   "tests": 81
+  },
+  "handwriting_samples": {
+   "browser_int8": 37.5,
+   "fp32": 37.5,
+   "indra": 20.3,
+   "tests": 64
+  },
+  "large_format": {
+   "browser_int8": 45.6,
+   "fp32": 46.7,
+   "indra": 52.2,
+   "tests": 90
+  },
+  "multiling_finepdfs": {
+   "browser_int8": 64.4,
+   "fp32": 67.1,
+   "indra": 85.2,
+   "tests": 149
+  },
+  "multiling_retypeset": {
+   "browser_int8": 49.3,
+   "fp32": 45.3,
+   "indra": 78.7,
+   "tests": 75
+  },
+  "multiling_wikisource": {
+   "browser_int8": 25.6,
+   "fp32": 25.6,
+   "indra": 34.9,
+   "tests": 43
+  },
+  "newspapers": {
+   "browser_int8": 48.1,
+   "fp32": 47.2,
+   "indra": 42.4,
+   "tests": 106
+  },
+  "numbers_gov": {
+   "browser_int8": 83.0,
+   "fp32": 82.4,
+   "indra": 79.5,
+   "tests": 176
+  },
+  "numbers_records": {
+   "browser_int8": 43.9,
+   "fp32": 40.4,
+   "indra": 45.6,
+   "tests": 171
+  },
+  "olmo_arxiv_math": {
+   "browser_int8": 84.2,
+   "fp32": 84.2,
+   "indra": 69.6,
+   "tests": 385
+  },
+  "olmo_long_tiny_text": {
+   "browser_int8": 75.6,
+   "fp32": 75.6,
+   "indra": 65.8,
+   "tests": 41
+  },
+  "olmo_multi_column": {
+   "browser_int8": 83.3,
+   "fp32": 82.1,
+   "indra": 78.6,
+   "tests": 257
+  },
+  "olmo_old_scans": {
+   "browser_int8": 45.1,
+   "fp32": 45.1,
+   "indra": 40.7,
+   "tests": 91
+  },
+  "olmo_old_scans_math": {
+   "browser_int8": 43.2,
+   "fp32": 43.2,
+   "indra": 24.3,
+   "tests": 37
+  },
+  "olmo_table_tests": {
+   "browser_int8": 80.6,
+   "fp32": 80.0,
+   "indra": 84.6,
+   "tests": 175
+  },
+  "parsebench_docs": {
+   "browser_int8": 76.1,
+   "fp32": 75.6,
+   "indra": 78.2,
+   "tests": 197
+  },
+  "realdoc_pages": {
+   "browser_int8": 68.5,
+   "fp32": 70.4,
+   "indra": 71.3,
+   "tests": 108
+  },
+  "realdoc_pdfs": {
+   "browser_int8": 75.5,
+   "fp32": 75.5,
+   "indra": 80.8,
+   "tests": 94
+  },
+  "rotation_skew": {
+   "browser_int8": 72.9,
+   "fp32": 71.4,
+   "indra": 80.3,
+   "tests": 269
+  },
+  "synth_copies": {
+   "browser_int8": 74.3,
+   "fp32": 73.6,
+   "indra": 79.4,
+   "tests": 432
+  },
+  "synth_exact": {
+   "browser_int8": 50.6,
+   "fp32": 51.9,
+   "indra": 59.2,
+   "tests": 691
+  },
+  "tables_derived": {
+   "browser_int8": 78.2,
+   "fp32": 77.6,
+   "indra": 87.0,
+   "tests": 1444
+  },
+  "tiny_plans": {
+   "browser_int8": 30.0,
+   "fp32": 25.0,
+   "indra": 35.0,
+   "tests": 20
+  }
+ },
+ "gap_int8_minus_indra": [
+  -3.3,
+  -5.9,
+  -1.0
+ ],
+ "gap_int8_minus_fp32": [
+  0.5,
+  -0.4,
+  1.3
+ ],
+ "identical_markdown_int8_default_vs_browser": 145
+}

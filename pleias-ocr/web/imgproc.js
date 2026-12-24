@@ -1,4 +1,4 @@
-// The OpenCV, NumPy and Pillow image operations Pleias-OCR's pipeline uses (PLAN.md 4.1; from indra-tiny's file), on 8-bit grayscale images
+// The OpenCV, NumPy and Pillow image operations Pleias-OCR's pipeline uses (grown from the file of the same name in indra-tiny), on 8-bit grayscale images
 // ({data: Uint8Array, w, h}), following OpenCV's own arithmetic where it is cheap to:
 // INTER_AREA decimation by exact area weights (float32 accumulation, round half to even),
 // INTER_LINEAR and INTER_AREA upscaling with 11-bit fixed-point coefficients, warpAffine
@@ -42,7 +42,7 @@ export function resize(src, dw, dh, interp, fx = 0) {
   return bilinear(src, dw, dh, interp === "area");
 }
 
-// one axis, OpenCV INTER_LINEAR as in D/resize2.mjs: x clamps the weight at the edges, y only the row index
+// one axis, OpenCV INTER_LINEAR where x clamps the weight at the edges, y only the row index
 function linAxis(ss, ds, inv, isY) {
   const scale = 1 / inv, idx = new Int32Array(ds), a0 = new Int32Array(ds), a1 = new Int32Array(ds);
   for (let d = 0; d < ds; d++) {
@@ -78,7 +78,7 @@ function linearResize(src, dw, dh, fx) {
 }
 
 // INTER_CUBIC: Intel IPP in the wheel, so float32 weights (A = -0.75) and float64 sums, no
-// fixed-point rounding between passes; rounded once at the end (D/resize2.mjs, vec = 0)
+// fixed-point rounding between passes; rounded once at the end
 const CA = -0.75;
 function cubCoef(x) {
   const c0 = f32(f32(f32(f32(f32(CA * f32(x + 1)) - f32(5 * CA)) * f32(x + 1)) + f32(8 * CA)) * f32(x + 1) - f32(4 * CA));
@@ -304,7 +304,7 @@ export function rot90(src, k) {
   return out;
 }
 
-// ---- binary morphology, thresholds and statistics (PLAN.md 4.1) ----
+// ---- binary morphology, thresholds and statistics ----
 
 // cv2.adaptiveThreshold(MEAN, THRESH_BINARY_INV, 31, C): 1 where src - mean <= -C; the mean is
 // floor((2S + 961) / 1922) over a replicate-padded 31x31 window, S the integer window sum
@@ -349,7 +349,7 @@ export function openLine(mask, w, h, L, vertical) {
   return out;
 }
 
-// 15x15 ellipse as row spans (PLAN.md 4.1): dilation with 0 outside, erosion with 1 outside
+// 15x15 ellipse as row spans: dilation with 0 outside, erosion with 1 outside
 const ELL15 = [[7, 7], [3, 11], [2, 12], [1, 13], [1, 13], [0, 14], [0, 14], [0, 14], [0, 14], [0, 14], [1, 13], [1, 13], [2, 12], [3, 11], [7, 7]];
 
 export function closeEllipse15(mask, w, h) {
@@ -447,7 +447,7 @@ export function components(mask, w, h) {
   return { n, lab, stats };
 }
 
-// np.percentile with linear interpolation on a sorted histogram or array (PLAN.md 4.1)
+// np.percentile with linear interpolation on a sorted histogram or array
 export function percentileHist(hist, n, q) {
   const v = (q / 100) * (n - 1), lo0 = Math.floor(v), t = v - lo0;
   const at = (r) => { let c = 0; for (let g = 0; g < 256; g++) { c += hist[g]; if (c > r) return g; } return 255; };
@@ -476,7 +476,7 @@ export function median(a) {
   return s instanceof Float32Array ? f32(f32(s[m - 1] + s[m]) / 2) : (s[m - 1] + s[m]) / 2;
 }
 
-// ---- perspective warp (PLAN.md 4.1) ----
+// ---- perspective warp ----
 
 // cv2.getPerspectiveTransform(q, dst): 8x8 LU with partial pivoting in float64, points and the
 // -x*u products in float32
@@ -549,7 +549,7 @@ export function warpPerspective(src, M, dw, dh, border) {
   return out;
 }
 
-// ---- Pillow's ImageDraw.polygon(points, fill): a 0/1 mask (PLAN.md 4.1) ----
+// ---- Pillow's ImageDraw.polygon(points, fill): a 0/1 mask ----
 export function fillPolygon(points, w, h) {
   const out = new Uint8Array(w * h), n = points.length, E = [];
   const hline = (x0, y, x1) => {

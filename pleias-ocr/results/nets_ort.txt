@@ -1,0 +1,18 @@
+onnxruntime-node, ONNX_DIR: 1020 taped calls of 36 pages, 191 s
+nets-tape.mjs: 1020 of 1020 calls answered from the tape, a flipped input bit named in 1020 of 1020
+ok   orientPage           31 calls  floats max diff 0.00e+0  ids 0/0  3.3 s
+ok   det                  47 calls  floats max diff 0.00e+0  ids 0/0  23.8 s
+ok   orientLine           29 calls  floats max diff 0.00e+0  ids 0/0  2.5 s
+ok   routeEnc             39 calls  floats max diff 0.00e+0  ids 0/0  8.8 s
+ok   routePage            37 calls  floats max diff 0.00e+0  ids 0/0  0.3 s
+ok   rec:base            272 calls  floats max diff 5.25e-6  ids 465140/465140  97.6 s
+ok   rel2                 31 calls  floats max diff 0.00e+0  ids 10494/10494  2.6 s
+ok   rec:cjk              36 calls  floats max diff 1.91e-6  ids 35265/35265  16.5 s
+ok   rec:rtl              11 calls  floats max diff 1.67e-6  ids 12203/12203  2.8 s
+ok   mathEnc              11 calls  floats max diff 0.00e+0  ids 0/0  8.7 s
+ok   mathStep            454 calls  floats max diff 5.96e-7  ids 5105/5105  10.3 s
+ok   rec:world            13 calls  floats max diff 1.20e-5  ids 19266/19266  3.7 s
+ok   linenet               3 calls  floats max diff 0.00e+0  ids 0/0  2.8 s
+ok   rec:hw_latin          6 calls  floats max diff 1.13e-6  ids 12734/12734  4.3 s
+no id differs
+all 1020 calls pass

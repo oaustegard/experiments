@@ -160,7 +160,7 @@ function fromSource(source, w, h) {
     ctx.fillRect(0, 0, w, n);
     ctx.drawImage(source, 0, -y);
     const p = ctx.getImageData(0, 0, w, n).data;
-    // OpenCV's RGB to gray, 15-bit fixed point (PLAN.md 4.11)
+    // OpenCV's RGB to gray, 15-bit fixed point
     for (let i = 0, o = y * w; i < p.length; i += 4) data[o++] = (p[i] * 9798 + p[i + 1] * 19235 + p[i + 2] * 3735 + 16384) >> 15;
   }
   const k = Math.min(1, PREVIEW / Math.max(w, h));

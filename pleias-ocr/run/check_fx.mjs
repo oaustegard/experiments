@@ -24,7 +24,7 @@ const STAGES = {
 };
 STAGES.route2 = STAGES.route.map((n) => "route2." + n);
 
-// shapes of each net's arrays, from its tape entry (PLAN.md section 3)
+// shapes of each net's arrays, from its tape entry, as web/nets.d.ts defines them
 const NET = {
   orientPage: (t) => ({ in_x: [512, 512], out: [4] }),
   orientLine: (t) => ({ in_x: [t.B, 32, t.W], in_w: [t.B], out: [t.B] }),

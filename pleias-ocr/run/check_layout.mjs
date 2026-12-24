@@ -25,7 +25,7 @@ if (!npy.toString("latin1", 10, at).includes("'<f4', 'fortran_order': False, 'sh
 const gemb = new Float32Array(new Uint8Array(npy.subarray(at)).buffer);
 
 const TOL = 1e-5;
-// Crop pixels may differ from OpenCV's IPP cubic (PLAN.md 4.1: at most 0.02% of them); every other net input is bit for bit
+// Crop pixels may differ from OpenCV's IPP cubic (at most 0.02% of them); every other net input is bit for bit
 const LOOSE = { mathEnc: 2e-4 };
 const STAGES = ["math select", "math features", "math gate z", "math conf", "math text", "lines after", "sort", "features",
   "text embedding", "rule maps", "order", "groups", "cell groups", "tables", "continued", "layout lines", "doc", "markdown", "furniture", "tape"];

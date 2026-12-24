@@ -1,5 +1,5 @@
 // Page orientation and text detection: det.py, and the parts of engine.py that decide how a page is turned
-// (turnUpright) and whether a short image is one line (countTextRows). PLAN.md 4.4.
+// (turnUpright) and whether a short image is one line (countTextRows).
 // cfg is manifest.json's "defaults", with its Python names. The float32 helpers at the top reproduce NumPy's
 // results to the bit; route.js, rec.js and hw.js use them too.
 import { img, pyRound, resize, rot90, adaptiveInv, openLine, closeEllipse15, dilate3x5, components, histogram, percentileHist, median } from "./imgproc.js";

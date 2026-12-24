@@ -1,5 +1,5 @@
 // Lines of a handwritten page (rec.py LazyLineNet and _vendor/hw_crop.py crop_line): LineNet marks the baselines,
-// and each line is cut out along its own curve. Loaded only for such pages. PLAN.md 4.7.
+// and each line is cut out along its own curve. Loaded only for such pages.
 import { img, pyRound, resize, components, histogram, percentileHist, median, fillPolygon } from "./imgproc.js";
 import { hwPrep } from "./crops.js";
 import { aboveThr, mean } from "./det.js";

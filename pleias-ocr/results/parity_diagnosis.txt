@@ -1,0 +1,57 @@
+# fp32, before the resize scale fix
+DIFF docparsing_images-images_2b50e26c_images_manufacturing_operation_sop_00050-p1: 1300 characters, 88 lines; ms: orient 356 det 67 route 270 rec 1319 math 72 layout 209 total 2293
+     markdown: Python "## ORDERING INFORMATION²\n\nModel Series Total Resistance\n\nStyle Detent : 0– None 1= Center Height – H 1 = 6.5mm 2 = , JS "## ORDERING INFORMATION²\n\nModel Series Total Resistance\n\nStyle Detent : 0– None 1= Center Height – H $$1-6.5\\mathr
+     furniture: Python "Model P090\n\n## ORDERING INFORMATION²\n\nModel Series Total Resistance\n\nStyle Detent : 0– None 1= Center Height – H , JS "Model P090\n\n## ORDERING INFORMATION²\n\nModel Series Total Resistance\n\nStyle Detent : 0– None 1= Center Height – H 
+     doc.page.math_lines: Python 0, JS 3
+
+# int8, activations not quantized on either side
+DIFF math_tables-vega1906-p4: 2256 characters, 474 lines; ms: orient 327 det 45 route 349 rec 1641 math 0 layout 646 total 3012
+     markdown: at character 424 Python " 5150 711 8072 8157 9000 7122 53 52 8915 53 3129 5655 5160 61 712 6497 6581 6665", JS " 5150 711 8072 8157 53 52 8915 7122 53 61 712 6497 5655 5160 4 2 67 % 69 5170 2 "
+     furniture: at character 424 Python " 5150 711 8072 8157 9000 7122 53 52 8915 53 3129 5655 5160 61 712 6497 6581 6665", JS " 5150 711 8072 8157 53 52 8915 7122 53 61 712 6497 5655 5160 4 2 67 % 69 5170 2 "
+     doc.elements.0.text: at character 424 Python "\n5150\n711 8072\n8157\n9000\n7122\n53\n52\n8915\n53\n3129\n5655\n5160\n61\n712 6497\n6581\n6665", JS "\n5150\n711 8072\n8157\n53\n52\n8915\n7122\n53\n61\n712 6497\n5655\n5160\n4\n2\n67\n%\n69\n5170\n2\n"
+     calls: 17
+     differingOutputs: 7
+     firstOutput: net0 orientPage out: 4 of 4, by up to 9.5e-7
+     firstIds: none
+     firstInput: net5 routePage: emb differs first at index 0 [0,0] of [588,128]: got 0.21039506793022156, the tape has 0.21039509773254395; 68061 of 75264 values differ, by up to 0.000003814697265625 (N 588)
+     replay: identical
+DIFF olmo_old_scans_math-5_pg174-p1: 822 characters, 31 lines; ms: orient 232 det 26 route 73 rec 440 math 567 layout 243 total 1582
+     markdown: at character 281 Python "+ 28x²\n\n☒ a   =\n\n±66x + 66x²\n\n∈ - 70,x²² +& c.\n\n- 8x²1 - +\n\nBy this diviſion it ", JS "+ 28x²\n\n☒ a   =\n\n±661 + 66x²\n\n∈ - 70,x²² +& c.\n\n- 8x²1 - +\n\nBy this diviſion it "
+     furniture: at character 334 Python "+ 28x²\n\n☒ a   =\n\n±66x + 66x²\n\n∈ - 70,x²² +& c.\n\n- 8x²1 - +\n\nBy this diviſion it ", JS "+ 28x²\n\n☒ a   =\n\n±661 + 66x²\n\n∈ - 70,x²² +& c.\n\n- 8x²1 - +\n\nBy this diviſion it "
+     doc.elements.16.text: at character 3 Python "±66x + 66x²", JS "±661 + 66x²"
+     calls: 120
+     differingOutputs: 6
+     firstOutput: net0 orientPage out: 3 of 4, by up to 1.4e-6
+     firstIds: none
+     firstInput: net4 routePage: emb differs first at index 0 [0,0] of [35,128]: got 0.7053207159042358, the tape has 0.7053210139274597; 3985 of 4480 values differ, by up to 0.000003337860107421875 (N 35)
+     replay: identical
+     loose: net9 mathEnc: 4 of 109056 pixels, net30 mathEnc: 87 of 810240 pixels, net75 mathEnc: 28 of 153600 pixels
+     pythonsCrops: markdown: at character 281 Python "+ 28x²\n\n☒ a   =\n\n±66x + 66x²\n\n∈ - 70,x²² +& c.\n\n- 8x²1 - +\n\nBy this diviſion it ", JS "+ 28x²\n\n☒ a   =\n\n±661 + 66x²\n\n∈ - 70,x²² +& c.\n\n- 8x²1 - +\n\nBy this diviſion it "
+2 of 2 pages read with the weights in INT8_DIR, 14 s. Identical: markdown 0, with furniture 0, doc 0, all three 0
+
+# int8, both sides in onnxruntime's default session (activations quantized)
+DIFF formula: 3467 characters, 60 lines; ms: orient 337 det 44 route 198 rec 1089 math 2599 layout 130 total 4400
+     markdown: at character 459 Python "M}^{i-1})^{a_{l-1}}$\n\n$(1+\\lambda\\,\\mathrm{M})^{a_{1}^{\\prime}}\\,(1+\\lambda\\,\\ma", JS "M}^{i-1})^{a_{l-1}}$.\n\n$(1+\\lambda\\,\\mathrm{M})^{a_{1}^{\\prime}}\\,(1+\\lambda\\,\\m"
+     furniture: at character 514 Python "M}^{i-1})^{a_{l-1}}$\n\n$(1+\\lambda\\,\\mathrm{M})^{a_{1}^{\\prime}}\\,(1+\\lambda\\,\\ma", JS "M}^{i-1})^{a_{l-1}}$.\n\n$(1+\\lambda\\,\\mathrm{M})^{a_{1}^{\\prime}}\\,(1+\\lambda\\,\\m"
+     doc.elements.5.text: at character 287 Python "M}^{i-1})^{a_{l-1}}$", JS "M}^{i-1})^{a_{l-1}}$."
+     calls: 149
+     differingOutputs: 53
+     firstOutput: net5 rec:base peak: 569 of 660, by up to 6.6e-7
+     firstIds: net58 mathStep ids: 1 of 11
+     firstInput: net59 mathStep: tok differs first at index 8 [8] of [11]: got 16, the tape has 0; 1 of 11 values differ, by up to 16 (state 1, step 34, banId -1, B 11)
+     replay: identical
+     loose: net13 mathEnc: 3 of 67584 pixels, net24 mathEnc: 103 of 1503744 pixels, net86 mathEnc: 161 of 5111808 pixels
+     pythonsCrops: identical
+DIFF formulacont: 3597 characters, 42 lines; ms: orient 276 det 34 route 139 rec 1109 math 2105 layout 318 total 3982
+     markdown: at character 3498 Python "dinality $N_{1/5}(9) of a maximum set of equiangular lines with common angle arc", JS "dinality $N_{1/5}(9)$ of a \\max imum set of equiangular lines with common angle "
+     furniture: at character 3544 Python "dinality $N_{1/5}(9) of a maximum set of equiangular lines with common angle arc", JS "dinality $N_{1/5}(9)$ of a \\max imum set of equiangular lines with common angle "
+     doc.page.math_lines: Python 31, JS 32
+     calls: 193
+     differingOutputs: 125
+     firstOutput: net5 rec:base peak: 1540 of 1820, by up to 8.9e-7
+     firstIds: none
+     firstInput: net136 rel2: f differs first at index 1404 [41,10] of [42,34]: got 0.906519889831543, the tape has 0.9043577313423157; 2 of 1428 values differ, by up to 0.002162158489227295 (n 42)
+     replay: identical
+     loose: net18 mathEnc: 40 of 1267200 pixels, net66 mathEnc: 37 of 4325376 pixels, net137 mathEnc: 1 of 393216 pixels
+     pythonsCrops: identical
+2 of 2 pages read with the weights in INT8_DIR, 33 s. Identical: markdown 0, with furniture 0, doc 0, all three 0

@@ -1,12 +1,12 @@
-// Image primitive and crop checks against the Python reference fixtures (PLAN.md 4.1, 4.2).
+// Image primitive and crop checks against the Python reference fixtures.
 // Usage: node run/check_img.mjs FX. One line per function: cases, differing pixels, largest difference.
-// Exits 1 on any case over its tolerance, and when a function named in 4.1 or 4.2 is missing or ran no case.
+// Exits 1 on any case over its tolerance, and when a function listed in NEEDS is missing or ran no case.
 import { join } from "node:path";
 import { INK, listPages, loadPage, loadPrim, loadVec } from "./fx.mjs";
 import * as Img from "../web/imgproc.js";
 import * as Crops from "../web/crops.js";
 
-// what PLAN.md 4.1 and 4.2 name, and the result lines that cover each
+// the functions imgproc.js and crops.js must export, and the result lines that cover each
 const NEEDS = {
   imgproc: { pyRound: ["pyRound"], img: ["img"], rot90: ["rot90"], resize: ["resize area", "resize linear", "resize cubic"],
     perspective: ["perspective"], invert3: ["invert3"], warpPerspective: ["warpPerspective replicate", "warpPerspective 255"],

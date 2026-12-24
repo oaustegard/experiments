@@ -788,6 +788,7 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
 
 ## Environment gotchas (this container)
 
+- **onnxruntime-node keeps the largest page's memory for the life of the process.** One process reading 84 mixed pages grew to 7 GB, and parallel runs were killed for memory. Start a new process every few dozen pages, and check how many pages were read as well as how many matched. (`pleias-ocr/run/parity.mjs --batch`)
 - **A headless `claude -p` child in `dontAsk` mode is refused every Bash command on a path outside its working
   directory, even with a matching allow rule.** `headless_fanout.py` defaults the child's cwd to its `--work` directory,
   so `ls /abs/agent-dir` was denied with `Bash(ls:*)` allowed, and Haiku stopped after one or two denials. Pass
@@ -2177,6 +2178,10 @@ the result.
 
 ## Numerical / ML gotchas
 
+- **onnxruntime's default session also quantizes activations when a MatMul's weight is int8 behind DequantizeLinear.** It turns the pair into MatMulNBits at accuracy level 4, so the output is not float32 arithmetic on the unpacked weights, which is what a WebGPU executor computes. In `pleias-ocr` that left 13 of 36 pages identical, against 36 of 36 with it off, and the benchmark read 66.6 instead of 66.2. Set the session option `session.qdq_matmulnbits_accuracy_level` to "1", or write the rounded weights back as float32 and score those. (`pleias-ocr/run/nets-ort.mjs`, `run/pack.py --fold`)
+- **An unchanged benchmark score does not mean a quantized model gives the same output.** Int8 weights moved Pleias-OCR by +0.5 points (95% interval −0.4 to +1.3), yet only 47 of 480 pages kept identical markdown and 57 shared under 80% of their words with the fp32 output. Report both, and test a port against a reference with the same weights and the same arithmetic. (`pleias-ocr/results/int8_text_change.json`)
+- **OpenCV computes a resize scale as `1 / (dst / src)`, not `src / dst`.** The two can differ in the last bit, which can pick another source row. 36 reference pages missed it; 1 of 120 further pages showed it. (`pleias-ocr/web/imgproc.js`)
+- **NumPy's float32 `mean()` depends on the version.** 2.2.6 sums arrays longer than 8,192 in blocks of 8,192; 2.5.2 sums the whole array pairwise. The last digit differed on 36 of 100 random arrays. Pin NumPy when recording bit-exact fixtures. (`pleias-ocr/results/numpy_mean.py`)
 - **Check that a search's winner is a legal starting state, in code, before reporting its score.** In `snooker-break/`
   a search over break-off shots placed the white ball 16 mm from the brown spot, 36 mm inside the brown ball. The
   engine separated the two without an error, the shot scored best over 100,000 plays, and every statistic looked

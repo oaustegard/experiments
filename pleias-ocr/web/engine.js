@@ -1,4 +1,4 @@
-// The page reader: engine.py's predict_image, from a gray page to markdown and the document JSON. PLAN.md 4.11.
+// The page reader: engine.py's predict_image, from a gray page to markdown and the document JSON.
 //
 //   const ocr = await PleiasOCR.load(base, { log, fetchBytes, nets, budgetMB });
 //     base        folder with the .onnx files, rel2_gemb.npy and the configs named in manifest.json

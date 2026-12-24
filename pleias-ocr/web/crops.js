@@ -1,4 +1,4 @@
-// Every crop that feeds a net (PLAN.md 4.2). Corner arithmetic follows NumPy's scalar types in the
+// Every crop that feeds a net. Corner arithmetic follows NumPy's scalar types in the
 // reference: f32 marks each place where the Python value is a float32.
 import { img, resize, pyRound, perspective, warpPerspective } from "./imgproc.js";
 

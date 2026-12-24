@@ -1,0 +1,41 @@
+web/nets-gpu.js on SwiftShader, ONNX_DIR, budget 256 MB: 243 s
+memory of 1020 taped calls at a budget of 256 MB, everything on the device counted (66 s). Peak MB: orientPage 145, det 443, orientLine 140, routeEnc 203, routePage 138, rec:base 177, rel2 402, rec:cjk 210, rec:rtl 111, mathEnc 220, mathStep 180, rec:world 167, linenet 769, rec:hw_latin 206
+  batches run in parts, at most: routeEnc 2, rec:cjk 2, mathEnc 4, rec:world 2, rec:hw_latin 2
+  over it, with no rows to split: det 1472x2016 294, det 1120x2560 315, linenet 1600x640 404, det 1664x1344 297, linenet 1600x1280 769, linenet 1600x1120 686, det 2016x1440 354, det 2560x1536 443, rel2 709 402
+memory of 1020 taped calls at a budget of 96 MB, everything on the device counted (133 s). Peak MB: orientPage 126, det 442, orientLine 112, routeEnc 117, routePage 127, rec:base 134, rel2 402, rec:cjk 119, rec:rtl 80, mathEnc 149, mathStep 158, rec:world 121, linenet 769, rec:hw_latin 120
+  batches run in parts, at most: orientLine 30, routeEnc 384, rec:base 64, rec:cjk 54, rec:rtl 2, mathEnc 47, rec:world 15, rec:hw_latin 32
+  over it, already at one row at a time beside the 105 MB of weights all these pages load: mathEnc 4 calls, mathStep 220 calls, rec:hw_latin 6 calls, orientLine 14 calls, routeEnc 24 calls, rec:base 154 calls, rec:world 9 calls, rec:cjk 5 calls
+  over it, with no rows to split: det 1024x768 102, det 768x1024 113, det 1472x2016 299, det 1024x768 117, det 1024x768 109, det 1024x768 113, det 1664x1280 229, det 1024x768 116, det 1024x768 141, det 1024x768 147, det 1024x768 143, det 1504x1216 233, det 768x1024 143, det 1120x2560 315, det 1024x768 142, linenet 1600x640 404, rel2 7 108, orientPage 512x512 121, det 1024x768 176, det 1664x1344 299, routePage 67 107, rel2 67 117, orientPage 512x512 126, det 1024x768 182, routePage 24 112, linenet 1600x1280 769, routePage 21 108, rel2 20 117, orientPage 512x512 120, det 1024x768 174, routePage 22 112, linenet 1600x1120 686, routePage 32 108, rel2 32 107, routePage 38 113, rel2 28 107, det 768x1024 174, routePage 160 115, rel2 159 125, det 2016x1440 355, routePage 436 121, rel2 377 190, orientPage 512x512 122, det 2560x1536 442, routePage 719 127, rel2 709 402, det 1024x768 173, routePage 44 112, rel2 40 116, det 768x1024 182, routePage 1 111, det 768x1024 180, routePage 3 111, rel2 3 116, det 768x1024 177, det 768x1024 175, orientPage 512x512 123, routePage 40 113, rel2 38 116, orientPage 512x512 125, det 1024x768 178, routePage 75 112, rel2 75 120, routePage 84 113, rel2 82 120, routePage 66 113, rel2 66 111, det 768x1024 178, det 1024x768 177, routePage 20 112, rel2 20 116, routePage 212 114, rel2 206 133, routePage 101 114, rel2 100 117
+int8 files, INT8_DIR: 14 of 14 nets loaded and run, one row at a time, and compared with onnxruntime on the same files (det and linenet on a 256 x 256 cut); 499 s
+ok   orientPage            1 calls  floats max diff 1.43e-6  ids 0/0  2.1 s  peak 19 MB
+ok   det                   1 calls  floats max diff 1.18e-4  ids 0/0  42.0 s  peak 84 MB
+ok   rec:cjk               3 calls  floats max diff 2.38e-6  ids 181/181  4.9 s  peak 115 MB
+ok   routePage             7 calls  floats max diff 3.34e-6  ids 0/0  1.8 s  peak 91 MB
+ok   rec:rtl               2 calls  floats max diff 4.11e-6  ids 421/421  4.8 s  peak 45 MB
+ok   rel2                  6 calls  floats max diff 7.44e-5  ids 438/438  6.9 s  peak 127 MB
+ok   mathEnc               2 calls  floats max diff 0.00e+0  ids 0/0  0.1 s  peak 67 MB
+ok   mathStep             13 calls  floats max diff 5.78e-6  ids 29/29  13.3 s  peak 61 MB
+ok   orientLine            1 calls  floats max diff 2.38e-6  ids 0/0  0.1 s  peak 63 MB
+ok   routeEnc              5 calls  floats max diff 2.38e-6  ids 0/0  4.6 s  peak 106 MB
+ok   linenet               1 calls  floats max diff 7.63e-6  ids 0/0  130.1 s  peak 387 MB
+ok   rec:base              6 calls  floats max diff 2.05e-5  ids 786/786  18.4 s  peak 140 MB
+ok   rec:hw_latin          2 calls  floats max diff 2.32e-6  ids 208/208  10.9 s  peak 124 MB
+ok   rec:world             1 calls  floats max diff 7.15e-7  ids 22/22  0.4 s  peak 125 MB
+ok   int8 orientPage       1 calls  floats max diff 9.54e-7  ids 0/0  1.8 s  peak 9 MB
+ok   int8 det              1 calls  floats max diff 2.29e-5  ids 0/0  4.0 s  peak 9 MB
+ok   int8 rec:cjk          1 calls  floats max diff 1.91e-6  ids 68/68  2.3 s  peak 18 MB
+ok   int8 rec:rtl          1 calls  floats max diff 2.80e-6  ids 304/304  3.5 s  peak 20 MB
+ok   int8 rec:world        1 calls  floats max diff 4.59e-6  ids 764/764  7.1 s  peak 35 MB
+ok   int8 mathEnc          1 calls  floats max diff 0.00e+0  ids 0/0  0.1 s  peak 36 MB
+ok   int8 mathStep         3 calls  floats max diff 2.29e-6  ids 15/15  8.3 s  peak 45 MB
+ok   int8 orientLine       1 calls  floats max diff 4.29e-6  ids 0/0  0.1 s  peak 45 MB
+ok   int8 routeEnc         1 calls  floats max diff 1.91e-6  ids 0/0  0.4 s  peak 46 MB
+ok   int8 linenet          1 calls  floats max diff 7.63e-6  ids 0/0  7.8 s  peak 69 MB
+ok   int8 rec:hw_latin     1 calls  floats max diff 4.05e-6  ids 336/336  16.0 s  peak 82 MB
+ok   int8 routePage        1 calls  floats max diff 7.15e-7  ids 0/0  0.1 s  peak 82 MB
+ok   int8 rel2             1 calls  floats max diff 6.68e-6  ids 9/9  0.5 s  peak 95 MB
+ok   int8 rec:base         1 calls  floats max diff 1.91e-6  ids 112/112  2.4 s  peak 106 MB
+CPU ops per run, none of which read a GPU tensor: det Shape:12 Gather:8 Unsqueeze:8 Concat:8 Slice:4 Cast:4; rec:cjk Shape:8 Gather:8 Mul:2 Unsqueeze:14 Concat:2 Add:2 Div:2 Less:4 Xor:2 Mod:2 Equal:2 Not:2 And:2 Sub:2 Where:2 Cast:6 Clip:6 Range:2 ReduceSum:4; routePage Shape:6 Gather:6 Unsqueeze:10 Concat:4; rec:rtl Shape:32 Gather:32 Mul:8 Unsqueeze:56 Concat:8 Add:8 Div:8 Less:16 Xor:8 Mod:8 Equal:8 Not:8 And:8 Sub:8 Where:8 Cast:24 Clip:24 Range:8 ReduceSum:16; rel2 Shape:6 Gather:6 Add:6 Div:6 Mul:18; mathEnc Shape:20 Gather:20 Mul:10 Unsqueeze:190 Concat:75 Add:5 Div:5 Less:10 Xor:5 Mod:5 Equal:5 Not:5 And:5 Sub:10 Where:5 Cast:15 Clip:10 Range:5 ReduceSum:5 Slice:5; mathStep Shape:5 Gather:5 Unsqueeze:90 Concat:90; orientLine Shape:2 Gather:2 Cast:10 Div:2 Ceil:2 Clip:2 Range:2 Unsqueeze:6 Less:2 ReduceSum:2; routeEnc Shape:8 Gather:8 Div:8 Less:16 Xor:8 Mod:8 Equal:8 Not:8 And:8 Sub:16 Where:8 Cast:24 Clip:16 Range:8 Unsqueeze:24 ReduceSum:8 Mul:8; linenet Shape:12 Gather:8 Unsqueeze:8 Concat:8 Slice:4 Cast:4; rec:base Shape:16 Gather:16 Mul:4 Unsqueeze:28 Concat:4 Add:4 Div:4 Less:8 Xor:4 Mod:4 Equal:4 Not:4 And:4 Sub:4 Where:4 Cast:12 Clip:12 Range:4 ReduceSum:8; rec:hw_latin Shape:84 Gather:84 Mul:56 Unsqueeze:182 Concat:63 Add:21 Sub:21 Div:21 Less:14 Xor:7 Mod:7 Equal:7 Not:7 And:7 Where:7 Cast:21 Clip:21 Range:7 ReduceSum:14; rec:world Shape:8 Gather:8 Mul:2 Unsqueeze:14 Concat:2 Add:2 Div:2 Less:4 Xor:2 Mod:2 Equal:2 Not:2 And:2 Sub:2 Where:2 Cast:6 Clip:6 Range:2 ReduceSum:4
+no id differs
+all 67 calls pass
+exit 0

@@ -1,4 +1,4 @@
-// The layout stage of pleias_ocr/layout.py (PLAN.md 4.9): 34 features and a text embedding per line, the relation
+// The layout stage of pleias_ocr/layout.py: 34 features and a text embedding per line, the relation
 // net, reading order, element and cell groups, formulas continued across lines, tables, and the document JSON
 // (upstream's key names). Sums follow NumPy's pairwise order in the array's own float type.
 import { pyRound, adaptiveInv, openLine, histogram, percentileHist, percentileF32, median } from "./imgproc.js";

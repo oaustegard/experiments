@@ -12,7 +12,7 @@
 //          Names are the tape's; a recognizer is "rec" (all groups) or "rec:base", "rec:hw_latin", ...
 //          Calling a net that is left out is a mismatch.
 //   loose  {name: share}: accept inputs x with up to that share of values differing, e.g. {linenet: 0.001}, for
-//          stages whose pixels the plan allows to differ. "*" covers every net. Shapes, widths, token ids and
+//          stages whose pixels may differ. "*" covers every net. Shapes, widths, token ids and
 //          arguments stay exact. Each accepted difference is added to nets.differences.
 // Also on nets:
 //   nets.next()         the entry the next call must match ({k, name, H, W, B, ...}, see fx.mjs), or null at the end

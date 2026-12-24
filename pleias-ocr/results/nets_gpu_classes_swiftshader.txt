@@ -1,0 +1,118 @@
+computing 98 of 939 taped calls: the cheapest of every net and of 76 of 76 shape classes (whole-page nets: each H x W; batches: W by powers of two with 1, 2-8 or 9+ rows; rel2, routePage: lines by powers of two), and the math decoder's first 3 steps on each math batch, all steps on formula's batch of 5. The memory of all 939 is measured below.
+01 net10 rec:base B1 H64 W1124: 4864 ms, peak 18 MB (weights 11, pool 7, caches 0), 1 parts
+02 net10 rec:cjk B3 H64 W288: 4707 ms, peak 53 MB (weights 22, pool 31, caches 0), 1 parts
+02 net13 rec:base B7 H64 W476: 12870 ms, peak 57 MB (weights 22, pool 21, caches 0), 1 parts
+02 net15 rec:base B12 H64 W564: 28656 ms, peak 86 MB (weights 22, pool 0, caches 0), 1 parts
+02 net16 rec:cjk B2 H64 W564: 6859 ms, peak 54 MB (weights 22, pool 32, caches 0), 1 parts
+03 net25 rec:base B1 H64 W2608: 9784 ms, peak 57 MB (weights 22, pool 16, caches 0), 1 parts
+04 net7 rec:base B14 H64 W316: 17252 ms, peak 67 MB (weights 22, pool 22, caches 0), 1 parts
+04 net10 rec:cjk B10 H64 W736: 42692 ms, peak 148 MB (weights 22, pool 0, caches 0), 2 parts
+04 net14 rec:cjk B2 H64 W1896: 21575 ms, peak 130 MB (weights 22, pool 0, caches 0), 1 parts
+04 net15 rec:cjk B2 H64 W132: 2182 ms, peak 29 MB (weights 22, pool 7, caches 0), 1 parts
+05 net4 routePage N66: 346 ms, peak 31 MB (weights 23, pool 8, caches 0)
+06 net7 rec:cjk B1 H64 W140: 1110 ms, peak 35 MB (weights 23, pool 12, caches 0), 1 parts
+06 net15 rec:cjk B10 H64 W308: 18957 ms, peak 123 MB (weights 23, pool 0, caches 0), 1 parts
+07 net4 routePage N160: 897 ms, peak 25 MB (weights 23, pool 2, caches 0)
+07 net6 rec:rtl B8 H64 W148: 3259 ms, peak 35 MB (weights 27, pool 8, caches 0), 1 parts
+07 net8 rec:rtl B9 H64 W204: 4923 ms, peak 44 MB (weights 27, pool 16, caches 0), 1 parts
+07 net10 rec:rtl B10 H64 W272: 6490 ms, peak 56 MB (weights 27, pool 27, caches 0), 1 parts
+07 net12 rec:rtl B1 H64 W464: 1104 ms, peak 57 MB (weights 27, pool 30, caches 0), 1 parts
+07 net14 rec:rtl B3 H64 W708: 5103 ms, peak 67 MB (weights 27, pool 7, caches 0), 1 parts
+07 net15 rec:rtl B4 H64 W1912: 17215 ms, peak 70 MB (weights 27, pool 0, caches 0), 1 parts
+07 net16 rec:rtl B2 H64 W2124: 9077 ms, peak 47 MB (weights 27, pool 19, caches 0), 1 parts
+07 net18 rec:rtl B32 H64 W120: 9120 ms, peak 64 MB (weights 27, pool 0, caches 0), 1 parts
+07 net22 rel2 n157: 7806 ms, peak 68 MB (weights 40, pool 27, caches 0)
+amharic net4 routePage N19: 117 ms, peak 67 MB (weights 40, pool 28, caches 0)
+amharic net6 rec:world B1 H64 W1060: 2810 ms, peak 81 MB (weights 45, pool 0, caches 0), 1 parts
+amharic net9 rec:world B2 H64 W1524: 7623 ms, peak 68 MB (weights 45, pool 22, caches 0), 1 parts
+amharic net10 rec:base B2 H64 W1576: 12787 ms, peak 88 MB (weights 45, pool 16, caches 0), 1 parts
+amharic net12 rec:world B15 H64 W1576: 57599 ms, peak 224 MB (weights 45, pool 0, caches 0), 1 parts
+amharic net13 rel2 n13: 463 ms, peak 46 MB (weights 45, pool 0, caches 0)
+dim net27 mathEnc B3 H96 W688: 63 ms, peak 79 MB (weights 55, pool 21, caches 1), 1 parts
+dim net28 mathStep B3 step0: 9677 ms, peak 87 MB (weights 65, pool 21, caches 1)
+dim net29 mathStep B3 step1: 753 ms, peak 87 MB (weights 65, pool 21, caches 1)
+dim net30 mathStep B3 step2: 831 ms, peak 87 MB (weights 65, pool 23, caches 0)
+dimtext net15 rel2 n65: 2795 ms, peak 93 MB (weights 65, pool 28, caches 0)
+fewlines net9 rec:base B24 H64 W192: 17661 ms, peak 100 MB (weights 65, pool 29, caches 0), 1 parts
+formula net13 mathEnc B5 H96 W176: 17 ms, peak 99 MB (weights 65, pool 5, caches 0), 1 parts
+formula net14 mathStep B5 step0: 5599 ms, peak 70 MB (weights 65, pool 5, caches 1)
+formula net15 mathStep B5 step1: 1137 ms, peak 70 MB (weights 65, pool 5, caches 1)
+formula net16 mathStep B5 step2: 1153 ms, peak 70 MB (weights 65, pool 5, caches 1)
+formula net17 mathStep B5 step3: 1129 ms, peak 70 MB (weights 65, pool 5, caches 1)
+formula net18 mathStep B5 step4: 498 ms, peak 71 MB (weights 65, pool 6, caches 0)
+formula net19 mathStep B5 step5: 273 ms, peak 71 MB (weights 65, pool 6, caches 0)
+formula net20 mathStep B5 step6: 273 ms, peak 71 MB (weights 65, pool 6, caches 0)
+formula net21 mathStep B5 step7: 266 ms, peak 71 MB (weights 65, pool 6, caches 0)
+formula net22 mathStep B5 step8: 279 ms, peak 71 MB (weights 65, pool 6, caches 0)
+formula net23 mathStep B5 step9: 287 ms, peak 71 MB (weights 65, pool 6, caches 0)
+formulacont net12 mathEnc B1 H96 W184: 20 ms, peak 73 MB (weights 65, pool 8, caches 0), 1 parts
+formulacont net13 mathStep B1 step0: 1236 ms, peak 73 MB (weights 65, pool 8, caches 0)
+formulacont net14 mathStep B1 step1: 267 ms, peak 73 MB (weights 65, pool 8, caches 0)
+formulacont net15 mathStep B1 step2: 270 ms, peak 73 MB (weights 65, pool 8, caches 0)
+formulacont net18 mathEnc B11 H96 W1192: 37 ms, peak 135 MB (weights 65, pool 8, caches 7), 1 parts
+formulacont net19 mathStep B11 step0: 62098 ms, peak 81 MB (weights 65, pool 9, caches 7)
+formulacont net20 mathStep B11 step1: 3048 ms, peak 81 MB (weights 65, pool 9, caches 7)
+formulacont net21 mathStep B11 step2: 2917 ms, peak 81 MB (weights 65, pool 17, caches 0)
+formulacont net137 mathEnc B3 H96 W2048: 38 ms, peak 110 MB (weights 65, pool 23, caches 3), 1 parts
+formulacont net138 mathStep B3 step0: 29282 ms, peak 91 MB (weights 65, pool 23, caches 3)
+formulacont net139 mathStep B3 step1: 958 ms, peak 91 MB (weights 65, pool 23, caches 3)
+formulacont net140 mathStep B3 step2: 966 ms, peak 91 MB (weights 65, pool 26, caches 0)
+handfew net2 orientLine B2 H32 W128: 106 ms, peak 92 MB (weights 65, pool 27, caches 0), 1 parts
+handfew net3 routeEnc B8 H32 W112: 332 ms, peak 95 MB (weights 66, pool 28, caches 0), 1 parts
+handfew net4 routePage N8: 61 ms, peak 94 MB (weights 66, pool 28, caches 0)
+handfew net6 rec:base B8 H64 W212: 7953 ms, peak 105 MB (weights 66, pool 8, caches 0), 1 parts
+handfew net7 rec:hw_latin B7 H64 W188: 16858 ms, peak 125 MB (weights 100, pool 25, caches 0), 1 parts
+handfew net8 rel2 n7: 472 ms, peak 124 MB (weights 100, pool 25, caches 0)
+handmixed net12 rec:base B2 H64 W2748: 22208 ms, peak 160 MB (weights 100, pool 27, caches 0), 1 parts
+handpage net6 routeEnc B21 H32 W328: 2196 ms, peak 134 MB (weights 100, pool 5, caches 0), 1 parts
+handpage net10 rec:hw_latin B21 H64 W804: 196242 ms, peak 197 MB (weights 100, pool 0, caches 0), 1 parts
+handpage net11 rel2 n20: 924 ms, peak 101 MB (weights 100, pool 1, caches 0)
+handpage2 net2 orientLine B15 H32 W384: 2018 ms, peak 117 MB (weights 100, pool 17, caches 0), 1 parts
+hindi net4 routePage N38: 178 ms, peak 117 MB (weights 100, pool 17, caches 0)
+hindi net6 rec:world B7 H64 W452: 8454 ms, peak 141 MB (weights 100, pool 0, caches 0), 1 parts
+hindi net7 rec:base B2 H64 W804: 6345 ms, peak 110 MB (weights 100, pool 10, caches 0), 1 parts
+hindi net8 rec:world B8 H64 W804: 16720 ms, peak 158 MB (weights 100, pool 0, caches 0), 1 parts
+news net6 routePage N436: 2482 ms, peak 110 MB (weights 100, pool 10, caches 0)
+news net33 rel2 n377: 30766 ms, peak 184 MB (weights 100, pool 16, caches 0)
+newsdense net6 routePage N719: 5230 ms, peak 136 MB (weights 100, pool 22, caches 0)
+newsdense net57 rel2 n709: 100157 ms, peak 397 MB (weights 100, pool 21, caches 0)
+skew net3 routeEnc B44 H32 W112: 1490 ms, peak 129 MB (weights 100, pool 29, caches 0), 1 parts
+strip1 net2 routePage N1: 53 ms, peak 129 MB (weights 100, pool 29, caches 0)
+strip1 net3 rec:base B1 H64 W472: 1901 ms, peak 132 MB (weights 100, pool 32, caches 0), 1 parts
+strip3 net1 routeEnc B3 H32 W416: 388 ms, peak 133 MB (weights 100, pool 1, caches 0), 1 parts
+strip3 net2 routePage N3: 53 ms, peak 101 MB (weights 100, pool 1, caches 0)
+strip3 net4 rel2 n3: 398 ms, peak 101 MB (weights 100, pool 1, caches 0)
+striphw net3 rec:base B1 H64 W528: 2207 ms, peak 104 MB (weights 100, pool 4, caches 0), 1 parts
+striphw net4 rec:hw_latin B1 H64 W520: 6616 ms, peak 111 MB (weights 100, pool 11, caches 0), 1 parts
+stripreread net1 routeEnc B1 H32 W144: 53 ms, peak 111 MB (weights 100, pool 12, caches 0), 1 parts
+stripreread net3 rec:cjk B1 H64 W304: 1694 ms, peak 120 MB (weights 100, pool 20, caches 0), 1 parts
+stripreread net4 rec:hw_latin B1 H64 W304: 3512 ms, peak 124 MB (weights 100, pool 24, caches 0), 1 parts
+telugu net6 rec:world B10 H64 W588: 16922 ms, peak 168 MB (weights 100, pool 0, caches 0), 1 parts
+telugu net11 rec:world B1 H64 W84: 325 ms, peak 100 MB (weights 100, pool 1, caches 0), 1 parts
+telugu net12 rel2 n38: 1417 ms, peak 103 MB (weights 100, pool 3, caches 0)
+vertja net2 routeEnc B212 H32 W56: 3584 ms, peak 122 MB (weights 100, pool 21, caches 0), 1 parts
+vertja net5 rec:cjk B47 H64 W52: 16382 ms, peak 191 MB (weights 100, pool 0, caches 0), 1 parts
+vertja net6 rec:base B10 H64 W60: 3164 ms, peak 104 MB (weights 100, pool 4, caches 0), 1 parts
+vertja net8 rec:base B13 H64 W68: 6699 ms, peak 109 MB (weights 100, pool 9, caches 0), 1 parts
+vertja net10 rec:base B1 H64 W108: 571 ms, peak 110 MB (weights 100, pool 10, caches 0), 1 parts
+vertja net11 rec:cjk B18 H64 W108: 11582 ms, peak 165 MB (weights 100, pool 0, caches 0), 1 parts
+vertja net12 rec:base B4 H64 W108: 2071 ms, peak 103 MB (weights 100, pool 3, caches 0), 1 parts
+web/nets-gpu.js on SwiftShader, ONNX_DIR, budget 256 MB: 968 s
+memory of 939 taped calls at a budget of 256 MB, everything on the device counted (35 s). Peak MB: orientLine 146, routeEnc 197, routePage 132, rec:base 172, rel2 397, rec:cjk 204, rec:rtl 107, mathEnc 217, mathStep 174, rec:world 161, rec:hw_latin 200
+  batches run in parts, at most: routeEnc 2, rec:cjk 2, mathEnc 4, rec:world 2, rec:hw_latin 2
+  over it, with no rows to split: rel2 709 397
+ok   rec:base             16 calls  floats max diff 3.31e-5  ids 9563/9563  157.0 s  peak 160 MB
+ok   rec:cjk              10 calls  floats max diff 1.67e-5  ids 5426/5426  127.7 s  peak 191 MB
+ok   routePage             9 calls  floats max diff 5.72e-6  ids 0/0  9.4 s  peak 136 MB
+ok   rec:rtl               8 calls  floats max diff 1.88e-5  ids 6085/6085  56.3 s  peak 70 MB
+ok   rel2                  9 calls  floats max diff 8.96e-5  ids 4167/4167  145.2 s  peak 397 MB
+ok   rec:world             7 calls  floats max diff 2.13e-5  ids 10871/10871  110.5 s  peak 224 MB
+ok   mathEnc               5 calls  floats max diff 0.00e+0  ids 0/0  0.2 s  peak 135 MB
+ok   mathStep             22 calls  floats max diff 5.78e-6  ids 80/80  123.2 s  peak 91 MB
+ok   orientLine            2 calls  floats max diff 2.38e-6  ids 0/0  2.1 s  peak 117 MB
+ok   routeEnc              6 calls  floats max diff 3.34e-6  ids 0/0  8.0 s  peak 134 MB
+ok   rec:hw_latin          4 calls  floats max diff 2.88e-5  ids 4786/4786  223.2 s  peak 197 MB
+CPU ops per run, none of which read a GPU tensor: rec:base Shape:4 Gather:4 Mul:1 Unsqueeze:7 Concat:1 Add:1 Div:1 Less:2 Xor:1 Mod:1 Equal:1 Not:1 And:1 Sub:1 Where:1 Cast:3 Clip:3 Range:1 ReduceSum:2; rec:cjk Shape:8 Gather:8 Mul:2 Unsqueeze:14 Concat:2 Add:2 Div:2 Less:4 Xor:2 Mod:2 Equal:2 Not:2 And:2 Sub:2 Where:2 Cast:6 Clip:6 Range:2 ReduceSum:4; routePage Shape:6 Gather:6 Unsqueeze:10 Concat:4; rec:rtl Shape:4 Gather:4 Mul:1 Unsqueeze:7 Concat:1 Add:1 Div:1 Less:2 Xor:1 Mod:1 Equal:1 Not:1 And:1 Sub:1 Where:1 Cast:3 Clip:3 Range:1 ReduceSum:2; rel2 Shape:6 Gather:6 Add:6 Div:6 Mul:18; rec:world Shape:4 Gather:4 Mul:1 Unsqueeze:7 Concat:1 Add:1 Div:1 Less:2 Xor:1 Mod:1 Equal:1 Not:1 And:1 Sub:1 Where:1 Cast:3 Clip:3 Range:1 ReduceSum:2; mathEnc Shape:4 Gather:4 Mul:2 Unsqueeze:38 Concat:15 Add:1 Div:1 Less:2 Xor:1 Mod:1 Equal:1 Not:1 And:1 Sub:2 Where:1 Cast:3 Clip:2 Range:1 ReduceSum:1 Slice:1; mathStep Shape:1 Gather:1 Unsqueeze:18 Concat:18; orientLine Shape:1 Gather:1 Cast:5 Div:1 Ceil:1 Clip:1 Range:1 Unsqueeze:3 Less:1 ReduceSum:1; routeEnc Shape:1 Gather:1 Div:1 Less:2 Xor:1 Mod:1 Equal:1 Not:1 And:1 Sub:2 Where:1 Cast:3 Clip:2 Range:1 Unsqueeze:3 ReduceSum:1 Mul:1; rec:hw_latin Shape:12 Gather:12 Mul:8 Unsqueeze:26 Concat:9 Add:3 Sub:3 Div:3 Less:2 Xor:1 Mod:1 Equal:1 Not:1 And:1 Where:1 Cast:3 Clip:3 Range:1 ReduceSum:2
+no id differs
+all 98 calls pass
+exit 0
