@@ -27,12 +27,14 @@ From 1954 until 1977 or 1978, when the bridge from Flatøy to Holsnøy opened, a
 - **East quay (Austkaien).** Notices name Flatøy "austre", the eastern quay, from 1928 on. The road down to today's quay is on the map as revised in 1947 but is missing from the one surveyed from 1926 to 1931. The property register calls a plot 30 m south of it *Gamlebryggen*, "the old quay". So the page has the quay on that plot in 1931 and at today's place from 1947.
 - **Steps and boathouses by the east quay.** By local account the steps down to the quay date from the 1940s, and the three red boathouses in front of them from the middle or end of the 1980s. The page therefore shows the steps from 1947 on, and the boathouses in 1996 and today.
 
+By local account the quays were always built of stone and mortar, on a shore of bare rock, and the page draws them so.
+
 ## Guessed details
 
 - Which steamer sailed which round in 1931. The notices give the calls of *Holsenøy*. *Manger*, *Seimstrand* and *Alversund* belonged to another company, Alversund & Manger Dampbaatlag, and no timetable of theirs from that year was found.
 - How often the boats come. A round takes 60 to 90 minutes for the steamers, 45 for *Torefjell* and 20 for the ferries of 1984. Most real sailings were rarer, and the departures are set so that no two boats want the same quay at once.
 - The look of *Fjordbussen*, the marks on the funnels, the cars on deck, and the interiors.
-- The shape of the oldest quays, and the exact place of the ferry ramp on the west side.
+- The shape of the oldest quays and the pattern of their stones, and the exact place of the ferry ramp on the west side.
 - How often *Nordnorge* passes, and her course beyond the point in the photograph. No published source was found for Hurtigruten ships sailing this way.
 
 ## Newspapers
