@@ -2180,16 +2180,15 @@ the result.
   comes up nearly black. To clear a map: `renderer.setRenderTarget(rt); renderer.clear()`. Changing the hour on a page that is already
   running does not show the fault, so load the page straight into each start-up state and fail the check on any WebGL warning
   (2026-12-22, `js/main.js` of the `bergen/` page).
-- **In a WebGL 2 page with `flat` varyings, tell the browser to take flat values from the first corner, or many versions of Safari copy the index data of every such draw.** WebGL takes
-  a flat value from the last corner of a triangle and Metal from the first. ANGLE, the part of Safari that turns WebGL into Metal, therefore writes a new index buffer for each draw whose shader
-  has a `flat` varying. It takes them from a store of reusable buffers that are all as big as the largest such draw so far. WebKit branches 7620 to 7625 do this at every draw, and 7626 keeps one copy for each index buffer. One call after making the context turns that
-  off: `gl.getExtension("WEBGL_provoking_vertex")?.provokingVertexWEBGL(0x8E4D)`. A user of the graphics library Skia measured 950 MB in Safari without it and about 200 MB with it
-  ([thread](https://groups.google.com/g/skia-discuss/c/52QazX8pNC0)). The Bergen page made 334 such draws a frame, the largest with 1.04 MB of indices.
-  The picture stays the same if all corners of a triangle carry the same flat value. To check that on a computer without the extension, rotate every index
-  triple by one, `(a, b, c)` to `(b, c, a)`, before the upload and compare the pixels. (WebKit sources read 2026-12-24, not measured on a phone; `js/main.js` of the `bergen/` page)
-- **On a page that streams data, free typed arrays yourself.** `array.buffer.transfer(0)` detaches the memory so that the browser can release it at once, where a dropped reference waits for
-  the garbage collector. On the bus trip of the Bergen page, about 75 of the 228 MB of arrays in the first tunnel were garbage. Free an array once it is on the graphics card (three.js calls
-  `onUpload`), once it is copied into a `Blob`, or when the object that owns it is dropped, but only if nothing else shares its buffer (2026-12-24, `free` in `js/data.js` of the `bergen/` page).
+- **In a WebGL 2 page with `flat` varyings, tell the browser to take flat values from the first corner, or many versions of Safari copy the index data of every such draw.** A `flat` varying has the value of one corner over the whole triangle. If any shader has one,
+  call `gl.getExtension("WEBGL_provoking_vertex")?.provokingVertexWEBGL(0x8E4D)` once after making the context; `0x8E4D` is `FIRST_VERTEX_CONVENTION_WEBGL`. WebGL takes the value from the last corner and Metal from the first. ANGLE, the part of Safari that turns WebGL into Metal,
+  therefore writes a new index buffer for each such draw, in a reusable buffer as big as the largest such draw so far. WebKit branches 7620 to 7625 do this at every draw, and 7626 keeps one copy for each index buffer. A user of the graphics library Skia measured 950 MB in Safari
+  without this call and about 200 MB with it ([thread](https://groups.google.com/g/skia-discuss/c/52QazX8pNC0)). The Bergen page makes 334 such draws a frame, the largest with 1.04 MB of indices.
+  The picture stays the same if all corners of a triangle carry the same flat value. To check that on a computer without the extension, draw the scene twice, the second time with every index triple rotated from `(a, b, c)` to `(b, c, a)`. This makes the first corner the last, so the two pictures should be identical.
+  (WebKit sources read 2026-12-24, not measured on a phone; `js/main.js` of the `bergen/` page)
+- **On a page that streams data, free typed arrays yourself.** `array.buffer.transfer(0)` detaches the memory so that the browser can release it at once, where a dropped reference waits for the garbage collector. Without it, about 75 of the 228 MB of arrays that the Bergen page held
+  in Fløyfjelltunnelen, on the bus trip to Flatøy, were garbage. Free an array once it is on the graphics card (three.js calls `onUpload`), once it is copied into a `Blob`, or when the object that owns it is dropped. A freed array has length 0, so keep it if anything else
+  shares its buffer or if the page will read or upload it again, for example after a lost WebGL context (2026-12-24, `free` in `js/data.js` of the `bergen/` page).
 
 ## Numerical / ML gotchas
 
