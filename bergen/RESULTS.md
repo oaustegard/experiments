@@ -123,7 +123,7 @@ square around Flatøy.
    | Buildings in SEFRAK that are gone | 9 | 9 |
    | Buildings of the seaplane station | 4 | 5 |
    | Barns added by guess, at farms where no source shows one | 8 | 7 |
-   | A red shed, by local account | 1 | 1 |
+   | A red shed beside the farmhouse, by local account | 1 | 1 |
    | All added buildings | 41 <!-- @evidence[[results/past.json#years.1931.put_back]] --> | 58 <!-- @evidence[[results/past.json#years.1947.put_back]] --> |
 
    In 1984 the page adds 44 buildings that are gone, 39 of them from the map of that year and 5 from SEFRAK. <!-- @evidence[[results/past.json#years.1984.put_back]] -->
@@ -131,7 +131,7 @@ square around Flatøy.
 
    ![The same view of Flatøy in 1931, 1947, 1984, 1996 and today](results/gallery/flatoy-years.jpg)
 
-   The shore below the pump works in the west changed most. In 1931 and 1947 bare rock slopes to the sea there. The map of 1984 lacks the outermost large hall and has the local road where a rock face and a car park are on a photograph of June 1996, so the hill was cut away between those dates.
+   The shore below the pump works, a factory in the west, changed most. In 1931 and 1947 bare rock slopes to the sea there. The map of 1984 lacks the outermost large hall and has the local road where a rock face and a car park are on a photograph of June 1996, so the hill was cut away between those dates.
 
    ![The pump works and the shore in 1931, 1984, 1996 and today](results/gallery/flatoy-shore.jpg)
 
@@ -142,8 +142,8 @@ square around Flatøy.
    A program followed every boat through its whole round. Of 194,355 positions along the hulls 0 were over land, <!-- @evidence[[results/boats.json#points]] --> <!-- @evidence[[results/boats.json#over_land]] --> and no two hulls came closer than 4.9 m. <!-- @evidence[[results/boats.json#closest_hulls_m]] -->
 
    ![Boats at Flatøy in 1931, 1947, 1984 and today](results/gallery/flatoy-boats.jpg)
-18. On the four bus trips at eight times the real speed the page's memory use peaks at 717 to 776 MB, depending on the trip. <!-- @evidence[[results/memory.json#at_8x.bus-skjelanger]] --> <!-- @evidence[[results/memory.json#at_8x.bus-austmarka]] --> This was measured in Chromium on a computer, set up to load what a phone loads but drawing no pictures, and it includes the browser's graphics process. None of the trips has been tried on a phone since these figures were taken.
-   By the same measure an empty page takes 101 MB. <!-- @evidence[[results/memory.json#empty_page]] --> The one known limit is from an earlier version that took about 1,450 MB <!-- @evidence[[results/memory.json#phone_closed_page_at_earlier]] --> in the test browser: a phone closed that page. Which model it was is not recorded. How a phone keeps its use down is under "Detail near the visitor" in Method.
+18. On the four bus trips at eight times the real speed the page's memory use peaks at 717 to 776 MB, depending on the trip. <!-- @evidence[[results/memory.json#at_8x.bus-skjelanger]] --> <!-- @evidence[[results/memory.json#at_8x.bus-austmarka]] --> This was measured in Chromium on a computer, set up to load what a phone loads but drawing no pictures, and it includes the browser's graphics process. The trips have not been tested on a phone.
+   By the same measure an empty page takes 101 MB. <!-- @evidence[[results/memory.json#empty_page]] --> The one known limit is about 1,450 MB <!-- @evidence[[results/memory.json#phone_closed_page_at_earlier]] --> in the test browser: a phone, of a model that was not recorded, closed a page that took that much. How a phone keeps its use down is under "Detail near the visitor" in Method.
    The figures leave out memory used for drawing. In Safari's source code before WebKit branch 7626, that could be about 350 MB more for each frame at the start of the trip from Bergen to Flatøy: 334 draws, <!-- @evidence[[results/memory.json#flat_index_draws.a_frame]] --> each with a copy of its index data in a buffer of 1.04 MB. <!-- @evidence[[results/memory.json#flat_index_draws.largest_mb]] --> This is calculated and has not been measured on a phone. The page avoids the copies by asking for the WebGL extension `WEBGL_provoking_vertex`. [METHODS.md](../METHODS.md) explains why they are made, in the lesson on `flat` varyings.
 19. The opening view is a 23.1 MB download. <!-- @evidence[[results/motion.json#first_view.mb]] -->
    Flatøy is another 7.8 MB, <!-- @evidence[[results/build_region.json#flatoy_data_mb]] -->
