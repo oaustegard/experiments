@@ -213,7 +213,7 @@ def year(y):
         print("   slope across the roads in percent: before", (np.percentile(tilt(z1), [50, 95, 100]) * 100).round(1), "after", (np.percentile(tilt(z), [50, 95, 100]) * 100).round(1))
     L = [q if len(q) > 7 else q for q in T["lost"].get(str(y), [])] + (T["station"] + (T["station1947"] if y == 1947 else []) if old else []); new = place(L, z, lines, keep) if L else []
     # -- walls that stop a walker --
-    solid = SOLID & ~raster(gone, 1.5) | SOLID & raster(keep, .5) | raster(SHAPES) | (raster([shapely.Polygon(OUT_([(-3.6, 3), (.9, 3), (.9, 6.2), (-3.6, 6.2)]))]) & (y > 1950)) | raster([shapely.Polygon([(-2012.6 + a * math.cos(.843) - b * math.sin(.843), 15852.4 + a * math.sin(.843) + b * math.cos(.843)) for a, b in ((-14.6, -9), (-10.9, -9), (-10.9, 11), (-14.6, 11))])])
+    solid = SOLID & ~raster(gone, 1.5) | SOLID & raster(keep, .5) | raster(SHAPES) | raster([shapely.Polygon(OUT_([(-3.6, 3), (.9, 3), (.9, 6.2), (-3.6, 6.2)]))]) | raster([shapely.Polygon([(-2012.6 + a * math.cos(.843) - b * math.sin(.843), 15852.4 + a * math.sin(.843) + b * math.cos(.843)) for a, b in ((-14.6, -9), (-10.9, -9), (-10.9, 11), (-14.6, 11))])])
     # -- the ground pictures --
     car, paved, green = GA[..., 2], GA[..., 1], GA[..., 0]; ao, wood, sett = GB[..., 0], GB[..., 1], GB[..., 2]; w = cv2.resize(WOODS[..., 2 if old else 1][int((MID[3] - Y1) / 4):int((MID[3] - CORE[1]) / 4), int((X0 - MID[0]) / 4):int((CORE[2] - MID[0]) / 4)], (N, N), interpolation=cv2.INTER_LINEAR) > 110; w &= land
     bare = np.zeros((N, N), bool); near = lambda gs: cv2.distanceTransform((~raster(gs)).astype("u1"), cv2.DIST_L2, 5) if gs else np.full((N, N), 1e3, "f4"); dk, dg = near(keep + SHAPES), near(gone)
