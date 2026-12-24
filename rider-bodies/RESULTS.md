@@ -22,7 +22,7 @@ A body has 6,000 to 6,500 triangles and is about 100 KB to download. With seven 
 and 1.3% more triangles, most of the scene being buildings and trees. <!-- @evidence[[results/moco_page.json#more_triangles_share]] -->
 The frame rate on a real graphics card has not been measured; a clear drop there would change the answer.
 
-Both map pages use these bodies. What they cost to draw was measured only in the Montgomery County page. The Bergen page also has hikers and skaters made from GNM, by [`bergen/pipeline/people.py`](https://github.com/oaustegard/experiments/blob/main/bergen/pipeline/people.py), which uses the posing code of `pipeline/bake.py`.
+Both map pages use these bodies. What they cost to draw was measured only in the Montgomery County page. The Bergen page also has hikers and skaters made from GNM.
 
 ## Findings
 
@@ -60,7 +60,7 @@ fits are in `pipeline/poses.json`; `pipeline/dump_poses.js` writes them again if
 **To repeat the measurements.** With the server running and Playwright installed for Node, `pipeline/cost.js` measures one rider of each kind and `pipeline/moco_page.js` the Montgomery County page with and without the bodies; commit `d210724` of `oaustegard.github.io` has the page without them. The usage is in the first lines of each.
 
 **Where the bodies are in the Bergen page.** Its source is in [`oaustegard.github.io`](https://github.com/oaustegard/oaustegard.github.io/tree/main/fun-and-games/bergen), in `fun-and-games/bergen`. There `js/body.js` is a copy of `web/js/body.js`, and `data/bodies/` has the files of `web/data/`, so rebuilt bodies must be copied over by hand.
-`pipeline/bergen.patch` shows the lines in `js/downhill.js` that call them, and the page already has it. `body.js` reads the named parts of the two map pages' figures, so it does not fit other figures without changes to its `bones()` function.
+`pipeline/bergen.patch` shows the lines in `js/downhill.js` that call them, and the page already has it. `body.js` reads the named parts of the two map pages' figures, so it does not fit other figures without changes to its `bones()` function. The hikers and skaters of that page come from [`bergen/pipeline/people.py`](https://github.com/oaustegard/experiments/blob/main/bergen/pipeline/people.py), which uses the posing code of `pipeline/bake.py`.
 
 ## Log
 
