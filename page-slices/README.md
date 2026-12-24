@@ -1,6 +1,6 @@
 # page-slices
 
-Cuts a very long page into slices before OCR, so that the print does not shrink away. `web/slices.js` is one
+Cuts a very long or very wide page into slices before OCR. OCR models shrink a page until its longest side fits, which makes the print on such a page too small to read. A page is cut when its long side is more than 4 times its short side. A tall page with several columns comes out in the wrong order when it is cut. `web/slices.js` is one
 module without dependencies, used by [Anything to Text](https://austegard.com/web-utilities/anything-to-text.html) and by the
 [Pleias-OCR](../pleias-ocr/), [Indra](../indra-browser/) and [Indra Tiny](../indra-tiny/) pages.
 
