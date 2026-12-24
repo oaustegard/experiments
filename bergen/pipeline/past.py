@@ -5,7 +5,7 @@ Writes data/flatoy/past/YEAR.bin.gz (which buildings to leave out, the lost buil
 YEARb.webp (the two ground pictures), YEARm.jpg (colour from above), and data/flatoy/past/cells.json, the age of every house in the squares around.
 Known limits: a lost house has the plain shape of its kind at the place of its map symbol, so it can be 10 to 20 m off; the ground under the later main road is a smooth surface between
 the two sides of the road; the look of each house is today's."""
-import json, sys
+import math, json, sys
 import cv2, numpy as np, pickle, shapely
 from scipy import ndimage as ni, sparse
 from scipy.sparse.linalg import spsolve
@@ -152,10 +152,13 @@ def year(y):
     if y == 1984:           # the local road behind the works is cut level into the slope
         g = lines[2]; u = np.arange(0, g.length, 2); v = shapely.get_coordinates(shapely.line_interpolate_point(g, u)); h = ni.gaussian_filter1d(height(z, v[:, 0], v[:, 1]), 5, mode="nearest"); r, c = np.nonzero(half(raster([g.buffer(9)])) > .5); p = shapely.points(X0 + c * 2 + 1, Y1 - r * 2 - 1)
         t = np.clip((8 - shapely.distance(g, p)) / 4.5, 0, 1) * zs[r, c]; z = z.copy(); z[r, c] += (np.interp(shapely.line_locate_point(g, p), u, h) - z[r, c]) * t
+    # the lane past the barn at Østergården is cut into the hillside; js/barn.js draws the rock and the wall that hold the slope, 10.75 m from the middle of the barn
+    gx, gy = np.meshgrid(X0 + np.arange(1600) * 2 + 1 + 2012.6, Y1 - np.arange(1600) * 2 - 1 - 15852.4); u, v = gx * math.cos(.843) + gy * math.sin(.843), gy * math.cos(.843) - gx * math.sin(.843); q = np.arange(-14, 17); lane = np.interp(v, q, ni.gaussian_filter1d(height(Z, -2012.6 - 8.7 * math.cos(.843) - q * math.sin(.843), 15852.4 - 8.7 * math.sin(.843) + q * math.cos(.843)), 1.5, mode="nearest"))
+    cut_ = ((u > -13.4) & (u < -7.5)) * np.clip((13.5 - np.abs(v - 1)) / 2.5, 0, 1); z = np.where(cut_ > 0, z + np.minimum(lane - z, 0) * cut_, z); zs = zs | (cut_ > 0)
     r, c = np.nonzero(ni.binary_dilation(zs, iterations=1)) if zs.any() else ([], []); print(y, "standing", int(stand.sum()), "ground changed", round(zs.sum() * 4 / 1e4, 1), "ha, by", np.percentile(np.abs(z - Z)[zs | (Z0 != Z)], [50, 90, 100]).round(1) if zs.any() else "", "m; new sea", int(ss.sum() * 4), "m2")
     L = [q if len(q) > 7 else q for q in T["lost"].get(str(y), [])] + (T["station"] + (T["station1947"] if y == 1947 else []) if old else []); new = place(L, z, lines, keep) if L else []
     # -- walls that stop a walker --
-    solid = SOLID & ~raster(gone, 1.5) | SOLID & raster(keep, .5) | raster(SHAPES)
+    solid = SOLID & ~raster(gone, 1.5) | SOLID & raster(keep, .5) | raster(SHAPES) | raster([shapely.Polygon([(-2012.6 + a * math.cos(.843) - b * math.sin(.843), 15852.4 + a * math.sin(.843) + b * math.cos(.843)) for a, b in ((-14.6, -9), (-10.9, -9), (-10.9, 11), (-14.6, 11))])])
     # -- the ground pictures --
     car, paved, green = GA[..., 2], GA[..., 1], GA[..., 0]; ao, wood, sett = GB[..., 0], GB[..., 1], GB[..., 2]; w = cv2.resize(WOODS[..., 2 if old else 1][int((MID[3] - Y1) / 4):int((MID[3] - CORE[1]) / 4), int((X0 - MID[0]) / 4):int((CORE[2] - MID[0]) / 4)], (N, N), interpolation=cv2.INTER_LINEAR) > 110; w &= land
     bare = np.zeros((N, N), bool); near = lambda gs: cv2.distanceTransform((~raster(gs)).astype("u1"), cv2.DIST_L2, 5) if gs else np.full((N, N), 1e3, "f4"); dk, dg = near(keep + SHAPES), near(gone)
