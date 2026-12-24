@@ -51,6 +51,15 @@ def before(zone, sea, z):
         q = k[r + dr, c + dc]; h = new[r + dr, c + dc]; wet = (q < 0) & (h < .3); inn = q >= 0; dia += ~wet; rows.append(np.nonzero(inn)[0]); cols.append(q[inn]); val.append(-np.ones(inn.sum())); rhs += np.where(~inn & ~wet, h, 0)      # the shore keeps its height: the sea floor does not pull it down
     val[0] = np.maximum(dia, 1); new[r, c] = spsolve(sparse.csr_matrix((np.concatenate(val), (np.concatenate(rows), np.concatenate(cols))), (n, n)), rhs); new[m] = np.maximum(new[m], .7); return new
 
+# ---- quays ----
+def quays(y, stand):
+    """Which of today's quays stood in a year. The ferry quay on the west side and a boat quay on the east side always (newspaper notices of 1928 to 1995 name both); in 1931 the
+    eastern one is at the plot called Gamlebryggen (the old quay), `east` in past.json, since the road to today's quay is on the map of 1947 but not on that of 1931. In 1984 and 1996 also the quays that touch a building of that year, but not the long one at the pump works:
+    in 2001 the works still wanted to ship from the old ferry quay."""
+    Q = {q.get("name", i): q for i, q in enumerate(S["piers"]) if q["r"][0][0] > -3200}
+    if y in OLD: wood = lambda q: {k: v for k, v in q.items() if k != "c"}; return [wood(Q["ferry"]), T["east"] if y == 1931 else wood(Q["boats"])]
+    G = shapely.union_all([g for g, s in zip(FEET, stand) if s]); return [q for k, q in Q.items() if k in ("ferry", "boats", "leftover") or not q.get("traced") or k != "works" and q["z"] > .6 and shapely.Polygon(q["r"]).distance(G) < 2]
+
 # ---- lost buildings ----
 KIND = dict(house=(9.5, 7.5, 3.3, 6.9, 0, 110), farmhouse=(12, 7.5, 4.2, 7.9, 1, 140), school=(15, 8.5, 4.4, 8.6, 1, 140), small=(8, 6, 2.6, 5.6, 0, 110), barn=(15, 8, 4.0, 7.6, 5, 120), boathouse=(7.5, 4.8, 2.3, 4.6, 5, 120), shed=(5, 4, 2.2, 3.8, 5, 120), hangar=(34, 24, 7.5, 11.5, 5, 120), hall=(24, 11, 4.5, 7.6, 5, 120))      # length, width, eaves, ridge, how the page draws the walls (0 a house, 1 an older house, 5 a shed), storey height x 40
 WALL = dict(house=[(.76, .74, .70), (.74, .73, .69), (.55, .42, .22), (.70, .66, .52)], barn=[(.33, .055, .035), (.24, .21, .17), (.30, .05, .03)], hangar=[(.30, .29, .27)]); ROOF = [(.085, .088, .098), (.075, .08, .09), (.10, .105, .115)]; TILE = (.27, .085, .045)
@@ -176,9 +185,9 @@ def year(y):
     ok = lambda q, d: 0 <= (i := int(Y1 - q[1])) < N and 0 <= (j := int(q[0] - X0)) < N and dk[i, j] < d; rnd = np.random.default_rng(9).random(1000)
     if y == 1984: h = height(z, *np.array(roads[-1]["p"]).T); roads[-1]["p"] = [[round(float(a), 2), round(float(b), 2), round(float(c), 2)] for (a, b), c in zip(roads[-1]["p"], ni.gaussian_filter1d(h, 2))]
     sc = dict(roads=[{**q, "fast": False} if old else q for q in roads], traffic={1931: 0, 1947: 0, 1984: 60, 1996: 120}[y])
-    if old: sc |= dict(walk=[], parked=[], bridges=[], spans=[], wooden=True, boats=T["boats"], piers=T["piers1931"] + (T["piers1947"] if y == 1947 else []))
-    elif y == 1984: sc |= dict(walk=[], parked=[q for i, q in enumerate(S["parked"]) if ok(q, 35) and rnd[i] < .6], bridges=[q for k, q in enumerate(S["bridges"]) if k != 8], spans=[q for q in S["spans"] if q["name"] != "Nordhordlandsbrua"], boats=[q for i, q in enumerate(S["boats"]) if rnd[i] < .5 and q[2] < 12 and q[1] > 13960 and q[0] > CORE[0]], piers=[q for q in S["piers"] if q["r"][0][0] > -3200])
-    else: sc |= dict(parked=[q for i, q in enumerate(S["parked"]) if ok(q, 45) and rnd[i] < .8], boats=[q for i, q in enumerate(S["boats"]) if rnd[i] < .7 and q[0] > CORE[0]], piers=[q for q in S["piers"] if q["r"][0][0] > -3200])
+    if old: sc |= dict(walk=[], parked=[], bridges=[], spans=[], wooden=True, boats=T["boats"], piers=T["piers1931"] + (T["piers1947"] if y == 1947 else []) + quays(y, stand))
+    elif y == 1984: sc |= dict(walk=[], parked=[q for i, q in enumerate(S["parked"]) if ok(q, 35) and rnd[i] < .6], bridges=[q for k, q in enumerate(S["bridges"]) if k != 8], spans=[q for q in S["spans"] if q["name"] != "Nordhordlandsbrua"], boats=[q for i, q in enumerate(S["boats"]) if rnd[i] < .5 and q[2] < 12 and q[1] > 13960 and q[0] > CORE[0]], piers=quays(y, stand))
+    else: sc |= dict(parked=[q for i, q in enumerate(S["parked"]) if ok(q, 45) and rnd[i] < .8], boats=[q for i, q in enumerate(S["boats"]) if rnd[i] < .7 and q[0] > CORE[0]], piers=quays(y, stand))
     arr = dict(stand=np.packbits(stand), solid=np.packbits(solid), tree=np.packbits(trees)) | ({"sown": export.split(sown.ravel())} if sown.size else {}); meta = dict(year=y, scene=sc, name=y)
     if zs.any():
         far = ni.distance_transform_edt(~(zs | ss | (Z0 != Z))); q = np.where(far <= 1.5, np.round(z * 50), -32768).astype("i2"); r, c = np.nonzero(q > -32768); r0, r1, c0, c1 = r.min(), r.max() + 1, c.min(), c.max() + 1; arr["z"] = export.split(np.diff(q[r0:r1, c0:c1].astype("i4"), axis=1, prepend=0).astype("<i2")); arr["land"] = np.packbits(land); meta["relief"] = dict(box=[float(X0 + c0 * 2), float(Y1 - r1 * 2), float(X0 + c1 * 2), float(Y1 - r0 * 2)], w=int(c1 - c0), h=int(r1 - r0), res=2, s=50); meta["fine"] = [k for k, f in enumerate(HM["fine"]) if not old and k not in ((3,) if y == 1984 else ())]

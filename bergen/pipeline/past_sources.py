@@ -5,7 +5,9 @@ building on the page, dates it by the rule below and compares that with past.jso
 The open register holds no building years. It does say how an entry came about: "Massivregistrering" marks the buildings that were there when the register was set up around 1983, and every
 later building got the next number of a block handed to its municipality, so numbers rise with time. The aerial photographs of 21 June 1996 (wideroe.py) show where that date falls: buildings
 with numbers up to about 12,501,000 are on them, those from 19 million on are not. The dates of plot surveys nearby put the blocks from 19 million on in 1997 and later.
-past.json has the classes after checking them by eye against the photographs and the map of 1984. For the years before the register it has houses matched to the symbols of two maps, 1:25,000
+That number is not when a house was built: many that stood before 1983 were entered late, with a higher number. past.json has the classes after checking them by eye against the photographs and
+the map of 1984, which was checked in the field that year. Its `late1984` lists the houses put back because that map shows them, or because their plot has a lower number than the newest plots
+whose houses are on it. In the squares around, the program went by the plot numbers alone. For the years before the register it has houses matched to the symbols of two maps, 1:25,000
 sheets with ids 6598 (surveyed 1926 to 1931) and 6599 (revised in 1947) in Kartverket's collection of historical maps. The symbols were found by template matching, checked by eye and
 matched to the nearest dwelling from before the register within 26 m; the 1984 map is id 12163."""
 import io, json, re, urllib.request, zipfile
@@ -47,7 +49,7 @@ if __name__ == "__main__":
     T = past.T; done = np.array([h[2] for h in T["houses"]]); rule = np.array([since(*found[k]) if k in found else -1 for k in range(len(feet))]); known = rule >= 0; dated = [v for v in T["cells"].values() if set(v) - {"1"}]      # squares without register entries keep all their houses
     three = lambda a: [int((a == k).sum()) for k in range(3)]
     R = dict(buildings=len(feet), linked=links, not_in_register=int((~known).sum()), classes=three(done), island=three(done[island]), rule_agrees=int((rule == done)[known].sum()), rule_differs=int((rule != done)[known].sum()), sefrak_entries=len(old),
-             symbols={y: dict(Counter(q[0] for q in v)) for y, v in T["symbols"].items()}, around={k: v for k, v in sorted(Counter("".join(dated)).items())}, squares_around=len(dated), years={})
+             symbols={y: dict(Counter(q[0] for q in v)) for y, v in T["symbols"].items()}, around={k: v for k, v in sorted(Counter("".join(dated)).items())}, squares_around=len(dated), late_1984={k: len(v) for k, v in T["late1984"].items() if isinstance(v, list)}, plot_rule=T["plot_rule"], years={})
     for y in (1931, 1947, 1984, 1996):
         a, m = past.unpack(past.DST / f"{y}.bin.gz"); q = R["years"][y] = dict(standing=int(np.unpackbits(a["stand"])[:len(feet)].sum()), put_back=len(a.get("x_zb", [])), trees=int(np.unpackbits(a["tree"]).sum()) + a.get("sown", np.zeros((2, 0))).size // 12, kb=round(sum(f.stat().st_size for f in past.DST.glob(f"{y}*")) / 1e3))
         if "z" in a: w = m["relief"]; z = np.cumsum(past.join(a["z"], "<i2").reshape(w["h"], w["w"]), 1, dtype="i2"); r0, c0 = int((past.Y1 - w["box"][3]) / 2), int((w["box"][0] - past.X0) / 2); d = np.abs(z / 50 - past.Z[r0:r0 + w["h"], c0:c0 + w["w"]])[(z != -32768)]; d = d[d > .1]; q |= dict(ground_ha=round(d.size * 4 / 1e4, 1), ground_m=[round(float(v), 1) for v in np.percentile(d, [50, 90, 100])])
