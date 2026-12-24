@@ -1,9 +1,40 @@
 {
- "note": "headless Chromium with an iPhone 15 profile, the whole trip, MB of the renderer and the graphics process together (Pss)",
+ "note": "headless Chromium with a phone's settings, drawing left out, the whole trip at 8 times real speed, MB of the renderer and the graphics process together (Pss) at the worst moment",
  "before_worst": 1450,
  "empty_page": 101,
- "bus-flatoy": 800,
- "bus-austmarka": 758,
- "bus-skjelanger": 910,
- "bus-adland": 915
+ "at_8x": {
+  "bus-flatoy": 775,
+  "bus-austmarka": 776,
+  "bus-skjelanger": 717,
+  "bus-adland": 736
+ },
+ "at_8x_before": {
+  "bus-flatoy": 1050,
+  "bus-austmarka": 951,
+  "bus-skjelanger": 905,
+  "bus-adland": 890
+ },
+ "bus-flatoy-detail": {
+  "in_the_long_tunnel": {
+   "before": 962,
+   "after": 666
+  },
+  "typed_arrays_peak": {
+   "before": 336,
+   "after": 170
+  },
+  "uploaded": {
+   "before": 1039,
+   "after": 652
+  },
+  "squares_most": {
+   "before": 13,
+   "after": 12
+  }
+ },
+ "flat_index_draws": {
+  "a_frame": 334,
+  "largest_mb": 1.04,
+  "mb_a_frame": 10.7
+ }
 }

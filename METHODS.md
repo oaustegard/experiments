@@ -2180,6 +2180,16 @@ the result.
   comes up nearly black. To clear a map: `renderer.setRenderTarget(rt); renderer.clear()`. Changing the hour on a page that is already
   running does not show the fault, so load the page straight into each start-up state and fail the check on any WebGL warning
   (2026-12-22, `js/main.js` of the `bergen/` page).
+- **In a WebGL 2 page with `flat` varyings, ask for the first-vertex convention, or Safari copies the index data of every such draw.** WebGL takes
+  a flat value from the last corner of a triangle and Metal from the first. WebKit's ANGLE therefore writes a new index buffer for each draw whose shader
+  has a `flat` varying, and each comes from a pool whose buffers are as big as the largest such draw so far. One call after making the context turns that
+  off: `gl.getExtension("WEBGL_provoking_vertex")?.provokingVertexWEBGL(0x8E4D)`. Someone reporting to Skia measured 950 MB in Safari without it and about 200 MB with it
+  ([thread](https://groups.google.com/g/skia-discuss/c/52QazX8pNC0)). The Bergen page made 334 such draws a frame, the largest with 1.04 MB of indices.
+  The picture stays the same if all corners of a triangle carry the same flat value. To check that on a computer without the extension, rotate every index
+  triple by one, `(a, b, c)` to `(b, c, a)`, before the upload and compare the pixels. (WebKit sources read 2026-12-24, not measured on a phone; `js/main.js` of the `bergen/` page)
+- **On a page that streams data, free typed arrays yourself.** `array.buffer.transfer(0)` gives the memory back at once, where a dropped reference waits for
+  the garbage collector. On the bus trip of the Bergen page, about 75 of the 228 MB of arrays in the first tunnel were garbage. Free an array in three.js's
+  `onUpload` callback, after a copy into a `Blob`, and when its owner is dropped, and only if nothing else shares its buffer (2026-12-24, `free` in `js/data.js` of the `bergen/` page).
 
 ## Numerical / ML gotchas
 

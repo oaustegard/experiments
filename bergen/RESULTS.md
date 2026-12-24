@@ -135,8 +135,10 @@ square around Flatøy.
    A program followed every boat through its whole round. Of 194,355 positions along the hulls 0 were over land, <!-- @evidence[[results/boats.json#points]] --> <!-- @evidence[[results/boats.json#over_land]] --> and no two hulls came closer than 4.9 m. <!-- @evidence[[results/boats.json#closest_hulls_m]] -->
 
    ![Boats at Flatøy in 1931, 1947, 1984 and today](results/gallery/flatoy-boats.jpg)
-18. In a test browser with a phone's settings, the largest amount of memory the page takes on a bus trip is between 758 and 915 MB, depending on the trip. <!-- @evidence[[results/memory.json#bus-austmarka]] --> <!-- @evidence[[results/memory.json#bus-adland]] -->
-   An empty page takes about 100 MB there. A real phone closed the page when it took about 1,450 MB by this measure. Whether a phone keeps it open at 915 MB has not been tested.
+18. A bus trip at eight times the real speed crashed an iPhone Duo in the first tunnel. In a test browser with a phone's settings, the largest amount of memory the page takes on that trip has since gone from 1,050 to 775 MB, <!-- @evidence[[results/memory.json#at_8x_before.bus-flatoy]] --> <!-- @evidence[[results/memory.json#at_8x.bus-flatoy]] -->
+   and inside the tunnel from 962 to 666 MB. <!-- @evidence[[results/memory.json#bus-flatoy-detail.in_the_long_tunnel.before]] --> <!-- @evidence[[results/memory.json#bus-flatoy-detail.in_the_long_tunnel.after]] --> The other three trips took between 890 and 951 MB <!-- @evidence[[results/memory.json#at_8x_before.bus-adland]] --> <!-- @evidence[[results/memory.json#at_8x_before.bus-austmarka]] --> and now take between 717 and 776 MB. <!-- @evidence[[results/memory.json#at_8x.bus-skjelanger]] --> <!-- @evidence[[results/memory.json#at_8x.bus-austmarka]] --> An empty page takes about 100 MB there.
+   The most likely cause found is something the test browser does not show. In all but the newest version of Safari's source code that was read, every draw of a building, prop or distant house gets a new copy of its list of corners. The page made 334 such draws for each frame at the start of the trip. <!-- @evidence[[results/memory.json#flat_index_draws.a_frame]] -->
+   The page now switches that copying off. Which version the phone has is not known, and neither the cause nor the cure has been tested on a phone yet.
 19. The opening view is a 23.1 MB download. <!-- @evidence[[results/motion.json#first_view.mb]] -->
    Flatøy is another 6.9 MB, <!-- @evidence[[results/build_region.json#flatoy_data_mb]] -->
    and a 2 km square elsewhere is 137 kB at the median and 772 kB at most. <!-- @evidence[[results/build_region.json#cell_kb.median]] --> <!-- @evidence[[results/build_region.json#cell_kb.largest]] -->
@@ -281,6 +283,10 @@ The text at the top of each of these scripts says what it does and what its argu
   The visitor starts facing the steepest way down that has no cliff or house close by.
 - **Detail near the visitor.** The 2 km squares are fetched as the visitor comes near and dropped behind them. On a phone, a square's picture of the ground has a quarter of the pixels until the visitor is within 350 m.
   The centre of Bergen and Flatøy are each fetched as one large block. A phone keeps a block in memory within about 4 km of the centre or 5.5 km of Flatøy. Further away, and while a block is being fetched again, the coarse land of the distant hills stands in its place.
+  On a bus trip a phone fetches only the squares beside the road ahead: within 1,500 m of it at up to twice the real speed, 1,000 m at four times and 700 m at eight times. At eight times the speed the pictures of the ground also stay at a quarter of the pixels, so the edges of the road look coarser. It fetches none for the parts of a tunnel more than 300 m from both ends,
+  and the centre is put away as soon as the bus is that far into Fløyfjelltunnelen.
+- **Crashes.** A browser that runs out of memory closes a page without telling it. So the page writes down every two seconds where it is and how much it has loaded, and marks the note when it is closed or put in the background in the ordinary way. If the next visit finds a note without that mark, the page
+  starts with less detail on a phone, says why, and adds the note to its log when the address has `log=1` in it (`js/trace.js`).
 - **Weather.** The page asks MET Norway's forecast service for the weather at Flatøy and picks fair, overcast, rain or snow from it. The answer is kept
   for as long as the service says it is good for, usually half an hour. Snow also changes the season to winter. When the service cannot be reached, the page opens in fair weather.
 - **Rendering.** three.js with custom WebGL 2 shaders: a computed sky for any date and hour, three nested shadow maps, and a
@@ -315,3 +321,4 @@ Sources and licences are in [`data/LICENSE.md`](https://github.com/oaustegard/oa
 - 2026-12-24: added Flatøy in 1931, 1947, 1984 and 1996.
 - 2026-12-24: put 72 more of today's houses and 40 houses that are gone into the 1984 view. The first version, published the same day, dated houses by the serial number in the building register alone and so left out those that were registered late.
 - 2026-12-24: added boats and ferries of 1931, 1947 and 1984 with seven rides on them, the quays on both sides of Flatøy, buses of the time, a Hurtigruten ship today, and a farmhouse, steps and boathouses drawn after photographs. `pipeline/check_boats.js` found that a boat ride opened from a link started in the centre of Bergen, in the wrong year; it now starts on board.
+- 2026-12-24: made the page lighter for phones on fast bus trips after a crash on an iPhone Duo (finding 18), and added the note about crashes.
