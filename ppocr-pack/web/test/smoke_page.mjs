@@ -20,8 +20,9 @@ const types = { ".js": "text/javascript", ".json": "application/json", ".html": 
 const server = http.createServer((req, res) => {
   let u = decodeURIComponent(new URL(req.url, "http://x").pathname);
   if (u === "/") u = "/index.html";
-  const f = u.startsWith("/gpu-bridge/") ? path.join(WEB, "../..", u) : path.join(WEB, u);
-  if (!f.startsWith(WEB) && !u.startsWith("/gpu-bridge/")) { res.writeHead(404); return res.end(); }
+  const shared = u.startsWith("/gpu-bridge/") || u.startsWith("/page-slices/");   // modules shared by the pages
+  const f = shared ? path.join(WEB, "../..", u) : path.join(WEB, u);
+  if (!f.startsWith(shared ? path.join(WEB, "../..") : WEB)) { res.writeHead(404); return res.end(); }
   fs.readFile(f, (err, data) => {
     if (err) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { "content-type": types[path.extname(f)] || "application/octet-stream" });

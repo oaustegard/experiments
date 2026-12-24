@@ -107,7 +107,10 @@
       "title": "PaddleOCR-VL, packed",
       "experiment": "paddleocr-vl-pack",
       "added": "2026-12-03",
-      "path": "paddleocr-vl-pack/web",
+      "path": [
+        "paddleocr-vl-pack/web",
+        "page-slices/web/slices.js"
+      ],
       "blurb": "PaddlePaddle's PaddleOCR-VL-1.8 (0.9B) reading text, tables, formulas and charts in the tab on hand-written WebGPU kernels, from 8-bit or 4-bit weight packs or the original bf16 weights, with the PP-DocLayoutV4 layout model in front: find the regions of a page, then read each with the VLM or with the much smaller PP-OCRv6, sending only regions with inline math to the VLM"
     },
     {
@@ -156,7 +159,10 @@
       "title": "Packed OCR",
       "experiment": "ppocr-pack",
       "added": "2026-11-24",
-      "path": "ppocr-pack/web",
+      "path": [
+        "ppocr-pack/web",
+        "page-slices/web/slices.js"
+      ],
       "blurb": "PaddlePaddle's PP-OCRv6 text detection and recognition in the tab, with the weights packed to 8-bit integers (1.6 MB for tiny, 6.3 MB for small, gzipped) and run on hand-written WebGPU kernels with no onnxruntime: boxes over your image, the text in reading order, and the time each stage took"
     },
     {
@@ -717,14 +723,20 @@
       "title": "OCRia-nano in the browser",
       "experiment": "ocria-pack",
       "added": "2026-11-26",
-      "path": "ocria-pack/web",
+      "path": [
+        "ocria-pack/web",
+        "page-slices/web/slices.js"
+      ],
       "blurb": "LlamaIndex's OCRia-nano-1 (8M parameters) reading a page image into Markdown with tables, headings and lists, on the CPU in LiteParse's WebAssembly build from weights packed to 8-bit integers: no WebGPU, nothing uploaded"
     },
     {
       "title": "Nemotron Parse in the browser",
       "experiment": "nemotron-parse-pack",
       "added": "2026-11-26",
-      "path": "nemotron-parse-pack/web",
+      "path": [
+        "nemotron-parse-pack/web",
+        "page-slices/web/slices.js"
+      ],
       "blurb": "NVIDIA's Nemotron 3.5 Parse (631M parameters) reading a page or a PDF into Markdown with a box, a class and a reading order for every block, tables included, on your GPU through hand-written WebGPU kernels. Weights packed to 8 bits (561 MB, kept by the browser, within a point of full precision on Omni Parse Bench); about 9 s to read a full page on a laptop GPU, then the text at about 55 tokens a second. The older Nemotron Parse 2.0 loads with ?pack=v1"
     },
     {

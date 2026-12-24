@@ -3,8 +3,9 @@ import { Gpu } from "./det/gpu.js";
 import { DetNet } from "./det/engine.js";
 import { RecNet } from "./rec/engine.js";
 import { TextPipeline } from "./pipeline.js";
+import { OVER, planSlices, cutCanvas } from "../../page-slices/web/slices.js";
 
-const BUILD = "2026-11-24-a"; // keep equal to build.json
+const BUILD = "2026-12-24-slices"; // keep equal to build.json
 const $ = (id) => document.getElementById(id);
 const relay = (window.Relay || { start() { return this; }, log() {}, warn() {}, error() {} }).start({ page: "ppocr-pack", build: BUILD });
 $("build").textContent = BUILD;
@@ -106,6 +107,34 @@ function show(lines, st, size) {
   for (const [k, v] of rows) { const tr = body.insertRow(); tr.insertCell().textContent = k; tr.insertCell().textContent = String(v); }
 }
 
+// The slices of a page much longer than wide (page-slices/RESULTS.md), or null to read it whole. The detector scales the
+// long side to 640 to 1280 px (det/engine.js preprocess), which leaves a 10:1 page 64 to 128 px wide.
+function slicesOf(canvas) {
+  const w = canvas.width, h = canvas.height;
+  if (Math.max(w, h) <= OVER * Math.min(w, h)) return null;   // most pages: no pixels copied
+  const d = canvas.getContext("2d").getImageData(0, 0, w, h).data, data = new Uint8Array(w * h);
+  // transparent pixels count as white paper
+  for (let i = 0, j = 0; j < data.length; i += 4, j++) data[j] = 255 + ((0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2] - 255) * d[i + 3]) / 255;
+  return planSlices({ w, h, data });
+}
+
+async function read(pipe, canvas) {
+  const slices = slicesOf(canvas);
+  if (!slices) return pipe.run(canvas);
+  relay.log("slices", { image: image.name, slices: slices.map((s) => [s.w, s.h, s.crossed]) });
+  const out = [], timing = {};
+  for (const [i, s] of slices.entries()) {
+    status(`Reading part ${i + 1} of ${slices.length}.`);
+    const cv = cutCanvas(canvas, s);
+    try {
+      const lines = await pipe.run(cv);
+      for (const l of lines) out.push({ ...l, box: l.box.map(([x, y]) => [x + s.x, y + s.y]) });   // to the page's pixels
+      for (const [k, v] of Object.entries(lines.timing)) timing[k] = (timing[k] || 0) + v;
+    } finally { cv.width = cv.height = 0; }
+  }
+  return Object.assign(out, { timing });
+}
+
 async function run() {
   if (busy || !image) return;
   busy = true; $("run").disabled = true;
@@ -117,7 +146,7 @@ async function run() {
     const st = await load(size, longSide);
     status("Reading.");
     const t0 = performance.now();
-    const lines = await st.pipe.run(image.canvas);
+    const lines = await read(st.pipe, image.canvas);
     const total = performance.now() - t0;
     show(lines, { ...st, fresh }, size);
     draw(lines, -1);

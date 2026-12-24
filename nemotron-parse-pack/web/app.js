@@ -2,10 +2,11 @@
    flattened by pdf-flatten.js the way anything-to-text renders them. Every step is logged through relay.js. */
 import { NemotronParse } from "./engine/nemotron.js";
 import { openPdf } from "./pdf-flatten.js";
+import { PAGE_ASPECT, planSlices, cutCanvas, joinMarkdown } from "../../page-slices/web/slices.js";
 import { marked } from "https://esm.sh/marked@12.0.2";
 import DOMPurify from "https://esm.sh/dompurify@3.1.6";
 
-const BUILD = "2026-11-26-e";   /* keep equal to build.json */
+const BUILD = "2026-12-24-slices";   /* keep equal to build.json */
 const relay = (window.Relay || { start() { return this; }, log() {}, warn() {}, error() {} }).start({ page: "nemotron-parse-pack", build: BUILD });
 fetch("build.json", { cache: "no-store" }).then(r => (r.ok ? r.json() : null)).then(b => {
   if (b && b.build && b.build !== BUILD && !sessionStorage.getItem("np-reloaded")) {
@@ -83,7 +84,12 @@ async function loadFile(file) {
 async function showPdfPage(n, name) {
   status(`Rendering page ${n}…`);
   const t0 = performance.now();
-  const cv = await pdf.page(n, { longEdge: 2048 });
+  let cv = await pdf.page(n, { longEdge: 2048 });
+  const aspect = Math.max(cv.width, cv.height) / Math.min(cv.width, cv.height);
+  if (aspect > OVER) {   /* read in slices: enough pixels for each of them, in a canvas iOS still allows (16.7 million) */
+    cv.width = cv.height = 0;
+    cv = await pdf.page(n, { longEdge: Math.round(Math.min(2048 * aspect / PAGE_ASPECT, Math.sqrt(16e6 * aspect))) });
+  }
   setStat("PDF render", `${((performance.now() - t0) / 1000).toFixed(2)} s (pdf.js, flattened)`);
   await setImage(cv, `${name || "PDF"} page ${n}`);
 }
@@ -129,6 +135,29 @@ async function ensureModel() {
   try { return await loading; } catch (e) { loading = null; throw e; }
 }
 
+/* The model takes a page as one 1664 x 2048 image, so a page much longer than wide loses its print. Past OVER it is
+   read in slices (page-slices/RESULTS.md); null: read it whole. */
+const OVER = 2.5;
+function slicesOf(src) {
+  const w = src.width, h = src.height;
+  if (Math.max(w, h) <= OVER * Math.min(w, h)) return null;   /* most pages: no pixels copied */
+  const cv = Object.assign(document.createElement("canvas"), { width: w, height: h }), ctx = cv.getContext("2d", { willReadFrequently: true });
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h); ctx.drawImage(src, 0, 0);
+  const d = ctx.getImageData(0, 0, w, h).data, data = new Uint8Array(w * h);
+  cv.width = cv.height = 0;
+  for (let i = 0, j = 0; j < data.length; i += 4, j++) data[j] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+  return planSlices({ w, h, data }, { over: OVER });
+}
+/* The slices' results as one: blocks in the page's pixels, tokens and times added up. */
+function joinParts(parts, slices) {
+  const ms = {};
+  for (const p of parts) for (const [k, v] of Object.entries(p.ms || {})) if (typeof v === "number") ms[k] = (ms[k] || 0) + v;
+  return {
+    blocks: parts.flatMap((p, i) => { const { x, y } = slices[i]; return p.blocks.map(b => ({ ...b, bbox: [b.bbox[0] + x, b.bbox[1] + y, b.bbox[2] + x, b.bbox[3] + y] })); }),
+    tokens: parts.flatMap(p => [...p.tokens]), raw: parts.map(p => p.raw).join("\n\n"), ms, hitLimit: parts.some(p => p.hitLimit),
+  };
+}
+
 $("run").onclick = async () => {
   if (!image) return;
   $("run").disabled = true; $("stop").disabled = false;
@@ -140,22 +169,33 @@ $("run").onclick = async () => {
     const size = $("size-sel").value === "half" ? { height: 1024, width: 832 } : { height: 2048, width: 1664 };
     $("raw").textContent = ""; let n = 0; const t0 = performance.now(); let tFirst = 0;
     status("Encoding the page…");
-    const r = await m.parse(image, {
-      prompt, size, maxTokens: +$("maxtok").value || 4096, signal: abort.signal,
-      onStage: (done, total) => { progress(done / total); status(`Encoding the page: step ${done} of ${total}…`); },
-      onToken: (id, piece) => {
-        if (!n) progress(null);
-        if (!n) tFirst = performance.now();
-        n++; $("raw").textContent += piece;
-        if (n % 16 === 0) status(`Writing: ${n} tokens, ${(n / ((performance.now() - tFirst) / 1000 || 1)).toFixed(1)} tokens/s…`);
-      },
-    });
+    const slices = slicesOf(image);
+    if (slices) relay.log("slices", { slices: slices.map(s => [s.w, s.h, s.crossed]) });
+    const parts = [];
+    for (let i = 0; i < (slices ? slices.length : 1); i++) {
+      const part = slices ? `Part ${i + 1} of ${slices.length}. ` : "", cv = slices ? cutCanvas(image, slices[i]) : image;
+      if (i) { n = 0; $("raw").textContent += "\n\n"; }
+      if (slices) status(part + "Encoding…");
+      try {
+        parts.push(await m.parse(cv, {
+          prompt, size, maxTokens: +$("maxtok").value || 4096, signal: abort.signal,
+          onStage: (done, total) => { progress(done / total); status(`${part}Encoding the page: step ${done} of ${total}…`); },
+          onToken: (id, piece) => {
+            if (!n) progress(null);
+            if (!n) tFirst = performance.now();
+            n++; $("raw").textContent += piece;
+            if (n % 16 === 0) status(`${part}Writing: ${n} tokens, ${(n / ((performance.now() - tFirst) / 1000 || 1)).toFixed(1)} tokens/s…`);
+          },
+        }));
+      } finally { if (slices) cv.width = cv.height = 0; }
+    }
+    const r = slices ? joinParts(parts, slices) : parts[0];
     const ms = r.ms || {};
     setStat("Encoder", ms.encode != null ? (ms.encode / 1000).toFixed(2) + " s" : "–");
     setStat("Decoder", ms.decode != null ? `${(ms.decode / 1000).toFixed(1)} s for ${r.tokens.length} tokens (${(r.tokens.length / (ms.decode / 1000)).toFixed(1)} tokens/s)` : "–");
     setStat("Total", ((performance.now() - t0) / 1000).toFixed(1) + " s");
     $("raw").textContent = r.raw;
-    const md = toMarkdown(r.blocks);
+    const md = slices ? joinMarkdown(parts.map(p => toMarkdown(p.blocks)), slices) : toMarkdown(r.blocks);
     $("md").textContent = md;
     $("rendered").classList.remove("muted");
     $("rendered").innerHTML = DOMPurify.sanitize(marked.parse(md));

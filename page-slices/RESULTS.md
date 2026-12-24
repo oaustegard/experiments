@@ -8,7 +8,7 @@ An OCR model shrinks a page until its longest side fits. A phone screenshot of a
 
 The rule covers wide images as well as tall ones. The cuts need no model. Each follows the emptiest path from one edge to the other, so it runs between lines and bends with a tilted receipt.
 
-This was measured with Pleias-OCR and, on four pages, Indra Tiny. [Anything to Text](https://austegard.com/web-utilities/anything-to-text.html), a page that runs several OCR models in the browser, uses the same rule for Indra, OCRia and Tesseract, and cuts from 2.5 times for Nemotron 3.5 Parse. None of those four was measured.
+This was measured with Pleias-OCR, OCRia and, on four pages, Indra Tiny. [Anything to Text](https://austegard.com/web-utilities/anything-to-text.html), a page that runs several OCR models in the browser, uses the same rule for Indra, OCRia and Tesseract, and cuts from 2.5 times for Nemotron 3.5 Parse. Indra, Tesseract and Nemotron were not measured.
 
 ## Findings
 
@@ -33,6 +33,7 @@ This was measured with Pleias-OCR and, on four pages, Indra Tiny. [Anything to T
 3. **A tall page with two columns comes out in the wrong order.** Its cuts run across both columns, so the text jumps to the second column at the end of each slice. At 3.2 times longer than wide, the error was 0.3% whole and 61.2% in slices, with nearly every word found. The rule leaves that page whole, but one more than 4 times longer than wide is cut and comes out wrong; cropping it to one column at a time avoids that. The wide page in finding 2 gained because its cuts fall between columns.
 4. **A single very wide line needs slices.** From a line 92 times wider than high, the model read nothing whole and every word in slices.
 5. **Indra Tiny gains as well.** At 8.4 times with small print, 6.7% became 0.7%. On three shorter pages it read about the same either way. (`results/sweep_indra_tiny.jsonl`, `results/shapes_indra_tiny.jsonl`)
+6. **OCRia gains on nearly every page that is cut, and loses on none.** Of the 11 pages over 4 times longer than wide, 10 had fewer errors in slices and one was equal. At 16.9 times, 96.1% became 0.8%; at 8.7 times, 3.0% became 0.6%. (`results/shapes_ocria.jsonl`)
 
 ## Method
 
@@ -45,12 +46,12 @@ This was measured with Pleias-OCR and, on four pages, Indra Tiny. [Anything to T
     node run/test.mjs OUT
 
 `OUT` is a folder for the images. `--weights` takes a folder with the Pleias-OCR model files; [`pleias-ocr/`](../pleias-ocr/) says where they come from.
-Pleias-OCR ran on onnxruntime with its 8-bit weights, Indra Tiny on its JavaScript CPU executor. `measure.mjs` cuts from 1.6 times longer than wide, to show both sides of the rule.
+Pleias-OCR ran on onnxruntime with its 8-bit weights, Indra Tiny on its JavaScript CPU executor, OCRia in its own web page in Chromium, on the CPU. `measure.mjs` cuts from 1.6 times longer than wide, to show both sides of the rule.
 
-**Not tested:** photos and scans, Nemotron 3.5 Parse (cut from 2.5 times in Anything to Text, because it takes the whole page as one 1,664 by 2,048 image), Indra, OCRia and Tesseract.
+**Not tested:** photos and scans, Nemotron 3.5 Parse (cut from 2.5 times in Anything to Text, because it takes the whole page as one 1,664 by 2,048 image), Indra, Tesseract, PaddleOCR-VL and PP-OCRv6.
 
 ## Log
 
 ### 2026-12-24
 
-- Built, measured, and added to Anything to Text and three OCR pages.
+- Built, measured, and added to Anything to Text and seven OCR pages. The [Tesseract page](../tesseract-gpu/) reads images at full size, so it does not need it.

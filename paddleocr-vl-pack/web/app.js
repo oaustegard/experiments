@@ -5,9 +5,10 @@ import { PaddleVL, prompt } from "./paddle.js";
 import { preprocess } from "./preprocess.js";
 import { Detok } from "./tokenizer.js";
 import { Layout } from "./layout.js";
-import { escH, taskHtml, taskMarkdown, regionHtml, regionMarkdown, taskFor, FIGURE } from "./render.js";
+import { escH, taskHtml, taskMarkdown, regionHtml, regionMarkdown, taskFor, FIGURE, isOtsl } from "./render.js";
+import { OVER, planSlices, cutCanvas, joinMarkdown } from "../../page-slices/web/slices.js";
 
-const BUILD = "2026-12-03-c";   // keep equal to build.json
+const BUILD = "2026-12-24-slices";   // keep equal to build.json
 const relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {}, warn() {}, error() {} })
   .start({ page: "paddleocr-vl-pack", build: BUILD }) || { log() {}, warn() {}, error() {} };
 const L = {
@@ -192,6 +193,22 @@ function pageFromDrawable(src, w, h, name) {
   for (let i = 0, j = 0; i < d.length; i += 4, j += 3) { rgb[j] = d[i]; rgb[j + 1] = d[i + 1]; rgb[j + 2] = d[i + 2]; }
   return { name, canvas: c, width: w, height: h, rgb, text: "", regions: null, stats: null };
 }
+// The slices of a page much longer than wide (page-slices/RESULTS.md), or null to read it whole. The VLM shrinks an image to
+// about 1 megapixel (preprocess.js smartResize) and the layout model to 800 x 800 (layout.js).
+function slicesOf(canvas) {
+  const w = canvas.width, h = canvas.height;
+  if (Math.max(w, h) <= OVER * Math.min(w, h)) return null;   // most pages: no pixels copied
+  const d = canvas.getContext("2d").getImageData(0, 0, w, h).data, data = new Uint8Array(w * h);
+  // transparent pixels count as white paper
+  for (let i = 0, j = 0; j < data.length; i += 4, j++) data[j] = 255 + ((0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2] - 255) * d[i + 3]) / 255;
+  return planSlices({ w, h, data });
+}
+// One slice as a page of its own: { rgb, width, height, x, y }, x and y its place on the page.
+function slicePage(page, s) {
+  const cv = cutCanvas(page.canvas, s), p = pageFromDrawable(cv, s.w, s.h, page.name);
+  cv.width = cv.height = p.canvas.width = p.canvas.height = 0;
+  return { rgb: p.rgb, width: s.w, height: s.h, x: s.x, y: s.y };
+}
 let pdfjs = null;
 function loadScript(src) {
   return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("could not load " + src)); document.head.appendChild(s); });
@@ -260,7 +277,7 @@ async function convertAll() {
       state.cur = i;
       showPage();
       if (layoutMode) await readLayout(ensureModel, lay, ocr, state.pages[i]);
-      else await readWhole(await ensureModel(), state.pages[i], $("task").value);
+      else await readImage(await ensureModel(), state.pages[i], $("task").value);
     }
   } catch (e) { fail(e); }
   finally {
@@ -292,6 +309,33 @@ async function vlRead(m, rgb, w, h, task, onText) {
     totalMs: Math.round(performance.now() - t0) } };
 }
 
+// Text and tables of a very long image are read in slices. A formula, chart or seal is one object, and spotting writes
+// positions relative to the image it saw, so those tasks take the image whole; so does a table cut between columns.
+async function readImage(m, page, task) {
+  const slices = task === "ocr" || (task === "table" && page.height > page.width) ? slicesOf(page.canvas) : null;
+  if (!slices) return readWhole(m, page, task);
+  L.log("slices", { name: page.name, slices: slices.map((s) => [s.w, s.h, s.crossed]) });
+  page.regions = null; page.text = ""; page.task = task;
+  const reads = [], n = slices.length;
+  const join = (texts) => (texts.every(isOtsl) ? texts.map((t) => t.trim().replace(/(<nl>)?$/, "<nl>")).join("") : joinMarkdown(texts, slices).trim());
+  for (let i = 0; i < n && !state.abort.signal.aborted; i++) {
+    setStatus(`Part ${i + 1} of ${n}: vision encoder…`);
+    await new Promise((r) => setTimeout(r, 0));
+    const s = slicePage(page, slices[i]), before = reads.map((r) => r.text);
+    reads.push(await vlRead(m, s.rgb, s.width, s.height, task, (text, k) => {
+      page.text = join([...before, text]);
+      setStatus(`Reading part ${i + 1} of ${n}: ${k} tokens`);
+      render();
+    }));
+  }
+  page.text = join(reads.map((r) => r.text));
+  page.ids = reads.flatMap((r) => [...r.ids]);
+  const sum = (k) => reads.reduce((a, r) => a + r.stats[k], 0), stats = { grid: reads.map((r) => r.stats.grid).join(" + ") };
+  for (const k of ["patches", "promptTokens", "visionMs", "prefillMs", "decodeMs", "tokens", "totalMs"]) stats[k] = sum(k);
+  const reason = reads.find((r) => r.reason !== "eos")?.reason ?? "eos";
+  finishWhole(page, { ...stats, slices: n }, task, reason);
+}
+
 async function readWhole(m, page, task) {
   page.regions = null; page.text = ""; page.task = task;
   setStatus("Vision encoder…");
@@ -305,10 +349,14 @@ async function readWhole(m, page, task) {
     render();
   });
   page.text = r.text; page.ids = r.ids;
-  page.stats = { ...r.stats, task, model: state.modelKey, reason: r.reason, tokPerS: +(r.stats.tokens > 1 ? (r.stats.tokens - 1) / (r.stats.decodeMs / 1000) : 0).toFixed(1) };
+  finishWhole(page, r.stats, task, r.reason);
+}
+
+function finishWhole(page, stats, task, reason) {
+  page.stats = { ...stats, task, model: state.modelKey, reason, tokPerS: +(stats.tokens > 1 ? (stats.tokens - 1) / (stats.decodeMs / 1000) : 0).toFixed(1) };
   L.log("page done", { name: page.name, ...page.stats });
   render(true);
-  const why = { eos: "", length: " (stopped at the token limit)", repetition: " (stopped: the model started repeating itself)", stopped: " (stopped)" }[r.reason] || "";
+  const why = { eos: "", length: " (stopped at the token limit)", repetition: " (stopped: the model started repeating itself)", stopped: " (stopped)" }[reason] || "";
   setStatus(`Done in ${(page.stats.totalMs / 1000).toFixed(1)} s${why}.`);
   showStats();
 }
@@ -323,12 +371,32 @@ function cropRGB(page, box) {
   return { rgb, w, h, x0, y0 };
 }
 
+// The layout of each slice, its regions moved to the page's pixels and numbered on. A region is cropped from its slice
+// (slice, sliceBox), where the neighbouring slice's text is painted over.
+async function detectSlices(lay, page, slices) {
+  L.log("slices", { name: page.name, slices: slices.map((s) => [s.w, s.h, s.crossed]) });
+  const out = [], timing = {}, pages = [];
+  for (const [i, s] of slices.entries()) {
+    if (state.abort.signal.aborted) break;
+    setStatus(`Finding the layout, part ${i + 1} of ${slices.length}…`);
+    await new Promise((r) => setTimeout(r, 0));
+    const slice = slicePage(page, s), found = await lay.detect(slice.rgb, slice.width, slice.height);
+    const { x, y } = slice, first = out.reduce((m, r) => Math.max(m, r.order + 1), 0);
+    pages.push(slice);
+    for (const r of found) out.push({ ...r, order: r.order + first, slice, sliceBox: r.box,
+      box: [r.box[0] + x, r.box[1] + y, r.box[2] + x, r.box[3] + y], quad: r.quad.map(([a, b]) => [a + x, b + y]) });
+    for (const [k, v] of Object.entries(found.timing)) timing[k] = (timing[k] || 0) + v;
+  }
+  return Object.assign(out, { timing, slices: pages });
+}
+
 async function readLayout(getModel, lay, ocr, page) {
   const t0 = performance.now();
   page.text = ""; page.task = "layout";
   setStatus("Finding the layout…");
   await new Promise((r) => setTimeout(r, 0));
-  const regions = await lay.detect(page.rgb, page.width, page.height);
+  const slices = slicesOf(page.canvas);
+  const regions = slices ? await detectSlices(lay, page, slices) : await lay.detect(page.rgb, page.width, page.height);
   const timing = regions.timing;
   page.regions = regions.map((r, i) => ({ ...r, i, task: taskFor(r.label), text: "" }));
   L.log("layout", { name: page.name, regions: regions.length, ...timing, ep: lay.ep });
@@ -344,7 +412,7 @@ async function readLayout(getModel, lay, ocr, page) {
     k++;
     setStatus(`Reading region ${k} of ${todo.length} (${r.label})`);
     bar(k - 1, todo.length);
-    const c = cropRGB(page, r.box);
+    const c = r.slice ? cropRGB(r.slice, r.sliceBox) : cropRGB(page, r.box);
     if (!c) continue;
     const t1 = performance.now();
     if (ocr && r.task === "ocr" && !(hybrid && hasInline(r))) {
@@ -368,7 +436,9 @@ async function readLayout(getModel, lay, ocr, page) {
     r.ms = Math.round(performance.now() - t1);
     render();
   }
-  page.text = page.regions.map(regionMarkdown).filter(Boolean).join("\n\n");
+  const markdown = (rs) => rs.map(regionMarkdown).filter(Boolean).join("\n\n");
+  page.joined = slices ? joinMarkdown(regions.slices.map((s) => markdown(page.regions.filter((r) => r.slice === s))), slices).trim() : null;
+  page.text = page.joined ?? markdown(page.regions);
   page.stats = { regions: page.regions.length, read: k, layoutMs: timing.run_ms + timing.pre_ms + timing.post_ms, layoutEp: lay.ep, vlRegions, vlTokens, vlMs: Math.round(vlMs),
     totalMs: Math.round(performance.now() - t0), model: state.modelKey, reader: ocr ? "PP-OCRv6 " + $("reader").value.replace("+vl", ", VLM for inline math") : "vl" };
   L.log("page done", { name: page.name, ...page.stats });
@@ -504,7 +574,7 @@ function download() {
   const done = state.pages.filter((p) => p.text || p.regions);
   if (!done.length) return;
   const stem = (done[0].name || "document").replace(/\.[^.]+$/, "").replace(/[^\w.-]+/g, "-");
-  const md = done.map((p) => p.regions ? p.regions.map(regionMarkdown).filter(Boolean).join("\n\n") : taskMarkdown(p.task, p.text)).join("\n\n---\n\n");
+  const md = done.map((p) => p.regions ? p.joined ?? p.regions.map(regionMarkdown).filter(Boolean).join("\n\n") : taskMarkdown(p.task, p.text)).join("\n\n---\n\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([md + "\n"], { type: "text/markdown" }));
   a.download = `${stem}.md`;

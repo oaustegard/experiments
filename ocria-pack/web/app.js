@@ -1,7 +1,8 @@
 // Demo page: OCRia-nano-1 from packed weights on LiteParse's wasm build. Logs go through relay.js (?log=1 on Oskar's devices).
 import { loadOcria, LITEPARSE_VERSION } from "./ocria.js";
+import { OVER, planSlices, cutCanvas, joinMarkdown } from "../../page-slices/web/slices.js";
 
-const BUILD = "2026-11-26-a"; // keep equal to build.json
+const BUILD = "2026-12-24-slices"; // keep equal to build.json
 const $ = (id) => document.getElementById(id);
 const relay = (window.Relay || { start() { return this; }, log() {}, warn() {}, error() {} }).start({ page: "ocria-pack", build: BUILD });
 $("build").textContent = BUILD;
@@ -65,6 +66,32 @@ function draw(items) {
   for (const it of items) g.strokeRect(it.box.x, it.box.y, it.box.width, it.box.height);
 }
 
+// The slices of a page much longer than wide (page-slices/RESULTS.md), or null to read it whole. LiteParse's detector shrinks a long page.
+function slicesOf(canvas) {
+  const w = canvas.width, h = canvas.height;
+  if (Math.max(w, h) <= OVER * Math.min(w, h)) return null;   // most pages: no pixels copied
+  const d = canvas.getContext("2d").getImageData(0, 0, w, h).data, data = new Uint8Array(w * h);
+  // transparent pixels count as white paper
+  for (let i = 0, j = 0; j < data.length; i += 4, j++) data[j] = 255 + ((0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2] - 255) * d[i + 3]) / 255;
+  return planSlices({ w, h, data });
+}
+
+async function read(ocr, canvas) {
+  const slices = slicesOf(canvas);
+  if (!slices) return ocr.read(canvas);
+  relay.log("slices", { name: image.name, slices: slices.map((s) => [s.w, s.h, s.crossed]) });
+  const parts = [];
+  for (const [i, s] of slices.entries()) {
+    status(`Reading ${image.name}, part ${i + 1} of ${slices.length}...`);
+    const cv = cutCanvas(canvas, s);
+    try { parts.push(await ocr.read(cv)); } finally { cv.width = cv.height = 0; }
+  }
+  // boxes from a slice's pixels to the page's
+  const place = (key) => parts.flatMap((p, i) => p[key].map((o) => (o.box ? { ...o, box: { ...o.box, x: o.box.x + slices[i].x, y: o.box.y + slices[i].y } } : o)));
+  return { markdown: joinMarkdown(parts.map((p) => p.markdown), slices), text: parts.map((p) => p.text).join("\n"), items: place("items"), blocks: place("blocks"),
+    width: canvas.width, height: canvas.height, ms: parts.reduce((n, p) => n + p.ms, 0) };
+}
+
 async function run() {
   if (busy || !image) return;
   busy = true; $("run").disabled = true;
@@ -73,7 +100,7 @@ async function run() {
     const ocr = await engine();
     const tLoad = performance.now() - t0;
     status(`Reading ${image.name}...`);
-    const page = await ocr.read(image.canvas);
+    const page = await read(ocr, image.canvas);
     draw(page.items);
     $("md").textContent = page.markdown || "(no text found)";
     $("md").className = "";
