@@ -6,7 +6,7 @@ An OCR model shrinks a page until its longest side fits. A phone screenshot of a
 
 **It does not help every long page.** Up to about 6 times longer than wide, plain text was read as well whole as in slices. A tall page with two columns got much worse, because the cuts run across both columns. So a page is cut only when its long side is more than 4 times its short side, where the gains on tilted and wide pages begin to outweigh the losses.
 
-The rule covers wide images as well as tall ones. The cuts need no model. Each follows the emptiest path from one edge to the other, so it runs between lines and bends with a tilted receipt.
+The rule covers wide and tall images. The cuts need no model. Each follows the emptiest path from one edge to the other, so it runs between lines and bends with a tilted receipt.
 
 This was measured with Pleias-OCR, OCRia and, on four pages, Indra Tiny. [Anything to Text](https://austegard.com/web-utilities/anything-to-text.html), a page that runs several OCR models in the browser, uses the same rule for Indra, OCRia and Tesseract, and cuts from 2.5 times for Nemotron 3.5 Parse. Indra, Tesseract and Nemotron were not measured.
 
