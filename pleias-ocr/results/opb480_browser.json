@@ -1,0 +1,449 @@
+{
+ "pages": 480,
+ "summaries": {
+  "fp32": {
+   "score": 0.6570258179819023,
+   "families": {
+    "text": {
+     "score": 0.7231833910034602,
+     "tests": 4046
+    },
+    "tables": {
+     "score": 0.5526315789473685,
+     "tests": 1140
+    },
+    "layout": {
+     "score": 0.6952624839948783,
+     "tests": 781
+    },
+    "format": {
+     "score": 0.19696969696969696,
+     "tests": 66
+    }
+   },
+   "per_suite": {
+    "blank_pages": [
+     0.8269,
+     52
+    ],
+    "books_bhl": [
+     0.7054,
+     241
+    ],
+    "books_math": [
+     0.625,
+     88
+    ],
+    "docparsing_images": [
+     0.6424,
+     151
+    ],
+    "forms_documentcloud": [
+     0.6393,
+     122
+    ],
+    "forms_filled": [
+     0.7094,
+     117
+    ],
+    "frbench_handwriting": [
+     0.5432,
+     81
+    ],
+    "handwriting_samples": [
+     0.375,
+     64
+    ],
+    "large_format": [
+     0.4667,
+     90
+    ],
+    "multiling_finepdfs": [
+     0.6711,
+     149
+    ],
+    "multiling_retypeset": [
+     0.4533,
+     75
+    ],
+    "multiling_wikisource": [
+     0.2558,
+     43
+    ],
+    "newspapers": [
+     0.4717,
+     106
+    ],
+    "numbers_gov": [
+     0.8239,
+     176
+    ],
+    "numbers_records": [
+     0.4035,
+     171
+    ],
+    "olmo_arxiv_math": [
+     0.8416,
+     385
+    ],
+    "olmo_long_tiny_text": [
+     0.7561,
+     41
+    ],
+    "olmo_multi_column": [
+     0.821,
+     257
+    ],
+    "olmo_old_scans": [
+     0.4505,
+     91
+    ],
+    "olmo_old_scans_math": [
+     0.4324,
+     37
+    ],
+    "olmo_table_tests": [
+     0.8,
+     175
+    ],
+    "parsebench_docs": [
+     0.7563,
+     197
+    ],
+    "realdoc_pages": [
+     0.7037,
+     108
+    ],
+    "realdoc_pdfs": [
+     0.7553,
+     94
+    ],
+    "rotation_skew": [
+     0.7138,
+     269
+    ],
+    "synth_copies": [
+     0.7361,
+     432
+    ],
+    "synth_exact": [
+     0.5195,
+     691
+    ],
+    "tables_derived": [
+     0.7763,
+     1444
+    ],
+    "tiny_plans": [
+     0.25,
+     20
+    ]
+   },
+   "ms_median": 2232.0,
+   "ms_p90": 6422.2
+  },
+  "int8fold": {
+   "score": 0.6616285743726037,
+   "families": {
+    "text": {
+     "score": 0.7234305486900643,
+     "tests": 4046
+    },
+    "tables": {
+     "score": 0.5649122807017544,
+     "tests": 1140
+    },
+    "layout": {
+     "score": 0.6965428937259923,
+     "tests": 781
+    },
+    "format": {
+     "score": 0.21212121212121213,
+     "tests": 66
+    }
+   },
+   "per_suite": {
+    "blank_pages": [
+     0.8077,
+     52
+    ],
+    "books_bhl": [
+     0.7261,
+     241
+    ],
+    "books_math": [
+     0.6023,
+     88
+    ],
+    "docparsing_images": [
+     0.6623,
+     151
+    ],
+    "forms_documentcloud": [
+     0.6311,
+     122
+    ],
+    "forms_filled": [
+     0.6923,
+     117
+    ],
+    "frbench_handwriting": [
+     0.5185,
+     81
+    ],
+    "handwriting_samples": [
+     0.375,
+     64
+    ],
+    "large_format": [
+     0.4556,
+     90
+    ],
+    "multiling_finepdfs": [
+     0.6443,
+     149
+    ],
+    "multiling_retypeset": [
+     0.4933,
+     75
+    ],
+    "multiling_wikisource": [
+     0.2558,
+     43
+    ],
+    "newspapers": [
+     0.4811,
+     106
+    ],
+    "numbers_gov": [
+     0.8295,
+     176
+    ],
+    "numbers_records": [
+     0.4386,
+     171
+    ],
+    "olmo_arxiv_math": [
+     0.8416,
+     385
+    ],
+    "olmo_long_tiny_text": [
+     0.7561,
+     41
+    ],
+    "olmo_multi_column": [
+     0.8327,
+     257
+    ],
+    "olmo_old_scans": [
+     0.4505,
+     91
+    ],
+    "olmo_old_scans_math": [
+     0.4324,
+     37
+    ],
+    "olmo_table_tests": [
+     0.8057,
+     175
+    ],
+    "parsebench_docs": [
+     0.7614,
+     197
+    ],
+    "realdoc_pages": [
+     0.6852,
+     108
+    ],
+    "realdoc_pdfs": [
+     0.7553,
+     94
+    ],
+    "rotation_skew": [
+     0.7286,
+     269
+    ],
+    "synth_copies": [
+     0.7431,
+     432
+    ],
+    "synth_exact": [
+     0.5065,
+     691
+    ],
+    "tables_derived": [
+     0.7819,
+     1444
+    ],
+    "tiny_plans": [
+     0.3,
+     20
+    ]
+   },
+   "ms_median": 1717.4,
+   "ms_p90": 5646.1
+  },
+  "Indra OCR": {
+   "score": 0.6950563077254385,
+   "families": {
+    "text": {
+     "score": 0.7513593672763222,
+     "tests": 4046
+    },
+    "tables": {
+     "score": 0.6526315789473685,
+     "tests": 1140
+    },
+    "layout": {
+     "score": 0.6811779769526248,
+     "tests": 781
+    },
+    "format": {
+     "score": 0.18181818181818182,
+     "tests": 66
+    }
+   },
+   "per_suite": {
+    "blank_pages": [
+     0.9038,
+     52
+    ],
+    "books_bhl": [
+     0.7303,
+     241
+    ],
+    "books_math": [
+     0.5455,
+     88
+    ],
+    "docparsing_images": [
+     0.6623,
+     151
+    ],
+    "forms_documentcloud": [
+     0.6803,
+     122
+    ],
+    "forms_filled": [
+     0.6752,
+     117
+    ],
+    "frbench_handwriting": [
+     0.3704,
+     81
+    ],
+    "handwriting_samples": [
+     0.2031,
+     64
+    ],
+    "large_format": [
+     0.5222,
+     90
+    ],
+    "multiling_finepdfs": [
+     0.8523,
+     149
+    ],
+    "multiling_retypeset": [
+     0.7867,
+     75
+    ],
+    "multiling_wikisource": [
+     0.3488,
+     43
+    ],
+    "newspapers": [
+     0.4245,
+     106
+    ],
+    "numbers_gov": [
+     0.7955,
+     176
+    ],
+    "numbers_records": [
+     0.4561,
+     171
+    ],
+    "olmo_arxiv_math": [
+     0.6961,
+     385
+    ],
+    "olmo_long_tiny_text": [
+     0.6585,
+     41
+    ],
+    "olmo_multi_column": [
+     0.786,
+     257
+    ],
+    "olmo_old_scans": [
+     0.4066,
+     91
+    ],
+    "olmo_old_scans_math": [
+     0.2432,
+     37
+    ],
+    "olmo_table_tests": [
+     0.8457,
+     175
+    ],
+    "parsebench_docs": [
+     0.7817,
+     197
+    ],
+    "realdoc_pages": [
+     0.713,
+     108
+    ],
+    "realdoc_pdfs": [
+     0.8085,
+     94
+    ],
+    "rotation_skew": [
+     0.803,
+     269
+    ],
+    "synth_copies": [
+     0.794,
+     432
+    ],
+    "synth_exact": [
+     0.5919,
+     691
+    ],
+    "tables_derived": [
+     0.8698,
+     1444
+    ],
+    "tiny_plans": [
+     0.35,
+     20
+    ]
+   }
+  }
+ },
+ "paired": {
+  "fp32 vs int8fold": {
+   "a": 0.6570258179819023,
+   "b": 0.6616285743726037,
+   "gap": -0.004602756390701401,
+   "low": -0.013353627115940446,
+   "high": 0.0035442192636059087
+  },
+  "fp32 vs Indra OCR": {
+   "a": 0.6570258179819023,
+   "b": 0.6950563077254385,
+   "gap": -0.03803048974353618,
+   "low": -0.06355337422131434,
+   "high": -0.014344878225599683
+  },
+  "int8fold vs Indra OCR": {
+   "a": 0.6616285743726037,
+   "b": 0.6950563077254385,
+   "gap": -0.033427733352834776,
+   "low": -0.05869797915221801,
+   "high": -0.00963663514634528
+  }
+ }
+}

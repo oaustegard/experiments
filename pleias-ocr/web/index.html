@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Page to markdown in your browser: an unofficial Pleias-OCR port</title>
+<meta name="description" content="Turn a scan, a photo of a page or a PDF into markdown inside your browser tab. An unofficial port of the Pleias-OCR models to WebGPU.">
+<meta property="og:title" content="Page to markdown in your browser: an unofficial Pleias-OCR port">
+<meta property="og:description" content="Turn a scan, a photo of a page or a PDF into markdown inside your browser tab, on WebGPU.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>Turn a page into markdown in your browser</h1>
+  <p class="lede">Drop a scan, a photo of a page or a PDF and get its text as markdown, with headings, tables and formulas.
+  Everything runs in this tab: the page stays on your device. This is an unofficial port of
+  <a href="https://huggingface.co/PleIAs/Pleias-OCR">Pleias-OCR</a>. The first download is 9.8&nbsp;MB.
+  It needs a browser with WebGPU, and reads a PDF one page at a time.</p>
+</header>
+
+<div id="status" class="status">
+  <span id="status-text" role="status">Starting…</span>
+  <progress id="status-bar" max="1" value="0" aria-label="Download" hidden></progress>
+  <span id="status-amount" class="amount"></span>
+</div>
+<noscript><p class="notice">This page needs JavaScript.</p></noscript>
+
+<section class="input" aria-label="Page to read">
+  <label id="drop" class="drop" for="file">
+    <input id="file" type="file" accept="image/*,application/pdf">
+    <span><strong>Choose a page</strong>, or drop or paste one: PNG, JPEG, WebP or PDF</span>
+  </label>
+  <div id="pdf-nav" class="pdf-nav" role="group" aria-label="PDF page" hidden>
+    <button type="button" id="prev" aria-label="Previous page">‹</button>
+    <span id="page-of"></span>
+    <button type="button" id="next" aria-label="Next page">›</button>
+  </div>
+  <div class="controls">
+    <label class="field">Script
+      <select id="script">
+        <option value="auto">Automatic</option>
+        <option value="base">Latin, Cyrillic, Greek</option>
+        <option value="cjk">Chinese, Japanese, Korean</option>
+        <option value="rtl">Arabic, Hebrew</option>
+        <option value="world">Other (Indic, Thai, Georgian…)</option>
+      </select>
+    </label>
+    <label class="field">Handwriting
+      <select id="handwriting">
+        <option value="auto">Automatic</option>
+        <option value="yes">Yes</option>
+        <option value="no">No</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="furniture"> Keep page headers and footers</label>
+  </div>
+</section>
+
+<section id="result" class="result" aria-label="Result" hidden>
+  <p id="reduced" class="notice" hidden>This page was too large for your device's graphics memory to read in full detail, so small print may be
+  missing or wrong. Cropping it into parts, or a computer, will read it better.</p>
+  <div class="pane">
+    <h2>Page</h2>
+    <ul id="legend" class="legend" aria-label="Block types"></ul>
+    <div class="canvas-wrap"><canvas id="canvas" role="img" aria-label="The page"></canvas></div>
+  </div>
+  <div class="pane">
+    <div class="pane-head">
+      <h2>Markdown</h2>
+      <span class="actions">
+        <span id="tip" class="muted small" role="status"></span>
+        <button type="button" id="copy">Copy</button>
+        <button type="button" id="save">Save</button>
+      </span>
+    </div>
+    <pre id="md" class="md" tabindex="0" role="region" aria-label="Markdown"></pre>
+    <h2 class="times-head">Time per stage</h2>
+    <table class="times"><tbody id="times"></tbody></table>
+    <p id="times-note" class="muted small" hidden>This includes downloading the models for this kind of page, which happens once.</p>
+  </div>
+</section>
+
+<footer>
+  <h2>About</h2>
+  <p>The first download reads printed Latin, Cyrillic and Greek. Models for the rest are downloaded when a page needs them: Chinese, Japanese and
+  Korean (3.0 MB), Arabic and Hebrew (1.4 MB), other scripts such as Devanagari, Bengali, Tamil, Thai, Khmer, Georgian, Armenian and
+  Ethiopic (1.6 MB), formulas (6.1 MB) and handwriting (9.7 MB). The handwriting reader covers Latin, Cyrillic and Greek only.</p>
+  <p>On 480 pages of Omni Parse Bench, a public test of document reading scored from 0 to 100, the models on this page got
+  66.2. Datalab's Indra, which <a href="../../indra-browser/web/">another page here</a> runs, got 69.5. This one did better on
+  formulas and handwriting, and worse on tables and on pages in many languages. It often misreads handwriting. Check numbers and names against the page before you rely on them.</p>
+  <p>The models and the original code are by PleIAs, under the MIT licence:
+  <a href="https://huggingface.co/PleIAs/Pleias-OCR">PleIAs/Pleias-OCR</a>. PleIAs did not make or review this port. The weights here are
+  stored as 8-bit integers to make them smaller, so the results can differ from the original's.
+  <a href="https://github.com/oaustegard/experiments/tree/main/pleias-ocr">Source code</a>. Build <code id="build"></code>.</p>
+</footer>
+</main>
+<script src="../../gpu-bridge/web/relay.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
