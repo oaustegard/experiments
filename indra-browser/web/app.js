@@ -1,8 +1,9 @@
 // The page: a file or PDF in, Indra OCR (indra.js) on the GPU, the page with its lines boxed and
 // the markdown out. Logs go through relay.js (?log=1 on Oskar's devices).
 import { Indra } from "./indra.js";
+import { readSliced } from "../../page-slices/web/slices.js";   // a page over 4 times longer than wide is read in parts
 
-const BUILD = "2026-11-19-math"; // keep equal to build.json
+const BUILD = "2026-12-24-a"; // keep equal to build.json
 // Model weights live on R2 (austegard-media), not in the Pages bundle; its CORS allows austegard.com.
 const R2_BASE = "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/indra-browser/";
 const PACK = R2_BASE + "models/mix8/";
@@ -139,7 +140,7 @@ async function run(gray, name) {
     status(`Reading ${name} (${gray.w} × ${gray.h})…`, "", null);
     const before = fetched;
     const t0 = performance.now();
-    const page = await ocr.read(gray);
+    const page = await readSliced(gray, (g) => ocr.read(g), { onSlice: (i, n) => status(`Reading ${name}, part ${i + 1} of ${n}…`, "", null) });
     const ms = performance.now() - t0;
     last = { page, gray, name };
     show(page, gray);

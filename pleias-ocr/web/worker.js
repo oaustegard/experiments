@@ -3,6 +3,8 @@
 //   in:  {id, op: "probe"} | {id, op: "load", base} | {id, op: "read", gray, options} | {id, op: "markdown", doc, furniture}
 //   out: {id, result} | {id, error} | {type: "log", level, message, attrs} | {type: "fetch", file, loaded, total, done}
 
+import { joinMarkdown, readSliced } from "../../page-slices/web/slices.js";
+
 // phones and iPads (iPadOS says Macintosh) close a tab that takes too much memory; see budgetMB in nets-gpu.js
 const PHONE = /iPhone|iPad|Android/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
@@ -45,11 +47,16 @@ export function createRuntime(post) {
       return true;
     },
     async read({ gray, options }) {
-      const { markdown, doc, lines, blocks, size, rotation, skew, timings } = await ocr.read(gray, options);
-      return { markdown, doc, lines, blocks, size, rotation, skew, timings };
+      const docs = [];
+      const { markdown, doc, lines, blocks, size, rotation, skew, timings, slices, order, across } = await readSliced(gray, async (g) => { const p = await ocr.read(g, options); docs.push(p.doc); return p; },
+        { onSlice: (i, n) => log("slice", { slice: i + 1, of: n }) });
+      return { markdown, doc: slices ? { parts: order.map((i) => docs[i]), across } : doc, slices, lines, blocks, size, rotation, skew, timings };
     },
     // the headers and footers are in doc either way, so this needs no second reading
-    async markdown({ doc, furniture }) { return (await import("./markdown.js")).toMarkdown(doc, furniture); },
+    async markdown({ doc, furniture }) {
+      const { toMarkdown } = await import("./markdown.js");
+      return doc.parts ? joinMarkdown(doc.parts.map((d) => toMarkdown(d, furniture)), [{ vertical: !doc.across }]) : toMarkdown(doc, furniture);
+    },
   };
 
   return async ({ id, op, ...args }) => {

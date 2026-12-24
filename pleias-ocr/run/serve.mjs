@@ -25,7 +25,7 @@ export async function open({ extraRoots = {}, routes = {} } = {}) {
         return res.end(out);
       } catch (e) { res.writeHead(500); return res.end(String(e.stack)); }
     }
-    let base = ROOT, rest = u;
+    let base = u.startsWith("/page-slices/") ? path.dirname(ROOT) : ROOT, rest = u;   // the module shared by the OCR pages
     for (const [pre, dir] of Object.entries(extraRoots)) if (u.startsWith(pre)) { base = path.resolve(dir); rest = u.slice(pre.length); }
     const f = path.resolve(base, "./" + rest);
     if (!f.startsWith(base + path.sep)) { res.writeHead(403); return res.end(); }

@@ -12,7 +12,10 @@
       "title": "Page to markdown in your browser: an unofficial Pleias-OCR port",
       "experiment": "pleias-ocr",
       "added": "2026-12-24",
-      "path": "pleias-ocr/web",
+      "path": [
+        "pleias-ocr/web",
+        "page-slices/web/slices.js"
+      ],
       "blurb": "A scan, photo or PDF page turned into markdown on your own device, with headings, tables and formulas. An unofficial WebGPU port of PleIAs' Pleias-OCR (MIT). In our benchmark sample it looked stronger than Indra on formulas and handwriting, and weaker on tables and multilingual pages. New, and not yet tested on phones. 9.7 MB first download; needs WebGPU"
     },
     {
@@ -55,7 +58,10 @@
       "title": "Indra Tiny: page to markdown with a 1 MB OCR model",
       "experiment": "indra-tiny",
       "added": "2026-12-16",
-      "path": "indra-tiny/web",
+      "path": [
+        "indra-tiny/web",
+        "page-slices/web/slices.js"
+      ],
       "blurb": "A scanned page, photo or PDF turned into markdown on your GPU with Datalab's Indra Tiny OCR: six networks in 952 KB, Apache-2.0, run on hand-written WebGPU kernels and matching the Python package's markdown on its test pages. Reads Latin, Cyrillic, Greek, Devanagari and Bengali; falls back to the CPU without WebGPU"
     },
     {
@@ -140,7 +146,10 @@
       "title": "Page to Markdown",
       "experiment": "indra-browser",
       "added": "2026-11-18",
-      "path": "indra-browser/web",
+      "path": [
+        "indra-browser/web",
+        "page-slices/web/slices.js"
+      ],
       "blurb": "A scanned page, photo or PDF turned into markdown on your GPU: Datalab's Indra OCR (12M parameters) ported to WebGPU, reproducing the Python package line for line, with 4 MB of fp16 models and per-script recognizers and word models fetched on first need"
     },
     {

@@ -1,8 +1,9 @@
 // The page: a file or PDF in, Indra Tiny (tiny.js) on the GPU (or the CPU without WebGPU), the page with
 // its lines boxed and the markdown out. Logs go through relay.js (?log=1 on Oskar's devices).
 import { IndraTiny } from "./tiny.js";
+import { readSliced } from "../../page-slices/web/slices.js";   // a page over 4 times longer than wide is read in parts
 
-const BUILD = "2026-12-16-c"; // keep equal to build.json
+const BUILD = "2026-12-24-a"; // keep equal to build.json
 // Datalab's model files live on R2 (austegard-media), not in the Pages bundle; the bucket's CORS allows
 // austegard.com. ?models=models/ reads a local copy instead (run/fetch_models.sh puts one in web/models/).
 const MODELS = new URLSearchParams(location.search).get("models") || "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/indra-tiny/models/";
@@ -145,7 +146,7 @@ async function run(gray, name) {
     ocr.furniture = $("furniture").checked;
     status(`Reading ${name} (${gray.w} × ${gray.h})…`, "", null);
     const t0 = performance.now();
-    const page = await ocr.read(gray);
+    const page = await readSliced(gray, (g) => ocr.read(g), { onSlice: (i, n) => status(`Reading ${name}, part ${i + 1} of ${n}…`, "", null) });
     const ms = performance.now() - t0;
     last = { page, gray, name };
     show(page, gray);

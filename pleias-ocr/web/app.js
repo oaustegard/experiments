@@ -4,7 +4,7 @@
 //   ?thread=main     runs the pipeline on the main thread
 import { createRuntime, hasWebGPU } from "./worker.js";
 
-const BUILD = "2026-12-24-a"; // keep equal to build.json
+const BUILD = "2026-12-24-b"; // keep equal to build.json
 const QUERY = new URLSearchParams(location.search);
 const MODELS = new URL(QUERY.get("models") || "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/pleias-ocr/v2-int8/", location.href).href;
 const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs";

@@ -12,7 +12,7 @@ export async function open({ extraRoots = {} } = {}) {
   const server = http.createServer((req, res) => {
     let u = decodeURIComponent(new URL(req.url, "http://x").pathname);
     if (u === "/") { res.writeHead(200, { "content-type": "text/html" }); return res.end("<!doctype html><title>t</title>"); }
-    let base = ROOT;
+    let base = u.startsWith("/page-slices/") ? path.dirname(ROOT) : ROOT;   // the module shared by the OCR pages
     for (const [pre, dir] of Object.entries(extraRoots)) if (u.startsWith(pre)) { base = dir; u = u.slice(pre.length - 1); }
     const f = path.join(base, u);
     if (!f.startsWith(base)) { res.writeHead(403); return res.end(); }
