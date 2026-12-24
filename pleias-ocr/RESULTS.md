@@ -2,13 +2,13 @@
 
 ## Answer
 
-Pleias-OCR is PleIAs' set of small, MIT-licensed models that read a scanned page into markdown. This is an unofficial port of it to a web page: the scan stays on the reader's device and the models run there, on WebGPU.
+[This page](https://experiments.austegard.com/pleias-ocr/web/) turns a scan, photo or PDF page into markdown in a browser with WebGPU, without sending it anywhere. It is an unofficial port of Pleias-OCR, PleIAs' set of small MIT-licensed models. It reads most major scripts and downloads 9.7 MB first.
 
-The port is faithful. With the original weights, the JavaScript wrote the same markdown and document structure as Python on 36 of 36 reference pages <!-- @evidence[[results/parity.json#fixtures_fp32.identical]] --> and 120 of 120 benchmark pages. <!-- @evidence[[results/parity.json#bench_fp32.identical]] --> Those runs used onnxruntime; on WebGPU the networks were checked one at a time. The page downloads smaller 8-bit weights, which score about the same but change the wording of most pages a little (finding 3).
+**Use it for formulas and handwriting; for tables and multilingual pages, [Indra](../indra-browser/web/) did better.** Those categories were picked after seeing the scores, so treat them as leads. On 480 pages of Omni Parse Bench, a public test of document reading, Pleias-OCR scored 66.2 out of 100 <!-- @evidence[[results/scores.json#overall.browser_int8]] --> and Datalab's Indra 69.5. <!-- @evidence[[results/scores.json#overall.indra]] -->
 
-On 480 pages of Omni Parse Bench, a public test of turning pages into text, tables and layout, those weights score 66.2 out of 100. <!-- @evidence[[results/scores.json#overall.browser_int8]] --> Datalab's Indra, which [another page here](../indra-browser/web/) runs, scores 69.5 on the same pages. <!-- @evidence[[results/scores.json#overall.indra]] --> The 66.2 was measured in Python, not in a browser. Pleias-OCR was weaker on tables. It looked stronger on formulas and handwriting and weaker on multilingual pages, in categories picked after seeing the scores.
+**The port matches PleIAs' Python program when both use the same weights.** With the original weights, the markdown and document structure were identical on 36 of 36 test pages <!-- @evidence[[results/parity.json#fixtures_fp32.identical]] --> and on 120 of 120 pages from the benchmark. <!-- @evidence[[results/parity.json#bench_fp32.identical]] --> The page downloads smaller 8-bit weights, which score about the same but change some words on most pages (finding 3).
 
-**NOT MEASURED YET: speed on a real GPU.** The page has only run on a software GPU, so speed and phone support are unknown. It is [live](https://experiments.austegard.com/pleias-ocr/web/).
+**No whole page has been checked on WebGPU yet.** The matches and the 66.2 come from running the models in onnxruntime, a CPU library. On WebGPU each model was tested separately and gave the same answers, on a GPU emulated in software. Speed on a real GPU is not measured, and phones are untested.
 
 ## Findings
 
