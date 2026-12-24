@@ -40,7 +40,7 @@ const VS = /* glsl */`${SKIN} in vec4 nrm, kit, tone; in vec2 rest; out vec3 vR,
 void main(){ mat4 m = bend(); vec4 w = modelMatrix * (m * vec4(position + other * uShape, 1.)); vR = w.xyz - cameraPosition; vN = mat3(modelMatrix) * mat3(m) * nrm.xyz; vK = kit; vT = tone; vP = rest; gl_Position = project(vR); }`;
 const DVS = /* glsl */`${SKIN} void main(){ vec4 w = modelMatrix * (bend() * vec4(position + other * uShape, 1.)); gl_Position = project(w.xyz - cameraPosition); }`;
 // vK: metres down the arm from the shoulder, metres down the leg from the hip, metres above the hip, and inside the hairline. vT: shade of the skin (r), lips (g), brows (b), and what is footwear (a).
-const FS = (print) => /* glsl */`in vec3 vR, vN; in vec4 vK, vT; in vec2 vP; uniform vec3 uTop, uTrim, uBand, uLeg, uSkin, uHair, uGlove, uShoe, uSock, uLine; uniform vec4 uCut, uCut2; uniform vec2 uStripe; uniform float uFirst; ${print ? "uniform sampler2D uPrint;" : ""}
+const FS = (print) => /* glsl */`in vec3 vR, vN; in vec4 vK, vT; in vec2 vP; uniform vec3 uTop, uTrim, uBand, uLeg, uSkin, uHair, uGlove, uShoe, uSock, uLine; uniform vec4 uCut, uCut2; uniform vec2 uStripe; uniform float uFirst; uniform vec2 uRing[5]; uniform vec3 uRingC[5]; ${print ? "uniform sampler2D uPrint;" : ""}
 float edge(float d){ float w = max(fwidth(d), 1e-5); return clamp(d / w + .5, 0., 1.); }
 void main(){
   vec3 N = normalize(vN), V = -normalize(vR); if (dot(N, V) < -.05) N = -N; float arm = vK.x, leg = vK.y, up = vK.z, a0 = atan(vP.x, -vP.y); if (uFirst > .5 && up > .3 && arm < .12) discard;
@@ -51,6 +51,7 @@ void main(){
   j = mix(j, uTrim, max(cuff, edge(neck - uCut.w + .022) * edge(.05 - arm))); float zip = edge(.0035 - abs(vP.y)) * step(0., vP.x); j = mix(j, vec3(.03), zip * uCut2.z); float pocket = edge(.0025 - abs(up - uCut2.x - .13)) * step(vP.x, -.02) * edge(.13 - abs(vP.y)) + edge(.0022 - abs(abs(vP.y) - .045)) * step(vP.x, -.02) * edge(uCut2.x + .13 - up); j *= 1. - .35 * min(pocket, 1.) * uCut2.z;
   a = mix(a, uLeg, legs); a = mix(a, uTrim, legs * edge(leg - uCut.y + .02) * max(uCut2.w, 0.)); a = mix(a, j, top); cloth = max(top, legs);
   a = mix(a, uSock, edge(leg - uCut.z)); cloth = max(cloth, edge(leg - uCut.z)); float glove = edge(arm - .515); a = mix(a, uGlove, glove); cloth = max(cloth, glove);
+  for (int i = 0; i < 5; i++) { float q = edge(arm - uRing[i].x) * edge(uRing[i].y - arm); a = mix(a, uRingC[i], q); cloth = max(cloth, q); }
   float shoe = edge(vT.a - .5); a = mix(a, uShoe, shoe); gl = mix(mix(gl, .0, cloth), .5, shoe);
   float g = texture(uNoise, vP * 1.7 + vK.xz * .9).r; a *= mix(1., .86 + .28 * g, cloth); 
   // skin and thin cloth pick up a soft rim where the surface turns away
@@ -67,7 +68,9 @@ export function load(kind, base = "data/") {
 const CUT = { road: [.2, .3, .72, .575, .06, 9, 1, 1], mtb: [.44, .43, .72, .575, .02, 9, 0, 0], ski: [.52, .8, .8, .62, -.02, 9, 0, -1], board: [.52, .8, .8, .62, -.06, 9, 1, 0] };
 export class Body {
   constructor(data, look = {}) {
-    const k = data.kind, c = CUT[k], L = { top: 0x1f5f8f, trim: 0x16181c, band: 0xece3cf, legs: 0x16181c, skin: 0xd8a688, hair: 0x2a1c12, glove: 0x17191c, shoe: 0x24272c, sock: 0xf2f0ea, line: 0xb0262a, stripe: [.34, .045], shape: 0, ...look }, uni = { uB: { value: Array.from({ length: N }, () => new T.Matrix4()) }, uShape: { value: L.shape }, uFirst: { value: 0 }, uCut: { value: new T.Vector4(...c.slice(0, 4)) }, uCut2: { value: new T.Vector4(...c.slice(4)) }, uStripe: { value: new T.Vector2(...L.stripe) } };
+    const k = data.kind, c = CUT[k], L = { top: 0x1f5f8f, trim: 0x16181c, band: 0xece3cf, legs: 0x16181c, skin: 0xd8a688, hair: 0x2a1c12, glove: 0x17191c, shoe: 0x24272c, sock: 0xf2f0ea, line: 0xb0262a, stripe: [.34, .045], shape: 0, rings: [], sleeve: c[0], ...look }, uni = { uB: { value: Array.from({ length: N }, () => new T.Matrix4()) }, uShape: { value: L.shape }, uFirst: { value: 0 }, uCut: { value: new T.Vector4(L.sleeve, ...c.slice(1, 4)) }, uCut2: { value: new T.Vector4(...c.slice(4)) }, uStripe: { value: new T.Vector2(...L.stripe) } }, R = Array.from({ length: 5 }, (_, i) => L.rings[i] || [9, 9, 0]);
+    // rings: up to five bands around the arms, each [from, to, colour] in metres from the shoulder; sleeve: where the sleeves end
+    uni.uRing = { value: R.map(([a, b]) => new T.Vector2(a, b)) }; uni.uRingC = { value: R.map((q) => lin(q[2])) };
     for (const [u, n] of [["uTop", "top"], ["uTrim", "trim"], ["uBand", "band"], ["uLeg", "legs"], ["uSkin", "skin"], ["uHair", "hair"], ["uGlove", "glove"], ["uShoe", "shoe"], ["uSock", "sock"], ["uLine", "line"]]) uni[u] = { value: lin(L[n]) }; if (L.print) uni.uPrint = { value: L.print };
     this.uni = uni; this.data = data; this.kind = k; this.B = uni.uB.value; this.mesh = new T.Mesh(data.geo, mat(VS, FS(!!L.print), uni, { side: T.DoubleSide })); this.mesh.matrixAutoUpdate = false; this.mesh.frustumCulled = false; scene.add(cast(this.mesh, depthMat(DVS, uni))); this.mesh.twin.frustumCulled = false; this.show(false);
   }
