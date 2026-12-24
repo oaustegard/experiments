@@ -8,7 +8,7 @@ The port is faithful. With the original weights, the JavaScript wrote the same m
 
 On 480 pages of Omni Parse Bench, a public test of turning pages into text, tables and layout, those weights score 66.2 out of 100. <!-- @evidence[[results/scores.json#overall.browser_int8]] --> Datalab's Indra, which [another page here](../indra-browser/web/) runs, scores 69.5 on the same pages. <!-- @evidence[[results/scores.json#overall.indra]] --> The 66.2 was measured in Python, not in a browser. Pleias-OCR was weaker on tables. It looked stronger on formulas and handwriting and weaker on multilingual pages, in categories picked after seeing the scores.
 
-**NOT MEASURED YET: speed on a real GPU.** The page has only run on a software GPU, so speed and phone support are unknown. It joins the site's index after that test.
+**NOT MEASURED YET: speed on a real GPU.** The page has only run on a software GPU, so speed and phone support are unknown. The page is [live](https://experiments.austegard.com/pleias-ocr/web/).
 
 ## Findings
 

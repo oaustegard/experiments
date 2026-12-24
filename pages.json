@@ -2,6 +2,13 @@
   "_doc": "Pages published to https://experiments.austegard.com/ (the site's Experiments page; austegard.com has no other list of them) by .github/workflows/pages.yml. Opt-in: an experiment's HTML is served only when listed here. `path` is a file or a directory (a directory ships its web files: html, js, css, json, images, fonts, wasm, bin). `url` instead links a page hosted elsewhere. Built by _lib/pages_site.py, which fails on a missing path. Every experiment `web` directory with an HTML file is either listed here or named under `unlisted` with the reason it is not a page for readers; the build warns about the rest and test_every_web_dir_is_listed fails. `added` (YYYY-MM-DD, the day the page first shipped) orders the page newest first.",
   "pages": [
     {
+      "title": "Page to markdown in your browser: an unofficial Pleias-OCR port",
+      "experiment": "pleias-ocr",
+      "added": "2026-12-24",
+      "path": "pleias-ocr/web",
+      "blurb": "A scan, photo or PDF page turned into markdown on your own device, with headings, tables and formulas. An unofficial WebGPU port of PleIAs' Pleias-OCR (MIT). In our benchmark sample it looked stronger than Indra on formulas and handwriting, and weaker on tables and multilingual pages. New, and not yet tested on phones. 9.7 MB first download; needs WebGPU"
+    },
+    {
       "title": "Montgomery County and Washington: walk, fly and ride",
       "experiment": "moco",
       "added": "2026-12-23",
@@ -793,7 +800,6 @@
     }
   ],
   "unlisted": {
-    "pleias-ocr/web": "Pleias-OCR in the browser: built, waiting for its test on a real GPU before it is listed",
     "eg2-layer-student/web": "smoke.html: run by run/smoke_web.py to check the shipped ONNX student in onnxruntime-web against CPU, not a page for readers",
     "eg2-vocab-codebook/web": "check.html: parity of the WGSL engine's rhq token table against the NumPy reference; the engine ships in eg2-wgsl-engine's page",
     "leaf-wasm/web": "benchmark and parity harness for leaf-ir on WASM and WebGPU; the engine ships in Three Query Embedders (ettin-native)",
