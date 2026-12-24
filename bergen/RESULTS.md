@@ -5,7 +5,7 @@ It covers the city with the seven mountains around it, Åsane, and the whole mun
 opens in the weather that MET Norway, the national weather service, gives for the hour at Flatøy, an island 15 km north of the city.
 W, A, S and D move, E and Q go up and down, dragging looks around, and F switches between walking and flying. A touch screen gets an
 on-screen stick. G starts a bike ride, or skiing when the page shows winter, and the Bike menu sets which bike it is. The mountain bike goes anywhere and starts on the spot. The road bike stays on the roads and starts on the nearest one; if there is none within 1.5 km, the page asks the visitor to move closer to one. The menus at the bottom offer six guided tours, four bus trips, eight other rides on vehicles and boats, two race courses from the 2017 cycling world championships, three laid-out runs down a mountain, 65 hilltops to start from on skis or a mountain bike, thirty viewpoints, five speeds of movement, and a choice of hour,
-season and weather. A tour flies from sight to sight and shows a short text at each; the visitor can go back or ahead, stay, or leave at any point.
+season and weather. Near Flatøy the visitor can also choose a year: 1931, 1947, 1984, 1996 or today. A tour flies from sight to sight and shows a short text at each; the visitor can go back or ahead, stay, or leave at any point.
 Leafy trees turn in autumn and are bare in winter. The address bar always describes the current view, so a copied link opens on
 the same scene; its parameters are listed in the [README](../README.md#bergen--bergen-and-alver-from-open-survey-data-to-walk-and-fly-through).
 The page needs a browser with WebGL 2. The page's code and data are in the [`oaustegard.github.io`](https://github.com/oaustegard/oaustegard.github.io/tree/main/fun-and-games/bergen) repository.
@@ -29,6 +29,7 @@ with these things in it:
 - skiing anywhere in winter and, in the other seasons, cycling anywhere on a mountain bike or along the roads on a road bike
 - a flight to the start of a ski or mountain bike run on any named top, including the seven mountains of Bergen
 - the courses of the 2017 UCI Road World Championships in Bergen, road race and time trial, with a small bunch of riders and spectators waving Norwegian flags
+- Flatøy as it was in earlier years
 
 ![Vågen with Statsraad Lehmkuhl and Bryggen](results/gallery/vagen.jpg) ![Bryggen from the quay](results/gallery/bryggen.jpg) ![Alversundbrua](results/gallery/alversundbrua.jpg) ![The railway yard](results/gallery/railway-yard.jpg) ![The bus to Flatøy](results/gallery/bus-to-flatoy.jpg) ![A Telemark turn on Ulriken](results/gallery/telemark-ulriken.jpg) ![On a snowboard down Fløyen](results/gallery/snowboard-floyen.jpg) ![Set down on Ulriken by helicopter](results/gallery/ulriken-by-helicopter.jpg) ![On a mountain bike down Håøy](results/gallery/mountain-bike-haoy.jpg) ![On a road bike towards Nordhordlandsbrua](results/gallery/road-bike-nordhordlandsbrua.jpg) ![Up Landåslien in the 2017 road race](results/gallery/worlds-2017-salmon-hill.jpg) ![The first bends towards Fløyen in the 2017 time trial](results/gallery/worlds-2017-time-trial.jpg) ![Snow at Manger](results/gallery/snow-at-manger.jpg) ![Mongstad](results/gallery/mongstad.jpg) ![Fløibanen, half way](results/gallery/floibanen.jpg) ![On board a funicular car](results/gallery/on-board.jpg) ![Ulriksbanen](results/gallery/ulriksbanen.jpg) ![Vågen on a December afternoon](results/gallery/winter-dusk.jpg) ![Nordhordlandsbrua](results/gallery/nordhordlandsbrua.jpg) ![The top of Håøy](results/gallery/haoytoppen.jpg) ![The Sailors' Monument on Torgallmenningen](results/gallery/sailors-monument.jpg) ![Autumn by Lille Lungegårdsvann](results/gallery/autumn.jpg) ![The Christmas tree on Torgallmenningen](results/gallery/christmas-tree.jpg)
 
@@ -104,9 +105,30 @@ square around Flatøy.
    It then rode the road bike through all 31 of them that are for cars and the mountain bike through 12 of the others, and got through 42 of the 43. <!-- @evidence[[results/low_checks.json#ride.through]] --> At the one that failed it steered into the water beside the exit.
 15. The public roads have 16 places where the road rises or dips more than 1 m from the straight line between points 5 m before and 5 m after. <!-- @evidence[[results/bumps.json#now.public.over_1_m]] --> Six of them are not real: there the E39 crosses other roads on bridges at Flatøy, and the measurement mixes up the bridge and the road below.
    Private drives and other service roads have 215 such places. <!-- @evidence[[results/bumps.json#now.service.over_1_m]] -->
-16. In a test browser with a phone's settings, the largest amount of memory the page takes on a bus trip is between 758 and 915 MB, depending on the trip. <!-- @evidence[[results/memory.json#bus-austmarka]] --> <!-- @evidence[[results/memory.json#bus-adland]] -->
+16. The visitor can see the detailed square around Flatøy as it was in 1931, 1947, 1984 and 1996. Old maps, the building register and aerial photographs show for nearly every house which of those years it stood in.
+   The open building register gives no building years. It does mark the buildings that existed when it was set up, around 1983, and the serial numbers it has given to new buildings since then rise with time. Aerial photographs of 21 June 1996 show how far the numbers had come by that day.
+   Of the 1,321 buildings in the square today, 720 stood in 1984, 258 were built between then and June 1996, and 343 later. <!-- @evidence[[results/past.json#classes.0]] --> <!-- @evidence[[results/past.json#classes.1]] --> <!-- @evidence[[results/past.json#classes.2]] -->
+   On the island of Flatøy alone it is 242, 66 and 110. <!-- @evidence[[results/past.json#island.0]] --> <!-- @evidence[[results/past.json#island.1]] --> <!-- @evidence[[results/past.json#island.2]] -->
+
+   For 1931 and 1947 the source is a map that shows houses one by one, and SEFRAK, the national register of old buildings. The page keeps the buildings of today that stood then and adds plain ones for those that are gone:
+
+   | | 1931 | 1947 |
+   |---|---|---|
+   | Buildings of today that stood | 47 <!-- @evidence[[results/past.json#years.1931.standing]] --> | 62 <!-- @evidence[[results/past.json#years.1947.standing]] --> |
+   | Houses on the map that are gone | 19 | 36 |
+   | Buildings in SEFRAK that are gone | 9 | 9 |
+   | Buildings of the seaplane station | 4 | 5 |
+   | Barns added by guess, at farms where no source shows one | 8 | 7 |
+   | All added buildings | 40 <!-- @evidence[[results/past.json#years.1931.put_back]] --> | 57 <!-- @evidence[[results/past.json#years.1947.put_back]] --> |
+
+   The navy built the seaplane station on the west shore of Flatøy around the end of the First World War.
+
+   ![The same view of Flatøy in 1931, 1947, 1984, 1996 and today](results/gallery/flatoy-years.jpg)
+
+   Each year is a download of 485 to 789 kB, on top of the 6.9 MB for Flatøy today. <!-- @evidence[[results/past.json#years.1931.kb]] --> <!-- @evidence[[results/past.json#years.1984.kb]] -->
+17. In a test browser with a phone's settings, the largest amount of memory the page takes on a bus trip is between 758 and 915 MB, depending on the trip. <!-- @evidence[[results/memory.json#bus-austmarka]] --> <!-- @evidence[[results/memory.json#bus-adland]] -->
    An empty page takes about 100 MB there. A real phone closed the page when it took about 1,450 MB by this measure. Whether one keeps it open at 915 MB has not been tested.
-17. The opening view is a 23.1 MB download. <!-- @evidence[[results/motion.json#first_view.mb]] -->
+18. The opening view is a 23.1 MB download. <!-- @evidence[[results/motion.json#first_view.mb]] -->
    Flatøy is another 6.9 MB, <!-- @evidence[[results/build_region.json#flatoy_data_mb]] -->
    and a 2 km square elsewhere is 137 kB at the median and 772 kB at most. <!-- @evidence[[results/build_region.json#cell_kb.median]] --> <!-- @evidence[[results/build_region.json#cell_kb.largest]] -->
    At 960 × 540 pixels a frame in central Bergen takes 8 to 10 million triangles in about 800 to 1,000 draw calls, and one in Alver 1 to 5 million in 100 to 500, including the extra passes that draw the
@@ -122,6 +144,7 @@ These parts are not based on any measurement:
 - Nearly every wall and roof colour away from central Bergen. The exceptions are the 145 buildings at Flatøy in finding 2 and the few that have a colour on the map.
 - The colours of the containers, wagons and coaches, and the train that comes and goes, with its timetable.
 - The bus trips' timing. At the speed setting 1× the bus drives at the speed limit, slows for bends and stops only at terminals. A trip starts at 4×.
+- In the earlier years of Flatøy (finding 16): the look of the buildings that are gone, which can also be 10 to 20 m from their real place, the barns added by guess, the shapes of the hangars, the rowing boats, and the ground where the main road and the quays are now.
 - The insides of the funicular cars, the cable car and the buses, and the hall of the lower funicular station. The real funicular
   cars have a stepped floor, large windows and a glass roof, and so do these. The seats, colours and fittings are made up.
 - The groomed runs on Ulriken and Fløyen, which are not copied from real ones. A program chose where they go, using the survey and the map. The snow, the ramps for jumping, the grip and the glide are made up too, and so are the skier, the snowboarder, the cyclists and the helicopter.
@@ -175,8 +198,9 @@ downloaded extract of OpenStreetMap. The scripts run in this order, once for eac
 14. `uci.py`, without `AREA`
 15. `mend.py`
 16. `wideroe.py`, with `AREA=flatoy`
+17. `past.py`, then `past_sources.py`, with `AREA=flatoy`
 
-`low.py` finds the underpasses. `mend.py` finds the places in the two detailed squares where the drawn ground leaves the level of a road, and makes the ground there again. Steps 13, 15 and 16 change the files of the centre and Flatøy, so run them again when either is rebuilt.
+`low.py` finds the underpasses. `mend.py` finds the places in the two detailed squares where the drawn ground leaves the level of a road, and makes the ground there again. Steps 13, 15 and 16 change the files of the centre and Flatøy, so run them again when either is rebuilt. Step 17 makes the earlier years of Flatøy from the finished files, so run it last, and again after every change to the Flatøy files.
 
 When only the roads or the underpasses have changed, `cells.py anew` makes the ground of the squares again
 and leaves everything else in them as it is, and `extras.py roads` and `buses.py level` set the cars and buses on the new heights. `mend.py` does all of this for the two detailed squares.
@@ -209,6 +233,12 @@ The text at the top of each of these scripts says what it does and what its argu
   get a colour from the map where it has one. The others get a common house colour drawn at random. Close to the centre, some have a colour from the photograph taken from Fløyen.
   For the 145 buildings of finding 2, `wideroe.py` takes the colours from [aerial photographs of 1996](https://www.nb.no/items/URN:NBN:no-nb_digifoto_AE0100049716_1376) by Fjellanger Widerøe, which it downloads from the National Library of Norway. Each photograph's camera was fitted to the survey, as for the one from Fløyen. A point on a sunlit wall and one on the roof of each building were then picked by eye. The points and the photographs' file numbers are in `pipeline/wideroe.json`.
   The colours are corrected so that the 40 white walls in the photographs come out white. <!-- @evidence[[results/flatoy_colours.json#white_walls]] --> Roofs are also darkened and made less pale by an amount chosen by eye, until the page looked like the photographs. Buildings that are outside the photographs, hidden in them, or newer than they are keep the colour they had.
+- **Earlier years.** `pipeline/past.json` is a table, partly made by program and then checked and corrected by eye, of what stood in each year of finding 16. `past.py` turns it into the changes that the page makes to today's Flatøy: which buildings to leave out and which to add, and that year's ground, roads, woods, bridges and boats.
+  - *1984 and 1996.* `past_sources.py` finds each building in the register and dates it by its serial number. The highest number seen in the photographs of June 1996 is about 12,501,000, and buildings with numbers from 19 million on are missing from them. That gives the same answer as the table for 1,296 of the 1,309 buildings in the register. <!-- @evidence[[results/past.json#rule_agrees]] --> The table goes by the photographs and the map of 1984 for the other 13. <!-- @evidence[[results/past.json#rule_differs]] -->
+  - *1931 and 1947.* The map is a 1:25,000 sheet surveyed from 1926 to 1931, with a revision from 1947, in Kartverket's [collection of historical maps](https://www.kartverket.no/om-kartverket/historie/historiske-kart). Laid over today's map, its shoreline is off by 2.8 m at the median. A house on it was taken to be the nearest dwelling from before 1983 within 26 m, or one that is gone if there is none.
+  - *Roads, woods and ground.* For 1931 and 1947 the roads and woods come from the same map. For 1984 the main road and the woods come from a 1:50,000 map that was checked in the field that year. The other roads of 1984, and all roads of 1996, are those of today that lead to a house that stood, and the woods of 1996 are today's. Under the later main road and quays the old ground is a smooth surface stretched between the ground on both sides. The building dates of the road underpasses are not known, so those that fit the roads of 1984 are in that year too.
+  - *Around the square.* In 22 of the neighbouring squares of 2 km the houses follow the year too, <!-- @evidence[[results/past.json#squares_around]] --> while the roads, ground and trees there are always today's.
+  - *Rides.* A ride that starts where the visitor stands stays in the chosen year. Every other ride, every tour, and places that were built later, such as Nordhordlandsbrua, take the visitor back to today.
 - **Landmarks.** These are modelled one by one in `js/landmarks.js` and `js/bridges.js`: Rosenkrantz Tower, Håkonshallen,
   Mariakirken, the cathedral, Korskirken, Nykirken, Johanneskirken, Kjøttbasaren, six statues and monuments, the fish market stalls,
   the three bridges at Flatøy, and Alversundbrua. Plans, wall lines and heights come from the survey where it shows them. Windows, spires, carvings and
@@ -245,7 +275,7 @@ The text at the top of each of these scripts says what it does and what its argu
   mirrored view of the city for the harbour's reflections.
 - **Checks.** `pipeline/check_motion.js` steps the clock and measures clearances, and `pipeline/check_walk.js` walks into a house
   front, a quay edge and a lake shore, where the walker should stop. `pipeline/check_lamps.js` counts the lamps and confirms that none stands in a roadway. `pipeline/check_roads.js` drives the four bus trips, looks for trees and lamps in the lane,
-  and measures how far the wheels are from the drawn road. `pipeline/check_runs.js` sends the program of finding 10 down every laid-out run on skis and a snowboard, and down Håøy also on the mountain bike, measures what stands on or over each run, and tries the start on every top. `pipeline/check_road_bike.js` does the rides of finding 12, `pipeline/check_race.js` those of finding 13, and `pipeline/check_underpasses.js` rides through and over the three underpasses at Flatøy that `underpass.py` opens. `pipeline/check_low.js` and `pipeline/check_low_ride.js` do the walks and rides of finding 14, and `pipeline/bumps.py` measures the humps of finding 15. To use one of these scripts,
+  and measures how far the wheels are from the drawn road. `pipeline/check_runs.js` sends the program of finding 10 down every laid-out run on skis and a snowboard, and down Håøy also on the mountain bike, measures what stands on or over each run, and tries the start on every top. `pipeline/check_road_bike.js` does the rides of finding 12, `pipeline/check_race.js` those of finding 13, `pipeline/check_years.js` checks that every year of finding 16 loads, that trees and riders stand on the ground, and that rides and places from later years show Flatøy of today again, and `pipeline/check_underpasses.js` rides through and over the three underpasses at Flatøy that `underpass.py` opens. `pipeline/check_low.js` and `pipeline/check_low_ride.js` do the walks and rides of finding 14, and `pipeline/bumps.py` measures the humps of finding 15. To use one of these scripts,
   paste it into the page's browser console between `await (async () => {` and `})()`. Screenshots of every viewpoint, ride
   and tour stop were looked at, along with the four seasons, rain and night.
 
@@ -270,3 +300,4 @@ Sources and licences are in [`data/LICENSE.md`](https://github.com/oaustegard/oa
 - 2026-12-23: smoothed the roads. Humps came from ground points too far from the road's edge where map squares meet, from drives that were never levelled, and from roads that were left as surveyed because some part of them ran off the map. Opened 140 more underpasses, set the
   cars and buses on the new heights, and freed the road bike when it gets wedged beside a road. The first version published that day counted a spot of about 2 by 2 m at 171 of the 286 mouths as sea. `pipeline/check_low_ground.js` finds such spots, and none are left.
 - 2026-12-24: gave 145 buildings at Flatøy the colours they have in aerial photographs from 1996.
+- 2026-12-24: added Flatøy in 1931, 1947, 1984 and 1996.
