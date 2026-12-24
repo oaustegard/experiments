@@ -6,7 +6,8 @@ YEARb.webp (the two ground pictures), YEARm.jpg (colour from above), and data/fl
 Known limits: a lost house has the plain shape of its kind at the place of its map symbol, so it can be 10 to 20 m off; the ground under the later main road is a smooth surface between
 the two sides of the road; the look of each house is today's."""
 import math, json, sys
-import cv2, numpy as np, pickle, shapely
+import cv2, numpy as np, pickle, shapely, shapely.ops
+from scipy.sparse.csgraph import dijkstra
 from scipy import ndimage as ni, sparse
 from scipy.sparse.linalg import spsolve
 from scipy.spatial import cKDTree
@@ -119,6 +120,28 @@ def network(houses):
     return [g for t, g in enumerate(seg) if t in used], [g for t, g in enumerate(seg) if t not in used]
 def sdf(m, clip=5.3, s=1):
     k = clip; m = m.astype("u1"); d = np.minimum(cv2.distanceTransform(m, cv2.DIST_L2, 5) - .5 * m, k) - np.minimum(cv2.distanceTransform(1 - m, cv2.DIST_L2, 5) - .5 * (1 - m), k); return np.clip(128 + d * 24, 0, 255).astype("u1")
+def farm_roads(y, lines, paths, keep):
+    """Gravel roads to the farms, which the maps of 1931 and 1947 leave out: the lane past the barn at Østergården, footpaths of the map that end at a farm, and for other farms the easiest way over the ground to the nearest road."""
+    farms = [Point(q[1], q[2]) for q in T["symbols"][str(y)] if q[0] == "farm" and q[2] > 15000 and q[1] < -1800]; wide = [g for g in paths if any(g.distance(p) < 32 and LINES_END(g, p) for p in farms)]; paths = [g for g in paths if g not in wide]
+    for g in [LineString(smooth(T["roads1984"][-1], 3.))] + wide:      # each end that stops just short of a road is led on to it
+        q = [*g.coords]; ends = [shapely.ops.nearest_points(shapely.union_all(lines), Point(e))[0] for e in (q[0], q[-1])]; near = [2 < e.distance(Point(k)) < 32 for e, k in zip(ends, (q[0], q[-1]))]; lines = lines + [LineString([ends[0].coords[0]] * near[0] + q + [ends[1].coords[0]] * near[1])]
+    h = ni.gaussian_filter(Z.astype("f8"), 1.5); gy, gx = np.gradient(h, 2.); cost = 1 + (np.hypot(gx, gy) * 9) ** 2
+    small = lambda m: cv2.resize(m.astype("f4"), (1600, 1600), interpolation=cv2.INTER_AREA) > .3; cost[small(~LAND)] = 1e4; cost[small(raster([g.buffer(3) for g in keep] + [Point(q[1], q[2]).buffer(8) for q in T["lost"].get(str(y), [])]))] += 200; cell = lambda p: (int((Y1 - p.y) / 2), int((p.x - X0) / 2))
+    for p in sorted(farms, key=lambda p: min(g.distance(p) for g in lines)):
+        if min(g.distance(p) for g in lines) < 24: continue
+        a, b = cell(p); r0, c0 = max(a - 200, 0), max(b - 200, 0); k = cost[r0:r0 + 400, c0:c0 + 400]; n, m = k.shape; at = np.arange(n * m).reshape(n, m); goal = small(raster([g.buffer(2) for g in lines]))[r0:r0 + 400, c0:c0 + 400]; e = []
+        for u, v, d in ((np.s_[:, :-1], np.s_[:, 1:], 1), (np.s_[:-1], np.s_[1:], 1), (np.s_[:-1, :-1], np.s_[1:, 1:], 2 ** .5), (np.s_[:-1, 1:], np.s_[1:, :-1], 2 ** .5)): e.append((at[u].ravel(), at[v].ravel(), ((k[u] + k[v]) / 2 * d).ravel()))
+        u, v, d = (np.concatenate(c) for c in zip(*e)); far, prev = dijkstra(sparse.csr_matrix((d, (u, v)), (n * m, n * m)), directed=False, indices=at[a - r0, b - c0], return_predecessors=True); t = int(np.where(goal.ravel(), far, np.inf).argmin()); q = [t]
+        while prev[q[-1]] >= 0: q.append(int(prev[q[-1]]))
+        q = np.array([divmod(t, m) for t in q[::-1]]) + [r0, c0]
+        q = np.column_stack([X0 + q[:, 1] * 2 + 1, Y1 - q[:, 0] * 2 - 1]).astype(float); q = np.column_stack([ni.gaussian_filter1d(q[:, k], 4, mode="nearest") for k in (0, 1)]); g = LineString(q); g = shapely.ops.substring(g, min(9, g.length / 3), g.length)
+        print("   road to the farm at", round(p.x), round(p.y), round(g.length), "m"); lines.append(g)
+    return lines, paths
+
+
+LINES_END = lambda g, p: min(Point(g.coords[0]).distance(p), Point(g.coords[-1]).distance(p)) < 32
+
+
 def drawn(lines, half):
     """Distance field of roads drawn as lines, exact at the 1 m grid: 128 at the edge, 24 levels a metre."""
     m = np.zeros((N * 2, N * 2), "u1"); [cv2.polylines(m, [np.round(px(np.array(g.coords)) * 2 * 16 - 8).astype(int)], False, 1, 1, shift=4) for g in lines]; d = cv2.resize(cv2.distanceTransform(1 - m, cv2.DIST_L2, 5), (N, N), interpolation=cv2.INTER_AREA) / 2; return np.clip(128 + (half - d) * 24, 0, 255).astype("u1")
@@ -128,7 +151,7 @@ def year(y):
     keep = [FEET[i] for i in np.nonzero(stand)[0]]; gone = [FEET[i] for i in np.nonzero(~stand)[0]]
     # -- roads: today's list for the cars, and what they need on the ground --
     R = S["roads"]; cut = lambda p, f: [q for q in p if f(q)]
-    if old: roads, lines = [], [LineString(smooth(p)) for k in ("roads1931",) + (("roads1947",) if y == 1947 else ()) for p in T[k]]; paths = [LineString(smooth(p)) for p in T["paths"]]
+    if old: roads, lines = [], [LineString(smooth(p)) for k in ("roads1931",) + (("roads1947",) if y == 1947 else ()) for p in T[k]]; paths = [LineString(smooth(p)) for p in T["paths"]]; lines, paths = farm_roads(y, lines, paths, keep)
     elif y == 1984:         # one main road from bridge to bridge, west of the later junction at Krossneset
         a, b = (np.array(R[k]["p"])[:, :2] for k in (12, 13)); g = LineString(b); b = np.array([g.interpolate(g.project(Point(q))).coords[0] for q in a]); mid = (a + b) / 2; mid = mid[(np.hypot(*(a - b).T) < 16) & (mid[:, 1] > 15652)][::-1]; tail = np.array(R[13]["p"])[:, :2]; mid = np.vstack([mid, tail[(tail[:, 0] > mid[-1, 0] + 12) & (tail[:, 1] > 16300)]])
         lines = [LineString(smooth(p, 3.)) for p in T["roads1984"]]; q = np.vstack([np.array(R[0]["p"])[:1, :2], [(-2735, 15349), (-2716, 15392)], np.array(lines[0].coords), mid]); g = LineString(q); q = np.array([g.interpolate(s).coords[0] for s in np.arange(0, g.length, 4)]); q = np.column_stack([ni.gaussian_filter1d(q[:, k], 2.5, mode="nearest") for k in (0, 1)]); main84 = LineString(q); paths = []
@@ -154,7 +177,7 @@ def year(y):
         t = np.clip((8 - shapely.distance(g, p)) / 4.5, 0, 1) * zs[r, c]; z = z.copy(); z[r, c] += (np.interp(shapely.line_locate_point(g, p), u, h) - z[r, c]) * t
     # the lane past the barn at Østergården is cut into the hillside; js/barn.js draws the rock and the wall that hold the slope, 10.75 m from the middle of the barn
     gx, gy = np.meshgrid(X0 + np.arange(1600) * 2 + 1 + 2012.6, Y1 - np.arange(1600) * 2 - 1 - 15852.4); u, v = gx * math.cos(.843) + gy * math.sin(.843), gy * math.cos(.843) - gx * math.sin(.843); q = np.arange(-14, 17); lane = np.interp(v, q, ni.gaussian_filter1d(height(Z, -2012.6 - 8.7 * math.cos(.843) - q * math.sin(.843), 15852.4 - 8.7 * math.sin(.843) + q * math.cos(.843)), 1.5, mode="nearest"))
-    cut_ = ((u > -13.4) & (u < -7.5)) * np.clip((13.5 - np.abs(v - 1)) / 2.5, 0, 1); z = np.where(cut_ > 0, z + np.minimum(lane - z, 0) * cut_, z); zs = zs | (cut_ > 0)
+    cut_ = ((u > -13.4) & (u < -7.5)) * np.clip((11.5 - np.abs(v - 1)) / 1.5, 0, 1); z = np.where(cut_ > 0, z + np.minimum(lane - z, 0) * cut_, z); zs = zs | (cut_ > 0)
     r, c = np.nonzero(ni.binary_dilation(zs, iterations=1)) if zs.any() else ([], []); print(y, "standing", int(stand.sum()), "ground changed", round(zs.sum() * 4 / 1e4, 1), "ha, by", np.percentile(np.abs(z - Z)[zs | (Z0 != Z)], [50, 90, 100]).round(1) if zs.any() else "", "m; new sea", int(ss.sum() * 4), "m2")
     L = [q if len(q) > 7 else q for q in T["lost"].get(str(y), [])] + (T["station"] + (T["station1947"] if y == 1947 else []) if old else []); new = place(L, z, lines, keep) if L else []
     # -- walls that stop a walker --
@@ -167,7 +190,7 @@ def year(y):
     else:       # a yard, a drive or a side road belongs to the building nearest to it
         main = raster([LineString(np.array(q["p"])[:, :2]).buffer(13 if q["fast"] else 7) for q in roads + ([R[12], R[13]] if y == 1984 else [])] + [MAIN.buffer(7)]); yes, no = network(keep); yes, no = raster([g.buffer(5.5) for g in yes]), raster([g.buffer(5.5) for g in no]); lost = ((dg < dk) & (dg < 70) | no) & ~yes & ~main | zone; lost = cv2.morphologyEx(lost.astype("u1"), cv2.MORPH_OPEN, E(3)) > 0; soft = np.where(lost, 0, 255).astype("u1"); a_car, a_paved, a_sett = np.minimum(car, soft), np.minimum(paved, soft), np.minimum(sett, soft)
         grown = np.where(lost & land, 255 - np.maximum(a_car, 0), 0).astype("u1"); a_green = np.maximum(green, np.where(lost & (np.maximum(car, paved) > 100) | lost & (green > 100) | lost & zone, grown, 0)); K = raster([shapely.Polygon(T[k]) for k in ("cleared1984", "moved1984")]) if y == 1984 else None
-        if y == 1984: road = np.maximum.reduce([drawn([main84], 4.2), drawn(lines[1:-1], 2.4), drawn(lines[-1:], 1.5)]); road[~(K | raster([main84.buffer(9), *[g.buffer(6) for g in lines[1:]]]))] = 0; a_car, a_paved, a_sett = np.maximum(np.where(K, 0, a_car), road), np.where(K, 0, a_paved).astype("u1"), np.where(K, 0, a_sett).astype("u1"); a_green = np.where(K & land, 255 - road, np.minimum(a_green, 255 - road)).astype("u1"); lost |= K; bare |= raster([shapely.Polygon(T["bare1984"])])
+        if y == 1984: road = np.maximum.reduce([drawn([main84], 4.2), drawn(lines[1:-1], 2.4)]); road[~(K | raster([main84.buffer(9), *[g.buffer(6) for g in lines[1:]]]))] = 0; a_car, a_paved, a_sett = np.maximum(np.where(K, 0, a_car), road), np.where(K, 0, a_paved).astype("u1"), np.where(K, 0, a_sett).astype("u1"); a_green = np.where(K & land, 255 - road, np.minimum(a_green, 255 - road)).astype("u1"); lane = drawn(lines[-1:], 1.6); a_green = np.minimum(a_green, 255 - lane); lost |= K; bare |= raster([shapely.Polygon(T["bare1984"])])
         a_wood = np.where(lost, 0, wood).astype("u1") if y == 1996 else cv2.GaussianBlur(np.where((wood > 128) & w, 255, 0).astype("u1"), (0, 0), 1.2)
     far = (np.minimum(dk, dg) > 16) & ~zone & land; bl = lambda v: cv2.GaussianBlur(v.astype("f4"), (0, 0), 14); open_ = bl(np.where(far, ao, 0)) / np.maximum(bl(far), .02); open_ = np.where(bl(far) > .02, open_, 245); t = np.clip((14 - dg) / 6, 0, 1) * np.clip((dk - 2) / 8, 0, 1); t = np.maximum(t, cv2.GaussianBlur((zone * 1.).astype("f4"), (0, 0), 3)); a_ao = np.clip(ao * (1 - t) + open_ * t, 0, 255); a_ao = np.minimum(a_ao, 255 - 90 * np.exp(-np.minimum(near(SHAPES), 30) / 3.5)) if SHAPES else a_ao
     DST.mkdir(exist_ok=True); cv2.imwrite(str(DST / f"{y}a.webp"), np.dstack([a_green, a_paved, a_car]), [cv2.IMWRITE_WEBP_QUALITY, 88]); cv2.imwrite(str(DST / f"{y}b.webp"), np.dstack([a_ao.astype("u1"), a_wood, a_sett]), [cv2.IMWRITE_WEBP_QUALITY, 80])
@@ -186,6 +209,7 @@ def year(y):
     # -- trees: where the map has woods, and some around the houses --
     t = join(TR["t"], "<i2").reshape(6, -1) if TR["t"].shape[0] == 2 else TR["t"]; tx, ty = t[0] / 10 + TM["origin"][0], t[1] / 10 + TM["origin"][1]; rr = np.random.default_rng(5).random(len(tx)); wm = WOODS[..., 2 if old else 1] > 110; c, r = ((tx - MID[0]) / 4).astype(int), ((MID[3] - ty) / 4).astype(int); woody = wm[r.clip(0, 1874), c.clip(0, 1999)]; inn = (tx > X0) & (tx < CORE[2]) & (ty > CORE[1]) & (ty < Y1); ci, ri = (tx - X0).astype(int).clip(0, N - 1), (Y1 - ty).astype(int).clip(0, N - 1)
     close = np.where(inn, dk[ri, ci], 1e3); wall = np.where(inn, solid[ri, ci], False); way = np.where(inn, a_car[ri, ci] > 118, False); trees = (woody | (close < 45) & (rr < (.22 if old else .7)) | (rr < (.012 if old else .25))) & ~way & ~wall & (close > 2.5) if y < 1996 else ~way
+    if y == 1984: trees &= ~(inn & raster([lines[-1].buffer(2.5)])[ri, ci])
     trees &= np.hypot(tx + 2016.6, ty - 15847.9) > 14    # none in the barn at Østergården or on its bridge
     sown = np.zeros((6, 0), "<i2")
     if y < 1996:    # woods on the map where hardly a tree stands today: trees like those in the other woods, about 7 m apart
