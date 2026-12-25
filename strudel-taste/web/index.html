@@ -887,7 +887,7 @@ function rewriteFromNextBar(){
 
 // ================================================================ transport
 async function power(){
-  if (running){ running = false; try { ST.hush(); } catch (e){} clearInterval(timer); sleepEnd = null; windingDown = false; fade = 1; applyGain();
+  if (running){ running = false; try { ST.hush(); } catch (e){} clearInterval(timer); sleepEnd = null; windingDown = false; fade = 1; applyGain(); wakeEnergy();
     $("power").setAttribute("aria-pressed", "false"); $("led").classList.remove("on"); $("l-next").textContent = "Off air. Press POWER to tune in."; return; }
   $("power").setAttribute("aria-pressed", "true"); status("Loading Strudel and the sample banks from GitHub…");
   const slow = setTimeout(() => { if (!repl) status("Still starting: the audio engine or the sample banks are slow to load. It will begin once they arrive."); }, 12000);
@@ -942,18 +942,20 @@ function updateNext(){
 function status(t, err){ const s = $("status"); s.textContent = t; s.style.color = err ? "#a3321f" : "var(--engrave-soft)"; }
 
 // ================================================================ volume and sleep timer
-let volume = .8, fade = 1, sleepEnd = null, windingDown = false;
+let volume = .8, fade = 1, sleepEnd = null, windingDown = false, awakeEnergy = null;
 try { const v = parseFloat(localStorage.getItem("strudel-fm-volume")); if (v >= 0 && v <= 1) volume = v; } catch (e){}
 function applyGain(){
   const g = window.__fmMasterFor && repl ? window.__fmMasterFor(ST.getAudioContext()) : null; if (!g) return;
   const t = g.context.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(volume * volume * fade, t, .08);
 }
-function startSleep(){ sleepEnd = running && station.sleepMin ? Date.now() + station.sleepMin * 60000 : null; windingDown = false; fade = 1; applyGain(); }
+// give back the energy the wind-down took, unless a button has set another since
+function wakeEnergy(){ if (awakeEnergy === null) return; station.energy = awakeEnergy; awakeEnergy = null; paintControls(); writeURL(); if (running) rewriteFromNextBar(); }
+function startSleep(){ wakeEnergy(); sleepEnd = running && station.sleepMin ? Date.now() + station.sleepMin * 60000 : null; windingDown = false; fade = 1; applyGain(); }
 // the last 30% (at most 10 min) winds the energy down; the last 20% (at most 4 min) fades out; then POWER goes off
 function sleepTick(){
   if (!sleepEnd){ if (fade !== 1){ fade = 1; applyGain(); } return; }
   const rem = sleepEnd - Date.now(), total = station.sleepMin * 60000;
-  if (!windingDown && rem <= Math.min(total * .3, 600000)){ windingDown = true; if (station.energy > -1){ station.energy = -1; paintControls(); writeURL(); rewriteFromNextBar(); } }
+  if (!windingDown && rem <= Math.min(total * .3, 600000)){ windingDown = true; if (station.energy > -1){ awakeEnergy = station.energy; station.energy = -1; paintControls(); writeURL(); rewriteFromNextBar(); } }
   const fadeLen = Math.min(total * .2, 240000), f = rem < fadeLen ? Math.max(0, rem / fadeLen) : 1;
   if (Math.abs(f - fade) > .004){ fade = f; applyGain(); }
   if (rem <= 0){ power(); status("Sleep timer finished. Good night."); }
@@ -980,7 +982,7 @@ STYLE_IDS.forEach((id, i) => { const b = document.createElement("button"); b.cla
 [["dark","Dark"],["deep","Deep"],["bright","Bright"]].forEach(([id, t]) => { const b = document.createElement("button"); b.className = "key"; b.dataset.id = id; b.textContent = t;
   b.onclick = () => { station.mood = id; station.key = newKey(id); paintControls(); writeURL(); if (running) rewriteFromNextBar(); }; $("mood").append(b); });
 [[-1,"Chill"],[0,"Flow"],[1,"Hype"]].forEach(([id, t]) => { const b = document.createElement("button"); b.className = "key"; b.dataset.id = id; b.textContent = t;
-  b.onclick = () => { station.energy = id; paintControls(); writeURL(); if (running) rewriteFromNextBar(); }; $("energy").append(b); });
+  b.onclick = () => { awakeEnergy = null; station.energy = id; paintControls(); writeURL(); if (running) rewriteFromNextBar(); }; $("energy").append(b); });
 [["drop","Build & drop"],["breakdown","Breakdown"],["modulate","New key"],["surprise","Surprise"]].forEach(([id, t]) => { const b = document.createElement("button"); b.className = "key"; b.textContent = t;
   b.onclick = () => { if (id === "surprise"){ setStyle(pick(STYLE_IDS.filter(s => s !== station.style && s !== "sleep"))); return; } station.pending = [id]; if (running) rewriteFromNextBar(); else updateNext(); }; $("acts").append(b); });
 { const b = document.createElement("button"); b.className = "key"; b.id = "cowbell"; b.title = "Walken mode: each press adds cowbell, the fourth takes it away";
