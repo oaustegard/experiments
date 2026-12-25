@@ -11,7 +11,7 @@ import { pageTextLayer, coverage, looseCer } from "./pdftext.js";
 // layout.js is a classic (UMD) script, loaded before this module; it sets window.TessLayout.
 const orderBoxes = (boxes) => window.TessLayout.orderBoxes(boxes);
 
-const BUILD = "2026-12-25-tess14"; // keep equal to build.json
+const BUILD = "2026-12-25-tess15"; // keep equal to build.json
 const TESS_CDN = (variant) => `https://cdn.jsdelivr.net/gh/tesseract-ocr/tessdata_${variant}@main/`;
 const ORDER_LABEL = { tess: "Tesseract's reading order", columns: "column bands" };
 const BOX_COLOR = "#2f5fd0";
@@ -59,6 +59,8 @@ let runs = 0;            // completed page readings in this load
 let busy = false;
 let reading = false;     // handle() has a file in hand, decoding and PDF opening included
 let waiting = null;      // the latest file picked while the page was occupied
+let newModel = false;    // the language or size was changed while the page was occupied
+let newOptions = false;  // likewise an option of the reading
 
 // ------------------------------------------------------------------ models
 
@@ -97,7 +99,7 @@ function describeModel(m) {
 
 async function switchModel() {
   if (!gpu || !langs) return;
-  if (busy) { status("Still reading; choose again in a moment.", ""); return; }
+  if (busy || reading) { newModel = true; status("Still reading; the new model is used next."); return; }
   const entry = entryFor($("lang").value);
   // Word lists help Google's models and cost the fine-tuned one 0.6 points (results/ft_eval.json): langs.json says which.
   $("dict").checked = entry.dict !== false;
@@ -246,7 +248,10 @@ async function openPdf(file) {
 // A timer, so that a caller still finishing (runPage inside switchModel or handle) is done before the next file starts.
 function readWaiting() {
   setTimeout(() => {
-    if (!waiting || busy || reading) return;
+    if (busy || reading) return;
+    if (newModel) { newModel = newOptions = false; switchModel(); return; } // rereads, and then comes back here
+    if (!waiting) { if (newOptions) { newOptions = false; rereadLast(); } return; }
+    newOptions = false; // a new file is read with the controls as they are
     const file = waiting;
     waiting = null;
     handle(file);
@@ -268,10 +273,14 @@ async function handle(file) {
   reading = true;
   try {
     if (isPdf) return await openPdf(file);
+    const open = { pdf, nav: $("pdfnav").hidden, modes: $("pdfmodes").hidden };
     pdf = null;
     $("pdfnav").hidden = true;
     $("pdfmodes").hidden = true;
-    const gray = await imageToGray(file);
+    const gray = await imageToGray(file).catch((e) => { // the open PDF's result stays, so do its controls
+      pdf = open.pdf; $("pdfnav").hidden = open.nav; $("pdfmodes").hidden = open.modes;
+      throw e;
+    });
     relay.log("image", { w: gray.w, h: gray.h, bytes: file.size, type: file.type });
     await runPage(gray, file.name);
   } catch (e) {
@@ -600,7 +609,7 @@ $("export").addEventListener("click", () => {
 
 // Changing the order or the clean-up rereads the page already open; Tesseract's layout is reused.
 function rereadLast() {
-  if (busy) { status("Still reading; choose again in a moment.", ""); return; }
+  if (busy || reading) { newOptions = true; status("Still reading; the change is applied next."); return; }
   if (last) runPage(last.gray, last.name, last.layer);
 }
 $("clean").addEventListener("change", rereadLast);

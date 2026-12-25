@@ -5,7 +5,7 @@ import { RecNet } from "./rec/engine.js";
 import { TextPipeline } from "./pipeline.js";
 import { OVER, planSlices, cutCanvas } from "../../page-slices/web/slices.js";
 
-const BUILD = "2026-12-25-alpha"; // keep equal to build.json
+const BUILD = "2026-12-25-beta"; // keep equal to build.json
 const $ = (id) => document.getElementById(id);
 const relay = (window.Relay || { start() { return this; }, log() {}, warn() {}, error() {} }).start({ page: "ppocr-pack", build: BUILD });
 $("build").textContent = BUILD;
@@ -193,7 +193,7 @@ async function main() {
     return;
   }
   $("sample").onchange = () => { $("file").value = ""; loadSample().catch((e) => fail("Sample", e)); };
-  $("file").onchange = () => { const f = $("file").files[0]; if (f) setImage(f, f.name).catch((e) => fail("Image", e)); };
+  $("file").onchange = () => { const f = $("file").files[0]; if (!f) return; $("sample").selectedIndex = -1; setImage(f, f.name).catch((e) => fail("Image", e)); }; // no sample selected, so picking either is a change
   $("run").onclick = run;
   await loadSample();
   $("run").disabled = false;
