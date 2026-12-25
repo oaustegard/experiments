@@ -120,7 +120,7 @@ def main():
       'operand values at training lengths; held-out length means at least one '
       '5-digit operand, a length never trained on.</p>')
     w('<div class="grid grid--2">')
-    w('<div><table><thead><tr><th>Route</th><th>In distribution</th><th>Held-out length</th>'
+    w('<div style="overflow-x:auto"><table><thead><tr><th>Route</th><th>In distribution</th><th>Held-out length</th>'
       '<th>Tool tokens</th><th>ms / answer</th></tr></thead><tbody>')
     rows = [
         ("Frozen model", none, ""),
@@ -135,7 +135,7 @@ def main():
         w(f'<tr><td>{label}</td><td>{pct(s_in[key])}</td><td>{pct(s_5[key])}</td>'
           f'<td>{s_in["tool_tokens"]:.1f}</td><td>{res["cpu_ms_per_answer_bs1"]:.0f}</td></tr>')
     w('</tbody></table></div>')
-    w('<div><table><thead><tr><th>Learned query, by operator</th><th>In distribution</th>'
+    w('<div style="overflow-x:auto"><table><thead><tr><th>Learned query, by operator</th><th>In distribution</th>'
       '<th>Held-out length</th></tr></thead><tbody>')
     for op in ("add", "sub", "mul", "cmp"):
         w(f'<tr><td><code>{op}</code></td><td>{pct(li["by_op"][op]["acc"])}</td>'

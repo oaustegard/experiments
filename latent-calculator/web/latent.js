@@ -220,6 +220,7 @@ export class LatentModel {
       if (!want.length) want = ['wasm'];
     }
     let lastErr = null;
+    this.backend = null;            // a previous load must not count for this one
     // onnxruntime-web 1.24's extended optimizers (SimplifiedLayerNormFusion)
     // reject the fp16 graph, so fall back a level at a time rather than
     // declaring the whole variant unusable.  Fetched buffers are cached, so a

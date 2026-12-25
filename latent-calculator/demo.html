@@ -357,14 +357,14 @@ table td,table th{font-variant-numeric:tabular-nums}
 <section><div class="eyebrow">Over 2,000 prompts</div>
 <p>Exact match of the generated answer. In distribution means unseen operand values at training lengths; held-out length means at least one 5-digit operand, a length never trained on.</p>
 <div class="grid grid--2">
-<div><table><thead><tr><th>Route</th><th>In distribution</th><th>Held-out length</th><th>Tool tokens</th><th>ms / answer</th></tr></thead><tbody>
+<div style="overflow-x:auto"><table><thead><tr><th>Route</th><th>In distribution</th><th>Held-out length</th><th>Tool tokens</th><th>ms / answer</th></tr></thead><tbody>
 <tr><td>Frozen model</td><td>0%</td><td>0%</td><td>0.0</td><td>489</td></tr>
 <tr><td>Tool result as text (answer anywhere in output)</td><td>19%</td><td>18%</td><td>6.1</td><td>554</td></tr>
 <tr><td>Single vector, oracle operands (phase 1)</td><td>60%</td><td>34%</td><td>0.0</td><td>235</td></tr>
 <tr><td>Latent port, oracle operands</td><td>91%</td><td>85%</td><td>0.0</td><td>357</td></tr>
 <tr><td><strong>Latent port, learned query</strong></td><td>90%</td><td>41%</td><td>0.0</td><td>449</td></tr>
 </tbody></table></div>
-<div><table><thead><tr><th>Learned query, by operator</th><th>In distribution</th><th>Held-out length</th></tr></thead><tbody>
+<div style="overflow-x:auto"><table><thead><tr><th>Learned query, by operator</th><th>In distribution</th><th>Held-out length</th></tr></thead><tbody>
 <tr><td><code>add</code></td><td>99%</td><td>34%</td></tr>
 <tr><td><code>sub</code></td><td>98%</td><td>26%</td></tr>
 <tr><td><code>mul</code></td><td>66%</td><td>18%</td></tr>
