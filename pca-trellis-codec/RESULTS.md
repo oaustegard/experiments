@@ -123,6 +123,20 @@ The chart leaves out the shared tables.
 | finance passages, BGE base | 153.8 | 159.0 | <!-- @evidence[[results/saq_summary.json#fiqa-bge.total.bytes_for_90.trellis_256]] --> <!-- @evidence[[results/saq_summary.json#fiqa-bge.total.bytes_for_90.saq_256]] -->
 | finance passages, Qwen3 0.6B | 152.1 | 137.9 | <!-- @evidence[[results/saq_summary.json#fiqa-qwen.total.bytes_for_90.trellis_256]] --> <!-- @evidence[[results/saq_summary.json#fiqa-qwen.total.bytes_for_90.saq_256]] -->
 
+13. **Shortened vectors need 14 to 30 times more bytes than SAQ for the same recall** (`results/matryoshka.jsonl`, `results/matryoshka_summary.json`, [chart](results/matryoshka.png)). Matryoshka training
+    makes the first numbers of a vector usable as a shorter vector. Both EmbeddingGemma 2 and Qwen3 have it. Vectors were cut, rescaled to unit length and compared as 32-bit floats:
+
+| collection and model | dimensions kept | recall@10 | bytes as floats | bytes for SAQ, modified, at the same recall, with the tables |
+|---|---|---|---|---|
+| Quora, EmbeddingGemma 2 | 256 of 768 | 0.8504 | 1,024 | 72.9 | <!-- @evidence[[results/matryoshka_summary.json#quora-eg2.dims_256.recall10]] --> <!-- @evidence[[results/matryoshka_summary.json#quora-eg2.dims_256.saq_bytes]] -->
+| Quora, EmbeddingGemma 2 | 512 of 768 | 0.9263 | 2,048 | 135.2 | <!-- @evidence[[results/matryoshka_summary.json#quora-eg2.dims_512.recall10]] --> <!-- @evidence[[results/matryoshka_summary.json#quora-eg2.dims_512.saq_bytes]] -->
+| Bluesky, EmbeddingGemma 2 | 256 of 768 | 0.6801 | 1,024 | 62.1 | <!-- @evidence[[results/matryoshka_summary.json#bsky-eg2q.dims_256.recall10]] --> <!-- @evidence[[results/matryoshka_summary.json#bsky-eg2q.dims_256.saq_bytes]] -->
+| Bluesky, EmbeddingGemma 2 | 512 of 768 | 0.846 | 2,048 | 121.2 | <!-- @evidence[[results/matryoshka_summary.json#bsky-eg2q.dims_512.recall10]] --> <!-- @evidence[[results/matryoshka_summary.json#bsky-eg2q.dims_512.saq_bytes]] -->
+| finance passages, Qwen3 0.6B | 256 of 1,024 | 0.6511 | 1,024 | 38.4 | <!-- @evidence[[results/matryoshka_summary.json#fiqa-qwen.dims_256.recall10]] --> <!-- @evidence[[results/matryoshka_summary.json#fiqa-qwen.dims_256.saq_bytes]] -->
+| finance passages, Qwen3 0.6B | 512 of 1,024 | 0.7811 | 2,048 | 67.6 | <!-- @evidence[[results/matryoshka_summary.json#fiqa-qwen.dims_512.recall10]] --> <!-- @evidence[[results/matryoshka_summary.json#fiqa-qwen.dims_512.saq_bytes]] -->
+
+    Stored as 8-bit integers, the shortened vectors have nearly the same recall, and need 3.5 to 7.6 times the bytes of SAQ. <!-- @evidence[[results/matryoshka_summary.json#fiqa-qwen.dims_512.times_smaller_than_int8]] -->
+
 ## Method
 
 - **Data.** 100,000 Quora questions with 1,000 test queries, from EmbeddingGemma 2 at full precision, and 55,314 Bluesky posts with 2,000 queries (1,000
@@ -159,7 +173,7 @@ scores = c.scores(Q, packed)       # one row per query
 [the Quora vectors](https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/embeddings/quora/embeddinggemma-2/fp32-768-first100k/index.json) into `data/quora/`
 and [the Bluesky set](https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/embeddings/bsky-ai-list/embeddinggemma-2-q4/query-targets-v1/index.json), whose
 posts become `data/bsky_eg2q_docs.npy` and whose synthetic and real test queries, in that order, become `data/bsky_eg2q_queries.npy`.
-Then run `python3 bench.py quora-eg2 bsky-eg2q` and `python3 summary.py`. `saq_bench.py`, `cluster_bench.py`, `faiss_bench.py`, `speed.py` and `saq_speed.py` do the later rounds, and their opening comments give the setup.
+Then run `python3 bench.py quora-eg2 bsky-eg2q` and `python3 summary.py`. `matryoshka.py`, `saq_bench.py`, `cluster_bench.py`, `faiss_bench.py`, `speed.py` and `saq_speed.py` do the later rounds, and their opening comments give the setup.
 
 ## Log
 
