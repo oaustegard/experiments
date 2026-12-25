@@ -51,4 +51,4 @@ export async function getFile(url, onProgress = () => {}, useCache = true) {
   return { file: f, cached: false, bytes: f.size };
 }
 
-export async function clearCache() { try { await (await navigator.storage.getDirectory()).removeEntry(DIR, { recursive: true }); } catch (e) { /* none */ } }
+export async function clearCache() { try { await (await navigator.storage.getDirectory()).removeEntry(DIR, { recursive: true }); } catch (e) { if (e.name !== 'NotFoundError') throw e; /* nothing cached */ } }
