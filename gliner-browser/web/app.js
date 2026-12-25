@@ -204,6 +204,8 @@ function postLink(href) {
 }
 
 // ---- Bluesky mode ----
+// the shown results were made with other entity types or another threshold than the current ones
+const bskyStale = () => { const b = app.bsky; return !!b?.posts.length && !b.running && (b.threshold !== app.threshold || b.labels.join("\n") !== app.labels.join("\n")); };
 const bskyUI = {
   st: () => app.bsky, groupsEl: "groups", detailEl: "bsky-detail", unit: "post", emptyText: "No entities found in these posts.",
   postsOf: (b, e) => e.posts.slice(0, 100).map((pi) => b.groups.post(pi)),
@@ -238,7 +240,7 @@ async function runBsky(ev) {
   if (!app.labels.length) { $("bsky-progress").textContent = "Add an entity type to search for."; return; }
   const ctl = new AbortController();
   const b = app.bsky = { running: true, done: false, stopped: false, ctl, posts: [], queue: [], fetched: 0, analysed: 0, entities: 0, nerMs: 0,
-    groups: new EntityGroups(), expanded: new Set(), selected: null, t0: performance.now(), src: null, error: null, labels: [...app.labels] };
+    groups: new EntityGroups(), expanded: new Set(), selected: null, t0: performance.now(), src: null, error: null, labels: [...app.labels], threshold: app.threshold };
   $("bsky-run").disabled = true; $("bsky-stop").hidden = false; $("bsky-detail").hidden = true; $("groups").replaceChildren();
   $("bsky-progress").textContent = "resolving…";
   let wake = null;
@@ -268,18 +270,20 @@ async function runBsky(ev) {
   if (b.error) { $("bsky-progress").textContent = `Could not fetch posts: ${b.error.message}`; }
   else { progressLine(true); }
   renderGroups(bskyUI, true);
+  if (bskyStale()) schedule();   // changed while this run was going
 }
 
 // labels or threshold changed after a run: analyse the fetched posts again, no refetch
 async function reanalyse() {
   const b = app.bsky;
   if (!b?.posts.length || b.running || !app.labels.length) return;
-  Object.assign(b, { labels: [...app.labels], running: true, groups: new EntityGroups(), analysed: 0, entities: 0, nerMs: 0, t0: performance.now(), selected: null, done: true, stopped: false });
+  Object.assign(b, { labels: [...app.labels], threshold: app.threshold, running: true, groups: new EntityGroups(), analysed: 0, entities: 0, nerMs: 0, t0: performance.now(), selected: null, done: true, stopped: false });
   $("bsky-detail").hidden = true;
   try { for (let i = 0; i < b.posts.length; i += 100) await analyse(b, b.posts.slice(i, i + 100)); progressLine(true); }
   catch (e) { fail(e); }
   b.running = false;
   renderGroups(bskyUI, true);
+  if (app.state === "ready" && bskyStale()) schedule();
 }
 
 // ---- firehose mode ----
@@ -459,7 +463,7 @@ function tab(which) {
     $(`panel-${t}`).hidden = t !== which;
   }
   if (which === "text") schedule();
-  else if (which === "bsky" && app.bsky?.posts.length) renderGroups(bskyUI, true);
+  else if (which === "bsky" && app.bsky?.posts.length) { renderGroups(bskyUI, true); if (bskyStale()) schedule(); }
   else if (which === "firehose" && app.fh) fhRender();
   syncUrl();
 }

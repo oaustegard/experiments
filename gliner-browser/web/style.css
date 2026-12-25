@@ -68,13 +68,13 @@ textarea { resize: vertical; line-height: 1.55; }
 .tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
 
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 12px 0 8px; font-size: .875rem; }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; overflow-wrap: anywhere; }
 .legend i { width: 12px; height: 12px; border-radius: 3px; background: var(--cc); border: 1px solid var(--ce); display: inline-block; }
 .out { padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); line-height: 2; white-space: pre-wrap;
   overflow-wrap: anywhere; min-height: 3em; }
 mark.ent { background: var(--cc); color: inherit; border-bottom: 2px solid var(--ce); border-radius: 3px; padding: 1px 3px; }
 mark.ent .tag { font-size: .7rem; font-weight: 600; color: var(--ce); margin-left: 4px; text-transform: lowercase; vertical-align: 1px; white-space: nowrap; }
-.facts { color: var(--muted); font-size: .85rem; margin: 8px 0; font-variant-numeric: tabular-nums; }
+.facts { color: var(--muted); font-size: .85rem; margin: 8px 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .empty { color: var(--muted); font-style: italic; }
 
 .bsky-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -92,11 +92,12 @@ mark.ent .tag { font-size: .7rem; font-weight: 600; color: var(--ce); margin-lef
 .group .more { margin-top: 6px; font-size: .85rem; }
 .detail { border: 1px solid var(--line); border-left: 3px solid var(--ce); border-radius: 8px; background: var(--panel); padding: 10px 14px; margin-top: 12px; }
 .detail h3 { margin: 0 0 8px; font-size: 1rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.detail h3 span { overflow-wrap: anywhere; }
 .detail ul { list-style: none; margin: 0; padding: 0; }
 .detail li { padding: 8px 0; border-top: 1px solid var(--line); }
 .detail li:first-child { border-top: 0; }
 .detail .post { white-space: pre-wrap; overflow-wrap: anywhere; }
-.detail .meta { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+.detail .meta { font-size: .8rem; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
 .tabs .copy-link { margin: 0 0 6px auto; border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; color: var(--fg); font-size: .875rem; }
 .fh-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px 12px; align-items: end; }
 .fh-buttons { display: flex; gap: 8px; }

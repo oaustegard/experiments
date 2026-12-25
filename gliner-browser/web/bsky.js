@@ -51,7 +51,7 @@ export async function resolveSource(input, signal) {
 // https://bsky.app link for a post at-URI.
 export function postUrl(uri, handle) {
   const m = uri.match(/^at:\/\/([^/]+)\/app\.bsky\.feed\.post\/([^/]+)$/);
-  return m ? `https://bsky.app/profile/${handle || m[1]}/post/${m[2]}` : null;
+  return m ? `https://bsky.app/profile/${handle && handle !== "handle.invalid" ? handle : m[1]}/post/${m[2]}` : null;
 }
 
 // Pages of posts, newest first, until `max` posts (after skipping) or the end of the feed.
