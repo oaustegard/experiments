@@ -659,9 +659,10 @@ export class Docling {
   // opts.cache: a Cache Storage name to keep the shards in (default "docling-v2-pack"; false to skip).
   // Each shard holds whole tensors (run/shard.py), which go to the GPU as soon as the shard arrives.
   static async load(device, base, opts = {}) {
-    const manifest = await (await fetch(base + "manifest.json", { cache: "no-cache" })).json();
+    const manifest = await (await fetch(base + "manifest.json", { cache: "no-cache", signal: opts.signal })).json();
     if (manifest.format !== "docling-v2-pack/1") throw new Error("not a docling-v2-pack/1 manifest");
-    const vocabP = opts.vocabData ? Promise.resolve(opts.vocabData) : fetch(opts.vocab || base + "vocab.json").then((r) => r.json());
+    const vocabP = opts.vocabData ? Promise.resolve(opts.vocabData) : fetch(opts.vocab || base + "vocab.json", { signal: opts.signal }).then((r) => r.json());
+    vocabP.catch(() => {});   // awaited below; a stopped load leaves before that
     const m = new Docling(device, manifest, null, opts);
     const shards = manifest.shards || [{ file: "weights.bin", offset: 0, bytes: manifest.bytes }];
     const total = shards.reduce((n, s) => n + s.bytes, 0);
@@ -674,10 +675,12 @@ export class Docling {
       let res = null;
       if (cache) { try { res = await cache.match(url); } catch (e) { res = null; } }
       const hit = !!res;
+      let put = null;
       if (!res) {
-        res = await fetch(url);
+        res = await fetch(url, { signal: opts.signal });
         if (!res.ok) throw new Error(s.file + ": HTTP " + res.status);
-        if (cache) { try { await cache.put(url, res.clone()); } catch (e) { /* quota: keep going uncached */ } }
+        // not awaited here: put() ends only with the download, and the progress below would not move until then
+        if (cache) put = cache.put(url, res.clone()).catch(() => { /* quota or stopped: keep going uncached */ });
       }
       const buf = new Uint8Array(s.bytes);
       let at = 0, gz = null;
@@ -695,13 +698,16 @@ export class Docling {
         bytes = new Uint8Array(await new Response(raw.stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
       }
       if (bytes.length !== s.bytes) throw new Error(`${s.file}: ${bytes.length} bytes, expected ${s.bytes}${hit ? " (cached)" : ""}`);
+      await put;
       counts.set(s.file, s.bytes); report();
       m._ingest(bytes, s.offset);
     };
     let next = 0;
     const par = Math.min(opts.parallel ?? 3, shards.length);
-    await Promise.all(Array.from({ length: par }, async () => { while (next < shards.length) await fetchShard(shards[next++]); }));
-    m.vocab = await vocabP;
+    try {
+      await Promise.all(Array.from({ length: par }, async () => { while (next < shards.length) await fetchShard(shards[next++]); }));
+      m.vocab = await vocabP;
+    } catch (e) { m.destroy(); throw e; }   // stopped or failed: free the weights already on the GPU
     m._build();
     return m;
   }

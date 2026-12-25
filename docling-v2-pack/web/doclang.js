@@ -173,7 +173,7 @@ function block(el, o, idx) {
   const furn = el.layer === "furniture" ? " dl-furniture" : "";
   switch (el.tag) {
     case "heading": case "section": case "title": case "field_heading": case "form_heading": {
-      const n = Math.min(6, Math.max(1, +(el.attrs.level || (el.tag === "title" ? 1 : 2))));
+      const n = Math.min(6, Math.max(1, Math.trunc(+el.attrs.level) || (el.tag === "title" ? 1 : 2)));
       return `<h${n} class="dl-h${furn}"${data}>${inline(el.children, o)}</h${n}>`;
     }
     case "text": case "list_text": case "form_text":
@@ -241,7 +241,7 @@ function mdBlock(el) {
   const cap = el.children.filter((c) => c.tag === "caption").map((c) => mdInline(c.children).trim()).join(" ");
   switch (el.tag) {
     case "heading": case "section": case "title": case "field_heading": case "form_heading":
-      return "#".repeat(Math.min(6, +(el.attrs.level || 1))) + " " + mdInline(el.children).trim();
+      return "#".repeat(Math.min(6, Math.max(1, Math.trunc(+el.attrs.level) || 1))) + " " + mdInline(el.children).trim();
     case "page_header": case "page_footer": return "";
     case "formula": return "$$\n" + textOf(el).trim() + "\n$$";
     case "code": return "```" + (el.attrs.class || "") + "\n" + el.children.filter((c) => typeof c === "string" || c.tag !== "caption").map(textOf).join("").replace(/\n$/, "") + "\n```" + (cap ? "\n\n" + cap : "");

@@ -4,7 +4,7 @@ import { preprocess, promptIds } from "./preprocess.js";
 import { Detok } from "./tokenizer.js";
 import { parse, renderHTML, toMarkdown, boxes, colorOf, KIND_COLORS } from "./doclang.js";
 
-const BUILD = "2026-12-02-a";   // keep equal to build.json
+const BUILD = "2026-12-25-a";   // keep equal to build.json
 const relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {}, warn() {}, error() {} })
   .start({ page: "docling-v2-pack", build: BUILD }) || { log() {}, warn() {}, error() {} };
 const L = {
@@ -124,7 +124,7 @@ async function device() {
   return dev;
 }
 
-async function ensureModel() {
+async function ensureModel(signal) {
   const key = params.get("pack") || $("model").value;
   if (state.model && state.modelKey === key) return state.model;
   if (state.model) { state.model.destroy(); state.model = null; }
@@ -135,7 +135,7 @@ async function ensureModel() {
   const t0 = performance.now();
   setStatus("Downloading the model…");
   bar(0);
-  const m = await Docling.load(dev, url, { onProgress: (n, total) => {
+  const m = await Docling.load(dev, url, { signal, onProgress: (n, total) => {
     bar(n, total);
     setStatus(`Downloading the model: ${(n / 1e6).toFixed(0)} of ${(total / 1e6).toFixed(0)} MB (kept by your browser for next time)`);
   } });
@@ -215,14 +215,14 @@ async function convertAll(tasks) {
   $("stop").disabled = false;
   document.querySelectorAll("#samples button").forEach((b) => b.disabled = true);
   try {
-    const m = await ensureModel();
+    const m = await ensureModel(state.abort.signal);
     for (let i = 0; i < state.pages.length; i++) {
       if (state.abort.signal.aborted) break;
       state.cur = i;
       showPage();
       await convertPage(m, state.pages[i], promptText(tasks));
     }
-  } catch (e) { fail(e); }
+  } catch (e) { if (state.abort.signal.aborted && e.name === "AbortError") setStatus("Stopped."); else fail(e); }
   finally {
     state.busy = false;
     for (const id of ["go", "model", "file", "route", "maxnew"]) $(id).disabled = false;
@@ -342,11 +342,12 @@ function math(tex, display) {
   return `<code>${escH(display ? "$$" + tex + "$$" : "$" + tex + "$")}</code>`;
 }
 
-const cropCache = new Map();
+const cropCache = new WeakMap();   // per page: two different files can share a name
 function cropper(page) {
   return (box) => {
-    const key = page.name + box.join(",");
-    if (cropCache.has(key)) return cropCache.get(key);
+    if (!cropCache.has(page)) cropCache.set(page, new Map());
+    const crops = cropCache.get(page), key = box.join(",");
+    if (crops.has(key)) return crops.get(key);
     const [x0, y0, x1, y1] = box, W = page.width, H = page.height;
     const sx = Math.max(0, x0 / 512 * W), sy = Math.max(0, y0 / 512 * H), sw = Math.min(W - sx, (x1 - x0) / 512 * W), sh = Math.min(H - sy, (y1 - y0) / 512 * H);
     if (sw < 4 || sh < 4) return null;
@@ -355,7 +356,7 @@ function cropper(page) {
     c.width = Math.round(sw * scale); c.height = Math.round(sh * scale);
     c.getContext("2d").drawImage(page.canvas, sx, sy, sw, sh, 0, 0, c.width, c.height);
     const url = c.toDataURL("image/jpeg", 0.85);
-    cropCache.set(key, url);
+    crops.set(key, url);
     return url;
   };
 }
