@@ -37,6 +37,6 @@ async function renderPage(doc, n, { longEdge = 2048, dpi = null } = {}) {
 
 export async function openPdf(src) {
   const data = src instanceof Uint8Array ? src : new Uint8Array(await src.arrayBuffer());
-  const doc = await pdfjsLib.getDocument({ data, ...DOC_OPTS }).promise;
-  return { numPages: doc.numPages, page: (n, opts) => renderPage(doc, n, opts), destroy: () => doc.destroy() };
+  const task = pdfjsLib.getDocument({ data, ...DOC_OPTS }), doc = await task.promise;
+  return { numPages: doc.numPages, page: (n, opts) => renderPage(doc, n, opts), destroy: () => task.destroy() };   /* pdf.js 6: only the loading task has destroy() */
 }

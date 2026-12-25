@@ -6,7 +6,7 @@ import { PAGE_ASPECT, planSlices, cutCanvas, joinMarkdown } from "../../page-sli
 import { marked } from "https://esm.sh/marked@12.0.2";
 import DOMPurify from "https://esm.sh/dompurify@3.1.6";
 
-const BUILD = "2026-12-24-slices";   /* keep equal to build.json */
+const BUILD = "2026-12-25-ui";   /* keep equal to build.json */
 const relay = (window.Relay || { start() { return this; }, log() {}, warn() {}, error() {} }).start({ page: "nemotron-parse-pack", build: BUILD });
 fetch("build.json", { cache: "no-store" }).then(r => (r.ok ? r.json() : null)).then(b => {
   if (b && b.build && b.build !== BUILD && !sessionStorage.getItem("np-reloaded")) {
@@ -61,12 +61,13 @@ function draw(blocks) {
 
 async function setImage(src, name) {
   image = src; draw([]);
-  $("run").disabled = false;
+  $("run").disabled = !$("stop").disabled;   /* a parse in progress keeps it off */
   status(`${name}: ${src.width} × ${src.height} px. Press Parse.`);
   relay.log("image", { name, w: src.width, h: src.height });
 }
 
 async function loadFile(file) {
+  $("sample").value = "";   /* so the same sample can be picked again */
   try {
     pdf && pdf.destroy(); pdf = null; $("pagepick").hidden = true;
     if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
@@ -101,6 +102,7 @@ drop.ondragleave = () => drop.classList.remove("over");
 drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); e.dataTransfer.files[0] && loadFile(e.dataTransfer.files[0]); };
 $("sample").onchange = async () => {
   const u = $("sample").value; if (!u) return;
+  pdf && pdf.destroy(); pdf = null; $("pagepick").hidden = true;
   const r = await fetch(u); await setImage(await createImageBitmap(await r.blob()), u.split("/").pop());
 };
 
@@ -162,6 +164,7 @@ $("run").onclick = async () => {
   if (!image) return;
   $("run").disabled = true; $("stop").disabled = false;
   abort = new AbortController();
+  const page = image;   /* another file or sample may be picked while this one is read */
   try {
     if (!navigator.gpu) throw new Error("This browser has no WebGPU. Try a current Chrome, Edge or Safari.");
     const m = await ensureModel();
@@ -169,11 +172,11 @@ $("run").onclick = async () => {
     const size = $("size-sel").value === "half" ? { height: 1024, width: 832 } : { height: 2048, width: 1664 };
     $("raw").textContent = ""; let n = 0; const t0 = performance.now(); let tFirst = 0;
     status("Encoding the page…");
-    const slices = slicesOf(image);
+    const slices = slicesOf(page);
     if (slices) relay.log("slices", { slices: slices.map(s => [s.w, s.h, s.crossed]) });
     const parts = [];
     for (let i = 0; i < (slices ? slices.length : 1); i++) {
-      const part = slices ? `Part ${i + 1} of ${slices.length}. ` : "", cv = slices ? cutCanvas(image, slices[i]) : image;
+      const part = slices ? `Part ${i + 1} of ${slices.length}. ` : "", cv = slices ? cutCanvas(page, slices[i]) : page;
       if (i) { n = 0; $("raw").textContent += "\n\n"; }
       if (slices) status(part + "Encoding…");
       try {
@@ -199,7 +202,7 @@ $("run").onclick = async () => {
     $("md").textContent = md;
     $("rendered").classList.remove("muted");
     $("rendered").innerHTML = DOMPurify.sanitize(marked.parse(md));
-    draw(r.blocks);
+    if (image === page) draw(r.blocks);
     status(`Done: ${r.blocks.length} blocks, ${r.tokens.length} tokens.`);
     relay.log("parsed", { blocks: r.blocks.length, tokens: r.tokens.length, ms, size, hitLimit: !!r.hitLimit });
   } catch (e) {
