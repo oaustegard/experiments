@@ -41,7 +41,7 @@ let up = null, upFresh = false, size = 256;
 // model (manifest "tags": true, more than 3 classes) takes them as class weights; ?tagsdemo=1 maps species to the
 // 3-class model instead.
 let tagIx = null, tagRows = [], tagReal = false;
-let cls = 0, seed = (Math.random() * 1e9) | 0, shown = false;
+let cls = 0, seed = (Math.random() * 1e9) | 0, shown = false, shownSeed = seed;   // shownSeed: of the picture on the stage
 // Picture mode: start from a picture (src) instead of pure noise. mask marks the pixels to regenerate.
 let mode = "noise", tool = "paint", hasPicture = false, editing = false;
 const src = document.createElement("canvas"), mask = document.createElement("canvas");
@@ -156,6 +156,7 @@ function upload(file) {
     URL.revokeObjectURL(im.src);
     status.textContent = "Picture loaded: pick a strength and press Transform";
   };
+  im.onerror = () => { URL.revokeObjectURL(im.src); status.textContent = "Could not read that file as a picture"; };
   im.src = URL.createObjectURL(file);
 }
 
@@ -217,6 +218,7 @@ async function generate() {
   const steps = stu ? kSteps : +$("steps").value, cfg = stu ? 1 : +$("cfg").value, strength = +$("strength").value;
   const rec = { label: label() + (stu ? " · student" : ""), seed, steps, cfg };
   const opts = { cls: classArg(), H: S, W: S, steps, cfg, seed };
+  shownSeed = seed;
   if (tagIx) log("prompt", { tags: tagRows.map((r) => tagIx.names[r]), count: tagCount(tagIx, tagRows), demo: !tagReal });
   if (picture) Object.assign(opts, pictureArrays(), { strength });
   showPicture(false);
@@ -336,7 +338,7 @@ async function save() {
   c.width = n; c.height = n;
   c.getContext("2d").putImageData(await pixels(hi), 0, 0);
   const a = document.createElement("a");
-  a.download = `${tagIx ? (tagRows.map((r) => tagIx.names[r]).join("-") || "any").replace(/ /g, "_") : names[cls]}-${seed}${hi ? "-256" : ""}.png`;
+  a.download = `${tagIx ? (tagRows.map((r) => tagIx.names[r]).join("-") || "any").replace(/ /g, "_") : names[cls]}-${shownSeed}${hi ? "-256" : ""}.png`;
   a.href = c.toDataURL("image/png");
   a.click();
 }
@@ -406,7 +408,16 @@ async function loadNet(which) {
 async function setNet(which) {
   if (which === "student" && !studentOk) which = "teacher";
   if (running) return;
-  model = await loadNet(which);
+  let next;
+  running = true; $("go").disabled = true;      // nothing may start a run while the weights load
+  try { next = await loadNet(which); } finally { running = false; $("go").disabled = false; }
+  if (shown && next !== model) {                // carry the picture over, so Save and "Use current result" still have it
+    if (!next.planKey) next.plan(1, S, S);
+    const enc = device.createCommandEncoder();
+    enc.copyBufferToBuffer(model.dBuf, 0, next.dBuf, 0, 3 * S * S * 4);
+    device.queue.submit([enc.finish()]);
+  }
+  model = next;
   net = which;
   for (const b of $("net").children) b.setAttribute("aria-pressed", b.dataset.v === net);
   const stu = net === "student";
