@@ -2,9 +2,9 @@
 import { Docling } from "./docling.js";
 import { preprocess, promptIds } from "./preprocess.js";
 import { Detok } from "./tokenizer.js";
-import { parse, renderHTML, toMarkdown, boxes, colorOf, KIND_COLORS } from "./doclang.js";
+import { parse, wellFormed, renderHTML, toMarkdown, boxes, colorOf, KIND_COLORS } from "./doclang.js";
 
-const BUILD = "2026-12-25-a";   // keep equal to build.json
+const BUILD = "2026-12-25-s2";   // keep equal to build.json
 const relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {}, warn() {}, error() {} })
   .start({ page: "docling-v2-pack", build: BUILD }) || { log() {}, warn() {}, error() {} };
 const L = {
@@ -88,8 +88,12 @@ $("go").onclick = () => convertAll();
 $("file").onchange = async (e) => {
   const f = e.target.files[0];
   if (!f) return;
-  try { state.pages = await loadFile(f); state.cur = 0; showPage(); await convertAll(); }
-  catch (err) { fail(err); }
+  e.target.value = "";   // so the same file can be chosen again
+  state.note = "";
+  try {
+    state.pages = await loadFile(f); state.cur = 0; showPage(); await convertAll();
+    if (state.note && !$("status").className) setStatus(`${$("status").textContent} ${state.note}`);   // said again: reading overwrote it
+  } catch (err) { fail(err); }
 };
 $("dlmd").onclick = () => download("md");
 $("dlhtml").onclick = () => download("html");
@@ -174,7 +178,7 @@ async function loadFile(f) {
     }
     const doc = await pdfjs.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
     const n = Math.min(doc.numPages, 10), pages = [];
-    if (doc.numPages > 10) setStatus(`The PDF has ${doc.numPages} pages; converting the first 10.`);
+    if (doc.numPages > 10) setStatus(state.note = `The PDF has ${doc.numPages} pages; converting the first 10.`);
     for (let i = 1; i <= n; i++) {
       const pg = await doc.getPage(i);
       const vp = pg.getViewport({ scale: 2 });   // 144 DPI
@@ -417,10 +421,14 @@ function drawOverlay(doc) {
 function download(kind) {
   const done = state.pages.filter((p) => p.text);
   if (!done.length) return;
-  const stem = (done[0].name || "document").replace(/\.[^.]+$/, "").replace(/[^\w.-]+/g, "-");
+  const stem = (done[0].name || "document").replace(/\.[^.]+$/, "").replace(/[^\p{L}\p{M}\p{N}_.-]+/gu, "-");
   let blob;
   if (kind === "md") blob = new Blob([done.map((p) => toMarkdown(parse(p.text))).join("\n---\n\n")], { type: "text/markdown" });
-  else if (kind === "doclang") blob = new Blob(["<doclang>" + done.map((p) => p.text.replace(/^\s*<doclang[^>]*>|<\/doclang>\s*$/g, "")).join("<page_break/>") + "</doclang>\n"], { type: "application/xml" });
+  else if (kind === "doclang") {
+    const pages = done.map((p) => p.text.replace(/^\s*<doclang[^>]*>|<\/doclang>\s*$/g, ""));
+    const isXml = (s) => !new DOMParser().parseFromString(`<doclang>${s}</doclang>`, "application/xml").getElementsByTagName("parsererror").length;
+    blob = new Blob(["<doclang>" + pages.map((s) => isXml(s) ? s : wellFormed(s)).join("<page_break/>") + "</doclang>\n"], { type: "application/xml" });
+  }
   else {
     const body = done.map((p) => renderHTML(parse(p.text), { crop: cropper(p), math })).join("<hr>");
     blob = new Blob([`<!doctype html><meta charset="utf-8"><title>${escH(stem)}</title>` +

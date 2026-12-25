@@ -12,6 +12,30 @@ const VOID = new Set(["location", "label", "layer", "br", "nl", "fcel", "ecel", 
   "corn", "page_break", "time_break", "checkbox"]);
 const CELL = new Set(["fcel", "ecel", "ched", "rhed", "srow", "lcel", "ucel", "xcel", "corn"]);
 
+// The same markup made XML: for output that was cut off, or holds a bare "<" or "&". Tags are kept as written.
+export function wellFormed(text) {
+  const clean = text.replace(/[^\t\n\r\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, "");
+  const amp = (s) => s.replace(/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g, "&amp;").replace(/</g, "&lt;");
+  const open = [], out = [];
+  const all = new RegExp(TOKEN.source.replace(/^/, "(?:") + ")", "y");
+  let m;
+  while ((m = all.exec(clean))) {
+    if (m[1] !== undefined) out.push(`<![CDATA[${m[1]}]]>`);
+    else if (m[2]) {
+      const i = open.lastIndexOf(m[2]);
+      if (i >= 0) while (open.length > i) out.push(`</${open.pop()}>`);
+    } else if (m[3]) {
+      if (m[3] === "doclang") continue;
+      const attrs = new Map([...(m[4] || "").matchAll(/([\w-]+)="([^"]*)"/g)].map((a) => [a[1], amp(a[2])]));
+      const shut = m[5] || VOID.has(m[3]);
+      out.push(`<${m[3]}${[...attrs].map(([k, v]) => ` ${k}="${v}"`).join("")}${shut ? "/" : ""}>`);
+      if (!shut) open.push(m[3]);
+    } else if (!(m[0].startsWith("<") && m[0].length > 1)) out.push(amp(m[0]).replace(/]]>/g, "]]&gt;"));   // else: an unfinished tag
+  }
+  while (open.length) out.push(`</${open.pop()}>`);
+  return out.join("");
+}
+
 export function parse(text) {
   const root = { tag: "doclang", attrs: {}, children: [] };
   const stack = [root];
