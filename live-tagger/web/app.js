@@ -97,8 +97,8 @@ async function loadModel() {
       stage("model", "busy", 1, "preparing GPU session");
     } else if (e.status === "initiate" || e.status === "download") lastProgress = performance.now();
   };
-  model = await CLIPVisionModelWithProjection.from_pretrained(MODEL_ID, { device, dtype: device === "webgpu" ? "fp32" : "q8", progress_callback });
-  stage("model", "done", 1, device === "webgpu" ? "46 MB · WebGPU" : "12 MB · CPU (no WebGPU)");
+  model = await CLIPVisionModelWithProjection.from_pretrained(MODEL_ID, { device, dtype: "fp32", progress_callback });
+  stage("model", "done", 1, device === "webgpu" ? "46 MB · WebGPU" : "46 MB · CPU (no WebGPU)");
 }
 
 // PIL's BILINEAR resample as a 1-D filter: for each output index, the first input index and weights.
@@ -219,6 +219,7 @@ async function startCamera() {
   if (stream) stream.getTracks().forEach((t) => t.stop());
   stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
   video.srcObject = stream; await video.play();
+  if (still.style.display === "block") { paused = false; $("pause").textContent = "Pause"; }  // leaving a photo resumes tagging
   video.style.display = ""; still.style.display = "none";
   video.style.transform = facing === "user" ? "scaleX(-1)" : "";
   smooth = null; timing.last = 0; timing.interval = 0;
@@ -231,9 +232,14 @@ async function tagImage(url) {
   return { emb: Array.from(v), top, specific: top.specific, img };
 }
 
+let statusBeforeError = null;
 async function showStill(url) {
-  paused = true; $("pause").textContent = "Camera";
-  const { top } = await tagImage(url);
+  const wasPaused = paused; paused = true;
+  let top;
+  try { ({ top } = await tagImage(url)); }
+  catch (err) { paused = wasPaused; statusBeforeError ??= statusEl.textContent; statusEl.textContent = `Failed: ${err.message}`; return; }
+  if (statusBeforeError != null) { statusEl.textContent = statusBeforeError; statusBeforeError = null; }
+  $("pause").textContent = "Camera";
   still.src = url; still.style.display = "block"; video.style.display = "none";
   render(top);
 }
@@ -243,7 +249,7 @@ $("pause").onclick = async () => {
   paused = !paused; $("pause").textContent = paused ? "Resume" : "Pause";
 };
 $("flip").onclick = () => { facing = facing === "user" ? "environment" : "user"; startCamera().catch(camFail); };
-$("file").onchange = (e) => { const f = e.target.files[0]; if (f) showStill(URL.createObjectURL(f)); };
+$("file").onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) showStill(URL.createObjectURL(f)); };
 function camFail(err) { statusEl.textContent = `No camera (${err.name || err.message}). Pick a photo instead.`; }
 
 window.tagger = { tagImage, ready: null };
