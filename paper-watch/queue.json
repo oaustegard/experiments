@@ -1,8 +1,46 @@
 {
- "generated": "2026-12-24T01:58:12.849018+00:00",
+ "generated": "2026-12-25T00:32:40.040434+00:00",
  "since": "2026-12-23T01:58:04.121771+00:00",
- "scanned": 119,
- "queue": [],
+ "scanned": 122,
+ "queue": [
+  {
+   "id": "2612.35428",
+   "title": "INTELLECT-4: Technical Report",
+   "rank": 10,
+   "upvotes": 276,
+   "posted": "2026-12-25T00:05:38.768893+00:00",
+   "post": "https://bsky.app/profile/paper.bsky.social/post/3n5hcdwepzq23",
+   "retry": false,
+   "triaged": {
+    "title": "Intellect-4",
+    "first_seen": "2026-12-24",
+    "sources": [
+     "arxiv"
+    ],
+    "stage": "triage",
+    "triage": 2,
+    "review": "Open-weight 284B MoE trained to run as a recursive LM with context compaction and sub-agent delegation, a reference for his delegation and context-trimming design."
+   }
+  },
+  {
+   "id": "2612.39766",
+   "title": "WebsiteBench: Can AI Agents Rebuild Websites Through Browser Exploration?",
+   "rank": 20,
+   "upvotes": 196,
+   "posted": "2026-12-25T00:05:38.768893+00:00",
+   "post": "https://bsky.app/profile/paper.bsky.social/post/3n5hcdkzjuc23",
+   "retry": false
+  },
+  {
+   "id": "2612.37536",
+   "title": "Learning What to Remember: Dedicated Memory Writers for Long-Term AI Agents",
+   "rank": 25,
+   "upvotes": 178,
+   "posted": "2026-12-25T00:05:38.768893+00:00",
+   "post": "https://bsky.app/profile/paper.bsky.social/post/3n5hcd62qz62z",
+   "retry": false
+  }
+ ],
  "sources": {
   "hf_daily": {
    "count": null,
@@ -19,6 +57,225 @@
   }
  },
  "candidates": [
+  {
+   "id": "2612.39727",
+   "title": "A harness for evaluating coding agents that build surrogate models",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-23",
+   "abstract": "Common engineering tasks, such as optimization and uncertainty quantification, require a large number of forward model solves and are often infeasible for expensive simulators. Approximating these simulators with machine learning surrogates pays the cost of training upfront to create an approximate model that computes a forward solve in milliseconds. Powerful reasoning large language models with coding agent software, such as Codex and Claude Code, provide the foundation to automate time-intensive scientific machine learning tasks. Evaluation of these agents needs careful consideration and formalism since an agent may choose to read its grader, reuse earlier work or score itself on data of its own choosing. Our contribution is a harness for agentic surrogate modeling, the fixed code around the agent, which we define mathematically using the category-theoretic formalism Harn. The definition states what is frozen for a fair evaluation and what may change. The task, the time limit, the ...",
+   "matched": [
+    "coding agent"
+   ]
+  },
+  {
+   "id": "2612.39723",
+   "title": "Marlin: Recurrent KV Memory for Looped Language Models",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-23",
+   "abstract": "Pretrained looped language models reuse shared Transformer blocks per token, but achieve 0.0% accuracy on unseen zero-leakage two-hop queries without chain-of-thought (CoT). This failure stems from two bottlenecks. Hidden states exiting a loop lie off the input embedding manifold, and in-place updates lack key-value (KV) memory slots separating intermediate state from the prompt. We introduce Marlin, a parameter-free recurrent KV memory mechanism for looped decoding. Phase 1 projects hidden states onto the input embedding manifold via differentiable soft decoding. Phase 2 writes them into virtual prefix KV slots after the start token so subsequent loops resolve the second hop without CoT. Ablations confirm both components are necessary for post-hoc adaptation. Raw hidden states in identical prefix slots yield zero accuracy, and retrofitting in-place DiscoLoop during brief fine-tuning reaches only 1.7 to 3.7%. Across four open-weight looped models, brief Marlin fine-tuning raises ...",
+   "matched": [
+    "looped transformer"
+   ]
+  },
+  {
+   "id": "2612.39703",
+   "title": "EditRL: Adapting Coding Agents to Proprietary Code with Static Analysis and Execution Feedback",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-23",
+   "abstract": "Reinforcement learning (RL) with execution feedback has improved coding agents on public benchmarks, where each task comes with a test. Such feedback could help agents adapt to languages and frameworks underrepresented in their training data. In proprietary codebases, however, most real-world editing tasks come without tests. Even when available, tests can miss a common consequence of unfamiliarity with the codebase: invalid API calls on unexecuted paths. We present EditRL, which adapts coding agents to proprietary code through agentic RL on tasks mined from real developer-agent sessions. For each task, we synthesize a test and verify through execution that it fails before the reference edit and passes afterward. Our reward requires an edit to pass both a static check, the codebase's type checker, and a dynamic check, the synthesized test. The two signals are complementary: the static check detects invalid API uses even on unexecuted paths, while the dynamic check evaluates the ...",
+   "matched": [
+    "coding agent"
+   ]
+  },
+  {
+   "id": "2612.39690",
+   "title": "Session Master Kit: Running a Long-Lived Autonomous Loop",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-23",
+   "abstract": "Coding agents based on large language models (LLMs) can work for hours, but a session ends or is summarized when its context window is full, and every later request processes the text in the window again. This paper presents Session Master Kit, an open-source coordination kit that keeps an autonomous loop of such agents running across many sessions. One long-lived master session plans and reviews, worker agents from several providers implement the changes, and one human decides. First, decisions persist: tasks, questions, and answers live in an append-only ledger, and a hook can hold compaction back while the master's handover note is out of date. Second, token use is managed through context limits, a short start load, a search index, and model tiers. One developer used the kit in four projects; 1,409 of the 1,498 tasks in the ledger were done at the time of the snapshot. Between two recorded periods, the average context per request of the main sessions fell from about 380k to 185k ...",
+   "matched": [
+    "coding agent"
+   ]
+  },
+  {
+   "id": "2612.39255",
+   "title": "From Static Compression to Query-Adaptive Representation for Efficient Visual Document Retrieval",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-23",
+   "abstract": "Visual document retrieval aims to efficiently identify fine-grained query-relevant evidence from long and visually rich documents. Multi-vector retrieval models are effective at localizing such evidence through fine-grained late interaction, but storing and matching hundreds of vectors per page incurs substantial memory and computation costs. Existing compression methods reduce this overhead through pruning or merging, yet the resulting page representations are typically fixed during offline indexing and reused for all future queries. This creates a fundamental mismatch between query-agnostic compression and query-dependent retrieval, since different queries may rely on different semantic aspects of the same page. We propose \\textbf{Query-Conditioned Reconstruction (QCR)}, a training-free framework that preserves compact reconstructable variation during indexing and instantiates query-specific page representations at retrieval time. QCR augments static compressed representatives with ...",
+   "matched": [
+    "late interaction"
+   ]
+  },
+  {
+   "id": "2612.39207",
+   "title": "Coding Agents Can Write Code. Can They Delete It?",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-23",
+   "abstract": "Coding agents are increasingly capable of writing code. But do they know what code to delete? As software evolves, some code outlives its original purpose, while other seemingly obsolete code continues to serve users in ways that are difficult to observe within the repository. Deciding what to remove requires a form of engineering judgment that we refer to as code taste. We introduce RepoDiet, a benchmark built from historical cleanups in Python repositories. Given only a general cleanup request, agents must independently identify what to remove. RepoDiet checks for regressions and allows deletions beyond the maintainer's patch when repository evidence supports them. Overall, 56.8% of first-round patches removed every required target. Even among those that also passed the safety gate, 81.6% contained additional deletions that the scorer flagged as excess. A separate audit found both legitimate cleanups and changes that broke public APIs. Finding obsolete code and knowing when to stop ...",
+   "matched": [
+    "coding agent"
+   ]
+  },
+  {
+   "id": "2612.39085",
+   "title": "Some Things Are Best Left Remembered: The Privacy Cost of Forgetting in AI Agents",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-23",
+   "abstract": "Language-model agents now act for the same user again and again, on services that keep a linked record of every choice. Deleting the agent's memory is the standard way to protect the user. We show that, against a service that links choices, deletion can reveal more than keeping the memory, because it also resets the randomness that kept the agent's choices consistent. We define this price of forgetting, the extra leakage of exact deletion, in bits. We prove that, when sessions repeat the same task, a tool storing only a secret seed independent of the user avoids it, and that a memory that only copies past choices never makes deletion worse than having no memory; Lean checks the main steps. Across nine models, three environments built on published agent benchmarks and memories written with the prompts of two deployed memory systems, deleting the memory halfway through fifteen sessions lets the service see 0.35 (95% interval 0.32-0.38) more of the user's three to five acceptable options ..."
+  },
+  {
+   "id": "2612.39025",
+   "title": "Big Agent is Watching You: An Empirical Study of Things That Should Probably Not Work",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-23",
+   "abstract": "Your electricity meter may know when you leave home. Your snack bag may remember the music playing nearby. Even the rhythm of an AI's reply may reveal which deployment it came from. Extracting information from such side channels has traditionally required specialized expertise, and someone who knows how to read a meter may not know how to listen to a snack bag. Can one general-purpose coding agent do it all? We introduce BenchImpossible, a benchmark of 60 inference tasks across five real-world settings. Given recorded observations and a single user prompt, agents must independently devise and implement a method to recover hidden information. Among 15 agent configurations, GPT-6.3 Astra achieves a 77.2 percent average pass rate and solves 51 of 60 tasks at least once in three attempts. Even rejected answers can reveal substantial information. On a household occupancy task, all seven audited submissions correctly identified at least 46 of 48 hours despite receiving zero credit. The data ...",
+   "matched": [
+    "coding agent"
+   ]
+  },
+  {
+   "id": "2612.38860",
+   "title": "The Bitter Lesson in Retrosynthesis: Minimal Agent Shells vs. Specialized LLM Harnesses",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-23",
+   "abstract": "Language-model systems for chemical synthesis planning typically wrap base models inside specialized chemistry harnesses built around search trees, reaction-template libraries, route retrieval databases and custom repair loops. Under the Bitter Lesson, general setups overtake specialized algorithms as models scale, yet it remains open whether this holds in retrosynthesis, a domain with no cheap local execution oracle. We compare Freehand, a minimal coding-agent shell with only Python, RDKit, stock lookup and no chemistry prompt or templates, and Freehand+MLP, which adds one single-step multilayer perceptron reaction predictor, against zero-tool prompting, classical search and two published LLM harnesses, AND-OR Tree Search (AOT*) and template-guided route repair (RetroGraft). We evaluate every planner on URSA-expert-2026, a benchmark of 100 previously unsynthesized drug-like molecules, and on an additional held-out set of 100 clinical candidates and agrochemicals. All planners run in ..."
+  },
+  {
+   "id": "2612.38711",
+   "title": "CoMATE: Consolidating Memory Across Trajectories for Long-Horizon Interactive Exploration",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-23",
+   "abstract": "As agents take on increasingly complex and demanding tasks, reliable long-horizon performance is becoming essential but remains difficult to achieve. This difficulty is evident in long-horizon interactive exploration, where ARC-AGI-3 remains very hard for frontier models in official direct-play evaluations. Parallel exploration at test time can improve performance by generating complementary experience, but shared notes alone do not establish which claims are supported, when they apply, or how conflicting accounts should be reconciled. We introduce CoMATE, an evidence-grounded memory consolidation framework. A fresh-context model examines agents' written memories and observer-view trajectories, producing collective entries with supporting evidence, epistemic status, and applicability conditions. Agents query this knowledge during subsequent exploration. Because results on ARC-AGI-3 depend heavily on the agent harness, we compare memory treatments under a shared parallel search ...",
+   "matched": [
+    "agent harness"
+   ]
+  },
+  {
+   "id": "2612.38583",
+   "title": "Reversal Blocking: Which Steps Must Stay in a Transformer's Chain of Thought?",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-23",
+   "abstract": "When must a language model write down an intermediate result to continue reasoning? We identify Reversal Blocking, a widespread asymmetry in reasoning without chain-of-thought (CoT). Along the same numerical trajectory, swapping which operation comes first (a lookup or a modular addition) drops accuracy from 76.5% to 16.0% in a looped model and 82.0% to 14.5% in a 27B non-looped model, even when a looped model chains six consecutive lookups in one forward pass. Across 31 Transformers from 13 families, every model blocks on some operation; 21 models from 10 families spanning a 250-fold parameter range stall on the same elementary arithmetic. Reversal Blocking exposes a gap between computing a result and reusing it. Internal serial composition requires intermediate results to form early enough and in a reusable representation. In the non-looped Transformers we inspect, most exact arithmetic emerges only in the final quarter of layers; in the two looped Transformers we analyze, it either ...",
+   "matched": [
+    "looped transformer"
+   ]
+  },
+  {
+   "id": "2612.38337",
+   "title": "KDA: Kernel Design Agents",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-23",
+   "abstract": "Tokens write faster kernels, and faster kernels produce more tokens. We envision a recursive improvement loop in which coding agents optimize the GPU kernels powering their own inference. We present Kernel Design Agents (KDA), built around three lessons from production kernel engineering: (1) implementation is cheap, but definition and evaluation are precious: KDA turns real workloads into executable task contracts run through a shared GPU scheduler and an isolated judge; (2) human attention is scarce: Python workflows on Humanize automate both outer serving handoffs and inner optimization loops so engineers focus on key decisions; and (3) expert knowledge remains valuable: concise hardware and profiling skills improve coding agents on complex kernels and transfer across GPU generations. When optimizing 16 serving kernels in parallel on four GB300 GPUs, KDA uses 24.9% fewer output tokens and 76.5% fewer uncached input tokens than directly launched subagents. On five attention tasks ...",
+   "matched": [
+    "coding agent"
+   ]
+  },
+  {
+   "id": "2612.38306",
+   "title": "WorldRUA: Zero-Shot Robot-Use Agents with a Built-in World Model",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-23",
+   "abstract": "Robot-use agents let an off-the-shelf language-model agent operate a robot through software, with no robot data and no training. A coding agent, however, owes much of its competence to its environment: a repository keeps what it has learned, and tests check a change before it ships. A robot's world offers neither and has no undo, so robot-use agents learn by trial and error on the robot and largely relearn in every task. We argue that the agent should grow its own world model while it acts, and present WorldRUA, which rehearses every program in this model and runs on the robot only the steps that the rehearsal certifies as safe. Growing the model raises three questions. How much to model: only enough to decide the next step, a criterion we call plan sufficiency, which yields a foveated model, coarse everywhere and precise where the next contact depends on it. When to look: only when a step cannot be certified; the model then names what is in doubt, and the agent actively moves a ...",
+   "matched": [
+    "coding agent"
+   ]
+  },
+  {
+   "id": "2612.38295",
+   "title": "Route by Think, Not Just Semantics: LLM Routing via Cognitive Embeddings",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-23",
+   "abstract": "Large Language Models (LLMs) exhibit highly heterogeneous capabilities across domains and tasks, making it increasingly important to route each query to the most cost-effective model that can answer it reliably. Existing LLM routers typically rely on textual features or Semantic Embeddings of queries. However, semantic similarity does not necessarily imply routing similarity. Specifically, semantically similar queries may require substantially different capabilities, while semantically different queries may be best handled by the same model. We present CogRouter, which learns query-candidate suitability from contextualized query representations and recorded response quality. A frozen Qwen3 embedding encoder supplies the query input, and a learned projection and matching head relate it to candidate capabilities. Each candidate is represented by combining its capability description with a learnable Cognitive Embedding derived from historical performance, capturing complementary semantic ...",
+   "matched": [
+    "LLM routing"
+   ]
+  },
+  {
+   "id": "2612.38062",
+   "title": "SMASH: Structured Memory from Agent Session Hypergraphs",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-22",
+   "abstract": "Large language model (LLM) agents increasingly rely on past experience to guide present decisions, yet critical prior observations can be hard to retrieve and subsequent changes may invalidate earlier conditions. Agent interaction logs offer a natural structure for both challenges. We introduce SMASH (Structured Memory from Agent Session Hypergraphs), layering intra-session execution hyperedges and cross-session dependency links directly above unmodified session logs without external embeddings. Within sessions, SMASH traces invocation hyperedges backward across compaction checkpoints to recover decision-relevant observations while distinguishing prior observations from concurrently issued tool calls. Across sessions, SMASH separates read-time disclosure from task-scoped write authorization, withholding unsupported conclusions and blocking writes linked to invalidated procedures regardless of tool-call order -- a guarantee mechanized in Lean 4 under fixed dependencies and call ...",
+   "matched": [
+    "context compaction"
+   ]
+  },
+  {
+   "id": "2612.38027",
+   "title": "RushHour: A Recovery Framework and Correctness Benchmark for LLM-Based Repair of HPC Workflows",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-22",
+   "abstract": "Coding agents can autonomously diagnose, repair, and relaunch failed scientific workflows. However, a workflow that completes successfully after a repair may not be correct; it may no longer perform the intended experiment, execute within its resource allocation, or comply with site and user policies. Furthermore, some failures cannot be repaired autonomously and require human intervention; in this case, the correct response is to stop rather than to unsuccessfully attempt repairs. We introduce Workflow Failure Bench (WFB), a benchmark for evaluating the correctness of autonomous workflow repair, and RushHour, an LLM-agnostic framework for repairing workflows within existing HPC allocations. WFB comprises 101 reproducible failures across Dask, Parsl, and Ray workflows, including 62 derived from public user reports. RushHour uses large language models (LLMs) to diagnose failures and propose repairs, checks the proposal against site and user policies, and validates the resulting ...",
+   "matched": [
+    "coding agent"
+   ]
+  },
+  {
+   "id": "2612.38017",
+   "title": "Small Language Models as Autonomous Operational Agents",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-22",
+   "abstract": "Small language models are usually cast as executors inside agentic systems: they call tools, follow procedures, and defer anything hard to a frontier model. We ask whether an 8B model can instead hold the \\emph{planning} role in a production incident-response pipeline, for a domain absent from public pretraining corpora. Our method combines continued pretraining over roughly 100{,}000 internal domain documents with Reinforcement Learning with Verifiable Rewards (RLVR) via GRPO against a reference-grounded judge, preceded by a diagnostic establishing that reward, rather than further imitation, is the instrument the model's deficit calls for: across 337 incident reports the domain-adapted model's deficit tracks how much it must infer rather than what it knows, and its shortfalls are failures of precision rather than direction. Trained on 9{,}400 expert trajectories and evaluated as the planner in a live workflow over 160 paired incidents, the model raises mean end-to-end quality from ...",
+   "matched": [
+    "small language model"
+   ]
+  },
+  {
+   "id": "2612.37982",
+   "title": "Glass-Box Your Compaction: Explaining and Controlling AgentWorking Memory with Graph Edits",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-22",
+   "abstract": "Existing context compaction methods for agents remove or reorganize interaction histories to reduce computational cost while preserving task success as far as possible. However, these methods are primarily evaluated by context length and task success rates, without explicitly describing information retention, removal, and merging. This limits our ability to explain compaction outcomes and control information selection. We represent histories as graphs to control compaction and trace what different methods retain, remove, merge, or rewrite. A risk model trained on teacher-selected edits chooses which nodes to delete or merge at each step. Varying the stopping point lets us compare cost and task success across memory-retention ratios. In our pilot, summarization produced shorter working memories than observation masking. On 38 matched BFCL test questions, learned graph-editing policies used 33\\%--39\\% fewer cumulative executor tokens than the full-history baseline (Identity). The ...",
+   "matched": [
+    "context compaction"
+   ]
+  },
+  {
+   "id": "2612.37895",
+   "title": "Efficient Assertion Judgment Needs More than a Good Detector: A Measurement Audit of Budget-Constrained Agentic Verification",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-22",
+   "abstract": "Verifying LLM-agent claims against fixed evidence typically pairs a sentence selector with a stronger verifier. We ask when a higher selection score actually lowers total verification loss. Across four complementary audits, we show that the answer depends on target labels, selection budgets, execution interface, and prefix caching. Switching the target label reverses selector rankings on identical scores. On the 4,745-sentence prose subset of 426 coding-agent reports, global selection favors mmBERT by 16 known errors; our allocation, ranking, and coverage (ARC) decomposition attributes 32.72 true positives to annotation coverage, offset by 16.72 from lower conditional precision. Under per-report budgets ($k=3$), none of 15 evidence-free selectors beats a length baseline, while only evidence-aware MiniCheck consistently does so on 343 fully annotated sources. On 343 sources, MiniCheck selected 19 more errors than length under the same top-three budget, but the verifier detected only ..."
+  },
   {
    "id": "2612.12902",
    "title": "When Solver Progress Outruns Selection in Self-Evolving Agents",
