@@ -314,7 +314,8 @@ fn orbit_input(
     if buttons.just_pressed(MouseButton::Left) {
         gesture.travelled = 0.0;
     }
-    if buttons.pressed(MouseButton::Left) {
+    // A drag can end in the frame it moved in, so the release frame counts too.
+    if buttons.pressed(MouseButton::Left) || buttons.just_released(MouseButton::Left) {
         drag += motion.delta;
     }
 
@@ -418,7 +419,9 @@ fn drop_orbs(
     let point = if buttons.just_released(MouseButton::Left) {
         window.cursor_position()
     } else {
-        touches.iter_just_released().next().map(|t| t.position())
+        // `travelled` misses a touch that started and ended within one frame.
+        let tap = |t: &&bevy::input::touch::Touch| t.distance().length() <= 8.0;
+        touches.iter_just_released().find(tap).map(|t| t.position())
     };
     let Some(point) = point else { return };
     if gesture.travelled > 8.0 {

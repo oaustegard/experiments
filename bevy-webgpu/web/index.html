@@ -25,7 +25,7 @@
 <script src="../../gpu-bridge/web/relay.js"></script>
 <script>
 "use strict";
-window.GG_BUILD = "2026-12-15-b";   // keep equal to build.json
+window.GG_BUILD = "2026-12-25-s2";   // keep equal to build.json
 window.relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {} })
   .start({ page: "bevy-webgpu", build: window.GG_BUILD }) || { log() {} };
 fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((b) => {
@@ -36,8 +36,8 @@ fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).t
   const url = new URL(location.href); url.searchParams.set("b", b.build); location.replace(url.href);
 }).catch(() => {});
 </script>
-<script src="gpu-diag.js?b=2026-12-15-b"></script>
-<script src="wgsl-compat.js?b=2026-12-15-b"></script>
+<script src="gpu-diag.js?b=2026-12-25-s2"></script>
+<script src="wgsl-compat.js?b=2026-12-25-s2"></script>
 </head>
 <body>
 <div id="stage"><canvas id="bevy"></canvas></div>
