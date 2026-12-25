@@ -6,6 +6,7 @@ const PRETTY = ["marbled", "veined", "crystalline", "swirly", "paisley", "honeyc
   "lacelike", "bubbly", "woven", "knitted", "braided", "frilly", "spiralled", "stratified", "zigzagged", "cobwebbed"];
 
 let model, painter, device, names, running = false, cancel = false, ready = false;
+let shown = "";   // texture of the splats on screen; the select can move on without generating
 // 1,024 splats by default; 512 on phones, where the model and the paint cost half as much
 // Weights (19 MB each) live on R2, not in the Pages bundle; manifests stay next to the page.
 const WEIGHTS_BASE = "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/splat-diffusion";
@@ -47,6 +48,7 @@ async function generate() {
     const done = await model.sample({ cls, steps, cfg, seed,
       onStep: async (i) => {
         ready = true;
+        shown = names[cls];
         painter.setSplats(model.b.splats, model.K);   // marks the cached tile stale; drawn on the next frame
         draw();
         bar.style.width = `${(100 * (i + 1)) / steps}%`;
@@ -71,7 +73,7 @@ async function exportWGSL() {
   if (!ready) return;
   const src = bakeShader(await model.splats(), model.K);
   const a = document.createElement("a");
-  a.download = `${names[+$("cls").value]}-splats.wgsl`;
+  a.download = `${shown}-splats.wgsl`;
   a.href = URL.createObjectURL(new Blob([src], { type: "text/plain" }));
   a.click();
 }

@@ -14,7 +14,7 @@
   canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; touch-action: none; cursor: grab; }
   #panel { position: fixed; left: 16px; bottom: 16px; width: min(340px, calc(100vw - 32px)); background: var(--panel);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--line);
-    border-radius: 14px; padding: 14px 16px 12px; }
+    border-radius: 14px; padding: 14px 16px 12px; max-height: calc(100% - 32px); overflow-y: auto; }
   #panel.min .body { display: none; }
   h1 { font-size: 15px; margin: 0; font-weight: 600; }
   .head { display: flex; align-items: center; justify-content: space-between; }
