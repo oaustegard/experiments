@@ -1,5 +1,5 @@
 // Page wiring. Build check first: if build.json says a newer build than this page's, reload once.
-const BUILD = '2026-12-13-e';
+const BUILD = '2026-12-25-a';
 const Q = new URLSearchParams(location.search);
 const R = (typeof Relay !== 'undefined') ? Relay : { start() {}, log() {}, warn() {}, error() {} };   // relay.js blocked: no-op
 R.start({ page: 'basil-webgpu', build: BUILD });
@@ -112,6 +112,7 @@ async function switchLoops(n) {
 }
 
 async function loadFromUrl(base) {
+  await adapterInfo();   // no WebGPU: say so before downloading 703 MB, not after
   const b = base.replace(/\/+$/, '');
   const t = performance.now();
   const fetchJson = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`); return r.json(); };
@@ -206,9 +207,13 @@ window.basil = { run, ready: () => !!window.basilReady, ep, build: BUILD, loops:
 
 // Default weights: the int4 graph and its 8 shards on the austegard-media R2 bucket (CORS allows austegard.com).
 const DEFAULT_MODEL = 'https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/basil-1b-int4';
+const loadBtn = $('loaddef');   // replaced by the model's address below; put back to retry a failed load
 const startUrl = (base) => {
   $('msrc').textContent = 'Model: ' + base;
-  loadFromUrl(base).catch((e) => { setErr(e); window.basilError = String(e && e.stack || e); });
+  loadFromUrl(base).catch((e) => {
+    setErr(e); window.basilError = String(e && e.stack || e);
+    if (base === DEFAULT_MODEL) $('msrc').append(' ', loadBtn);
+  });
 };
 $('loaddef').onclick = () => startUrl(DEFAULT_MODEL);
 if (Q.get('model')) startUrl(Q.get('model') === 'default' ? DEFAULT_MODEL : Q.get('model'));
