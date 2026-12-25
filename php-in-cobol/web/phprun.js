@@ -170,7 +170,12 @@
     }
     const location = headerValue(res, "location");
     if (!location || ![301, 302, 303, 307, 308].includes(res.status)) return null;
-    const url = new URL(location, new URL(req.url, ORIGIN));
+    let url;
+    try {
+      url = new URL(location, new URL(req.url, ORIGIN));
+    } catch {
+      return null; // not an address: show the response as it is
+    }
     if (url.origin !== ORIGIN) return null;
     const keep = res.status === 307 || res.status === 308;
     return { method: keep ? req.method : "GET", url: url.pathname + url.search, body: keep ? req.body : "" };

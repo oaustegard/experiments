@@ -9,7 +9,7 @@ import htm from "htm";
 import { EXAMPLES } from "./examples.js";
 
 const html = htm.bind(h);
-const BUILD = "2026-12-22-38204f6";
+const BUILD = "2026-12-25-38204f6";
 const TIMEOUT_MS = 20000;
 const MAX_REDIRECTS = 10;
 const REASONS = {
@@ -138,12 +138,23 @@ function stop() {
   if (job) finish({ type: "stop", message: "Stopped." });
 }
 
+// an address from a link, a form or the address bar, against the current one
+function resolve(url) {
+  try {
+    return new URL(url, ORIGIN + address.value);
+  } catch {
+    notice.value = `Not a valid address: ${url}`;
+    return null;
+  }
+}
+
 // Links and forms inside the page frame ask for the next request.
 addEventListener("message", (e) => {
   const frame = document.getElementById("frame");
   const nav = e.data?.phpcob;
   if (!frame || e.source !== frame.contentWindow || !nav) return;
-  const target = new URL(nav.url || address.value, ORIGIN + address.value);
+  const target = resolve(nav.url || address.value);
+  if (!target) return;
   if (target.origin !== ORIGIN) {
     notice.value = `Links to other sites are not followed here: ${target.href}`;
     return;
@@ -201,7 +212,7 @@ async function loadExample(id) {
   return sources.get(id);
 }
 
-const toBase64 = (text) => btoa(String.fromCharCode(...new TextEncoder().encode(text)))
+const toBase64 = (text) => btoa(Array.from(new TextEncoder().encode(text), (b) => String.fromCharCode(b)).join(""))
   .replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 const fromBase64 = (b64) => new TextDecoder().decode(
   Uint8Array.from(atob(b64.replaceAll("-", "+").replaceAll("_", "/")), (c) => c.charCodeAt(0)));
@@ -323,7 +334,8 @@ function Browser() {
   const go = (e) => {
     e.preventDefault();
     const typed = e.currentTarget.elements.address.value.trim().replace(/^localhost/, ORIGIN);
-    const target = new URL(typed || "/", ORIGIN + address.value);
+    const target = resolve(typed || "/");
+    if (!target) return;
     if (target.origin !== ORIGIN) notice.value = "Only your script, at http://localhost/, is served here.";
     else get(target.pathname + target.search);
   };
