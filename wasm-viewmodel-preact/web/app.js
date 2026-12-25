@@ -124,6 +124,11 @@ function setQuery(q) {
   update(() => vm.setQuery(q), "query");
 }
 
+function setStage(i) {
+  if (listEl) listEl.scrollTop = 0;
+  update(() => vm.setStage(i), "stage");
+}
+
 function setSetting(k, v) {
   settings.value = { ...settings.value, [k]: v };
   if (k === "latency") worker.postMessage({ type: "latency", ms: v });
@@ -142,10 +147,10 @@ function Toolbar({ s }) {
           onInput=${(e) => setQuery(e.currentTarget.value)} />
       </label>
       <div class="chips" role="group" aria-label="Stage">
-        <button class=${s.stage < 0 ? "chip on" : "chip"} onClick=${() => update(() => vm.setStage(-1), "stage")}>
+        <button class=${s.stage < 0 ? "chip on" : "chip"} onClick=${() => setStage(-1)}>
           All <b>${num.format(s.query_matched)}</b></button>
         ${STAGE_NAMES.map((name, i) => html`
-          <button class=${"chip st" + i + (s.stage === i ? " on" : "")} onClick=${() => update(() => vm.setStage(s.stage === i ? -1 : i), "stage")}>
+          <button class=${"chip st" + i + (s.stage === i ? " on" : "")} onClick=${() => setStage(s.stage === i ? -1 : i)}>
             ${name} <b>${num.format(s.counts[i])}</b></button>`)}
       </div>
       <div class="controls">

@@ -15,7 +15,7 @@ import { SCENE, sceneLayout } from "../../web/raster.js";
 import { encodeShapes, circle, box, seg, wall, lamp } from "../../web/scenes.js";
 import { newRover, step, resolve } from "./drive.js";
 
-const BUILD = "2026-12-21-d1";   // keep equal to build.json
+const BUILD = "2026-12-25-a";   // keep equal to build.json
 const relay = window.Relay?.start?.({ page: "reciprocal-hrc-moon", build: BUILD }) ?? null;
 const log = (m, a) => { try { relay?.log?.(m, a); } catch {} };
 fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((b) => {
@@ -341,7 +341,7 @@ async function main() {
   const DRIVE_KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 1, ArrowDown: 1, KeyA: 1, ArrowLeft: 1, KeyD: 1, ArrowRight: 1, Space: 1 };
   let drove = false;
   addEventListener("keydown", (e) => {
-    if (!DRIVE_KEYS[e.code] || e.target?.tagName === "INPUT" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!DRIVE_KEYS[e.code] || (e.target?.tagName === "INPUT" && !e.code.startsWith("Key")) || e.metaKey || e.ctrlKey || e.altKey) return;
     e.preventDefault(); keys.add(e.code);
   });
   addEventListener("keyup", (e) => keys.delete(e.code));

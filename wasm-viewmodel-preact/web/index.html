@@ -20,7 +20,7 @@
 </script>
 <script>
 "use strict";
-window.VM_BUILD = "2026-12-19-b";   // keep equal to build.json
+window.VM_BUILD = "2026-12-25-a";   // keep equal to build.json
 window.relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {} })
   .start({ page: "wasm-viewmodel-preact", build: window.VM_BUILD }) || { log() {} };
 fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((b) => {
