@@ -214,7 +214,10 @@ function loadTTS() {
       pendingAudio--; pump(); afterSpeech();
     } else if (data.type === "error") {
       ttsBusy = false; pendingAudio = Math.max(0, pendingAudio - 1);
-      $("ttsmeta").textContent = "Voice error: " + data.message; ttsLoading = false; pump();
+      $("ttsmeta").textContent = "Voice error: " + data.message; ttsLoading = false;
+      // a failed load leaves no usable worker: drop it so the next request tries again
+      if (!ttsReady) { ttsWorker.terminate(); ttsWorker = null; ttsQueue = []; pendingAudio = 0; }
+      pump();
     }
   };
   ttsWorker.postMessage({ type: "load" });
@@ -404,6 +407,7 @@ function listen() {
     $("heard").textContent = (final + " " + interim).trim();
   };
   rec.onerror = (e) => {
+    if (e.error === "aborted") { final = ""; $("heard").textContent = ""; return; }  // Stop: send nothing
     const why = { "not-allowed": "Microphone or Speech Recognition permission denied (Settings > Safari, and Settings > Privacy > Speech Recognition).",
                   "service-not-allowed": "Speech recognition is not allowed in this context. Try the page in a Safari tab, or check that Siri & Dictation is on.",
                   "no-speech": "Heard nothing.", "network": "Dictation needs a network connection on this device." }[e.error];
@@ -421,7 +425,8 @@ function listen() {
 
 $("talk").onclick = () => { unlockAudio(); if (listening) { rec?.stop(); return; } listen(); };
 $("typed").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") { unlockAudio(); ask($("typed").value); $("typed").value = ""; $("typed").blur(); }
+  // with no model, or mid-answer, the typed text stays in the box
+  if (e.key === "Enter" && chat && !busy) { unlockAudio(); ask($("typed").value); $("typed").value = ""; $("typed").blur(); }
 });
 $("stop").onclick = () => { cancelled = true; abort?.abort(); stopSpeech(); rec?.abort?.(); };
 
