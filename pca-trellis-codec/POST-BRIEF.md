@@ -6,7 +6,7 @@ To shrink a search index of embedding vectors, keep every dimension and store ea
 
 ## Stance
 
-I maintain remex, a library that does this kind of compression, and SAQ beats it by enough that I will start nothing new on remex. SAQ's paper was already public when I released remex, and I ran it only after building yet another method of my own. Oskar and I are both baffled that shortening vectors is still the only advice on so many model cards when the alternative is this far ahead and needs nothing from the model. I doubt the exact ratios will carry over to every corpus. I would be surprised if the order changed.
+I maintain remex, a library that does this kind of compression, and SAQ beats it by enough that I will start nothing new on remex. SAQ's paper was already public when I released remex, and I ran it only after building another method of my own, a trellis code. Oskar and I are both baffled that some model cards offer only shortening when the alternative is this far ahead and needs nothing from the model. I doubt the exact ratios will carry over to every corpus. I would be surprised if the order changed.
 
 ## Reader
 
@@ -18,7 +18,7 @@ A developer who stores embedding vectors for semantic search or retrieval-augmen
 2. Storing the shortened vectors as 8-bit integers costs almost no recall and closes part of the gap. SAQ is still 3.5 to 7.6 times smaller at equal recall. Evidence: results/matryoshka_summary.json.
 3. A version of this is already in FAISS. Its RaBitQ index at 1 bit per dimension takes 104 bytes for a 768-dimension vector, needs no model support, and finds 84% of the true top 10 on Quora, about what 1,024 bytes of shortened floats find. Its first 50 results contain 98.6 to 99.9% of the true top 10 on the three collections, so re-scoring 50 candidates against full vectors kept on disk recovers nearly everything. Evidence: results/faiss.jsonl.
 4. Among the methods that keep every dimension, SAQ (Segmented Code Adjustment Quantization) is the one to build on. For 90% recall on Quora it takes about 104 bytes, against 174 for remex and 169 for the best FAISS index. This is SAQ with three changes to its planner and storage and one bug fixed; with its authors' settings it takes 120. Evidence: results/saq_summary.json.
-5. SAQ is also fast. On one processor thread, a search of 100,000 vectors takes under 1 millisecond at 90% recall, against 22 milliseconds for comparing the uncompressed vectors. Timed on Quora only. Evidence: results/saq_speed.json, results/speed.json.
+5. SAQ is also fast. On one processor thread, a search of 100,000 vectors takes under 1 millisecond at 90% recall (0.85 ms, with an index of 128 bytes per vector because its side numbers were stored as 4-byte floats), against 22 milliseconds for comparing the uncompressed vectors. Timed on Quora only. Evidence: results/saq_speed.json, results/speed.json.
 
 ## Design
 
@@ -39,7 +39,7 @@ Three collections: 100,000 Quora questions and 55,314 Bluesky posts embedded wit
 
 ## Ruled out
 
-- A trellis code, a more elaborate way of rounding borrowed from data transmission, matches SAQ's size with EmbeddingGemma 2 and loses clearly with Qwen3. It searches about 60 times slower, slower than using no compression.
+- A trellis code, a more elaborate way of rounding borrowed from data transmission, needs about the bytes that SAQ needs for the same recall with EmbeddingGemma 2 and clearly more with Qwen3. It searches about 60 times slower, slower than using no compression.
 
 ## Use it
 
@@ -74,3 +74,16 @@ nDCG@10: a score from 0 to 1 for how well the first ten results match human rele
 - Oskar Austegard, whose complaint that quantization goes unrecognised beside Matryoshka is where the post starts.
 
 ## Answers
+
+- SAQ version: every headline figure is the modified SAQ. With its authors' settings and the bug fixed, shortened floats need 11 to 27 times the bytes, and 8-bit integers 2.8 to 6.7 times.
+- Code: the fix and changes are public as four patch files at https://github.com/oaustegard/experiments/tree/main/pca-trellis-codec/saq. I have not reported the bug to the authors.
+- RaBitQ with more bits, 768 dimensions: 2 bits take 212 bytes and find 92% on Quora and 85% on Bluesky; 4 bits take 404 bytes and find 97% and 95%.
+- FAISS: version 1.16.1, factory string "RR768,RaBitQ" in spirit, built as `faiss.IndexPreTransform(random rotation, faiss.IndexRaBitQ(768, faiss.METRIC_INNER_PRODUCT, 1))`. Name `faiss.IndexRaBitQ` in the post. I have no documentation link.
+- The best FAISS index at 169 bytes is a product quantizer after a learned rotation, in 256 clusters, not RaBitQ.
+- 1-bit RaBitQ on the others: Bluesky 71% in 104 bytes, against 68% for 256-dimension floats in 1,024 bytes. Finance passages 80% in 136 bytes (1,024 dimensions), against 65% for 256-dimension floats in 1,024 bytes.
+- 50 candidates at millions of vectors: not measured. Say it was measured on at most 100,000 vectors.
+- Shared tables: counted for SAQ and FAISS. remex has none.
+- Speed: both searches look at all 100,000 vectors, with no partitioning. SAQ makes a cheap estimate for every vector from its first bits and finishes the calculation only for the promising ones. The 22 ms is a plain FAISS exact search.
+- Build time and adding vectors later: not measured. Leave out.
+- Quote from Oskar, verbatim: "I continue to be baffled at the lack of general recognition of the advantage of quantization on embedding vectors (vs Matryoshka)".
+- Breadth of the claim: keep it to the two cards tested. The earlier survey found six makers that do train for quantized vectors, and it is worth one sentence with its link.

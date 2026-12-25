@@ -67,7 +67,7 @@ If any step would need running a repo script, stop and report instead.
 
 The reader is an engineer who builds and runs:
 - an LLM agent ("Muninn") with an external persistent memory (SQLite/Turso memories, FTS recall, boot context, skills) that delegates to cheaper subagents/models. He cares about model routing and cost, and already has a fast calibrated-probability `decide` tool for routing, triage and gating.
-- retrieval and vector-quantization tooling. New work uses SAQ (arXiv 2509.12086), which beat his own remex on size and speed (`pca-trellis-codec`, 2026-12-25); remex gets fixes only. A method that claims fewer bytes or faster search than SAQ or RaBitQ at equal recall is always a `signal`. He also has remax (1-bit) and remax_kb (hybrid dense+BM25 KB). He also runs embeddings in the browser.
+- retrieval and vector-quantization tooling: for new work he uses SAQ (arXiv 2509.12086), which needs about 40 to 50% fewer bytes than remex, his older multi-bit library, at 0.9 recall@10 (the `pca-trellis-codec/` experiment in this repo: 104 bytes against 174 for 768-dimension vectors on 100,000 Quora questions). A paper that claims fewer bytes or faster search than SAQ, or than RaBitQ, the 1-bit method in FAISS, at equal recall always gets a `signal` (defined below). He also has remax, a 1-bit library, and remax_kb, a search file that combines vectors and keywords. He also runs embeddings in the browser.
 - custom WebGPU kernels for in-browser inference of small models (EmbeddingGemma), where weight bytes and download size matter.
 - Claude Code tooling (hooks, skills, harness behaviour), client-side web apps, and Bluesky/ATProto tools.
 

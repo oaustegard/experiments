@@ -34,7 +34,7 @@ The chart leaves out the shared tables.
 ## Findings
 
 1. **On the large collections, the trellis beats rounding, remex, OPQ and RaBitQ from about 50 bytes to 265** (`results/bench.jsonl`,
-   `results/summary.json`). SAQ is in finding 9. The alternatives here are rounding each axis on its own with the same axes and bits ("rounding"), remex on the leading principal axes, product quantization with a learned
+   `results/summary.json`). The comparison with SAQ is in finding 9. The alternatives in findings 1 to 8 are rounding each axis on its own with the same axes and bits ("rounding"), remex on the leading principal axes, product quantization with a learned
    rotation (OPQ) on the leading 384 axes, FAISS's RaBitQ, and remex as released. On the first two collections, the best of them is remex on the leading axes below
    about 55 bytes, where OPQ was not run, then OPQ up to about 140 bytes, then rounding. Recall@10 on 100,000 Quora questions:
 
@@ -90,14 +90,14 @@ The chart leaves out the shared tables.
 
    Bytes per vector for 0.9 recall@10, with the tables, interpolated between measured sizes:
 
-| collection and model | trellis | SAQ, modified | SAQ, authors' settings | best FAISS index | best FAISS index with the trellis's preprocessing | remex release |
+| collection and model | trellis | SAQ, modified | SAQ, authors' settings | best FAISS index | best FAISS index with the trellis's preprocessing | remex as released |
 |---|---|---|---|---|---|---|
 | Quora, EmbeddingGemma 2 | 103.1 | 104.0 | 119.9 | 169.2 | 117.0 | 174.4 | <!-- @evidence[[results/saq_summary.json#quora-eg2.total.bytes_for_90.trellis]] --> <!-- @evidence[[results/saq_summary.json#quora-eg2.total.bytes_for_90.saq]] --> <!-- @evidence[[results/saq_summary.json#quora-eg2.total.bytes_for_90.saq_released]] --> <!-- @evidence[[results/faiss_summary.json#quora-eg2.total.bytes_for_90.faiss]] --> <!-- @evidence[[results/faiss_summary.json#quora-eg2.total.bytes_for_90.faiss any]] --> <!-- @evidence[[results/faiss_summary.json#quora-eg2.total.bytes_for_90.remex]] -->
 | Bluesky, EmbeddingGemma 2 | 161.3 | 166.6 | 182.5 | 273.3 | 203.6 | 267.4 | <!-- @evidence[[results/saq_summary.json#bsky-eg2q.total.bytes_for_90.trellis]] --> <!-- @evidence[[results/saq_summary.json#bsky-eg2q.total.bytes_for_90.saq]] --> <!-- @evidence[[results/saq_summary.json#bsky-eg2q.total.bytes_for_90.saq_released]] --> <!-- @evidence[[results/faiss_summary.json#bsky-eg2q.total.bytes_for_90.faiss]] --> <!-- @evidence[[results/faiss_summary.json#bsky-eg2q.total.bytes_for_90.faiss any]] --> <!-- @evidence[[results/faiss_summary.json#bsky-eg2q.total.bytes_for_90.remex]] -->
 | finance passages, BGE base | 162.2 | 153.5 | 166.4 | 239.7 | 197.6 | 274.2 | <!-- @evidence[[results/saq_summary.json#fiqa-bge.total.bytes_for_90.trellis]] --> <!-- @evidence[[results/saq_summary.json#fiqa-bge.total.bytes_for_90.saq]] --> <!-- @evidence[[results/saq_summary.json#fiqa-bge.total.bytes_for_90.saq_released]] --> <!-- @evidence[[results/faiss_summary.json#fiqa-bge.total.bytes_for_90.faiss]] --> <!-- @evidence[[results/faiss_summary.json#fiqa-bge.total.bytes_for_90.faiss any]] --> <!-- @evidence[[results/faiss_summary.json#fiqa-bge.total.bytes_for_90.remex]] -->
 | finance passages, Qwen3 0.6B | 162.8 | 139.2 | 156.5 | 234.5 | 197.8 | 276.9 | <!-- @evidence[[results/saq_summary.json#fiqa-qwen.total.bytes_for_90.trellis]] --> <!-- @evidence[[results/saq_summary.json#fiqa-qwen.total.bytes_for_90.saq]] --> <!-- @evidence[[results/saq_summary.json#fiqa-qwen.total.bytes_for_90.saq_released]] --> <!-- @evidence[[results/faiss_summary.json#fiqa-qwen.total.bytes_for_90.faiss]] --> <!-- @evidence[[results/faiss_summary.json#fiqa-qwen.total.bytes_for_90.faiss any]] --> <!-- @evidence[[results/faiss_summary.json#fiqa-qwen.total.bytes_for_90.remex]] -->
 
-10. **On Quora, SAQ searches about 60 times faster at the same recall** (`results/speed.json`, `results/saq_speed.json`). One thread, 100,000 vectors, an Intel Xeon at 2.10 GHz with AVX-512. No other collection was timed.
+10. **On Quora, SAQ searches about 60 times faster than the trellis at the same recall** (`results/speed.json`, `results/saq_speed.json`). One thread, 100,000 vectors, an Intel Xeon at 2.10 GHz with AVX-512. No other collection was timed.
 
 | method | bytes per vector, tables not counted | milliseconds per search | recall@10 |
 |---|---|---|---|
@@ -106,15 +106,15 @@ The chart leaves out the shared tables.
 | FAISS RaBitQ, 1 bit per axis | 104 | 1.67 | 0.843 | <!-- @evidence[[results/speed.json#rows.6.ms]] --> <!-- @evidence[[results/speed.json#rows.6.recall10]] -->
 | no compression | 3,072 | 22.15 | 1.0 | <!-- @evidence[[results/speed.json#rows.12.ms]] -->
 
-   SAQ's time is 0.687 ms for the search <!-- @evidence[[results/saq_speed.json#rows.5.ms]] --> and 0.163 ms to rotate the query. <!-- @evidence[[results/saq_speed.json#rotate_ms]] --> The timed index stored SAQ's per-vector numbers in 4 bytes each. In one byte each they would take it to 116 bytes.
+   SAQ's time is 0.687 ms for the search <!-- @evidence[[results/saq_speed.json#rows.5.ms]] --> and 0.163 ms to rotate the query. <!-- @evidence[[results/saq_speed.json#rotate_ms]] --> The timed index stored SAQ's per-vector numbers in 4 bytes each. In one byte each they would take it to 116 bytes. Finding 9 has a smaller size, 104 bytes, because it takes the best of three planners at each size, where one planner was timed.
    The trellis is slower than comparing the uncompressed vectors, because each axis needs a look-up in a table of 1,024 values.
    SAQ makes a cheap first estimate and skips most vectors on the strength of it. At its released cut-off, that lowers recall to 0.828, <!-- @evidence[[results/saq_speed.json#rows.2.recall10]] --> so the table uses a cut-off twice as wide.
-11. **The trellis needs fewer bytes than every index in FAISS** (`results/faiss.jsonl`, `results/faiss_summary.json`, [chart](results/faiss.png)). The test covered six kinds. Product, residual and local-search quantization look up
+11. **The trellis needs fewer bytes than the six kinds of FAISS index tested** (`results/faiss.jsonl`, `results/faiss_summary.json`, [chart](results/faiss.png)). The test covered six kinds. Product, residual and local-search quantization look up
     groups of axes in learned codebooks. RaBitQ and TurboQuant round randomly rotated axes. The sixth rounds principal axes to 4 bits.
     Before the tables, 0.9 recall@10 on Quora takes the best of them 146.4 bytes, against 99.2 for the trellis. <!-- @evidence[[results/faiss_summary.json#quora-eg2.code.bytes_for_90.faiss]] --> <!-- @evidence[[results/faiss_summary.json#quora-eg2.code.bytes_for_90.trellis]] -->
     When the FAISS index is given centred vectors and the trellis's two per-vector bytes, it takes 106.1. <!-- @evidence[[results/faiss_summary.json#quora-eg2.code.bytes_for_90.faiss any]] -->
 12. **With 256 clusters, the trellis needs fewer bytes than SAQ on three of four collections** (`results/cluster.jsonl`, `results/saq.jsonl`). Each vector is coded as its difference from the nearest of 256 cluster centres, and every cluster is still
-    searched. SAQ is designed for use with clusters. Bytes for 0.9 recall@10, with the tables:
+    searched. A search usually skips most clusters to save time; searching all of them measures the coding alone. SAQ is designed for use with clusters, but on Bluesky and BGE it needed slightly more bytes with them than without. Bytes for 0.9 recall@10, with the tables:
 
 | collection and model | trellis | SAQ, modified |
 |---|---|---|
@@ -143,19 +143,19 @@ The chart leaves out the shared tables.
   synthetic, 1,000 from MS MARCO), from the same model quantized to 4 bits. The Bluesky posts were embedded with the model's query prompt, like the queries.
   FiQA (the finance passages), SciFact and NFCorpus come from the BEIR benchmark. They were encoded with `BAAI/bge-base-en-v1.5` (768 numbers) and
   `Qwen/Qwen3-Embedding-0.6B` (1,024) by `encode_kaggle.py`, with up to 2,000 queries each.
-- **Bits per axis.** Reverse water-filling, the textbook allocation for Gaussian data, with at most 8 bits per axis because the encoder
+- **Bits per axis of the trellis.** Reverse water-filling, the textbook allocation for Gaussian data, with at most 8 bits per axis because the encoder
   keeps one byte per choice.
 - **Per-vector numbers.** Two bytes hold a scale and the inner product with the corpus mean. Every method on principal axes gets
   the same two bytes. remex as released stores eight.
 - **Shared tables.** The mean, the axes that receive bits (8 bits per entry), and the amplitude, scale and bit count of each.
-- **Known weakness of the test.** The method was designed while looking at half of the Quora queries, and the Quora figures use all of
-  them. Every other collection was measured after the design was fixed.
-- **SAQ.** [The authors' code](https://github.com/howarlii/SAQ) at commit 2163ebc, with `saq/driver.cpp` added to read the vectors and write each query's best 200. Every change to it is a patch in `saq/`. The bug:
+- **Known weakness of the test.** The trellis was designed while looking at half of the Quora queries, and the Quora figures use all of
+  them. Every other collection was measured after the design was fixed. The changes to SAQ were scored on the same queries that they are reported on.
+- **SAQ.** [The authors' code](https://github.com/howarlii/SAQ) at commit 2163ebc, with `saq/driver.cpp` added to read the vectors and write each query's best 200. Every change to the authors' code is a patch in `saq/`, and `saq_bench.py` opens with the build steps. The bug:
   `caq_encoder.hpp` keeps a segment's codes only when it has more than 1 bit per axis, so 1-bit segments had none. Outside finding 12, SAQ centres on the corpus
   mean alone. "Modified" is the best at each size of three planners: the released one, one with cheaper segments, and one that also has the new error estimate. "Authors' settings" counts one 4-byte number per segment and one per vector,
   which is all that the distance needs. The released code stores 16 bytes per segment.
 - **What favours SAQ.** Taking the best of three planners, and measuring its recall with axes at full precision while counting them at 8 bits. The trellis is measured with its axes at 8 bits.
-- **FAISS.** Version 1.16.1, trained on every vector it encodes. Local-search quantization at the largest size timed out on three collections, and on Qwen3 at the next size too.
+- **FAISS.** Version 1.16.1, trained on every vector it encodes. Local-search quantization at the largest size timed out on three collections. On Qwen3, the second-largest size timed out as well.
   It had lower recall than residual quantization wherever both ran. In the speed test, a random rotation stands in for the learned one.
 - **Prior work.** Principal axes with bits per segment is SAQ, and trellis codes of this kind are used
   for language-model weights in [QTIP](https://arxiv.org/abs/2406.11235). I didn't find the two combined for embeddings.
