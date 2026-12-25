@@ -441,7 +441,8 @@ export class OlmicroEngine {
   static async create(device, manifest, urlOrSource, opts = {}) {
     const e = new OlmicroEngine(device, manifest);
     const src = typeof urlOrSource === "string" || urlOrSource instanceof URL ? null : urlOrSource;
-    await e._load(src ? null : urlOrSource, { ...opts, source: opts.source ?? src });
+    try { await e._load(src ? null : urlOrSource, { ...opts, source: opts.source ?? src }); }
+    catch (err) { e.destroy(); throw err; }   // a retry allocates again
     e._build();
     const used = new Set(Object.values(e.lists).flat().map((s) => s.kind));
     e.pipes = await compile(device, Object.fromEntries(Object.entries(e.shaders).filter(([k]) => used.has(k))));

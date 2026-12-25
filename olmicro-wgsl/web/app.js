@@ -2,7 +2,7 @@
 import { OlmicroEngine, partsSource, MAX_CTX } from "./olmicro.js";
 import { loadTokenizer } from "./tokenizer.js";
 
-const BUILD = "2026-12-25-a";   // keep equal to build.json
+const BUILD = "2026-12-25-b";   // keep equal to build.json
 const relay = window.Relay?.start?.({ page: "olmicro-wgsl", build: BUILD }) ?? null;
 const log = (m, a) => { try { relay?.log?.(m, a); } catch {} };
 const $ = (id) => document.getElementById(id);
@@ -93,6 +93,7 @@ async function getDevice() {
 function ensurePack(kind) {
   loadingP = (loadingP ?? Promise.resolve()).catch(() => {}).then(async () => {
     await genP?.catch(() => {});
+    $("retry").hidden = true;
     if (eng && packKind === kind) return;
     if (eng) { eng.destroy(); log("pack freed", { kind: packKind }); eng = null; packKind = null; }
     $("go").disabled = true;
@@ -329,7 +330,13 @@ function switchPack(m) {
   abort?.abort();
   const want = m;
   ensurePack(packOf(m)).then(() => { if (mode === want) { $("go").disabled = false; status("Ready."); } })
-    .catch((e) => { status(e.message || String(e), true); log("load error", { message: String(e?.message || e) }); });
+    .catch(loadError);
+}
+// A failed load leaves no pack on the GPU. Offer to run it again; the parts that arrived whole come from the Cache API.
+function loadError(e) {
+  status(e.message || String(e), true);
+  log("load error", { message: String(e?.message || e) });
+  $("retry").hidden = !navigator.gpu || !!lost;
 }
 
 async function initUI() {
@@ -366,11 +373,9 @@ async function initUI() {
 }
 $("go").onclick = generate;
 $("stop").onclick = () => abort?.abort();
+$("retry").onclick = () => { $("retry").hidden = true; status("Loading..."); switchPack(mode); };
 
 initUI().then(() => ensurePack(packOf(mode))).then(() => {
   $("go").disabled = false;
   if (START.get("run") === "1") generate();
-}).catch((e) => {
-  status(e.message || String(e), true);
-  log("load error", { message: String(e?.message || e) });
-});
+}).catch(loadError);
