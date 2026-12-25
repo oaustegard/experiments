@@ -238,7 +238,7 @@
     <span><i style="border-color: var(--thresh)"></i>2ᵏ⁺¹ — the threshold it must stay above</span>
     <span><i style="border-color: var(--graph); border-top-style: dashed"></i>upper bound only</span>
   </div>
-  <figcaption>Both axes are the same quantity — a number of vertices — so the two curves are directly comparable. The conjecture holds exactly as long as the teal curve stays strictly above the amber one. It does, and the vertical gap is widening: +3, +9, +23 vertices at k = 2, 3, 4. Bands show the interval between the best known lower and upper bounds. The k=5 rung is the weakest: no published lower bound exists, and the upper bound of 450 rests on an argument shown to be faulty in §6 — so the true f(5) may sit anywhere above 78.</figcaption>
+  <figcaption>Both axes are the same quantity — a number of vertices — so the two curves are directly comparable. The conjecture holds exactly as long as the teal curve stays strictly above the amber one. It does, and the vertical gap is widening: +2, +8, +22 vertices at k = 2, 3, 4. Bands show the interval between the best known lower and upper bounds. The k=5 rung is the weakest: no published lower bound exists, and the upper bound of 450 rests on an argument shown to be faulty in §6 — so the true f(5) may sit anywhere above 78.</figcaption>
 </figure>
 </div>
 
@@ -340,7 +340,7 @@
     <p>For <em class="m">k</em> ≥ 3, no 3-connected cubic counterexample has its cycle spectrum contained in (2<sup><em class="m">k</em></sup>, 2<sup><em class="m">k</em>+1</sup>). A counterexample must <em class="m">straddle</em> a power of two — containing cycles both shorter and longer than some 2<sup><em class="m">k</em></sup> while containing none of that exact length.</p>
   </div>
 
-  <p>The remaining case <em class="m">k</em> = 2 is where the asymptotic bound is too weak to bite, so I checked it directly: over all connected graphs with minimum degree ≥ 3 and girth ≥ 5 on up to 17 vertices — 26 731 graphs in total — <strong>none</strong> has circumference ≤ 7. The gap 5–7 is empty in the range where it could plausibly be occupied.</p>
+  <p>The remaining case <em class="m">k</em> = 2 is where the asymptotic bound is too weak to bite, so I checked it directly: over all connected graphs with minimum degree ≥ 3 and girth ≥ 5 on up to 17 vertices — 25 731 graphs in total — <strong>none</strong> has circumference ≤ 7. The gap 5–7 is empty in the range where it could plausibly be occupied.</p>
 
   <p>Straddling is a much more delicate property than dodging. It means the spectrum has a hole at exactly one exponentially-placed value, with material on both sides — precisely the configuration that no known theorem produces or forbids.</p>
 </section>
@@ -473,7 +473,6 @@
     <li><strong>The 17-vertex bound reproduced up to n = 15.</strong> A counterexample on <em class="m">n</em> ≤ 15 need only dodge 4 and 8. No connected graph with minimum degree ≥ 3 on 15 or fewer vertices does — see the f* table below. That independently recovers most of the Royle–Markström result from an unretrievable 2004 paper; orders 16 and 17 additionally require the 16-cycle test and were not reached.</li>
     <li><strong>Exoo's three graphs rebuilt and re-tested.</strong> H₇ and H₁₅ reconstructed from the paper's TikZ source, reproducing every distance and degree claim. G₇₈ and G₄₂₀: no 4-, 8-, or 16-cycle — claims confirmed — and both contain 32-cycles. G₄₅₀: see §6.</li>
     <li><strong>All 90 8-cycles of the Tutte–Coxeter graph enumerated</strong> and tested against the lemma quoted in §6; 10 fail it.</li>
-    <li><strong>Order 26 search running</strong> for the reduction in §5 — every connected cubic C₄-free graph on 26 vertices, tested for 8- then 16-cycles. Not complete at the time of writing.</li>
   </ul>
 
   <h3 style="margin-top:.6rem">The non-cubic analogue</h3>
@@ -648,10 +647,11 @@
 </section>
 
 <footer class="foot">
-  <p><strong>Status.</strong> Propositions 1–4 are elementary and self-contained. Proposition 5 is conditional on 3-connectivity. The §5 reduction is settled at order 26 and open at orders 28 and 30. The lemma failure in §6 is established; the stronger claim that G₄₅₀ actually contains a 32-cycle is reconstruction-dependent and should be checked against Exoo's own code before being relied on. Nothing here proves or disproves the conjecture.</p>
+  <p><strong>Status.</strong> Propositions 1–4 are elementary and self-contained. Proposition 5 is conditional on 3-connectivity. The §5 reduction is settled at all three of its orders, 26, 28 and 30. The lemma failure in §6 is established; the stronger claim that G₄₅₀ actually contains a 32-cycle is reconstruction-dependent and should be checked against Exoo's own code before being relied on. Nothing here proves or disproves the conjecture.</p>
   <p><strong>Provenance.</strong> The f(k)-versus-2ᵏ⁺¹ framing, Propositions 1–5, and the §6 lemma failure are derived here; a literature sweep found no prior statement of them, which is weak evidence of novelty and no more.</p>
   <p><strong>Correction.</strong> An earlier version presented the order-26 census as new and the §5 reduction as leaving orders 26, 28 and 30 open. Both were wrong. Markström's 2004 paper gives the counts 4, 23 and 251 at orders 24, 26 and 28, and his data page records a complete search of all cubic graphs on N ≤ 52 for cycles of length 4, 8 and 16 — closing the entire k = 4 case and supplying the f(4) ≥ 54 bound that had been cited as unpublished. Every computation here at orders 24 and 26 reproduces his results exactly; none extends them.</p>
   <p><strong>How the error happened,</strong> since it was not a computational one. Four literature sweeps reported the paper unretrievable, and I let that harden into "not previously known" — then designed a search premised on the gap. The retrieval failure was also avoidable and systematic: the paper sits on a plain-HTTP host, and the fetch tool upgrades HTTP to HTTPS, so those requests could never have succeeded, while an ordinary <code>curl</code> returns it immediately. Absence of a source is a fact about one's access, not about the field.</p>
+  <p><strong>Correction, 25 December 2026.</strong> This page gave 26&nbsp;731 graphs where its own counts sum to 25&nbsp;731, gave the chart gaps as +3, +9 and +23 instead of +2, +8 and +22, and still said that the order-26 search was running and that orders 28 and 30 were open.</p>
 </footer>
 
 </div>

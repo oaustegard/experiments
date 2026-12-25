@@ -91,7 +91,7 @@ doubly exponential in k while the gap ceiling is only singly exponential, so the
 mismatch explodes: closed by a factor of 10⁶ by k = 6.
 
 The k = 2 case needs a direct check (the asymptotic bound is too weak there): over all
-26,731 connected graphs with δ ≥ 3 and girth ≥ 5 on up to 17 vertices, none has
+25,731 connected graphs with δ ≥ 3 and girth ≥ 5 on up to 17 vertices, none has
 circumference ≤ 7.
 
 **The 3-connectivity hypothesis is load-bearing.** Chain t copies of K₄ with single
