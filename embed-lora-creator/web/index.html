@@ -179,7 +179,7 @@ q = embed(model, [encode(pkg.tokenizer(), "my question", QUERY_PROMPT)])   # 768
 </main>
 
 <script type="module">
-const BUILD = "2026-12-25-1";
+const BUILD = "2026-12-25-2";
 const relay = window.Relay ?? { start() {}, log() {}, warn() {}, error() {} };
 relay.start({ page: "embed-lora-creator", build: BUILD });
 // A cached copy of this page reloads itself once when build.json names a newer build.
@@ -219,6 +219,7 @@ async function getDevice() {
 })();
 
 // ---- files ----
+let running = false;   // a training run is on
 function recut() {
   const exts = $("exts").value.toLowerCase().split(/[\s,]+/).map((x) => x.replace(/^\./, "")).filter(Boolean);
   S.chunks = C.makeChunks(S.files, { exts, targetChars: Number($("target").value) || 480 });
@@ -228,7 +229,7 @@ function recut() {
   $("fsum").textContent = S.files.length ? `${S.files.length} files read, ${nf} used, ${S.chunks.length} passages` : "";
   const cloze = S.chunks.filter((c) => C.clozePair(c.text, Math.random)).length;
   $("trunc").textContent = S.chunks.length ? `${cloze} of ${S.chunks.length} passages have three or more sentences and can make a training pair.` : "";
-  $("train").disabled = S.chunks.length < 8;
+  $("train").disabled = running || S.chunks.length < 8;
   $("chunksDl").disabled = $("qimport").disabled = !S.chunks.length;
   for (const id of ["dlLora", "dlModel", "dlIndex"]) $(id).disabled = true;
   $("result").textContent = "Train an adapter to see scores."; $("try").style.display = "none";
@@ -286,7 +287,8 @@ function importQueries(text) {
   } catch (e) { const m = document.createElement("span"); m.className = "bad"; m.textContent = String(e.message); $("qstat").replaceChildren(m); }
 }
 $("qimport").onclick = () => importQueries($("qtext").value);
-$("qfile").onchange = async (e) => { const f = e.target.files[0]; if (f) importQueries(await f.text()); };
+// cleared after reading, so picking the same file again imports it again
+$("qfile").onchange = async (e) => { const f = e.target.files[0]; if (f) { importQueries(await f.text()); e.target.value = ""; } };
 $("promptText").textContent = C.agentPrompt(0).replace("0 passages", "your passages");
 $("promptCopy").onclick = async () => { await navigator.clipboard.writeText(C.agentPrompt(S.chunks.length)); $("promptStat").textContent = "copied"; };
 const save = (bytes, name, type = "application/octet-stream") => {
@@ -313,7 +315,7 @@ const row = (name, b, a) => `<tr><td>${name}</td><td class="num">${b.n}</td>` +
 
 async function train() {
   $("err").textContent = "";
-  $("train").disabled = true; $("stop").disabled = false;
+  running = true; $("train").disabled = true; $("stop").disabled = false;
   S.abort = new AbortController();
   const rank = Number($("rank").value), pairs = Number($("pairs").value), steps = Number($("steps").value), seed = Number($("seed").value) || 0;
   const mode = $("mode").value, hard = $("hard").checked;
@@ -333,6 +335,7 @@ async function train() {
     }
     const cr = S.creator;
     if (S.corpusStale || cr.chunks !== S.chunks) { status("reading passages…", 0.12); await new Promise((r) => setTimeout(r)); cr.setCorpus(S.chunks); S.corpusStale = false; S.base = null; }
+    const chunks = cr.chunks;   // what this run reads; re-cutting or adding files makes a new list
     cr.setQueries(S.qpairs ?? [], seed);
     const nProbe = cr.planProbes(200, seed);
     if (!S.base) {
@@ -355,6 +358,8 @@ async function train() {
     S.vecs = await cr.embedCorpus(res.flat, (n, t) => status(`embedding ${t} passages with the adapter… ${n}`, 0.8 + 0.18 * n / t));
     const after = await cr.evaluate(S.vecs);
     relay.log("after", { ...after, embedMs: Math.round(performance.now() - t1) });
+    // results and downloads would pair the new passages with the old vectors
+    if (S.chunks !== chunks) { S.vecs = S.base = null; throw new Error("The files changed during the run. Train again."); }
     S.run = { rank, pairs, steps: res.steps, mode, hard, seed, ms: Math.round(res.ms), before, after, chunks: S.chunks.length, queries: (S.qpairs ?? []).length,
       loss_start: losses.slice(0, 10).reduce((a, b) => a + b, 0) / Math.min(10, losses.length), loss_end: losses.slice(-10).reduce((a, b) => a + b, 0) / Math.min(10, losses.length), build: BUILD };
     const bytes = cr.adapterFile(S.run).length;
@@ -368,7 +373,7 @@ async function train() {
     for (const id of ["dlLora", "dlIndex"]) $(id).disabled = false;
     status(`done: ${res.steps} steps`, 1);
   } catch (e) { err(e); status("failed"); }
-  $("train").disabled = S.chunks.length < 8; $("stop").disabled = true;
+  running = false; $("train").disabled = S.chunks.length < 8; $("stop").disabled = true;
 }
 $("train").onclick = train;
 $("stop").onclick = () => S.abort?.abort();
