@@ -381,7 +381,9 @@ function onMove(e) {
     if (drag.type === "touch") {
       if (dist < 8) return;
       // A horizontal swipe scrolls the lane; a mostly vertical one picks the card up.
-      if (Math.abs(mx) > Math.abs(my) * 1.2) { releaseListeners(); drag = null; return; }
+      // On a phone the card is pan-x, and the browser takes any swipe that is more across than down.
+      const lean = getComputedStyle(drag.el).touchAction === "pan-x" ? 1 : 1.2;
+      if (Math.abs(mx) > Math.abs(my) * lean) { releaseListeners(); drag = null; return; }
     } else if (dist < 5) return;
     drag.started = true;
     makeGhost(drag.el, drag.x0, drag.y0);
