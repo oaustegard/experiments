@@ -116,8 +116,10 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const stat = (label, value) => `<div class="stat"><b>${value}</b><span>${label}</span></div>`;
 const pct = (p) => (p * 100).toFixed(0) + "%";
 const nice = (s) => s.replace(/_/g, " ");
+// Numbers keep their source text ("65.0" stays "65.0", not 65), here and in the text box.
+const parseJson = (s) => JSON.parse(s, (k, v, c) => typeof v === "number" ? JSON.rawJSON(c.source) : v);
 // Python json.dumps(obj) spacing, the form the spikes were trained on.
-const pyJson = (v) => v === null ? "null" : Array.isArray(v) ? "[" + v.map(pyJson).join(", ") + "]"
+const pyJson = (v) => v === null ? "null" : JSON.isRawJSON?.(v) ? v.rawJSON : Array.isArray(v) ? "[" + v.map(pyJson).join(", ") + "]"
   : typeof v === "object" ? "{" + Object.entries(v).map(([k, x]) => JSON.stringify(k) + ": " + pyJson(x)).join(", ") + "}"
   : typeof v === "boolean" ? (v ? "true" : "false") : JSON.stringify(v);
 
@@ -185,7 +187,7 @@ async function answer(spike, r, forced = false, inp = input(), n = ++runId) {
 
 function stateStr() {
   const raw = $("st").value.trim();
-  try { const v = JSON.parse(raw); return typeof v === "object" && v !== null ? pyJson(v) : raw; } catch { return raw; }
+  try { const v = parseJson(raw); return typeof v === "object" && v !== null ? pyJson(v) : raw; } catch { return raw; }
 }
 
 async function run() {
@@ -222,7 +224,7 @@ try {
     const v = $("pick").value, c = v[0] === "c" ? samples.cases[+v.slice(1)] : { ...samples.offdomain[+v.slice(1)], id: null };
     current = c;
     let txt = c.state;
-    try { txt = JSON.stringify(JSON.parse(c.state), null, 2); } catch { /* text */ }
+    try { txt = JSON.stringify(parseJson(c.state), null, 2); } catch { /* text */ }
     $("st").value = txt;
     loaded = $("st").value;
   };
