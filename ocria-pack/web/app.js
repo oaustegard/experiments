@@ -2,7 +2,7 @@
 import { loadOcria, LITEPARSE_VERSION } from "./ocria.js";
 import { OVER, planSlices, cutCanvas, joinMarkdown } from "../../page-slices/web/slices.js";
 
-const BUILD = "2026-12-25-fixes"; // keep equal to build.json
+const BUILD = "2026-12-25-reset"; // keep equal to build.json
 const $ = (id) => document.getElementById(id);
 const relay = (window.Relay || { start() { return this; }, log() {}, warn() {}, error() {} }).start({ page: "ocria-pack", build: BUILD });
 $("build").textContent = BUILD;
@@ -53,6 +53,9 @@ async function loadImage(src, name) {
   cv.getContext("2d").drawImage(img, 0, 0);
   image = { canvas: cv, name };
   draw([]);
+  // the last image's result would read as this one's
+  $("md").textContent = "Run to read the image."; $("md").className = "muted";
+  $("stats").tBodies[0].innerHTML = "";
   relay.log("image", { name, w: cv.width, h: cv.height });
 }
 
@@ -124,7 +127,7 @@ async function run() {
 }
 
 $("run").onclick = run;
-$("sample").onchange = () => loadImage($("sample").value, $("sample").selectedOptions[0].text).catch((e) => status(String(e), true));
+$("sample").onchange = () => loadImage($("sample").value, $("sample").selectedOptions[0].text).then(() => status("Ready. Press Run.")).catch((e) => status(String(e), true));
 $("file").onchange = () => {
   const f = $("file").files[0];
   if (f) loadImage(URL.createObjectURL(f), f.name).then(run).catch((e) => status(String(e), true));
