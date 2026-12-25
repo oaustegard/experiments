@@ -93,7 +93,7 @@ a { color: var(--acc); }
 const PACKS = [   // one place for the pack directories and sizes
   { id: "all", label: "All 14 languages, 4-bit", dir: "nano-g128/", size: "~216 MB", english: false },
 ];
-const BUILD = "2026-12-25-1";   // keep equal to build.json
+const BUILD = "2026-12-25-s2";   // keep equal to build.json
 const relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {}, warn() {}, error() {} })
   .start({ page: "cohere-transcribe-pack", build: BUILD }) || { log() {}, warn() {}, error() {} };
 const L = {
@@ -174,6 +174,7 @@ function getWorker() {
       status(`Transcribing: window ${m.windowsDone} of ${m.totalWindows}`);
       $("bar").hidden = false; $("bar").value = m.frac;
     } else if (m.type === "log") { L.log("worker: " + m.message);
+    } else if (m.type === "lost") { loadedUrl = loading = loadingUrl = null;   // load the pack again on the next run
     } else if (m.type === "error") { L.error("worker error: " + m.message); if (waiter) { const w = waiter; waiter = null; w.reject(new Error(m.message)); }
     } else if (m.type === "ready" || m.type === "complete") { if (waiter) { const w = waiter; waiter = null; w.resolve(m); } }
   };
@@ -266,7 +267,7 @@ async function run(getAudio, label) {
 }
 
 const runFile = (f) => run(async () => decodeTo16k(await f.arrayBuffer()), "file " + f.name);
-$("file").addEventListener("change", () => { const f = $("file").files[0]; if (f) runFile(f); });
+$("file").addEventListener("change", () => { const f = $("file").files[0]; $("file").value = ""; if (f) runFile(f); });
 for (const ev of ["dragenter", "dragover"]) document.addEventListener(ev, (e) => { e.preventDefault(); document.body.classList.add("drag"); });
 for (const ev of ["dragleave", "drop"]) document.addEventListener(ev, (e) => { e.preventDefault(); document.body.classList.remove("drag"); });
 document.addEventListener("drop", (e) => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f && navigator.gpu && !$("file").disabled) { L.log("file dropped", { name: f.name }); runFile(f); } });
