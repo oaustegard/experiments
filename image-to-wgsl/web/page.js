@@ -612,7 +612,10 @@ if (await init()) {
       await sizeMenu();
       $("go").disabled = false;
       $("encstat").textContent = `${f.name}: ${upload.W}×${upload.H} after scaling. Press Encode.`;
-    } catch (e) { $("encstat").textContent = "Could not read that image: " + (e?.message || e); }
+    } catch (e) {
+      $("go").disabled = true;             // Encode would run on the image picked before this one
+      $("encstat").textContent = "Could not read that image: " + (e?.message || e);
+    }
   };
   $("go").onclick = runEncode;
   $("fsel").onchange = updateFocus;
