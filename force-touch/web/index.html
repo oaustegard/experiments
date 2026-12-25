@@ -17,9 +17,9 @@ h1 { margin: 0; font-size: 20px; }
 .room b { color: var(--warn); font-size: 22px; letter-spacing: 0.15em; }
 #prompt { font-size: 22px; line-height: 1.25; min-height: 2.6em; text-wrap: balance; }
 #prompt small { display: block; font-size: 14px; color: var(--dim); margin-top: 4px; }
-.stage { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: end; min-height: 0; }
+.stage { display: grid; grid-template-columns: 1fr auto; grid-template-rows: minmax(0, 1fr); gap: 14px; align-items: end; min-height: 0; }
 #live { font-family: var(--mono); font-size: 12.5px; line-height: 1.5; color: var(--dim); white-space: pre; align-self: start; overflow: hidden; }
-#pad { width: 120px; height: 190px; border-radius: 18px; border: 3px solid var(--line); background: var(--pad); display: grid; place-items: center;
+#pad { width: 120px; height: min(190px, 100%); border-radius: 18px; border: 3px solid var(--line); background: var(--pad); display: grid; place-items: center;
   font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; font-size: 13px; color: var(--dim); position: relative; overflow: hidden; touch-action: none; }
 #pad.armed { border-color: var(--warn); color: var(--warn); }
 #pad.down { border-color: var(--go); color: var(--go); }
@@ -100,7 +100,7 @@ function showLive() {
   $("live").textContent = [
     "pointer  pressure " + (p ? p.pressure : "–"), "         width " + (p ? r3(p.width) : "–") + "  height " + (p ? r3(p.height) : "–"),
     "touch    force " + (t ? r3(t.force) : "–"), "         radius " + (t ? r3(t.radiusX) + " × " + r3(t.radiusY) : "–") + "  angle " + (t ? r3(t.rotationAngle) : "–"),
-    "motion   " + (motionOn ? (motBuf.length ? "z " + motBuf[motBuf.length - 1][3] + " m/s²" : "on") : "off"),
+    "motion   " + (motionOn ? (motBuf.length ? "z " + (motBuf[motBuf.length - 1][3] ?? "–") + " m/s²" : "on") : "off"),
     "presses  " + done + " / " + PLAN.length].join("\n");
 }
 pad.addEventListener("pointerdown", (e) => { e.preventDefault(); pad.setPointerCapture?.(e.pointerId); pad.classList.add("down");
