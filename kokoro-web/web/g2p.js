@@ -677,10 +677,25 @@ function waterfallLast(tks, nextCount) {
   }
   return tks.length;
 }
+// A token longer than the model takes (a very long number) is cut between its words, so all of it is spoken.
+// The first piece keeps the text.
+function splitLong(t) {
+  let ps = [...t.phonemes];
+  if (ps.length <= LIMIT) return [t];
+  const out = [];
+  while (ps.length > LIMIT) {
+    let cut = ps.lastIndexOf(" ", LIMIT);
+    if (cut <= 0) cut = LIMIT;
+    out.push({ ...t, phonemes: ps.slice(0, cut).join(""), ws: true });
+    ps = ps.slice(ps[cut] === " " ? cut + 1 : cut);
+  }
+  out.push({ ...t, phonemes: ps.join("") });
+  return out.map((p, i) => (i ? { ...p, text: "" } : p));
+}
 export function chunk(tokens) {
   const chunks = [];
   let tks = [], pcount = 0;
-  for (const t of tokens) {
+  for (const t of tokens.flatMap(splitLong)) {
     let next = t.phonemes + (t.ws ? " " : "");
     const nextCount = pcount + [...next.trimEnd()].length;
     if (nextCount > LIMIT) {
