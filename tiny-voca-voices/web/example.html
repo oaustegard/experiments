@@ -44,12 +44,15 @@
       $("name").textContent = voice.name;
     } catch (error) { $("status").textContent = error.message; }
   });
+  let context = null;
   $("speak").addEventListener("click", async () => {
-    const context = new AudioContext();
+    if (context) context.close();   // stops the clip still playing
+    const mine = context = new AudioContext();
     $("status").textContent = "Speaking…";
     let audio;
     try { audio = await tts.speak($("text").value, voice); }
     catch (error) { $("status").textContent = error.message; return; }
+    if (mine !== context) return;   // pressed again while this one was being made
     const buffer = context.createBuffer(1, audio.length, tts.sampleRate);
     buffer.getChannelData(0).set(audio);
     const source = context.createBufferSource();
