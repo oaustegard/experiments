@@ -271,7 +271,7 @@ async function start() {
     if (P.get("synth") !== null) return await runSynth();
     await Promise.all([openCamera(), loadDetector()]);
     video.requestVideoFrameCallback ? video.requestVideoFrameCallback(onFrame) : requestAnimationFrame(onFrame);
-  } catch (err) { $("intro").classList.remove("hide"); fail(err); }
+  } catch (err) { $("intro").classList.remove("hide"); $("panel").classList.add("hide"); fail(err); }
 }
 $("go").onclick = start;
 $("amp").addEventListener("input", () => { $("ampV").textContent = $("amp").value; if (eng) eng.params.amp = +$("amp").value; });
