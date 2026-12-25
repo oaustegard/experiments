@@ -1,11 +1,11 @@
 # Geezer Goon — animated music video
 
-An animated video for Oskar's song about the Wednesday G2 ("Geezer Goon") group ride out of Kensington, MD. 4:09, 30 fps, two versions, plus a 20-second test of drawing it in 3D (v4).
+An animated video for Oskar's song about the Wednesday G2 ("Geezer Goon") group ride out of Kensington, MD. 4:09, 30 fps, two versions, plus a 20-second test in 3D (v4).
 
 | | Files | How it's drawn |
 |---|---|---|
 | **v2** (current) | [`geezer-goon-v2-720p.mp4`](geezer-goon-v2-720p.mp4) (27 MB) · 1080p master (115 MB) in R2, `austegard-media/geezer-goon/geezer-goon-v2.1-1080p.mp4` | HTML canvas in headless Chromium, one frame at a time, encoded with ffmpeg. Source in [`v2/`](v2/). |
-| v4 test (20 s, not published) | clip not in the repo | The [MoCo page](https://austegard.com/fun-and-games/moco/)'s three.js model of Montgomery County, filmed frame by frame along the ride's GPS track. Source in [`v4-moco/`](v4-moco/). |
+| v4 test (20 s) | not published | One climb, filmed in a three.js model of the real road. Source in [`v4-moco/`](v4-moco/). |
 | v1 | [`v1/geezer-goon-v1-720p.mp4`](v1/geezer-goon-v1-720p.mp4) | pycairo side-scroller. Source in [`v1/`](v1/). |
 
 ## v2
@@ -49,47 +49,49 @@ About 0.37 s per frame per worker, so roughly 12 minutes on 4 cores. Chunks are 
 - The song file is not in the repo. To re-render without it, take the audio from the 1080p master in the table above: mux the new video with that file using `-map 0:v -map 1:a -c copy`.
 - Corrections from Oskar: Karim and Angelo have no beards; the ride starts and finishes on Beach Dr near the base of the temple hill, not at his house.
 
-## v4-moco: the climb in a 3D model of the real place
+## v4-moco: Mormon Hill in a 3D model of the real road
 
-A 20-second test clip, 1:51 to 2:11 of the song, the verse about "Mormon Hill", where one of the group, Angelo, climbs past everyone on a single-speed bike with a backpack on. It exists to judge the look and to price a full film; the full film has not been made. v2 remains the current video.
+A 20-second test clip, 1:51 to 2:11 of the song. In this verse the group reaches a steep climb the riders call Mormon Hill, and one of them, Angelo, gets to the top first on a single-speed bike with a backpack on. The clip was made to see how the song looks in 3D and what the whole song would cost to draw that way.
 
-The scenery is the MoCo page's: real terrain, streets, buildings and tree cover from public data, with the Washington D.C. Temple at the top of the hill. The riders move along the 2026-09-09 ride's GPS track at the speed recorded there, with the sun where it stood that evening at 7:10 PM and the exposure raised 1.9 times so the riders can be made out. Lyrics, speedometer and elevation strip are v2's code, fed with the values for the filmed spot; the small route map is new.
+The scenery is the [MoCo page](https://austegard.com/fun-and-games/moco/), a three.js model of Montgomery County, Maryland, with real terrain, streets, buildings and tree cover. The Washington D.C. Temple stands at the top of the hill. Seven riders follow the GPS track and speed that one rider recorded on the 2026-09-09 ride; the gaps between them are invented. The sun is where it stood that evening at 7:10 PM, and the picture is brightened so the riders can be made out. Lyrics, speedometer, elevation strip and a small route map are drawn on top.
 
-| Song | Shot |
-|---|---|
-| 1:51.2 to 1:54.4 | drone behind the group, temple above the hill |
-| 1:54.4 to 2:00.9 | in front of Angelo, looking back at him as he climbs standing on the pedals |
-| 2:00.9 to 2:04.1 | over the handlebars of the rider behind Angelo |
-| 2:04.1 to 2:11.2 | from the roadside near the top, the group riding past |
+| Song | Shot | Camera |
+|---|---|---|
+| 1:51.2 to 1:54.4 | `drone` | behind the group, temple above the hill |
+| 1:54.4 to 2:00.9 | `chase` | in front of Angelo, looking back at him as he climbs standing on the pedals |
+| 2:00.9 to 2:04.1 | `bars` | over the handlebars of the rider behind Angelo |
+| 2:04.1 to 2:11.2 | `roadside` | near the top, the group riding past |
 
-Each shot starts at the point on the road that v2's anchor table (`ANCH0`, described above under v2) gives for that second of the song, then moves at the ridden speed. The anchor table covers this hill in 13 seconds of song and the ride took about 2 minutes 20, so the position jumps ahead at every cut.
+The riders took about 2 minutes 20 to climb the hill, and the song spends 13 seconds on it. So each shot begins at the point on the road that v2's anchor table gives for that second of the song and then runs at the recorded speed, and the position jumps ahead at every cut.
+
+Drawing the clip took about 15 minutes on 4 CPUs with no GPU, at 1080p. The whole song is about 7,500 frames, or 3 hours at the same rate. That covers scenes on the road; v2's other kinds of scene (calendar, bike computer, charts) would be kept from v2 or drawn again.
+
+What the clip does not have: the riders' faces, builds and moustaches, and Angelo's single-speed bike. They wear the jersey, helmet, skin and hair colours they have in v2, and Angelo has his backpack. There are no cars, because the MoCo page's cars would drive through the riders.
 
 ### Rebuild
 
+This needs the ride's Strava streams, which are private and not in the repo.
+
 ```bash
 export NODE_PATH=$(npm root -g)                    # needs Node Playwright with Chromium
-export MOCO_DIR=<checkout of oaustegard.github.io>/fun-and-games/moco MOCO_CACHE=<cache folder>
-cd v4-moco
+export MOCO_DIR=<checkout of oaustegard.github.io, worked at c8f33ce>/fun-and-games/moco
+export MOCO_CACHE=<folder for downloaded map blocks, may start empty>
 P=<folder outside the repo>                        # streams.json and climb.json hold GPS positions
-python3 prep.py $P/streams.json $P/climb.json      # needs numpy; streams.json is the ride's Strava streams, fields listed in prep.py
-node render.cjs $P/climb.json out still 113 118 122   # spot-check frames
-node render.cjs $P/climb.json out scene            # 3D frames; resumes. Add shot names (drone chase bars roadside) to split the work
-node render.cjs $P/climb.json out overlay             # lyrics, speedometer and map on top
+cd v4-moco
+python3 prep.py $P/streams.json $P/climb.json      # cuts out the 2.4 km around the climb; needs numpy
+node render.cjs $P/climb.json out still 113 118 122   # single frames at these song seconds, as out/still_113.jpg
+node render.cjs $P/climb.json out scene            # the 3D frames; run again to continue. Add shot names to split the work
+node render.cjs $P/climb.json out overlay          # lyrics, speedometer and map on top, into out/final/
 ffmpeg -framerate 30 -start_number 3335 -i out/final/%05d.jpg -ss 111.166667 -t 20 -i ../v3-blender/song.m4a \
   -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart clip.mp4
 ```
 
-`render.cjs` never edits the MoCo checkout. The changes the film needs (the date; the colours of jerseys, bikes, helmets, skin and hair) are made to the files as they are served to the headless browser.
+The song file is in the folder of a Blender version, `v3-blender/`.
 
-Two processes side by side on 4 CPUs, no GPU: 2.8 s per 1080p frame each, about 15 minutes for the clip. The full film's 7,480 frames would take about 3 hours the same way.
-
-### Snags
-
-- The page is opened with `?still`, which stops its animation loop; the film calls its frame function with a fixed 1/30 s step, so a frame depends only on its number and the shot it is in.
-- The page's traffic is removed, because its cars would drive through the riders.
-- In rider view the page hides the rider's shoulders. The handlebar camera sits half a metre behind the head, where the cut showed, so that rider is drawn from simple shapes in that shot.
-- `prep.py` cuts the streams to the 2.4 km around the climb and refuses to write its output inside the repo.
-- Riders wear the colours they have in v2, and Angelo has his backpack. Their faces, builds and moustaches, and Angelo's single-speed bike, are not modelled.
+- `shots.json`: shot times and each rider's place in the group.
+- `film.js`: cameras and riders. It runs inside the MoCo page and advances it by 1/30 s per frame, so a frame always comes out the same.
+- `render.cjs`: opens the page in headless Chromium and saves the frames. It also changes the page's date and the riders' colours in the files as the browser asks for them, so the checkout stays as it is.
+- `overlay.html`: the lyrics, speedometer, elevation strip and map.
 
 ## v1
 
