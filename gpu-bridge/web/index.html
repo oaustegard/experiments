@@ -125,7 +125,7 @@ code { font: 13px var(--mono); background: var(--code); border: 1px solid var(--
 (() => {
 "use strict";
 // build.json names the newest build; an idle tab that is behind reloads itself (at most once per build).
-const BUILD = "2026-12-21-a";
+const BUILD = "2026-12-25-a";
 const rlog = (msg, attrs) => { try { window.Relay?.log(msg, attrs); } catch {} };
 try { window.Relay?.start({ page: "gpu-bridge", build: BUILD }); } catch {}
 const $ = (s) => document.querySelector(s);
