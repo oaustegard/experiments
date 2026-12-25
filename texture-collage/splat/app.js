@@ -384,7 +384,13 @@ function pick(cx, cy) {
 }
 
 async function main() {
-  try { await initGPU(); } catch (e) { status(e.message); return; }
+  try { await initGPU(); } catch (e) {
+    // nothing below is wired up without a GPU: switch the controls off and put the reason above them
+    status(e.message);
+    for (const el of $("panel").querySelectorAll("button, input")) el.disabled = true;
+    $("panel").querySelector(".sub").after(statusEl);
+    return;
+  }
   status("Loading stored textures…");
   await loadBank();
   for (const id of ["K", "strength", "steps", "blend"]) $(id).addEventListener("input", () => { $(`${id}V`).textContent = $(id).value; });
