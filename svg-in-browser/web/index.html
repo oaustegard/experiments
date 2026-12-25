@@ -78,6 +78,7 @@ function pixels(img, side) {
   const s = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
   const c = new OffscreenCanvas(Math.round(img.naturalWidth * s), Math.round(img.naturalHeight * s));
   const ctx = c.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);  // transparent pixels would read as black
   ctx.drawImage(img, 0, 0, c.width, c.height);
   return ctx.getImageData(0, 0, c.width, c.height);
 }
@@ -111,7 +112,7 @@ async function show() {
   const blob = new Blob([svg], { type: "image/svg+xml" });
   // .svgz is the same SVG gzipped; the browser's own CompressionStream does it.
   const gz = await new Response(blob.stream().pipeThrough(new CompressionStream("gzip"))).blob();
-  const name = (fileName || "trace").replace(/\.[^.]+$/, "");
+  const name = (fileName || "trace").replace(/\.[^.]+$/, "").replace(/[&"<>]/g, (c) => `&#${c.charCodeAt(0)};`);
   const link = (b, ext) => `<a download="${name}.${ext}" href="${URL.createObjectURL(b)}">.${ext}</a>`;
   stats.svgzBytes = gz.size;
   $("cap").innerHTML = `${(gz.size / 1024).toFixed(0)} KB .svgz (${(stats.bytes / 1024).toFixed(0)} KB uncompressed) · ` +
@@ -121,6 +122,10 @@ async function show() {
 }
 
 async function run() {
+  try { await convert(); } catch (err) { $("log").textContent = `Error: ${err.message}`; }
+}
+
+async function convert() {
   $("log").textContent = "working…";
   const dev = $("backend").value === "js" ? null : await getDevice();
   const img = pixels($("src"), +$("side").value);
@@ -128,7 +133,7 @@ async function run() {
   base = $("mode").value === "layers"
     ? await imageToSvgLayers(img, { ...common, reveal: { sketch: 2.4, paint: 1.6, fade: 0.8, static: 0 }[$("reveal").value],
                                     revealMode: $("reveal").value })
-    : await imageToSvg(img, { ...common, K: +$("k").value });
+    : await imageToSvg(img, { ...common, K: Math.min(256, Math.max(2, +$("k").value)) });  // the WGSL kernel holds 256 clusters
   await show();
 }
 
@@ -146,7 +151,10 @@ $("palettes").onchange = (e) => {
 syncControls();
 let fileName = "starry.jpg";
 $("file").onchange = async (e) => {
-  if (e.target.files[0]) { fileName = e.target.files[0].name; await load(URL.createObjectURL(e.target.files[0])); run(); }
+  const f = e.target.files[0];
+  if (!f) return;
+  try { await load(URL.createObjectURL(f)); } catch (err) { $("log").textContent = `Error: ${err.message}`; return; }
+  fileName = f.name; run();
 };
 $("run").onclick = run;
 window.show = show; window.imageToSvg = imageToSvg; window.imageToSvgLayers = imageToSvgLayers; window.getDevice = getDevice; window.pixels = pixels;
