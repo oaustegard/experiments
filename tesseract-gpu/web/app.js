@@ -11,7 +11,7 @@ import { pageTextLayer, coverage, looseCer } from "./pdftext.js";
 // layout.js is a classic (UMD) script, loaded before this module; it sets window.TessLayout.
 const orderBoxes = (boxes) => window.TessLayout.orderBoxes(boxes);
 
-const BUILD = "2026-11-21-tess12"; // keep equal to build.json
+const BUILD = "2026-12-25-tess13"; // keep equal to build.json
 const TESS_CDN = (variant) => `https://cdn.jsdelivr.net/gh/tesseract-ocr/tessdata_${variant}@main/`;
 const ORDER_LABEL = { tess: "Tesseract's reading order", columns: "column bands" };
 const BOX_COLOR = "#2f5fd0";
@@ -215,12 +215,14 @@ async function pdfPage(n) {
 }
 
 async function readPdfPage(n) {
-  if (!pdf || busy) return;
+  if (!pdf || busy) { if (pdf) $("pdfpage").value = String(pdf.page); return; }
   pdf.page = n;
   $("pdfpage").value = String(n);
   status(`Rendering page ${n} of ${pdf.n} of ${pdf.name}…`);
   const t0 = performance.now();
-  const { gray, layer } = await pdfPage(n);
+  busy = true; // rendering counts too: a second page choice must not start a second reading
+  let gray, layer;
+  try { ({ gray, layer } = await pdfPage(n)); } finally { busy = false; }
   relay.log("pdf page", { page: n, of: pdf.n, w: gray.w, h: gray.h, ms: Math.round(performance.now() - t0) });
   await runPage(gray, `${pdf.name}, page ${n} of ${pdf.n}`, layer);
 }

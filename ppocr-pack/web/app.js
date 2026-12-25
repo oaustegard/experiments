@@ -5,7 +5,7 @@ import { RecNet } from "./rec/engine.js";
 import { TextPipeline } from "./pipeline.js";
 import { OVER, planSlices, cutCanvas } from "../../page-slices/web/slices.js";
 
-const BUILD = "2026-12-24-slices"; // keep equal to build.json
+const BUILD = "2026-12-25-alpha"; // keep equal to build.json
 const $ = (id) => document.getElementById(id);
 const relay = (window.Relay || { start() { return this; }, log() {}, warn() {}, error() {} }).start({ page: "ppocr-pack", build: BUILD });
 $("build").textContent = BUILD;
@@ -146,8 +146,10 @@ async function run() {
     const st = await load(size, longSide);
     status("Reading.");
     const t0 = performance.now();
-    const lines = await read(st.pipe, image.canvas);
+    const src = image;
+    const lines = await read(st.pipe, src.canvas);
     const total = performance.now() - t0;
+    if (image !== src) { status("The image changed during the read. Press Run."); return; }
     show(lines, { ...st, fresh }, size);
     draw(lines, -1);
     status(`${lines.length} lines in ${ms(total)}.`);
@@ -166,7 +168,10 @@ async function setImage(src, name) {
   const bmp = await createImageBitmap(src);
   const cv = document.createElement("canvas");
   cv.width = bmp.width; cv.height = bmp.height;
-  cv.getContext("2d").drawImage(bmp, 0, 0);
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = "#fff"; // transparent pixels are white paper, not black
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(bmp, 0, 0);
   image = { canvas: cv, name };
   draw([], -1);
   $("text").className = "muted"; $("text").textContent = "Run to read the image.";
