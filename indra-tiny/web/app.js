@@ -3,7 +3,7 @@
 import { IndraTiny } from "./tiny.js";
 import { readSliced } from "../../page-slices/web/slices.js";   // a page over 4 times longer than wide is read in parts
 
-const BUILD = "2026-12-25-a"; // keep equal to build.json
+const BUILD = "2026-12-25-s2"; // keep equal to build.json
 // Datalab's model files live on R2 (austegard-media), not in the Pages bundle; the bucket's CORS allows
 // austegard.com. ?models=models/ reads a local copy instead (run/fetch_models.sh puts one in web/models/).
 const MODELS = new URLSearchParams(location.search).get("models") || "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/indra-tiny/models/";
@@ -107,7 +107,7 @@ async function pdfToGray(n) {
   return toGray(ctx.getImageData(0, 0, w, h).data, w, h);
 }
 
-let busy = false, last = null, queued = null;
+let busy = false, last = null, queued = null, pdfName = "";
 function readQueued() { const f = queued; queued = null; if (f) handle(f); }
 async function handle(file) {
   if (!ocr || busy) { queued = file; return; }   // read once the models are in, or the page under way is done
@@ -120,6 +120,7 @@ async function handle(file) {
       lib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
       pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
       pdfPage = 1;
+      pdfName = file.name.replace(/\.pdf$/i, "");
       relay.log("pdf", { pages: pdf.numPages, bytes: file.size });
       await readPdfPage();
     } else {
@@ -150,7 +151,7 @@ async function run(gray, name) {
     const t0 = performance.now();
     const page = await readSliced(gray, (g) => ocr.read(g), { onSlice: (i, n) => status(`Reading ${name}, part ${i + 1} of ${n}…`, "", null) });
     const ms = performance.now() - t0;
-    last = { page, gray, name };
+    last = { page, gray, name, stem: pdf ? `${pdfName} ${name}` : name };   // a PDF page is saved under its document's name
     show(page, gray);
     const t = page.timings;
     const msg = `${page.lines.length} lines in ${(ms / 1000).toFixed(2)} s` +
@@ -220,7 +221,7 @@ $("copy").addEventListener("click", async () => {
 $("save").addEventListener("click", () => {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([$("md").textContent], { type: "text/markdown" }));
-  a.download = `${(last?.name ?? "page").replace(/[^\w.-]+/g, "_")}.md`;
+  a.download = `${(last?.stem ?? "page").replace(/[^\p{L}\p{M}\p{N}_.-]+/gu, "_")}.md`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
