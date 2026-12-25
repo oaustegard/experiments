@@ -3,7 +3,7 @@
 import { Indra } from "./indra.js";
 import { readSliced } from "../../page-slices/web/slices.js";   // a page over 4 times longer than wide is read in parts
 
-const BUILD = "2026-12-25-a"; // keep equal to build.json
+const BUILD = "2026-12-25-b"; // keep equal to build.json
 // Model weights live on R2 (austegard-media), not in the Pages bundle; its CORS allows austegard.com.
 const R2_BASE = "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/indra-browser/";
 const PACK = R2_BASE + "models/mix8/";
@@ -108,6 +108,7 @@ function drain() {
 }
 async function handle(file) {
   if (!ocr || busy) { queued = file; return; }
+  busy = true;   // from here, so a second file waits while this one is still opening
   pdf = null;
   $("pdf-nav").hidden = true;
   try {
@@ -126,6 +127,7 @@ async function handle(file) {
     }
   } catch (e) {
     relay.error(e);
+    busy = false;
     if (queued) setTimeout(drain);
     status(`Could not read ${file.name}: ${e.message}`, "error");
   }
@@ -134,8 +136,8 @@ async function handle(file) {
 async function readPdfPage() {
   $("pdf-nav").hidden = pdf.numPages < 2;
   $("page-of").textContent = `page ${pdfPage} of ${pdf.numPages}`;
-  $("prev").disabled = pdfPage <= 1;
-  $("next").disabled = pdfPage >= pdf.numPages;
+  busy = true;
+  $("prev").disabled = $("next").disabled = true;   // until run() has read the page
   status(`Rendering page ${pdfPage}…`);
   await run(await pdfToGray(pdfPage), `page ${pdfPage}`);
 }
@@ -168,6 +170,8 @@ async function run(gray, name) {
     status(`Reading failed: ${e.message}`, "error");
   } finally {
     busy = false;
+    $("prev").disabled = pdfPage <= 1;
+    $("next").disabled = !pdf || pdfPage >= pdf.numPages;
     // a checkbox changed during the read: read the same page again with it
     if (queued) setTimeout(drain);
     else if (opts !== [$("furniture").checked, $("lm").checked].join()) setTimeout(() => { if (!busy) run(gray, name); });
@@ -230,13 +234,26 @@ $("save").addEventListener("click", () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
 $("file").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) handle(f); });
-$("prev").addEventListener("click", () => { if (pdf && pdfPage > 1 && !busy) { pdfPage--; readPdfPage(); } });
-$("next").addEventListener("click", () => { if (pdf && pdfPage < pdf.numPages && !busy) { pdfPage++; readPdfPage(); } });
+// a page that fails to render must give the controls back
+const turnPage = () => readPdfPage().catch((e) => {
+  relay.error(e);
+  busy = false;
+  $("prev").disabled = pdfPage <= 1;
+  $("next").disabled = pdfPage >= pdf.numPages;
+  status(`Could not read page ${pdfPage}: ${e.message}`, "error");
+  drain();
+});
+$("prev").addEventListener("click", () => { if (pdf && pdfPage > 1 && !busy) { pdfPage--; turnPage(); } });
+$("next").addEventListener("click", () => { if (pdf && pdfPage < pdf.numPages && !busy) { pdfPage++; turnPage(); } });
 for (const id of ["furniture", "lm"]) $(id).addEventListener("change", () => { if (last && !busy) run(last.gray, last.name); });
 const drop = $("drop");
 drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
 drop.addEventListener("dragleave", () => drop.classList.remove("over"));
-drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) handle(f); });
+drop.addEventListener("drop", () => drop.classList.remove("over"));
+// a file dropped anywhere on the page is taken, so a near miss doesn't open it in place of the page
+const hasFiles = (e) => e.dataTransfer?.types.includes("Files");
+window.addEventListener("dragover", (e) => { if (hasFiles(e)) e.preventDefault(); });
+window.addEventListener("drop", (e) => { if (!hasFiles(e)) return; e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) handle(f); });
 window.addEventListener("paste", (e) => { const f = [...(e.clipboardData?.files ?? [])][0]; if (f) handle(f); });
 
 boot();
