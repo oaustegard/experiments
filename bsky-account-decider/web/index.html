@@ -76,8 +76,11 @@ function bars(q, a) {
 }
 const labelOf = (q, a) => Array.isArray(q.criteria) ? q.criteria[+a.label].split(":")[0] : a.label.replace(/_/g, " ");
 
+// one run at a time: the engine cannot take a second pass while one is reading its results back
+const busy = (on) => { for (const b of [$("go"), ...$("ex").children]) b.disabled = on; };
+
 async function classify(handle) {
-  $("err").textContent = ""; $("go").disabled = true;
+  $("err").textContent = ""; busy(true);
   try {
     handle = handle.trim().replace(/^@/, "");
     const t0 = performance.now();
@@ -92,7 +95,7 @@ async function classify(handle) {
     const p = acct.profile;
     let html = `<div class="card prof">${p.avatar ? `<img src="${esc(p.avatar)}" alt="">` : ""}<div><b>${esc(p.displayName || p.handle)}</b> <span class="muted">@${esc(p.handle)}</span>
       <div class="bio">${esc(p.description || "")}</div><div class="muted" style="font-size:12px">${p.followersCount ?? 0} followers · ${p.postsCount ?? 0} posts</div></div></div><div class="grid">`;
-    for (const [k, q] of Object.entries(Q)) html += `<div class="card q"><h3>${LABELS[k] || k}<span class="lab">${esc(labelOf(q, acc[k]))}</span></h3>${bars(q, acc[k])}</div>`;
+    for (const [k, q] of Object.entries(Q)) html += `<div class="card q"><h3>${esc(LABELS[k] || k)}<span class="lab">${esc(labelOf(q, acc[k]))}</span></h3>${bars(q, acc[k])}</div>`;
     html += `</div><div class="card"><b>The ${items.length} items it read</b><div class="muted" style="font-size:12px">probability that each is about AI</div>`;
     items.forEach((it, i) => {
       const pa = posts[i].about_ai.probability_true;
@@ -106,7 +109,7 @@ async function classify(handle) {
     $("stats").textContent = `Bluesky fetch ${tf.toFixed(0)} ms · model ${tm.toFixed(1)} ms for ${Object.keys(Q).length} questions + ${items.length} posts · engine start ${d.info.initMs.toFixed(0)} ms`;
     history.replaceState(null, "", "?h=" + encodeURIComponent(handle));
   } catch (e) { $("err").textContent = String(e.message || e); }
-  $("go").disabled = false;
+  busy(false);
 }
 
 try {
