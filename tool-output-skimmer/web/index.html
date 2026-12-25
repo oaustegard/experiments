@@ -75,7 +75,7 @@ on outputs from other agents it is much weaker until it gets a few labelled exam
 <script type="module">
 import { loadSkimmer } from "./skimmer.js";
 
-const BUILD = "2026-12-20-2";   // keep equal to build.json
+const BUILD = "2026-12-24-1";   // keep equal to build.json
 window.Relay?.start?.({ page: "tool-output-skimmer", build: BUILD });
 const rlog = (...a) => window.Relay?.log?.(...a);
 fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((b) => {
@@ -135,11 +135,21 @@ function render() {
   $("stats").innerHTML = s;
 }
 
+// One score() at a time: the engine has one readback buffer. An edit made while it runs is scored next.
+let busy = false, again = false;
 async function run() {
   if (!sk) return;
+  if (busy) { again = true; return; }
+  busy = true;
+  try { do { again = false; await scoreOnce(); } while (again); }
+  finally { busy = false; }
+}
+
+async function scoreOnce() {
   const lines = $("text").value.replace(/\n$/, "").split("\n");
-  if (!lines.join("").trim()) { $("view").innerHTML = ""; $("stats").innerHTML = ""; return; }
+  if (!lines.join("").trim()) { last = null; $("view").innerHTML = ""; $("stats").innerHTML = ""; return; }
   const r = await sk.score($("query").value, lines);
+  if (again) return;   // the inputs changed while this was scoring
   last = { lines, scores: r.scores, ms: r.ms, windows: r.windows };
   open.clear();
   rlog("scored", { lines: lines.length, windows: r.windows, ms: Math.round(r.ms) });
