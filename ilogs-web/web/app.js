@@ -154,7 +154,7 @@ async function decompress(file) {
     result.append(a);
     try {
       const text = new TextDecoder("utf-8", { fatal: true }).decode(r.out.subarray(0, 4096));
-      preview.textContent = text.length < r.out.length ? `${text}\n…` : text;
+      preview.textContent = r.out.length > 4096 ? `${text}\n…` : text;
     } catch { preview.textContent = ""; }   // binary, or a cut inside a multibyte character: no preview
     Relay.log("unzip done", { name: file.name, bytesIn: r.bytesIn, bytesOut: r.out.length, ms: r.ms, plan: r.plan, stats: s });
   } catch (e) {
