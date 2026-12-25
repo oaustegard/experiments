@@ -342,7 +342,10 @@ function onWorklet(e) {
   }).catch(err => msg('GPU processing failed: ' + err.message)).finally(() => { pending--; });
 }
 
-async function start() {
+let starting = null;   // one start at a time: a second press must not build a second node
+function start() { return starting || (starting = startPipeline().finally(() => { starting = null; })); }
+
+async function startPipeline() {
   if (!(await initGPU())) return;
   if (!ctx) {
     ctx = new AudioContext({ latencyHint: 'interactive' });
@@ -361,11 +364,15 @@ async function start() {
   rtSum = rtN = rtMax = 0; dropped = 0; underruns = 0;
 }
 
+function releaseMic() { if (micStream) micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+
 async function connectSource() {
   if (source) { try { source.stop && source.stop(); } catch (_) {} source.disconnect(); source = null; }
+  if (srcKind !== 'mic') releaseMic();
   if (srcKind === 'mic') {
     try {
       micStream = micStream || await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      if (srcKind !== 'mic' || !node) { releaseMic(); return; }   // stopped, or another source picked, while the browser was asking
       source = ctx.createMediaStreamSource(micStream);
       msg('');
     } catch (err) { msg('Microphone access was refused here. Use the demo loop or open an audio file.'); srcKind = 'demo'; markSource(); }
@@ -382,6 +389,7 @@ function stop() {
   playing = false; $('play').textContent = 'Play';
   if (source) { try { source.stop && source.stop(); } catch (_) {} source.disconnect(); source = null; }
   if (node) { node.port.onmessage = null; node.disconnect(); node = null; }
+  releaseMic();
 }
 
 function markSource() { for (const k of ['Demo', 'File', 'Mic']) $('src' + k).classList.toggle('on', srcKind === k.toLowerCase()); }
@@ -392,6 +400,7 @@ $('file').addEventListener('change', async (e) => {
   const f = e.target.files[0]; if (!f) return;
   try {
     if (!ctx) await start();
+    if (!ctx) return;   // no GPU: start() has already said why
     fileBuffer = await ctx.decodeAudioData(await f.arrayBuffer());
     srcKind = 'file'; markSource(); if (playing) connectSource(); else start();
   } catch (err) { msg('Could not decode that file: ' + err.message); }
