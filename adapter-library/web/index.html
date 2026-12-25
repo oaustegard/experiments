@@ -121,9 +121,9 @@ const pyJson = (v) => v === null ? "null" : Array.isArray(v) ? "[" + v.map(pyJso
   : typeof v === "object" ? "{" + Object.entries(v).map(([k, x]) => JSON.stringify(k) + ": " + pyJson(x)).join(", ") + "}"
   : typeof v === "boolean" ? (v ? "true" : "false") : JSON.stringify(v);
 
-let sys, samples, current = null, lastAns = null;
+let sys, samples, current = null, loaded = "", runId = 0;
 
-function renderRoute(r, forced) {
+function renderRoute(r, forced, inp) {
   const rows = [...r.ranked, "none"].map((id) => `<div class="route ${id === "none" ? "none" : ""}"><span>${id === "none" ? "none of these" : nice(id)}</span>
     <div class="bars"><div style="width:${(r.probs[id] * 100).toFixed(1)}%"></div></div><span class="pct">${pct(r.probs[id])}</span></div>`).join("");
   const verdict = r.gap && !forced
@@ -133,11 +133,12 @@ function renderRoute(r, forced) {
     the always-the-most-common-answer baseline on unseen tasks, so the system does not guess. To grow a spike here it would need
     labelled examples and its own questions. <button id="force">Answer with ${esc(nice(r.spike))} anyway</button></p>` : "";
   $("route").innerHTML = `<div class="card ${r.gap && !forced ? "gap" : ""}"><h3>Router <span class="tag">${r.ms.toFixed(0)} ms</span>${verdict}</h3>${rows}${gapNote}</div>`;
-  if ($("force")) $("force").onclick = () => answer(r.spike, r, true);
+  if ($("force")) $("force").onclick = () => answer(r.spike, r, true, inp);
 }
 
-function renderAnswer(a) {
-  const gold = current?.gold && current.workflow === a.spike ? current.gold : null;
+// from: the input this answer was computed on, { id, gold, workflow }, fixed when the run started.
+function renderAnswer(a, from) {
+  const gold = from.gold && from.workflow === a.spike ? from.gold : null;
   let html = `<div class="legend"><span><span class="sw" style="background:var(--model)"></span>spike</span>
     <span><span class="sw" style="background:var(--knn)"></span>memory (kNN)</span><span><span class="sw" style="background:var(--blend)"></span>blend (when memory has weight)</span>
     <span>${a.ms.toFixed(0)} ms for ${Object.keys(a.questions).length} questions</span></div>`;
@@ -159,7 +160,7 @@ function renderAnswer(a) {
   }
   $("ans").innerHTML = html;
   document.querySelectorAll(".opt.teach").forEach((el) => el.onclick = () => {
-    sys.teach(a.spike, a, { [el.dataset.q]: el.dataset.o }, current?.id ?? `user-${Date.now()}`);
+    sys.teach(a.spike, a, { [el.dataset.q]: el.dataset.o }, from.id);
     renderMem();
     $("ms").textContent = `taught: ${el.dataset.q} = ${el.dataset.o}`;
   });
@@ -170,10 +171,16 @@ function renderMem() {
   $("mem").innerHTML = `<div class="stats">${Object.entries(c).map(([k, n]) => stat(nice(k), n)).join("")}</div>`;
 }
 
-async function answer(spike, r, forced = false) {
+// The text in the box and, while it is still the picked sample unedited, that sample.
+function input() {
+  const sample = current && $("st").value === loaded ? current : null;
+  return { state: sample ? sample.state : stateStr(), from: { ...sample, id: sample?.id ?? `user-${Date.now()}` } };
+}
+
+async function answer(spike, r, forced = false, inp = input(), n = ++runId) {
   renderRoute(r, forced ? spike : null);
-  lastAns = await sys.answer(spike, stateStr());
-  renderAnswer(lastAns);
+  const a = await sys.answer(spike, inp.state);
+  if (n === runId) renderAnswer(a, inp.from);
 }
 
 function stateStr() {
@@ -185,9 +192,12 @@ async function run() {
   $("err").textContent = "";
   try {
     const t = performance.now();
-    const r = await sys.route(stateStr());
-    if (r.gap) { renderRoute(r); $("ans").innerHTML = ""; }
-    else await answer(r.spike, r);
+    const n = ++runId, inp = input();
+    const r = await sys.route(inp.state);
+    if (n !== runId) return;   // a later run replaced this one
+    if (r.gap) { renderRoute(r, null, inp); $("ans").innerHTML = ""; }
+    else await answer(r.spike, r, false, inp, n);
+    if (n !== runId) return;
     $("ms").textContent = `${(performance.now() - t).toFixed(0)} ms in all`;
   } catch (e) { $("err").textContent = String(e.message || e); }
 }
@@ -214,15 +224,16 @@ try {
     let txt = c.state;
     try { txt = JSON.stringify(JSON.parse(c.state), null, 2); } catch { /* text */ }
     $("st").value = txt;
+    loaded = $("st").value;
   };
   $("pick").onchange = () => { load(); run(); };
   $("run").onclick = run;
   $("seedSpike").innerHTML = sys.system.spikes.map((s) => `<option value="${s.id}">${esc(nice(s.id))}</option>`).join("");
   $("seed").onclick = async () => {
     const id = $("seedSpike").value;
-    $("seed").disabled = true; $("seedMsg").textContent = "running the spike on 16 cases…";
+    $("seed").disabled = $("clear").disabled = true; $("seedMsg").textContent = "running the spike on 16 cases…";
     const n = await sys.seed(id, samples.seed[id]);
-    $("seedMsg").textContent = `${nice(id)} memory: ${n} cases`; $("seed").disabled = false; renderMem();
+    $("seedMsg").textContent = `${nice(id)} memory: ${n} cases`; $("seed").disabled = $("clear").disabled = false; renderMem();
   };
   $("clear").onclick = () => { sys.clear(); renderMem(); $("seedMsg").textContent = "memory cleared"; };
   $("lib").innerHTML = `<table><tr><th>spike</th><th>what it covers</th><th>size</th></tr>${sys.system.spikes.map((s) =>

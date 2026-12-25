@@ -108,6 +108,10 @@ export async function loadSystem(base, opts = {}) {
     return { lambda: (items.length * best + PRIOR) / (items.length + PRIOR), fit: best, n: items.length };
   }
 
+  // One score() at a time: the engine has one readback buffer and one active spike.
+  let tail = Promise.resolve();
+  const serial = (fn) => (...args) => { const r = tail.then(() => fn(...args)); tail = r.catch(() => {}); return r; };
+
   async function route(stateStr) {
     use("router");
     const opts = [...system.spikes.map((s) => [s.id, s.description]), ["none", system.router.none]];
@@ -146,12 +150,12 @@ export async function loadSystem(base, opts = {}) {
   }
 
   async function seed(id, items) {
-    for (const it of items) teach(id, await answer(id, it.state), it.gold, it.id);
+    for (const it of items) teach(id, await serial(answer)(id, it.state), it.gold, it.id);
     return (memory[id] ?? []).length;
   }
 
   const clear = () => { memory = {}; save(); };
   const memCount = () => Object.fromEntries(system.spikes.map((s) => [s.id, (memory[s.id] ?? []).length]));
-  return { system, route, answer, teach, seed, clear, memCount, spikes, engine, build,
+  return { system, route: serial(route), answer: serial(answer), teach, seed, clear, memCount, spikes, engine, build,
            info: { bytes, fetchMs, initMs, version: system.version } };
 }

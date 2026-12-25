@@ -24,6 +24,7 @@ function draw() {
 async function generate() {
   if (running) { cancel = true; return; }
   running = true; cancel = false;
+  clearTimeout(dreamTimer);   // a pending auto-dream would stop this run when it fired
   $("go").textContent = "Stop";
   const cls = +$("cls").value, steps = +$("steps").value, cfg = +$("cfg").value;
   const H = size, W = size, circ = $("seam").checked;
@@ -31,7 +32,7 @@ async function generate() {
   try {
     const done = await model.sample({ cls, H, W, steps, cfg, seed, circ,
       onStep: async (i) => {
-        last = { H, W };          // set here: the display buffer for this size exists once sampling starts
+        last = { H, W, cls };     // set here: the display buffer for this size exists once sampling starts
         draw();                   // queued behind step i, so it shows that step's x0 estimate
         bar.style.width = `${(100 * (i + 1)) / steps}%`;
         const per = (performance.now() - t0) / (i + 1);
@@ -68,7 +69,7 @@ function dreamNext() {
 
 async function save() {
   if (!last) return;
-  const { H, W } = last;
+  const { H, W, cls } = last;
   const d = await model.read(model.dBuf, 3 * H * W);
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
@@ -79,7 +80,7 @@ async function save() {
   }
   ctx.putImageData(img, 0, 0);
   const a = document.createElement("a");
-  a.download = `${names[+$("cls").value]}-${W}.png`;
+  a.download = `${names[cls]}-${W}.png`;
   a.href = c.toDataURL("image/png");
   a.click();
 }
@@ -101,10 +102,6 @@ async function main() {
   // shareable settings: ?t=veined&size=256&steps=24&cfg=3&seed=123&zoom=2
   const q = new URLSearchParams(location.search);
   if (q.has("t") && names.includes(q.get("t"))) sel.value = names.indexOf(q.get("t"));
-  if (q.has("size")) {
-    size = +q.get("size");
-    for (const x of $("size").children) x.setAttribute("aria-pressed", +x.dataset.v === size);
-  }
   for (const k of ["steps", "cfg", "zoom"]) if (q.has(k)) { $(k).value = q.get(k); $(`${k}V`).textContent = $(k).value; }
   if (q.has("seed")) seed = +q.get("seed");
   addEventListener("resize", resize);
@@ -119,6 +116,12 @@ async function main() {
     if (192 * (+b.dataset.v) ** 2 * 2 * 2 > device.limits.maxStorageBufferBindingSize) {
       b.disabled = true; b.title = "Too large for this GPU";
     }
+  }
+  // ?size= takes only a size that has an enabled button
+  const asked = [...$("size").children].find((x) => x.dataset.v === q.get("size") && !x.disabled);
+  if (asked) {
+    size = +asked.dataset.v;
+    for (const x of $("size").children) x.setAttribute("aria-pressed", x === asked);
   }
   $("size").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
