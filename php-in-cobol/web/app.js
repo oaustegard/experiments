@@ -9,7 +9,7 @@ import htm from "htm";
 import { EXAMPLES } from "./examples.js";
 
 const html = htm.bind(h);
-const BUILD = "2026-12-25-s2";
+const BUILD = "2026-12-25-s3";
 const TIMEOUT_MS = 20000;
 const MAX_REDIRECTS = 10;
 const REASONS = {
@@ -105,8 +105,8 @@ function finish(message) {
   }
   page.value = {
     id: ++shown, req, cgi, hops, status: res.status, headers: res.headers, body: decode(message.stdout),
-    // COBOL prints a parse error's line number signed and zero-filled
-    err: decode(message.stderr).replace(/(parse error at line )\+0*(?=\d)/g, "$1"), ms: message.ms, truncated: message.truncated,
+    // The interpreter's test runner reads this stderr marker; the body already has PHP's own "Parse error".
+    err: decode(message.stderr).replace(/^UNSUPPORTED: parse error at line \+?\d+\n/gm, ""), ms: message.ms, truncated: message.truncated,
   };
   address.value = req.url;
   if (req.method === "GET" && visited.value.at(-1) !== req.url) visited.value = [...visited.value, req.url];
