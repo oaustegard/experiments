@@ -29,7 +29,7 @@ function sureness(k) {
 function sig(v, n = 2) {
   if (v === 0) return "0";
   const d = Math.max(0, n - 1 - Math.floor(Math.log10(Math.abs(v))));
-  return Number(v.toFixed(Math.min(d, 6))).toLocaleString("en-US", { maximumFractionDigits: Math.min(d, 6) });
+  return Number(v.toFixed(Math.min(d, 20))).toLocaleString("en-US", { maximumFractionDigits: Math.min(d, 20) });
 }
 function bigNum(n) {
   if (n >= 1e12) return `${sig(n / 1e12, 2)} trillion`;
@@ -299,16 +299,21 @@ function Example({ r }) {
   return html`<li><span class="mono">${oneInLong(r.p)}</span><span>${r.title.replace(/\.$/, "")} <span class="muted">(${r.odds_unit})</span></span></li>`;
 }
 
+// A mangled link (a stray "%") must not stop the page from rendering.
+function hashText() {
+  try { return decodeURIComponent(location.hash); } catch (e) { return location.hash; }
+}
+
 function App({ data }) {
   const [cat, setCat] = useState("all");
   const [mode, setMode] = useState("measured");
   const fromHash = () => {
-    const id = decodeURIComponent(location.hash.slice(1));
+    const id = hashText().slice(1);
     return data.rows.some((r) => r.id === id) ? id : null;
   };
   const ids = new Set(data.rows.map((r) => r.id));
   const fromCompareHash = () => {
-    const m = /^#compare-(.+)--(.+)$/.exec(decodeURIComponent(location.hash));
+    const m = /^#compare-(.+)--(.+)$/.exec(hashText());
     return m && ids.has(m[1]) && ids.has(m[2]) ? [m[1], m[2]] : null;
   };
   const initCmp = fromCompareHash() || ["phish-email-click-eth-field-study", "hdd-drive-day"];
