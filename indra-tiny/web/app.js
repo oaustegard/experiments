@@ -3,7 +3,7 @@
 import { IndraTiny } from "./tiny.js";
 import { readSliced } from "../../page-slices/web/slices.js";   // a page over 4 times longer than wide is read in parts
 
-const BUILD = "2026-12-24-a"; // keep equal to build.json
+const BUILD = "2026-12-25-a"; // keep equal to build.json
 // Datalab's model files live on R2 (austegard-media), not in the Pages bundle; the bucket's CORS allows
 // austegard.com. ?models=models/ reads a local copy instead (run/fetch_models.sh puts one in web/models/).
 const MODELS = new URLSearchParams(location.search).get("models") || "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/indra-tiny/models/";
@@ -66,6 +66,7 @@ async function boot() {
     const where = ocr.backend === "gpu" ? `on WebGPU${ocr.gpuLabel ? ` (${ocr.gpuLabel})` : ""}` : "on the CPU (no WebGPU here, so pages take a while)";
     relay.log("ready", { ms: Math.round(ms), backend: ocr.backend, gpu: ocr.gpuLabel, bytes: fetched });
     status(`Ready: ${(fetched / 1024).toFixed(0)} KB of models loaded in ${(ms / 1000).toFixed(1)} s, running ${where}. Choose a page.`, "ready");
+    readQueued();
   } catch (e) {
     relay.error(e);
     status(`Could not start: ${e.message}`, "error");
@@ -106,9 +107,10 @@ async function pdfToGray(n) {
   return toGray(ctx.getImageData(0, 0, w, h).data, w, h);
 }
 
-let busy = false, last = null;
+let busy = false, last = null, queued = null;
+function readQueued() { const f = queued; queued = null; if (f) handle(f); }
 async function handle(file) {
-  if (!ocr || busy) return;
+  if (!ocr || busy) { queued = file; return; }   // read once the models are in, or the page under way is done
   pdf = null;
   $("pdf-nav").hidden = true;
   try {
@@ -163,6 +165,7 @@ async function run(gray, name) {
     status(`Reading failed: ${e.message}`, "error");
   } finally {
     busy = false;
+    readQueued();
   }
 }
 
@@ -221,14 +224,15 @@ $("save").addEventListener("click", () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
-$("file").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) handle(f); });
+$("file").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) handle(f); });   // cleared, so the same file can be chosen again
 $("prev").addEventListener("click", () => { if (pdf && pdfPage > 1 && !busy) { pdfPage--; readPdfPage(); } });
 $("next").addEventListener("click", () => { if (pdf && pdfPage < pdf.numPages && !busy) { pdfPage++; readPdfPage(); } });
 for (const id of ["furniture"]) $(id).addEventListener("change", () => { if (last && !busy) run(last.gray, last.name); });
 const drop = $("drop");
-drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
-drop.addEventListener("dragleave", () => drop.classList.remove("over"));
-drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) handle(f); });
+// the whole window takes a drop, so a near miss does not replace the page with the file
+window.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+window.addEventListener("dragleave", (e) => { if (!e.relatedTarget) drop.classList.remove("over"); });
+window.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) handle(f); });
 window.addEventListener("paste", (e) => { const f = [...(e.clipboardData?.files ?? [])][0]; if (f) handle(f); });
 
 boot();
