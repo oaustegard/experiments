@@ -51,7 +51,7 @@
       <button id="clear">Reset paint</button><button id="save">Save PNG</button><button id="play">Pause</button>
     </div>
     <div class="group">
-      <div class="label">Exposure</div><input id="exposure" type="range" min="0.2" max="6" step="0.05" value="1.6">
+      <div class="label">Exposure</div><input id="exposure" type="range" min="0.01" max="6" step="0.01" value="1.6">
       <div class="row" style="margin-top:8px">
         <select id="res" title="how many light cells across: sharper shadows at 512, less memory at 256"><option value="128">128 × 128 light</option><option value="256">256 × 256 light</option><option value="512">512 × 512 light</option></select>
         <select id="method" title="Smoother: the refinement Orion uses on his page against faint spokes at some angles. As posted: his PyTorch code exactly."><option value="1">Smoother rays (tent)</option><option value="0">Rays as posted</option></select>

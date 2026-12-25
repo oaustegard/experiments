@@ -4,7 +4,7 @@ import { HRC } from "./hrc.js";
 import { MATERIAL, SCENE } from "./raster.js";
 import { SCENES, PAINT_N, encodeShapes, initialPaint } from "./scenes.js";
 
-const BUILD = "2026-12-20-c";   // keep equal to build.json
+const BUILD = "2026-12-25-a";   // keep equal to build.json
 const relay = window.Relay?.start?.({ page: "reciprocal-hrc-wgsl", build: BUILD }) ?? null;
 const log = (m, a) => { try { relay?.log?.(m, a); } catch {} };
 fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((b) => {
