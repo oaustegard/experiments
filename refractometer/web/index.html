@@ -345,7 +345,7 @@ function renderSweep(id, r, savedDate) {
     else if (id === 'matmul') cl = r.cliffs?.shared ?? [];
     else cl = r.cliffs?.all ?? [];
     const host = sec.querySelector(`.chart[data-f="${i}"]`);
-    if (f != null) host.insertAdjacentHTML('beforebegin', `<h3>${esc(f)} <span class="muted small">${fp[0] ? `${fp[0].config.N}×${fp[0].config.K}, M=${fp[0].config.M}` : ''}</span></h3>`);
+    if (f != null) host.insertAdjacentHTML('beforebegin', `<h3>${esc(f)} <span class="muted small">${fp[0] ? esc(`${fp[0].config.N}×${fp[0].config.K}, M=${fp[0].config.M}`) : ''}</span></h3>`);
     drawChart(host, { ...v, unit, points: fpView, colors, cliffs: cl, winners: id === 'bandwidth' ? [] : winnersList, categories: r.categories, title: SWEEPS[id].title });
     if (id === 'bandwidth') {
       for (const s of ['copy', 'read-reduce']) {
@@ -444,7 +444,9 @@ async function run() {
     if (ctx.lost.reason) { results[id] = { error: `GPU device lost (${ctx.lost.reason}); reload to continue.` }; renderSweep(id, results[id]); break; }
     renderSweep(id, results[id]);
     n++;
-    const profile = makeProfile(ctx, Object.fromEntries(Object.entries(results).filter(([, r]) => !r.error)), { options: opts, seconds: Math.round((performance.now() - t0) / 1000) });
+    const done = Object.entries(results).filter(([, r]) => !r.error);
+    if (!done.length) continue; // stopped or failed before any sweep finished: keep the saved profile
+    const profile = makeProfile(ctx, Object.fromEntries(done), { options: opts, seconds: Math.round((performance.now() - t0) / 1000) });
     const saved = store.set(LS + ctx.key, profile);
     showProfile(profile, `Key <code>${esc(ctx.key)}</code>. ${saved ? 'Saved in this browser, so <code>tuned.js</code> on this origin picks it up.' : 'Could not save to this browser\'s storage (private window?): download it instead.'} Add it to <code>refractometer/web/profiles.json</code> to ship it with the pages.`);
   }
