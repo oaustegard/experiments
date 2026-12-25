@@ -38,7 +38,7 @@ function frame(dt) {
   if (cur) {
     const k = cur.kind, t = st.t, [a0, p0, D0, at] = CAM[st.view], a = a0 + st.yaw, p = Math.max(-.05, Math.min(1.5, p0 + st.pitch)), wide = w / h, across = Math.abs(Math.sin(a0)) > .8;
     // on an upright screen, far enough away that both figures fit across it (a figure seen from the side is the widest)
-    const fit = wide < 1 ? ((across ? 1.05 + .9 : GAP + .5) / (Math.tan((st.view === "ride" ? 31 : 23) * Math.PI / 180) * wide)) : 0, D = st.zoom * Math.max(D0 * (wide < 1 ? 1 / Math.max(.5, wide) * .8 : 1), fit);
+    const fit = wide < 1 ? ((across ? 1.05 + .9 : GAP + (st.view === "near" ? .8 : .5)) / (Math.tan((st.view === "ride" ? 31 : 23) * Math.PI / 180) * wide)) : 0, D = st.zoom * Math.max(D0 * (wide < 1 ? 1 / Math.max(.5, wide) * .8 : 1), fit);
     // side by side as the chosen view sees them, so that both are equally far away
     const gap = across ? 1.05 : GAP, L = V3(Math.sin(a0) * gap, -Math.cos(a0) * gap, 0);
     const shift = (f, v) => { for (const m of f.all) { m.matrix.elements[12] += v.x; m.matrix.elements[13] += v.y; m.matrixWorld.copy(m.matrix); } };
