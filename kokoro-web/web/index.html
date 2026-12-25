@@ -28,7 +28,7 @@
   .words span { border-radius: 3px; padding: 0 1px; }
   .words span.on { background: var(--hi); }
   .meta { color: var(--muted); font-size: 0.8rem; }
-  #status { color: var(--muted); margin-bottom: 12px; min-height: 1.5em; }
+  #status { color: var(--muted); margin-bottom: 12px; min-height: 1.5em; overflow-wrap: anywhere; }
   .own { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 20px; }
   .own h2 { font-size: 1rem; margin: 0 0 8px; }
   .own textarea { width: 100%; min-height: 96px; resize: vertical; font: inherit; color: var(--fg); background: var(--bg);
@@ -37,7 +37,7 @@
   .own .row button { border: 1px solid var(--accent); color: var(--accent); background: none; border-radius: 6px;
                      padding: 4px 12px; font: inherit; cursor: pointer; }
   .own .row button:disabled { opacity: 0.4; cursor: default; }
-  .own .hint, .own .warn { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+  .own .hint, .own .warn { font-size: 0.85rem; color: var(--muted); margin-top: 6px; overflow-wrap: anywhere; }
   .own .warn { color: var(--accent); }
   .own .words { margin-top: 8px; }
   .own code { font-size: 0.85em; }
@@ -71,7 +71,10 @@ import * as K from "./kokoro.js";
 import { G2P, chunk } from "./g2p.js";
 
 const q = new URLSearchParams(location.search);
-const ORT = q.get("ort") || "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
+// ?ort= names a script this page runs, so a link may only choose this site or the onnxruntime-web package.
+const ORT_PKG = "https://cdn.jsdelivr.net/npm/onnxruntime-web@";
+const ortArg = q.get("ort") && new URL(q.get("ort"), location.href);
+const ORT = ortArg && (ortArg.origin === location.origin || ortArg.href.startsWith(ORT_PKG)) ? ortArg.href : ORT_PKG + "1.31.1/dist/";
 // kokoro-v1.0-web: build.py variant mixed+te+n (int8 vocoder, acoustic text encoder and N predictor; fp16 elsewhere),
 // stored brotli-encoded on R2 (88 MB on the wire, 102 MB unpacked).
 const MODEL = q.get("model") || "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/kokoro-web/kokoro-v1.0-web-20261113.onnx";

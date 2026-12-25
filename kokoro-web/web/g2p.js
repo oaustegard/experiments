@@ -17,10 +17,10 @@ const NON_QUOTE_PUNCTS = new Set(";:,.!?—…");
 const SUBTOKEN_JUNKS = new Set("',-._‘’/");
 const PUNCT_TAGS = new Set([".", ",", "-LRB-", "-RRB-", "``", '""', "''", ":", "$", "#", "NFP"]);
 const PUNCT_TAG_PHONEMES = { "-LRB-": "(", "-RRB-": ")", "``": "“", '""': "”", "''": "”" };
-const CURRENCIES = { $: ["dollar", "cent"], "£": ["pound", "pence"], "€": ["euro", "cent"] };
+const CURRENCIES = { __proto__: null, $: ["dollar", "cent"], "£": ["pound", "pence"], "€": ["euro", "cent"] };
 const ORDINALS = new Set(["st", "nd", "rd", "th"]);
-const ADD_SYMBOLS = { ".": "dot", "/": "slash" };
-const SYMBOLS = { "%": "percent", "&": "and", "+": "plus", "@": "at" };
+const ADD_SYMBOLS = { __proto__: null, ".": "dot", "/": "slash" };
+const SYMBOLS = { __proto__: null, "%": "percent", "&": "and", "+": "plus", "@": "at" };
 const PRIMARY = "ˈ", SECONDARY = "ˌ";
 const SUBTOKEN = /^['‘’]+|\p{Lu}(?=\p{Lu}\p{Ll})|(?:^-)?(?:\d?[,.]?\d)+|[-_]+|['‘’]{2,}|\p{L}*?(?:['‘’]\p{L})*?\p{Ll}(?=\p{Lu})|\p{L}+(?:['‘’]\p{L})*|[^-_\p{L}'‘’\d]|['‘’]+$/gu;
 const LINK = /\[([^\]]+)\]\(([^)]*)\)/g;
@@ -392,7 +392,7 @@ function punctTag(t, prev) {
   if (t === "#") return "#";
   return null;
 }
-const FUNCTION_TAGS = { a: "DT", an: "DT", the: "DT", i: "PRP", to: "TO", in: "IN", by: "IN", of: "IN", for: "IN", on: "IN",
+const FUNCTION_TAGS = { __proto__: null, a: "DT", an: "DT", the: "DT", i: "PRP", to: "TO", in: "IN", by: "IN", of: "IN", for: "IN", on: "IN",
   at: "IN", with: "IN", from: "IN", vs: "IN", "vs.": "IN" };
 function wordTag(t, sentenceStart, known) {
   if (/^-?[\d,.]*\d[\d,.]*(st|nd|rd|th|s)?$/.test(t)) return "CD";
