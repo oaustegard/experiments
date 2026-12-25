@@ -1,0 +1,284 @@
+[
+ {
+  "id": "2612.39690",
+  "title": "Session Master Kit: Running a Long-Lived Autonomous Loop",
+  "rank": null,
+  "upvotes": 0,
+  "read": "full",
+  "practical": "MEDIUM",
+  "sources": [
+   "arxiv"
+  ],
+  "signal": "agent-delegation: on one review task a fresh native worker given a brief used 9.5k new tokens against 83.7k for a worker that inherited the master's conversation, same result; after a 7-minute pause a 5-minute cache rewrote 22.0k tokens against 41 on a 1-hour cache (one run each).",
+  "review": "Open-source (MIT, lsliwko/session-master-kit) master-plus-workers kit with an append-only decision ledger and a hook that holds compaction until a handover note is newer than the last change; that gate is a small mechanism to copy into Claude Code hooks. Evidence is one developer's experience report: the 380k-to-185k context drop mixes several changes, and only the worker and cache comparisons are controlled, each on one task."
+ },
+ {
+  "id": "2612.38062",
+  "title": "SMASH: Structured Memory from Agent Session Hypergraphs",
+  "rank": null,
+  "upvotes": 0,
+  "read": "full",
+  "practical": "MEDIUM",
+  "sources": [
+   "arxiv"
+  ],
+  "signal": "Muninn write path / recall-ranking: a pre-registered ablation where distilling chat turns into cleaned notes at write time cut LoCoMo QA from 81.5% to 59.9% (n=297, McNemar p<1e-4) and gold-in-pack recall from 79.1% to 50.5%, while zero-write SQLite FTS5 over raw logs matched paid embedding retrieval.",
+  "review": "Indexes unmodified session logs with SQLite FTS5 and traces which observations each model call saw across compaction checkpoints (47.39% vs 34.83% localization F1 on authors' simulated compacted SWE sessions); code at buildsense-ai/SMASH. The full hypergraph is heavy, but the write-time-distillation ablation is cheap to replicate against Muninn's own distilled memories, which are exactly the design it penalizes."
+ },
+ {
+  "id": "2612.33864",
+  "title": "S1Skills: Selecting Agent Skills with LLM-Judge Accuracy at Retrieval Speed",
+  "rank": null,
+  "upvotes": 0,
+  "read": "full",
+  "practical": "MEDIUM",
+  "sources": [
+   "s2_recommendations"
+  ],
+  "signal": "Skill selection with decide: from 209 to 10,000 skills S1Skills loses the least top-1 accuracy, but at 209 skills SkillRouter is slightly ahead, so taking skill choice out of the agent pays off only for libraries of roughly a thousand skills or more.",
+  "review": "Uses Jev, the decision model behind his decide tool, to answer four yes/no questions (need, feasibility, gain, clash) over retrieved skill bodies and hand the agent zero or more skills: 74.7% top-1 on SkillsBench with a 10k library at 0.43 s, equal to an LLM judge at 13.4 s. Beyond SkillRouter (de515134) it adds the typed questions and the hand-over-none rule; the held-out margin over SkillRouter is about 3 points and no S1Skills code is released, but the recipe is a cheap test with decide on his own skill catalogue."
+ },
+ {
+  "id": "2612.37895",
+  "title": "Efficient Assertion Judgment Needs More than a Good Detector: A Measurement Audit of Budget-Constrained Agentic Verification",
+  "rank": null,
+  "upvotes": 0,
+  "read": "full",
+  "practical": "MEDIUM",
+  "sources": [
+   "arxiv"
+  ],
+  "signal": "abstract-coverage / skimmer-vs-provence: picking the 3 longest sentences per report caught 133 known errors in 426 coding-agent reports; none of 15 learned evidence-free selectors beat it (best, mmBERT, 116), so any cheap sentence selector should be scored against length first.",
+  "review": "Audit of selector-then-verifier pipelines showing selector score rankings flip with label definition, per-report budget and prefix caching; code at But-Not-Yet/claim-verify-audit (offline reanalysis only). Its checklist applies directly to his cheap-selector experiments; the evidence-aware winner's edge over length has a CI that includes zero, and loss rankings depend on assumed penalties."
+ },
+ {
+  "id": "2612.35428",
+  "title": "INTELLECT-4: Technical Report",
+  "rank": 10,
+  "upvotes": 276,
+  "read": "full",
+  "practical": "MEDIUM",
+  "signal": "Harness cost: the same INTELLECT-4 weights pass 71.6% of a Terminal-Bench subset at $0.067 per cached episode in Prime Agent against 66.7% at $0.192 in Claude Code and 63.0% at $0.054 in Pi; the weights were co-trained with Prime Agent, so the gap does not isolate harness design.",
+  "review": "284B-total/13B-active MoE post-trained from DeepSeek-V4-Flash-Base to run as a recursive LM: persistent Python kernel, model-written compaction summaries with the full transcript on disk, and sub-agents sharing a 4-slot model-call pool. The model is out of reach; the harness design is the read for his delegation and context-trimming work. Its MoE work is training-side expert parallelism, nothing for the domain-routing watch topic."
+ },
+ {
+  "id": "2612.39766",
+  "title": "WebsiteBench: Can AI Agents Rebuild Websites Through Browser Exploration?",
+  "rank": 20,
+  "upvotes": 196,
+  "read": "full",
+  "practical": "LOW",
+  "signal": "Early-exit failure in agent harnesses: on one site (Lowe's) a hook rejecting early exit took the hidden-test score from 0% to 31.2% at 8x the tokens (10.6M to 87.9M), n=1; it matches the Stop-hook verify gate his harness already runs.",
+  "review": "70-site benchmark, 16-hour runs per site, overall pass rates 7.3-26.1%; agents fail 89.7% of the stateful workflows they explored. Too costly to run and nothing to adopt beyond the exit-gate anecdote. Lowered from Haiku's MEDIUM: the transferable piece rests on one site."
+ },
+ {
+  "id": "2612.37982",
+  "title": "Glass-Box Your Compaction: Explaining and Controlling Agent Working Memory with Graph Edits",
+  "rank": null,
+  "upvotes": 0,
+  "read": "full",
+  "practical": "LOW",
+  "sources": [
+   "arxiv"
+  ],
+  "signal": "neural-context-management: learned graph edits cut executor tokens 33-39% on 38 BFCL questions with successes 25-27 vs 25 (within noise), while serializing unedited graphs of mixed-tool histories added 27-56% input tokens, an overhead any structured context representation has to pay down first.",
+  "review": "Represents agent history as graphs and trains a risk model on teacher edits to choose deletions and merges, making compaction traceable. No code or weights, success differences are within noise at n=38, and the risk model needs teacher-labelled edits. Lowered from Haiku's MEDIUM."
+ },
+ {
+  "id": "2612.37536",
+  "title": "Learning What to Remember: Dedicated Memory Writers for Long-Term AI Agents",
+  "rank": 25,
+  "upvotes": 178,
+  "read": "full",
+  "practical": "LOW",
+  "signal": "Muninn background memory pass: a trained 9B writer scored 75.54 vs 56.54 for the same base model prompted (authors' private benchmark), and appending a length instruction to the prompt barely changed output length, so the write policy's volume needs measuring rather than prompting.",
+  "review": "Qwen3.5-9B memory writer trained with SFT plus two GRPO phases to emit five-field add-only memories; weights, harness and data not released. The add-only writer never reads or updates existing memories, which Muninn's path needs; the five-field schema is the only cheap borrow."
+ },
+ {
+  "id": "2612.38295",
+  "title": "Route by Think, Not Just Semantics: LLM Routing via Cognitive Embeddings",
+  "rank": null,
+  "upvotes": 0,
+  "read": "full",
+  "practical": "LOW",
+  "sources": [
+   "arxiv"
+  ],
+  "signal": "agent-routing: per-candidate identity vectors learned from logged outcomes carry the gain (53.98% vs 47.43% for RouterDC on xRouteBench) while model-description text adds 0.04 points (53.98 vs 53.94), consistent with routing on measured outcomes rather than model descriptions.",
+  "review": "Query-to-model router on frozen Qwen3-Embedding-0.6B states trained from a per-query per-candidate outcome matrix his task-level routing does not keep; a new model needs retraining and the cost sweep is post-hoc on archived prices. Only an anonymous review repo."
+ },
+ {
+  "id": "2612.39085",
+  "title": "Some Things Are Best Left Remembered: The Privacy Cost of Forgetting in AI Agents",
+  "rank": null,
+  "upvotes": 0,
+  "read": "full",
+  "practical": "LOW",
+  "sources": [
+   "arxiv"
+  ],
+  "review": "Deleting an agent's memory mid-way through 15 linked sessions reveals 0.35 more of the user's acceptable options than keeping it, because deletion resets the randomness that kept choices consistent; a secret seed held outside memory fixes it. Synthetic users and a linked-service threat model Muninn does not face; a design rule to remember for repeated-purchase agents, nothing to test."
+ },
+ {
+  "id": "2612.38711",
+  "title": "CoMATE: Consolidating Memory Across Trajectories for Long-Horizon Interactive Exploration",
+  "rank": null,
+  "upvotes": 0,
+  "read": "full",
+  "practical": "LOW",
+  "sources": [
+   "arxiv"
+  ],
+  "review": "A fresh-context model consolidates six parallel agents' trajectories into evidence-tagged memory entries, lifting ARC-AGI-3 RHAE from 55.1 to 80.1 with GPT-5.5 over the same scaffold (code at Li-Jinsong/CoMATE). Needs six frontier agents in parallel on interactive games; nothing measured bears on his threads."
+ },
+ {
+  "id": "2612.39727",
+  "title": "A harness for evaluating coding agents that build surrogate models",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Harness for evaluating coding agents on surrogate-model building; evaluation methodology only, nothing he would adopt for his memory or delegation work."
+ },
+ {
+  "id": "2612.39723",
+  "title": "Marlin: Recurrent KV Memory for Looped Language Models",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Recurrent KV memory for looped transformers is an architecture change he cannot test in his agent stack; only loosely touches memory."
+ },
+ {
+  "id": "2612.39703",
+  "title": "EditRL: Adapting Coding Agents to Proprietary Code with Static Analysis and Execution Feedback",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "RL adaptation of coding agents to proprietary code; training-heavy and off his harness thread."
+ },
+ {
+  "id": "2612.39255",
+  "title": "From Static Compression to Query-Adaptive Representation for Efficient Visual Document Retrieval",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Query-adaptive compression of multi-vector visual document retrieval; retrieval-adjacent but for page images, not his text KB."
+ },
+ {
+  "id": "2612.39207",
+  "title": "Coding Agents Can Write Code. Can They Delete It?",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "RepoDiet benchmark on which code an agent should delete; a benchmark with no technique he could adopt."
+ },
+ {
+  "id": "2612.39025",
+  "title": "Big Agent is Watching You: An Empirical Study of Things That Should Probably Not Work",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 0,
+  "review": "Side-channel inference benchmark for coding agents; no link to his memory, routing or harness work."
+ },
+ {
+  "id": "2612.38860",
+  "title": "The Bitter Lesson in Retrosynthesis: Minimal Agent Shells vs. Specialized LLM Harnesses",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Minimal agent shell versus specialised harnesses in retrosynthesis; a general harness-design data point in a chemistry domain."
+ },
+ {
+  "id": "2612.38583",
+  "title": "Reversal Blocking: Which Steps Must Stay in a Transformer's Chain of Thought?",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 0,
+  "review": "Reversal blocking in transformer chain-of-thought; mechanistic interpretability with no tool he could use."
+ },
+ {
+  "id": "2612.38337",
+  "title": "KDA: Kernel Design Agents",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Agents that design GPU kernels for their own inference; near his kernel work but not WebGPU or browser inference."
+ },
+ {
+  "id": "2612.38306",
+  "title": "WorldRUA: Zero-Shot Robot-Use Agents with a Built-in World Model",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 0,
+  "review": "Zero-shot robot-use agents with a world model; no bearing on his memory, routing or browser work."
+ },
+ {
+  "id": "2612.38027",
+  "title": "RushHour: A Recovery Framework and Correctness Benchmark for LLM-Based Repair of HPC Workflows",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 0,
+  "review": "Benchmark for correctness of autonomous HPC workflow repair; no technique for his agent stack."
+ },
+ {
+  "id": "2612.38017",
+  "title": "Small Language Models as Autonomous Operational Agents",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Continued pretraining plus RLVR to make an 8B model a planner; training budget too large for a test in weeks."
+ },
+ {
+  "id": "2612.12902",
+  "title": "When Solver Progress Outruns Selection in Self-Evolving Agents",
+  "sources": [
+   "s2_recommendations"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Verification plateau in self-evolving agents where a fixed verifier misses correct trajectories; a caution for his gating, not a tool to adopt."
+ },
+ {
+  "id": "2612.30583",
+  "title": "DeeperSWE: Same Repository, Deeper Tasks for Coding Agents",
+  "sources": [
+   "s2_recommendations"
+  ],
+  "stage": "triage",
+  "triage": 0,
+  "review": "Expands repository-level coding benchmark tasks; no technique for his memory, routing or harness work."
+ },
+ {
+  "id": "2612.21234",
+  "title": "PreMortem: Predicting the Payoff of Agentic Code Changes",
+  "sources": [
+   "s2_recommendations"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "LLM judges predicting whether agent code changes pay off before running them; a loose analogue to his gating."
+ }
+]
