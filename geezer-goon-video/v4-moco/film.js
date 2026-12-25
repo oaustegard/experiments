@@ -79,7 +79,7 @@ function dress() {
   if (shot.props === "light") { const q = {}, p = P(s0 + shot.lightAt); bike.lane([p.x, p.y, p.dx, p.dy], q); add(make("light", signal), s0 + shot.lightAt, q.mid + q.wide / 2 + 1.1); }
   const A = () => make("mum", () => person(0xc65a78, 0x2c3a55, 0x4a2f1c, 0xe0b091, true)), S = () => make("pram", stroller), B = () => make("man", () => person(0x4f7f59, 0x8b7b5e, 0x8a8580)), C = () => make("woman", () => person(0xe7b64a, 0x30343c, 0x23170f, 0x9a6a48)), K = () => make("dog", dog);
   if (shot.people === "stroller") { const g = s0 + (shot.gateAt ?? 9); add(A(), g + 5.2, line - 2.6, Math.PI, .5); add(S(), g + 4.55, line - 2.6, Math.PI, .5); add(B(), g + 6.4, line - 3.5, Math.PI, .5); }
-  if (shot.people === "walkers") { add(B(), s0 + 21 + (shot.peopleAt || 0), line - 2.4, 0, 1.1); add(C(), s0 + 20.8 + (shot.peopleAt || 0), line - 3.15, 0, 1.1); add(K(), s0 + 22.6 + (shot.peopleAt || 0), line - 1.5, .5, 1.1); }
+  if (shot.people === "walkers") { add(B(), s0 + 21 + (shot.peopleAt || 0), line - 3.1, 0, 1.1); add(C(), s0 + 20.8 + (shot.peopleAt || 0), line - 3.85, 0, 1.1); add(K(), s0 + 22.6 + (shot.peopleAt || 0), line - 2.5, .25, 1.1); }
   if (shot.people === "scatter") { add(B(), s0 + 14, line - 1.5, .9, .9, -.8); add(C(), s0 + 17, line - 1.7, 1.1, .8, -.9); add(K(), s0 + 18.5, line - 1.3, 1.2, 1.0, -1.0); }
 }
 function stage() { const tl = seconds(); for (const o of props) { const s = o.s + (Math.cos(o.turn) < -.5 ? -1 : 1) * o.v * tl, side = o.side + o.out * Math.min(tl, 2.4), p = P(s), x = p.x + p.dy * side, y = p.y - p.dx * side; put(o.m, x, y, ground(x, y, s), Math.atan2(p.dy, p.dx) + o.turn); } }

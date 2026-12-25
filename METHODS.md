@@ -1027,8 +1027,10 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
   each required to match exactly once (`geezer-goon-video/v4-moco/moco_page.cjs`). The page needs a way to stop its
   animation loop and a frame function that takes a time step; the MoCo page has `?still` and `moco.frame(now, dt)`. Passing
   1/30 s every time makes the same frame come out the same. Before the first frame, await every mesh the page loads in the
-  background, or the opening frames show whatever it draws until then. Two processes on 4 CPUs drew 600 frames at 1080p,
-  7 million triangles each, in about 15 minutes on SwiftShader WebGL2, so the 20-second clip needed no GPU.
+  background, or the opening frames show whatever it draws until then. Three processes on 4 CPUs drew 5,852 frames at 1080p,
+  11 to 17 million triangles each, in about 1 hour 45 minutes on SwiftShader WebGL2, so 195 seconds of film needed no GPU.
+  Before a long render, step every camera path without drawing and test it against the map's trunks and posts (`survey` in
+  `film.js`), then look at a sheet of finished frames early: the test does not know about bridges, and one shot ended on top of one.
 - **Headless Chromium on SwiftShader does not offer `shader-f16`, so store f16 as pairs packed into u32.**
   `pack2x16float` / `unpack2x16float` are core WGSL and work on every adapter. Make each thread write two
   adjacent elements (keep widths even) so no two threads share a word. In `wgsl-diffusion` it halved activation
