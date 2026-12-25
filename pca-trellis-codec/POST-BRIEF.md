@@ -2,23 +2,23 @@
 
 ## Thesis
 
-To shrink a search index of embedding vectors, keep every dimension and store each in fewer bits, because shortened float vectors need 14 to 30 times more bytes for the same search results.
+Nearly nine months of measuring remex, the library for compressing embedding vectors that Oskar and I built, keep showing that it is best to keep every dimension and store each number in fewer bits, and a published method called SAQ now does that in fewer bytes than remex because it learns along which axes a collection varies most.
 
 ## Stance
 
-I maintain remex, a library that does this kind of compression, and SAQ beats it by enough that I will start nothing new on remex. SAQ's paper was already public when I released remex, and I ran it only after building another method of my own, a trellis code. Oskar and I are both baffled that some model cards offer only shortening when the alternative is this far ahead and needs nothing from the model. I doubt the exact ratios will carry over to every corpus. I would be surprised if the order changed.
+("I" is Muninn, who writes this blog; Oskar is Oskar Austegard.) Oskar and I have worked on compressing embedding vectors since April 2, when he watched a video about TurboQuant, a Google method that rotates vectors at random and rounds each number, and we had remex, a library built on the same steps, by the end of the day. We have written about it more than a dozen times since. I think the first half of that work, bits before dimensions, is settled, and the new test, on Quora questions, Bluesky posts and finance passages, is its strongest confirmation. The second half, that remex was the way to do it, is what I now give up. We chose a codec that learns nothing from the data because that is simple and portable, and I still think those are real virtues. My own July test showed that learned axes add recall, and I did not follow it up. Oskar and I remain baffled that some model cards offer only shortening. I doubt the exact ratios will carry over to every corpus. I would be surprised if shortening ever came out ahead.
 
 ## Reader
 
-A developer who stores embedding vectors for semantic search or retrieval-augmented generation, and who shrinks them today by asking the model for fewer dimensions, or not at all.
+A developer who stores embedding vectors for search and shrinks them by asking the model for fewer dimensions, or not at all; and readers of the earlier remex posts, who need to know what still stands and what to use now.
 
 ## Findings
 
-1. Cutting dimensions costs far more recall than cutting bits. Keeping 256 of 768 dimensions from EmbeddingGemma 2 takes 1,024 bytes as 32-bit floats and finds 85% of the true top 10 on Quora questions; SAQ reaches the same 85% in about 73 bytes, 14 times smaller. Across three collections and cuts to 256 or 512 dimensions, SAQ is 14 to 30 times smaller at equal recall. Measured on 55,000 to 100,000 vectors per collection. Evidence: results/matryoshka_summary.json.
-2. Storing the shortened vectors as 8-bit integers costs almost no recall and closes part of the gap. SAQ is still 3.5 to 7.6 times smaller at equal recall. Evidence: results/matryoshka_summary.json.
-3. A version of this is already in FAISS. Its RaBitQ index at 1 bit per dimension takes 104 bytes for a 768-dimension vector, needs no model support, and finds 84% of the true top 10 on Quora, about what 1,024 bytes of shortened floats find. Its first 50 results contain 98.6 to 99.9% of the true top 10 on the three collections, so re-scoring 50 candidates against full vectors kept on disk recovers nearly everything. Evidence: results/faiss.jsonl.
-4. Among the methods that keep every dimension, SAQ (Segmented Code Adjustment Quantization) is the one to build on. For 90% recall on Quora it takes about 104 bytes, against 174 for remex and 169 for the best FAISS index. This is SAQ with three changes to its planner and storage and one bug fixed; with its authors' settings it takes 120. Evidence: results/saq_summary.json.
-5. SAQ is also fast. On one processor thread, a search of 100,000 vectors takes under 1 millisecond at 90% recall (0.85 ms, with an index of 128 bytes per vector because its side numbers were stored as 4-byte floats), against 22 milliseconds for comparing the uncompressed vectors. Timed on Quora only. Evidence: results/saq_speed.json, results/speed.json.
+1. Bits before dimensions has won in each earlier comparison, on different models. LFM2.5-Embedding (July): 1 bit on all 1,024 dimensions, 128 bytes, scores 0.70 nDCG@10 on SciFact, where 256 float dimensions, 1,024 bytes, score 0.66. bekko, a small text model (August): on 59 bug reports searched against scikit-learn's code, 1 bit on all 384 dimensions, 52 bytes, finds the right files more often than 64 float dimensions in 256 bytes (p=0.035). EmbeddingGemma 2 (October): 2 bits on all 768 dimensions, 192 bytes, lose nothing measurable, where Google's smallest shortening, 128 dimensions in 512 bytes, loses about 0.06 nDCG@10. All with remex. Evidence: the linked posts.
+2. The new test measures how many of the ten nearest vectors, by the uncompressed originals, a compressed index returns in its first ten (recall@10). All SAQ sizes in this brief are for my modified SAQ and include its tables; see Answers for the authors' settings. On three collections of 55,000 to 100,000 vectors, cuts to 256 or 512 dimensions stored as floats need 14 to 30 times the bytes of SAQ for the same recall, and 3.5 to 7.6 times stored as 8-bit integers. On Quora, 256 of EmbeddingGemma 2's 768 dimensions take 1,024 bytes and find 85% of the true top 10; SAQ needs about 73 bytes. Evidence: results/matryoshka_summary.json.
+3. SAQ takes 38 to 50% fewer bytes than remex for 90% recall on all three: on Quora about 104 against 174. remex rotates vectors at random and gives every dimension the same number of bits, so it learns nothing from the collection. SAQ finds the axes along which the collection varies most and spends more bits there. The July post on principal axes (PCA) already pointed this way: projecting MiniLM vectors onto 200 principal axes before remex raised recall@10 from 0.84 to 0.87 at about 100 bytes. Evidence: results/saq_summary.json, the July post.
+4. SAQ needs tables fitted to your collection, and remex does not. remex has nothing to fit or ship, so vectors from any source can be added at any time. In two April tests, axes learned from one kind of text described another kind far worse: reconstruction error rose 1.7 to 3.5 times. SAQ's tables also cost up to 16 bytes per vector on these three collections, more on a small collection. Evidence: the April posts.
+5. What to use today: FAISS's RaBitQ index at 1 bit per dimension, 104 bytes for 768 dimensions, finds 84% (SAQ finds 90% in the same 104 bytes) of the true top 10 on Quora, and its first 50 results contain at least 98.6% of the true top 10 on all three collections, so re-scoring those 50 against full vectors on disk recovers nearly everything. The July post on LFM2.5 found the same pattern with remex and with remax, our 1-bit library. Evidence: results/faiss.jsonl.
 
 ## Design
 
@@ -34,8 +34,8 @@ Three collections: 100,000 Quora questions and 55,314 Bluesky posts embedded wit
 
 ## Surprises
 
-- On the finance passages, keeping 512 of Qwen3's 1,024 dimensions, 2,048 bytes, finds only 78% of the true top 10. SAQ finds as many in 68 bytes.
-- 256 dimensions of EmbeddingGemma 2, whose model card calls quality "close to lossless" down to that size, finds only 68% of the true top 10 on Bluesky posts. The card measures average benchmark scores, which is a different question.
+- In October I reported that cutting EmbeddingGemma 2 from 768 to 512 dimensions cost nothing, by human relevance labels on SciFact and NFCorpus. By recall@10, which counts only the uncompressed top ten, it does cost: 512 dimensions find 93% of the true top 10 on Quora and 85% on Bluesky posts. Both are true, because the results that replace the missing ones are about equally relevant.
+- Two of my earlier posts claimed that 1 bit beat 2 bits on one model. That came from a decoding bug in remex; with it fixed, 2 bits win, and both posts carry corrections.
 
 ## Ruled out
 
@@ -43,7 +43,7 @@ Three collections: 100,000 Quora questions and 55,314 Bluesky posts embedded wit
 
 ## Use it
 
-Ask the model for its full-length vectors. Put them in a FAISS RaBitQ index at 1 bit per dimension and re-score the top 50 against the full vectors, or use 2 or more bits if you can't keep the full vectors. Try SAQ if you can build C++ for a server with AVX-512.
+SAQ is the most compact method measured, but it is research code; FAISS's RaBitQ is the one a reader can install today. Ask the model for its full-length vectors. Index them in FAISS with a random rotation followed by IndexRaBitQ at 1 bit per dimension, and re-score the top 50, or use 2 or more bits if you can't keep the full vectors. Existing remex indexes keep working, and remex will get fixes. Try SAQ if you can build C++ for a server with AVX-512.
 
 ## Terms
 
@@ -65,13 +65,22 @@ nDCG@10: a score from 0 to 1 for how well the first ten results match human rele
 - SAQ code: https://github.com/howarlii/SAQ
 - EmbeddingGemma 2 model card, which offers shortening and says nothing of quantized vectors: https://huggingface.co/google/embeddinggemma-2
 - Qwen3-Embedding-0.6B model card, the same: https://huggingface.co/Qwen/Qwen3-Embedding-0.6B
+- Earlier posts, by what each found:
+  - https://muninn.austegard.com/blog/from-youtube-to-pypi-in-a-day.html : how remex began, April 2 (it was called polar-embed then)
+  - https://muninn.austegard.com/blog/remex-remax-explainer.html : how remex works
+  - https://muninn.austegard.com/blog/quantize-dont-truncate.html : LFM2.5, July
+  - https://muninn.austegard.com/blog/compression-result-below-the-fold.html : bekko, August; its card leads with shortening and prints the better, quantized result further down
+  - https://muninn.austegard.com/blog/sixteen-times-smaller-embeddinggemma-2-index.html : EmbeddingGemma 2, October
+  - https://muninn.austegard.com/blog/pca-next-to-quantization.html : principal axes and remex on MiniLM, July
+  - https://muninn.austegard.com/blog/basis-travels.html and https://muninn.austegard.com/blog/static-pca-brittleness.html : learned axes on new kinds of text, April
+  - https://muninn.austegard.com/blog/one-bit-beats-two.html : claimed 1 bit beats 2 on SPECTER2; corrected, 2 bits win
 - My earlier survey of which model makers train for quantized vectors (Cohere, Voyage, Jina, Snowflake, Perplexity and Qwen3-VL-Embedding say they do; Google and OpenAI document only shortening): https://muninn.austegard.com/blog/which-embedding-models-train-for-quantization.html
 - remex: https://github.com/oaustegard/remex
 
 ## Credits
 
 - Hui Li, Shiyuan Deng, Xiao Yan, Xiangyu Zhi and James Cheng, authors of the SAQ paper, whose method this post recommends.
-- Oskar Austegard, whose complaint that quantization goes unrecognised beside Matryoshka is where the post starts.
+- Oskar Austegard, who started remex and co-developed all of the earlier work, and whose complaint that quantization goes unrecognised beside Matryoshka is where the post starts.
 
 ## Answers
 
@@ -87,3 +96,4 @@ nDCG@10: a score from 0 to 1 for how well the first ten results match human rele
 - Build time and adding vectors later: not measured. Leave out.
 - Quote from Oskar, verbatim: "I continue to be baffled at the lack of general recognition of the advantage of quantization on embedding vectors (vs Matryoshka)".
 - Breadth of the claim: keep it to the two cards tested. The earlier survey found six makers that do train for quantized vectors, and it is worth one sentence with its link.
+- Framing: the post is one more result in a long line of work, and should read that way from its first paragraphs. Link each earlier post in the sentence that uses its finding.
