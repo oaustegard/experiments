@@ -3,7 +3,7 @@
 import { Indra } from "./indra.js";
 import { readSliced } from "../../page-slices/web/slices.js";   // a page over 4 times longer than wide is read in parts
 
-const BUILD = "2026-12-24-a"; // keep equal to build.json
+const BUILD = "2026-12-25-a"; // keep equal to build.json
 // Model weights live on R2 (austegard-media), not in the Pages bundle; its CORS allows austegard.com.
 const R2_BASE = "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/indra-browser/";
 const PACK = R2_BASE + "models/mix8/";
@@ -58,6 +58,7 @@ async function boot() {
     const ms = performance.now() - t0;
     relay.log("ready", { ms: Math.round(ms), gpu: ocr.gpu.label, bytes: fetched });
     status(`Ready: ${(fetched / 1e6).toFixed(2)} MB of models loaded in ${(ms / 1000).toFixed(1)} s (${ocr.gpu.label || "WebGPU"}). Choose a page.`, "ready");
+    drain();
   } catch (e) {
     relay.error(e);
     status(`Could not start: ${e.message}. This page needs WebGPU (recent Chrome, Edge or Safari).`, "error");
@@ -98,9 +99,15 @@ async function pdfToGray(n) {
   return toGray(ctx.getImageData(0, 0, w, h).data, w, h);
 }
 
-let busy = false, last = null;
+let busy = false, last = null, queued = null;
+// a file picked while the models load or another page is read waits its turn
+function drain() {
+  const f = queued;
+  queued = null;
+  if (f) handle(f);
+}
 async function handle(file) {
-  if (!ocr || busy) return;
+  if (!ocr || busy) { queued = file; return; }
   pdf = null;
   $("pdf-nav").hidden = true;
   try {
@@ -119,6 +126,7 @@ async function handle(file) {
     }
   } catch (e) {
     relay.error(e);
+    if (queued) setTimeout(drain);
     status(`Could not read ${file.name}: ${e.message}`, "error");
   }
 }
@@ -134,6 +142,7 @@ async function readPdfPage() {
 
 async function run(gray, name) {
   busy = true;
+  const opts = [$("furniture").checked, $("lm").checked].join();
   try {
     ocr.furniture = $("furniture").checked;
     ocr.noLm = !$("lm").checked;
@@ -159,6 +168,9 @@ async function run(gray, name) {
     status(`Reading failed: ${e.message}`, "error");
   } finally {
     busy = false;
+    // a checkbox changed during the read: read the same page again with it
+    if (queued) setTimeout(drain);
+    else if (opts !== [$("furniture").checked, $("lm").checked].join()) setTimeout(() => { if (!busy) run(gray, name); });
   }
 }
 
