@@ -328,7 +328,8 @@ fn orbit_input(
     }
 
     let active: Vec<_> = touches.iter().collect();
-    if touches.any_just_pressed() && active.len() == 1 {
+    // A touch that started and ended this frame is no longer active, so `<= 1`.
+    if touches.any_just_pressed() && active.len() <= 1 {
         gesture.travelled = 0.0;
     }
     match active.as_slice() {
