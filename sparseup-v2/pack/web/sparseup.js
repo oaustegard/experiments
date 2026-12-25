@@ -20,7 +20,7 @@ export async function loadSparseUp(base, opts = {}) {
     if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
     return r.arrayBuffer();
   });
-  const manifest = await fetch(new URL("manifest.json", base)).then((r) => r.json());
+  const manifest = await fetch(new URL("manifest.json", base)).then((r) => { if (!r.ok) throw new Error(`${r.url}: HTTP ${r.status}`); return r.json(); });
   // A pack is weights.bin, or weights.0.bin ... listed in manifest.weights_parts (hosted packs, < 50 MB per file).
   const names = manifest.weights_parts ?? ["weights.bin"];
   const [tj, parts, { Tokenizer }] = await Promise.all([
