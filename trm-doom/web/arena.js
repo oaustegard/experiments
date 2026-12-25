@@ -6,17 +6,19 @@
 // Agent Log (arena.html loads it) keeps the console output below in this browser: one "bot tick" line a second and
 // one "attempt" line per attempt, for the user to export from the badge and hand to the Claude session.
 //
-// ?doom=<url of the gPu(doom) directory> (default /games/doom/), ?weights=<url without .bin/.json>,
+// ?doom=<url of the gPu(doom) directory> (default https://austegard.com/games/doom/), ?weights=<url without .bin/.json>,
 // ?map= ?skill= ?stuck= ?cap= ?tries= ?fast preset the controls, ?auto starts at once, ?planner=oracle swaps
 // TRM for exact BFS (a debug stand-in, never for reported runs).
 
-import { Bot } from "./bot.js?v=20261115-002634";
-import { TRMPlanner } from "./trm.js?v=20261115-002634";
-import { OraclePlanner } from "./oracle.js?v=20261115-002634";
+import { Bot } from "./bot.js?v=20261225-060543";
+import { TRMPlanner } from "./trm.js?v=20261225-060543";
+import { OraclePlanner } from "./oracle.js?v=20261225-060543";
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
-const DOOM = new URL(params.get("doom") || "/games/doom/", location.href).href;
+// austegard.com hosts the game; ?doom= is imported as code, so only this site or that one
+const asked = params.get("doom") && new URL(params.get("doom"), location.href);
+const DOOM = asked && [location.origin, "https://austegard.com"].includes(asked.origin) ? asked.href : "https://austegard.com/games/doom/";
 const WEIGHTS = params.get("weights") || DOOM + "bot/trm";
 const API = "https://api.github.com", BRANCH = "main";
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -251,7 +253,7 @@ async function campaign() {
 // ---------------------------------------------------------------- page
 const SETTINGS = ["map", "skill", "stuck", "cap", "tries"];
 $("#play").addEventListener("click", () => { try { localStorage.setItem("arena-settings", JSON.stringify(Object.fromEntries(SETTINGS.map((k) => [k, $("#" + k).value])))); } catch {} });
-$("#play").addEventListener("click", () => campaign().catch((e) => { running = false; status(e.message, true); console.error(e); $("#play").disabled = false; }));
+$("#play").addEventListener("click", () => campaign().catch((e) => { running = false; status(e.message, true); console.error(e); $("#play").disabled = false; $("#stop").disabled = true; }));
 $("#stop").addEventListener("click", () => { running = false; });
 let lock = null;
 $("#lock").addEventListener("click", async (e) => {
