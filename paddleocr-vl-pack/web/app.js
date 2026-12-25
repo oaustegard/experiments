@@ -8,7 +8,7 @@ import { Layout } from "./layout.js";
 import { escH, taskHtml, taskMarkdown, regionHtml, regionMarkdown, taskFor, FIGURE, isOtsl } from "./render.js";
 import { OVER, planSlices, cutCanvas, joinMarkdown } from "../../page-slices/web/slices.js";
 
-const BUILD = "2026-12-24-slices";   // keep equal to build.json
+const BUILD = "2026-12-25-stop";   // keep equal to build.json
 const relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {}, warn() {}, error() {} })
   .start({ page: "paddleocr-vl-pack", build: BUILD }) || { log() {}, warn() {}, error() {} };
 const L = {
@@ -132,7 +132,7 @@ async function ensureModel() {
   const url = BASE + PACKS[key].dir, t0 = performance.now();
   setStatus("Downloading the model…");
   bar(0);
-  const m = await PaddleVL.load(dev, url, { onProgress: (n, total) => {
+  const m = await PaddleVL.load(dev, url, { signal: state.abort.signal, onProgress: (n, total) => {
     bar(n, total);
     setStatus(`Downloading the model: ${(n / 1e6).toFixed(0)} of ${(total / 1e6).toFixed(0)} MB (kept by your browser for next time)`);
   } });
@@ -153,13 +153,13 @@ async function ensureLayout() {
   }
   const t0 = performance.now();
   // R2 serves the model gzipped: content-length is the compressed size and the stream the inflated one (43 MB)
-  const load = (ep) => Layout.load(ortMod, LAYOUT_URL, { ep, onProgress: (n) => {
+  const load = (ep) => Layout.load(ortMod, LAYOUT_URL, { ep, signal: state.abort.signal, onProgress: (n) => {
     bar(n, Math.max(n, 43.1e6));
     setStatus(`Downloading the layout model: ${(n / 1e6).toFixed(0)} of 43 MB`);
   } });
   let lay;
   try { lay = await load(params.get("layoutEp") || "webgpu"); }
-  catch (e) { L.warn("layout webgpu failed, using wasm", { message: String(e.message || e) }); lay = await load("wasm"); }
+  catch (e) { if (state.abort.signal.aborted) throw e; L.warn("layout webgpu failed, using wasm", { message: String(e.message || e) }); lay = await load("wasm"); }
   L.log("layout loaded", { ep: lay.ep, ms: Math.round(performance.now() - t0) });
   bar(null);
   state.layout = lay;
@@ -188,6 +188,7 @@ function pageFromDrawable(src, w, h, name) {
   const c = document.createElement("canvas");
   c.width = w; c.height = h;
   const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);   // transparent pixels are white paper, not black
   ctx.drawImage(src, 0, 0);
   const d = ctx.getImageData(0, 0, w, h).data, rgb = new Uint8Array(w * h * 3);
   for (let i = 0, j = 0; i < d.length; i += 4, j += 3) { rgb[j] = d[i]; rgb[j + 1] = d[i + 1]; rgb[j + 2] = d[i + 2]; }
@@ -279,7 +280,7 @@ async function convertAll() {
       if (layoutMode) await readLayout(ensureModel, lay, ocr, state.pages[i]);
       else await readImage(await ensureModel(), state.pages[i], $("task").value);
     }
-  } catch (e) { fail(e); }
+  } catch (e) { if (state.abort.signal.aborted) setStatus("Stopped."); else fail(e); }
   finally {
     state.busy = false;
     for (const id of CONTROLS) $(id).disabled = false;
@@ -573,7 +574,7 @@ function drawOverlay() {
 function download() {
   const done = state.pages.filter((p) => p.text || p.regions);
   if (!done.length) return;
-  const stem = (done[0].name || "document").replace(/\.[^.]+$/, "").replace(/[^\w.-]+/g, "-");
+  const stem = (done[0].name || "document").replace(/\.[^.]+$/, "").replace(/[^\p{L}\p{M}\p{N}_.-]+/gu, "-");
   const md = done.map((p) => p.regions ? p.joined ?? p.regions.map(regionMarkdown).filter(Boolean).join("\n\n") : taskMarkdown(p.task, p.text)).join("\n\n---\n\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([md + "\n"], { type: "text/markdown" }));

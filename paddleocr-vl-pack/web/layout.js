@@ -184,8 +184,8 @@ export function postprocess(det, query, rel, succ, Q, threshold = 0.5) {
 }
 
 export class Layout {
-  static async load(ort, url, { ep = "webgpu", onProgress } = {}) {
-    const res = await fetch(url);
+  static async load(ort, url, { ep = "webgpu", onProgress, signal } = {}) {
+    const res = await fetch(url, { signal });
     if (!res.ok) throw new Error(`layout model: HTTP ${res.status}`);
     const total = +res.headers.get("content-length") || 0, reader = res.body.getReader(), parts = [];
     let got = 0;

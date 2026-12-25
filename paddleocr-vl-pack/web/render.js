@@ -54,7 +54,7 @@ export function stripMath(s) {
 // Text with inline math ($...$, \(...\)) and display math ($$...$$, \[...\]) to HTML; math(tex, display) renders.
 export function textHtml(s, math) {
   const out = [];
-  const re = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$([^$\n]+?)\$/g;
+  const re = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$([^$\n]+?)\$(?!\d)/g;
   let at = 0, m;
   while ((m = re.exec(s))) {
     out.push(escH(s.slice(at, m.index)).replace(/\n/g, "<br>"));
@@ -95,7 +95,7 @@ const textHtmlLines = (s, cell) => s.split("\n").map(cell).join("<br>");
 // One model output for a task, as preview HTML.
 export function taskHtml(task, text, math) {
   if (!text) return "";
-  if (task === "table" || isOtsl(text)) return otslToHtml(text, (t) => textHtml(t, math));
+  if (isOtsl(text)) return otslToHtml(text, (t) => textHtml(t, math));   // a "table" read with no table tags is shown as text
   if (task === "formula") return `<div class="fx">${math(stripMath(text), true)}</div>`;
   if (task === "chart") return mdTables(text, (t) => textHtml(t, math));
   if (task === "spotting") return `<pre class="spot">${escH(text)}</pre>`;
@@ -105,7 +105,7 @@ export function taskHtml(task, text, math) {
 // One output as Markdown (tables as HTML, which Markdown allows).
 export function taskMarkdown(task, text) {
   if (!text) return "";
-  if (task === "table" || isOtsl(text)) return otslToHtml(text);
+  if (isOtsl(text)) return otslToHtml(text);
   if (task === "formula") return `$$\n${stripMath(text)}\n$$`;
   return text;
 }

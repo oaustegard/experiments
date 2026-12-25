@@ -608,7 +608,7 @@ export class PaddleVL {
       if (cache) { try { res = await cache.match(url); } catch (e) { res = null; } }
       const hit = !!res;
       if (!res) {
-        res = await fetch(url);
+        res = await fetch(url, { signal: opts.signal });
         if (!res.ok) throw new Error(s.file + ": HTTP " + res.status);
         if (cache) { try { await cache.put(url, res.clone()); } catch (e) { /* quota: keep going uncached */ } }
       }
@@ -637,7 +637,8 @@ export class PaddleVL {
     };
     let next = 0;
     const par = Math.min(opts.parallel ?? 3, shards.length);
-    await Promise.all(Array.from({ length: par }, async () => { while (next < shards.length) await fetchShard(shards[next++]); }));
+    try { await Promise.all(Array.from({ length: par }, async () => { while (next < shards.length) await fetchShard(shards[next++]); })); }
+    catch (e) { next = shards.length; m.destroy(); throw e; }
     m.vocab = await vocabP;
     m._build();
     return m;
