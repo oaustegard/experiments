@@ -648,10 +648,10 @@ function parseKey(str){
 function readURL(){
   const q = new URLSearchParams(location.search);
   const st = (q.get("station") || "").toLowerCase();
-  if (STYLES[st]){ station.style = st; station.bpm = STYLES[st].bpm; station.mood = STYLES[st].mood; }
+  if (Object.hasOwn(STYLES, st)){ station.style = st; station.bpm = STYLES[st].bpm; station.mood = STYLES[st].mood; }
   const bpm = Math.round(+q.get("bpm")); if (bpm >= 56 && bpm <= 180) station.bpm = bpm;
-  const mood = (q.get("mood") || "").toLowerCase(); if (MOODS[mood]) station.mood = mood;
-  const en = ENERGY_VAL[(q.get("energy") || "").toLowerCase()]; if (en !== undefined) station.energy = en;
+  const mood = (q.get("mood") || "").toLowerCase(); if (Object.hasOwn(MOODS, mood)) station.mood = mood;
+  const ek = (q.get("energy") || "").toLowerCase(); if (Object.hasOwn(ENERGY_VAL, ek)) station.energy = ENERGY_VAL[ek];
   const k = parseKey(q.get("key")); if (k) station.key = k;
   const sl = Math.round(+q.get("sleep"));
   if (q.has("sleep") && SLEEP_CHOICES.includes(sl)) station.sleepMin = sl; else if (station.style === "sleep") station.sleepMin = 45;
@@ -939,7 +939,7 @@ function updateNext(){
   const txt = nxt ? `phrase at bar ${nxt.start - (phrases[0]?.start ?? 0) + 1}: ${nxt.section} in ${keyLabel(nxt.key)}, ${nxt.prog.map(d => chordOn(nxt.key, d, STYLES[nxt.style].sevenths).sym).join(" ")}` : "writing…";
   $("l-next").textContent = sleepLabel() + (station.pending.length ? "cued: " + station.pending.join(", ") + " · " : "") + txt;
 }
-function status(t, err){ const s = $("status"); s.textContent = t; s.style.color = err ? "#a3321f" : ""; }
+function status(t, err){ const s = $("status"); s.textContent = t; s.style.color = err ? "#a3321f" : "var(--engrave-soft)"; }
 
 // ================================================================ volume and sleep timer
 let volume = .8, fade = 1, sleepEnd = null, windingDown = false;
