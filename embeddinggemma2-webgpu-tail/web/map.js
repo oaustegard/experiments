@@ -201,7 +201,8 @@ function render() {
   if (!deckgl) {
     deckgl = new Deck({ parent: $('deck'), ...props, controller: true,
       onViewStateChange: ({ viewState }) => { st.vs = viewState; },
-      initialViewState: initialState(is3), getCursor: ({ isHovering }) => (isHovering ? 'pointer' : 'grab') });
+      initialViewState: initialState(is3), getCursor: ({ isHovering }) => (isHovering ? 'pointer' : 'grab'),
+      onClick: (info) => { if (info.index < 0) $('post').style.display = 'none'; } });
   } else {
     deckgl.setProps(props);
   }
@@ -355,7 +356,7 @@ function shareChart() {
     if (j < j0 || j >= months.length) return;
     tipEl.textContent = `${months[j]}: ` + (ok[j] && searching ? `${qMonthly[j]} of the top ${HITS} matches, ${((lines[0][j] ?? 0) * 100).toFixed(2)}% of ${tot[j]} posts`
       : ok[j] ? st.sel.map((id, k) => `${M.topics[id].words[0]} ${((lines[k][j] ?? 0) * 100).toFixed(1)}%`).join(' · ') || `${tot[j]} posts` : `${tot[j]} posts, too few for a share`);
-    tipEl.style.display = 'block'; tipEl.style.left = `${ev.clientX - $('deck').getBoundingClientRect().left + 10}px`; tipEl.style.top = `${ev.clientY - 30}px`;
+    tipEl.style.display = 'block'; tipEl.style.left = `${ev.clientX - $('deck').getBoundingClientRect().left + 10}px`; tipEl.style.top = `${ev.clientY - $('deck').getBoundingClientRect().top - 30}px`;
   });
   hit.addEventListener('mouseleave', () => { tipEl.style.display = 'none'; });
 }

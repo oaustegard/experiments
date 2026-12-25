@@ -365,8 +365,11 @@ async function search(text) {
   } catch (err) {
     embedderDown = err.message;
     log(`${err.message}: loading the model to embed queries here instead`);
+    const ready = $('status').textContent;
     status(`The query embedder said no (${err.message}); loading the model locally, this takes a while the first time…`);
-    return search(text);
+    const res = await search(text);
+    status(ready.split(' Queries are embedded')[0], 'ok');
+    return res;
   }
 }
 
