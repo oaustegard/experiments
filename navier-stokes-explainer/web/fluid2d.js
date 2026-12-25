@@ -423,6 +423,7 @@ export class Fluid2D {
     for (const t of this.prs) q.writeTexture({ texture: t }, new Float32Array(this.W * this.H * 4), lay, [this.W, this.H]);
     if (dye) for (const t of this.dye) q.writeTexture({ texture: t }, dye, lay, [this.W, this.H]);
     this.time = 0;
+    this.gen = (this.gen ?? 0) + 1; // readbacks from before a reset are dropped
   }
 
   clear() {
@@ -519,11 +520,12 @@ export class Fluid2D {
     p.dispatchWorkgroups(Math.ceil(this.W / 8), Math.ceil(this.H / 8)); p.end();
     enc.copyBufferToBuffer(this.statsBuf, 0, this.statsRead, 0, 16);
     d.queue.submit([enc.finish()]);
-    const t = this.time;
+    const t = this.time, gen = this.gen;
     this.statsRead.mapAsync(GPUMapMode.READ).then(() => {
       const u = new Uint32Array(this.statsRead.getMappedRange().slice(0));
       this.statsRead.unmap();
       const f = new Float32Array(u.buffer);
+      if (gen !== this.gen) { this._statsBusy = false; return; }
       this.stats.maxVort = f[0];
       this.stats.energy = u[1] / 64 / (this.W * this.H);
       this.stats.time = t;

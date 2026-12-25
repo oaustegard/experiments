@@ -229,6 +229,7 @@ function chapter4(device) {
   const cv = $('#c4'); sizeCanvas(cv);
   let f = null, hist = [], integral = 0, lastT = 0, spec = null;
   const make = (N) => {
+    if (f) f.onStats = null; // a readback still in flight belongs to the old run
     f = new Fluid2D(device, cv, { W: N, H: N, bc: 1, dt: 1, nu: f?.nu ?? 0.002, dyeDecay: 1, maccormack: true, mode: 1, gain: 5, forceMode: 1, forceAmp: 0.0006 * (N / 256), forceK: 4, diffuseIters: 12 });
     NS.sims.c4 = f;
     const b = vortexBlobs(N, N, 30, { radius: N / 26, strength: 0.6, seed: 3, periodic: true });
