@@ -1,0 +1,11 @@
+--- a/saqlib/quantization/fastscan/lut.hpp
++++ b/saqlib/quantization/fastscan/lut.hpp
+@@ -95,7 +95,7 @@
+         __m512i res[2];
+         fastscan::accumulate_hacc(short_code, lut_.data(), res, num_dim_padded_);
+ 
+-        constexpr float const_bound = 0.58;
++        static const float const_bound = std::getenv("SAQ_FAST") ? (float)std::atof(std::getenv("SAQ_FAST")) : 0.58f;
+         // TODO: replace this const_bound with true_error_factor
+         constexpr float est_ip_o_oa = 0.8;
+ 

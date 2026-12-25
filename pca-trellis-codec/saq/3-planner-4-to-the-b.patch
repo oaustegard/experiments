@@ -1,0 +1,11 @@
+--- a/saqlib/quantization/saq_data.hpp
++++ b/saqlib/quantization/saq_data.hpp
+@@ -184,7 +184,7 @@
+                                 auto B_new = used_bits + b * j * kDimPaddingSize + num_bit_factors;
+                                 if (B_new > tot_bits)
+                                     break;
+-                                auto v = var_sum / (1 << b);
++                                auto v = var_sum / (1 << (2 * b));
+                                 auto &f_to = f[ns + 1][i + j][B_new];
+                                 if (f_to.first > f[ns][i][used_bits].first + v) {
+                                     f_to.first = f[ns][i][used_bits].first + v;

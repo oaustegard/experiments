@@ -1,0 +1,99 @@
+{
+ "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+ "avx512bw": true,
+ "vectors": 100000,
+ "threads": 1,
+ "rows": [
+  {
+   "name": "trellis, plain C",
+   "bytes": 50,
+   "ms": 53.01,
+   "ms_median": 53.76,
+   "recall10": 0.8075
+  },
+  {
+   "name": "trellis, AVX-512",
+   "bytes": 50,
+   "ms": 21.12,
+   "ms_median": 21.32,
+   "recall10": 0.8075
+  },
+  {
+   "name": "trellis, plain C",
+   "bytes": 98,
+   "ms": 114.62,
+   "ms_median": 124.09,
+   "recall10": 0.9045
+  },
+  {
+   "name": "trellis, AVX-512",
+   "bytes": 98,
+   "ms": 51.02,
+   "ms_median": 51.4,
+   "recall10": 0.9045
+  },
+  {
+   "name": "PQ 192x4 fast scan",
+   "bytes": 96,
+   "ms": 0.65,
+   "ms_median": 0.69,
+   "recall10": 0.729
+  },
+  {
+   "name": "PQ 96x8",
+   "bytes": 96,
+   "ms": 3.23,
+   "ms_median": 3.28,
+   "recall10": 0.75
+  },
+  {
+   "name": "RaBitQ 1-bit",
+   "bytes": 104,
+   "ms": 1.67,
+   "ms_median": 1.67,
+   "recall10": 0.8425
+  },
+  {
+   "name": "TurboQuant 1-bit",
+   "bytes": 96,
+   "ms": 17.18,
+   "ms_median": 17.31,
+   "recall10": 0.7745
+  },
+  {
+   "name": "IVF 1024 + RaBitQ 1-bit, 64 lists",
+   "bytes": 104,
+   "ms": 0.52,
+   "ms_median": 0.53,
+   "recall10": 0.8595
+  },
+  {
+   "name": "RaBitQ 2-bit",
+   "bytes": 212,
+   "ms": 1.75,
+   "ms_median": 1.76,
+   "recall10": 0.914
+  },
+  {
+   "name": "TurboQuant 2-bit",
+   "bytes": 192,
+   "ms": 16.55,
+   "ms_median": 16.56,
+   "recall10": 0.79
+  },
+  {
+   "name": "IVF 1024 + RaBitQ 2-bit, 64 lists",
+   "bytes": 212,
+   "ms": 0.91,
+   "ms_median": 0.91,
+   "recall10": 0.906
+  },
+  {
+   "name": "exact float32",
+   "bytes": 3072,
+   "ms": 22.15,
+   "ms_median": 22.84,
+   "recall10": 1.0
+  }
+ ]
+}

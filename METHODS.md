@@ -7258,8 +7258,14 @@ and two photographs.
 
 ### Comparing vector codecs (pca-trellis-codec)
 
-[`pca-trellis-codec`](pca-trellis-codec/RESULTS.md) compresses embedding vectors for search and compares the result with remex, product
-quantization and RaBitQ, by recall at equal bytes.
+[`pca-trellis-codec`](pca-trellis-codec/RESULTS.md) compresses embedding vectors for search and compares the result with remex, FAISS's indexes
+and SAQ, by recall at equal bytes.
+
+- **Run the closest published method, from its authors' code, before stating a gain.** The first two rounds named SAQ as prior work without running it, and reported 8 to 16% fewer bytes than the best alternative.
+  SAQ, modified, then came within 4% of the trellis or beat it on size, and searched about 60 times faster.
+- **Tune the baseline as far as the new method, and check its code for bugs first.** Against SAQ with its authors' settings, the trellis needed up to 22% fewer bytes on the EmbeddingGemma 2 vectors. Storing its side numbers as compactly
+  as the trellis does, letting it use more segments and correcting its planner's error estimate removed nearly all of that. One line in the released code also discarded every segment coded at 1 bit per axis.
+- **Time the search as well as counting the bytes.** At 98 bytes per vector, the trellis was slower than comparing the uncompressed vectors.
 
 - **Give the baselines the same preprocessing as the new method.** The trellis code needs about 40% fewer bytes than remex, but only 8 to 16% fewer than the best alternative that also runs on principal axes.
   Without that second comparison, a gain that any method can have from the axes is credited to the trellis.

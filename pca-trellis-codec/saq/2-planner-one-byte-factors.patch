@@ -1,0 +1,11 @@
+--- a/saqlib/quantization/saq_data.hpp
++++ b/saqlib/quantization/saq_data.hpp
+@@ -147,7 +147,7 @@
+     QuantPlanT dynamic_programming(const FloatVec &data_variance, float avg_bits) {
+         CHECK_EQ(data_variance.cols(), num_dim_padded_);
+ 
+-        const auto num_bit_factors = kNumShortFactors * sizeof(float) * 8;
++        const auto num_bit_factors = 8;
+         const size_t tot_bits = avg_bits * num_dim_padded_ + num_bit_factors;
+         const size_t max_num_segs = avg_bits < 2 ? num_dim_padded_ / kDimPaddingSize : num_dim_padded_ / kDimPaddingSize / 2;
+         constexpr auto valid_lmt = std::numeric_limits<double>::max();
