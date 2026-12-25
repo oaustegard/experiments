@@ -1,3 +1,4 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Procedural Lion</title>
 <style>
   :root { color-scheme: dark; }
@@ -639,7 +640,7 @@ crown.add(maneStrands(N(900), { r0: 0.019, r1: 0.003, segs: 18, radial: 4, flat:
  * ------------------------------------------------------------------ */
 function resize() {
   const s = Math.min(innerWidth, innerHeight);
-  renderer.setSize(s, s, false);
+  renderer.setSize(s, s);
   camera.aspect = 1;
   camera.updateProjectionMatrix();
 }
