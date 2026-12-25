@@ -43,7 +43,8 @@ function drawLyrics(c, t, o = {}) {
   const l = LYR[idx], age = t - l.t0, shout = l.text === 'GATE UP!';
   const fadeIn = smooth(age / 0.18), outA = idx + 1 < LYR.length ? 1 - smooth((t - (LYR[idx + 1].t0 - 0.12)) / 0.12) : 1 - smooth((t - l.t1) / 0.5);
   const a = fadeIn * clamp(outA);
-  const { words, st, en } = lineWords(l), size = shout ? 190 : (o.size || (l.text.length > 46 ? 74 : 86)), CXL = (o.cx || 0.44) * W;
+  const { words, st, en } = lineWords(l), size = shout ? 190 : (o.size || (l.text.length > 46 ? 74 : 86));
+  let CXL = (o.cx || 0.44) * W;
   const yMid = (o.y || 0.32) * H;
   c.save(); c.textBaseline = 'alphabetic'; c.globalAlpha = a;
   if (shout) {
@@ -52,6 +53,7 @@ function drawLyrics(c, t, o = {}) {
     outlined(c, 'GATE UP!', -wd / 2, size * 0.34, '#ff3b4f', 'rgba(255,255,255,0.95)', 20); c.restore(); return;
   }
   const { rows, sp } = lyricLayout(c, l.text, size, (o.maxw || 0.66) * W);
+  CXL = Math.min(CXL, W - 490 - Math.max(...rows.map(r => r.cw)) / 2);   // end left of the HUD panel
   const top = yMid - (rows.length - 1) * size * 0.59 + (1 - fadeIn) * 22;
   rows.forEach((row, ri) => {
     let x = CXL - row.cw / 2; const y = top + ri * size * 1.17;
@@ -85,7 +87,7 @@ function drawHUD(c, t, o = {}) {
   lab('TIME', x0 + 280, y0 + 38); val(clockStr(t) + ' PM', x0 + 280, y0 + 82, 38);
   lab('DIST  MI', x0 + 280, y0 + 112); val(milesAt(t).toFixed(1), x0 + 280, y0 + 154, 38);
   lab(`CLIMB  ${Math.round(climbFt(t))} FT`, x0 + 26, y0 + 166);
-  if (ff) { c.fillStyle = '#ff3b4f'; c.font = '20px "Bebas Neue"'; c.fillText('▶▶ FAST FORWARD', x0 + 232, y0 + 166); }
+  if (ff) { c.fillStyle = '#ff3b4f'; c.font = '20px "Bebas Neue"'; c.fillText('▶▶ FAST FORWARD', x0 + 232, y0 + 173); }
   const px0 = x0 + 26, py0 = y0 + 180, pw = w - 52, ph = 58, aMin = 28, aMax = 118, n = RT.n;
   const prof = () => { c.beginPath(); c.moveTo(px0, py0 + ph); for (let i = 0; i < n; i += 8) c.lineTo(px0 + pw * i / (n - 1), py0 + ph - ph * (RT.alt[i] - aMin) / (aMax - aMin)); c.lineTo(px0 + pw, py0 + ph); c.closePath(); };
   prof(); c.fillStyle = 'rgba(255,255,255,0.14)'; c.fill();

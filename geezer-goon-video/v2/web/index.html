@@ -19,7 +19,7 @@ html,body{margin:0;background:#000;overflow:hidden}canvas{display:block;width:19
 // Visitors get the finished film; capture.py opens this page over file:// and draws frames on the canvas.
 if (location.protocol !== 'file:') {
   const v = Object.assign(document.createElement('video'), { controls: true, playsInline: true, preload: 'metadata',
-    src: 'https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/geezer-goon/geezer-goon-v2-1080p.mp4' });
+    src: 'https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/geezer-goon/geezer-goon-v2.1-1080p.mp4' });
   v.style.cssText = 'display:block;width:100%;height:100vh;height:100dvh';
   document.getElementById('c').replaceWith(v);
 }

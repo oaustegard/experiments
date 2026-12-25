@@ -97,7 +97,7 @@ function sceneTopDown(c, t, shot) {
     const rs = tl; if (rs < 1.6) { const lead = list[0]; for (let k = 0; k < 3; k++) { const a = clamp(rs / 1.4 - k * 0.15); if (a <= 0 || a >= 1) continue; c.strokeStyle = `rgba(255,255,255,${0.65 * (1 - a)})`; c.lineWidth = 7 * (1 - a) + 1; c.beginPath(); c.arc(lead[0], lead[1], 40 + 380 * a, 0, TAU); c.stroke(); } }
     // sorry bubbles
     if (shot.walk === 'stroller') for (let k = 0; k < 4; k++) { const ts = 3.6 + k * 0.38; if (tl > ts && tl < ts + 1.4) { const r = list[Math.min(37, 10 + k * 5)]; bubble(c, r[0] + 20, r[1] - 120 - 20 * k % 3, 'SORRY!', tl - ts, '#ffffff', '#1b1b1b', 34); } }
-    if (shot.walk === 'scatter') for (let k = 0; k < 3; k++) { const ts = 3.9 + k * 0.5; if (tl > ts && tl < ts + 1.3) bubble(c, xg - 280 + k * 260, yC + hw + 20, ['GET OUT THE WAY!', 'COMING THROUGH', 'HEADS UP'][k], tl - ts, '#ffd23f', '#1b1b1b', 30); }
+    if (shot.walk === 'scatter') for (let k = 0; k < 3; k++) { const ts = 3.9 + k * 0.5; if (tl > ts && tl < ts + 1.3) bubble(c, xg + [-360, -20, 240][k], yC + hw + 20, ['GET OUT THE WAY!', 'COMING THROUGH', 'HEADS UP'][k], tl - ts, '#ffd23f', '#1b1b1b', 30); }
   } else { // drone: the whole pack, two abreast
     const rows = 19, sp = 104, head = lerp(W * 0.99, W * 0.97, smooth(tl / 6.5));
     const list = [];

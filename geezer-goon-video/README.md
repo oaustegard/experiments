@@ -4,7 +4,7 @@ An animated video for Oskar's song about the Wednesday G2 ("Geezer Goon") group 
 
 | | Files | How it's drawn |
 |---|---|---|
-| **v2** (current) | [`geezer-goon-v2-720p.mp4`](geezer-goon-v2-720p.mp4) (27 MB) · 1080p master (115 MB) in R2, `austegard-media/geezer-goon/geezer-goon-v2-1080p.mp4` | HTML canvas in headless Chromium, one frame at a time, encoded with ffmpeg. Source in [`v2/`](v2/). |
+| **v2** (current) | [`geezer-goon-v2-720p.mp4`](geezer-goon-v2-720p.mp4) (27 MB) · 1080p master (115 MB) in R2, `austegard-media/geezer-goon/geezer-goon-v2.1-1080p.mp4` | HTML canvas in headless Chromium, one frame at a time, encoded with ffmpeg. Source in [`v2/`](v2/). |
 | v1 | [`v1/geezer-goon-v1-720p.mp4`](v1/geezer-goon-v1-720p.mp4) | pycairo side-scroller. Source in [`v1/`](v1/). |
 
 ## v2
@@ -45,7 +45,7 @@ About 0.37 s per frame per worker, so roughly 12 minutes on 4 cores. Chunks are 
 - The Strava tool returns streams inline, not as a file. Copy them to disk and check the point count and maximum step (here 600 points, no step over 78 m) before trusting a hand copy.
 - Fonts: Anton, Bebas Neue and Permanent Marker (OFL) are in `web/fonts/`.
 - Early review caught the night frames too dark, headlight glows blown out, name tags colliding with lyrics, and a single-file gate stream that overlapped bikes. A first cut of the close-up face was replaced by the real rider rig at high zoom.
-- Known flaws: on the longest chorus-2 line the lyric's last word sits under the HUD, and the two "get out the way" bubbles in the second gate scene overlap.
+- v2.1 (2026-12-25) re-rendered the film to fix four overlaps: a long lyric line running under the HUD, the shout bubbles in the second gate scene, the lyric over the `*legs disagree` sticker, and `FAST FORWARD` over the distance readout. The audio was copied from the first v2 master, which stays in R2 as `geezer-goon-v2-1080p.mp4`.
 - Corrections from Oskar: Karim and Angelo have no beards; the ride starts and finishes on Beach Dr near the base of the temple hill, not at his house.
 
 ## v1

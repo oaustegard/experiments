@@ -191,6 +191,7 @@ function frame(t) {
   }
   if (shot.lyr) lyr = shot.lyr;
   if (t > 26.4 && t < 29.2) lyr = { y: 0.38 };
+  if (STICKERS.some(s => s[4] === 0.2 && t >= s[0] && t <= s[1] + 0.25)) lyr = { ...lyr, y: Math.max(lyr.y, 0.335) };
   c.setTransform(1, 0, 0, 1, 0, 0);
   if (shot.type === 'side' || shot.type === 'topdown' || shot.type === 'split') { STICKERS.forEach(s => sticker(c, t, s)); }
   if (shot.type === 'map' && shot.title) loopTitle(c, t, shot);
