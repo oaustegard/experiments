@@ -7255,3 +7255,15 @@ and two photographs.
   that crosses a building for part of its route, which still pictures can miss.
 - **When ground is raised to keep it above the sea, raise the lakes with it.** A minimum ground height keeps low quays
   clear of the water surface, but it covers any lake whose surface lies below that minimum.
+
+### Comparing vector codecs (pca-trellis-codec)
+
+[`pca-trellis-codec`](pca-trellis-codec/RESULTS.md) compresses embedding vectors for search and compares the result with remex, product
+quantization and RaBitQ, by recall at equal bytes.
+
+- **Give the baselines the same preprocessing as the new method.** The trellis code needs 40% fewer bytes than remex, but only 8 to 14% fewer than the best alternative that also runs on principal axes.
+  Without that second comparison, a gain that any method can have from the axes is credited to the trellis.
+- **Interpolate each method's recall-against-bytes curve on its own, then take the best.** One curve drawn through the best points of several methods can fall below the curve of one of them.
+- **Count the tables that the corpus shares, and state the corpus size next to the total.** 390 KB of tables is 4 bytes per vector at 100,000 vectors and about 80 at 5,000.
+- **Test an encoder by its error as well as by a round trip.** A round trip shows that the decoder reads what was written. It cannot show that the encoder chose well, so compare the error with plain rounding,
+  including on short vectors and at many bits per axis.

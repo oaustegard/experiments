@@ -1,0 +1,111 @@
+# RESULTS: compressing embedding vectors with principal axes (PCA) and a trellis code
+
+A search index over embeddings stores one vector per document. With EmbeddingGemma 2, the model tested, that is 768 numbers or 3,072
+bytes. [remex](https://github.com/oaustegard/remex) shrinks such vectors by rotating them at random and rounding each number to 1 to 4
+bits. This experiment tests another way to spend the same bytes. It has two parts:
+
+- **Principal axes with unequal bits.** Subtract the corpus mean, rotate to the principal axes, and give more bits to the axes where
+  the vectors vary most.
+- **A trellis in place of rounding.** The encoder keeps a register of 10 bits. Each axis shifts its few new bits into the register, and the
+  register's content picks the axis's value from a table of 1,024. With 2 new bits an axis has 4 values to choose from, and the bits of the
+  earlier axes decide which 4. The Viterbi algorithm finds the best sequence of choices for each vector.
+
+Recall@10 is the share of the exact top 10 that the compressed index returns. It measures agreement with uncompressed search, and
+relevance was not tested. The axes, the mean and the bits per axis form tables that the whole corpus shares. Every size below
+is bytes per vector with those tables divided over the corpus.
+
+## Answer
+
+At recalls from 0.8 to 0.95, the trellis code needs fewer bytes than every alternative tested. Bytes for 0.9 recall@10, interpolated
+between measured sizes:
+
+| corpus | trellis | rounding | best alternative | remex as released |
+|---|---|---|---|---|
+| Quora questions | 103.1 | 124.8 | 117.0 | 174.4 | <!-- @evidence[[results/summary.json#quora-eg2.bytes_for_90.trellis]] --> <!-- @evidence[[results/summary.json#quora-eg2.bytes_for_90.rounding]] --> <!-- @evidence[[results/summary.json#quora-eg2.bytes_for_90.best_other]] --> <!-- @evidence[[results/summary.json#quora-eg2.bytes_for_90.remex]] -->
+| Bluesky posts | 161.3 | 185.4 | 185.4 | 267.4 | <!-- @evidence[[results/summary.json#bsky-eg2q.bytes_for_90.trellis]] --> <!-- @evidence[[results/summary.json#bsky-eg2q.bytes_for_90.rounding]] --> <!-- @evidence[[results/summary.json#bsky-eg2q.bytes_for_90.best_other]] --> <!-- @evidence[[results/summary.json#bsky-eg2q.bytes_for_90.remex]] -->
+
+"Rounding" uses the same axes and bits but rounds each axis on its own. "Best alternative" is the best of the methods in finding 1, which on
+Bluesky is rounding.
+
+- Against remex as released, the saving is 41% on Quora and 40% on Bluesky. <!-- @evidence[[results/summary.json#quora-eg2.bytes_for_90.saved_vs_remex_pct]] --> <!-- @evidence[[results/summary.json#bsky-eg2q.bytes_for_90.saved_vs_remex_pct]] -->
+- Against the best alternative it is 8 to 14%. <!-- @evidence[[results/summary.json#quora-eg2.bytes_for_80.saved_vs_best_other_pct]] --> <!-- @evidence[[results/summary.json#bsky-eg2q.bytes_for_85.saved_vs_best_other_pct]] -->
+- At about 36 bytes on Quora there is no saving (finding 3).
+
+The tables weigh about 390 KB: 4 bytes per vector at 100,000 vectors, about 80 at 5,000. By calculation, the lead over remex
+ends near 5,000 vectors.
+
+## Findings
+
+1. **The trellis beats every alternative measured from about 50 bytes to 265, its largest size** (`results/bench.jsonl`,
+   `results/summary.json`). The alternatives are rounding, remex on the leading principal axes, product quantization with a learned
+   rotation (OPQ) on the leading 384 axes, FAISS's RaBitQ, and remex as released. The best of them is remex on the leading axes below
+   about 55 bytes, where OPQ was not run, then OPQ up to about 140 bytes, then rounding. Recall@10 on 100,000 Quora questions:
+
+| bytes per vector | trellis | rounding | best alternative | remex as released |
+|---|---|---|---|---|
+| 105 | 0.902 | 0.877 | 0.889 | 0.843 | <!-- @evidence[[results/summary.json#quora-eg2.at_105.trellis]] --> <!-- @evidence[[results/summary.json#quora-eg2.at_105.rounding]] --> <!-- @evidence[[results/summary.json#quora-eg2.at_105.best_other]] --> <!-- @evidence[[results/summary.json#quora-eg2.at_105.remex]] -->
+| 140 | 0.932 | 0.914 | 0.917 | 0.875 | <!-- @evidence[[results/summary.json#quora-eg2.at_140.trellis]] --> <!-- @evidence[[results/summary.json#quora-eg2.at_140.rounding]] --> <!-- @evidence[[results/summary.json#quora-eg2.at_140.best_other]] --> <!-- @evidence[[results/summary.json#quora-eg2.at_140.remex]] -->
+| 200 | 0.964 | 0.954 | 0.954 | 0.915 | <!-- @evidence[[results/summary.json#quora-eg2.at_200.trellis]] --> <!-- @evidence[[results/summary.json#quora-eg2.at_200.rounding]] --> <!-- @evidence[[results/summary.json#quora-eg2.at_200.best_other]] --> <!-- @evidence[[results/summary.json#quora-eg2.at_200.remex]] -->
+
+   Recall@10 on 55,314 Bluesky posts:
+
+| bytes per vector | trellis | rounding | best alternative | remex as released |
+|---|---|---|---|---|
+| 105 | 0.828 | 0.783 | 0.796 | 0.718 | <!-- @evidence[[results/summary.json#bsky-eg2q.at_105.trellis]] --> <!-- @evidence[[results/summary.json#bsky-eg2q.at_105.rounding]] --> <!-- @evidence[[results/summary.json#bsky-eg2q.at_105.best_other]] --> <!-- @evidence[[results/summary.json#bsky-eg2q.at_105.remex]] -->
+| 140 | 0.877 | 0.849 | 0.852 | 0.778 | <!-- @evidence[[results/summary.json#bsky-eg2q.at_140.trellis]] --> <!-- @evidence[[results/summary.json#bsky-eg2q.at_140.rounding]] --> <!-- @evidence[[results/summary.json#bsky-eg2q.at_140.best_other]] --> <!-- @evidence[[results/summary.json#bsky-eg2q.at_140.remex]] -->
+| 200 | 0.934 | 0.914 | 0.914 | 0.853 | <!-- @evidence[[results/summary.json#bsky-eg2q.at_200.trellis]] --> <!-- @evidence[[results/summary.json#bsky-eg2q.at_200.rounding]] --> <!-- @evidence[[results/summary.json#bsky-eg2q.at_200.best_other]] --> <!-- @evidence[[results/summary.json#bsky-eg2q.at_200.remex]] -->
+
+2. **More than half of the gain over remex comes without the trellis** (`results/summary.json`). At 105 bytes on Quora, principal axes,
+   unequal bits and smaller per-vector numbers take recall from 0.843 to 0.877, and the trellis takes it to 0.902. <!-- @evidence[[results/summary.json#quora-eg2.at_105.remex]] --> <!-- @evidence[[results/summary.json#quora-eg2.at_105.rounding]] --> <!-- @evidence[[results/summary.json#quora-eg2.at_105.trellis]] -->
+3. **At the smallest size, the two corpora disagree** (`results/bench.jsonl`). On Quora the trellis gives 0.704 at 36.7 bytes, against 0.708 at 36.0 for 1-bit remex on 256 principal axes. <!-- @evidence[[results/bench.jsonl#1.recall10]] --> <!-- @evidence[[results/bench.jsonl#20.recall10]] -->
+   On Bluesky the trellis leads, 0.544 at 39.2 bytes against 0.508 at 37.6. <!-- @evidence[[results/bench.jsonl#45.recall10]] --> <!-- @evidence[[results/bench.jsonl#64.recall10]] -->
+4. **On Quora, a sample of 5,000 vectors is enough to fit the tables** (`results/transfer.jsonl`). At 98 bytes per vector before the tables,
+   a fit on 1,000 vectors gives 0.875, on 2,000 0.893, on 5,000 0.897 and on all 100,000 0.899. <!-- @evidence[[results/transfer.jsonl#1.recall10]] --> <!-- @evidence[[results/transfer.jsonl#3.recall10]] --> <!-- @evidence[[results/transfer.jsonl#5.recall10]] --> <!-- @evidence[[results/transfer.jsonl#11.recall10]] -->
+5. **Tables fitted on another corpus cost recall** (`results/transfer.jsonl`). At 98 bytes, Quora falls from 0.899 to 0.887 with the Bluesky tables, <!-- @evidence[[results/transfer.jsonl#13.recall10]] --> <!-- @evidence[[results/transfer.jsonl#15.recall10]] -->
+   and Bluesky falls from 0.829 to 0.774 with the Quora tables. <!-- @evidence[[results/transfer.jsonl#19.recall10]] --> <!-- @evidence[[results/transfer.jsonl#17.recall10]] -->
+   At 50 bytes the losses are larger: Quora falls from 0.796 to 0.776, <!-- @evidence[[results/transfer.jsonl#12.recall10]] --> <!-- @evidence[[results/transfer.jsonl#14.recall10]] -->
+   and Bluesky from 0.665 to 0.581. <!-- @evidence[[results/transfer.jsonl#18.recall10]] --> <!-- @evidence[[results/transfer.jsonl#16.recall10]] -->
+6. **100,000 vectors fit in a 10.2 MB file that JavaScript can search** (`results/decode_test.txt`). In Node on a cloud CPU, a search
+   straight from the packed bytes takes about 0.36 s. Unpacking everything first takes 0.35 s and 51 MB of memory, and a search then takes
+   0.08 s. For 20 queries both return the Python decoder's top 10, apart from one of 200 results after unpacking.
+
+## Method
+
+- **Data.** 100,000 Quora questions with 1,000 test queries, from the full-precision model, and 55,314 Bluesky posts with 2,000 queries (1,000
+  synthetic, 1,000 from MS MARCO), from the model quantized to 4 bits. The Bluesky posts were embedded with the model's query prompt, like the queries.
+- **Bits per axis.** Reverse water-filling, the textbook allocation for Gaussian data, with at most 8 bits per axis because the encoder
+  stores its path in bytes.
+- **Per-vector numbers.** Two bytes hold a scale and the inner product with the corpus mean. Every method on principal axes gets
+  the same two bytes. remex as released stores eight.
+- **Shared tables.** The mean, the axes that receive bits (8 bits per entry), and the amplitude, scale and bit count of each.
+- **Known weakness of the test.** The method was designed while looking at half of the Quora queries, and the Quora figures use all of
+  them. The Bluesky corpus was measured after the design was fixed.
+- **Prior work.** Principal axes with bits per segment is [SAQ](https://arxiv.org/abs/2509.12086), and trellis codes of this kind are used
+  for language-model weights in [QTIP](https://arxiv.org/abs/2406.11235). In two searches I didn't find the two combined for embeddings.
+
+To compress your own vectors, `codec.py` compiles `trellis.c` with gcc on first use (the CPU needs AVX-512):
+
+```python
+from codec import PcaTrellis
+c = PcaTrellis(X, code_bytes=96)   # X: float32, one unit-length vector per row
+packed = c.encode(X)               # 98 bytes per vector
+scores = c.scores(Q, packed)       # one row per query
+```
+
+`export.py` writes the file that `decode.mjs` reads. To repeat the measurements, download
+[the Quora vectors](https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/embeddings/quora/embeddinggemma-2/fp32-768-first100k/index.json) into `data/quora/`
+and [the Bluesky set](https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/embeddings/bsky-ai-list/embeddinggemma-2-q4/query-targets-v1/index.json), whose
+posts become `data/bsky_eg2q_docs.npy` and whose synthetic and real test queries, in that order, become `data/bsky_eg2q_queries.npy`.
+Then run `python3 bench.py quora-eg2 bsky-eg2q` and `python3 summary.py`.
+
+## Log
+
+### Round 1 (2026-12-25)
+
+An independent review of the first version found a fault and a weak comparison. The encoder stored its path in single bytes, so an axis
+given 9 or more bits silently got a bad path. In the review's own run on synthetic 256-dimensional vectors at 192 bytes, recall fell to 0.595 where rounding gave
+0.967. No published number was affected. Bits are now capped at 8 per axis, and the self-check covers short vectors, tiny corpora and a
+vector equal to the mean. The review also built stronger baselines from remex and product quantization on the leading axes, which cut the
+apparent lead over the best alternative to about a tenth. They are in the tables above, and every number was measured again afterwards.
+
+Encodings of three more corpora with two other embedding models exist as a Kaggle job's output, but Kaggle refused the download that night.
