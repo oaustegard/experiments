@@ -47,7 +47,9 @@
   $("speak").addEventListener("click", async () => {
     const context = new AudioContext();
     $("status").textContent = "Speaking…";
-    const audio = await tts.speak($("text").value, voice);
+    let audio;
+    try { audio = await tts.speak($("text").value, voice); }
+    catch (error) { $("status").textContent = error.message; return; }
     const buffer = context.createBuffer(1, audio.length, tts.sampleRate);
     buffer.getChannelData(0).set(audio);
     const source = context.createBufferSource();

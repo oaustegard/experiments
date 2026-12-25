@@ -328,11 +328,12 @@ function setQuery(changes) {
   url.searchParams.delete("voice");
   try { history.replaceState(null, "", url); } catch (e) {}
 }
-let textTimer = 0;
-const later = (fn) => { clearTimeout(textTimer); textTimer = setTimeout(fn, 400); };
-$("text").addEventListener("input", () => later(() => setQuery({ text: $("text").value.slice(0, 2000) })));
+// One timer per function, so that typing in one tab and switching at once does not drop the other's update.
+const timers = new Map();
+const later = (key, fn) => { clearTimeout(timers.get(key)); timers.set(key, setTimeout(fn, 400)); };
+$("text").addEventListener("input", () => later("text", () => setQuery({ text: $("text").value.slice(0, 2000) })));
 function rememberSong() {
-  later(() => setQuery({ lyrics: $("lyrics").value.slice(0, 3000), notes: $("notes").value.slice(0, 3000),
+  later("song", () => setQuery({ lyrics: $("lyrics").value.slice(0, 3000), notes: $("notes").value.slice(0, 3000),
                          ...Object.fromEntries(SONG.map((c) => [c.id, c.input.value])),
                          seed: song().voices > 1 ? chorusSeed : null, octave: $("octave").checked ? null : "0" }));
 }
@@ -409,7 +410,7 @@ $("share").addEventListener("click", async () => {
 // Worker and playback.
 // Bump BUILD on every deploy that changes worker.js, tinyvoca.js or dizione.js: their URLs carry it, so no
 // browser keeps running a cached older copy.
-const BUILD = "2026-11-17-play1";   // keep equal to build.json
+const BUILD = "2026-12-25-stop1";   // keep equal to build.json
 const relay = (window.Relay || { start() { return this; }, log() {}, warn() {}, error() {} }).start({ page: "tiny-voca-tuner", build: BUILD });
 // A phone can keep serving a cached copy of this page after a deploy (one ran build diz3 after ort118 was live).
 // build.json is fetched past every cache; when it names another build, reload once under a URL no cache holds.
@@ -504,15 +505,14 @@ function onEngineMessage(data) {
     if (data.phonemes) $("phonemes").textContent += (data.index ? "  ·  " : "") + data.phonemes;
     player.add(data.audio, data.sampleRate);
   } else if (data.type === "done" && data.id === request && data.chorus) {
-    lastClip = { audio: data.left, left: data.left, right: data.right, rate: data.sampleRate, id: data.id };
+    lastClip = { audio: data.left, left: data.left, right: data.right, rate: data.sampleRate, id: data.id, sung: true };
     $("save").disabled = false;
     const seconds = data.left.length / data.sampleRate;
-    player.end();
-    playStereo(data.left, data.right, data.sampleRate);
+    if (!player.end()) playStereo(data.left, data.right, data.sampleRate);   // end() is true after Stop
     setStatus(`Sang a chorus of ${data.chorus} voices: ${seconds.toFixed(1)} s of audio in ${(data.totalTime / 1000).toFixed(2)} s.`);
     relay.log("sang chorus", { voices: data.chorus, seconds: +seconds.toFixed(2), ms: Math.round(data.totalTime), onPage });
   } else if (data.type === "done" && data.id === request) {
-    lastClip = { audio: data.audio, rate: data.sampleRate, id: data.id };
+    lastClip = { audio: data.audio, rate: data.sampleRate, id: data.id, sung: data.sung };
     $("save").disabled = false;
     const seconds = data.audio.length / data.sampleRate;
     if (!player.end()) playWhole(data.audio, data.sampleRate);
@@ -586,6 +586,7 @@ function speak() {
   engine.post({ type: "speak", id: request, text, settings: settingsOf(v) });
 }
 function sing() {
+  if (!$("lyrics").value.trim()) { setStatus("Type some lyrics to sing.", true); return; }
   context = context || new (window.AudioContext || window.webkitAudioContext)();
   player = player || livePlayer(context, () => { $("stop").disabled = !player.playing && !oneShots.size; });
   stopOneShots();
@@ -649,7 +650,7 @@ $("save").addEventListener("click", () => {
   if (!lastClip) return;
   const a = document.createElement("a");
   a.href = URL.createObjectURL(wav(lastClip.left ? [lastClip.left, lastClip.right] : lastClip.audio, lastClip.rate));
-  a.download = mode === "sing" ? "tiny-voca-song.wav" : "tiny-voca-voice.wav";
+  a.download = lastClip.sung ? "tiny-voca-song.wav" : "tiny-voca-voice.wav";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 });
