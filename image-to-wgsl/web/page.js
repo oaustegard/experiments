@@ -507,7 +507,7 @@ function showFocus() {           // the image, darkened where the focus weight i
 }
 function hideFocus() { if (focusShown) { focusShown = false; $("prev").hidden = true; setView(view); } }
 async function tapFocus(e) {     // stage click while a tappable focus map is shown
-  if (!upload || !focusShown || !(focusState.mode === "point" || focusState.mode === "depth")) return;
+  if (e.target.closest("button") || !upload || !focusShown || !(focusState.mode === "point" || focusState.mode === "depth")) return;
   const r = $("stage").getBoundingClientRect(), k = Math.min(r.width / upload.W, r.height / upload.H);
   const x = (e.clientX - r.left - (r.width - upload.W * k) / 2) / (upload.W * k), y = (e.clientY - r.top - (r.height - upload.H * k) / 2) / (upload.H * k);
   if (x < 0 || y < 0 || x > 1 || y > 1) return;
@@ -606,6 +606,7 @@ if (await init()) {
     if (!f) return;
     try {
       upload = await readUpload(f);
+      $("go").disabled = true;           // until this image has been timed
       focusState.depthAt = null; focusState.point = { x: 0.5, y: 0.4 };
       updateFocus();                       // runs alongside the timing below
       await sizeMenu();
