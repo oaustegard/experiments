@@ -89,7 +89,7 @@ a { color: var(--acc); }
 </main>
 <script>
 "use strict";
-const BUILD = "2026-12-25-1";   // keep equal to build.json
+const BUILD = "2026-12-25-s2";   // keep equal to build.json
 const relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {}, warn() {}, error() {} })
   .start({ page: "whisper-pack", build: BUILD }) || { log() {}, warn() {}, error() {} };
 const L = {
@@ -156,6 +156,7 @@ function getWorker() {
       status(`Transcribing: window ${m.windowsDone} of ${m.totalWindows}`);
       $("bar").hidden = false; $("bar").value = m.frac;
     } else if (m.type === "log") { L.log("worker: " + m.message);
+    } else if (m.type === "lost") { loadedUrl = null;   // load the pack again on the next run
     } else if (m.type === "error") { L.error("worker error: " + m.message); if (waiter) { const w = waiter; waiter = null; w.reject(new Error(m.message)); }
     } else if (m.type === "ready" || m.type === "complete") { if (waiter) { const w = waiter; waiter = null; w.resolve(m); } }
   };
@@ -207,7 +208,7 @@ async function run(getAudio, label) {
     const ol = $("segs");
     for (const c of r.chunks || []) {
       const li = document.createElement("li"), t = document.createElement("time"), s = document.createElement("span");
-      t.textContent = `[${fmt(c.timestamp[0])} – ${fmt(c.timestamp[1] == null ? secs : c.timestamp[1])}]`;
+      t.textContent = `[${fmt(c.timestamp[0])} – ${fmt(Math.min(c.timestamp[1] ?? secs, secs))}]`;   // the model can stamp an end past the audio
       s.textContent = c.text.trim();
       li.append(t, s); ol.append(li);
     }
@@ -228,6 +229,7 @@ async function run(getAudio, label) {
 
 $("file").addEventListener("change", () => {
   const f = $("file").files[0];
+  $("file").value = "";
   if (f) run(async () => decodeTo16k(await f.arrayBuffer()), "file " + f.name);
 });
 

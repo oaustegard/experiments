@@ -21,7 +21,7 @@ async function gpu() {
   const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
   if (!adapter) throw new Error("no WebGPU adapter");
   device = await adapter.requestDevice();
-  device.lost.then((i) => { device = null; transcriber = null; loaded = null; self.postMessage({ type: "log", message: "GPU device lost: " + i.message }); });
+  device.lost.then((i) => { device = null; transcriber = null; loaded = null; self.postMessage({ type: "log", message: "GPU device lost: " + i.message }); self.postMessage({ type: "lost" }); });
   device.addEventListener("uncapturederror", (e) => self.postMessage({ type: "log", message: "GPU error: " + e.error.message }));
   return device;
 }
