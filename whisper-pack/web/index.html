@@ -89,7 +89,7 @@ a { color: var(--acc); }
 </main>
 <script>
 "use strict";
-const BUILD = "2026-11-21-demo1";   // keep equal to build.json
+const BUILD = "2026-12-25-1";   // keep equal to build.json
 const relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {}, warn() {}, error() {} })
   .start({ page: "whisper-pack", build: BUILD }) || { log() {}, warn() {}, error() {} };
 const L = {
@@ -138,7 +138,7 @@ function refresh() {
 }
 ["size", "build"].forEach((id) => $(id).addEventListener("change", () => { refresh(); L.log("pack chosen", { pack: packName(), url: packUrl() }); }));
 
-const fmt = (t) => { const m = Math.floor(t / 60), s = t - m * 60; return String(m).padStart(2, "0") + ":" + s.toFixed(1).padStart(4, "0"); };
+const fmt = (t) => { t = Math.round(t * 10) / 10; const m = Math.floor(t / 60), s = t - m * 60; return String(m).padStart(2, "0") + ":" + s.toFixed(1).padStart(4, "0"); };
 
 // ---- worker ----
 let worker = null, loadedUrl = null, waiter = null;
@@ -194,6 +194,7 @@ async function run(getAudio, label) {
     if (loadedUrl !== url) {
       status("Loading pack..."); $("bar").hidden = false; $("bar").value = 0;
       const t0 = performance.now();
+      loadedUrl = null;   // the worker drops the old pack as soon as it starts another
       await ask({ type: "load", model: url });
       loadedUrl = url;
       L.log("pack loaded", { pack: name, seconds: +((performance.now() - t0) / 1000).toFixed(1) });
@@ -230,12 +231,15 @@ $("file").addEventListener("change", () => {
   if (f) run(async () => decodeTo16k(await f.arrayBuffer()), "file " + f.name);
 });
 
-let recorder = null, chunks = [], stream = null;
+let recorder = null, chunks = [], stream = null, asking = false;
 $("rec").addEventListener("click", async () => {
   if (recorder) { recorder.stop(); return; }
+  if (asking) return;   // a second click while the permission prompt is open would orphan a live stream
+  asking = true;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch (err) { status("Microphone unavailable: " + err.message, true); L.error("getUserMedia: " + err.message); return; }
+  finally { asking = false; }
   chunks = []; recorder = new MediaRecorder(stream);
   recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
   recorder.onstop = () => {

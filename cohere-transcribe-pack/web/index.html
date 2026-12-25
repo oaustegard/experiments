@@ -93,7 +93,7 @@ a { color: var(--acc); }
 const PACKS = [   // one place for the pack directories and sizes
   { id: "all", label: "All 14 languages, 4-bit", dir: "nano-g128/", size: "~216 MB", english: false },
 ];
-const BUILD = "2026-12-08-4";   // keep equal to build.json
+const BUILD = "2026-12-25-1";   // keep equal to build.json
 const relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {}, warn() {}, error() {} })
   .start({ page: "cohere-transcribe-pack", build: BUILD }) || { log() {}, warn() {}, error() {} };
 const L = {
@@ -140,7 +140,7 @@ $("pack").addEventListener("change", () => { refresh(); L.log("pack chosen", { p
 $("lang").addEventListener("change", () => L.log("language chosen", { language: $("lang").value }));
 $("mode").addEventListener("change", () => L.log("mode chosen", { mode: $("mode").value }));
 
-const fmt = (t) => { const m = Math.floor(t / 60), s = t - m * 60; return String(m).padStart(2, "0") + ":" + s.toFixed(1).padStart(4, "0"); };
+const fmt = (t) => { t = Math.round(t * 10) / 10; const m = Math.floor(t / 60), s = t - m * 60; return String(m).padStart(2, "0") + ":" + s.toFixed(1).padStart(4, "0"); };
 const srtTime = (t) => { const ms = Math.round(t * 1000), h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60;
   return [h, m, s].map((x) => String(x).padStart(2, "0")).join(":") + "," + String(ms % 1000).padStart(3, "0"); };
 function toSrt(chunks, secs) {
@@ -271,12 +271,15 @@ for (const ev of ["dragenter", "dragover"]) document.addEventListener(ev, (e) =>
 for (const ev of ["dragleave", "drop"]) document.addEventListener(ev, (e) => { e.preventDefault(); document.body.classList.remove("drag"); });
 document.addEventListener("drop", (e) => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f && navigator.gpu && !$("file").disabled) { L.log("file dropped", { name: f.name }); runFile(f); } });
 
-let recorder = null, chunks = [], stream = null;
+let recorder = null, chunks = [], stream = null, asking = false;
 $("rec").addEventListener("click", async () => {
   if (recorder) { recorder.stop(); return; }
+  if (asking) return;   // a second click while the permission prompt is open would orphan a live stream
+  asking = true;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch (err) { status("Microphone unavailable: " + err.message, true); L.error("getUserMedia: " + err.message); return; }
+  finally { asking = false; }
   chunks = []; recorder = new MediaRecorder(stream);
   recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
   recorder.onstop = () => {
