@@ -47,7 +47,7 @@ function onWorker({ data: m }) {
   if (m.type === 'flights' || m.type === 'cruise') { busy = false; if (asked === 'cruise' && m.type !== 'cruise') return toCruise(); if (wanted !== null && m.gen !== wanted && wanted < store.gens) ask(wanted); }
   if (m.type === 'flights') { if (m.gen !== wanted && !store.scrub) return; m.birds.forEach(settle); showFlights(m); }
   if (m.type === 'cruise' && wanted === null) { asked = null; const o = settle(m.bird); const T = 1 / o.f, end = (o.n - 2) / o.hz, n = Math.floor(end * 0.35 / T); o.t1 = end; o.t0 = end - n * T; const a = sample(o, o.t0, 0), b = sample(o, o.t1, 0); o.dx = b.x - a.x; o.dy = b.y - a.y; o.y0 = a.y;
-    cruise = { o, t: 0, x0: a.x }; play = null; for (const g of ghosts) g.on = false; cam.idle = 0; if (!cam.touched) cam.yaw = cam.pitch = 0; set({ mode: 'cruise', f: o.f, speed: o.speed, flying: 1 }); relay.log('cruise', { f: o.f, speed: o.speed, cot: o.cot, amp: o.amp, crashed: o.crashed }); }
+    cruise = { o, t: 0, x0: a.x }; play = null; if (store.paused) cam.cut = true; for (const g of ghosts) g.on = false; cam.idle = 0; if (!cam.touched) cam.yaw = cam.pitch = 0; set({ mode: 'cruise', f: o.f, speed: o.speed, flying: 1 }); relay.log('cruise', { f: o.f, speed: o.speed, cot: o.cot, amp: o.amp, crashed: o.crashed }); }
 }
 
 const EMBER = [[.95, .30, .16], [1.0, .55, .22], [1.0, .80, .45], [.92, .95, 1.0]];
@@ -90,7 +90,7 @@ function frame(dt) {
   else { const D = 33 * tall; at = [9, -6.5, -9]; eye = [9 + Math.sin(OPEN) * D, -6.5 + 3.6 * Math.sqrt(tall), -9 + Math.cos(OPEN) * D]; store.sun = -.078; }
   // the visitor may turn the view
   const v = eye.map((e, i) => e - at[i]), r = Math.hypot(...v), y0 = Math.atan2(v[0], v[2]) + cam.yaw, p0 = clamp(Math.asin(v[1] / r) + cam.pitch, -.75, 1.35), R = r * cam.zoom; eye = [at[0] + R * Math.cos(p0) * Math.sin(y0), Math.max(at[1] + R * Math.sin(p0), -SEA + .5), at[2] + R * Math.cos(p0) * Math.cos(y0)]; if (!cruise) clear(eye);
-  const s = cam.cut ? 1 : 1 - Math.exp(-dt * follow); cam.cut = false; if (!store.paused || cam.drag) for (let i = 0; i < 3; i++) { cam.at[i] += (at[i] - cam.at[i]) * s; cam.eye[i] += (eye[i] - cam.eye[i]) * s; }
+  const s = cam.cut ? 1 : 1 - Math.exp(-dt * follow); cam.cut = false; if (!store.paused || cam.drag || s === 1) for (let i = 0; i < 3; i++) { cam.at[i] += (at[i] - cam.at[i]) * s; cam.eye[i] += (eye[i] - cam.eye[i]) * s; }
   if (!cruise) clear(cam.eye);
   sunEl += clamp(store.sun - sunEl, -dt * .05, dt * .05) * (store.sun > sunEl ? .5 : 3);
   if (lead && span) { const T = 1.7 * unitT(), n = 240, L = [], Q = []; for (let k = 0; k <= n; k++) { const t = now - T * (1 - k / n); if (t < 0) continue; const q = span(t); L.push([...tip(q, B, 1), t]); Q.push([...tip(q, B, -1), t]); } trail ??= scene.addLine([], { width: 1.5, col: [1, .93, .80, .62] }); scene.setLine(trail, [L, Q]); trail.now = now + 1; trail.fade = T * .42; trail.on = L.length > 1; trail.col[3] = cruise ? .95 : .62; } else if (trail) trail.on = false;
@@ -142,7 +142,7 @@ if (scene) {
   canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); cam.drag = true; if (!cam.touched) { cam.touched = true; set({}); } });
   canvas.addEventListener('pointermove', e => { const p = ptr.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 1) { cam.yaw -= dx * .006; cam.pitch = clamp(cam.pitch + dy * .005, -1.2, 1.3); } else { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) cam.zoom = clamp(cam.zoom * pinch / d, .35, 3); pinch = d; } });
   const up = e => { ptr.delete(e.pointerId); pinch = 0; cam.drag = ptr.size > 0; }; canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); cam.zoom = clamp(cam.zoom * Math.exp(e.deltaY * .01), .35, 3); }, { passive: false });
+  canvas.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); cam.zoom = clamp(cam.zoom * Math.exp(e.deltaY * .01), .35, 3); if (store.paused) cam.cut = true; }, { passive: false });
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); relay.log('context lost'); set({ failed: 'The browser took the graphics away. Reload to start again.' }); });
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; last = performance.now(); if (seen) wake(); }, { threshold: .02 }).observe(canvas); document.addEventListener('visibilitychange', () => { last = performance.now(); wake(); });
   start(params.get('world') in WORLDS ? params.get('world') : 'earth'); wake();
