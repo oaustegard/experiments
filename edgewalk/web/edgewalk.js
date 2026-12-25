@@ -109,7 +109,8 @@ function choose(i, v) {
   log("move", { turn: G.hist.length - 1, piece: pc.key, value: v, p: +p.toFixed(4), zone: z, drift: +d.toFixed(3), pts, score: G.score });
   if (z === "fall" || G.hist.length - 1 >= TURNS) G.over = true;
   render();
-  if (G.over) setTimeout(showEnd, z === "fall" ? 900 : 500);
+  const game = G.hist;   // a new game started before the dialog is due cancels it
+  if (G.over) setTimeout(() => { if (G.hist === game) showEnd(); }, z === "fall" ? 900 : 500);
 }
 
 // ---------- rendering ----------
@@ -212,6 +213,7 @@ function showEnd() {
   const h = G.hist[G.hist.length - 1], fell = h.zone === "fall";
   const prev = +(store.get("edgewalk:best:sandwich") ?? -1);
   if (G.score > prev) store.set("edgewalk:best:sandwich", String(G.score));
+  $("best").textContent = store.get("edgewalk:best:sandwich") ?? "–";
   $("endTitle").textContent = fell ? (h.p >= 0.5 ? "Verdict: sandwich" : "Verdict: not a sandwich") : "Still undecided";
   $("endSub").textContent = fell ? `Move ${G.hist.length - 1} settled it at ${Math.round(h.p * 100)}%.` : `Twelve moves, and the model still says ${Math.round(h.p * 100)}%.`;
   $("endEmoji").textContent = G.hist.slice(1).map((x) => ZONE_EMOJI[x.zone]).join("");

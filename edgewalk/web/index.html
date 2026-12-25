@@ -161,7 +161,7 @@ footer a { color: inherit; }
 </dialog>
 <script>
 "use strict";
-window.EDGEWALK_BUILD = "2026-11-25-c";   // keep equal to build.json
+window.EDGEWALK_BUILD = "2026-12-25-a";   // keep equal to build.json
 window.relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {} })
   .start({ page: "edgewalk", build: window.EDGEWALK_BUILD }) || { log() {} };
 fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((b) => {
