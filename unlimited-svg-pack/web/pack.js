@@ -58,7 +58,7 @@ export class Pack {
     const fetchFn = opts.fetch || globalThis.fetch.bind(globalThis);
     const root = globalThis.location ? globalThis.location.href : undefined;
     const baseUrl = new URL(String(base).replace(/\/?$/, "/"), root).href;
-    const res = await fetchFn(baseUrl + "manifest.json", { cache: "no-cache" });
+    const res = await fetchFn(baseUrl + "manifest.json", { cache: "no-cache", signal: opts.signal });
     if (!res.ok) throw new Error(`manifest.json: HTTP ${res.status}`);
     const text = await res.text();
     const manifest = JSON.parse(text);
@@ -203,7 +203,8 @@ export class Pack {
     let last;
     for (let attempt = 0; attempt < 3; attempt++) {
       let res;
-      try { res = await this._fetch(url, { cache: "no-store", ...init }); } catch (e) {   // network error: retry
+      try { res = await this._fetch(url, { cache: "no-store", signal: this.opts.signal, ...init }); } catch (e) {   // network error: retry
+        if (this.opts.signal?.aborted) throw e;
         last = e;
         await new Promise((r) => setTimeout(r, 300 * (attempt + 1)));
         continue;

@@ -45,7 +45,7 @@ export class USVG {
   static async load(device, packUrl, opts = {}) {
     const m = new USVG(device, opts);
     const stop = () => { if (opts.signal && opts.signal.aborted) throw new DOMException("load aborted", "AbortError"); };
-    m.pack = await Pack.open(packUrl, { ...(opts.pack || {}), onProgress: opts.onProgress });
+    m.pack = await Pack.open(packUrl, { ...(opts.pack || {}), onProgress: opts.onProgress, signal: opts.signal });   // signal: Stop ends the download
     stop();
     m.tok = await m._tokenizer(packUrl, opts.vocab);
     stop();
@@ -53,6 +53,7 @@ export class USVG {
     stop();
     await m._vision(opts.size ?? 2048);
     m.pack.release();
+    m.pack.opts.signal = undefined;   // it was for this load only
     return m;
   }
 

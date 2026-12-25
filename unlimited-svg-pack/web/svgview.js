@@ -50,9 +50,13 @@ function parseXml(svg) {
 const DROP = new Set(["script", "foreignobject", "iframe", "frame", "frameset", "object", "embed", "applet", "audio", "video",
   "canvas", "link", "meta", "base", "handler", "listener"]);
 const IMG_DATA = /^data:image\/(png|jpe?g|gif|webp|avif|bmp)[;,]/i;
-const BAD_CSS = /@import|expression\s*\(|javascript:|vbscript:|behavior\s*:|-moz-binding/i;
+const BAD_CSS = /@import|image-set\s*\(|\bsrc\s*\(|expression\s*\(|javascript:|vbscript:|behavior\s*:|-moz-binding/i;
 const squash = (v) => v.replace(/[\u0000- \u007f-\u009f]+/g, "");
+// CSS reads `\75rl(` as `url(`, so CSS is checked with its escapes resolved.
+const cssPlain = (v) => v.replace(/\\(?:([0-9a-f]{1,6})[ \t\r\n\f]?|([^\r\n\f]))/gi, (_, h, c) => h ? String.fromCodePoint(Math.min(parseInt(h, 16), 0x10ffff)) : c);
+const badCss = (v) => BAD_CSS.test(cssPlain(v));
 function externalUrl(v) {   // a url(...) that does not point inside the document
+  v = cssPlain(v);
   const re = /url\(\s*(['"]?)\s*([^)'"]*)/gi;
   let m;
   while ((m = re.exec(v))) if (!m[2].trim().startsWith("#")) return true;
@@ -72,7 +76,7 @@ export function sanitize(root) {
       if (n.namespaceURI !== SVG_NS) bad = "non-SVG element <" + name + ">";
       else if (DROP.has(name)) bad = name === "foreignobject" ? "foreignObject" : name;
       else if ((name === "set" || name === "animate") && /^on|href|^src$/i.test(n.getAttribute("attributeName") || "")) bad = "script-like animation";
-      else if (name === "style" && (BAD_CSS.test(n.textContent) || externalUrl(n.textContent))) bad = "style with imports or external urls";
+      else if (name === "style" && (badCss(n.textContent) || externalUrl(n.textContent))) bad = "style with imports or external urls";
       if (bad) { n.remove(); hit(bad); continue; }
     }
     for (const a of Array.from(n.attributes)) {
@@ -84,7 +88,7 @@ export function sanitize(root) {
         if (!(sq.startsWith("#") || ((name === "image" || name === "feimage") && IMG_DATA.test(sq)))) bad = "external link";
       } else if (/javascript:|vbscript:|data:text\/html/i.test(sq)) bad = "script url";
       else if (externalUrl(v)) bad = "external url()";
-      else if (an === "style" && BAD_CSS.test(v)) bad = "unsafe style";
+      else if (an === "style" && badCss(v)) bad = "unsafe style";
       if (bad) { n.removeAttribute(a.name); hit(bad); }
     }
   }
@@ -109,7 +113,25 @@ export function prepare(text) {
 export function svgText(p) {
   if (!p || !p.ok) return null;
   if (p.complete && p.via === "xml" && p.removed.count === 0) return p.source;
-  return new XMLSerializer().serializeToString(p.el);
+  return new XMLSerializer().serializeToString(xmlSafe(p.el.cloneNode(true)));
+}
+
+// The HTML parser accepts names, characters and comments that XML does not; left in, the file would not open.
+const NOT_XML = /[^\t\n\r\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu;
+const XML_NAME = /^[\p{L}_][\p{L}\p{M}\p{N}_.\-]*$/u;
+function xmlSafe(node) {
+  if (node.nodeType === 1) {
+    for (const a of Array.from(node.attributes)) {
+      if (a.namespaceURI === null && !XML_NAME.test(a.name)) node.removeAttributeNode(a);
+      else a.value = a.value.replace(NOT_XML, "");
+    }
+  } else if (node.nodeType === 8) node.data = node.data.replace(NOT_XML, "").replace(/-(?=-|$)/g, "- ");
+  else if (node.nodeType === 3 || node.nodeType === 4) node.data = node.data.replace(NOT_XML, "");
+  for (const c of Array.from(node.childNodes)) {
+    if (c.nodeType === 1 && !XML_NAME.test(c.localName)) c.remove();
+    else xmlSafe(c);
+  }
+  return node;
 }
 
 export function countElements(el) { return el ? 1 + el.querySelectorAll("*").length : 0; }
