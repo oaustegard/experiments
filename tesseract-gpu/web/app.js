@@ -11,7 +11,7 @@ import { pageTextLayer, coverage, looseCer } from "./pdftext.js";
 // layout.js is a classic (UMD) script, loaded before this module; it sets window.TessLayout.
 const orderBoxes = (boxes) => window.TessLayout.orderBoxes(boxes);
 
-const BUILD = "2026-12-25-tess13"; // keep equal to build.json
+const BUILD = "2026-12-25-tess14"; // keep equal to build.json
 const TESS_CDN = (variant) => `https://cdn.jsdelivr.net/gh/tesseract-ocr/tessdata_${variant}@main/`;
 const ORDER_LABEL = { tess: "Tesseract's reading order", columns: "column bands" };
 const BOX_COLOR = "#2f5fd0";
@@ -57,6 +57,8 @@ let last = null;         // {name, gray, boxes (reading order, page px), order, 
 let layoutCache = null;  // {gray, boxes (Tesseract's order), ms}: one layout per page, reused when only the order or clean-up changes
 let runs = 0;            // completed page readings in this load
 let busy = false;
+let reading = false;     // handle() has a file in hand, decoding and PDF opening included
+let waiting = null;      // the latest file picked while the page was occupied
 
 // ------------------------------------------------------------------ models
 
@@ -119,6 +121,7 @@ async function switchModel() {
     status(`Could not load ${entry.name} (${v}): ${e.message}`, "error");
   } finally {
     busy = false;
+    readWaiting();
   }
 }
 
@@ -222,7 +225,7 @@ async function readPdfPage(n) {
   const t0 = performance.now();
   busy = true; // rendering counts too: a second page choice must not start a second reading
   let gray, layer;
-  try { ({ gray, layer } = await pdfPage(n)); } finally { busy = false; }
+  try { ({ gray, layer } = await pdfPage(n)); } finally { busy = false; readWaiting(); }
   relay.log("pdf page", { page: n, of: pdf.n, w: gray.w, h: gray.h, ms: Math.round(performance.now() - t0) });
   await runPage(gray, `${pdf.name}, page ${n} of ${pdf.n}`, layer);
 }
@@ -240,13 +243,29 @@ async function openPdf(file) {
   await readPdfPage(1);
 }
 
+// A timer, so that a caller still finishing (runPage inside switchModel or handle) is done before the next file starts.
+function readWaiting() {
+  setTimeout(() => {
+    if (!waiting || busy || reading) return;
+    const file = waiting;
+    waiting = null;
+    handle(file);
+  }, 0);
+}
+
 async function handle(file) {
-  if (!gpu || busy) return;
+  if (!gpu) return;
   const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
   if (!isPdf && !/^image\//.test(file.type)) {
     status(`${file.name} is neither an image nor a PDF.`, "error");
     return;
   }
+  if (busy || reading) {
+    status(`${file.name} will be read next${waiting ? `, in place of ${waiting.name}` : ""}.`);
+    waiting = file;
+    return;
+  }
+  reading = true;
   try {
     if (isPdf) return await openPdf(file);
     pdf = null;
@@ -258,6 +277,9 @@ async function handle(file) {
   } catch (e) {
     relay.error(e);
     status(`Could not read ${file.name}: ${e.message}`, "error");
+  } finally {
+    reading = false;
+    readWaiting();
   }
 }
 
@@ -384,6 +406,7 @@ async function runPage(gray, name, layer = null) {
     status(`Reading failed: ${e.message}`, "error");
   } finally {
     busy = false;
+    readWaiting();
   }
 }
 
