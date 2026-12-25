@@ -355,3 +355,4 @@ Sources and licences are in [`data/LICENSE.md`](https://github.com/oaustegard/oa
 - 2026-12-24: made the speed setting work on the road bike, up to eight times the real speed.
 - 2026-12-24: made the ground of Flatøy rougher, with rock and undergrowth from the survey and grass that follows the seasons, and let the trees there lean. Built Skøytedammen anew, with skaters up to 1984. Put a pennant instead of a flag on Håøy, and three people after a photograph. The hikers and riders now have bodies made from GNM. Widened the picture that reflections are read from: at the left and right edge of
   the screen the waves asked for points outside it, and the reflections were missing there.
+- 2026-12-24: gave the leafy trees far fewer twigs in winter, as elm, birch, rowan and ash have, which also takes a third of the triangles off a tree near the camera. Joined their side branches to the limbs, where before many hung in the air beside them.
