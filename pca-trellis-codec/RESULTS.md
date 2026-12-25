@@ -15,8 +15,8 @@ below are bytes per vector with those tables divided over the corpus, except whe
 
 ## Answer
 
-**For most uses, choose [SAQ](https://arxiv.org/abs/2509.12086) over this trellis code.** SAQ (Segmented Code Adjustment Quantization) was published in September 2025
-and also starts from principal axes with unequal bits. After changes to its planner and storage, it needs about the same number of bytes as the trellis with two
+**For most uses, choose [SAQ](https://arxiv.org/abs/2509.12086) over this trellis code.** SAQ (Segmented Code Adjustment Quantization) also starts from principal axes
+with unequal bits. After changes to its planner and storage, it needs about the same number of bytes as the trellis with two
 embedding models, EmbeddingGemma 2 and BGE base, and clearly fewer with a third, Qwen3. In the one speed comparison, on Quora at 0.90 recall, it searched about 60 times faster.
 
 For 0.8 to 0.9 recall@10 on four collections of 55,000 to 100,000 vectors (table in finding 9), the trellis needs:
@@ -25,7 +25,7 @@ For 0.8 to 0.9 recall@10 on four collections of 55,000 to 100,000 vectors (table
 - **Against FAISS, Meta's vector search library:** 30 to 41% fewer bytes than its indexes, or 8 to 21% fewer when those get the trellis's preprocessing. <!-- @evidence[[results/faiss_summary.json#bsky-eg2q.total.bytes_for_90.saved_vs_faiss_pct]] --> <!-- @evidence[[results/faiss_summary.json#bsky-eg2q.total.bytes_for_90.saved_vs_faiss_any_pct]] -->
 - **Against the current remex release:** 37 to 46% fewer bytes. <!-- @evidence[[results/summary.json#quora-eg2.bytes_for_85.saved_vs_remex_pct]] -->
 
-On two collections of about 5,000 and 4,000 vectors, the trellis mostly loses, because the shared tables weigh too much. SAQ was not run there.
+On two collections of about 5,000 vectors, the trellis mostly loses, because the shared tables weigh too much. SAQ was not run there.
 
 The chart leaves out the shared tables.
 
