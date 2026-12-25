@@ -743,6 +743,7 @@ function compile(src){
 }
 
 let repl = null, running = false, timer = 0;
+let starting = false, wanted = false; // while Strudel loads, POWER only changes what happens when it arrives
 function barPattern(c){
   const bar = bars.get(c) || bars.get(lastWrittenBefore(c)); if (!bar) return ST.silence;
   return ST.stack(...LAYERS.filter(L => bar.pats[L]).map(L => bar.pats[L]));
@@ -771,8 +772,10 @@ function rewriteFromNextBar(){
 async function power(){
   if (running){ running = false; try { ST.hush(); } catch (e){} clearInterval(timer); sleepEnd = null; windingDown = false; fade = 1; applyGain();
     $("power").setAttribute("aria-pressed", "false"); $("led").classList.remove("on"); $("l-next").textContent = "Off air. Press POWER to tune in."; return; }
+  if (starting){ wanted = !wanted; $("power").setAttribute("aria-pressed", String(wanted)); status(wanted ? "Loading Strudel and the sample banks from GitHub…" : ""); return; }
+  starting = true; wanted = true;
   $("power").setAttribute("aria-pressed", "true"); status("Loading Strudel and the sample banks from GitHub…");
-  const slow = setTimeout(() => { if (!repl) status("Still starting: the audio engine or the sample banks are slow to load. It will begin once they arrive."); }, 12000);
+  const slow = setTimeout(() => { if (!repl && wanted) status("Still starting: the audio engine or the sample banks are slow to load. It will begin once they arrive."); }, 12000);
   try {
     if (!repl){
       const ds = "https://raw.githubusercontent.com/felixroos/dough-samples/main/";
@@ -780,8 +783,9 @@ async function power(){
       repl = await ST.initStrudel({ prebake: () => Promise.race([Promise.all([ST.samples(ds + "tidal-drum-machines.json"), ST.samples(ds + "piano.json")]), new Promise(r => setTimeout(r, 15000))]) });
       await ST.getAudioContext().resume();
     }
-  } catch (e){ clearTimeout(slow); status("Could not start Strudel: " + e.message, true); $("power").setAttribute("aria-pressed", "false"); return; }
-  clearTimeout(slow);
+  } catch (e){ clearTimeout(slow); starting = false; status("Could not start Strudel: " + e.message, true); $("power").setAttribute("aria-pressed", "false"); return; }
+  clearTimeout(slow); starting = false;
+  if (!wanted) return;
   running = true; bars.clear(); phrases = []; lastPhrase = null; prevVoicing = null;
   repl.setCps(station.bpm / 240);
   master.play();
