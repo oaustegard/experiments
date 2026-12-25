@@ -47,9 +47,15 @@ export const isOtsl = (s) => /<(fcel|ecel|nl)>/.test(s);
 export function stripMath(s) {
   s = s.trim();
   for (const [a, b] of [["\\[", "\\]"], ["$$", "$$"], ["\\(", "\\)"], ["$", "$"]])
-    if (s.startsWith(a) && s.endsWith(b) && s.length >= a.length + b.length) return s.slice(a.length, s.length - b.length).trim();
+    if (s.startsWith(a) && s.endsWith(b) && s.length >= a.length + b.length) {
+      const inner = s.slice(a.length, s.length - b.length);
+      return (b === "$" ? /(?<!\\)\$/.test(inner) : inner.includes(b)) ? s : inner.trim();   // "\[a\] \[b\]" is two
+    }
   return s;
 }
+
+// Still delimited after stripMath: more than one formula, so it is already math-marked text.
+const severalFormulas = (s) => /^(\\\[|\\\(|\$)/.test(stripMath(s));
 
 // Text with inline math ($...$, \(...\)) and display math ($$...$$, \[...\]) to HTML; math(tex, display) renders.
 export function textHtml(s, math) {
@@ -96,7 +102,7 @@ const textHtmlLines = (s, cell) => s.split("\n").map(cell).join("<br>");
 export function taskHtml(task, text, math) {
   if (!text) return "";
   if (isOtsl(text)) return otslToHtml(text, (t) => textHtml(t, math));   // a "table" read with no table tags is shown as text
-  if (task === "formula") return `<div class="fx">${math(stripMath(text), true)}</div>`;
+  if (task === "formula") return `<div class="fx">${severalFormulas(text) ? textHtml(text, math) : math(stripMath(text), true)}</div>`;
   if (task === "chart") return mdTables(text, (t) => textHtml(t, math));
   if (task === "spotting") return `<pre class="spot">${escH(text)}</pre>`;
   return text.split(/\n{2,}/).map((p) => `<p>${textHtml(p, math)}</p>`).join("");
@@ -106,7 +112,7 @@ export function taskHtml(task, text, math) {
 export function taskMarkdown(task, text) {
   if (!text) return "";
   if (isOtsl(text)) return otslToHtml(text);
-  if (task === "formula") return `$$\n${stripMath(text)}\n$$`;
+  if (task === "formula") return severalFormulas(text) ? text : `$$\n${stripMath(text)}\n$$`;
   return text;
 }
 

@@ -8,7 +8,7 @@ import { Layout } from "./layout.js";
 import { escH, taskHtml, taskMarkdown, regionHtml, regionMarkdown, taskFor, FIGURE, isOtsl } from "./render.js";
 import { OVER, planSlices, cutCanvas, joinMarkdown } from "../../page-slices/web/slices.js";
 
-const BUILD = "2026-12-25-stop";   // keep equal to build.json
+const BUILD = "2026-12-25-s2";   // keep equal to build.json
 const relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {}, warn() {}, error() {} })
   .start({ page: "paddleocr-vl-pack", build: BUILD }) || { log() {}, warn() {}, error() {} };
 const L = {
@@ -81,9 +81,7 @@ for (const [k, p] of Object.entries(PACKS)) {
   $("model").appendChild(o);
 }
 $("model").value = params.get("pack") && PACKS[params.get("pack")] ? params.get("pack") : "q4";
-if (params.get("mode")) $("mode").value = params.get("mode");
-if (params.get("task")) $("task").value = params.get("task");
-if (params.get("reader")) $("reader").value = params.get("reader");
+for (const id of ["mode", "task", "reader"]) if ([...$(id).options].some((o) => o.value === params.get(id))) $(id).value = params.get(id);
 const syncMode = () => { $("taskWrap").hidden = $("mode").value === "layout"; $("readerWrap").hidden = $("mode").value !== "layout"; };
 $("mode").onchange = syncMode;
 syncMode();
@@ -97,8 +95,12 @@ $("go").onclick = () => convertAll();
 $("file").onchange = async (e) => {
   const f = e.target.files[0];
   if (!f) return;
-  try { state.pages = await loadFile(f); state.cur = 0; showPage(); await convertAll(); }
-  catch (err) { fail(err); }
+  e.target.value = "";   // so the same file can be chosen again
+  state.note = "";
+  try {
+    state.pages = await loadFile(f); state.cur = 0; showPage(); await convertAll();
+    if (state.note && !$("status").className) setStatus(`${$("status").textContent} ${state.note}`);   // said again: reading overwrote it
+  } catch (err) { fail(err); }
 };
 $("dlmd").onclick = () => download();
 
@@ -223,7 +225,7 @@ async function loadFile(f) {
     }
     const doc = await pdfjs.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
     const n = Math.min(doc.numPages, 10), pages = [];
-    if (doc.numPages > 10) setStatus(`The PDF has ${doc.numPages} pages; reading the first 10.`);
+    if (doc.numPages > 10) setStatus(state.note = `The PDF has ${doc.numPages} pages; reading the first 10.`);
     for (let i = 1; i <= n; i++) {
       const pg = await doc.getPage(i);
       const vp = pg.getViewport({ scale: 2 });   // 144 DPI
