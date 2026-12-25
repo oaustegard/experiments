@@ -183,7 +183,7 @@ export async function start(canvas, log) {
   canvas.addEventListener("pointermove", (e) => {
     const p = ptrs.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
-    if (ptrs.size === 1) { dragAcc.x += dx; dragAcc.y += dy; gesture.pinch = null; }
+    if (ptrs.size === 1) { dragAcc.x += dx; dragAcc.y += dy; gesture.travelled += Math.hypot(dx, dy); gesture.pinch = null; }
     else if (ptrs.size >= 2) {
       const [a, b] = [...ptrs.values()]; const span = Math.hypot(a.x - b.x, a.y - b.y);
       if (gesture.pinch != null && span > 1) zoomAcc *= gesture.pinch / span;
@@ -209,7 +209,6 @@ export async function start(canvas, log) {
     elapsed += rawDt; const s = elapsed;
 
     const drag = dragAcc, zoom = zoomAcc; dragAcc = { x: 0, y: 0 }; zoomAcc = 1;
-    gesture.travelled += Math.hypot(drag.x, drag.y);
     if (drag.x || drag.y || zoom !== 1) orbit.idle = 0; else orbit.idle += rawDt;
     orbit.yaw -= drag.x * 0.006;
     orbit.pitch = Math.min(1.45, Math.max(0.05, orbit.pitch + drag.y * 0.005));

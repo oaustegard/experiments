@@ -117,6 +117,7 @@ export async function start(canvas, log = () => {}) {
   let downPos = null;
   canvas.style.touchAction = "none";
   canvas.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 1) g.travelled = 0;
