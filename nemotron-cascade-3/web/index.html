@@ -184,7 +184,9 @@ const SERIES = [
 ];
 
 const LANES = [...new Set(SERIES.flatMap(s => Object.keys(s.pts).map(Number)))].sort((a, b) => a - b);
-const W = 660, H = 380, ml = 54, mr = 112, mt = 14, mb = 50;
+// A phone gets a narrower drawing, so its text is not scaled down; the legend names the lines there.
+const NARROW = matchMedia('(max-width: 600px)').matches;
+const W = NARROW ? 380 : 660, H = 380, ml = 54, mr = NARROW ? 40 : 112, mt = 14, mb = 50;
 const pw = W - ml - mr, ph = H - mt - mb;
 const NS = 'http://www.w3.org/2000/svg';
 const el = (n, a = {}, t) => { const e = document.createElementNS(NS, n);
@@ -201,7 +203,7 @@ function chart(host, o) {
       stroke: t === 0 ? 'var(--axis)' : 'var(--grid)', 'stroke-width': 1 }));
     svg.append(el('text', { x: ml - 10, y: Y(t) + 4, 'text-anchor': 'end' }, t));
   }
-  for (const l of TICKS) svg.append(el('text', { x: X(l), y: mt + ph + 20, 'text-anchor': 'middle' }, l));
+  for (const l of TICKS.filter((_, i) => !NARROW || i % 2 === 0)) svg.append(el('text', { x: X(l), y: mt + ph + 20, 'text-anchor': 'middle' }, l));
   svg.append(el('text', { x: ml + pw / 2, y: H - 6, 'text-anchor': 'middle' }, 'Concurrent lanes (log scale)'));
   svg.append(el('text', { x: 0, y: 0, transform: `translate(14 ${mt + ph / 2}) rotate(-90)`, 'text-anchor': 'middle' }, o.yLabel));
   if (o.target) {
@@ -227,7 +229,7 @@ function chart(host, o) {
       lastLabelY.push(ly);
       const lab = el('text', { x: lx, y: ly });
       lab.append(el('tspan', { class: 'strong' }, fmt(val(s, last), o.dec)));
-      lab.append(el('tspan', { dx: 5 }, s.name));
+      if (!NARROW) lab.append(el('tspan', { dx: 5 }, s.name));
       svg.append(lab);
     }
   }
@@ -250,7 +252,8 @@ function chart(host, o) {
       const row = document.createElement('div'); row.className = 'row';
       const k = document.createElement('span'); k.className = 'key'; k.style.borderColor = s.color;
       const vv = document.createElement('span'); vv.className = 'val';
-      vv.textContent = v == null ? 'not run' : `${fmt(v, o.dec)} ${o.unit}`;
+      const crashed = s.id === 'server' && (o.fn ? 2 * l : l) >= 512;   // see Caveats below
+      vv.textContent = v == null ? (crashed ? 'crashed' : 'not run') : `${fmt(v, o.dec)} ${o.unit}`;
       const n = document.createElement('span'); n.className = 'nm'; n.textContent = s.name;
       row.append(k, vv, n); tip.append(row);
       if (v != null && o.key === 'agg' && !o.fn && s.id === 'server') {
