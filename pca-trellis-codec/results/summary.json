@@ -156,5 +156,479 @@
    "saved_vs_remex_pct": 38.0,
    "saved_vs_best_other_pct": 10.0
   }
+ },
+ "fiqa-bge": {
+  "n": 57638,
+  "d": 768,
+  "at_105": {
+   "trellis": 0.838,
+   "rounding": 0.797,
+   "remex": 0.703,
+   "pca_remex": 0.783,
+   "pca_opq": 0.801,
+   "rabitq": 0.702,
+   "best_other": 0.801
+  },
+  "at_140": {
+   "trellis": 0.882,
+   "rounding": 0.854,
+   "remex": 0.765,
+   "pca_remex": 0.826,
+   "pca_opq": 0.857,
+   "rabitq": 0.76,
+   "best_other": 0.857
+  },
+  "at_200": {
+   "trellis": 0.925,
+   "rounding": 0.906,
+   "remex": 0.843,
+   "pca_remex": 0.903,
+   "pca_opq": 0.901,
+   "rabitq": 0.833,
+   "best_other": 0.906
+  },
+  "bytes_for_80": {
+   "trellis": 87.9,
+   "rounding": 106.5,
+   "remex": 164.2,
+   "pca_remex": 134.7,
+   "pca_opq": 104.7,
+   "rabitq": 170.1,
+   "best_other": 104.7,
+   "saved_vs_rounding_pct": 17.0,
+   "saved_vs_remex_pct": 46.0,
+   "saved_vs_best_other_pct": 16.0
+  },
+  "bytes_for_85": {
+   "trellis": 113.2,
+   "rounding": 136.5,
+   "remex": 208.2,
+   "pca_remex": 146.9,
+   "pca_opq": 134.5,
+   "rabitq": 218.9,
+   "best_other": 134.5,
+   "saved_vs_rounding_pct": 17.0,
+   "saved_vs_remex_pct": 46.0,
+   "saved_vs_best_other_pct": 16.0
+  },
+  "bytes_for_90": {
+   "trellis": 162.2,
+   "rounding": 191.6,
+   "remex": 274.2,
+   "pca_remex": 195.9,
+   "pca_opq": 197.8,
+   "rabitq": 299.6,
+   "best_other": 191.6,
+   "saved_vs_rounding_pct": 15.0,
+   "saved_vs_remex_pct": 41.0,
+   "saved_vs_best_other_pct": 15.0
+  },
+  "bytes_for_95": {
+   "trellis": 266.7,
+   "rounding": null,
+   "remex": 385.7,
+   "pca_remex": 368.0,
+   "pca_opq": null,
+   "rabitq": null,
+   "best_other": 368.0,
+   "saved_vs_rounding_pct": null,
+   "saved_vs_remex_pct": 31.0,
+   "saved_vs_best_other_pct": 28.0
+  }
+ },
+ "fiqa-qwen": {
+  "n": 57638,
+  "d": 1024,
+  "at_105": {
+   "trellis": 0.846,
+   "rounding": 0.814,
+   "remex": null,
+   "pca_remex": 0.805,
+   "pca_opq": 0.827,
+   "rabitq": null,
+   "best_other": 0.827
+  },
+  "at_140": {
+   "trellis": 0.884,
+   "rounding": 0.861,
+   "remex": 0.799,
+   "pca_remex": 0.857,
+   "pca_opq": 0.868,
+   "rabitq": 0.799,
+   "best_other": 0.868
+  },
+  "at_200": {
+   "trellis": 0.921,
+   "rounding": 0.908,
+   "remex": 0.853,
+   "pca_remex": 0.903,
+   "pca_opq": 0.893,
+   "rabitq": 0.849,
+   "best_other": 0.908
+  },
+  "bytes_for_80": {
+   "trellis": 81.0,
+   "rounding": 97.7,
+   "remex": 141.0,
+   "pca_remex": 100.8,
+   "pca_opq": 92.4,
+   "rabitq": 141.0,
+   "best_other": 92.4,
+   "saved_vs_rounding_pct": 17.0,
+   "saved_vs_remex_pct": 43.0,
+   "saved_vs_best_other_pct": 12.0
+  },
+  "bytes_for_85": {
+   "trellis": 107.6,
+   "rounding": 130.5,
+   "remex": 196.7,
+   "pca_remex": 131.3,
+   "pca_opq": 122.5,
+   "rabitq": 201.8,
+   "best_other": 122.5,
+   "saved_vs_rounding_pct": 18.0,
+   "saved_vs_remex_pct": 45.0,
+   "saved_vs_best_other_pct": 12.0
+  },
+  "bytes_for_90": {
+   "trellis": 162.8,
+   "rounding": 187.9,
+   "remex": 276.9,
+   "pca_remex": 197.2,
+   "pca_opq": null,
+   "rabitq": 293.0,
+   "best_other": 187.9,
+   "saved_vs_rounding_pct": 13.0,
+   "saved_vs_remex_pct": 41.0,
+   "saved_vs_best_other_pct": 13.0
+  },
+  "bytes_for_95": {
+   "trellis": null,
+   "rounding": null,
+   "remex": 430.0,
+   "pca_remex": 339.9,
+   "pca_opq": null,
+   "rabitq": 468.0,
+   "best_other": 339.9,
+   "saved_vs_rounding_pct": null,
+   "saved_vs_remex_pct": null,
+   "saved_vs_best_other_pct": null
+  }
+ },
+ "scifact-bge": {
+  "n": 5183,
+  "d": 768,
+  "at_105": {
+   "trellis": 0.772,
+   "rounding": 0.779,
+   "remex": 0.758,
+   "pca_remex": 0.789,
+   "pca_opq": null,
+   "rabitq": 0.758,
+   "best_other": 0.789
+  },
+  "at_140": {
+   "trellis": 0.837,
+   "rounding": 0.83,
+   "remex": 0.809,
+   "pca_remex": 0.844,
+   "pca_opq": null,
+   "rabitq": 0.805,
+   "best_other": 0.844
+  },
+  "at_200": {
+   "trellis": 0.896,
+   "rounding": 0.891,
+   "remex": 0.872,
+   "pca_remex": 0.893,
+   "pca_opq": 0.873,
+   "rabitq": 0.862,
+   "best_other": 0.893
+  },
+  "bytes_for_80": {
+   "trellis": 118.4,
+   "rounding": 117.1,
+   "remex": 133.3,
+   "pca_remex": 118.1,
+   "pca_opq": 163.6,
+   "rabitq": 135.9,
+   "best_other": 117.1,
+   "saved_vs_rounding_pct": -1.0,
+   "saved_vs_remex_pct": 11.0,
+   "saved_vs_best_other_pct": -1.0
+  },
+  "bytes_for_85": {
+   "trellis": 150.5,
+   "rounding": 158.1,
+   "remex": 176.7,
+   "pca_remex": 147.8,
+   "pca_opq": 185.9,
+   "rabitq": 185.3,
+   "best_other": 147.8,
+   "saved_vs_rounding_pct": 5.0,
+   "saved_vs_remex_pct": 15.0,
+   "saved_vs_best_other_pct": -2.0
+  },
+  "bytes_for_90": {
+   "trellis": 205.6,
+   "rounding": 216.1,
+   "remex": 240.2,
+   "pca_remex": 208.6,
+   "pca_opq": 224.1,
+   "rabitq": 263.6,
+   "best_other": 208.6,
+   "saved_vs_rounding_pct": 5.0,
+   "saved_vs_remex_pct": 14.0,
+   "saved_vs_best_other_pct": 1.0
+  },
+  "bytes_for_95": {
+   "trellis": 316.7,
+   "rounding": 336.8,
+   "remex": 350.9,
+   "pca_remex": 344.1,
+   "pca_opq": null,
+   "rabitq": 387.2,
+   "best_other": 336.8,
+   "saved_vs_rounding_pct": 6.0,
+   "saved_vs_remex_pct": 10.0,
+   "saved_vs_best_other_pct": 6.0
+  }
+ },
+ "scifact-qwen": {
+  "n": 5183,
+  "d": 1024,
+  "at_105": {
+   "trellis": 0.756,
+   "rounding": 0.78,
+   "remex": null,
+   "pca_remex": 0.693,
+   "pca_opq": null,
+   "rabitq": null,
+   "best_other": 0.78
+  },
+  "at_140": {
+   "trellis": 0.808,
+   "rounding": 0.827,
+   "remex": 0.812,
+   "pca_remex": 0.843,
+   "pca_opq": null,
+   "rabitq": 0.807,
+   "best_other": 0.843
+  },
+  "at_200": {
+   "trellis": 0.867,
+   "rounding": 0.874,
+   "remex": 0.859,
+   "pca_remex": 0.89,
+   "pca_opq": 0.848,
+   "rabitq": 0.854,
+   "best_other": 0.89
+  },
+  "bytes_for_80": {
+   "trellis": 134.5,
+   "rounding": 117.2,
+   "remex": null,
+   "pca_remex": 116.7,
+   "pca_opq": 176.9,
+   "rabitq": null,
+   "best_other": 116.7,
+   "saved_vs_rounding_pct": -15.0,
+   "saved_vs_remex_pct": null,
+   "saved_vs_best_other_pct": -15.0
+  },
+  "bytes_for_85": {
+   "trellis": 178.2,
+   "rounding": 165.7,
+   "remex": 186.6,
+   "pca_remex": 144.5,
+   "pca_opq": 200.8,
+   "rabitq": 193.9,
+   "best_other": 144.5,
+   "saved_vs_rounding_pct": -8.0,
+   "saved_vs_remex_pct": 5.0,
+   "saved_vs_best_other_pct": -23.0
+  },
+  "bytes_for_90": {
+   "trellis": 255.4,
+   "rounding": 245.3,
+   "remex": 273.7,
+   "pca_remex": 216.8,
+   "pca_opq": 238.4,
+   "rabitq": 286.4,
+   "best_other": 216.8,
+   "saved_vs_rounding_pct": -4.0,
+   "saved_vs_remex_pct": 7.0,
+   "saved_vs_best_other_pct": -18.0
+  },
+  "bytes_for_95": {
+   "trellis": 408.3,
+   "rounding": null,
+   "remex": 432.6,
+   "pca_remex": 390.1,
+   "pca_opq": null,
+   "rabitq": 458.1,
+   "best_other": 390.1,
+   "saved_vs_rounding_pct": null,
+   "saved_vs_remex_pct": 6.0,
+   "saved_vs_best_other_pct": -5.0
+  }
+ },
+ "nfcorpus-bge": {
+  "n": 3633,
+  "d": 768,
+  "at_105": {
+   "trellis": 0.684,
+   "rounding": 0.704,
+   "remex": 0.739,
+   "pca_remex": 0.743,
+   "pca_opq": null,
+   "rabitq": 0.733,
+   "best_other": 0.743
+  },
+  "at_140": {
+   "trellis": 0.767,
+   "rounding": 0.772,
+   "remex": 0.793,
+   "pca_remex": 0.79,
+   "pca_opq": null,
+   "rabitq": 0.785,
+   "best_other": 0.793
+  },
+  "at_200": {
+   "trellis": 0.852,
+   "rounding": 0.849,
+   "remex": 0.86,
+   "pca_remex": 0.867,
+   "pca_opq": 0.768,
+   "rabitq": 0.848,
+   "best_other": 0.867
+  },
+  "bytes_for_80": {
+   "trellis": 157.8,
+   "rounding": 158.1,
+   "remex": 145.3,
+   "pca_remex": 143.3,
+   "pca_opq": 212.8,
+   "rabitq": 152.6,
+   "best_other": 143.3,
+   "saved_vs_rounding_pct": 0.0,
+   "saved_vs_remex_pct": -9.0,
+   "saved_vs_best_other_pct": -10.0
+  },
+  "bytes_for_85": {
+   "trellis": 198.1,
+   "rounding": 201.5,
+   "remex": 189.3,
+   "pca_remex": 178.2,
+   "pca_opq": 234.8,
+   "rabitq": 201.9,
+   "best_other": 178.2,
+   "saved_vs_rounding_pct": 2.0,
+   "saved_vs_remex_pct": -5.0,
+   "saved_vs_best_other_pct": -11.0
+  },
+  "bytes_for_90": {
+   "trellis": 255.9,
+   "rounding": 273.3,
+   "remex": 255.4,
+   "pca_remex": 244.2,
+   "pca_opq": 279.8,
+   "rabitq": 281.9,
+   "best_other": 244.2,
+   "saved_vs_rounding_pct": 6.0,
+   "saved_vs_remex_pct": -0.0,
+   "saved_vs_best_other_pct": -5.0
+  },
+  "bytes_for_95": {
+   "trellis": 385.1,
+   "rounding": 392.8,
+   "remex": 364.4,
+   "pca_remex": 426.8,
+   "pca_opq": null,
+   "rabitq": 398.6,
+   "best_other": 364.4,
+   "saved_vs_rounding_pct": 2.0,
+   "saved_vs_remex_pct": -6.0,
+   "saved_vs_best_other_pct": -6.0
+  }
+ },
+ "nfcorpus-qwen": {
+  "n": 3633,
+  "d": 1024,
+  "at_105": {
+   "trellis": null,
+   "rounding": 0.719,
+   "remex": null,
+   "pca_remex": null,
+   "pca_opq": null,
+   "rabitq": null,
+   "best_other": 0.719
+  },
+  "at_140": {
+   "trellis": 0.751,
+   "rounding": 0.778,
+   "remex": 0.789,
+   "pca_remex": 0.788,
+   "pca_opq": null,
+   "rabitq": 0.784,
+   "best_other": 0.789
+  },
+  "at_200": {
+   "trellis": 0.828,
+   "rounding": 0.841,
+   "remex": 0.845,
+   "pca_remex": 0.865,
+   "pca_opq": null,
+   "rabitq": 0.838,
+   "best_other": 0.865
+  },
+  "bytes_for_80": {
+   "trellis": 175.8,
+   "rounding": 157.8,
+   "remex": 150.3,
+   "pca_remex": 146.1,
+   "pca_opq": 228.6,
+   "rabitq": 155.7,
+   "best_other": 146.1,
+   "saved_vs_rounding_pct": -11.0,
+   "saved_vs_remex_pct": -17.0,
+   "saved_vs_best_other_pct": -20.0
+  },
+  "bytes_for_85": {
+   "trellis": 229.8,
+   "rounding": 210.4,
+   "remex": 206.7,
+   "pca_remex": 177.7,
+   "pca_opq": 252.5,
+   "rabitq": 216.7,
+   "best_other": 177.7,
+   "saved_vs_rounding_pct": -9.0,
+   "saved_vs_remex_pct": -11.0,
+   "saved_vs_best_other_pct": -29.0
+  },
+  "bytes_for_90": {
+   "trellis": 315.9,
+   "rounding": 302.5,
+   "remex": 288.4,
+   "pca_remex": 254.7,
+   "pca_opq": 296.3,
+   "rabitq": 310.3,
+   "best_other": 254.7,
+   "saved_vs_rounding_pct": -4.0,
+   "saved_vs_remex_pct": -10.0,
+   "saved_vs_best_other_pct": -24.0
+  },
+  "bytes_for_95": {
+   "trellis": 500.8,
+   "rounding": null,
+   "remex": 434.7,
+   "pca_remex": 449.2,
+   "pca_opq": null,
+   "rabitq": 481.4,
+   "best_other": 434.7,
+   "saved_vs_rounding_pct": null,
+   "saved_vs_remex_pct": -15.0,
+   "saved_vs_best_other_pct": -15.0
+  }
  }
 }

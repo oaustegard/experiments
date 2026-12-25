@@ -18,3 +18,39 @@
 {"data": "bsky-eg2q", "tables_from": "quora-eg2", "code_bytes": 96, "fitted_on": 100000, "encoded": 55314, "recall10": 0.7739, "se": 0.0027, "true10_in_50": 0.9982}
 {"data": "bsky-eg2q", "tables_from": "bsky-eg2q", "code_bytes": 48, "fitted_on": 55314, "encoded": 55314, "recall10": 0.665, "se": 0.0031, "true10_in_50": 0.975}
 {"data": "bsky-eg2q", "tables_from": "bsky-eg2q", "code_bytes": 96, "fitted_on": 55314, "encoded": 55314, "recall10": 0.8289, "se": 0.0023, "true10_in_50": 0.9998}
+{"data": "fiqa-bge", "tables_from": "fiqa-bge", "code_bytes": 48, "fitted_on": 57638, "encoded": 57638, "recall10": 0.6928, "se": 0.003, "true10_in_50": 0.9866, "ndcg10": 0.3793}
+{"data": "fiqa-bge", "tables_from": "fiqa-bge", "code_bytes": 96, "fitted_on": 57638, "encoded": 57638, "recall10": 0.8386, "se": 0.0023, "true10_in_50": 0.9998, "ndcg10": 0.3985}
+{"data": "fiqa-bge", "tables_from": "scifact-bge", "code_bytes": 48, "fitted_on": 5183, "encoded": 57638, "recall10": 0.4779, "se": 0.004, "true10_in_50": 0.8384, "ndcg10": 0.3243}
+{"data": "fiqa-bge", "tables_from": "scifact-bge", "code_bytes": 96, "fitted_on": 5183, "encoded": 57638, "recall10": 0.6807, "se": 0.0032, "true10_in_50": 0.9772, "ndcg10": 0.3803}
+{"data": "fiqa-bge", "tables_from": "nfcorpus-bge", "code_bytes": 48, "fitted_on": 3633, "encoded": 57638, "recall10": 0.4577, "se": 0.004, "true10_in_50": 0.8197, "ndcg10": 0.3104}
+{"data": "fiqa-bge", "tables_from": "nfcorpus-bge", "code_bytes": 96, "fitted_on": 3633, "encoded": 57638, "recall10": 0.6505, "se": 0.0034, "true10_in_50": 0.9688, "ndcg10": 0.3748}
+{"data": "scifact-bge", "tables_from": "fiqa-bge", "code_bytes": 48, "fitted_on": 57638, "encoded": 5183, "recall10": 0.5928, "se": 0.0051, "true10_in_50": 0.9265, "ndcg10": 0.67}
+{"data": "scifact-bge", "tables_from": "fiqa-bge", "code_bytes": 96, "fitted_on": 57638, "encoded": 5183, "recall10": 0.7628, "se": 0.004, "true10_in_50": 0.994, "ndcg10": 0.7172}
+{"data": "scifact-bge", "tables_from": "scifact-bge", "code_bytes": 48, "fitted_on": 5183, "encoded": 5183, "recall10": 0.7781, "se": 0.0036, "true10_in_50": 0.9971, "ndcg10": 0.7123}
+{"data": "scifact-bge", "tables_from": "scifact-bge", "code_bytes": 96, "fitted_on": 5183, "encoded": 5183, "recall10": 0.8797, "se": 0.0026, "true10_in_50": 1.0, "ndcg10": 0.7266}
+{"data": "scifact-bge", "tables_from": "nfcorpus-bge", "code_bytes": 48, "fitted_on": 3633, "encoded": 5183, "recall10": 0.6909, "se": 0.0047, "true10_in_50": 0.9737, "ndcg10": 0.6994}
+{"data": "scifact-bge", "tables_from": "nfcorpus-bge", "code_bytes": 96, "fitted_on": 3633, "encoded": 5183, "recall10": 0.8188, "se": 0.0034, "true10_in_50": 0.9995, "ndcg10": 0.7269}
+{"data": "nfcorpus-bge", "tables_from": "fiqa-bge", "code_bytes": 48, "fitted_on": 57638, "encoded": 3633, "recall10": 0.5657, "se": 0.0043, "true10_in_50": 0.9058, "ndcg10": 0.3431}
+{"data": "nfcorpus-bge", "tables_from": "fiqa-bge", "code_bytes": 96, "fitted_on": 57638, "encoded": 3633, "recall10": 0.7498, "se": 0.0032, "true10_in_50": 0.9923, "ndcg10": 0.3673}
+{"data": "nfcorpus-bge", "tables_from": "scifact-bge", "code_bytes": 48, "fitted_on": 5183, "encoded": 3633, "recall10": 0.6923, "se": 0.0037, "true10_in_50": 0.9775, "ndcg10": 0.3586}
+{"data": "nfcorpus-bge", "tables_from": "scifact-bge", "code_bytes": 96, "fitted_on": 5183, "encoded": 3633, "recall10": 0.8314, "se": 0.0025, "true10_in_50": 0.999, "ndcg10": 0.3703}
+{"data": "nfcorpus-bge", "tables_from": "nfcorpus-bge", "code_bytes": 48, "fitted_on": 3633, "encoded": 3633, "recall10": 0.7465, "se": 0.0033, "true10_in_50": 0.992, "ndcg10": 0.3667}
+{"data": "nfcorpus-bge", "tables_from": "nfcorpus-bge", "code_bytes": 96, "fitted_on": 3633, "encoded": 3633, "recall10": 0.8622, "se": 0.0023, "true10_in_50": 0.9998, "ndcg10": 0.3707}
+{"data": "fiqa-qwen", "tables_from": "fiqa-qwen", "code_bytes": 48, "fitted_on": 57638, "encoded": 57638, "recall10": 0.7323, "se": 0.0029, "true10_in_50": 0.9925, "ndcg10": 0.4483}
+{"data": "fiqa-qwen", "tables_from": "fiqa-qwen", "code_bytes": 96, "fitted_on": 57638, "encoded": 57638, "recall10": 0.8532, "se": 0.0021, "true10_in_50": 0.9999, "ndcg10": 0.466}
+{"data": "fiqa-qwen", "tables_from": "scifact-qwen", "code_bytes": 48, "fitted_on": 5183, "encoded": 57638, "recall10": 0.6243, "se": 0.0034, "true10_in_50": 0.9542, "ndcg10": 0.4047}
+{"data": "fiqa-qwen", "tables_from": "scifact-qwen", "code_bytes": 96, "fitted_on": 5183, "encoded": 57638, "recall10": 0.762, "se": 0.0027, "true10_in_50": 0.9958, "ndcg10": 0.4381}
+{"data": "fiqa-qwen", "tables_from": "nfcorpus-qwen", "code_bytes": 48, "fitted_on": 3633, "encoded": 57638, "recall10": 0.6016, "se": 0.0035, "true10_in_50": 0.9409, "ndcg10": 0.404}
+{"data": "fiqa-qwen", "tables_from": "nfcorpus-qwen", "code_bytes": 96, "fitted_on": 3633, "encoded": 57638, "recall10": 0.7429, "se": 0.0028, "true10_in_50": 0.9928, "ndcg10": 0.4443}
+{"data": "scifact-qwen", "tables_from": "fiqa-qwen", "code_bytes": 48, "fitted_on": 57638, "encoded": 5183, "recall10": 0.6756, "se": 0.0044, "true10_in_50": 0.9727, "ndcg10": 0.6525}
+{"data": "scifact-qwen", "tables_from": "fiqa-qwen", "code_bytes": 96, "fitted_on": 57638, "encoded": 5183, "recall10": 0.7948, "se": 0.0035, "true10_in_50": 0.9976, "ndcg10": 0.6752}
+{"data": "scifact-qwen", "tables_from": "scifact-qwen", "code_bytes": 48, "fitted_on": 5183, "encoded": 5183, "recall10": 0.793, "se": 0.0035, "true10_in_50": 0.9981, "ndcg10": 0.697}
+{"data": "scifact-qwen", "tables_from": "scifact-qwen", "code_bytes": 96, "fitted_on": 5183, "encoded": 5183, "recall10": 0.8813, "se": 0.0027, "true10_in_50": 0.9999, "ndcg10": 0.6989}
+{"data": "scifact-qwen", "tables_from": "nfcorpus-qwen", "code_bytes": 48, "fitted_on": 3633, "encoded": 5183, "recall10": 0.7179, "se": 0.0044, "true10_in_50": 0.9848, "ndcg10": 0.6751}
+{"data": "scifact-qwen", "tables_from": "nfcorpus-qwen", "code_bytes": 96, "fitted_on": 3633, "encoded": 5183, "recall10": 0.8291, "se": 0.0032, "true10_in_50": 0.9993, "ndcg10": 0.687}
+{"data": "nfcorpus-qwen", "tables_from": "fiqa-qwen", "code_bytes": 48, "fitted_on": 57638, "encoded": 3633, "recall10": 0.6478, "se": 0.0038, "true10_in_50": 0.9516, "ndcg10": 0.3237}
+{"data": "nfcorpus-qwen", "tables_from": "fiqa-qwen", "code_bytes": 96, "fitted_on": 57638, "encoded": 3633, "recall10": 0.7865, "se": 0.0028, "true10_in_50": 0.9964, "ndcg10": 0.3404}
+{"data": "nfcorpus-qwen", "tables_from": "scifact-qwen", "code_bytes": 48, "fitted_on": 5183, "encoded": 3633, "recall10": 0.7113, "se": 0.0035, "true10_in_50": 0.9844, "ndcg10": 0.3323}
+{"data": "nfcorpus-qwen", "tables_from": "scifact-qwen", "code_bytes": 96, "fitted_on": 5183, "encoded": 3633, "recall10": 0.8327, "se": 0.0025, "true10_in_50": 0.9995, "ndcg10": 0.3484}
+{"data": "nfcorpus-qwen", "tables_from": "nfcorpus-qwen", "code_bytes": 48, "fitted_on": 3633, "encoded": 3633, "recall10": 0.776, "se": 0.003, "true10_in_50": 0.9958, "ndcg10": 0.3431}
+{"data": "nfcorpus-qwen", "tables_from": "nfcorpus-qwen", "code_bytes": 96, "fitted_on": 3633, "encoded": 3633, "recall10": 0.8728, "se": 0.0022, "true10_in_50": 0.9999, "ndcg10": 0.3543}
