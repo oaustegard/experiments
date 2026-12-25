@@ -81,7 +81,7 @@ def build(src, out):
     for q, name in enumerate(names):
         decl = ";".join(f"--b{b}:{c}" for b, c in enumerate(PALETTES[name]))
         lines.append(f".q{q}{{{decl};animation:cycle {CYCLE}s cubic-bezier(.65,0,.35,1) {-q * CYCLE / 4:g}s infinite}}")
-    lines.append("@media (prefers-reduced-motion:reduce){use{animation:none}}")
+    lines.append("@media (prefers-reduced-motion:reduce){use{animation:none!important}}")
 
     quads = "".join(
         f'<use href="#art" class="q{q}" x="{(q % 2) * SIZE}" y="{(q // 2) * int(height)}" width="{SIZE}" height="{height}"/>'
