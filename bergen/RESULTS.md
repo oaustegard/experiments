@@ -174,7 +174,7 @@ These parts are not based on any measurement:
 - The state of the roads in winter. All of them are drawn as cleared of snow.
 - Most of the street lamps. OpenStreetMap has 314 in the centre of Bergen. The page adds others along streets and paths, for a
   total of 1,715 there and 511 at Flatøy. <!-- @evidence[[results/motion.json#street_lamps.bergen.standing]] --> <!-- @evidence[[results/motion.json#street_lamps.flatoy.standing]] -->
-- Which individual trees are evergreen in Bergen, and which evergreens are spruce and which are pine. Method has the rules.
+- The type of a single tree. Satellite images and a forest map tell what grows in squares of 10 to 16 m, and in the centre of Bergen one in eight of the tall trees on the hillsides that do not look evergreen is made so at random. Method has the rules.
 - The hikers on Håøy, and the faces of everyone there. The three resting at the top follow a photograph (finding 20), but their faces are the body model's own. Whether a pennant always flies from the pole was not checked.
 - Every single plant and loose stone on Flatøy. The survey says where the ground is overgrown, not with what.
 - At Skøytedammen: the depth, the look of the dam, the number of skaters, and the lower water in 1931 and 1947, when the maps show a bog and the page has no dam. By local account the pond froze with some regularity until the 1990s. The page simplifies that to ice in every winter up to 1984 and none from 1996 on, as a comment on global warming.
@@ -193,7 +193,7 @@ the table.
 | `fetch.py`, then `photos.py photos.txt` | download the survey, map, bus routes and satellite tiles, then the two photographs |
 | `land.py`, `terrain.py`, `roofs.py` | coastline, ground mesh, roofs and walls |
 | `sentinel.py`, `ground.py` | satellite colours for the ground outside the centre, and a map of paving, roads and lawns inside it |
-| `objects.py` | trees, parked cars and moored boats that stand out in the survey; at Flatøy it calls `woods.py` for the tree types |
+| `objects.py` | trees, parked cars and moored boats that stand out in the survey; at Flatøy it calls `woods.py`, which tells evergreen trees from leafy ones |
 | `colours.py pose_floyen_c.npy ../raw/photos/floyen_c_hd.jpg`, `facades.py` | building colours from the Fløyen photograph, whose fitted camera is stored in the `.npy` file; gables from the Bryggen photograph |
 | `routes.py`, `export.py`, `lanes.py` | tracks for everything that moves, the packed files, and the boat lanes |
 | `report.py` | the counts for the centre and Flatøy that are quoted above |
@@ -224,9 +224,9 @@ downloaded extract of OpenStreetMap. The scripts run in this order, once for eac
 15. `mend.py`
 16. `wideroe.py`, with `AREA=flatoy`
 17. `quays.py`, `past.py`, then `past_sources.py`, with `AREA=flatoy`
-18. `species.py flatoy DATA`, `species.py centre DATA` and `species.py region DATA`, where `DATA` is the page's data folder. They set which evergreens are spruces and which are pines, in today's trees and in the files for earlier years that `past.py` writes
+18. `species.py flatoy DATA`, `species.py centre DATA` and `species.py region DATA`, where `DATA` is the page's data folder, `fun-and-games/bergen/data` in the `oaustegard.github.io` repository. They set which evergreens are spruces and which are pines, in today's trees and in the files for earlier years that `past.py` writes
 
-`low.py` finds the underpasses. `mend.py` finds the places in the two detailed squares where the drawn ground leaves the level of a road, and makes the ground there again. Steps 13, 15 and 16 change the files of the centre and Flatøy, so run them again when either is rebuilt. Step 17 makes the earlier years of Flatøy from the finished files, so run it, and then step 18, again after every change to the Flatøy files. For Flatøy and the centre, step 18 refuses a `trees.bin.gz` that it has already changed, so run `export` for that area before repeating it. After `cells.py` has written squares anew, run `species.py region` again.
+`low.py` finds the underpasses. `mend.py` finds the places in the two detailed squares where the drawn ground leaves the level of a road, and makes the ground there again. Steps 13, 15 and 16 change the files of the centre and Flatøy, so run them again when either is rebuilt. Step 17 makes the earlier years of Flatøy from the finished files, so it comes after them. Step 18 sets the species by the rule under Trees below. It needs no `AREA`, and it needs `trees.bin.gz` as `export` writes it. After a change to the Flatøy files, run `export`, steps 13 and 15 to 17, and `species.py flatoy`, in that order. After a change to the centre, run `export`, steps 13 and 15, and `species.py centre`. After `cells.py build` and `cells.py pack`, run `species.py region`; `cells.py anew` leaves the trees as they are.
 
 When only the roads or the underpasses have changed, `cells.py anew` makes the ground of the squares again
 and leaves everything else in them as it is, and `extras.py roads` and `buses.py level` set the cars and buses on the new heights. `mend.py` does all of this for the two detailed squares.
