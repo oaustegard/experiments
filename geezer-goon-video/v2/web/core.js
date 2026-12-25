@@ -70,7 +70,7 @@ function spdAt(s) { let a = 0; for (let k = -3; k <= 3; k++) a += rAt(RT.spd, s 
 // song time -> metres along the real ride (anchors chosen so each lyric lands on the matching real terrain)
 const ANCH0 = [[0, 0], [19, 0], [26.5, 400], [46.3, 4500], [55.8, 6500], [81.9, 11800], [91, 14500], [96.5, 15300],
   [101.6, 17000], [109.4, 25500], [111.1, 25900], [124.1, 26750], [130.8, 27400], [153.9, 30300], [166.4, 33300], [169.6, 34000], [184.2, 35100], [198.5, 37800],
-  [205, 38400], [214, 39500], [232, 40495], [400, 40495]];
+  [205, 38800], [214, 40500], [232, RT.shift + RT.len], [400, RT.shift + RT.len]];
 const RM = s => Math.max(0, s - RT.shift);               // original-activity metres -> metres from the ride start
 const ANCH = ANCH0.map(([t, s]) => [t, RM(s)]); ANCH[2][1] = 300; // slow roll-out before the first push
 const ODO = new Float64Array(NF + 90), RATE = new Float64Array(NF + 90);
