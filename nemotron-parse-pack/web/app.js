@@ -6,7 +6,7 @@ import { PAGE_ASPECT, planSlices, cutCanvas, joinMarkdown } from "../../page-sli
 import { marked } from "https://esm.sh/marked@12.0.2";
 import DOMPurify from "https://esm.sh/dompurify@3.1.6";
 
-const BUILD = "2026-12-25-ui";   /* keep equal to build.json */
+const BUILD = "2026-12-25-name";   /* keep equal to build.json */
 const relay = (window.Relay || { start() { return this; }, log() {}, warn() {}, error() {} }).start({ page: "nemotron-parse-pack", build: BUILD });
 fetch("build.json", { cache: "no-store" }).then(r => (r.ok ? r.json() : null)).then(b => {
   if (b && b.build && b.build !== BUILD && !sessionStorage.getItem("np-reloaded")) {
@@ -73,6 +73,7 @@ async function loadFile(file) {
     if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
       status("Opening the PDF…");
       pdf = await openPdf(file);
+      pdf.name = file.name;
       $("pdfpage").innerHTML = Array.from({ length: pdf.numPages }, (_, i) => `<option value="${i + 1}">${i + 1} of ${pdf.numPages}</option>`).join("");
       $("pagepick").hidden = pdf.numPages < 2;
       relay.log("pdf", { name: file.name, pages: pdf.numPages });
@@ -92,7 +93,7 @@ async function showPdfPage(n, name) {
     cv = await pdf.page(n, { longEdge: Math.round(Math.min(2048 * aspect / PAGE_ASPECT, Math.sqrt(16e6 * aspect))) });
   }
   setStat("PDF render", `${((performance.now() - t0) / 1000).toFixed(2)} s (pdf.js, flattened)`);
-  await setImage(cv, `${name || "PDF"} page ${n}`);
+  await setImage(cv, `${name || pdf.name} page ${n}`);
 }
 $("pdfpage").onchange = () => showPdfPage(+$("pdfpage").value);
 $("file").onchange = e => e.target.files[0] && loadFile(e.target.files[0]);
