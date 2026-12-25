@@ -838,7 +838,7 @@ async function generate() {
     setStatus(`Generating ${fmtN(N)} x ${D} vectors...`); await tick();
     const rng = makeRng(seed), dist = $("dist").value;
     const g = dist === "gaussian" ? genGaussian(rng, N, D) : genClustered(rng, N, D, Number(dist.split(":")[1]));
-    await setCorpus(g.X, N, D, g.queries(Number($("nq").value)));
+    await setCorpus(g.X, N, D, g.queries(Math.max(1, Math.floor(Number($("nq").value)) || 1)));
   } catch (e) { setStatus("Error: " + e.message); }
   finally { $("genBtn").disabled = false; }
 }
@@ -867,7 +867,7 @@ async function loadNpy(file) {
   let N = Number(m[1]); const D0 = Number(m[2]);
   const D = Math.min(2048, Math.ceil(D0 / 32) * 32);
   const src = new Float32Array(buf, ho + hl, N * D0);
-  const nq = Math.min(Number($("nq").value), Math.max(1, Math.floor(N / 10)));
+  const nq = Math.min(Math.max(1, Math.floor(Number($("nq").value)) || 1), Math.max(1, Math.floor(N / 10)));
   // Hold out the last nq rows as queries; zero-pad D up to a multiple of 32.
   const pad = (o, n) => { const X = new Float32Array(n * D); for (let i = 0; i < n; i++) X.set(src.subarray((o + i) * D0, (o + i + 1) * D0).subarray(0, D), i * D); return X; };
   const Qf = pad(N - nq, nq); N -= nq;
@@ -876,9 +876,9 @@ async function loadNpy(file) {
 
 async function run() {
   if (!corpus) return;
-  $("runBtn").disabled = true; $("genBtn").disabled = true;
+  $("runBtn").disabled = true; $("genBtn").disabled = true; $("npy").disabled = true;
   try {
-    const K = Number($("topk").value), schedule = readSchedule(), budget = Math.max(1, Math.min(8, Number($("budget").value)));
+    const K = Math.max(1, Math.min(corpus.N, Math.floor(Number($("topk").value)) || 1)), schedule = readSchedule(), budget = Math.max(1, Math.min(8, Number($("budget").value)));
     const exact = planPasses(schedule, budget).at(-1).r === 0;
     const g = await ensureGpu();
     const per = [];
@@ -898,7 +898,7 @@ async function run() {
     render(per, K, exact);
     setStatus(`Done: ${queries.length} queries, K=${K}.`);
   } catch (e) { setStatus("Error: " + e.message); console.error(e); }
-  finally { $("runBtn").disabled = false; $("genBtn").disabled = false; }
+  finally { $("runBtn").disabled = false; $("genBtn").disabled = false; $("npy").disabled = false; }
 }
 
 function render(per, K, exact) {
