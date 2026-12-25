@@ -177,7 +177,7 @@ d3.select('#col').on('click',()=>{open.clear();draw();fit()});
 // Phone view switch: Clusters shows one cluster at a time; Whole map shows every cluster and leaf, and a cluster tap zooms to it.
 function setWhole(w){whole=w;d3.select('#vc').attr('aria-pressed',!w);d3.select('#vw').attr('aria-pressed',w);if(w)ORDER.forEach(c=>open.add(c));else open.clear();draw();fit()}
 d3.select('#vc').on('click',()=>setWhole(false));d3.select('#vw').on('click',()=>setWhole(true));
-d3.select('#q').on('input',e=>{q=e.target.value.trim().toLowerCase();if(q)DATA.forEach(d=>{if(match(d))open.add(d.c)});draw()});
+d3.select('#q').on('input',e=>{q=e.target.value.trim().toLowerCase();const n=open.size;if(q)DATA.forEach(d=>{if(match(d))open.add(d.c)});draw();if(open.size!==n)fit()});
 const match=d=>!q||(d.id+' '+d.p+' '+d.c).toLowerCase().includes(q);
 
 // ---- timeline
@@ -263,6 +263,8 @@ const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&qu
 document.getElementById('det').innerHTML='<div class="eyebrow">Experiment</div><h2>Pick a leaf</h2><p>Click any experiment on the map to see its one-line purpose, date, status and a link to its directory. Type in the filter to fade everything that does not match.</p>';
 show(DATA.find(d=>d.id==='splat-diffusion'));sel='splat-diffusion';if(narrow())document.getElementById('det').classList.remove('on');
 document.getElementById('det').addEventListener('click',e=>{if(e.target.closest('.x'))e.currentTarget.classList.remove('on')});
-draw();fit();addEventListener('resize',fit);
+draw();fit();
+// A phone resizes the window when its toolbar or keyboard moves; refit only when the map itself changed size, to keep the zoom.
+const size=()=>svg.node().clientWidth+'x'+svg.node().clientHeight;let was=size();addEventListener('resize',()=>{if(size()!==was){was=size();fit()}});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
 </script>
