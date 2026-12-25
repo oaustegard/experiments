@@ -2,7 +2,7 @@
 import { OlmicroEngine, partsSource, MAX_CTX } from "./olmicro.js";
 import { loadTokenizer } from "./tokenizer.js";
 
-const BUILD = "2026-12-01-a";   // keep equal to build.json
+const BUILD = "2026-12-25-a";   // keep equal to build.json
 const relay = window.Relay?.start?.({ page: "olmicro-wgsl", build: BUILD }) ?? null;
 const log = (m, a) => { try { relay?.log?.(m, a); } catch {} };
 const $ = (id) => document.getElementById(id);
@@ -70,7 +70,7 @@ function sample(logits, prev, { temperature, topK, repPenalty }) {
 }
 
 let eng = null, tok = null, abort = null, lost = null, device = null, packKind = null, loadingP = null, genP = null;
-const chatHist = [];   // {role, content} of finished turns in this chat
+let chatHist = [];   // {role, content} of finished turns in this chat
 const packOf = (m) => (m === "chat" ? "sft" : "base");
 
 async function getDevice() {
@@ -154,6 +154,7 @@ async function generateChat() {
   const maxTokens = Math.max(1, Math.floor(+$("max").value || 256));
   const s = { temperature: +$("temp").value, topK: Math.floor(+$("topk").value) || 0, repPenalty: +$("rep").value || 1 };
   const system = $("sys").value.trim();
+  const hist = chatHist;   // New chat replaces the array, so a reply stopped by it is not carried over
   const turn = chatHist.filter((m) => m.role === "user").length;
   const mk = (cls, t) => { const d = document.createElement("div"); d.className = "msg " + cls; d.textContent = t; $("chat").append(d); return d; };
   const scroll = () => { $("chat").scrollTop = $("chat").scrollHeight; };
@@ -162,7 +163,7 @@ async function generateChat() {
   $("go").disabled = true; $("stop").disabled = false; $("stats").textContent = "";
   try {
     if (!text) throw new Error("Write a message first.");
-    const msgs = [...(system ? [{ role: "system", content: system }] : []), ...chatHist, { role: "user", content: text }];
+    const msgs = [...(system ? [{ role: "system", content: system }] : []), ...hist, { role: "user", content: text }];
     const ids = chatIds(msgs);
     if (ids.length + maxTokens > MAX_CTX) throw new Error(`This chat is too long for the ${MAX_CTX}-token window (prompt ${ids.length} + ${maxTokens} new). Start a new chat or lower max new tokens.`);
     ub = mk("user", text); ab = mk("bot", ""); ab.classList.add("pending"); scroll();
@@ -191,7 +192,7 @@ async function generateChat() {
     const tps = out.length > 1 ? (out.length - 1) / ((performance.now() - tFirst) / 1000) : null;
     $("stats").textContent = `prefill ${prefillMs.toFixed(0)} ms (${ids.length} tokens)` + (tps ? `, decode ${tps.toFixed(1)} tokens/s` : "") + `, ${out.length} new tokens, ${reason}`;
     if (!shown) ab.textContent = "(no reply)";
-    chatHist.push({ role: "user", content: text }, { role: "assistant", content: shown });
+    hist.push({ role: "user", content: text }, { role: "assistant", content: shown });
     log("chat turn", { mode: "chat", turn, system: system || null, user: text, answer: shown, promptTokens: ids.length, newTokens: out.length, prefillMs: Math.round(prefillMs), tokensPerSec: tps && +tps.toFixed(2), reason, ...s });
     status("Ready.");
   } catch (e) {
@@ -351,7 +352,7 @@ async function initUI() {
   saved.chat = m === "chat" ? (START.get("q") ?? "") : "";
   $("sys").value = START.get("system") ?? "";
   $("sys").addEventListener("input", syncQS);
-  $("newchat").onclick = () => { abort?.abort(); chatHist.length = 0; $("chat").textContent = ""; $("stats").textContent = ""; };
+  $("newchat").onclick = () => { abort?.abort(); chatHist = []; $("chat").textContent = ""; $("stats").textContent = ""; };
   $("max").value = num(START.get("max"), 1, 1500, DEF[m].max, true);
   $("temp").value = num(START.get("temp"), 0, 2, DEF[m].temp);
   $("topk").value = num(START.get("topk"), 0, 200, DEF.topk, true);

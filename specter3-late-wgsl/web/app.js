@@ -7,7 +7,7 @@ import { loadTokenizer } from "./tokenizer.js";
 import { makeRewriter } from "./rewrite.js";
 import { MaxSimIndex } from "./msdindex.js";
 
-const BUILD = "2026-12-10-a";   // keep equal to build.json
+const BUILD = "2026-12-25-a";   // keep equal to build.json
 const relay = window.Relay?.start?.({ page: "specter3-late-wgsl", build: BUILD }) ?? null;
 const log = (m, a) => { try { relay?.log?.(m, a); } catch {} };
 const $ = (id) => document.getElementById(id);
@@ -116,9 +116,10 @@ function render(top, about) {
   $("legend").hidden = !top.length;
 }
 
-let busy = false, exampleOf = new Map();
+let busy = false, again = false, exampleOf = new Map();
 async function search() {
   const text = $("q").value.trim();
+  if (busy) again = true;   // asked for during a load or a search: run it next
   if (!text || busy || lost) return;
   busy = true; $("go").disabled = true;
   try {
@@ -148,7 +149,10 @@ async function search() {
   } catch (e) {
     status(e.message || String(e), true);
     log("search error", { message: String(e?.message ?? e), stack: String(e?.stack ?? "").slice(0, 800) });
-  } finally { busy = false; $("go").disabled = false; }
+  } finally {
+    busy = false; $("go").disabled = false;
+    if (again) { again = false; if ($("q").value.trim() !== text) search(); }
+  }
 }
 
 async function init() {
