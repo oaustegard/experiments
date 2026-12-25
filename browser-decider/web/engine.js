@@ -109,7 +109,13 @@ export class DeciderEngine extends SeqEngine {
 
   // seqs: [{ ids, pos }] with pos the [MASK] indexes inside each sequence. Returns one Float32Array
   // of raw logits per sequence (temperature not applied).
-  async score(seqs) {
+  score(seqs) {   // one at a time: calls share the engine's buffers and the mapped readback
+    const run = (this._queue ?? Promise.resolve()).then(() => this._score(seqs));
+    this._queue = run.catch(() => {});
+    return run;
+  }
+
+  async _score(seqs) {
     const H = this.m.hidden;
     const idx = [];
     let off = 0;
