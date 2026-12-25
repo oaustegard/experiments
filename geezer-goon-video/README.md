@@ -17,7 +17,7 @@ The road is the real terrain of a Wednesday ride, from Strava's recording of the
 - the odometer, climb counter and ride clock (6:15 to 7:32 PM, scaled to the 77 minutes in the lyric);
 - the route map (rotated so north is right, to fit a landscape frame; no basemap).
 
-The song is laid onto the ride with an anchor table (`ANCH0` in `v2/web/core.js`, song second to metres along the recording; the lot is at 3.5 km). "Ridge on to Ross" lands on the real climb at 14.6 km, "Mormon Hill" on the largest climb in the trace (+35 m at 26.1 km), the bridge on the long fast stretch from Cedar to Knowles. Between anchors the rate is smoothed, so scroll speed has no kinks. Where the song skips a long stretch (the pre-chorus between Ross and the hill) the odometer fast-forwards and the HUD says so.
+The song is laid onto the ride with an anchor table (`ANCH0` in `v2/web/core.js`, song second to metres along the recording). "Ridge on to Ross" lands on the real climb at 14.6 km, "Mormon Hill" on the largest climb in the trace (+35 m at 26.1 km), the bridge on the long fast stretch from Cedar to Knowles. Between anchors the rate is smoothed, so scroll speed has no kinks. Where the song skips a long stretch (the pre-chorus between Ross and the hill) the odometer fast-forwards and the HUD says so.
 
 Time of day runs from golden hour to night across the song; the lyric timing comes from the subtitle track embedded in the song's `.m4a`.
 
@@ -29,7 +29,7 @@ Shot list: about 60 cuts over 13 scene types (side-view tracking with depth of f
 pip install playwright librosa imageio-ffmpeg     # Chromium comes from PLAYWRIGHT_BROWSERS_PATH; capture.py points at it
 cd v2
 # inputs not in the repo: route_raw.json (Strava streams at full resolution: location, distance, altitude, velocity_smooth)
-# and loop.json, {"lot": 3500, "corner": <metres>}: where the lot and the Cedar corner fall in the recording.
+# and loop.json, {"lot": <metres>, "corner": <metres>}: where the lot and the Cedar corner fall in the recording.
 # The result, web/data.js, is committed, so prep.py can be skipped. Only to redo lyric timing or beats: subs.srt (ffmpeg -i song.m4a -map 0:1 subs.srt) and analysis.json (v1/analyze.py)
 python3 prep.py                                   # writes web/data.js (committed, so the renderer runs without the inputs)
 python3 capture.py still 28 73 168                # spot-check frames -> stills/

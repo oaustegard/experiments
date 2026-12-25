@@ -1,31 +1,50 @@
 <!doctype html><meta charset="utf-8"><title>overlay</title>
-<!-- render.cjs opens this page and calls compose() to draw the lyrics, speedometer, elevation strip and route map over each 3D frame. -->
+<!-- render.cjs opens this page and calls compose() for every frame of the film: over a 3D frame it draws v2's lyrics, labels, speedometer and a route map;
+     without one it draws v2's own scene for that moment (bike computer, calendar, maps, pothole chart). -->
 <style>@font-face{font-family:"Anton";src:url(/v2/fonts/anton.ttf)}@font-face{font-family:"Bebas Neue";src:url(/v2/fonts/bebasneue.ttf)}@font-face{font-family:"Permanent Marker";src:url(/v2/fonts/permanentmarker.ttf)}</style>
 <canvas id="c" width="1920" height="1080"></canvas>
-<script src="/v2/data.js"></script><script src="/v2/core.js"></script><script src="/v2/rider.js"></script><script src="/v2/world.js"></script><script src="/v2/scenes_a.js"></script><script src="/v2/scenes_b.js"></script><script src="/v2/main.js"></script>
+<script src="/v2/data.js"></script><script src="/v2/core.js"></script><script src="/v2/rider.js"></script><script src="/v2/world.js"></script><script src="/v2/scenes_a.js"></script><script src="/v2/scenes_b.js"></script><script src="/v2/main.js"></script><script src="/v2/timeline.js"></script>
 <script>
-// v2's lyrics and head-up display, drawn over the 3D frames and fed with the ride data of the frame shown.
-const v2odo = odo; let F = null; const out = Object.assign(document.createElement("canvas"), { width: W, height: H }), X = out.getContext("2d", { alpha: false });
-window.anchor = (t) => v2odo(t) + RT.shift;          // metres along the activity at a song time
-odo = () => F.d - RT.shift; odoRate = () => 0; spdAt = () => F.v;
-clockStr = () => { const m = Math.floor(F.clock / 60); return `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, "0")}`; };
-// The route from the parking lot on Beach Drive to the last regroup; the riding to and from the group is left out.
-const A = Math.round((3500 - RT.shift) / STEP), B = Math.round((29700 - RT.shift) / STEP), C0 = Math.round((25950 - RT.shift) / STEP), C1 = Math.round((26750 - RT.shift) / STEP);
-function drawMap(c) {
-  const x0 = W - 472, y0 = 312, w = 450, h = 250; let a = 1e9, b = -1e9, e = 1e9, f = -1e9; for (let i = A; i <= B; i++) { a = Math.min(a, RT.my[i]); b = Math.max(b, RT.my[i]); e = Math.min(e, RT.mx[i]); f = Math.max(f, RT.mx[i]); }
-  const z = Math.min((w - 70) / (b - a), (h - 62) / (f - e)), p = (i) => [x0 + w / 2 + (RT.my[i] - (a + b) / 2) * z, y0 + h / 2 + 10 + (RT.mx[i] - (e + f) / 2) * z];     // north is right, as in v2
-  const line = (i, j) => { c.beginPath(); for (let k = i; k <= j; k++) c.lineTo(...p(k)); c.stroke(); };
+(() => {
+const c = ctx, N = RT.n - 1;
+function drawMap(t) {
+  const k = smooth((t - 9.6) / 0.6) * (1 - smooth((t - 242.5) / 1)) * (t > 26.2 && t < 29 ? 0 : 1); if (k <= .01) return;
+  const x0 = W - 472 + (1 - k) * 500, y0 = 312, w = 450, h = 250; let a = 1e9, b = -1e9, e = 1e9, f = -1e9; for (let i = 0; i <= N; i++) { a = Math.min(a, RT.my[i]); b = Math.max(b, RT.my[i]); e = Math.min(e, RT.mx[i]); f = Math.max(f, RT.mx[i]); }
+  const z = Math.min((w - 60) / (b - a), (h - 62) / (f - e)), p = (i) => [x0 + w / 2 + (RT.my[i] - (a + b) / 2) * z, y0 + h / 2 + 10 + (RT.mx[i] - (e + f) / 2) * z];     // north is right, as in v2
+  const line = (i, j) => { c.beginPath(); for (let q = i; q <= j; q++) c.lineTo(...p(q)); c.stroke(); }, now = clamp(Math.round(odo(t) / STEP), 0, N), C0 = Math.round((25950 - RT.shift) / STEP), C1 = Math.round((26750 - RT.shift) / STEP);
   c.save(); rrect(c, x0, y0, w, h, 22); c.fillStyle = "rgba(8,10,16,0.82)"; c.fill(); c.strokeStyle = "rgba(255,255,255,0.16)"; c.lineWidth = 2; c.stroke(); c.lineJoin = c.lineCap = "round";
-  c.strokeStyle = "rgba(255,255,255,0.45)"; c.lineWidth = 4; line(A, B); const now = clamp(Math.round((F.d - RT.shift) / STEP), A, B); c.strokeStyle = "rgba(46,196,182,1)"; c.lineWidth = 5; line(A, now); c.strokeStyle = "#ff3b4f"; c.lineWidth = 9; line(C0, C1);
+  c.strokeStyle = "rgba(255,255,255,0.45)"; c.lineWidth = 4; line(0, N); c.strokeStyle = "rgba(46,196,182,1)"; c.lineWidth = 5; line(0, now); if (t > 101 && t < 131) { c.strokeStyle = "#ff3b4f"; c.lineWidth = 9; line(C0, C1); }
   c.font = '22px "Bebas Neue"'; c.letterSpacing = "1px"; c.fillStyle = "rgba(255,255,255,0.55)"; c.fillText("ROUTE", x0 + 26, y0 + 34); c.fillText("N ▶", x0 + w - 56, y0 + 34);
   const q = p(now); glow(c, ...q, 24, hex("#ffd23f"), .7); c.fillStyle = "#ffd23f"; c.beginPath(); c.arc(...q, 8, 0, TAU); c.fill(); c.restore();
 }
-window.compose = async (src, t, f, o) => {
-  F = f; const im = new Image(); im.src = src; await im.decode(); X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.drawImage(im, 0, 0, W, H);
-  const g = X.createRadialGradient(W / 2, H / 2, H * .5, W / 2, H / 2, H * 1.15); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.35)"); X.fillStyle = g; X.fillRect(0, 0, W, H);
-  if (o.tag && f.angelo) tag(X, f.angelo[0] * W, f.angelo[1] * H - 6, "ANGELO", "ONE GEAR", (t - o.tag[0]) / .3, (o.tag[1] - t) / .2);
-  if (t < 130.75) { X.save(); X.translate(245, 0); drawLyrics(X, t, { y: .925, cx: .5 - 245 / W, size: 57, maxw: .744 }); X.restore(); } drawHUD(X, t); drawMap(X);
-  const k = Math.min(smooth((t - o.t0) / .25), 1 - smooth((t - (o.t1 - .4)) / .36)); if (k < 1) { X.fillStyle = `rgba(0,0,0,${1 - k})`; X.fillRect(0, 0, W, H); } return out.toDataURL("image/jpeg", .95);
+// Labels tied to riders. F.pts holds where head and wheels of each named rider are in the picture.
+function labels(t, F) {
+  const at = (id, k = "head") => { const p = F.pts[id]?.[k]; return p && p[0] > -.05 && p[0] < 1.05 && p[1] > .02 && p[1] < 1 && p[2] < 26 ? [p[0] * W, p[1] * H] : null; };
+  TAGS.forEach(([id, name, sub, a, b]) => { if (id === "me" && name === "ME" && sub === "HANGING ON") return; if (t >= a && t < b + .2) { const p = at(id); if (p) tag(c, clamp(p[0], 150, W - 640), Math.max(p[1] - 6, 150), name, sub, (t - a) / .3, (b + .2 - t) / .2); } });
+  const say = (id, a, b, text, bg, fg, size, dx = 60, dy = -34) => { if (t < a || t >= b) return; const p = at(id); if (p) bubble(c, clamp(p[0] + dx, 120, W - 620), Math.max(p[1] + dy, 90), text, t - a, bg, fg, size); };
+  say("hulk", 33.1, 35.0, "OW.", "#ffffff", "#1b1b1b", 46); say("phil", 83.0, 85.4, "MAKE IT!!", "#ffd23f", "#1b1b1b", 48); say("karim", 186.6, 189.6, "GO!", "#e63946", "#ffffff", 50);
+  if (t >= 126.9 && t < 130.8) NAMED.forEach((id, i) => say(id, 127.1 + i * .12, 130.8, ". . .", "#ffffff", "#1b1b1b", 36, 40, -24));
+  ["karim", "hulk", "phil", "gary", "angelo", "me"].forEach((id, i) => { const a = 173.3 + i * .42; say(id, a, a + .8, id === "me" ? "ME?!" : "GEEZER?", id === "me" ? "#ff3b4f" : "#ffd23f", id === "me" ? "#fff" : "#1b1b1b", 40, 30, -24); });
+  if (t >= 43.2 && t < 46.2) { const a = at("gary", "front"), b = at("phil", "rear"); if (a && b) { const [l, r] = a[0] < b[0] ? [a, b] : [b, a]; dimension(c, l[0], l[1], Math.max(r[0], l[0] + 24), r[1], "0 cm", "#ff3b4f", smooth((t - 43.2) / .3)); } }
+}
+function lights(F, t) {
+  if (!F.lights?.length) return; c.save(); c.globalCompositeOperation = "lighter";
+  for (const [x, y, D, front, face, id] of F.lights) { if (x < -.05 || x > 1.05 || y < 0 || y > 1 || D > 70) continue; const r = clamp(150 / D, 7, 60) * (front ? 1.25 : 1), on = front ? 1 : .55 + .45 * (Math.sin(t * 9 + id * 2.3) > 0 ? 1 : 0); glow(c, x * W, y * H, r, front ? [255, 236, 200] : [255, 40, 24], F.night * (front ? .75 : .8) * on * smooth(face * 1.6)); }
+  c.restore();
+}
+const rideLine = window.renderFrame;
+window.compose = async (src, t, F, id) => {
+  if (!src) { rideLine(t); return canvas.toDataURL("image/jpeg", .95); }
+  const im = new Image(); im.src = src; await im.decode(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = "source-over"; c.drawImage(im, 0, 0, W, H);
+  if (id === "hill-top") { const k = smooth((t - 127.1) / .5) * (1 - smooth((t - 130.5) / .27)); if (k > 0) { c.save(); c.globalCompositeOperation = "saturation"; c.fillStyle = "#808080"; c.globalAlpha = .8 * k; c.fillRect(0, 0, W, H); c.restore(); } }
+  lights(F, t); const g = c.createRadialGradient(W / 2, H / 2, H * .5, W / 2, H / 2, H * 1.15); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.35)"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.setTransform(1, 0, 0, 1, 0, 0); BIGW.forEach(([t0, w, xf, rot]) => bigWord(c, t, t0, w, (xf < .4 ? .375 : .615) * W, H * .19, 190, rot, w === "GEEZER" ? "#ffd23f" : "#ff7a59")); labels(t, F); STICKERS.forEach((s) => sticker(c, t, s));
+  if (t >= 9.6 && t < 19) { const n = Math.round(38 * smooth((t - 9.6) / 5.2)), k = popOut((t - 9.6) / .3) * (1 - smooth((t - 18.2) / .6)); if (k > .02) { c.save(); c.translate(W * .2, H * .2); c.scale(k, k); c.rotate(-.04); c.font = '90px "Anton"'; const s = `${n} / 38 RIDERS`, w = textW(c, s) + 60; rrect(c, -w / 2, -80, w, 120, 14); c.fillStyle = "#e63946"; c.fill(); c.fillStyle = "#fff"; c.fillText(s, -w / 2 + 30, 18); c.restore(); } }
+  titleSlam(c, t); const shout = LYR.some((l) => l.text === "GATE UP!" && t >= l.t0 && t < l.t1);
+  c.save(); if (shout) drawLyrics(c, t, { y: .3 }); else { c.translate(245, 0); drawLyrics(c, t, { y: .925, cx: .5 - 245 / W, size: 57, maxw: .744 }); } c.restore();
+  drawHUD(c, t, { hide: t > 26.2 && t < 29 }); drawMap(t);
+  let fl = 0; for (const s of FLASHES) if (t >= s && t - s < .3) fl = Math.max(fl, Math.exp(-(t - s) / .1)); if (fl > .02) { c.fillStyle = `rgba(255,255,255,${.4 * fl})`; c.fillRect(0, 0, W, H); }
+  endCard(c, t); return canvas.toDataURL("image/jpeg", .95);
 };
-window.ready = Promise.all(["Anton", "Bebas Neue", "Permanent Marker"].map((n) => document.fonts.load(`40px "${n}"`))).then(() => true);
+})();
 </script>
