@@ -179,7 +179,8 @@ async function compress(file) {
   if (!modelReady) { say("Load the model first.", "bad"); return; }
   if (busy) { say("Wait for the current job to finish.", "bad"); return; }
   if (file.size > ZMAX) {
-    say(`${file.name} is ${KB(file.size)}: this page compresses inputs up to 4 MiB (${KB(ZMAX)}); larger inputs are not supported yet.`, "bad");
+    const size = (n) => KB(file.size) === KB(ZMAX) ? `${n} bytes` : KB(n);
+    say(`${file.name} is ${size(file.size)}: this page compresses inputs up to 4 MiB (${size(ZMAX)}); larger inputs are not supported yet.`, "bad");
     Relay.log("zip refused: too large", { name: file.name, size: file.size });
     return;
   }
@@ -220,7 +221,7 @@ async function compress(file) {
   busy = false;
 }
 
-$("zfile").onchange = () => { const f = $("zfile").files[0]; if (f) compress(f); };
+$("zfile").onchange = () => { const f = $("zfile").files[0]; $("zfile").value = ""; if (f) compress(f); };
 const zdrop = $("zdrop");
 zdrop.addEventListener("dragover", (e) => { e.preventDefault(); e.stopPropagation(); zdrop.classList.add("over"); });
 zdrop.addEventListener("dragleave", () => zdrop.classList.remove("over"));
@@ -231,7 +232,7 @@ zdrop.addEventListener("drop", (e) => {
   if (f) compress(f);
 });
 
-$("file").onchange = () => { const f = $("file").files[0]; if (f) decompress(f); };
+$("file").onchange = () => { const f = $("file").files[0]; $("file").value = ""; if (f) decompress(f); };
 document.addEventListener("dragover", (e) => { e.preventDefault(); document.body.classList.add("drag"); });
 document.addEventListener("dragleave", (e) => { if (!e.relatedTarget) document.body.classList.remove("drag"); });
 document.addEventListener("drop", (e) => {
