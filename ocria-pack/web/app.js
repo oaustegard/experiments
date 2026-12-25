@@ -2,7 +2,7 @@
 import { loadOcria, LITEPARSE_VERSION } from "./ocria.js";
 import { OVER, planSlices, cutCanvas, joinMarkdown } from "../../page-slices/web/slices.js";
 
-const BUILD = "2026-12-24-slices"; // keep equal to build.json
+const BUILD = "2026-12-25-fixes"; // keep equal to build.json
 const $ = (id) => document.getElementById(id);
 const relay = (window.Relay || { start() { return this; }, log() {}, warn() {}, error() {} }).start({ page: "ocria-pack", build: BUILD });
 $("build").textContent = BUILD;
@@ -94,7 +94,7 @@ async function read(ocr, canvas) {
 
 async function run() {
   if (busy || !image) return;
-  busy = true; $("run").disabled = true;
+  busy = true; $("run").disabled = $("sample").disabled = $("file").disabled = true;
   try {
     const t0 = performance.now();
     const ocr = await engine();
@@ -119,7 +119,7 @@ async function run() {
     relay.error(e);
     status(`Failed: ${(e && e.message) || e}`, true);
   } finally {
-    busy = false; $("run").disabled = false;
+    busy = false; $("run").disabled = $("sample").disabled = $("file").disabled = false;
   }
 }
 
