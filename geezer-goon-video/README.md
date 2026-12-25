@@ -45,7 +45,7 @@ About 0.37 s per frame per worker, so roughly 12 minutes on 4 cores. Chunks are 
 - The Strava tool returns streams inline, not as a file. Copy them to disk and check the point count and maximum step (here 600 points, no step over 78 m) before trusting a hand copy.
 - Fonts: Anton, Bebas Neue and Permanent Marker (OFL) are in `web/fonts/`.
 - Early review caught the night frames too dark, headlight glows blown out, name tags colliding with lyrics, and a single-file gate stream that overlapped bikes. A first cut of the close-up face was replaced by the real rider rig at high zoom.
-- v2.1 (2026-12-25) re-rendered the film to fix four overlaps: a long lyric line running under the HUD, the shout bubbles in the second gate scene, the lyric over the `*legs disagree` sticker, and `FAST FORWARD` over the distance readout. The audio was copied from the first v2 master, which stays in R2 as `geezer-goon-v2-1080p.mp4`.
+- The song file is not in the repo. To re-render without it, take the audio from the 1080p master in the table above: mux the new video with that file using `-map 0:v -map 1:a -c copy`.
 - Corrections from Oskar: Karim and Angelo have no beards; the ride starts and finishes on Beach Dr near the base of the temple hill, not at his house.
 
 ## v1
