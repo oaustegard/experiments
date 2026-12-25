@@ -311,6 +311,7 @@ function fail(err) { const m = String(err?.message || err); st.errors.push(m); $
 // ---------- start ----------
 async function start() {
   try {
+    $("go").disabled = true;
     const audio = startAudio();   // first, while still inside the tap
     if (!navigator.gpu) throw new Error("This browser has no WebGPU. Try Chrome or Edge 121+, or Safari 26+.");
     const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
@@ -329,7 +330,7 @@ async function start() {
     tick(); draw();
     setInterval(() => { if (st.auto && st.last && W.nx) { const i = st.last.i; strike(i % W.nx, (i / W.nx) | 0, 0.7); } }, 500);
     window.__strikePad = strikePad;
-  } catch (err) { fail(err); }
+  } catch (err) { fail(err); $("go").disabled = false; }
 }
 $("go").onclick = start;
 $("grid").addEventListener("change", () => rebuild().catch(fail));
@@ -354,7 +355,7 @@ fx.addEventListener("pointerdown", (ev) => {
   strike(x * W.nx - 0.5, y * W.ny - 0.5, 0.85);
 });
 addEventListener("keydown", (ev) => {   // 1-9 strike the pads, Shift for a softer stroke; space repeats the last strike
-  if (ev.repeat || ev.target.tagName === "SELECT" || ev.target.tagName === "INPUT") return;
+  if (ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.tagName === "SELECT") return;
   const k = ev.code.startsWith("Digit") ? +ev.code.slice(5) : 0;
   if (k >= 1) { strikePad(k, ev.shiftKey ? 0.4 : 0.85); ev.preventDefault(); }
   else if (ev.code === "Space" && st.last && W.nx) { strike(st.last.i % W.nx, (st.last.i / W.nx) | 0, ev.shiftKey ? 0.4 : 0.85); ev.preventDefault(); }
