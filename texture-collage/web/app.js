@@ -49,7 +49,9 @@ async function loadBank() {
 
 async function loadImage(src) {
   const blob = src instanceof Blob ? src : await (await fetch(src)).blob();
-  const bmp = await createImageBitmap(blob);
+  let bmp;
+  try { bmp = await createImageBitmap(blob); } catch { status("Could not read that file as an image."); return; }
+  source = src;
   const D = +segVal("detail"), s = Math.min(1, D / Math.max(bmp.width, bmp.height));
   const W = Math.max(16, Math.round(bmp.width * s)), H = Math.max(16, Math.round(bmp.height * s));
   const oc = new OffscreenCanvas(W, H), c = oc.getContext("2d");
@@ -140,7 +142,7 @@ function summary() {
 function draw() {
   if (!img) return;
   const v = segVal("view");
-  if (v === "original") { ctx2d.drawImage(img.bmp, 0, 0, img.W, img.H); return; }
+  if (v === "original") { ctx2d.clearRect(0, 0, img.W, img.H); ctx2d.drawImage(img.bmp, 0, 0, img.W, img.H); return; }
   if (v === "regions") { ctx2d.putImageData(seg.solid, 0, 0); return; }
   if (collage) ctx2d.putImageData(collage, 0, 0);
 }
@@ -290,7 +292,7 @@ async function main() {
   segControl("size", () => {});
   $("go").addEventListener("click", () => generate());
   $("open").addEventListener("click", () => $("file").click());
-  $("file").addEventListener("change", () => { const f = $("file").files[0]; if (f) openBlob(f); });
+  $("file").addEventListener("change", () => { const f = $("file").files[0]; $("file").value = ""; if (f) openBlob(f); });
   $("sample").addEventListener("click", () => openURL("sample.jpg"));
   $("save").addEventListener("click", save);
   const stage = $("stage");
@@ -305,15 +307,15 @@ async function main() {
     if (it) openBlob(it.getAsFile());
   });
   const q = new URLSearchParams(location.search);
-  if (q.has("K")) { $("K").value = q.get("K"); $("KV").textContent = q.get("K"); }
+  if (q.has("K")) { $("K").value = q.get("K"); $("KV").textContent = $("K").value; }
   await openURL(q.get("img") || "sample.jpg");
   window.app.ready = true;
   initGPU().then(() => { window.app.gpu = !!model; });
 }
 
 let source = null;     // what the current picture came from, to reload at another detail level
-async function openBlob(b) { source = b; await loadImage(b); }
-async function openURL(u) { source = u; await loadImage(u); }
+async function openBlob(b) { await loadImage(b); }
+async function openURL(u) { await loadImage(u); }
 
 async function save() {
   if (!collage) return;

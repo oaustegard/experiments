@@ -120,9 +120,10 @@ async function loadBank() {
 
 let source = null;
 async function loadImage(src) {
-  source = src;
   const blob = src instanceof Blob ? src : await (await fetch(src)).blob();
-  const bmp = await createImageBitmap(blob);
+  let bmp;
+  try { bmp = await createImageBitmap(blob); } catch { status("Could not read that file as an image."); return; }
+  source = src;
   // regions are cut at 768 px on the long side, as in the pixel collage
   const s = Math.min(1, 768 / Math.max(bmp.width, bmp.height));
   const W = Math.max(16, Math.round(bmp.width * s)), H = Math.max(16, Math.round(bmp.height * s));
@@ -405,7 +406,7 @@ async function main() {
   $("html").addEventListener("click", exportHTML);
   $("png").addEventListener("click", () => exportPNG().catch((e) => status(`Error: ${e.message}`)));
   $("open").addEventListener("click", () => $("file").click());
-  $("file").addEventListener("change", () => { const f = $("file").files[0]; if (f) loadImage(f); });
+  $("file").addEventListener("change", () => { const f = $("file").files[0]; $("file").value = ""; if (f) loadImage(f); });
   $("sample").addEventListener("click", () => loadImage("../web/sample.jpg"));
   const stage = $("stage");
   stage.addEventListener("dragover", (e) => { e.preventDefault(); });
@@ -420,7 +421,7 @@ async function main() {
   addEventListener("resize", () => { const s = view.scale; resize(); view.scale = s; draw(); });
   pointerControls();
   const q = new URLSearchParams(location.search);
-  if (q.has("K")) { $("K").value = q.get("K"); $("KV").textContent = q.get("K"); }
+  if (q.has("K")) { $("K").value = q.get("K"); $("KV").textContent = $("K").value; }
   await loadImage(q.get("img") || "../web/sample.jpg");
   window.app.ready = true;
   ensureModel().then(() => { window.app.gpu = true; if (seg && !generating) status(summary()); })
