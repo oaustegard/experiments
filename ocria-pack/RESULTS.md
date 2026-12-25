@@ -73,3 +73,26 @@ Asked (Oskar): rebuild their runtime for WGSL, to see how much smaller and faste
 40 pages). One GPU bridge job (`run/bridge/ocria_speed.js`) timed both paths on the Mac on three pages after one
 warm-up page each. A first attempt failed because the site build did not publish `.gz` files; `_lib/pages_site.py`
 now ships them.
+
+### 2026-12-25: the text detector left unrounded
+
+Asked (Oskar): see whether shipping the detector with its original float weights, instead of 8-bit, reads better.
+It does not by more than noise, so the page still ships the 8-bit detector.
+
+Same 206 pages, renders and code as the 8-bit comparison above; only `det.onnx` differs between the two arms.
+
+| | 8-bit detector (shipped) | unrounded detector |
+|---|---|---|
+| score | 45.48 | 45.63 |
+| text / tables / layout | 25.1 / 45.4 / 65.9 | 24.6 / 45.7 / 66.7 |
+| tests passed, of 1141 | 427 | 426 |
+| core pack, gzipped | 968,566 B | 1,158,219 B |
+
+The difference is +0.16 points (95% interval −0.39 to +0.87); 3 pages gained tests, 2 lost, and the Markdown of 161
+changed. On the page's receipt sample the unrounded detector reads "Whole milk" where the 8-bit one reads
+"Wwhole milk". It was no faster: 109 s against 103 s for 12 pages run one at a time. A rerun of 12 pages gave
+identical output, so the interval is the spread over documents. The WebGPU detector weights were not measured.
+
+To reproduce (both upstreams have changed since): model revision `53d45fe680`, dataset revision `24e3ef4d`,
+scorer `omni-parse-bench==1.8.0`, the 600 pages `random.Random(0).sample(manifest_rows, 600)`, and of those the
+first 53, 45, 54 and 54 pages of shards 0 to 3 of 4. That gives the published 45.48 with every per-suite score.
