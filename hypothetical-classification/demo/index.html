@@ -186,12 +186,11 @@ function flatten(vecs) {
 $("load").onclick = async () => {
   $("load").disabled = true;
   try {
-    const useGpu = !!navigator.gpu;
-    $("devnote").textContent = useGpu ? "WebGPU available." : "WebGPU unavailable — running on WASM, slower.";
+    // WASM only: int8 weights on the WebGPU backend give a collapsed embedding space.
     status("Downloading gte-small (~33 MB int8, cached after the first time)…");
     extractor = await pipeline("feature-extraction", "Xenova/gte-small", {
       dtype: "q8",
-      device: useGpu ? "webgpu" : "wasm",
+      device: "wasm",
       progress_callback: p => {
         if (p.status === "progress" && p.total) prog(0.5 * p.loaded / p.total);
       },
