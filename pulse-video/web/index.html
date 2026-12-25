@@ -249,7 +249,7 @@ window.__stats = stats;
 setInterval(() => {
   if (!eng) return;
   const s = stats();
-  $("status").textContent = `${s.size[0]}×${s.size[1]} → ${s.coarse[0]}×${s.coarse[1]} · ${s.est ? s.est.fps.toFixed(0) : "–"} fps · ${s.frameMs?.toFixed(1)} ms per frame on the GPU` +
+  $("status").textContent = `${s.size[0]}×${s.size[1]} → ${s.coarse[0]}×${s.coarse[1]} · ${s.est ? s.est.fps.toFixed(0) : "–"} fps ` + (s.frameMs ? `· ${s.frameMs.toFixed(1)} ms per frame on the GPU` : "· timing the GPU") +
     (s.detectMs ? ` · face ${s.detectMs.toFixed(0)} ms` : "") + (st.roiMode === "fixed" ? " · fixed region" : "");
   if (!synth) update();
 }, 1000);

@@ -866,6 +866,7 @@ async function loadNpy(file) {
   const m = hdr.match(/'shape':\s*\((\d+),\s*(\d+)\)/); if (!m) throw new Error("Need a 2-D array [N, D].");
   let N = Number(m[1]); const D0 = Number(m[2]);
   const D = Math.min(2048, Math.ceil(D0 / 32) * 32);
+  if (buf.byteLength < ho + hl + 4 * N * D0) throw new Error(`The file is cut short: its header promises ${N} x ${D0} numbers, and ${Math.floor((buf.byteLength - ho - hl) / 4 / D0)} full rows are there.`);
   const src = new Float32Array(buf, ho + hl, N * D0);
   const nq = Math.min(Math.max(1, Math.floor(Number($("nq").value)) || 1), Math.max(1, Math.floor(N / 10)));
   // Hold out the last nq rows as queries; zero-pad D up to a multiple of 32.
