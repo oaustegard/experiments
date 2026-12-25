@@ -71,6 +71,7 @@
   footer dt { color: var(--text); font-weight: 600; }
   footer dd { margin: 0; }
   code { font-size: 0.92em; }
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; } }
 </style>
 </head>
 <body>
@@ -252,7 +253,7 @@ function chart(host, o) {
       vv.textContent = v == null ? 'not run' : `${fmt(v, o.dec)} ${o.unit}`;
       const n = document.createElement('span'); n.className = 'nm'; n.textContent = s.name;
       row.append(k, vv, n); tip.append(row);
-      if (v != null && o.key === 'agg' && s.id === 'server') {
+      if (v != null && o.key === 'agg' && !o.fn && s.id === 'server') {
         const p = s.pts[l];
         const sec = document.createElement('div'); sec.className = 'sec';
         sec.textContent = `${fmt(p.e2e, 1)} end to end incl. prefill; ${p.steady != null ? fmt(p.steady, 0) : 'n/a'} median steady window`;
@@ -266,11 +267,13 @@ function chart(host, o) {
     tip.classList.add('on');
   }
   function hide() { cross.setAttribute('visibility', 'hidden'); tip.classList.remove('on'); }
-  hit.addEventListener('pointermove', e => {
+  const pick = e => {
     const r = svg.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * W;
     let best = 0; LANES.forEach((l, i) => { if (Math.abs(X(l) - x) < Math.abs(X(LANES[best]) - x)) best = i; });
     show(best);
-  });
+  };
+  hit.addEventListener('pointermove', pick);
+  hit.addEventListener('click', pick);   // a tap sends no pointermove
   hit.addEventListener('pointerleave', hide);
   svg.addEventListener('focus', () => show(cur < 0 ? 0 : cur));
   svg.addEventListener('blur', hide);
