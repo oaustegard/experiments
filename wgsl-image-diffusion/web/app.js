@@ -24,7 +24,7 @@ const MODELS = {
       "Its four classes come from two of the dataset's annotated labels, male or female and smiling or not. " },
 };
 const q0 = new URLSearchParams(location.search);
-const MK = MODELS[q0.get("m")] ? q0.get("m") : "animals";
+const MK = Object.hasOwn(MODELS, q0.get("m")) ? q0.get("m") : "animals";
 const M = MODELS[MK];
 
 // Weights are too big for the Pages bundle; they live on R2, served through the model-packs Worker
@@ -522,7 +522,7 @@ async function main() {
     setK(+b.dataset.v);
     if (!running && mode === "noise") generate();
   });
-  if (q.has("seed")) seed = +q.get("seed");
+  if (q.has("seed") && Number.isFinite(+q.get("seed"))) seed = +q.get("seed");
   addEventListener("resize", resize);
   resize();
   for (const id of ["steps", "cfg", "strength", "brush", "blendAmt"]) {
