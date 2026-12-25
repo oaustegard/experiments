@@ -210,7 +210,7 @@ They load in the <a href="../../adapter-library/web/">Spiky Ball Decider</a> as 
 on any web host. Or add the model to a page of your own: host the two spike files next to it and import the runtime, as below.
 The 11 MB base model and the engine load from this site, which allows other sites to use them. Visitors need a WebGPU browser.</p>
 <div class="row"><button id="xpage" disabled>Download a ready-made page</button></div>
-<pre id="xsnippet" class="small" style="white-space:pre-wrap;background:var(--code);padding:8px;border-radius:6px"></pre>
+<pre id="xsnippet" class="small" style="white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);padding:8px;border-radius:6px"></pre>
 <pre id="xsys" class="small" style="white-space:pre-wrap"></pre>
 <p class="small muted">Source and write-up: <a href="https://github.com/oaustegard/experiments/tree/main/decider-lora-creator">experiments/decider-lora-creator</a>.</p>
 </main>
@@ -295,6 +295,7 @@ $("ddesc").onchange = () => { S.decision.description = $("ddesc").value; save();
 $("addq").onclick = () => {
   const n = prompt("Question name (letters, digits, underscores)", "category"); if (!n) return;
   const k = n.trim().replace(/[^\w]/g, "_");
+  if (Object.hasOwn(S.decision.questions, k)) { showErr(`there is already a question named ${k}`); return; }
   S.decision.questions[k] = { type: "choice", instructions: "Which kind of case is this?", criteria: { a: "The first kind.", b: "The second kind." } };
   save(); renderDecision();
 };
@@ -539,7 +540,7 @@ function fingerprint() {
 }
 
 // keep the screen awake while a run trains (the lock lapses when the tab is hidden; it is taken again on return)
-let wake = null, training = false;
+let wake = null, training = false, runKind = "";
 async function holdAwake(on) {
   if (!on || !$("awake").checked) { try { await wake?.release(); } catch { /* already released */ } wake = null; $("awakestat").textContent = ""; return; }
   if (!("wakeLock" in navigator)) { $("awakestat").textContent = " (this browser cannot keep the screen awake)"; return; }
@@ -592,7 +593,7 @@ const setButtons = (state) => {   // "idle" | "training" | "paused"
 const saveRun = (ctx, cp) => idbPut({ savedAt: Date.now(), fp: ctx.fp, cfg: ctx.cfg, startRes: ctx.startRes, checkpoint: cp });
 
 async function execute(ctx, resume = null, extend = null, more = 0) {
-  stopFlag = false; training = true; setButtons("training"); $("saved").hidden = true; $("moreRow").hidden = true;
+  stopFlag = false; training = true; runKind = ctx.cfg.kind; setButtons("training"); $("saved").hidden = true; $("moreRow").hidden = true;
   await holdAwake(true);
   try {
     const spe = Math.ceil(ctx.data.train.length / ctx.cfg.train.bs);
@@ -684,6 +685,8 @@ $("try").onclick = async () => {
     const state = $("tstate").value.trim(); if (!state) throw new Error("paste a case first");
     const { tok } = await loadBase();
     let b = active, temps = trained?.sm.temps ?? {};
+    // the start spike loads into the same head backend a head-only run is training in
+    if (!b && training && runKind === "head") throw new Error("training is running; press Answer when it has paused or finished");
     if (!b) { $("trystat").textContent = "Loading the start spike…"; b = await backendFor("head", await startSpike(S.init, +$("rank").value)); }
     const exs = Object.entries(S.decision.questions).map(([n, q]) => ({ q: n, type: q.type, opts: C.optionsOf(q), ...tok.build(q.type, q.instructions, C.optionsOf(q), state) }));
     const t = performance.now(), z = await b.score(exs);

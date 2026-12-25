@@ -12,7 +12,7 @@ const NOUL_DEFAULT = { true: "The statement is true for this case.", false: "The
 
 export function optionsOf(q) {
   const c = q.criteria;
-  if (q.type === "noul") return c && Object.keys(c).length ? [["true", c.true], ["false", c.false]] : Object.entries(NOUL_DEFAULT);
+  if (q.type === "noul") return c && Object.keys(c).length ? [["true", c.true ?? NOUL_DEFAULT.true], ["false", c.false ?? NOUL_DEFAULT.false]] : Object.entries(NOUL_DEFAULT);
   if (Array.isArray(c)) return c.map((d, i) => [String(i), d]);
   return Object.entries(c ?? {});
 }
@@ -338,6 +338,10 @@ export function zeroLayers(manifest) {
   return manifest.layers.map((L) => Object.fromEntries(MODS.map((k) => [k, { A: new Float32Array(L[k].K), B: new Float32Array(L[k].N), r: 1, K: L[k].K, N: L[k].N }])));
 }
 
+// A head-only step is plain JS and only awaits settled promises, so the page could not paint or take a Stop
+// click until the run ended. MessageChannel rather than setTimeout: hidden tabs throttle timers to 1 s.
+const yieldToPage = () => new Promise((res) => { const ch = new MessageChannel(); ch.port1.onmessage = () => { ch.port1.close(); res(); }; ch.port2.postMessage(0); });
+
 // ---- the training loop, over any backend with step / score / exportSpike / loadSpike ----
 //
 // Each epoch: shuffled minibatches of `bs` sequences through backend.step; then val logits, per-type
@@ -386,6 +390,7 @@ export async function train(backend, data, opts = {}, onEvent = () => {}, should
   };
   const key = JSON.stringify({ lr, weightDecay, bs, seed, n: tr.length, nVal: val.length });
   const tStart = performance.now();
+  let lastYield = tStart;
   let st;   // the loop's state: exactly what a checkpoint stores, minus the backend's
   const from = resume ?? extend;
   if (from) {
@@ -417,6 +422,7 @@ export async function train(backend, data, opts = {}, onEvent = () => {}, should
       const { loss } = await backend.step(batch, batch.map((x) => x.target), { lr: lrAt(st.step, st.phase), weightDecay, epoch: st.ep, step: st.step });
       st.sum += loss * batch.length; st.cnt += batch.length; st.step++; st.losses.push(loss);
       onEvent({ kind: "step", epoch: st.ep, step: st.step, of: steps * st.epochs, loss });
+      if (performance.now() - lastYield > 50) { await yieldToPage(); lastYield = performance.now(); }
       if (shouldStop() && canSave && st.b + 1 < steps) {
         st.b++; st.epochMs += performance.now() - te;
         const cp = await checkpoint();

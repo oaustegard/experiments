@@ -179,7 +179,7 @@ q = embed(model, [encode(pkg.tokenizer(), "my question", QUERY_PROMPT)])   # 768
 </main>
 
 <script type="module">
-const BUILD = "2026-12-12-3";
+const BUILD = "2026-12-25-1";
 const relay = window.Relay ?? { start() {}, log() {}, warn() {}, error() {} };
 relay.start({ page: "embed-lora-creator", build: BUILD });
 // A cached copy of this page reloads itself once when build.json names a newer build.
@@ -280,9 +280,10 @@ function importQueries(text) {
     $("qstat").textContent = `${pairs.length} queries matched to passages` + (skipped ? `, ${skipped} skipped (no passage with that id)` : "");
     $("qsum").textContent = pairs.length ? `${pairs.length} imported` : "optional";
     for (const o of $("mode").options) if (o.value !== "cloze") o.disabled = pairs.length < 4;
+    if ($("mode").selectedOptions[0].disabled) $("mode").value = "cloze";
     if (pairs.length >= 32 && $("mode").value === "cloze") $("mode").value = "both";
     relay.log("queries", { n: pairs.length, skipped });
-  } catch (e) { $("qstat").innerHTML = `<span class="bad">${String(e.message)}</span>`; }
+  } catch (e) { const m = document.createElement("span"); m.className = "bad"; m.textContent = String(e.message); $("qstat").replaceChildren(m); }
 }
 $("qimport").onclick = () => importQueries($("qtext").value);
 $("qfile").onchange = async (e) => { const f = e.target.files[0]; if (f) importQueries(await f.text()); };
