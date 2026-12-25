@@ -359,7 +359,7 @@ function returnGhost() {
 
 function onCardPointerDown(e, c) {
   if (!vm || (e.pointerType === "mouse" && e.button !== 0)) return;
-  if (mode.value === "pick") return;
+  if (mode.value === "pick" || (drag && drag.started)) return;   // a second finger does not take over a drag
   const r = e.currentTarget.getBoundingClientRect();
   drag = { id: c.id, pid: e.pointerId, type: e.pointerType, x0: e.clientX, y0: e.clientY, started: false, el: e.currentTarget, r };
   addEventListener("pointermove", onMove);
