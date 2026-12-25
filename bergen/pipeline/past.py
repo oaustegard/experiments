@@ -1,5 +1,5 @@
 """Flatøy as it was in 1931, 1947, 1984 and 1996: what has to change in today's scene. Run it with AREA=flatoy.
-Reads past.json (which houses stood, the lost ones, the old roads, all checked against dated maps, the building register and the aerial photographs of 1996; past_sources.py
+Reads drives.json (the homes on the island and the ways to them that OpenStreetMap lacks, by drives.py), past.json (which houses stood, the lost ones, the old roads, all checked against dated maps, the building register and the aerial photographs of 1996; past_sources.py
 reads the register again and compares), past_woods.png (woods on the maps of 1931 and 1984) and the files of today's Flatøy that the page uses.
 Writes data/flatoy/past/YEAR.bin.gz (which buildings to leave out, the lost buildings, the ground under later roads and quays, trees, walls, roads, boats and bridges), YEARa.webp and
 YEARb.webp (the two ground pictures), YEARm.jpg (colour from above), and data/flatoy/past/cells.json, the age of every house in the squares around.
@@ -12,7 +12,7 @@ from scipy import ndimage as ni, sparse
 from scipy.sparse.linalg import spsolve
 from scipy.spatial import cKDTree
 from shapely.geometry import LineString, Point, box
-import export
+import drives, export
 from common import *
 from trim import join, unpack
 DST = OUT / "past"; OLD = (1931, 1947); X0, Y1 = CORE[0], CORE[3]; N = 3200; E = lambda r: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
@@ -21,13 +21,13 @@ A, META = unpack(OUT / "buildings.bin.gz"); H, HM = unpack(OUT / "height.bin.gz"
 LAND = np.unpackbits(H["land"]).reshape(N, N) > 0; SOLID = np.unpackbits(H["solid"]).reshape(N, N) > 0; Z = np.cumsum(join(H["core"], "<i2").reshape(1600, 1600), 1, dtype="i2") / 50.
 px = lambda p: np.column_stack([(np.asarray(p, float)[:, 0] - X0), Y1 - np.asarray(p, float)[:, 1]])
 
-def footprints():
-    """The outline of every building on the page, from its roof."""
+def footprints(only=None):
+    """The outline of every building on the page, or of those with the numbers in `only`, from its roof."""
     n = len(A["zb"]); p = join(A["p"], "<i2").reshape(3, -1); b = np.cumsum(join(A["b"], "<i4")); i = join(A["i"], "<i4"); L = [[] for _ in range(n)]
     for ox, oy, _, v0, _, i0, ic, *_ in META["tiles"]:
         t = v0 + np.cumsum(i[i0:i0 + ic]).reshape(-1, 3)
         for q in t: L[b[q[0]]].append(shapely.Polygon([(ox + p[0, k] / 80, oy + p[1, k] / 80) for k in q]))
-    return [shapely.union_all([q.buffer(.05) for q in t if q.area > .01]).buffer(-.05) if t else Point(0, 0).buffer(.1) for t in L]
+    return [shapely.union_all([q.buffer(.05) for q in t if q.area > .01]).buffer(-.05) if t and (only is None or k in only) else Point(0, 0).buffer(.1) for k, t in enumerate(L)]
 def raster(gs, grow=0.):
     m = np.zeros((N, N), "u1")
     for g in gs:
@@ -107,9 +107,9 @@ def place(L, z, lines, stand):
     return out
 
 def network(houses):
-    """Which of today's side roads were needed: the shortest way from every house to a main road. Returns the needed and the other pieces of road."""
-    from scipy.sparse.csgraph import dijkstra
-    W = [np.asarray(g.coords) for g in LINES]; ids = {}; key = lambda q: ids.setdefault((round(q[0], 1), round(q[1], 1)), len(ids)); e = [(key(a), key(b), np.hypot(*(a - b)), k, j) for k, w in enumerate(W) for j, (a, b) in enumerate(zip(w[:-1], w[1:]))]; n = len(ids)
+    """Which of today's side roads and drives were needed: the shortest way from every house to a main road. Returns the needed and the other pieces of road.
+    Footpaths do not count: a house is reached by the road that leads to it today, also where a path is shorter."""
+    W = [np.asarray(g.coords) for g in DRIVEN]; ids = {}; key = lambda q: ids.setdefault((round(q[0], 1), round(q[1], 1)), len(ids)); e = [(key(a), key(b), np.hypot(*(a - b)), k, j) for k, w in enumerate(W) for j, (a, b) in enumerate(zip(w[:-1], w[1:]))]; n = len(ids)
     hub = [i for i, q in enumerate(ids) if MAIN.distance(Point(q)) < 14]; m = sparse.csr_matrix((np.maximum([q[2] for q in e], .1), ([q[0] for q in e], [q[1] for q in e])), (n, n)); _, back, _ = dijkstra(m, directed=False, indices=hub, return_predecessors=True, min_only=True)
     seg = [LineString([W[k][j], W[k][j + 1]]) for *_, k, j in e]; tree = shapely.STRtree(seg); used = set(); at = {}
     for t, q in enumerate(e): at[frozenset(q[:2])] = t
@@ -226,6 +226,12 @@ def year(y):
         if y == 1984: road = np.maximum.reduce([drawn([main84], 4.2), drawn(lines[1:-1], 2.4)]); road[~(K | raster([main84.buffer(9), *[g.buffer(6) for g in lines[1:]]]))] = 0; a_car, a_paved, a_sett = np.maximum(np.where(K, 0, a_car), road), np.where(K, 0, a_paved).astype("u1"), np.where(K, 0, a_sett).astype("u1"); a_green = np.where(K & land, 255 - road, np.minimum(a_green, 255 - road)).astype("u1"); lane = drawn([lines[-1], LineString(SPUR)], 1.6); a_car = np.maximum(a_car, lane); a_green = np.minimum(a_green, 255 - lane); lost |= K; bare |= raster([shapely.Polygon(T["bare1984"])])
         y_ = np.maximum(yard_, drawn([LineString(SPUR)], 1.6)); a_car = np.maximum(a_car, y_); a_green = np.minimum(a_green, 255 - y_); a_sett = np.where(raster([box(-2062, 15812, -1994, 15886)]) if y == 1996 else gravel84() & ~raster([main84.buffer(8)]), 255, 0).astype("u1")     # in 1984 and 1996 this channel marks gravel
         a_wood = np.where(lost, 0, wood).astype("u1") if y == 1996 else cv2.GaussianBlur(np.where((wood > 128) & w, 255, 0).astype("u1"), (0, 0), 1.2)
+    # -- a way to every home on the island: today's road or path where there is one, otherwise the easiest way over the ground --
+    H = [FEET[i] for i in OWN if stand[i]] + [g for g, q in zip(SHAPES, new) if q[0] in ("house", "farmhouse", "school", "small")]; H = [g for g in H if NEAR[drives.at([g.centroid.coords[0]])][0]]; road0 = a_car > 118; ways = drives.join_homes(z, land, road0, H, solid | raster(keep + SHAPES, .6), EASY + [(TODAY & ~zone, .3 if old else .15)] + ([(raster([g.buffer(1.5) for g in paths]), .3)] if old else []), raster([MAIN.buffer(9)]) if y == 1996 else None); print("   homes", len(H), "ways added", len(ways), round(sum(g.length for g in ways)), "m, homes still off the road", int((drives.gaps(H, drives.joined(road0 | (drives.paint(ways) > 118), ISLE)) > drives.GAP).sum()))
+    if ways:
+        if not old: back = raster([g.buffer(5.5) for g in ways]) & ~zone; a_car, a_paved = np.where(back, np.maximum(a_car, car), a_car), np.where(back, np.maximum(a_paved, paved), a_paved); road0 = a_car > 118; lost &= ~(back & road0); a_green = np.where(back, np.minimum(a_green, 255 - np.maximum(a_car, a_paved)), a_green).astype("u1")
+        d = drives.paint(ways); a_car = np.maximum(a_car, d); a_green = np.minimum(a_green, 255 - d); a_wood = np.where(a_car > 100, 0, a_wood).astype("u1")
+    if not old: a_sett = np.where((drives.paint(ways + DRIVES) > 100) & ~(road0 & TODAY) & (a_car > 100), 255, a_sett).astype("u1")
     far = (np.minimum(dk, dg) > 16) & ~zone & land; bl = lambda v: cv2.GaussianBlur(v.astype("f4"), (0, 0), 14); open_ = bl(np.where(far, ao, 0)) / np.maximum(bl(far), .02); open_ = np.where(bl(far) > .02, open_, 245); t = np.clip((14 - dg) / 6, 0, 1) * np.clip((dk - 2) / 8, 0, 1); t = np.maximum(t, cv2.GaussianBlur((zone * 1.).astype("f4"), (0, 0), 3)); a_ao = np.clip(ao * (1 - t) + open_ * t, 0, 255); a_ao = np.minimum(a_ao, 255 - 90 * np.exp(-np.minimum(near(SHAPES), 30) / 3.5)) if SHAPES else a_ao
     DST.mkdir(exist_ok=True); cv2.imwrite(str(DST / f"{y}a.webp"), np.dstack([a_green, a_paved, a_car]), [cv2.IMWRITE_WEBP_QUALITY, 88]); cv2.imwrite(str(DST / f"{y}b.webp"), np.dstack([a_ao.astype("u1"), a_wood, a_sett]), [cv2.IMWRITE_WEBP_QUALITY, 80])
     # -- colour from above: today's satellite picture, with later roads, roofs and yards painted over from the fields around them --
@@ -265,6 +271,13 @@ def year(y):
 
 if __name__ == "__main__":
     F = pickle.load(open(ROOT / "work" / "region" / "features.pkl", "rb")); C = box(*CORE); MAIN = shapely.union_all([LineString(np.asarray(c)[:, :2]) for t, c, *_ in F["road"] if t.get("highway") in ("trunk", "primary", "secondary", "trunk_link") and len(c) > 1]).intersection(C); LINES = [g for t, c, *_ in F["road"] if t.get("highway") not in ("motorway", "trunk", "motorway_link", "trunk_link", "steps") and len(c) > 1 and C.intersects(g := LineString(np.asarray(c)[:, :2]))]; NOW = shapely.STRtree(LINES); FEET = footprints()
+    W = json.loads(drives.FILE.read_text()); OWN = W["homes"]; DRIVES = [LineString(q) for q in W["ways"]]; ISLE = drives.island(LAND); NEAR = cv2.dilate(ISLE.astype("u1"), E(6)) > 0; EASY = drives.easy()
+    DRIVEN = [LineString(np.asarray(c)[:, :2]) for t, c, *_ in F["road"] if t.get("highway") not in ("motorway", "trunk", "motorway_link", "trunk_link", "steps", "path", "footway", "cycleway", "pedestrian", "bridleway", "platform") and len(c) > 1 and C.intersects(LineString(np.asarray(c)[:, :2]))]; TODAY = raster([g.buffer(2) for g in DRIVEN]); k = shapely.STRtree(V := shapely.points(np.vstack([np.asarray(g.coords) for g in DRIVEN + DRIVES])))
+    for g in list(DRIVES):      # a drive ends on the edge of a road; lead both its ends on to the nearest corner of another line, so that the shortest way can go through
+        for e in (g.coords[0], g.coords[-1]):
+            q = [V[i] for i in k.query(Point(e), predicate="dwithin", distance=25) if g.distance(V[i]) > .05]
+            if q: DRIVEN.append(LineString([e, min(q, key=Point(e).distance).coords[0]]))
+    DRIVEN += DRIVES
     P = np.array([g.centroid.coords[0] for g in FEET]); off = np.hypot(*(P - np.array([h[:2] for h in T["houses"]])).T).max(); assert off < 3, f"the buildings are numbered differently now: {off:.0f} m"
     out = [year(y) for y in ([int(v) for v in sys.argv[1:]] or (1931, 1947, 1984, 1996))]
     (DST / "cells.json").write_text(json.dumps(T["cells"], separators=(",", ":")))
