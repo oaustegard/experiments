@@ -165,7 +165,9 @@ function tabAlive(tab, ms = 800) {
   });
 }
 const params = new URLSearchParams(location.search);
-const API = (params.get("api") || "https://api.github.com").replace(/\/$/, "");
+// ?api= is for the local mock only: the stored token goes to whatever API names, so a link must not be able to choose it.
+const mockApi = params.get("api");
+const API = (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(mockApi || "") ? mockApi : "https://api.github.com").replace(/\/$/, "");
 const BRANCH = params.get("branch") || "main";
 const store = {
   get(k) { try { return localStorage.getItem("gpubridge:" + k) ?? sessionStorage.getItem("gpubridge:" + k); } catch { return null; } },
