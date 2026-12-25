@@ -1022,6 +1022,13 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
   `.overlay` outranks the browser's default `[hidden] { display: none }`, so a title card stayed over a running
   game. Pages outside the Artifact skeleton (which adds the reset) need `[hidden] { display: none !important; }`.
   (oaustegard.github.io `games/tiltgrid/ERRORS.md`)
+- **To film someone else's live three.js page, change its files as they are served and call its frame function yourself.**
+  Playwright's `context.route` can answer every request from a local checkout and apply string replacements on the way,
+  each required to match exactly once, so neither the checkout nor the live page changes. If the page has a switch that
+  stops its own loop and a frame function that takes a time step, a fixed step of 1/30 s makes each frame depend only on its
+  number. Await every mesh the page loads in the background before the first frame: a rider's body arrived a few frames
+  late and the first frames showed a simpler stand-in. 7 million triangles at 1080p took 2.8 s a frame on
+  SwiftShader WebGL2, with two processes sharing 4 CPUs, so a 20-second clip needed no GPU (geezer-goon-video, `v4-moco/`).
 - **Headless Chromium on SwiftShader does not offer `shader-f16`, so store f16 as pairs packed into u32.**
   `pack2x16float` / `unpack2x16float` are core WGSL and work on every adapter. Make each thread write two
   adjacent elements (keep widths even) so no two threads share a word. In `wgsl-diffusion` it halved activation
