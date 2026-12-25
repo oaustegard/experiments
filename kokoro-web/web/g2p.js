@@ -58,7 +58,9 @@ export function applyStress(ps, stress) {
 const ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
   "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
 const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
-const SCALES = [[1e12, "trillion"], [1e9, "billion"], [1e6, "million"], [1e3, "thousand"]];
+// Up to octillion, the largest of these words in the dictionary; bigger numbers read as "one thousand octillion".
+const SCALES = [[10n ** 27n, "octillion"], [10n ** 24n, "septillion"], [10n ** 21n, "sextillion"], [10n ** 18n, "quintillion"],
+  [10n ** 15n, "quadrillion"], [10n ** 12n, "trillion"], [10n ** 9n, "billion"], [10n ** 6n, "million"], [10n ** 3n, "thousand"]];
 function under1000(n) {
   const out = [];
   if (n >= 100) { out.push(ONES[Math.floor(n / 100)] + " hundred"); n %= 100; if (n) out.push("and"); }
@@ -66,14 +68,16 @@ function under1000(n) {
   else if (n > 0 || !out.length) out.push(ONES[n]);
   return out.join(" ");
 }
+// n is a number or a string of digits. It is read as a BigInt, so that no digit is lost above 2^53.
 export function cardinal(n) {
-  if (n < 0) return "minus " + cardinal(-n);
-  if (n < 1000) return under1000(n);
+  n = BigInt(n);
+  if (n < 0n) return "minus " + cardinal(-n);
+  if (n < 1000n) return under1000(Number(n));
   const parts = [];
   for (const [v, name] of SCALES) {
-    if (n >= v) { parts.push(cardinal(Math.floor(n / v)) + " " + name); n %= v; }
+    if (n >= v) { parts.push(cardinal(n / v) + " " + name); n %= v; }
   }
-  if (n) parts.push((n < 100 ? "and " : "") + under1000(n));
+  if (n) parts.push((n < 100n ? "and " : "") + under1000(Number(n)));
   return parts.join(" ");
 }
 const ORD_IRREG = { one: "first", two: "second", three: "third", five: "fifth", eight: "eighth", nine: "ninth", twelve: "twelfth" };
@@ -92,8 +96,9 @@ export function year(n) {
   return cardinal(hi) + " " + (lo < 10 ? "oh-" + ONES[lo] : cardinal(lo));
 }
 function floatWords(s) {
-  const [i, f = ""] = String(parseFloat(s)).split("."); // misaki goes through float(): 1.0 -> one, 0.570 -> 0.57
-  return cardinal(parseInt(i || "0", 10)) + (f ? " point " + [...f].map((d) => ONES[+d]).join(" ") : "");
+  let [i, f = ""] = s.split(".");
+  f = f.replace(/0+$/, ""); // misaki goes through float(): 1.0 -> one, 0.570 -> 0.57
+  return cardinal(i || "0") + (f ? " point " + [...f].map((d) => ONES[+d]).join(" ") : "");
 }
 
 // ---- tokens ----
@@ -296,17 +301,20 @@ export class Lexicon {
     const result = [];
     if (word.startsWith("-")) { result.push(this.lookup("minus", null, null, null)); word = word.slice(1); }
     const extend = (num, first = true, escape = false) => {
-      const splits = (escape ? num : cardinal(parseInt(num, 10))).split(/[^a-z]+/);
+      const splits = (escape ? num : cardinal(num)).split(/[^a-z]+/);
       splits.forEach((w, i) => {
         if (w !== "and" || numFlags.includes("&")) {
           if (first && i === 0 && splits.length > 1 && w === "one" && numFlags.includes("a")) result.push(["ə", 4]);
-          else result.push(this.lookup(w, null, w === "point" ? -2 : null, null));
+          else if (w.endsWith("illionth") && !this.has(this.golds, w)) { // only "millionth" to "trillionth" are listed
+            const [p, r] = this.lookup(w.slice(0, -2), null, null, null);
+            result.push([p + "θ", r]);
+          } else result.push(this.lookup(w, null, w === "point" ? -2 : null, null));
         } else if (w === "and" && numFlags.includes("n") && result.length) {
           result[result.length - 1] = [result.at(-1)[0] + "ən", result.at(-1)[1]];
         }
       });
     };
-    if (isDigit(word) && ORDINALS.has(suffix)) extend(ordinal(parseInt(word, 10)), true, true);
+    if (isDigit(word) && ORDINALS.has(suffix)) extend(ordinal(word), true, true);
     else if (!result.length && word.length === 4 && !(currency in CURRENCIES) && isDigit(word)) extend(year(parseInt(word, 10)), true, true);
     else if (!isHead && !word.includes(".")) {
       const num = word.replaceAll(",", "");
@@ -325,17 +333,17 @@ export class Lexicon {
         first = false;
       }
     } else if (currency in CURRENCIES && Lexicon.isCurrency(word)) {
-      let pairs = word.replaceAll(",", "").split(".").map((n, k) => [n ? parseInt(n, 10) : 0, CURRENCIES[currency][k]]).filter((p) => p[1]);
-      if (pairs.length > 1) { if (pairs[1][0] === 0) pairs = pairs.slice(0, 1); else if (pairs[0][0] === 0) pairs = pairs.slice(1); }
+      let pairs = word.replaceAll(",", "").split(".").map((n, k) => [BigInt(n), CURRENCIES[currency][k]]).filter((p) => p[1]);
+      if (pairs.length > 1) { if (pairs[1][0] === 0n) pairs = pairs.slice(0, 1); else if (pairs[0][0] === 0n) pairs = pairs.slice(1); }
       pairs.forEach(([num, unit], k) => {
         if (k > 0) result.push(this.lookup("and", null, null, null));
         extend(String(num), k === 0);
-        result.push(Math.abs(num) !== 1 && unit !== "pence" ? this.stemS(unit + "s", null, null, null) : this.lookup(unit, null, null, null));
+        result.push(num !== 1n && unit !== "pence" ? this.stemS(unit + "s", null, null, null) : this.lookup(unit, null, null, null));
       });
     } else {
       let w;
-      if (isDigit(word)) w = cardinal(parseInt(word, 10));
-      else if (!word.includes(".")) w = ORDINALS.has(suffix) ? ordinal(parseInt(word.replaceAll(",", ""), 10)) : cardinal(parseInt(word.replaceAll(",", ""), 10));
+      if (isDigit(word)) w = cardinal(word);
+      else if (!word.includes(".")) w = ORDINALS.has(suffix) ? ordinal(word.replaceAll(",", "")) : cardinal(word.replaceAll(",", ""));
       else {
         const x = word.replaceAll(",", "");
         w = x[0] === "." ? "point " + [...x.slice(1)].map((d) => ONES[+d]).join(" ") : floatWords(x);
