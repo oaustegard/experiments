@@ -36,13 +36,15 @@ const CAM = { ride: [Math.PI, .24, 5.9, 1.15], side: [-Math.PI / 2, .08, 4.2, .9
 function frame(dt) {
   if (st.play) st.t += dt; const w = canvas.clientWidth, h = canvas.clientHeight, d = Math.min(devicePixelRatio || 1, 2); if (R.w !== w || R.h !== h) { R.w = w; R.h = h; R.setPixelRatio(d); R.setSize(w, h, false); } U.uTime.value = 1;
   if (cur) {
-    const k = cur.kind, t = st.t, [a0, p0, D0, at] = CAM[st.view], a = a0 + st.yaw, p = Math.max(-.05, Math.min(1.5, p0 + st.pitch)), wide = w / h, D = D0 * st.zoom * (wide < 1 ? 1 / Math.max(.5, wide) * .8 : 1);
+    const k = cur.kind, t = st.t, [a0, p0, D0, at] = CAM[st.view], a = a0 + st.yaw, p = Math.max(-.05, Math.min(1.5, p0 + st.pitch)), wide = w / h, across = Math.abs(Math.sin(a0)) > .8;
+    // on an upright screen, far enough away that both figures fit across it (a figure seen from the side is the widest)
+    const fit = wide < 1 ? ((across ? 1.05 + .9 : GAP + .5) / (Math.tan((st.view === "ride" ? 31 : 23) * Math.PI / 180) * wide)) : 0, D = st.zoom * Math.max(D0 * (wide < 1 ? 1 / Math.max(.5, wide) * .8 : 1), fit);
     // side by side as the chosen view sees them, so that both are equally far away
-    const gap = Math.abs(Math.sin(a0)) > .8 ? 1.05 : GAP, L = V3(Math.sin(a0) * gap, -Math.cos(a0) * gap, 0);
+    const gap = across ? 1.05 : GAP, L = V3(Math.sin(a0) * gap, -Math.cos(a0) * gap, 0);
     const shift = (f, v) => { for (const m of f.all) { m.matrix.elements[12] += v.x; m.matrix.elements[13] += v.y; m.matrixWorld.copy(m.matrix); } };
     move(cur.old, k, t, 0); shift(cur.old, L); move(cur.neu, k, t, 0); L.negate(); shift(cur.neu, L); shift({ all: [cur.neu.bodies?.[0].mesh, cur.neu.pack].filter(Boolean) }, L); L.negate();
     ground.material.uniforms.uGo.value = t * 7.5; const z = SNOW(k) ? at * .85 : at; cam.fov = st.view === "ride" ? 62 : 46; cam.aspect = wide; cam.position.set(Math.cos(a) * Math.cos(p) * D, Math.sin(a) * Math.cos(p) * D, Math.max(.15, z + Math.sin(p) * D)); cam.lookAt(st.view === "ride" ? 2 : 0, 0, st.view === "ride" ? 1.25 : z); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
-    const v = V3(); [L, L.clone().negate()].forEach((q, i) => { v.set(q.x, q.y, SNOW(k) ? 2 : 1.95).project(cam); const s = $("#labels").children[i]; s.style.left = (v.x * .5 + .5) * w + "px"; s.style.top = h - $("nav").offsetHeight - 56 + "px"; });
+    const v = V3(); [L, L.clone().negate()].forEach((q, i) => { v.set(q.x, q.y, SNOW(k) ? 2 : 1.95).project(cam); const s = $("#labels").children[i]; const half = s.offsetWidth / 2 + 4; s.style.left = Math.max(half, Math.min(w - half, (v.x * .5 + .5) * w)) + "px"; s.style.top = h - $("nav").offsetHeight - 56 + "px"; });
   }
   R.info.reset(); for (const m of SM) { m.cam.position.copy(U.uSun.value).multiplyScalar(450); m.cam.position.z += .9; m.cam.lookAt(0, 0, .9); m.cam.updateMatrixWorld(true); m.cam.updateProjectionMatrix(); m.u.value.copy(BIAS).multiply(m.cam.projectionMatrix).multiply(m.cam.matrixWorldInverse); R.setRenderTarget(m.rt); R.clear(); R.render(shadowScene, m.cam); } R.setRenderTarget(null); R.clear(); R.render(scene, cam);
 }
