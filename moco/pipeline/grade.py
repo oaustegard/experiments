@@ -56,7 +56,7 @@ def build():
     for p, w in zip(piece, way):
         if isb[w]: decks.setdefault(w, []).append(p)
     for w, P in decks.items():
-        c = R[w][1]; q = cells.span(c, width(R[w][0]), "meet" in R[w][0]); s = LineString(q[:, :2])
+        c = R[w][1]; q = cells.span(c, width(R[w][0]), "meet" in R[w][0], R[w][0]["highway"]); s = LineString(q[:, :2])
         for p in P: z0[p] = np.interp(shapely.line_locate_point(s, shapely.points(X[p])), np.r_[0, np.cumsum(np.hypot(*np.diff(q[:, :2], axis=0).T))], q[:, 2]); pin[p] = True
     ok = np.isfinite(z0); z0[~ok] = 0; E = np.array(E); f = ok[E].all(1); E = E[f]; A = sparse.coo_matrix((np.ones(2 * len(E)), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), (n, n)).tocsr(); A.data[:] = 1; deg = np.asarray(A.sum(1)).ravel()
     # the survey counts some bridges as ground, so a road below one climbs it: a sudden rise within 60 m that ends as suddenly is taken off
@@ -124,4 +124,26 @@ class Roads:
         x, y = self.p[:, 0], self.p[:, 1]
         if not len(x): return []
         k = np.unique(np.searchsorted(self.at, np.nonzero((x > w[0]) & (x < w[2]) & (y > w[1]) & (y < w[3]))[0], side="right") - 1); return [self.p[self.at[i]:self.at[i + 1]] for i in k if self.p[self.at[i], 5] < .5]
-if __name__ == "__main__": build()
+def settle():
+    """After a change to cells.grounded: puts only the decks that it lowers, and the road that climbed to them, on the new height, and leaves every other metre of the network alone. Prints the blocks to build again."""
+    import cells, grid
+    d = np.load(WORK / "grade.npz"); P = d["p"].astype("f8"); K = d["n"]; Z = P[:, 2].copy(); who = np.repeat(np.arange(len(K)), K); tree = cKDTree(P[:, :2]); br = P[:, 5] > .5; n = 0
+    for t, c in pickle.load(open(WORK / "roads.pkl", "rb")):
+        if t["highway"] not in ORDER or t.get("bridge") in (None, "no") or t.get("footway") == "sidewalk" or "meet" in t: continue
+        c = np.asarray(c, float)[:, :2]; m = c.mean(0)
+        if not (RAW / f"dtm_{int(m[0] // C)}_{int(m[1] // C)}.npy").exists(): continue
+        a = cells.span(c, width(t)); b = cells.span(c, width(t), kind=t["highway"])
+        if np.abs(a[:, 2] - b[:, 2]).max() < .5: continue
+        n += 1; l = LineString(b[:, :2]); s = np.r_[0, np.cumsum(np.hypot(*np.diff(b[:, :2], axis=0).T))]; near = np.array(tree.query_ball_point(m, l.length / 2 + 160)); dist = shapely.distance(l, shapely.points(P[near, :2])); at = shapely.line_locate_point(l, shapely.points(P[near, :2]))
+        k = br[near] & (dist < .6); Z[near[k]] = np.interp(at[k], s, b[:, 2]); top = max(a[:, 2].max(), 0)
+        # the road on both sides: where it stands above the survey, back to the survey, smoothed over 21 m along the road
+        g = near[~br[near] & (dist < 150)]; W = (int(P[g, 0].min()) - 12, int(P[g, 1].min()) - 12, int(P[g, 0].max()) + 13, int(P[g, 1].max()) + 13) if len(g) else None
+        if W is None: continue
+        T = grid.Grid(cells.fill(cells.raw("dtm", W)), W, 1)
+        for w in np.unique(who[g]):
+            q = np.sort(g[who[g] == w]); e = T.at(P[q, 0], P[q, 1]); up = Z[q] - e > .7
+            if not up.any(): continue
+            e = np.convolve(np.pad(e, 10, mode="edge"), np.ones(21) / 21, "valid"); Z[q] = np.where(up, np.minimum(Z[q], e), Z[q])
+    ch = np.abs(Z - P[:, 2]) > .05; P[:, 2] = Z; np.savez(WORK / "grade.npz", p=P.astype("f4"), n=K); share(P.astype("f4"), K); q = P[ch, :2]; print(n, "decks,", int(ch.sum()), "metres of road", file=sys.stderr)
+    print(*sorted({f"{int((x + dx) // C)},{int((y + dy) // C)}" for x, y in q for dx in (-25, 25) for dy in (-25, 25)}))
+if __name__ == "__main__": settle() if "settle" in sys.argv else build()

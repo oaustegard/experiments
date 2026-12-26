@@ -56,6 +56,9 @@ puts a railway deck above it. A road below a motorway bridge keeps its own level
    To see how many real addresses the search knows, two random samples were drawn from official lists and searched for by their full address. It found 1,599 of 1,599 houses from Maryland's property records <!-- @evidence[[results/find_check.json#maryland]] --> and 1,980 of 1,981 addresses from the District of Columbia's own list <!-- @evidence[[results/find_check.json#washington]] -->. An earlier sample of 1,869 Maryland houses turned up three that are missing, such as 241 Goodall Street in Gaithersburg. For a missing number the page offers the closest ones on that street. Misspelled street names are not corrected.
    Fly here stops about 30 m from a house, on the street side, at the angle with the fewest trees and roofs in the way.
 
+10. **Trees over bridges** (Round 5, `pipeline/cells.py`, `results/bridges.json`). The laser survey sees the trees above a small bridge in the woods, and the pipeline took their crowns for the deck. On one route through Rock Creek Park the bike then jumped up to 27 m at six places. A bridge up to 120 m long that stands well above the ground beyond both its ends now becomes a straight line between its banks. Large roads and railways are left out of this rule.
+   It lowered 87 decks on roads and cycleways, and others on footpaths, and 231 blocks were built again. <!-- @evidence[[results/bridges.json#road_decks_lowered]] --> Six routes were then ridden in simulation, and each was on a mapped road or path for at least 99.6% of the distance. The route through the park still has 31 height steps over 25 cm, most of them at the ends of bridges, and one place of 40 m where the bike rides about 3 m too low beside the path. Other steep decks remain and were not checked one by one.
+
 ## Method
 
 **Ground.** 1 m elevation from the USGS 3D Elevation Program, three collections of 2021 to 2025, with Washington's own terrain model of 2024 in the gaps. Roads get one smooth height profile each, which the ground, the
@@ -99,3 +102,7 @@ Oskar asked how to make a neighbourhood recognisable, and then for a trial in Pa
 
 Oskar found it too hard to fly to a specific spot, and asked for a map lookup and for steering with the right thumb as on the Bergen page. The map draws the streets of `streets.bin.gz` over the satellite picture, with house numbers when it is close. Addresses come from the National Address Database and named places from Overture Maps, both by `pipeline/find.py`. The search joins split names, because the address list writes "Mc Auliffe" where people type "McAuliffe". Offices, practices and home businesses are left out of the places. The touch stick is on the right, with a switch for the left thumb. On a phone held sideways the small map of a ride is on the other side from the stick.
 Checked in headless Chromium at desktop size and with an emulated iPhone 15, held upright and sideways: search, tap, pinch, keyboard, a failed download, and going to a place from the air, on foot and by bike. Not tried on a real phone.
+
+### Round 5, 2026-12-26: more routes, and trees over bridges
+
+Oskar added five route files. Four of them rode without trouble on the published blocks. The fifth showed the false bridge decks of finding 10. `python3 grade.py settle` puts only the roads at such decks right, so that the rest of the network keeps its heights.

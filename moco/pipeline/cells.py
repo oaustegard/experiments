@@ -304,21 +304,29 @@ def deck(z, step):
     D = np.diff(np.eye(n), 2, axis=0); D = D.T @ D * (45 / step) ** 4 * .02; q = np.linspace(np.median(z[:3]), np.median(z[-3:]), n) if n < 8 else ni.median_filter(z, 7, mode="nearest")
     for _ in range(40): r = z - q; q = np.linalg.solve(np.diag(1 / np.maximum(np.abs(r), .05) ** 1.4 * .05 ** .4 + 1e-6) + D * .05, z / np.maximum(np.abs(r), .05) ** 1.4 * .05 ** .4 + 1e-6 * z)
     return q
-def span(c, k, meet=False):
+def span(c, k, meet=False, kind="rail"):
     """A bridge deck of width k along the line c at the height of the surface model: points every 4 m, and the ground below them. With `meet` the whole deck is tilted so that both ends lie on the ground."""
-    p = resample(c, 4); d = np.gradient(p, axis=0); n = np.column_stack([-d[:, 1], d[:, 0]]) / np.maximum(np.linalg.norm(d, axis=1), 1e-6)[:, None]; W = (int(p[:, 0].min()) - 12, int(p[:, 1].min()) - 12, int(p[:, 0].max()) + 13, int(p[:, 1].max()) + 13)
-    g = grid.Grid(fill(raw("dtm", W)), W, 1).at(*p.T); D = grid.Grid(surface(W), W, .5); z = np.percentile(np.stack([D.at(*(p + n * o).T) for o in np.linspace(-k * .3, k * .3, 7)]), 25, axis=0)
+    p = resample(c, 4); d = np.gradient(p, axis=0); n = np.column_stack([-d[:, 1], d[:, 0]]) / np.maximum(np.linalg.norm(d, axis=1), 1e-6)[:, None]; W = (int(p[:, 0].min()) - 24, int(p[:, 1].min()) - 24, int(p[:, 0].max()) + 25, int(p[:, 1].max()) + 25)
+    T = grid.Grid(fill(raw("dtm", W)), W, 1); g = T.at(*p.T); D = grid.Grid(surface(W), W, .5); z = np.percentile(np.stack([D.at(*(p + n * o).T) for o in np.linspace(-k * .3, k * .3, 7)]), 25, axis=0)
     # both ends lie on the ground beside the bridge
     if len(z) > 3: z[0], z[-1] = np.clip(z[0], g[0] - .3, g[0] + 1.5), np.clip(z[-1], g[-1] - .3, g[-1] + 1.5)
     if meet: q = deck(z, 4)[1:-1]; q = np.r_[q[0], q, q[-1]]; z = q + np.linspace(g[0] - q[0], g[-1] - q[-1], len(q)); return np.column_stack([p, z, np.minimum(g, z)])
-    return np.column_stack([p, np.maximum(deck(z, 4), g + .02), g])
+    return np.column_stack([p, grounded(p, np.maximum(deck(z, 4), g + .02), g, kind, T), g])
+MAJOR = {"motorway", "motorway_link", "trunk", "trunk_link", "primary", "primary_link", "rail"}
+def grounded(p, z, g, kind, D):
+    """The survey sees the trees over a small bridge in the woods, and its deck then stands in their crowns. Such a deck becomes a straight line between its banks: the highest ground (grid D) within 18 m beyond each end, since the map often ends a bridge short of the bank."""
+    s = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]; L = s[-1]
+    if kind in MAJOR or L > 120 or len(p) < 2: return z
+    bank = [D.at(*(a + (a - b) / max(np.hypot(*(a - b)), 1e-6) * np.arange(0, 19, 3)[:, None]).T).max() for a, b in ((p[0], p[1]), (p[-1], p[-2]))]; line = np.interp(s, [0, L], bank); over = (z - line).max()
+    if over < 3 or over < 8 and (L > 25 or (np.abs(np.diff(z)) / np.maximum(np.diff(s), 1)).max() < .15): return z
+    return np.maximum(line + .1, g + .02)
 def bridges(w):
     """Bridge decks at the height of the surface model. A bridge belongs to the block its middle is in."""
     out = []; b = box(*w); road = G["grade"]
     for t, c in hits("bridge", b):
         g = LineString(c)
         if not b.contains(g.interpolate(.5, normalized=True)) or g.length < 6: continue
-        k = width(t) or 3.5; q = span(c, k, "meet" in t); z = road.deck(q[:, :2], 1.) if t.get("highway") in ORDER else np.full(len(q), np.nan); q[:, 2] = np.where(np.isfinite(z), z, q[:, 2]); out.append(dict(w=round(float(k + 1.2), 1), k=t.get("highway", "rail"), p=np.round(q[:, :3], 2).tolist(), g=np.round(q[:, 3], 1).tolist()))
+        k = width(t) or 3.5; q = span(c, k, "meet" in t, t.get("highway", "rail")); z = road.deck(q[:, :2], 1.) if t.get("highway") in ORDER else np.full(len(q), np.nan); q[:, 2] = np.where(np.isfinite(z), z, q[:, 2]); out.append(dict(w=round(float(k + 1.2), 1), k=t.get("highway", "rail"), p=np.round(q[:, :3], 2).tolist(), g=np.round(q[:, 3], 1).tolist()))
     return out + trestles(b)
 def trestles(b):
     """Railway bridges that the survey counts as ground: grade.py took them off the road below, and this puts a deck there."""
