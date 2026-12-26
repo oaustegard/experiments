@@ -7285,13 +7285,16 @@ and SAQ, by recall at equal bytes.
 
 ### Predicting what a listener hears (model-ear)
 
-- **Generate the sound as sample arrays shared by the page and the analysis.** Plain JavaScript run by both the browser and Node removes
-  any doubt about whether the analysed sound is the one played.
+[`model-ear`](model-ear/README.md) is a simulated human ear that predicts what people will hear in audio illusions, which a web page then
+plays to listeners.
+
+- **Generate a sound as sample arrays that the web page and the analysis share.** One plain JavaScript file, run by the browser and by
+  Node, guarantees that the sound analysed is the sound played.
 - **To move an all-pass filter without colouring noise, use the normalised lattice.** Its steps are rotations, so white Gaussian noise
   stays white however fast the coefficients change (checked over 400 seeds in `model-ear/check_white.js`).
 - **An autocorrelation pitch model has no lower limit of pitch of its own.** It follows a repeating click down to the longest lag it
   searches, so a "rhythm becomes pitch" boundary read from it is the search setting.
-- **A virtual pitch survives a small leak.** With the second harmonic only partly filtered out, the model reported the fundamental for the
-  whole note. Check the level of every harmonic after a filter before claiming that one is gone.
-- **Test the score of a quiz by voting with the answer key.** A run that ignored the key passed every check while one matching answer was
-  scored as a disagreement, because the comparison was on display text.
+- **Measure every harmonic after a filter before saying that one is gone.** Listeners, and pitch models, reconstruct a missing fundamental
+  from its harmonics, and a partly filtered second harmonic is enough to keep the original pitch.
+- **Test a quiz by answering with its answer key.** Compare answers by option number: comparing the displayed text marks a right answer
+  wrong as soon as the two wordings differ, and a test that gives arbitrary answers does not notice.
