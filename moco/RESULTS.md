@@ -33,7 +33,7 @@ The round after each heading is the entry in the log below that describes the wo
 
    "Mapped road or path" counts streets, cycle paths and roads closed to cars. The other 0.2 to 0.3% of the distance crosses car parks and service roads. Before a ride starts, the page moves the line of the route to the nearest road that runs the same way within 32 m, because route planners often draw along the sidewalk. No part of these three lines then lies on a sidewalk or a footpath. The climb on the page is 5 to 15% higher than in the route file, and which of the two is closer to the real road was not checked. A height step is a fault in the ground model that the rider sees as a bump: the wheels rise or drop by more than 25 cm within 1/25 of a second. The largest is about 30 cm.
 
-   Finding 10 has three more routes.
+   Finding 10 has the results for five more routes.
 
 3. **Turns** (Round 2, `results/rides.json`). `js/streets.js` finds the turns of a route from its bends and the street names before and after each one: 27 on FT2, 25 on Goon and 35 on N2. <!-- @evidence[[results/rides.json#rides]] --> Every one has a sign on the far side of the junction, facing the rider, and 80 of the 87 have another up to 90 m before it. The other 7 follow the start or the previous turn too closely for one. Whether the lists match the turns a rider would name was not checked.
 
@@ -58,9 +58,20 @@ puts a railway deck above it. A road below a motorway bridge keeps its own level
    To see how many real addresses the search knows, two random samples were drawn from official lists and searched for by their full address. It found 1,599 of 1,599 houses from Maryland's property records <!-- @evidence[[results/find_check.json#maryland]] --> and 1,980 of 1,981 addresses from the District of Columbia's own list <!-- @evidence[[results/find_check.json#washington]] -->. An earlier sample of 1,869 Maryland houses turned up three that are missing, such as 241 Goodall Street in Gaithersburg. For a missing number the page offers the closest ones on that street. Misspelled street names are not corrected.
    Fly here stops about 30 m from a house, on the street side, at the angle with the fewest trees and roofs in the way.
 
-10. **Trees over bridges** (Rounds 5 and 7, `pipeline/cells.py`, `pipeline/grade.py`, `results/bridges.json`). The laser survey often sees the trees above a small bridge in the woods and not its deck. Where the measured deck is at least 3 to 8 m above the ground beyond both ends, depending on the bridge's length and slope, the page draws a straight line between the banks. Where a deck ends up to 2 m above the bank, that end comes down to it. The two rules set the height of 173 bridges on roads and cycleways, and of others on footpaths. <!-- @evidence[[results/bridges.json#road_decks_lowered]] --> They leave out bridges over 120 m, main roads and railways, which often do stand high above the ground.
+10. **Bridge heights** (Rounds 5 and 7, `pipeline/cells.py`, `pipeline/grade.py`, `results/bridges.json`). They are the weakest part of a ride. Of the 1,846 bridges, 673 are steeper than 15% somewhere, more than a real bridge would be: a rider meets a hump or a ramp there. They were not checked one by one.
 
-   The heights of bridges are the weakest part of a ride. Of the 1,846 decks, 673 are steeper than 15% somewhere, more than a real bridge would be, and they were not checked one by one. A simulated bike rode six routes: Goon from finding 2, longer or shorter versions of FT2 and N2, and three more called W2, Cappuccino and Short Nooner. The most height steps over 25 cm on one route is five, on N2, and none is higher than 32 cm.
+   The laser survey often sees the trees above a small bridge in the woods and not its deck. Two rules correct this. A deck that stands far above the ground beyond both ends (by 3 m if it is also short and uneven, otherwise by 8 m) is drawn as a straight line between the banks. A deck with an end 0.25 to 2 m above the bank is tilted until that end lies on the bank. The rules set the height of 173 bridges on roads and cycleways, and of others on footpaths. <!-- @evidence[[results/bridges.json#road_decks_lowered]] --> They leave out bridges over 120 m, main roads and railways, which often do stand high above the ground.
+
+   A simulated bike rode six routes on the corrected bridges. Goon is the route of finding 2; the FT2 and N2 are other versions of the routes there. No height step is higher than 32 cm.
+
+   | route | km | % on a mapped road | height steps over 25 cm |
+   |---|---|---|---|
+   | W2 | 57.6 | 100.0 | 1 |
+   | Cappuccino | 60.6 | 99.8 | 0 |
+   | N2 (97 km) | 97.1 | 99.7 | 5 |
+   | Short Nooner | 46.5 | 99.6 | 2 |
+   | FT2 (50 km) | 49.9 | 99.9 | 0 |
+   | Goon | 43.8 | 99.7 | 2 |
 
 ## Method
 
