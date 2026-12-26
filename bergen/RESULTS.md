@@ -198,7 +198,6 @@ the table.
 | `objects.py` | trees, parked cars and moored boats that stand out in the survey; at Flatøy it calls `woods.py`, which tells evergreen trees from leafy ones |
 | `colours.py pose_floyen_c.npy ../raw/photos/floyen_c_hd.jpg`, `facades.py` | building colours from the Fløyen photograph, whose fitted camera is stored in the `.npy` file; gables from the Bryggen photograph |
 | `routes.py`, `export.py`, `lanes.py` | tracks for everything that moves, the packed files, and the boat lanes |
-| `ways.py` | middle lines and widths of roads and footpaths, for the crisp road edges near the camera |
 | `report.py` | the counts for the centre and Flatøy that are quoted above |
 
 The data for Flatøy, in `data/flatoy/`, comes from the same scripts run with `AREA=flatoy` in the environment. Two more scripts
@@ -231,10 +230,12 @@ downloaded extract of OpenStreetMap. The scripts run in this order, once for eac
 19. `landing.py PAGE`, where `PAGE` is the page's folder. It paints the last metres of road between the deck of Nordhordlandsbrua and the E39 on Flatøy, today and in 1996
 20. `lanes.mjs PAGE write`, run with Node. It joins the lines of `extras.py roads` into lanes for the region's cars, and gives Flatøy's roads the two roundabouts in Knarvik and the road between them. Run it again after every `extras.py roads`. The short carriageways it adds are in `links.json`; `links.py` fetches them from OpenStreetMap, and only needs another run when the roads change
 
+`ways.py` can run at any time, and once covers the centre, Flatøy and the region. It fetches the middle lines and widths of all roads and footpaths from OpenStreetMap, from which the page draws sharp road edges near the camera (see Roads).
+
 `low.py` finds the underpasses. `mend.py` finds the places in the two detailed squares where the drawn ground leaves the level of a road, and makes the ground there again. Steps 13, 15 and 16 change the files of the centre and Flatøy, so run them again when either is rebuilt. Step 17 draws the drives and paths of Flatøy and makes its earlier years from the finished files, so it comes after them. Step 18 sets the species by the rule under Trees below. It needs no `AREA`, and it needs `trees.bin.gz` as `export` writes it. After a change to the Flatøy files, run `export`, steps 13 and 15 to 17, and `species.py flatoy`, in that order. After a change to the centre, run `export`, steps 13 and 15, and `species.py centre`. After `cells.py build` and `cells.py pack`, run `species.py region`; `cells.py anew` leaves the trees as they are.
 
 When only the roads or the underpasses have changed, `cells.py anew` makes the ground of the squares again
-and leaves everything else in them as it is, and `extras.py roads` and `buses.py level` set the cars and buses on the new heights. `mend.py` does all of this for the two detailed squares.
+and leaves everything else in them as it is, and `extras.py roads`, `lanes.mjs PAGE write` and `buses.py level` set the cars and buses on the new heights. `mend.py` does all of this for the two detailed squares.
 
 The text at the top of each of these scripts says what it does and what its arguments mean.
 
@@ -244,7 +245,7 @@ The text at the top of each of these scripts says what it does and what its argu
   the two squares 58 of the 72 churches have 25 cm roofs. <!-- @evidence[[results/build_region.json#churches_from_25_cm]] --> <!-- @evidence[[results/build_region.json#churches]] --> Each roof is a simplified mesh of the surface points inside an OpenStreetMap footprint.
 - **Roads.** `grade.py` gives the whole road network one smooth height profile that is level across each carriageway. The drawn ground, the cars and the buses all use it, and the ground's mesh has vertices along both edges of every road, so
   that wheels and road meet. Service roads are levelled only where the survey is bumpy. On the four bus trips the bus is more than 25 cm below the drawn road at 42 of 19,782 places checked, <!-- @evidence[[results/roads.json#in_all.bus_sunk25_of_n]] -->
-  mostly at bridge ends and beside rock. `buses.py lanes` works out the lane each bus drives in, and no tree or lamp post is placed there. In winter the snow stops at the edge of the carriageway.
+  mostly at bridge ends and beside rock. The page's pictures of the ground have one pixel per metre, so near the camera it draws the edges of roads and footpaths from their mapped middle lines and widths instead. `buses.py lanes` works out the lane each bus drives in, and no tree or lamp post is placed there. In winter the snow stops at the edge of the carriageway.
 - **Underpasses.** The terrain model shows only the upper road where one road passes under another, so by itself it makes the two roads cross at one level. `underpass.py` opens the ground at the three places around Flatøy where a road for cars goes
   under another. The 25 cm surface model shows the upper road and the lower road at both mouths, and the floor between the mouths is drawn straight. The opening under the E39 at Flatøyvegen has
   4.3 m of headroom. <!-- @evidence[[results/underpasses.json#466694883.clearance_m]] --> The map has four overlapping bridges, one for each lane, where the main road E39 crosses road 564 at Flatøy. The same script draws them as the single 20.3 m wide deck <!-- @evidence[[results/underpasses.json#E39 over the 564.deck_width_m]] -->
@@ -292,8 +293,9 @@ The text at the top of each of these scripts says what it does and what its argu
   the owners of the buildings ([list](results/tour-sources.md)). Where they disagree or only repeat a tradition, the text says so.
 - **Movement.** The city's buses follow 22 route patterns of Skyss, the local bus operator, from Entur, the national journey planner. <!-- @evidence[[results/build.json#bus_routes]] -->
   The funicular and cable car follow their mapped tracks at surveyed heights. The boats follow least-cost paths across the
-  harbour, with a higher cost near land, piers and berthed ships. Every position is a function of one clock, so the page can be
-  set to any moment and checked. On board a funicular car, the cable car or a bus, the page hides that vehicle's outside and draws
+  harbour, with a higher cost near land, piers and berthed ships. All of these follow one clock, so the page can be
+  set to any moment and checked. Cars do not: each one is simulated from frame to frame, keeps its distance, gives way to cyclists, and is added or removed only out of the visitor's sight. A bus or tram at the end of its line also waits until it is out of sight before it goes.
+  On board a funicular car, the cable car or a bus, the page hides that vehicle's outside and draws
   its inside (`js/inside.js`).
 - **Skiing and cycling.** The Bike menu, which is called Ski in winter, starts a run from where the visitor is, from a named top, down one of the three laid-out runs, or on one of the two race courses. Winter has Telemark skis and a snowboard, and the other seasons have a mountain bike and a road bike.
   Skis, the snowboard and the mountain bike can start on the tops. The runs on Ulriken and Fløyen are for skis and the snowboard, and the path down Håøy also takes the mountain bike. The road bike starts on the road nearest to the visitor, if there is one within 1.5 km, and a double tap or double click on a spot in the view moves it to the road nearest there.
@@ -321,7 +323,7 @@ The text at the top of each of these scripts says what it does and what its argu
   for as long as the service says it is good for, usually half an hour. Snow also changes the season to winter. When the service cannot be reached, the page opens in fair weather.
 - **Rendering.** three.js with custom WebGL 2 shaders: a computed sky for any date and hour, three nested shadow maps, and a
   mirrored view of the city for the harbour's reflections.
-- **Checks.** `lanes.mjs PAGE check` looks for lanes in the region that stop beside one that goes on. `pipeline/check_motion.js` steps the clock and measures clearances, and `pipeline/check_walk.js` walks into a house
+- **Checks.** `pipeline/check_page.cjs` runs the page and counts the vehicles that appear or vanish in view, and `pipeline/check_fleet.mjs` does the same for the cars alone. `lanes.mjs PAGE check` looks for lanes in the region that stop beside one that goes on. `pipeline/check_motion.js` steps the clock and measures clearances, and `pipeline/check_walk.js` walks into a house
   front, a quay edge and a lake shore, where the walker should stop. `pipeline/check_lamps.js` counts the lamps and confirms that none stands in a roadway. `pipeline/check_roads.js` drives the four bus trips, looks for trees and lamps in the lane,
   and measures how far the wheels are from the drawn road. `pipeline/check_runs.js` sends the program of finding 10 down every laid-out run on skis and a snowboard, and down Håøy also on the mountain bike, measures what stands on or over each run, and tries the start on every top. `pipeline/check_road_bike.js` does the rides of finding 12, `pipeline/check_race.js` those of finding 13, `pipeline/check_years.js` checks that every year of finding 16 loads, that trees and riders stand on the ground, and that rides and places from later years show Flatøy of today again, `pipeline/check_boats.js` does the measurements and the rides of finding 17, and `pipeline/check_underpasses.js` rides through and over the three underpasses at Flatøy that `underpass.py` opens. `pipeline/check_routes.mjs`, which runs in Node, looks at the lanes that `js/routes.js` joins from the road lines at Flatøy: no U-turns or jumps, oncoming traffic on the left, and a way through past the ends of Nordhordlandsbrua and Hagelsundbrua in both directions. `pipeline/check_low.js` and `pipeline/check_low_ride.js` do the walks and rides of finding 14, and `pipeline/bumps.py` measures the humps of finding 15. To use one of these scripts,
   paste it into the page's browser console between `await (async () => {` and `})()`. Screenshots of every viewpoint, ride

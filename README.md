@@ -2735,7 +2735,7 @@ every ride it knows are built first. The scripts in `pipeline/` rebuild everythi
 [`fun-and-games/moco/`](https://github.com/oaustegard/oaustegard.github.io/tree/main/fun-and-games/moco).
 
 The address bar always describes the view. These parameters can also be written by hand: `at` (a place's id, such as `cathedral`), `cam` (x, y, height, compass heading, pitch) with `walk=1` to stand there,
-`hour`, `season`, `weather` (`fair`, `overcast`, `rain`, `snow` or `now`), `live=1`, `speed`, `paused=1`, `ui=0`, and `detail` (`low` or `high`).
+`hour`, `season`, `weather` (`fair`, `overcast`, `rain`, `snow` or `now`), `live=1`, `speed`, `paused=1`, `ui=0`, and `detail` (`low` or `high`). `plain` draws the road edges from the ground pictures alone, without the sharper ones near the camera.
 
 ### `bergen/` — Bergen and Alver from open survey data, to walk and fly through
 
@@ -2766,3 +2766,4 @@ The address bar always describes the view, and these parameters can also be writ
 | `speed` | 0.5, 1, 2, 4 or 8 times the normal walking and flying speed; on a bus trip or a boat at Flatøy, that many times its real speed |
 | `paused`, `t` | `paused=1` stops the city; `t` sets its clock, in seconds |
 | `ui`, `detail` | `ui=0` hides the controls; `detail` is `low` or `high`, the lowest or highest of four levels, instead of the automatic choice |
+| `plain` | draws the road edges from the ground pictures alone, without the sharper ones near the camera |
