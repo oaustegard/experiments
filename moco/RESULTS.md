@@ -2,7 +2,7 @@
 
 This is a web page that shows southern Montgomery County, Maryland, and Northwest Washington, D.C., in 3D, to walk, fly or cycle through: <https://austegard.com/fun-and-games/moco/>.
 It covers 1,059 km² from the Lincoln Memorial and Silver Spring west to Poolesville and White's Ferry and north to Sugarloaf Mountain. W, A, S and D move, E and Q go up and down, dragging looks around, F
-switches between walking and flying, and G starts a bike ride from the current spot. The Ride menu takes a GPX, TCX or JSON file, such as a route exported from Strava, and rides along it. The file stays in the browser. The page needs a browser with WebGL 2.
+switches between walking and flying, and G starts a bike ride from the current spot. The Map button finds an address or a place and takes you there. The Ride menu takes a GPX, TCX or JSON file, such as a route exported from Strava, and rides along it. The file stays in the browser. The page needs a browser with WebGL 2.
 
 Oskar Austegard asked for it on 2026-12-22 as the ground for an indoor cycling simulator on a laptop, where a smart trainer and handlebar buttons drive the bike. Neither is supported yet; the keyboard and a touch stick are. He asked for blocks of at most a square kilometre or a
 square mile, and for a way to add rides at any time, with his own saved Strava routes loaded the same way as anyone's.
@@ -50,6 +50,9 @@ puts a railway deck above it. A road below a motorway bridge keeps its own level
 8. **Landmarks** (Round 3, `js/landmarks.js` in the page). Nine buildings are modelled by hand: the Capitol, the White House, the Washington Monument, the Lincoln Memorial, the Kennedy Center, the National Cathedral, the Basilica of the National Shrine, the Washington D.C. Temple and the tower of the naval hospital in Bethesda.
    Seven follow the outlines and heights in the laser survey, except the height of the Washington Monument, which the pipeline cuts off at 120 m. The survey leaves out the Capitol and the White House. Those two have the right outline and position from the map, but their heights and details are approximate: they were written from memory of commonly quoted dimensions and not checked against drawings. The page used to show the Capitol as a plain block 88 m tall.
 
+9. **Finding a place** (Round 4, `pipeline/find.py`, `results/find.json`). The page's map searches 304,177 house addresses <!-- @evidence[[results/find.json#addresses]] -->, 24,534 named places <!-- @evidence[[results/find.json#places]] -->, and the streets and their crossings. The list is 1.1 MB and the search runs in the browser, in about 10 ms on a desktop processor. Of 1,500 addresses spread over the list, typed out in full, all 1,500 came up as the first answer.
+   A web service would have been simpler, but OpenStreetMap's own search, Nominatim, found 18 of 23 addresses drawn from Maryland's property records and none of the three in Kensington. For seven public addresses that both have, the points lay between 1 and 151 m apart; the wide gaps are at large sites such as a school, where one point stands for the whole property.
+
 ## Method
 
 **Ground.** 1 m elevation from the USGS 3D Elevation Program, three collections of 2021 to 2025, with Washington's own terrain model of 2024 in the gaps. Roads get one smooth height profile each, which the ground, the
@@ -88,3 +91,8 @@ Oskar asked for rides that begin on the bike, a map of the whole route before th
 ### Round 3, 2026-12-23: houses from records, and landmarks
 
 Oskar asked how to make a neighbourhood recognisable, and then for a trial in Parkwood, on the border of Bethesda and Kensington, with property records and an aerial photo. He also asked for landmarks that are easier to recognise. A first attempt took the driveways from the aerial photo alone. It failed because the photo was taken in March, when dry grass has the colour of concrete, so the county's maps of paved surfaces took its place. To check that the new houses and driveways did not disturb the rides, the three routes of finding 2 were ridden again in simulation. Each was on a mapped road or path for at least 99.7% of the distance.
+
+### Round 4, 2026-12-26: a map to find a place, and a stick for the right thumb
+
+Oskar found it too hard to fly to a specific spot, and asked for a map lookup and for steering with the right thumb as on the Bergen page. The map draws the streets of `streets.bin.gz` over the satellite picture, with house numbers when it is close. Addresses come from the National Address Database and named places from Overture Maps, both by `pipeline/find.py`. Offices, practices and home businesses are left out of the places. The touch stick moved to the right, with a switch for the left thumb, and the ride's small map moved to the left on a phone held sideways so that the stick does not cover it.
+Checked in headless Chromium at desktop size and with an emulated iPhone 15, upright and sideways: search, tap, pinch, keyboard, a failed download, and going to a place from the air, on foot and by bike. Not tried on a real phone.

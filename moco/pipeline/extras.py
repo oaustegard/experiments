@@ -128,7 +128,7 @@ def streets():
 def index():
     """What the page loads first: every packed block with the hash that is part of its file name, and the names of places."""
     have = {p.name.split(".")[0]: hash8(p) for p in sorted(PACK.glob("*_*.bin.gz"))}; U = shapely.prepared.prep(shapely.union_all([box(i * C, j * C, i * C + C, j * C + C) for i, j in (map(int, h.split("_")) for h in have)]).buffer(400)); names = [q for q in json.loads((WORK / "places.json").read_text()) if U.contains(Point(q[1], q[2]))]
-    tag = hashlib.sha256(b"".join(hash8(OUT / n).encode() for n in ("wide.bin.gz", "sat.webp", "homes.bin.gz", "roads.bin.gz", "streets.bin.gz"))).hexdigest()[:8]; (OUT / "index.json").write_text(json.dumps(dict(tag=tag, base=PUBLIC + STORE + "/", cells=have, places=names), ensure_ascii=False, separators=(",", ":"))); print(len(have), "blocks", len(names), "names", (OUT / "index.json").stat().st_size, "bytes; total MB", round(sum(p.stat().st_size for p in PACK.glob("*_*.bin.gz")) / 1e6, 1), "tag", tag)
+    tag = hashlib.sha256(b"".join(hash8(OUT / n).encode() for n in ("wide.bin.gz", "sat.webp", "homes.bin.gz", "roads.bin.gz", "streets.bin.gz"))).hexdigest()[:8]; (OUT / "index.json").write_text(json.dumps(dict(tag=tag, base=PUBLIC + STORE + "/", cells=have, places=names, find=hash8(OUT / "find.bin.gz") if (OUT / "find.bin.gz").exists() else ""), ensure_ascii=False, separators=(",", ":"))); print(len(have), "blocks", len(names), "names", (OUT / "index.json").stat().st_size, "bytes; total MB", round(sum(p.stat().st_size for p in PACK.glob("*_*.bin.gz")) / 1e6, 1), "tag", tag)
 def hash8(p): return hashlib.sha256(p.read_bytes()).hexdigest()[:8]
 def report():
     """The counts quoted in RESULTS.md, read from the files the page loads and from the built blocks."""
