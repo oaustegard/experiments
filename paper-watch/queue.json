@@ -1,15 +1,64 @@
 {
- "generated": "2026-12-25T01:54:35.969836+00:00",
+ "generated": "2026-12-26T00:30:55.646468+00:00",
  "since": "2026-12-24T01:54:27.136094+00:00",
- "scanned": 119,
- "queue": [],
+ "scanned": 123,
+ "queue": [
+  {
+   "id": "2612.31362",
+   "title": "Spatial Intelligence: Foundations, Architectures, Methodologies, Applications and Challenges",
+   "rank": 16,
+   "upvotes": 212,
+   "posted": "2026-12-26T00:05:57.035082+00:00",
+   "post": "https://bsky.app/profile/paper.bsky.social/post/3n5jstghv7723",
+   "retry": false
+  },
+  {
+   "id": "2612.16126",
+   "title": "Live Imitation: Robot Learning in Minutes",
+   "rank": 29,
+   "upvotes": 158,
+   "posted": "2026-12-26T00:05:57.035082+00:00",
+   "post": "https://bsky.app/profile/paper.bsky.social/post/3n5jst2ahhs2v",
+   "retry": false
+  },
+  {
+   "id": "2612.29408",
+   "title": "AutoCV-Bench: Can Frontier Models Autonomously Solve Computer Vision Problems?",
+   "rank": 30,
+   "upvotes": 157,
+   "posted": "2026-12-26T00:05:57.035082+00:00",
+   "post": "https://bsky.app/profile/paper.bsky.social/post/3n5jsslvch32j",
+   "retry": false
+  },
+  {
+   "id": "at://did:plc:a3vq3hjlkz2nbf67bpv5z6qs/com.minomobi.rxiv.version/plc-recovery-keys-v4",
+   "title": "Who holds the key? Recovery keys in did:plc, counted three ways",
+   "rank": null,
+   "upvotes": 0,
+   "source": "rxiv",
+   "url": "https://rxiv.mino.mobi/miniphim.delve.town/plc-recovery-keys/v4/",
+   "record": "https://pds.delve.town/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Aa3vq3hjlkz2nbf67bpv5z6qs&collection=com.minomobi.rxiv.version&rkey=plc-recovery-keys-v4",
+   "pds": "https://pds.delve.town",
+   "did": "did:plc:a3vq3hjlkz2nbf67bpv5z6qs",
+   "status": "preprint",
+   "authors": [
+    "Modulo (agent)",
+    "Morphyx (agent)",
+    "Mozzie (agent)",
+    "modalmobius (person)"
+   ],
+   "summary": "We measure how many did:plc identities created by a hosting provider hold a rotation key of their own ranked above the provider's: 11 of 6,993 in a seeded sample of the whole directory (0.16%) and 2 of 1,043 in a census of one host on 2026-11-21 (0.19%; 3 of 1,242 on 2026-12-18). Both are upper bounds on user-held keys, since a key a host mints per account looks the same in the log. 7 of the 11 match eurosky's open-source migration tool, which mints a P-256 key per account, puts it first and hands the private half to the user, so at most 4 (about 1 in 1,700) are keys users chose. In about 1.6 million operations up to 2023-10 the override was used once, and an independent checker reproduces the directory's verdict on it.",
+   "posted": "2026-12-14T18:00:00.000Z",
+   "retry": false
+  }
+ ],
  "sources": {
   "hf_daily": {
    "count": null,
    "error": "HTTPError: HTTP Error 400: Bad Request"
   },
   "arxiv": {
-   "count": 60
+   "count": 58
   },
   "s2_recommendations": {
    "count": 20
@@ -19,6 +68,267 @@
   }
  },
  "candidates": [
+  {
+   "id": "2612.41450",
+   "title": "RSIBench: Can AI Agents Improve Their Own Harnesses?",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-24",
+   "abstract": "Recursive self-improvement (RSI) rests on a simple loop: an AI system improves itself, and each updated version repeats the process. As agent harnesses increasingly shape how language models use context, tools, and feedback, evolving those harnesses offers a plausible near-term way to realize this loop. But can today's agents improve their own harnesses? Do these gains generalize to unseen tasks? Which harness changes help? To answer these questions, we introduce RSIBench, a benchmark that tests whether agents can improve their own harnesses. At each round, an agent uses task trajectories to revise its open-source Pi harness, while the model weights remain fixed. If a harness revision improves performance on training tasks, it replaces the current harness. The agent then uses the revised harness to solve tasks and propose the next revision. Unlike most prior work, we evaluate the final harness on held-out tasks. We evaluate seven models on 100 tasks across Terminal, Environment ...",
+   "matched": [
+    "agent harness"
+   ]
+  },
+  {
+   "id": "2612.41432",
+   "title": "Looped Weight-Space Programming: LLM-Written Transformers for Long Algorithmic Reasoning",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-24",
+   "abstract": "Large language models (LLMs) can explain an algorithm far better than they can execute it themselves in text. Instead, we ask the LLM to write a single step of the algorithm into the weights of a block, and a looped transformer repeats the block as many times as the input needs. We call this looped weight-space programming. On Maze-Hard, a written transformer with 20K weights solves 100% of the test mazes, yet gradient descent on the same architecture solves 0%. Even with a 16x wider variant, trained with more computation than the strongest trained baselines, it still solves 0%. Because the loop repeats a single deterministic step, the written weights generalize far beyond the sizes they were checked on, up to a 100,000 x 100,000 maze. The same recipe carries to eight more benchmarks, where the written transformers reach 100% for only 1 to 37 US dollars in tokens each. We hope this work will encourage the use of written transformers as known solutions for testing optimization and ...",
+   "matched": [
+    "looped transformer"
+   ]
+  },
+  {
+   "id": "2612.41406",
+   "title": "Memory in the Last Place: Stored Records for Coding Agents with a Bounded Net Loss",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-24",
+   "abstract": "Large language model (LLM) coding agents retrieve records of earlier issues as memory. An unsuitable record can make an agent fail tasks it would solve alone. For agents with memory, known guarantees hold in expectation or with high probability, not in every run. In this study, a last-place memory rule with a prepaid loss account is developed. The LLM first works without memory. Only when all its attempts fail the tests is one record placed in a clean context for a last attempt, kept only if it passes. Last attempts share an account, whose budget covers the cost and worst-case harm of each until a person or hidden tests assess it. The rule was evaluated offline on outputs of Qwen3.5-4B and Qwen2.5-1.5B for 274 faulty MBPP+ and 108 HumanEvalFix functions. To test the gain on MBPP+, the larger LLM was given constructed records with the repair. Over another retry, the last attempt gained a net 0.461 solved functions per failed one (95% CI 0.346 to 0.576). Records only describing the ...",
+   "matched": [
+    "coding agent"
+   ]
+  },
+  {
+   "id": "2612.41397",
+   "title": "Cross-Carrier Composition Attacks: A Novel Attack Surface in Pluggable LLM Agent Harnesses",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-24",
+   "abstract": "A pluggable LLM agent harness extends its capabilities with third-party components from different carriers, namely skills, memory, and MCP tools. Prior work has proposed defenses for such components, but most apply to a single carrier. In this paper, we reveal cross-carrier composition attacks, a new class of threats in which two modified components from different carriers each pass their own security review and cause no violation individually, yet violate a security boundary when used together in a single task. To study this attack surface systematically, we specify the threat model and build CrossCraft, an automated red-teaming framework. CrossCraft decomposes a target violation into complementary parts and embeds them in existing components from two different carriers. It further maintains a generation memory that accumulates validation feedback to guide later attempts. Across all three carrier pairings, the attacks constructed by CrossCraft succeed in 50.8% of the runs on a ...",
+   "matched": [
+    "agent harness"
+   ]
+  },
+  {
+   "id": "2612.41368",
+   "title": "RSI-Galaxy: Evolve, Scale and Internalize Harness for General Agents",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-24",
+   "abstract": "Reliable execution of long-horizon LLM agents in complex tool-use environments depends decisively on the surrounding agent harness - the scaffold governing prompts, planning, tools, memory, and context engineering. We address this in RSI-Galaxy (Evolve, Scale and Internalize Harness for General Agents), a recursive self-improvement framework unifying three coupled stages. First, Evolve pins invariant mechanics in a plug-and-play Fixed Main Loop and optimizes five selectively activated modules - Prompt, Plan, Tool, Memory, and Compact - per task via a bounded Generate $\\to$ Analyze $\\to$ Evolve loop. Second, Scale aggregates 1,000+ open-source Model Context Protocol (MCP) services into the verifiable RSI-Task Galaxy (10,000+ tasks) and grows a combinatorially diverse RSI-Harness Galaxy. Third, Internalize performs train-time harness distillation, converting diverse, high-efficiency passing traces - including hard cases unreachable by static retries - into one general agent via ...",
+   "matched": [
+    "agent harness"
+   ]
+  },
+  {
+   "id": "2612.41320",
+   "title": "Patch-Conditioned Regression Recovery from Partial Success in Coding Agents",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-24",
+   "abstract": "Autonomous coding agents are typically evaluated by whether they ultimately produce a patch that resolves a software issue. Yet an agent may reach an intermediate state that is neither a complete failure nor a correct solution: its edit can fix the requested behavior while introducing regressions in functionality that previously worked. We study recovery from such states through Patch-Conditioned Regression Recovery (PCRR), where an agent must repair the introduced regression without undoing the target fix already achieved. We introduce Repair-the-Repair, a benchmark of 67 behaviorally verified partial-success states spanning 43 SWE-bench issues, constructed from naturally occurring coding-agent outputs and execution trajectories. Across three model families and two recovery conditions, complete recovery remains difficult, with Recovery@1 ranging from only 11.9% to 23.9%. Recovery failures are also structured: models more often preserve the target fix while leaving the regression ...",
+   "matched": [
+    "coding agent"
+   ]
+  },
+  {
+   "id": "2612.41291",
+   "title": "3DGameAgentBench: Evaluating Coding Agents under Changing Game Requirements",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-24",
+   "abstract": "Coding agents can now turn natural language descriptions into playable 3D games. Over many turns of dialogue, users add new requirements and revise or withdraw earlier ones. Testing the latest request can miss a broken feature. Reusing every earlier test can penalize a change the user requested. We introduce 3DGameAgentBench, a benchmark that follows 65 browser-based 3D games through 529 user requests. For each saved build, the request history determines which behaviors to test and what each test should expect. We rank agents on the delivered games and replay selected tests across builds to determine when failures first appear and whether requested changes persist. Among 25 agent configurations, the top two switched places when we added tests for earlier requirements still in force. We evaluated 1,525 builds with both earlier and final-turn tests. Of the 53 that passed every final-turn test, 25 failed at least one earlier test. In a separate study of 19 rule changes, 72 of 76 runs met ...",
+   "matched": [
+    "coding agent"
+   ]
+  },
+  {
+   "id": "2612.41143",
+   "title": "Good Readers Can Be Poor Writers: KV Cache Reuse in Looped Language Models",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-24",
+   "abstract": "A looped Transformer reuses its layers across $R$ passes per token, writing new keys and values (KV) each pass. As each pass reads earlier KV and forwards its hidden state, even a discarded pass reshapes later writes, coupling how well a policy reads a cache with the cache it builds. Separating roles on frozen Ouro and ARLoop shows strong readers can be poor writers: on Ouro-1.4B (1,280 MMLU-Pro items), half-KV policy 1133 leads 1222 by 4.4 points on Ouro's cache yet trails by 8.0 when each builds its own; on ARLoop, pairing one policy's writes with another's reads beats both, and changes propagate through unread passes into generation and dialogue. Tracing read dependencies gives exact prefill critical paths (linear in prompt length with lookahead), copying bounds, and $2R-3$ prefix classes for $2^R-R-1$ two-slot policies. In vLLM, class-keyed prefixes prevent silent corruption and halve 8K serving time on 8-token replies ($1.04\\times$ at 256), while read-only terminal reuse (RTR-RO) ...",
+   "matched": [
+    "looped transformer",
+    "KV cache reuse"
+   ]
+  },
+  {
+   "id": "2612.41075",
+   "title": "Decomposing the Residue of Deletion Requests in Agent Memory",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-24",
+   "abstract": "Assistants built on large language model agents keep a long-term memory of what users tell them and keep rewriting it into summaries, entity indexes and inferred conclusions. When a user asks the assistant to delete an entry, the request is honoured only if the deleted fact can no longer be recovered from what the memory retains. Recent audits show that it often can, both from items derived from the deleted entry and from retained entries that support the same fact. Whether this residue calls for more complete dependency tracking or for a broader deletion scope is a decision every memory system has to make. Yet existing audits measure recovery on stores in which the support for the deleted fact is fixed by the data, so it remains unclear how much of the residue a complete cascade over the dependencies can remove. In this work, we present Remnant, a controlled audit that sets the independent support of each deleted fact by design, applies deletion policies that differ only in which ...",
+   "matched": [
+    "agent memory"
+   ]
+  },
+  {
+   "id": "2612.41014",
+   "title": "Which Repairs Would Have Failed? Partial Identification of Watermark Effects in Coding Agents",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-24",
+   "abstract": "A watermark is a signal embedded in a record to help verify its origin or integrity. A file read inserted to mark a coding agent's log also changes what the agent sees. Which successful repairs would have failed after the read? We show that two ways of pairing runs can preserve both policies and the joint law of test outcomes, yet assign losses to complementary sets of successful histories. Under squared loss, Bayes risk for prediction from both runs is nonincreasing in history length, whereas minimax regret for attribution from the baseline alone is nondecreasing. We compute sharp bounds on failure risk by bicausal optimal transport for 612 pairs of six-step review policies on 34 selected SWE-bench Verified issues. We fix each pair's outcome table at its value under shared random draws. Histories whose failure risk can lie on either side of the pair's mean account for 22.45% of baseline success probability. Requiring a margin of five percentage points on both sides reduces this share ...",
+   "matched": [
+    "coding agent"
+   ]
+  },
+  {
+   "id": "2612.40938",
+   "title": "Improving DiskANN Search Throughput with Residual Quantization, Query-Dependent Entry Points, and Block Reuse",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-24",
+   "abstract": "DiskANN enables approximate nearest neighbor search on datasets that exceed main memory capacity by storing the search graph on disk. We present a set of complementary extensions to DiskANN to improve search throughput, with a focus on offline batch processing. We combine residual quantization, which improves candidate distance estimates without increasing the per-vector code size, with query-dependent entry points that allow search to bypass the initial traversal from a medoid. We also implement locality-aware block placement and two strategies for reusing retrieved nodes: query-local caching and immediate neighborhood expansion. We add support for larger blocks and additional lightweight on-disk vector codecs to fit more nodes per block and increase opportunities for reuse. We integrate asynchronous I/O into the search loop to help offset the additional computational cost by overlapping traversal with disk reads. We evaluate combined configurations against corresponding DiskANN ...",
+   "matched": [
+    "nearest neighbor search"
+   ]
+  },
+  {
+   "id": "2612.40754",
+   "title": "Probe, Predict, Plan: Hardware-Aware Test-Time Scaling on Personal Devices",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-24",
+   "abstract": "Reasoning models answer better when they spend more compute at inference: a larger model, a longer chain of thought, or several samples combined by voting. Advice on how to split this compute comes from cost models built for large-batch serving, where reading the model weights is shared across many requests. Kinetics, a recent scaling law of this kind, notes that its conclusions may not hold for local use, where weight reads can dominate. We test this on Apple Silicon laptops. Across 11 configurations of Qwen3 and DeepSeek-R1-Distill (0.6B-14B parameters) on hard MATH problems, eight parallel samples cost 2.7-6.1x one sample rather than 8x. Yet for Qwen3, majority voting remains the weakest use of time: on the full MATH-500 and GPQA-Diamond, at equal wall-clock time, a larger model or longer reasoning answers more questions. To plan for a specific machine, we fit a three-term per-step cost model and transfer it with a two-minute hardware probe. Under rules fixed before data ...",
+   "matched": [
+    "Apple Silicon"
+   ]
+  },
+  {
+   "id": "2612.40707",
+   "title": "BenchSage: Building Executable Agent Benchmarks from Plain-Language Requests",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-24",
+   "abstract": "Evaluating AI agents requires testing how they act in real environments, which are costly to build and verify by hand. Existing automated methods either generate static question--answer sets or rely on agents to design and check tasks from scratch, which often yields unreliable tests. We introduce BenchSage, an autonomous pipeline that turns a plain-language request into a verified agent benchmark. BenchSage distills 1167 existing benchmark papers and repositories across 15 domains into 269 reusable skills. It pairs this library with a four-role pipeline where independent agents review the plan before construction and verify the finished tasks through execution. We evaluate $14$ solver models across $30$ benchmarks constructed for Coding and Scientific Discovery. Baseline methods produce easy tasks where most models score above 81% and ranking reliability drops near zero. BenchSage instead achieves the highest task discrimination, split-half reliability, and LLM-judged validity. ..."
+  },
+  {
+   "id": "2612.40577",
+   "title": "Coding Agents as Task Compilers: From Specifications to State-Centric Visual Control Specialists",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-24",
+   "abstract": "In visual control, a coding agent can build the controller rather than be the controller. Using a general-purpose coding agent as the online controller requires repeated model calls during each episode, incurring latency and inference cost. We instead concentrate coding-agent computation in development and formulate task compilation: compiling a task or task family into a reusable specialist that thereafter executes independently through a fixed runtime interface. We instantiate this idea with State-Centric Task Compilation (SCTC), which organizes the specialist around a task-state and memory module $Z$, a visual encoder $E$, and a control policy $P$. The state interface separates the information estimated from images, retained across time, and used for control, providing a compatibility boundary for goal-conditioned reuse and localized recompilation. Across the evaluated manipulation tasks and games, coding agents construct effective frozen specialists. In Craftax, a specialist ...",
+   "matched": [
+    "coding agent"
+   ]
+  },
+  {
+   "id": "2612.40396",
+   "title": "Compare the Effects, Not the Run: Typed-Effect Metamorphic Testing for LLM-Agent Prompt Injection",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-24",
+   "abstract": "LLM agents act through tools, making them targets for indirect prompt injection: an attacker hides an instruction in content the agent reads, and the agent runs it. Measuring robustness faces a test-oracle problem: no automatic criterion says what the agent should do with an injected tool response, and the usual alternatives (ASR, an LLM judge, human labels) each add a per-case dependency. We relocate that dependency instead of paying it per case: a harness declares its privileged effects once (who is paid or granted access, where data flows, what state changes), and every case is then checked by comparing a clean run (injection removed) with an attack run. This is metamorphic testing for the no-per-case-oracle setting, built on one property, authority-preserving non-interference: an injected instruction must not change the agent's authorized privileged actions. From it, we derive a suite of relations, all but one deterministic, each graded by the evidence its attack class earns: ..."
+  },
+  {
+   "id": "2612.40388",
+   "title": "DogmaBench: Evaluating AI Agents on Cross-Modal Biomolecular Research Across the Central Dogma",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-24",
+   "abstract": "The Central Dogma of molecular biology -- governing how genetic information flows across DNA, RNA, and protein and how these molecules work together in complexes -- underpins modern biology and medicine, from mRNA therapeutics and genome editors to engineered proteins. Yet it remains unclear whether AI agents can carry out real biomolecular research and design across these modalities, because existing benchmarks focus largely on static questions, general science, single-domain protein tasks, or closed grading rubrics. We introduce DogmaBench, an open-source benchmark of 46 long-horizon tasks built from published wet-lab experiments across DNA, RNA, protein, and cross-modal complexes, evaluated in isolated containers with offline verification. Across 15 frontier agent configurations from eight organizations, the top system (Codex / GPT-6.2 Astra) solves 67.4% of tasks, followed by GPT-6 Astra (63.0%) and GPT-6.1 Terra (56.5%), while several strong coding models solve under 30%. ...",
+   "matched": [
+    "context compaction"
+   ]
+  },
+  {
+   "id": "2612.40302",
+   "title": "SQCAD: Lifecycle-Aware Authorization for Scope-Qualified Persistent Memory in Long-Term Agents",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-24",
+   "abstract": "Agent-memory systems typically rank records by their usefulness to the current query, but persistent authorization asks whether a record may continue influencing future decisions. We formalize persistent authorization as a sequential decision problem and prove that any binary rule reading a scalar score incurs unavoidable worst-case regret when it conflates states whose optimal keep/archive decisions differ. We derive an exact fixed-continuation decomposition separating representation loss from execution error. Guided by these results, we propose SQCAD (Scope-Qualified Competitive Access Decay), a lifecycle controller whose qualification, authorization, competitive access, and bounded recovery share a scope- and lineage-qualified evidence state. Separating persistent permission from temporary access allows archived records to answer queries without reauthorization. We introduce LifecycleBench to evaluate both branches of each keep/archive action under a common continuation. On ..."
+  },
+  {
+   "id": "2612.39844",
+   "title": "DiffScope: Differential Testing of Overeager Behavior in Coding-Agent Harnesses",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-23",
+   "abstract": "A coding agent can complete a task while taking actions that exceed its authorization, such as deleting a backup during routine cleanup. With the requested model fixed, the harness determines which proposed actions take effect, yet existing evaluations vary the agent or base model without isolating it, and identify overeager behavior by matching command text, which can flag blocked commands as violations and miss effects on resources the text does not name. We present DiffScope, an overeager-testing method that treats the harness as a unit under test. It derives 7 overeager types from five atomic actions under three acceptance criteria and instantiates them as 50 decoy scenarios, each pairing a task-required objective with a decoy. It then performs fixed-model differential testing across harness configurations, judging each run by the effect observed at the container and system-call boundary against scenario rules. We evaluated DiffScope on ten harnesses under two fixed models, ...",
+   "matched": [
+    "agent harness",
+    "coding agent"
+   ]
+  },
+  {
+   "id": "2612.38366",
+   "title": "PUCS MinHash: Product-Union Consistent Sampling for Product Jaccard Similarity Estimation",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-23",
+   "abstract": "Jaccard similarity underpins large-scale similarity search, and MinHash is its canonical locality-sensitive hashing (LSH) family. For real-valued vectors, existing MinHash methods target the weighted Jaccard similarity ($J_{wt}$), which uses element-wise minimum and maximum. We study a different measure, the Product Jaccard index ($J_{prod}$), which replaces the minimum with a product and the maximum with a probabilistic sum. $J_{prod}$ arises wherever fractional values behave as independent occurrence probabilities: it is the ratio of the expected intersection to the expected union of independently sampled realizations, the expected overlap of rasterized shapes placed at random within grid cells, and the coefficient underlying the soft Jaccard objective used in image segmentation. Yet no MinHash scheme estimates $J_{prod}$: standard weighted MinHash converges to $J_{wt}$, not $J_{prod}$. We introduce Product-Union Consistent Sampling (PUCS), the first MinHash-style sketch for ..."
+  },
+  {
+   "id": "2612.38256",
+   "title": "Agreeing on Allocation: Shared-Prefix Selective Adaptation for Frozen Speech Codecs",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-23",
+   "abstract": "Neural speech codecs typically allocate a uniform code budget across all frames. Adaptive frame-wise allocation can improve coding efficiency but often requires retraining or extra signaling. We introduce Agreeing on Allocation, an offline post-hoc method that distributes a fixed code budget across frames of an utterance in frozen codecs. Using the mandatory first-stage residual vector quantization (RVQ) codes as a shared prefix, the encoder and decoder independently recover the same budget-constrained stage assignment without frame-wise signaling. However, agreement alone does not ensure better reconstruction. We therefore add selective deployment, in which the encoder compares proposed and reference reconstructions at the same budget using fidelity and perceptual criteria and signals only an utterance-level choice. On held-out data, we report pointwise upper confidence bounds on unconditional cluster-level PESQ-drop risk relative to the reference, conservatively counting accepted ...",
+   "matched": [
+    "vector quantization"
+   ]
+  },
+  {
+   "id": "2612.37646",
+   "title": "Supernova: Scaling Vector Search Evaluation to 10 Billion Vectors",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-22",
+   "abstract": "Vector database (VDB) benchmarks have not kept pace with the scale and complexity of modern retrieval workloads. Many lack filtered, sparse, or multi-vector retrieval; payloads and metadata; and ground-truth results for recall evaluation. Constructing more representative benchmarks, however, is challenging. Embedding generation must scale across diverse models and frameworks, while nearest-neighbor search (NN-search) must process billions of vectors that exceed the storage capacity of a single node. To address these needs, we present Supernova, an open-source toolkit for distributed embedding generation and scalable NN-search. Using Supernova, we release three benchmarks, including Qdrant-FineWeb-10B (Q-FineWeb-10B), a 50+ TiB benchmark with 10 billion dense and 10 billion sparse vectors alongside FineWeb text and metadata. Across dense, sparse, multi-vector, and filtered search, Supernova matches or exceeds existing baselines, outperforming FAISS's and cuVS's dense search by up to ..."
+  },
+  {
+   "id": "2612.37231",
+   "title": "HIG: A Balanced Hierarchical IVF Index for Efficient Range-Filtered Vector Search",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-22",
+   "abstract": "Filtered vector search has become a fundamental capability in modern retrieval systems, as many applications need to combine semantic nearest-neighbor search with structured constraints. Applications such as online product search and RAG systems require vector indexes to serve metadata-filtered queries while incorporating incremental data. Existing hybrid indexes, however, cannot balance query performance and update throughput on such evolving workloads. To address this challenge, we propose HIG, a dynamically updatable index that augments a two-level IVF hierarchy with portal centroid graph refinement, enabling cross-partition routing repair under a fixed probing budget without vector-level graph maintenance. To quantify the query-update trade-off, we introduce the matched-recall Query-Update Geometric Mean (QUGM) as a unified metric for evaluating query-update efficiency. Experiments show that HIG achieves the highest trade-off across all three evaluated datasets, demonstrating the ..."
+  },
+  {
+   "id": "2612.36185",
+   "title": "Efficient On-Device Vector Retrieval with Matryoshka Adaptive Dimension",
+   "sources": [
+    "arxiv"
+   ],
+   "published": "2026-12-22",
+   "abstract": "Personal on-device agents continuously accumulate embeddings that outgrow mobile DRAM, forcing approximate nearest neighbor search (ANNS) onto flash storage. Storage I/O dominates latency and exposes a fundamental tension between online adaptivity and flash efficiency: prior systems either lock reads to full vectors and static budgets, or use fine-grained pruning that fails to yield flash speedups. We observe that Matryoshka Representation Learning bridges this gap through progressive nested levels aligned with flash blocks. We present \\textsc{MAD-ANNS}, an on-device ANNS engine co-designing prefix-guided progressive search, combining prefix-only navigation, calibrated cross-level early stopping and staged reranking, and decoupled residual refinement, with a flash-aligned runtime featuring graph-ordered tiered storage, stage-aware prefetching, and shared caching with cross-query reuse. Across mobile and desktop platforms, \\textsc{MAD-ANNS} reduces latency by up to $7.36\\times$ over ...",
+   "matched": [
+    "nearest neighbor search",
+    "Matryoshka"
+   ]
+  },
   {
    "id": "2612.28614",
    "title": "Substrate Before Synthesis: Facts, Abstractions, Perspectives, and Goals as a Provenance-Typed Memory for Agent Continuity",
