@@ -4,7 +4,7 @@ This is a web page that shows southern Montgomery County, Maryland, and Northwes
 It covers 1,059 km² from the Lincoln Memorial and Silver Spring west to Poolesville and White's Ferry and north to Sugarloaf Mountain. W, A, S and D move, E and Q go up and down, dragging looks around, F
 switches between walking and flying, and G starts a bike ride from the current spot. The Map button, or M, opens a map that finds an address or a place and takes you there. The Ride menu takes a GPX, TCX or JSON file, such as a route exported from Strava, and rides along it. The file stays in the browser. The page needs a browser with WebGL 2.
 
-Oskar Austegard asked for it on 2026-12-22 as the scenery for an indoor cycling simulator on a laptop, where a smart trainer and handlebar buttons drive the bike. Neither is supported yet; the keyboard and a touch stick are. He asked for blocks of at most a square kilometre or a
+Oskar Austegard asked for it on 2026-12-22 as the scenery for an indoor cycling simulator on a laptop, where a smart trainer and handlebar buttons drive the bike. Neither is supported yet; the keyboard and a touch stick are. He asked for the area to be cut into blocks, squares that load separately, of at most a square kilometre or a
 square mile, and for a way to add rides at any time, with his own saved Strava routes loaded the same way as anyone's.
 
 ## Answer
@@ -21,7 +21,7 @@ estimates those roofs from the lower heights measured inside each outline. Readi
 
 The round after each heading is the entry in the log below that describes the work.
 
-1. **Size** (Round 1, `results/build.json`). The page has 356,364 buildings, 5,588,268 trees, 1,846 bridge decks and 92,184 street lamps. <!-- @evidence[[results/build.json#buildings]] --> The largest block is 1,234 kB, on the east side of Dupont Circle. The roofs without a survey height are plain shapes at the height on the map.
+1. **Size** (Round 1, `results/build.json`). The page has 356,364 buildings, 5,588,268 trees, 1,846 bridge decks and 92,184 street lamps. <!-- @evidence[[results/build.json#buildings]] --> The largest block is 1,234 kB, on the east side of Dupont Circle. The roofs without a survey height are plain shapes at the height that Overture Maps gives.
 
 2. **Rides** (Round 2, `results/rides.json`). A simulated rider at 220 W (the page starts at 200 W) followed three of Oskar's Strava routes from start to finish, named here as he names them. No point of any route lay outside the blocks. <!-- @evidence[[results/rides.json#rides]] -->
 
@@ -38,9 +38,9 @@ The round after each heading is the entry in the log below that describes the wo
 4. **Bridges** (Rounds 1 and 2, `pipeline/grade.py`). The federal ground survey counts some railway bridges as ground. Taken as it is, it makes Beach Drive climb 15 m where the road passes under the railway. `pipeline/grade.py` finds such rises, keeps the road level and
 puts a railway deck above it. A road below a motorway bridge keeps its own level too.
 
-   The map can also draw a bridge shorter than it is, and the road then dips down the embankment at both ends. `SHORT` in `pipeline/mapdata.py` lists such bridges with the missing metres. It has one so far, Grosvenor Lane over the I-270 spur, and the other bridges were not checked for this.
+   The map data can also draw a bridge shorter than it is, and the road then dips down the embankment at both ends. `SHORT` in `pipeline/mapdata.py` lists such bridges with the missing metres. It has one so far, Grosvenor Lane over the I-270 spur, and the other bridges were not checked for this.
 
-5. **House heights** (Round 1, `pipeline/roofs.py`). Trees over a house hide its roof from the laser, so `pipeline/roofs.py` estimates such roofs from the lower heights inside the outline. A house under 400 m² that comes out more than 12 m tall is probably wrong. In 22 blocks around Potomac, 1.6% of the houses do. Without the estimate it was 10.8%, in 25 blocks of the same area.
+5. **House heights** (Round 1, `pipeline/roofs.py`). Trees over a house hide its roof from the laser, so `pipeline/roofs.py` estimates such roofs from the lower heights inside the outline. A house under 400 m² that comes out more than 12 m tall is probably wrong. In 22 blocks around Potomac, 1.6% of the houses come out that tall. The estimate is there because the highest laser return alone gave 10.8%, measured on 25 blocks of the same area.
 
 6. **Walls and traffic** (Round 1, pictures of the page). Some tall buildings have streaked, uneven walls, because their roofs follow a noisy surface at the edges. Cars do not stop at red lights.
 
@@ -50,11 +50,11 @@ puts a railway deck above it. A road below a motorway bridge keeps its own level
    The records do not give the colour of bricks and boards, so wall, door and shutter colours are invented. Which side of a house the front door is on is worked out from the nearest street and front walk, not recorded. Of the chimneys, 878 were seen in the laser survey and 1,034 were placed by guess. No resident has yet said whether the streets are recognisable.
 
 8. **Landmarks** (Round 3, `js/landmarks.js` in the page). Nine buildings are modelled by hand: the Capitol, the White House, the Washington Monument, the Lincoln Memorial, the Kennedy Center, the National Cathedral, the Basilica of the National Shrine, the Washington D.C. Temple and the tower of the naval hospital in Bethesda.
-   Seven follow the outlines and heights in the laser survey, except that the Washington Monument's 169 m was entered by hand, because the pipeline cuts heights off at 120 m. The survey leaves out the Capitol and the White House. Those two have the right outline and position from the map, but their heights and details are approximate: they were written from memory of commonly quoted dimensions and not checked against drawings.
+   Seven follow the outlines and heights in the laser survey, except that the Washington Monument's 169 m was entered by hand, because the pipeline cuts heights off at 120 m. The survey leaves out the Capitol and the White House. Those two have the right outline and position from the map data, but their heights and details are approximate: they were written from memory of commonly quoted dimensions and not checked against drawings.
 
 9. **Finding a place** (Round 4, `pipeline/find.py`, `pipeline/find_check.mjs`). The page's map searches 304,177 addresses from the National Address Database <!-- @evidence[[results/find.json#addresses]] --> and 24,534 shops, schools, parks and other named places from Overture Maps <!-- @evidence[[results/find.json#places]] -->, as well as streets and intersections. The addresses and places take 1.1 MB. The search runs in the browser, in about 10 ms on a desktop processor.
-   To see how many real addresses it knows, two random samples were drawn from official lists and searched for by their full address. It found 1,599 of 1,599 houses from Maryland's property records <!-- @evidence[[results/find_check.json#maryland]] --> and 1,980 of 1,981 addresses from the District of Columbia's own list <!-- @evidence[[results/find_check.json#washington]] -->. A few are missing all the same, such as 241 Goodall Street in Gaithersburg. For a missing number the page offers the closest ones on that street. Misspelled street names are not corrected.
-   The list is part of the page because OpenStreetMap's public search service found only 18 of 23 addresses from Maryland's property records.
+   To see how many real addresses the search knows, two random samples were drawn from official lists and searched for by their full address. It found 1,599 of 1,599 houses from Maryland's property records <!-- @evidence[[results/find_check.json#maryland]] --> and 1,980 of 1,981 addresses from the District of Columbia's own list <!-- @evidence[[results/find_check.json#washington]] -->. An earlier sample of 1,869 Maryland houses turned up three that are missing, such as 241 Goodall Street in Gaithersburg. For a missing number the page offers the closest ones on that street. Misspelled street names are not corrected.
+   Fly here stops about 30 m from a house, on the street side, at the angle with the fewest trees and roofs in the way.
 
 ## Method
 
