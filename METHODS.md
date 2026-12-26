@@ -7264,6 +7264,9 @@ and two photographs.
   that crosses a building for part of its route, which still pictures can miss.
 - **When ground is raised to keep it above the sea, raise the lakes with it.** A minimum ground height keeps low quays
   clear of the water surface, but it covers any lake whose surface lies below that minimum.
+- **Merging road lines joins the two carriageways of a divided road into one line that turns back on itself.** GEOS `linemerge` joins any two lines that meet at a point where only two of them end, and where a
+  divided road becomes a two-way one, those two are the carriageway in and the carriageway out if the two-way road was merged apart from them. Simulated cars then make a U-turn there, and those on the two-way road vanish. Cut one-way lines where the heading turns
+  more than 100 degrees, and join lanes by direction of travel (2026-12-26, `js/routes.js` of the `bergen/` page, checked by `bergen/pipeline/check_routes.mjs`).
 
 ### Comparing vector codecs (pca-trellis-codec)
 
