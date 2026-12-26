@@ -7282,3 +7282,16 @@ and SAQ, by recall at equal bytes.
 - **Count the tables that the corpus shares, and state the corpus size next to the total.** 390 KB of tables is 4 bytes per vector at 100,000 vectors and about 80 at 5,000.
 - **Test an encoder by its error as well as by a round trip.** A round trip shows that the decoder reads what was written. It cannot show that the encoder chose well, so compare the error with plain rounding,
   including on short vectors and at many bits per axis.
+
+### Predicting what a listener hears (model-ear)
+
+- **Generate the sound as sample arrays shared by the page and the analysis.** Plain JavaScript run by both the browser and Node removes
+  any doubt about whether the analysed sound is the one played.
+- **To move an all-pass filter without colouring noise, use the normalised lattice.** Its steps are rotations, so white Gaussian noise
+  stays white however fast the coefficients change (checked over 400 seeds in `model-ear/check_white.js`).
+- **An autocorrelation pitch model has no lower limit of pitch of its own.** It follows a repeating click down to the longest lag it
+  searches, so a "rhythm becomes pitch" boundary read from it is the search setting.
+- **A virtual pitch survives a small leak.** With the second harmonic only partly filtered out, the model reported the fundamental for the
+  whole note. Check the level of every harmonic after a filter before claiming that one is gone.
+- **Test the score of a quiz by voting with the answer key.** A run that ignored the key passed every check while one matching answer was
+  scored as a disagreement, because the comparison was on display text.
