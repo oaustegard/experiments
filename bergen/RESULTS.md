@@ -198,6 +198,7 @@ the table.
 | `objects.py` | trees, parked cars and moored boats that stand out in the survey; at Flatøy it calls `woods.py`, which tells evergreen trees from leafy ones |
 | `colours.py pose_floyen_c.npy ../raw/photos/floyen_c_hd.jpg`, `facades.py` | building colours from the Fløyen photograph, whose fitted camera is stored in the `.npy` file; gables from the Bryggen photograph |
 | `routes.py`, `export.py`, `lanes.py` | tracks for everything that moves, the packed files, and the boat lanes |
+| `ways.py` | middle lines and widths of roads and footpaths, for the crisp road edges near the camera |
 | `report.py` | the counts for the centre and Flatøy that are quoted above |
 
 The data for Flatøy, in `data/flatoy/`, comes from the same scripts run with `AREA=flatoy` in the environment. Two more scripts
@@ -368,3 +369,5 @@ Sources and licences are in [`data/LICENSE.md`](https://github.com/oaustegard/oa
 - 2026-12-25: gave every home on Flatøy a road or path, in all five years. The program for the earlier years had taken away today's road wherever the nearest building was a later one, which cut off the road up the hill in the east in 1984 and 1996.
 - 2026-12-26: cars at Flatøy drive on from the bridges onto the E39 and back. Before, those on the bridge vanished at its end and those on the island turned round there. Painted the missing asphalt at the landing of Nordhordlandsbrua.
 - 2026-12-26: the same for the cars outside Flatøy and the centre, and for the E39 through Knarvik. Cars had vanished where a road divides into two carriageways, because the lines were joined separately for one-way and two-way roads, and carriageways too short for a line of their own were missing. Of the 87 places where a two-way road meets the end of a carriageway, cars vanished at 86. They still do at five: four junctions where a lane does end, and the south end of Nordhordlandsbrua while Flatøy is not shown.
+- 2026-12-26: Oskar rode through both maps on a phone and found the wavering road edges the most disturbing thing, and next the cars that came out of the ground and sank into it. The ground pictures hold the edges at 1 m a pixel, so the page now takes them from the lines and widths of OpenStreetMap (`pipeline/ways.py`, `_lib/waytiles.py`).
+  Every car is now simulated and comes or goes only out of view; buses and trams wait at the end of their line until nobody looks. `pipeline/check_fleet.mjs` runs the cars alone, and `pipeline/check_page.cjs` runs the whole page and counts what appears or vanishes in the picture: nothing did on Bryggen, at Flatøy, at Knarvik, on two bus trips and on a bike ride. Not yet tried on a phone.

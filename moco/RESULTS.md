@@ -106,3 +106,8 @@ Checked in headless Chromium at desktop size and with an emulated iPhone 15, hel
 ### Round 5, 2026-12-26: more routes, and trees over bridges
 
 Oskar added five route files. Four of them rode without trouble on the published blocks. The fifth showed the false bridge decks of finding 10. `python3 grade.py settle` puts only the roads at such decks right, so that the rest of the network keeps its heights.
+
+### Round 6, 2026-12-26: straight road edges, and cars that stay
+
+Oskar rode here on a phone. The roads looked "organic", and cars appeared out of the ground and sank into it. The drawn edge of the road strayed from a smooth line by 0.18 m (root mean square) near Dupont Circle and 0.10 m in Bethesda, because the ground picture has one pixel per metre. The page now draws the edges near the camera from the lines and widths of OpenStreetMap (`pipeline/ways.py`: 182,912 lines in 85 tiles, 3.9 MB), with a kerb and gutter where there is a pavement.
+Cars are simulated one by one and come or go only out of view (`bergen/pipeline/check_fleet.mjs` and `check_page.cjs`). In 40 to 60 seconds at Dupont Circle, in Rockville and on a ride from Dupont Circle, none appeared or vanished in the picture. One went into a tunnel. Cars still do not stop at red lights. The frame rate on a phone is not known.

@@ -14,8 +14,11 @@
 //     bridge page runs. A page on austegard.com cannot read it there, so it hands its log to relay-frame.html, a
 //     hidden frame on that address, and the frame uploads it. (Until 2026-12-22 such a page used a copy of the token from
 //     when the bridge page itself was on austegard.com. That copy could not be renewed after the move.)
-//   - without it, they stay on the page: the badge reads "agent log" and the panel is the whole feature, so anyone
-//     can use ?log=1 to see what a page is doing and copy the log into a bug report.
+//   - without it, nothing is uploaded: the badge reads "log not sent" and has a "save log" link, which opens the share
+//     sheet on a phone and downloads a file elsewhere. The file has the format of the uploaded ones, so it can be
+//     attached to a chat or read with `gpu_bridge.py logs --file`. The last logs that were not sent are kept in
+//     localStorage (relay:kept) of the page's address, so a log also survives a closed or crashed page: the next page
+//     opened there with ?log=1 saves them along with its own.
 //
 // What it records: console.log/info/warn/error, uncaught errors, unhandled promise rejections and Relay.log()
 // calls, each with the time since the page started. The first line of each file describes the device: user
@@ -42,6 +45,7 @@
   let page = "page", build = "", path = null, sha = null, sent = 0, timer = 0, busy = false, again = false, badge = null, panel = null, stopped = false;
   let frame = null;             // relay-frame.html, once it has said that it has the token
   let frameWanted = wanted && viaFrame;   // false once it turns out that the frame has none, or does not load
+  const KEPT = "relay:kept", KEEP = 5, DAYS = 14, LONGEST = 300000;    // unsent logs: how many, for how long, and characters of each
   const active = () => wanted && !!(token || frame || frameWanted);
   const reason = () => !wanted ? "not switched on (add ?log=1)" : active() ? "on" : "on this page only (no GPU Bridge token in this browser)";
 
@@ -65,7 +69,7 @@
                    ...(attrs && Object.keys(attrs).length ? { attrs } : {}) };
     records.push(r);
     if (panel) append(r);
-    if (!active()) return;
+    if (!active()) { hold(); return; }
     if (frame) leave();
     if (level === "error" || level === "warn") schedule(2000); else schedule(15000);
   }
@@ -92,6 +96,38 @@
       started: new Date(Date.now() - (performance.now() - t0)).toISOString() };
     return [header, ...records.slice(0, count)].map((r) => JSON.stringify(r)).join("\n") + "\n";
   }
+  // ---- without a token: keep the log here, and hand it over as a file ----
+  function kept() {
+    let list = null;
+    try { list = JSON.parse(read(KEPT)); } catch (e) {}
+    return (Array.isArray(list) ? list : []).filter((k) => k && typeof k.text === "string" && k.id !== session && Date.now() - k.at < DAYS * 864e5);
+  }
+  let holding = 0;
+  function keep() {
+    holding = 0;
+    if (!wanted || !path || active()) return;
+    let text = file(records.length);
+    // a very long log keeps its first line, which describes the device, and its end
+    if (text.length > LONGEST) { const head = text.slice(0, text.indexOf("\n") + 1), end = text.slice(-LONGEST); text = head + end.slice(end.indexOf("\n") + 1); }
+    write(KEPT, JSON.stringify([...kept(), { id: session, at: Date.now(), text }].slice(-KEEP)));
+  }
+  function hold() { if (wanted && !holding) holding = setTimeout(keep, 1000); }
+  async function save() {
+    const older = kept(), text = older.map((k) => k.text).join("") + file(records.length);
+    const name = path.split("/").slice(1).join("-").replace(/jsonl$/, "txt"), blob = new File([text], name, { type: "text/plain" });
+    let how = "saved";
+    if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [blob] })) {
+      try { await navigator.share({ files: [blob] }); how = "shared"; } catch (e) { if (e.name === "AbortError") return; how = ""; }
+    } else how = "";
+    if (!how) {
+      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      how = "saved";
+    }
+    show(`log ${how}` + (older.length ? `, with ${older.length} earlier` : ""));
+  }
+
   const commit = (count) => `relay: ${page} ${session} (${count} records)`;
 
   // ---- through the frame ----
@@ -121,7 +157,7 @@
     });
     document.body.appendChild(el);
   }
-  function noFrame() { frame = null; frameWanted = false; show("agent log"); }
+  function noFrame() { frame = null; frameWanted = false; unsent(); keep(); }
   function hand(upload) { frame.postMessage({ relay: "log", path, message: commit(records.length), body: file(records.length), count: records.length, upload }, HOME); }
   // Leave the newest log with the frame, which uploads it if the page is closed before the next upload.
   let leaving = 0, waiting = 0;
@@ -177,8 +213,10 @@
       if (again) { again = false; schedule(2000); }
     }
   }
+  function unsent() { show("log not sent"); if (badge) badge.querySelector("[data-save]").hidden = false; }
   function show(message, bad = false, renew = false) {
     if (!badge) return;
+    if (bad) badge.querySelector("[data-save]").hidden = false;
     badge.querySelector("span").textContent = message;
     badge.querySelector("[data-renew]").hidden = !renew;
     badge.style.borderColor = bad ? "#c0392b" : "#6a3fb5";
@@ -191,7 +229,8 @@
       "font:12px/1.3 system-ui,sans-serif;background:#fff;color:#1a1d24;border:2px solid #6a3fb5;border-radius:999px;padding:4px 10px;" +
       "box-shadow:0 1px 4px rgba(0,0,0,.2);display:flex;gap:8px;align-items:center";
     badge.innerHTML = '<b style="color:#6a3fb5">●</b><span style="cursor:pointer" title="show the agent log">' +
-      (token || frame ? "logging on" : "agent log") + '</span>' +
+      (active() ? "logging on" : "log not sent") + '</span>' +
+      '<a data-save href="#" hidden style="color:#6a3fb5">save log</a>' +
       '<a data-renew hidden target="_blank" rel="noopener" style="color:#6a3fb5" href="' + BRIDGE + '">renew it</a><a data-stop href="#" style="color:#6a3fb5">stop</a>';
     badge.querySelector("span").addEventListener("click", togglePanel);
     badge.querySelector("[data-stop]").addEventListener("click", (e) => {
@@ -200,8 +239,9 @@
       history.replaceState(history.state, "", url);
       if (panel) { panel.remove(); panel = null; }
     });
+    badge.querySelector("[data-save]").addEventListener("click", (e) => { e.preventDefault(); save(); });
     document.body.appendChild(badge);
-    if (frameWanted) openFrame();
+    if (frameWanted) openFrame(); else if (!token) { unsent(); keep(); }
   }
 
   const line = (r) => `${(r.ms / 1000).toFixed(2).padStart(7)}s ${r.level.padEnd(5)} ${r.msg}` +
@@ -225,8 +265,10 @@
       "background:#1a1d24;color:#d7dae0;border:2px solid #6a3fb5;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.35);" +
       "font:12px/1.35 system-ui,sans-serif";
     panel.innerHTML = '<div style="display:flex;gap:10px;align-items:center;padding:6px 10px;border-bottom:1px solid #333">' +
-      '<b style="flex:1">Agent log</b><a href="#" data-act="copy" style="color:#b79cf0">copy</a>' +
+      '<b style="flex:1">Agent log</b><a href="#" data-act="save" style="color:#b79cf0">save</a><a href="#" data-act="copy" style="color:#b79cf0">copy</a>' +
       '<a href="#" data-act="close" style="color:#b79cf0">close</a></div>' +
+      (active() ? "" : '<div style="padding:6px 10px;border-bottom:1px solid #333">Nothing is uploaded from this browser. Save the log and send the file, or ' +
+        '<a target="_blank" rel="noopener" style="color:#b79cf0" href="' + BRIDGE + '">connect this browser</a>.</div>') +
       '<pre style="margin:0;padding:6px 10px;overflow:auto;white-space:pre-wrap;word-break:break-word;' +
       'font:11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace"></pre>';
     panel.addEventListener("click", (e) => {
@@ -234,6 +276,7 @@
       if (!act) return;
       e.preventDefault();
       if (act === "close") return togglePanel();
+      if (act === "save") return save();
       const all = `${page} ${build} ${location.href}\n${navigator.userAgent}\n` + records.map(line).join("\n");
       navigator.clipboard.writeText(all).then(() => { e.target.textContent = "copied"; },
         () => { e.target.textContent = "copy failed"; });
@@ -251,8 +294,8 @@
   root.addEventListener("error", (e) => add("error", e.error ? text(e.error) : e.message,
     { source: (e.filename || "").split("/").pop(), line: e.lineno || undefined }));
   root.addEventListener("unhandledrejection", (e) => add("error", "unhandled rejection: " + text(e.reason)));
-  root.addEventListener("pagehide", () => { add("info", "page hidden"); flush({ keepalive: true }); });
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
+  root.addEventListener("pagehide", () => { add("info", "page hidden"); flush({ keepalive: true }); keep(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { flush(); keep(); } });
 
   root.Relay = {
     get active() { return active(); },
@@ -273,6 +316,7 @@
     warn(message, attrs) { add("warn", message, attrs); },
     error(message, attrs) { add("error", message, attrs); },
     flush: () => flush(),
+    save: () => save(),
     records,
   };
 })(typeof window !== "undefined" ? window : self);

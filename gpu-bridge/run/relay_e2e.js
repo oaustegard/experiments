@@ -79,13 +79,47 @@ const tests = {
   async "without a token, and without ?log=1, nothing is uploaded"(br) {
     const { page, puts, badge, until } = await world(br);
     await page.goto("https://austegard.com/fd?log=1");
-    await until("badge", async () => (await badge()) === "agent log" && await page.evaluate(() => !Relay.active));
+    await until("badge", async () => (await badge()) === "log not sent" && await page.evaluate(() => !Relay.active));
     await page.waitForTimeout(1500);
     const quiet = await world(br, { token: "quiet" });
     await quiet.page.goto("https://austegard.com/fd");
     await quiet.page.waitForTimeout(1500);
     assert.equal(await quiet.page.locator("iframe").count(), 0);
     assert.deepEqual([puts, quiet.puts], [[], []]);
+  },
+  async "without a token the log can be saved as a file, along with the one of a page closed before"(br) {
+    const { ctx, page, puts, badge, until } = await world(br);
+    await page.goto("https://austegard.com/fd?log=1");
+    await until("badge", async () => (await badge()) === "log not sent");
+    await page.evaluate(() => { console.log("before the crash"); });
+    await page.waitForTimeout(1300);
+    await page.close();
+    const next = await ctx.newPage();
+    await next.goto("https://austegard.com/fd?log=1");
+    await next.locator("[data-save]").waitFor({ state: "visible" });
+    const [file] = await Promise.all([next.waitForEvent("download"), next.locator("[data-save]").click()]);
+    assert.match(file.suggestedFilename(), /^t-\d{4}-\d\d-\d\d-\d{6}-Linux-\w+\.txt$/);
+    const lines = fs.readFileSync(await file.path(), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+    assert.equal(lines.filter((l) => l.relay).length, 2);
+    assert.ok(lines.some((l) => l.msg === "before the crash"));
+    assert.equal(await next.locator("[role=status] span").textContent(), "log saved, with 1 earlier");
+    assert.equal(puts.length, 0);
+  },
+  async "on a phone the log goes to the share sheet"(br) {
+    const ctx = await br.newContext({ ignoreHTTPSErrors: true, hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } }), page = await ctx.newPage();
+    await page.addInitScript(() => { navigator.canShare = () => true; navigator.share = async ({ files }) => { window.shared = { name: files[0].name, text: await files[0].text() }; }; });
+    await page.goto("https://austegard.com/fd?log=1");
+    await page.locator("[data-save]").click();
+    await page.waitForFunction(() => window.shared);
+    const { name, text } = await page.evaluate(() => window.shared);
+    assert.match(name, /\.txt$/); assert.match(text, /first line/);
+  },
+  async "a connected browser keeps nothing behind"(br) {
+    const { page, badge, until } = await world(br, { token: "tidy" });
+    await page.goto("https://austegard.com/fd?log=1");
+    await until("upload", async () => (await badge())?.includes("sent"));
+    assert.equal(await page.evaluate(() => localStorage.getItem("relay:kept")), null);
+    assert.ok(!await page.locator("[data-save]").isVisible());
   },
   async "a page at the bridge's own address uploads directly"(br) {
     const { page, puts, badge, until } = await world(br, { token: "direct" });
