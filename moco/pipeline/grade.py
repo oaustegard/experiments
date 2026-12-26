@@ -124,26 +124,54 @@ class Roads:
         x, y = self.p[:, 0], self.p[:, 1]
         if not len(x): return []
         k = np.unique(np.searchsorted(self.at, np.nonzero((x > w[0]) & (x < w[2]) & (y > w[1]) & (y < w[3]))[0], side="right") - 1); return [self.p[self.at[i]:self.at[i + 1]] for i in k if self.p[self.at[i], 5] < .5]
-def settle():
-    """After a change to cells.grounded: puts only the decks that it lowers, and the road that climbed to them, on the new height, and leaves every other metre of the network alone. Prints the blocks to build again."""
+def settle(base=WORK / "grade_before_settle.npz", now=WORK / "grade_published.npz"):
+    """For cells.grounded and cells.landing, without grading the whole network again: takes the network `base`, which was graded without them, puts the decks that they lower on the new height, and brings down the road that had climbed to those decks. Every other metre stays. Prints the blocks that differ from `now`, the network the blocks were built with."""
     import cells, grid
-    d = np.load(WORK / "grade.npz"); P = d["p"].astype("f8"); K = d["n"]; Z = P[:, 2].copy(); who = np.repeat(np.arange(len(K)), K); tree = cKDTree(P[:, :2]); br = P[:, 5] > .5; n = 0
+    d = np.load(base); P = d["p"].astype("f8"); K = d["n"]; Z = P[:, 2].copy(); who = np.repeat(np.arange(len(K)), K); tree = cKDTree(P[:, :2]); br = P[:, 5] > .5; low = np.zeros(len(P)); n = 0; ways = []
     for t, c in pickle.load(open(WORK / "roads.pkl", "rb")):
         if t["highway"] not in ORDER or t.get("bridge") in (None, "no") or t.get("footway") == "sidewalk" or "meet" in t: continue
         c = np.asarray(c, float)[:, :2]; m = c.mean(0)
         if not (RAW / f"dtm_{int(m[0] // C)}_{int(m[1] // C)}.npy").exists(): continue
-        a = cells.span(c, width(t)); b = cells.span(c, width(t), kind=t["highway"])
-        if np.abs(a[:, 2] - b[:, 2]).max() < .5: continue
-        n += 1; l = LineString(b[:, :2]); s = np.r_[0, np.cumsum(np.hypot(*np.diff(b[:, :2], axis=0).T))]; near = np.array(tree.query_ball_point(m, l.length / 2 + 160)); dist = shapely.distance(l, shapely.points(P[near, :2])); at = shapely.line_locate_point(l, shapely.points(P[near, :2]))
-        k = br[near] & (dist < .6); Z[near[k]] = np.interp(at[k], s, b[:, 2]); top = max(a[:, 2].max(), 0)
-        # the road on both sides: where it stands above the survey, back to the survey, smoothed over 21 m along the road
-        g = near[~br[near] & (dist < 150)]; W = (int(P[g, 0].min()) - 12, int(P[g, 1].min()) - 12, int(P[g, 0].max()) + 13, int(P[g, 1].max()) + 13) if len(g) else None
-        if W is None: continue
-        T = grid.Grid(cells.fill(cells.raw("dtm", W)), W, 1)
-        for w in np.unique(who[g]):
-            q = np.sort(g[who[g] == w]); e = T.at(P[q, 0], P[q, 1]); up = Z[q] - e > .7
-            if not up.any(): continue
-            e = np.convolve(np.pad(e, 10, mode="edge"), np.ones(21) / 21, "valid"); Z[q] = np.where(up, np.minimum(Z[q], e), Z[q])
-    ch = np.abs(Z - P[:, 2]) > .05; P[:, 2] = Z; np.savez(WORK / "grade.npz", p=P.astype("f4"), n=K); share(P.astype("f4"), K); q = P[ch, :2]; print(n, "decks,", int(ch.sum()), "metres of road", file=sys.stderr)
+        b = cells.span(c, width(t), kind=t["highway"]); l = LineString(b[:, :2])
+        if t["highway"] in cells.MAJOR or l.length > 120: continue
+        a = cells.span(c, width(t)); s = np.r_[0, np.cumsum(np.hypot(*np.diff(b[:, :2], axis=0).T))]; near = np.array(tree.query_ball_point(l.interpolate(.5, normalized=True).coords[0], l.length / 2 + 5)); q = shapely.points(P[near, :2]); near = near[br[near] & (shapely.distance(l, q) < .6)]
+        # the deck itself, and not one that crosses over or under it
+        near = near[np.isin(who[near], [w for w in np.unique(who[near]) if np.ptp(shapely.line_locate_point(l, shapely.points(P[near[who[near] == w], :2]))) > min(4, .6 * l.length)])]
+        if not len(near): continue
+        at = shapely.line_locate_point(l, shapely.points(P[near, :2])); o = np.argsort(at); near, at = near[o], at[o]
+        ways.append(near)
+        if (a[:, 2] - b[:, 2]).max() > 2.1: Z[near] = np.interp(at, s, b[:, 2])
+        else:
+            # a deck that only ends above its bank: both ends come down to it, from the height the deck has in the network
+            W = (int(b[:, 0].min()) - 24, int(b[:, 1].min()) - 24, int(b[:, 0].max()) + 25, int(b[:, 1].max()) + 25); f = cells.landing(b[:, :2], np.interp(s, at, Z[near]), grid.Grid(cells.fill(cells.raw("dtm", W)), W, 1))
+            if f.max() == 0: continue
+            Z[near] -= np.interp(at, s, f)
+        n += 1; low[near] = np.maximum(P[near, 2] - Z[near], .01)
+    # the road beside a lowered deck, as far as no other deck is nearer: where it stands above the survey, back to the survey, smoothed over 21 m along the road
+    decks = np.nonzero(br)[0]; dist, i = cKDTree(P[decks, :2]).query(P[:, :2], distance_upper_bound=150); g = np.zeros(len(P), bool); ok = np.isfinite(dist) & ~br; g[ok] = low[decks[i[ok]]] > 0; at = np.r_[0, np.cumsum(K)]
+    for w in np.unique(who[g]):
+        q = np.arange(at[w], at[w + 1]); q0 = q[g[q]]; W = (int(P[q0, 0].min()) - 12, int(P[q0, 1].min()) - 12, int(P[q0, 0].max()) + 13, int(P[q0, 1].max()) + 13); e = grid.Grid(cells.fill(cells.raw("dtm", W)), W, 1).at(P[q0, 0], P[q0, 1]); up = Z[q0] - e > .25
+        e = np.convolve(np.pad(e, 10, mode="edge"), np.ones(21) / 21, "valid"); Z[q0] = np.where(up, np.minimum(Z[q0], e), Z[q0])
+    # the map often ends a bridge over the slope of the bank, and the road there went down the slope and up again: it goes straight from the deck to the bank, at most 12 m away
+    for near in ways:
+        for e, f in ((near[0], near[min(4, len(near) - 1)]), (near[-1], near[-min(5, len(near))])):
+            u = P[e, :2] - P[f, :2]; u = u / max(np.hypot(*u), 1e-6); x = P[e, :2] + u * np.arange(0, 13)[:, None]; W = (int(x[:, 0].min()) - 4, int(x[:, 1].min()) - 4, int(x[:, 0].max()) + 5, int(x[:, 1].max()) + 5); h = grid.Grid(cells.fill(cells.raw("dtm", W)), W, 1).at(*x.T); up = np.nonzero(h >= Z[e] - .15)[0]
+            if not len(up) or up[0] < 2: continue
+            q = np.array(tree.query_ball_point(P[e, :2], 14)); q = q[~br[q]]; v = P[q, :2] - P[e, :2]; at_ = v @ u; q, at_ = (r[(at_ > -.5) & (at_ < 12) & (np.abs(v @ [-u[1], u[0]]) < 5)] for r in (q, at_)); line = np.where(at_ <= up[0], np.interp(at_, [0, up[0]], [Z[e], h[up[0]]]), np.interp(at_, np.arange(13), h)); m = (line - Z[q] > .1) & (line - Z[q] < 2.5); Z[q[m]] = line[m]
+    # where two ways met at one height before, they do so again: the end of each goes over to the other within 25 m, and a road goes to a deck, not a deck to a road
+    ends = np.unique(np.r_[at[:-1], at[1:] - 1]); mate = []
+    for e, c in zip(ends, tree.query_ball_point(P[ends, :2], .9)):
+        c = [k for k in c if who[k] != who[e] and abs(P[k, 2] - P[e, 2]) < .3]
+        if c: mate.append((e, np.array(c)))
+    for turn in range(14):
+        worst = 0; D = np.zeros(len(P))
+        for e, c in mate:
+            k = c[br[c]] if br[c].any() else c
+            if br[e] and not br[c].any(): continue
+            goal = Z[k].mean() if br[c].any() else np.r_[Z[c], Z[e]].mean(); h = goal - Z[e]
+            if abs(h) < .02: continue
+            worst = max(worst, abs(h)); w = who[e]; q = np.arange(at[w], at[w + 1]); far = np.r_[0, np.cumsum(np.hypot(*np.diff(P[q, :2], axis=0).T))]; far = np.abs(far - far[e - at[w]]); k = np.clip(1 - far / max(min(25, far.max()), 1), 0, 1); D[q] += (P[q, 2] - Z[q]) * min(1, h / (P[e, 2] - Z[e])) * k if h > 0 and P[e, 2] - Z[e] > .02 else h * (.5 if br[e] else 1) * k
+        Z += D; print("joints apart by", round(worst, 2), file=sys.stderr)
+    old = np.load(now)["p"][:, 2]; ch = np.abs(Z - old) > .05; P[:, 2] = Z; np.savez(WORK / "grade.npz", p=P.astype("f4"), n=K); share(P.astype("f4"), K); q = P[ch, :2]; print(n, "decks,", int((np.abs(Z - d["p"][:, 2]) > .05).sum()), "metres of road", file=sys.stderr)
     print(*sorted({f"{int((x + dx) // C)},{int((y + dy) // C)}" for x, y in q for dx in (-25, 25) for dy in (-25, 25)}))
 if __name__ == "__main__": settle() if "settle" in sys.argv else build()

@@ -318,15 +318,32 @@ def grounded(p, z, g, kind, D):
     s = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]; L = s[-1]
     if kind in MAJOR or L > 120 or len(p) < 2: return z
     bank = [D.at(*(a + (a - b) / max(np.hypot(*(a - b)), 1e-6) * np.arange(0, 19, 3)[:, None]).T).max() for a, b in ((p[0], p[1]), (p[-1], p[-2]))]; line = np.interp(s, [0, L], bank); over = (z - line).max()
-    if over < 3 or over < 8 and (L > 25 or (np.abs(np.diff(z)) / np.maximum(np.diff(s), 1)).max() < .15): return z
+    # banks so uneven are a hillside beside the bridge
+    if abs(bank[0] - bank[1]) > 2 + .2 * L or over < 3 or over < 8 and (L > 25 or (np.abs(np.diff(z)) / np.maximum(np.diff(s), 1)).max() < .15): return np.maximum(z - landing(p, z, D), g + .02)
     return np.maximum(line + .1, g + .02)
+ENDS = {}
+def landing(p, z, D):
+    """How far each point of a deck has to come down so that both ends lie on the bank: up to 2 m at an end, and evenly less towards the other. The bank is the highest ground within 9 m beyond the end. An end where another bridge carries on stays as it is, and so does one that is higher still, such as a ramp."""
+    if not ENDS:
+        for t, c in pickle.load(open(WORK / "roads.pkl", "rb")):
+            if t.get("bridge") not in (None, "no"):
+                for q in (c[0], c[-1]): k = tuple(np.round(q[:2], 1)); ENDS[k] = ENDS.get(k, 0) + 1
+    s = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]; e = []
+    for a, b, h in ((p[0], p[1], z[0]), (p[-1], p[-2], z[-1])):
+        q = h - D.at(*(a + (a - b) / max(np.hypot(*(a - b)), 1e-6) * np.arange(0, 10, 3)[:, None]).T).max(); e.append(q if .25 < q <= 2 and ENDS.get(tuple(np.round(a, 1)), 0) < 2 else 0)
+    return np.interp(s, [0, s[-1]], e)
+def reach(q, t, road):
+    """A deck that the map ends short of the bank, over the slope, is carried on for up to 9 m to the first place where the ground is as high as its last point, and 2 m more, since the page knows the ground every 2.5 m."""
+    if t.get("highway", "rail") in MAJOR or "meet" in t or len(q) < 2 or ENDS.get(tuple(np.round(q[-1, :2], 1)), 0) > 1: return q
+    a, b = q[-1, :2], q[-2, :2]; x = a + (a - b) / max(np.hypot(*(a - b)), 1e-6) * np.arange(0, 10)[:, None]; W = (int(x[:, 0].min()) - 4, int(x[:, 1].min()) - 4, int(x[:, 0].max()) + 5, int(x[:, 1].max()) + 5); g = grid.Grid(fill(raw("dtm", W)), W, 1).at(*x.T); r = road.level(x) if t.get("highway") in ORDER else np.full(10, np.nan); g = np.where(np.isfinite(r), r, g); up = np.nonzero(g >= q[-1, 2] - .15)[0]
+    k = min(up[0] + 2, 9) if len(up) else 0; return q if not len(up) or up[0] == 0 else np.vstack([q, [*x[k], min(g[k], q[-1, 2] + .1), g[k]]])
 def bridges(w):
     """Bridge decks at the height of the surface model. A bridge belongs to the block its middle is in."""
     out = []; b = box(*w); road = G["grade"]
     for t, c in hits("bridge", b):
         g = LineString(c)
         if not b.contains(g.interpolate(.5, normalized=True)) or g.length < 6: continue
-        k = width(t) or 3.5; q = span(c, k, "meet" in t, t.get("highway", "rail")); z = road.deck(q[:, :2], 1.) if t.get("highway") in ORDER else np.full(len(q), np.nan); q[:, 2] = np.where(np.isfinite(z), z, q[:, 2]); out.append(dict(w=round(float(k + 1.2), 1), k=t.get("highway", "rail"), p=np.round(q[:, :3], 2).tolist(), g=np.round(q[:, 3], 1).tolist()))
+        k = width(t) or 3.5; q = span(c, k, "meet" in t, t.get("highway", "rail")); z = road.deck(q[:, :2], 1.) if t.get("highway") in ORDER else np.full(len(q), np.nan); q[:, 2] = np.where(np.isfinite(z), z, q[:, 2]); q = reach(reach(q, t, road)[::-1], t, road)[::-1]; out.append(dict(w=round(float(k + 1.2), 1), k=t.get("highway", "rail"), p=np.round(q[:, :3], 2).tolist(), g=np.round(q[:, 3], 1).tolist()))
     return out + trestles(b)
 def trestles(b):
     """Railway bridges that the survey counts as ground: grade.py took them off the road below, and this puts a deck there."""
