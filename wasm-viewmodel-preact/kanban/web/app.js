@@ -18,7 +18,7 @@ const clampN = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
 const N = clampN(Number(params.get("n")) || 240, 40, 400);
 const WARM = Number(params.get("warm") ?? 1500);
 const SEED = Number(params.get("seed")) || 20261219;
-const laneMode = matchMedia("(max-width: 820px)");
+const laneMode = matchMedia("(max-width: 559px), (max-width: 820px) and (min-height: 481px)");   // as in style.css
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const num = new Intl.NumberFormat("en-US");
 
@@ -164,7 +164,9 @@ function fitWindow() {
   let n = 14;
   if (!laneMode.matches) {
     const st = document.querySelector(".col.c0 .stack");
-    if (st) n = Math.max(5, Math.min(18, Math.floor((st.clientHeight - 34) / 56)));
+    const card = st && st.querySelector(".card");
+    const pitch = card ? card.offsetHeight + (parseFloat(getComputedStyle(st).rowGap) || 0) : 56;
+    if (st) n = Math.max(5, Math.min(18, Math.floor((st.clientHeight - 34) / pitch)));
   }
   if (n === shown) return;
   shown = n;
@@ -380,10 +382,11 @@ function onMove(e) {
     const dist = Math.hypot(mx, my);
     if (drag.type === "touch") {
       if (dist < 8) return;
-      // A horizontal swipe scrolls the lane; a mostly vertical one picks the card up.
-      // On a phone the card is pan-x, and the browser takes any swipe that is more across than down.
-      const lean = getComputedStyle(drag.el).touchAction === "pan-x" ? 1 : 1.2;
-      if (Math.abs(mx) > Math.abs(my) * lean) { releaseListeners(); drag = null; return; }
+      // A swipe along the lane or the column scrolls it, and the browser takes that swipe; one across it picks the card
+      // up. Where the card is touch-action: none nothing scrolls, so any direction picks it up.
+      const pan = getComputedStyle(drag.el).touchAction;
+      const scrolls = pan === "pan-x" ? Math.abs(mx) > Math.abs(my) : pan === "pan-y" ? Math.abs(my) > Math.abs(mx) : false;
+      if (scrolls) { releaseListeners(); drag = null; return; }
     } else if (dist < 5) return;
     drag.started = true;
     makeGhost(drag.el, drag.x0, drag.y0);

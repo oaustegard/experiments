@@ -195,8 +195,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .pickbar button { flex: none; height: 34px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255, 255, 255, .08); cursor: pointer; font-weight: 600; }
 .pickbar ~ .toasts { bottom: 126px; }
 
-/* ---- phone: the five columns become five lanes you can reach with a thumb */
-@media (max-width: 820px) {
+/* ---- phone, upright: the five columns become five lanes you can reach with a thumb. app.js asks the same question. */
+@media (max-width: 559px), (max-width: 820px) and (min-height: 481px) {
   body { overflow: hidden; }
   #app { padding: max(8px, env(safe-area-inset-top)) 8px max(6px, env(safe-area-inset-bottom)); gap: 6px; }
   .top { gap: 6px 10px; }
@@ -255,6 +255,50 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 @media (max-width: 1100px) and (min-width: 821px) {
   .stage { grid-template-columns: minmax(0, 1fr) 220px; }
   .roster .pips { display: none; }
+}
+/* ---- phone, sideways: five columns again, and the board gets the height the roster, the ticker and the cost line had.
+   A column is tall enough for the six cards the work limits allow; a lower screen scrolls the column. */
+@media (max-height: 480px) and (min-width: 560px) {
+  #app { gap: 6px; padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+  .top { flex-wrap: nowrap; gap: 14px; height: 34px; }
+  .brand { gap: 8px; }
+  .brand h1 { font-size: 16px; white-space: nowrap; }
+  .brand p, .net .lbl, .switch .pilot, .roster, .feed, .cost, .col > header .meter { display: none; }
+  .logo { height: 20px; }
+  .kpis { gap: 12px; }
+  .kpis dd { font-size: 15px; }
+  .kpis dt { font-size: 9.5px; letter-spacing: .08em; }
+  .controls { flex-wrap: nowrap; gap: 10px; }
+  .seg button { min-width: 31px; height: 26px; padding: 0 5px; font-size: 12px; }
+  .net select { padding: 4px; }
+  .stage { grid-template-columns: minmax(0, 1fr); }
+  .board { gap: 6px; }
+  .col { border-radius: 12px; }
+  .col > header { padding: 7px 9px 3px; gap: 6px; }
+  .col h2 { min-width: 0; font-size: 10px; letter-spacing: .08em; overflow: hidden; text-overflow: ellipsis; }
+  .count { font-size: 13px; }
+  .stack { gap: 3px; padding: 2px 6px 5px; overflow: hidden auto; scrollbar-width: none; }
+  .stack::-webkit-scrollbar { display: none; }
+  .card { height: 35px; gap: 1px; padding: 2px 6px 2px 9px; border-radius: 9px; touch-action: pan-y; }
+  .card .t { font-size: 11.5px; line-height: 1.25; }
+  .pts { padding: 2px 4px; font-size: 9.5px; }
+  .foot { height: 13px; font-size: 10.5px; white-space: nowrap; overflow: hidden; }
+  .foot .av { width: 13px; height: 13px; }
+  .c4 .card::after { right: 7px; bottom: 2px; }
+  .more { margin-top: 0; font-size: 10.5px; }
+  .verdict { left: 5px; right: 5px; padding: 10px 6px; gap: 6px; }
+  .verdict b { width: 34px; height: 34px; font-size: 18px; }
+  .verdict p { font-size: 11.5px; line-height: 1.25; }
+  /* while a card is picked, the bar takes the header's place, so no column moves or is covered */
+  #app.picking .top { display: none; }
+  .pickbar { order: -1; position: static; transform: none; width: auto; height: 34px; flex: none; animation: none; padding: 0 4px 0 12px; }
+  .pickbar > div { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+  .pickbar small { flex: 1; min-width: 0; margin: 0 0 0 6px; overflow: hidden; text-overflow: ellipsis; }
+  .pickbar button { height: 26px; }
+  .toasts, .pickbar ~ .toasts { bottom: max(10px, env(safe-area-inset-bottom)); }
+}
+@media (max-height: 480px) and (min-width: 560px) and (max-width: 719px) {
+  .kpis { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
