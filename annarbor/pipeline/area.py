@@ -12,7 +12,7 @@ DTM_NAME = "USGS_one_meter_x{x}y{y}_{s}.tif"
 THIRD = ("n43w084",)        # sheet of the 1/3 arc-second model
 GREEN = ("S2C_17TKG_20260607_0_L2A", "S2C_16TGM_20260607_0_L2A", "S2C_17TKG_20250602_0_L2A", "S2C_16TGN_20250602_0_L2A")       # Sentinel-2 scenes in leaf
 BARE = ("S2A_17TKG_20240329_0_L2A", "S2A_16TGM_20240329_0_L2A", "S2A_17TKG_20250326_0_L2A", "S2A_16TGN_20240329_0_L2A")       # and before the leaves are out
-LIDAR = "3dep"              # lidar.py: the survey of Washtenaw County from 2016, from Microsoft's Planetary Computer
+LIDAR = "3dep"              # lidar.py: the survey of Washtenaw County, flown in April 2017 (its name says 2016), from Microsoft's Planetary Computer
 CITY_DOM = False
 # ---- corrections to the map
 SHORT = []
@@ -20,6 +20,7 @@ REBUILT = ("North University Avenue", "East Huron River Drive", "Packard Street"
 MAIN = "Ann Arbor"          # the name that is shown from farthest away
 MODELS = []
 OPEN = ("Michigan Stadium", "Burton Memorial Tower", "Ann and Robert H. Lurie Tower", "Hill Auditorium")       # deepzoom/ann-arbor-3d/landmarks.js draws them
+ASPHALT = ((299, -1045, 230),)       # x, y, radius: weathered asphalt around Michigan Stadium, as pale as concrete in the photo
 def ground(a, w):
     """The survey's bare ground runs over Michigan Stadium like a shallow bowl. Inside the rim the ground lies under the stands and the field; the page (town.js) walks on the stands."""
     import pickle, numpy as np, shapely, cells

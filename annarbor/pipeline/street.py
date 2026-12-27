@@ -1,10 +1,10 @@
 """House colours from street-level photographs: a vision model says what the walls are made of and points at a plain piece of wall, and the colour is measured there.
 
   python3 street.py read N        work/street/read.json: asks the model about at most N photographs not asked about yet (raw/street/ID.jpg)
-  python3 street.py colours       work/street/colours.pkl: wall, upper wall and material of each house, with the light of the photograph taken out
+  python3 street.py colours       work/street/colours.pkl: {building: wall, second colour, material and roof}, for the largest building on each photographed lot
 
-raw/street/houses.pkl holds {name: (ID, year, title, lot)}. The photographs are Steve Jensen's in the Ann Arbor District Library's archive (aadl.org, CC BY-NC-SA); none is published, only the colours read from them."""
-import json, pickle, sys, time
+The colours are the model's own reading of the paint in neutral light: measured in its rectangles they follow the light of the day more than the house. work/street/lots.pkl holds {name: (ID, year, title, lot)}. The photographs are Steve Jensen's in the Ann Arbor District Library's archive (aadl.org, CC BY-NC-SA); none is published, only the colours read from them."""
+import json, pickle, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "moco" / "pipeline"), "/mnt/skills/user/invoking-gemini/scripts"]
@@ -35,11 +35,39 @@ def ask(i):
     return i, None, err
 def read(limit):
     f = SEEN / "read.json"; D = json.load(open(f)) if f.exists() else {}; todo = [i for i in sorted(p.stem for p in PIC.glob("*.jpg")) if i not in D][:limit]; t = time.time(); used, bad = np.zeros(2), 0
-    with ThreadPoolExecutor(8) as ex:
-        for n, (i, a, u) in enumerate(ex.map(ask, todo), 1):
+    slot = iter(range(10 ** 9)); lock = threading.Lock()
+    def turn(i):
+        with lock: k = next(slot)
+        time.sleep(max(0, t + k * 1.35 - time.time())); return ask(i)       # the gateway lets 50 requests a minute through
+    with ThreadPoolExecutor(4) as ex:
+        for n, (i, a, u) in enumerate(ex.map(turn, todo), 1):
             if a is None: bad += 1; print(i, u, flush=True)
             else: D[i] = a; used += u
             if n % 40 == 0 or n == len(todo): json.dump(D, open(f, "w")); print(n, "asked", bad, "failed", f"${used @ PRICE:.3f}", f"{time.time() - t:.0f}s", flush=True)
             if bad > 15: raise SystemExit("too many failures")
+def lab(c):
+    X = np.asarray(c) @ np.array([[.4124, .2126, .0193], [.3576, .7152, .1192], [.1805, .0722, .9505]]) / np.array([.9505, 1, 1.089]); f = np.cbrt(np.clip(X, 1e-5, None)); return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
+def paint(h):
+    if len(h) != 7: return None
+    v = np.array([int(h[k:k + 2], 16) for k in (1, 3, 5)]) / 255; return np.where(v <= .04045, v / 12.92, ((v + .055) / 1.055) ** 2.4)
+def settle(d):
+    """One reading as a material of the page: 1 brick, 2 boards, 3 brick below boards, 4 stucco, 5 stone, 6 two colours of boards one above the other, 7 boards with the gables in a second colour."""
+    from known import calm
+    wall, up, m = paint(d["paint_hex"]), paint(d["upper_hex"]), d["material"]; red = wall[0] > 1.42 * wall[1] and wall[0] > 1.6 * wall[2] and wall[0] < .5; other = up is not None and np.linalg.norm(lab(up) - lab(wall)) > 10; masonry = red or "brick" in d["paint"].lower()
+    if m == "brick": mat = 1
+    elif m == "brick_below": mat = 3 if masonry and other else 6 if other else 2       # the model calls any porch wall or footing brick
+    elif m == "boards": mat = 7 if other else 2
+    else: mat = 4 if m == "stucco" else 5
+    if up is None or mat == 2: up = wall
+    wall, up = calm(np.maximum(wall, .01)), calm(np.maximum(up, .01))       # the page shows colours a little stronger than it is given
+    return dict(mat=mat, wall=np.clip(wall, .012, .82), second=np.clip(up, .012, .82), roof=paint(d["roof_hex"]))
+def colours():
+    import shapely
+    B = [(b["id"], b["poly"]) for p in sorted((WORK / "cells").glob("*.pkl")) if p.stem.count("_") == 1 for b in pickle.load(open(p, "rb"))["bld"]]; T = shapely.STRtree([g for _, g in B]); D = json.load(open(SEEN / "read.json")); out = {}
+    for _, (i, year, _, lot) in pickle.load(open(SEEN / "lots.pkl", "rb")).items():
+        k = max(((B[q][1].intersection(lot).area, q) for q in T.query(lot, "intersects")), default=None)
+        if i in D and D[i]["clear"] >= .7 and paint(D[i]["paint_hex"]) is not None and k and k[0] > .6 * B[k[1]][1].area and B[k[1]][1].area > 40: out[B[k[1]][0]] = settle(D[i]) | dict(year=year)
+    pickle.dump(out, open(SEEN / "colours.pkl", "wb")); m = [v["mat"] for v in out.values()]; print(len(D), "photographs,", len(out), "houses; materials", {k: m.count(k) for k in range(1, 8)})
 if __name__ == "__main__":
     if sys.argv[1] == "read": read(int(sys.argv[2]))
+    else: colours()

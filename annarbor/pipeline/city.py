@@ -33,8 +33,15 @@ def fetch():
     pickle.dump([(a, g) for a, g in L if not g.is_empty], open(RAW / "lots.pkl", "wb")); print(len(L), "lots", f"{time.time() - t:.0f}s", flush=True)
     P = [g for g in map(shape, everything(PAVING, "OBJECTID")) if not g.is_empty]; pickle.dump(P, open(RAW / "paving.pkl", "wb")); print(len(P), "pieces of paving", f"{time.time() - t:.0f}s")
 def polys(g): return [q for q in (g.geoms if hasattr(g, "geoms") else [g]) if q.geom_type == "Polygon" and q.area > .3] if not g.is_empty else []
+def flat(a): return shapely.union_all(polys(shapely.make_valid(a)))
+def cut(op, a, b):
+    """intersection or difference of two areas, on a grid that gets coarser when an outline crosses itself."""
+    for g in (.01, .03, .07):
+        try: return flat(op(flat(a), flat(b), grid_size=g))
+        except shapely.errors.GEOSException: pass
+    return op(flat(a).buffer(.02), flat(b).buffer(.02))
 def sort_out(k):
-    i, j = k; cv2.setNumThreads(1); b = box(i * C - 60, j * C - 60, i * C + C + 60, j * C + C + 60); F = pickle.load(open(WORK / "feat" / f"{i}_{j}.pkl", "rb")); roofs = shapely.union_all([g.buffer(.3) for _, _, g in F["bld"]]); streets = [shapely.LineString(np.asarray(c)[:, :2]) for t, c in F["road"] if t["highway"] in ("residential", "tertiary", "secondary", "unclassified", "primary")]
+    i, j = k; cv2.setNumThreads(1); b = box(i * C - 60, j * C - 60, i * C + C + 60, j * C + C + 60); F = pickle.load(open(WORK / "feat" / f"{i}_{j}.pkl", "rb")); roofs = [g.buffer(.3) for _, _, g in F["bld"]]; RT = shapely.STRtree(roofs); streets = [shapely.LineString(np.asarray(c)[:, :2]) for t, c in F["road"] if t["highway"] in ("residential", "tertiary", "secondary", "unclassified", "primary")]
     G = {q: [] for q in ("road", "drive", "sidewalk", "walk", "parking", "pool", "pad", "dark", "lot")}; lots = [(a, LOT[q][1]) for q in LT.query(b) for a in (LOT[q][0],)]; G["lot"] = [g for a, g in lots if a["area"] and g.area < 8000]
     grey = {}
     def tone(g):
@@ -47,11 +54,13 @@ def sort_out(k):
         v = q.read(np.column_stack([X[m], Y[m]])).astype("f4"); l = v.mean(1); return np.median(v[l >= np.median(l)], 0)
     ref = [t for s in streets[::3] if s.length > 30 for t in (tone(s.interpolate(.5, normalized=True).buffer(2.5)),) if t is not None]; street = np.median(ref, 0).mean() if len(ref) > 4 else 165.
     for q in PT.query(b):
-        g = PAVE[q].intersection(b).difference(roofs)
-        wide = g.buffer(-1.15, join_style="mitre").buffer(1.16, join_style="mitre").intersection(g)       # what a car can stand on
-        for p in polys(g.difference(wide)): G["walk"].append(p)
-        for p in polys(wide):
+        g = cut(shapely.intersection, PAVE[q], b); on = [roofs[n] for n in RT.query(g, "intersects")]; g = cut(shapely.difference, g, shapely.union_all(on)) if on else g       # some outlines cross themselves
+        wide = g.buffer(-1.15, join_style="mitre").buffer(1.16, join_style="mitre"); wide = cut(shapely.intersection, wide, g)       # what a car can stand on
+        for p in polys(cut(shapely.difference, g, wide)): G["walk"].append(p)
+        room = cut(shapely.intersection, wide.buffer(-4.5).buffer(5, join_style="mitre"), wide) if wide.area > 420 else wide       # yards and car parks, apart from the paths that run into them
+        for p in polys(room) + polys(cut(shapely.difference, wide, room)):
             t = tone(p.buffer(-.25)); asphalt = t is not None and (t.mean() < street * 1.13); big = p.area > 420 and not any(a["area"] and g2.area < 4000 and g2.contains(p.representative_point()) for a, g2 in lots)
+            asphalt = asphalt or p.area > 900 and any(np.hypot(*(np.array(p.representative_point().coords[0]) - at[:2])) < at[2] for at in area.ASPHALT)
             G["parking" if big and asphalt else "dark" if asphalt else "drive"].append(p)
     (WORK / "homes").mkdir(exist_ok=True); pickle.dump(G, open(WORK / "homes" / f"{i}_{j}_ground.pkl", "wb")); return k, {q: (len(v), round(sum(p.area for p in v))) for q, v in G.items() if v}
 if __name__ == "__main__":

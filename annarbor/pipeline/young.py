@@ -8,7 +8,7 @@
 
 A roof of height h lies h L beside its place in a photograph (lean.py knows L for each year), and L differs from year to year. The outline of the map, slid along, fits the
 edges of all the pictures at once only at the true height. The map's outline may itself be off by a metre or two, the same way in every picture, and that is allowed for."""
-import pickle, sys, time
+import re, pickle, sys, time
 from multiprocessing import Pool
 import cv2, numpy as np, shapely
 from numba import njit
@@ -103,13 +103,18 @@ def named():
         F = pickle.load(open(p, "rb"))
         for i, t, g in F.get("bld0") or F["bld"]:
             if (t.get("name") or "").startswith("Wolverine Village"): yield p, i, t["name"][-10:], g
-def sane(h, tags, area):
+TOWN = (400., 450.)
+def sane(h, tags, area, at=TOWN):
     """A height read from the pictures that its number of floors or its size makes impossible gives way to the usual one: a coffee shop was once read as 68 m."""
     said = float(tags.get("height") or 0); n = float(tags.get("building:levels") or 0)
     if said > 2.4 and abs(said * 10 - round(said * 10)) < 1e-3: return h
     if n: return h if 2.6 * n - .5 <= h <= 5.2 * n + 4 else 3.3 * n + .7 if area < 420 else 3.7 * n
-    top = 7 if area < 60 else 10 if area < 150 else 13 if area < 320 else 999
-    return h if h <= top else 3. if area < 60 else 5.5 if area < 150 else 7.
+    if area < 320: top = 7 if area < 60 else 10 if area < 150 else 13; return h if h <= top else 3. if area < 60 else 5.5 if area < 150 else 7.
+    name = (tags.get("name") or "").lower()
+    if tags.get("tourism") == "hotel" or tags.get("building") == "hotel" or re.search(r"\b(inn|hotel|suites)\b", name): return h if 9 < h < 25 else 13.4       # four floors, as chains build them
+    if "school" in name: return min(h, 9.)
+    if h > (45 if np.hypot(at[0] - TOWN[0], at[1] - TOWN[1]) < 700 else 19): return said * 1.15 if said > 4 else 9.9       # towers stand in the middle of town only
+    return h
 def lay():
     """What stands on the ground now: (clear, polygon, height, ridge, slope, house). Heights of roofs over the ground."""
     out = []; V = village(); mine = {i for _, i, _, _ in named()}; since = {i: "2026Color" for i in mine}       # in 2025 it had no bricks yet
@@ -118,7 +123,7 @@ def lay():
     for p in sorted((WORK / "young").glob("*.pkl")):
         for i, (g, tags, r, h) in pickle.load(open(p, "rb")).items():
             if i in mine: continue
-            h = sane(h, tags, g.area); since[i] = YEARS[-int(r[-1])] if r else YEARS[-2]; home = g.area < 420 and tags.get("building") not in ("commercial", "retail", "industrial", "garage", "parking", "office"); out += [(g.buffer(1), None, 0, None, 0, False), (None, g, h, None, 0, home)]; n += 1
+            h = sane(h, tags, g.area, g.centroid.coords[0]); since[i] = YEARS[-int(r[-1])] if r else YEARS[-2]; home = g.area < 420 and tags.get("building") not in ("commercial", "retail", "industrial", "garage", "parking", "office"); out += [(g.buffer(1), None, 0, None, 0, False), (None, g, h, None, 0, home)]; n += 1
     f = WORK / "gone.pkl"; G = pickle.load(open(f, "rb")) if f.exists() else {}; out += [(g.buffer(1.2), None, 0, None, 0, False) for g in G.values()]
     pickle.dump(out, open(WORK / "young.pkl", "wb")); pickle.dump(since, open(WORK / "since.pkl", "wb")); print(n, "buildings and", sum(map(len, V.values())), "roofs of Wolverine Village")
 def pieces():

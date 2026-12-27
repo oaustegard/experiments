@@ -2,6 +2,13 @@
   "_doc": "Pages published to https://experiments.austegard.com/ (the site's Experiments page; austegard.com has no other list of them) by .github/workflows/pages.yml. Opt-in: an experiment's HTML is served only when listed here. `path` is a file or a directory (a directory ships its web files: html, js, css, json, images, fonts, wasm, bin). `url` instead links a page hosted elsewhere. Built by _lib/pages_site.py, which fails on a missing path. Every experiment `web` directory with an HTML file is either listed here or named under `unlisted` with the reason it is not a page for readers; the build warns about the rest and test_every_web_dir_is_listed fails. `added` (YYYY-MM-DD, the day the page first shipped) orders the page newest first.",
   "pages": [
     {
+      "title": "Ann Arbor in 3D, inside its property map",
+      "experiment": "annarbor",
+      "added": "2026-12-27",
+      "url": "https://austegard.com/deepzoom/ann-arbor-real-estate.html#16.50/42.27640/-83.73950/osm/c/3d,420,20,-25",
+      "blurb": "All of Ann Arbor, 42,639 buildings, with Michigan Stadium, Burton Tower, the Law Quad and Wolverine Village modeled by hand. Step inside the Law Library's reading room. 853 houses have the colors of a street photograph of that house"
+    },
+    {
       "title": "Rider bodies: cyclists, a skier and a snowboarder, from rigid parts or a body model",
       "experiment": "rider-bodies",
       "added": "2026-12-24",

@@ -3,13 +3,14 @@
   python3 houses.py [I,J ...]     work/homes/I_J.pkl
 
 Bodies come from shapes.py, moved onto the pictures by walls.py; colours from walls.py; the year from the city's table of lots; garage doors stand where a driveway meets a wall on the street side.
-Not known, and drawn from a steady random number for each house: where on the front the door is, its colour, and shutters. A house whose walls no picture shows takes the colour of a house near it."""
+A house photographed from the street has the colours and material of that photograph (street.py). Straight down, the pictures hardly show the walls of a small house (RESULTS.md), so every other house takes the finish of a photographed one
+like it in age, size, height and place, and in colour where an angled picture shows the house: a guess, marked so. Larger buildings keep what walls.py read.
+Not known either, and drawn from a steady random number for each house: where on the front the door is, its colour, and shutters."""
 import hashlib, pickle, sys, time
 from multiprocessing import Pool
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "moco" / "pipeline"))
 import numpy as np, shapely, shapely.ops
-from scipy.spatial import cKDTree
 from shapely.geometry import LineString, Point, box
 from common import *
 import cells, grid, homes, known, region
@@ -39,7 +40,7 @@ def block(k):
     lot = {}; own = {}
     for n, b in enumerate(B):
         for q in LT.query(b["poly"].representative_point(), "intersects"): lot[n] = int(q); own.setdefault(int(q), []).append(n); break
-    main = {max(v, key=lambda n: B[n]["poly"].area): q for q, v in own.items() if LOT[q][0]["area"]}; out, more, N = {}, [], dict(buildings=len(B), houses=len(main), bodies=0, photographed=0, guessed=0, unknown=0, brick=0, two=0, porches=0, garages=0, chimneys=0); tint = {}
+    main = {max(v, key=lambda n: B[n]["poly"].area): q for q, v in own.items() if LOT[q][0]["area"]}; lent = []; kin = {}; TB = shapely.STRtree([b["poly"] for b in B]); out, more, N = {}, [], dict(buildings=len(B), houses=len(main), bodies=0, photographed=0, guessed=0, unknown=0, brick=0, two=0, porches=0, garages=0, chimneys=0); tint = {}
     for n in sorted(range(len(B)), key=lambda n: n not in main):
         b = B[n]; o = {}; poly = b["poly"]; of, piece = (b["id"].split("#") + ["0"])[:2] if "of" in b["tags"] else (b["id"], None); size = b["tags"].get("whole", poly.area); rng = np.random.default_rng(int(hashlib.sha256(b["id"].encode()).hexdigest()[:12], 16)); c = COL.get(of) or {}; q = lot.get(n); L = LOT[q][0] if q is not None else {}; year = L.get("year", 0); house = piece is None and (n in main and size < 700 or size < 420 and b["tags"].get("building") in ("house", "detached", "terrace", "semidetached_house", "residential") and size > 60); small = piece is None and n not in main and poly.area < 75
         # ---- colours
@@ -52,13 +53,20 @@ def block(k):
             top = K["roof"] if b["slope"] > .12 else K["flat"]
             if top is not None: o["roof"] = top
             continue
-        if small and q in tint and not (sure and c["wall"][4] < .3): tone = tint[q]
-        elif not sure and (house or small or size < 420): tone, _ = near(poly, rng), N.__setitem__("guessed", N["guessed"] + 1)
+        finish = STREET.get(b["id"])
+        if finish: N["street"] = N.get("street", 0) + 1
+        elif small and q in tint: tone, sure = tint[q], False
+        elif house or small or size < 420:
+            # homes that share a wall are one row and get one finish
+            row = None if small else next((kin[m] for m in TB.query(poly, "dwithin", .4).tolist() if m in kin), None); finish = row or like(b, year, SLANT.get(b["id"]), rng, lent); kin[n] = finish; N["guessed"] += 1; N["angled"] = N.get("angled", 0) + (b["id"] in SLANT)
         elif not sure: out[b["id"]] = o; N["unknown"] += 1; continue       # a big building that no picture shows keeps the usual colours of its kind (paint.py)
         else: N["photographed"] += 1
-        h2 = c.get("halves"); big = not (house or small or size < 420); raw = known.vivid(c["wall"][0], known.VIVID) if sure else tone; mat = 1 if BRICK(raw, big) else 2; second = tone
+        h2 = c.get("halves"); big = not (house or small or size < 420); sure = sure and not finish; tone = finish["wall"] if finish else tone; raw = known.vivid(c["wall"][0], known.VIVID) if sure else tone; mat = 1 if BRICK(raw, big) else 2; second = tone
         if mat == 2 and sure and h2 and h2[2] > 1 and b["eave"] - b["zb"] > 4 and BRICK(known.vivid(h2[1], known.VIVID)) and not BRICK(known.vivid(h2[0], known.VIVID)): mat, tone, second = 3, known.vivid(h2[1]), known.vivid(h2[0])
-        N["brick"] += mat == 1; N["two"] += mat == 3; o["wall"] = tone
+        if finish:
+            mat, tone, second = finish["mat"], finish["wall"], finish["second"]
+            if "roof" not in o and finish["roof"] is not None: o["roof"] = np.clip(finish["roof"], .02, .6)
+        N["brick"] += mat == 1; N["two"] += mat == 3; o["wall"] = tone; o["seen"] = b["id"] in STREET
         if q is not None and not small and n in main: tint[q] = second
         if house or small or mat != 2: o.update(mat=mat, second=second)
         # ---- the street it stands on
@@ -116,20 +124,30 @@ def block(k):
                     if v > .7: p = q2 @ F["R"] + F["o"]; zr = float(homes.height(F, q2[None])[0][0]); top = e0 + sl * min(r[2] - r[0], r[3] - r[1]) / 2 + .75; more.append(["c", round(float(p[0]), 2), round(float(p[1]), 2), round(b["zb"] + zr - .5, 2), round(float(F["th"]), 3), round(max(top, zr + .9) - zr + .5, 2)]); N["chimneys"] += 1
         out[b["id"]] = o
     pickle.dump(dict(homes=out, more=more, tally=N), open(WORK / "homes" / f"{stem}.pkl", "wb")); return k, N
-def near(poly, rng):
-    """The colour of a house near by whose walls were photographed."""
-    c = poly.centroid; _, q = TREE.query((c.x, c.y), 12); return np.array(TONES[int(rng.choice(q))])
+def traits(poly, tall, year): c = poly.centroid; return np.array([(year or 1945) / 12, np.log(max(poly.area, 20)) / .35, tall / 1.5, c.x / 1500, c.y / 1500])
+def like(b, year, slant, rng, lent):
+    """The finish of a photographed house like this one. The same finish is not lent twice within 70 m."""
+    c = np.array(b["poly"].centroid.coords[0]); d = ((DONOR - traits(b["poly"], b["eave"] - b["zb"], year)) ** 2).sum(1) + LOUD       # turquoise and purple stay with the houses that have them
+    if slant is not None: d += (((TINT - lab(slant)) / np.array([10, 7, 7])) ** 2).sum(1)
+    for k, at in lent:
+        if np.hypot(*(at - c)) < 70: d[k] += 1e3
+    q = np.argsort(d)[:4 if slant is not None else 10]; k = int(rng.choice(q)); lent.append((k, c)); f = FINISH[k]; v = np.exp(rng.normal(0, .06)); return f | dict(wall=np.clip(f["wall"] * v, .012, .82), second=np.clip(f["second"] * v, .012, .82), roof=None)
 if __name__ == "__main__":
-    K = [tuple(map(int, q.split(","))) for q in sys.argv[1:]] or region.candidates(); LOT = pickle.load(open(RAW / "lots.pkl", "rb")); LT = shapely.STRtree([g for _, g in LOT]); COL = pickle.load(open(WORK / "colours.pkl", "rb")); at, TONES = [], []; t = time.time(); S = {}
-    for p in (WORK / "shapes").glob("*.pkl"):
-        for i, (_, g, T) in pickle.load(open(p, "rb")).items():
-            c = COL.get(i)
-            if c and c["wall"] and c["wall"][3] > 6 and c["wall"][4] < .25 and 60 < g.area < 400: at.append(g.centroid.coords[0]); TONES.append(known.vivid(c["wall"][0]))
+    K = [tuple(map(int, q.split(","))) for q in sys.argv[1:]] or region.candidates(); LOT = pickle.load(open(RAW / "lots.pkl", "rb")); LT = shapely.STRtree([g for _, g in LOT]); COL = pickle.load(open(WORK / "colours.pkl", "rb")); t = time.time(); S = {}; from street import lab
+    STREET = pickle.load(open(WORK / "street" / "colours.pkl", "rb")); DONOR, FINISH = [], []
+    for p in sorted((WORK / "cells").glob("*.pkl")):
+        for b in pickle.load(open(p, "rb"))["bld"] if p.stem.count("_") == 1 else []:
+            if b["id"] in STREET and b["poly"].area < 700: k = LT.query(b["poly"].representative_point(), "within"); DONOR.append(traits(b["poly"], b["eave"] - b["zb"], LOT[k[0]][0]["year"] if len(k) else 0)); FINISH.append(STREET[b["id"]])
+    DONOR = np.array(DONOR); TINT = lab(np.array([f["wall"] for f in FINISH])); LOUD = np.maximum(np.hypot(*TINT[:, 1:].T) - np.where([f["mat"] == 1 for f in FINISH], 40, 20), 0) ** 2 / 9; f = WORK / "light.npz"; SLANT = {}
+    if f.exists():       # colours read from angled pictures alone: only these see the walls of a small house
+        Z = np.load(f, allow_pickle=True); q = np.array(["-" in str(y) for y in Z["years"]])[Z["Y"]]; H, own, v = Z["H"][q], Z["own"][q], Z["v"][q]
+        for h in np.unique(H): m = H == h; SLANT[Z["ids"][h]] = np.exp((own[m] * v[m, None]).sum(0) / v[m].sum())
     f = WORK / "since.pkl"; from photos import YEARS
     for i, y in (pickle.load(open(f, "rb")) if f.exists() else {}).items():
         if y == YEARS[-1]: COL.pop(i, None)       # first seen in the last pictures: they may show bare timber and wrapping
-    TREE = cKDTree(at)
     with Pool(int(os.environ.get("JOBS", 4))) as p:
         for k, n in p.imap_unordered(block, K):
             for q, v in n.items(): S[q] = S.get(q, 0) + int(v)
+    if not sys.argv[1:]:
+        import json; r = Path(__file__).resolve().parents[1] / "results"; r.mkdir(exist_ok=True); (r / "houses.json").write_text(json.dumps(S, indent=1) + "\n")
     print(len(K), "blocks", S, f"{time.time() - t:.0f}s")

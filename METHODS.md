@@ -7231,6 +7231,18 @@ such reuse with a noise floor: the same tokens prefilled in different chunks, ex
 grade of 4 of 54 answers in bf16 (net +2) at a median answer KL of 0.0047. HyPIC (arXiv 2607.01299) uses the same
 composition; LinearKV (arXiv 2608.11231) reports that composing all cached states lowered quality on a Mamba-2 model.
 
+### Colouring the houses of an American city from photographs (annarbor)
+
+[`annarbor`](annarbor/RESULTS.md) is the 3D view of an Ann Arbor property map. It reuses the pipeline of `moco` with another area module.
+
+- **Do not read house walls from orthophotos.** Seven years of 6 cm photos show each wall as a leaning strip about a metre wide, mostly eave shadow and shrubs. Against street photos of 623 houses the colours correlate at
+  0.27 for lightness and brick looks like painted boards. Roofs and large buildings read well. Aerial photos taken at an angle give 0.63 (`annarbor/pipeline/compare.py`).
+- **Ask the local library before asking for a street-imagery account.** The Ann Arbor District Library publishes about 9,600 dated, addressed street photos under CC BY-NC-SA, and 21 angled aerials. KartaView showed 278 of 28,152 houses and Panoramax none to speak of. Look for a photographer's
+  collection in the library's or historical society's archive.
+- **Take the vision model's paint-card colour over pixels measured in its rectangles.** "The colour as it would look on a paint card in neutral daylight" cancels the light of the day; the measured pixels do not. `gemini-3.5-flash-lite` cost $0.80 for 971 photos.
+- **The lean of an orthophoto measures heights.** Buildings lean away from the camera's ground point by a fixed share of their height, about (p − c) / 3,300 m here. Fit that share per year on surveyed roofs, then slide the outline of a new building until it lies on edges in several years:
+  median error 0.95 m on 216 buildings (`annarbor/pipeline/young.py`). Bound the result by the kind of building, since a few come out absurd.
+
 ### Building an American county from open data (moco)
 
 [`moco`](moco/RESULTS.md) is a page with southern Montgomery County, Maryland, and Northwest Washington, D.C., in blocks of 1 km², for walking, flying and cycling.

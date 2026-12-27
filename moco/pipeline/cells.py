@@ -426,7 +426,7 @@ def cell(ij):
         elif q: print("roof", oid, q["err"])
     R["bld"] = B; a = lambda n: sample(G["s2"], WIDE, w, n); nd = a(500); R["ground"], car = cover(w, ndvi(nd))
     can = cv2.resize(top, None, fx=.5, fy=.5, interpolation=cv2.INTER_NEAREST); can = np.maximum.reduce([top[q::2, r::2] for q in (0, 1) for r in (0, 1)])[20:-20, 20:-20]
-    off = burn([g.buffer(7 if modelled(g) else 1) for _, _, g in hits("bld", b.buffer(8)) + hits("bld0", b.buffer(8))] + getattr(area, "clear", lambda: [])() + [LineString(c).buffer(width(t) / 2 + 1.5) for t, c in hits("bridge", b)] + [g for _, g, _ in hits("water", b)] + [g for g in hits("pier", b)], w)
+    off = burn([g.buffer(7 if modelled(g) or t.get("name") in getattr(area, "OPEN", ()) else 1) for _, t, g in hits("bld", b.buffer(8)) + hits("bld0", b.buffer(8))] + getattr(area, "clear", lambda: [])() + [LineString(c).buffer(width(t) / 2 + 1.5) for t, c in hits("bridge", b)] + [g for _, g, _ in hits("water", b)] + [g for g in hits("pier", b)], w)
     wire = burn([g.buffer(16 if t["power"] == "line" else 5) for t, g in hits("wire", b)], w); can = np.where(wire, cv2.morphologyEx(np.clip(can, -1, 60).astype("f4"), cv2.MORPH_OPEN, np.ones((3, 3), "u1")), can)
     can = np.where(off, 0, np.clip(can, 0, 45)).astype("f4"); n = round(C / TREE); s = sample(G["s2"], WIDE, w, n); R["trees"], R["spot"], *R["cleared"] = clearing(ij, w, *woods(w, can, (s[..., 5] - s[..., 4]) / (s[..., 5] + s[..., 4] + 1)))
     R["top"] = cv2.resize(H, (C // 10, C // 10), interpolation=cv2.INTER_AREA), cv2.resize(can * (ni.uniform_filter((can > 2).astype("f4"), 9) > .45), (C // 10, C // 10), interpolation=cv2.INTER_AREA)      # for extras.py wide
