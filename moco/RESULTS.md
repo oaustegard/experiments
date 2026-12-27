@@ -10,9 +10,9 @@ square mile, and for a way to add rides at any time, with his own saved Strava r
 ## Answer
 
 Open data is enough to build the whole area. The page has 1,059 blocks of 1 km² with 354,872 buildings and 5,540,425 trees, and 340,370 of the roofs follow a laser survey. The
-blocks take 182 MB in all. A visitor downloads 10 MB first and then a median of 139 kB for each block that comes near.
+blocks take 182 MB in all. A visitor downloads 10 MB first, then a median of 139 kB per nearby block.
 
-Near the visitor, the edges of roads, driveways and sidewalks follow outlines surveyed by Montgomery County and Washington (finding 11). These are separate files of 29 MB in all, with a median of 21 kB for a block.
+Near the visitor, the edges of roads, driveways and sidewalks follow outlines surveyed by Montgomery County and Washington, and kerbs stand 15 cm high (finding 11). The outlines are 29 MB more, 21 kB for a typical block.
 
 The page can follow a real route. A simulated bike rode six of Oskar's Strava routes, 355 km in all, without stopping, and was on a mapped road or path for more than 99% of the distance. A ride opens with a map of the whole route. Signs at the roadside show the turns, and six other riders keep the visitor's pace.
 
@@ -72,13 +72,15 @@ puts a railway deck above it. A road below a motorway bridge keeps its own level
 
    A steep deck is not a height step: the six rides of finding 2 meet no step at a bridge, but they can meet a ramp.
 
-11. **Road edges and kerbs** (Round 10, `pipeline/edges.py`, `pipeline/kerbs.py`, `results/edges.json`). Washington and Montgomery County have both drawn the outlines of their roads, driveways and sidewalks from aerial photos of 2023 ([Planimetrics 2023](https://opendata.dc.gov) and the county planning department's [Impervious 2023](https://montgomeryplans.org/server9/rest/services/Overlays/Impervious_2023/MapServer)). The page draws these outlines within 256 m of the camera, or 128 m on a phone. Farther away the edges come from the ground picture, with one pixel per metre. Lane lines, crosswalks, lamps and the routes of the cars have their positions from OpenStreetMap, and the trees from the laser survey or canopy maps. All are shifted to fit the outlines, and a tree with no room beside the road is left out. No tree stands on a road. Of the lamps 39 do, and they were not looked at one by one. <!-- @evidence[[results/edges.json#lamps_in_a_road]] -->
+11. **Road edges and kerbs** (Rounds 10 and 11, `pipeline/edges.py`, `pipeline/kerbs.py`, `results/edges.json`, `results/kerb-strips.json`). Washington and Montgomery County have both drawn the outlines of their roads, driveways and sidewalks from aerial photos of 2023 ([Planimetrics 2023](https://opendata.dc.gov) and the county planning department's [Impervious 2023](https://montgomeryplans.org/server9/rest/services/Overlays/Impervious_2023/MapServer)). The page draws these outlines within 256 m of the camera, or 128 m on a phone. Farther away the edges come from the ground picture, with one pixel per metre. Lane lines, crosswalks, lamps and the routes of the cars have their positions from OpenStreetMap, and the trees from the laser survey or canopy maps. All are shifted to fit the outlines, and a tree with no room beside the road is left out. No tree stands on a road. Of the lamps 39 do, and they were not looked at one by one. <!-- @evidence[[results/edges.json#lamps_in_a_road]] -->
 
    Of 14,221 km of road edge, 9,145 km have a kerb. <!-- @evidence[[results/edges.json#kerb_km]] --> Washington surveyed its kerbs. No list of kerbs was found for the county, so `kerbs.py` looks for them in the state's aerial photo, taken before the leaves come out. A concrete gutter shows there as a thin pale line along the asphalt. A small neural net scores each stretch of edge. It was trained on roads with a sidewalk right beside them, which nearly always have a kerb, and on rural roads without one, which nearly never do. A sidewalk close by, a drain inlet of the kind that sits in a kerb, or an urban road area raises the score, and a shoulder or a rural road area lowers it. On 37 stretches of about 120 m that Claude judged by eye from the same photo and kept out of the training, it was right on 33: it missed 3 of 24 kerbs and saw one on 1 of 13 roads without. The score above which an edge counts as having a kerb was chosen on the same 37 stretches, so expect somewhat more mistakes elsewhere. A further 11 stretches could not be judged by eye and were left out.
 
    Shoulders come from the state's Bicycle Level of Traffic Stress map, which rates how stressful a road is to cycle on and records the width of the shoulder on each side. On roads with a shoulder, the page paints the white edge line with the shoulder outside it.
 
-   On the page a kerb is painted on flat ground, as a gutter with a pale strip beside it. The blocks also take in strips of Virginia and of the counties around Montgomery. These are outside the two surveys, so roads there have a usual width for their class in OpenStreetMap, and a kerb where OpenStreetMap gives the street a sidewalk or a kerb.
+   A kerb is painted on the ground as a concrete gutter with a pale strip beside it, and near the camera it also stands 15 cm above the road. That height is an assumption, a usual one for a kerb: the surveys give the place of a kerb and not its height. The ground of a block is one sheet, too coarse for a kerb, so the page adds a strip of its own shape along each kerb: a face, a top 15 cm wide, and land that slopes back to the sheet over 5 m. Where a second kerb lies within 10 m, as on a traffic island, the land between them stays level. A kerb comes down to the road at driveways, crosswalks and paths, which leaves about 80% of the kerb at full height in the five blocks measured. Raised land must not spill onto the road, where a wheel would bump on nothing. It did so at none of 5,487 points along those kerbs, and 40 cm behind the face the land was 14 cm up on average. <!-- @evidence[[results/kerb-strips.json#all.points]] --> The visitor's view on foot, and the bicycles, go up and down with it. Between 90 and 150 m from the camera, or 60 and 105 m on a phone, the raised kerbs gradually sink into the ground, and beyond that only the painted ones remain.
+
+   The blocks also take in strips of Virginia and of the counties around Montgomery. These are outside the two surveys, so roads there have a usual width for their class in OpenStreetMap, and a kerb where OpenStreetMap gives the street a sidewalk or a kerb.
 
 ## Method
 
@@ -108,7 +110,9 @@ python3 edges.py publish
 python3 edges.py report
 ```
 
-The page draws the outlines on the graphics card into a texture that holds, for each point of the ground, the distance to the nearest edge. The ground shader takes a sharp edge from it at any zoom.
+The page draws the outlines on the graphics card into a texture that holds, for each point of the ground, the distance to the nearest edge. The ground shader takes a sharp edge from it at any zoom. The raised kerbs are built in the browser by `js/raised.js` of the page. `node pipeline/kerb_check.mjs` builds those of six blocks outside the browser, one of them a rural block that has none, and writes what it measures to `results/kerb-strips.json`.
+
+**Grass.** Within 40 m of the camera, or 24 m on a phone, lawns have blades of grass that sway in the wind (`js/turf.js` of the page). The page draws the ground around the camera from straight above into a small picture of its colour, its height and where grass grows, and draws it again when the camera has moved a few metres. The graphics card reads from that picture where each blade can stand. Grass grows where the map has no building, pavement, water, rock or woods and the satellite picture is not the colour of bare earth. Farther off, a lawn takes its colour from the satellite picture, with invented lush and dry parts, patches and tufts. There are no blades in snow, or on a device so slow that the page has dropped to its lowest level of detail.
 
 **Page.** three.js, with web workers that unpack each block and triangulate its ground. The code derives from [`bergen/`](../bergen/RESULTS.md), a similar page of Bergen, Norway. It has seasons, live weather and moving cars. Code, controls and how to run it: the page's
 [README](https://github.com/oaustegard/oaustegard.github.io/tree/main/fun-and-games/moco).
@@ -173,3 +177,11 @@ The first rule for kerbs was a sidewalk beside the road. It left gaps next to dr
 Moving the lines of the cars had left points a metre apart in some bends, and in a simulated minute at Dupont Circle five cars swung round within one frame. Points on main roads now lie at least 4 m apart and on side streets 2.5 m, and `bergen/pipeline/check_fleet.mjs` finds no jump at any of its places.
 
 Raising the kerbs by 15 cm was left for later.
+
+### Round 11, 2026-12-27: raised kerbs, and grass
+
+Oskar agreed to kerbs 15 cm high, and pointed out that the grass looked like paint or carpet. Lawns had been one flat green with a little noise.
+
+In the first pictures some blades grew out of the kerbs, because the map of where grass grows has a cell of 16 cm and a kerb is hardly wider. The map now leaves out the first 20 to 36 cm behind a kerb. From 40 m above the National Mall the lawns showed a grid, which was the noise picture repeating every few metres. Two copies of it, turned and scaled differently, hide that. In autumn the lawns turned to bare brown soil, since the colour of fallen leaves was taken for earth.
+
+In a view of a lawn in Parkwood the blades and kerbs add 6% to the triangles on a desktop screen and 1.4% on a phone. How this changes the frame rate on real hardware has not been measured.
