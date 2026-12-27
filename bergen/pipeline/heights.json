@@ -1,0 +1,18 @@
+{
+ "about": "Where heights.py takes the level of a road from NVDB in place of the terrain model: the survey there is older than the road, or has a hole where the road crosses something. ref: start of the road's number in NVDB; box: x0, y0, x1, y1 in the local frame. new: the road is newer than the survey, so side roads there may be too.",
+ "places": [
+  {"ref": "FV565", "new": 1, "box": [-15480, 29200, -10400, 35500], "why": "new road on Radøy, surveyed before it was built"},
+  {"ref": "FV5318", "new": 1, "box": [-14300, 20250, -12650, 24150], "why": "road moved since the survey"},
+  {"ref": "FV5476", "box": [-3800, 21670, -3700, 21790], "why": "hole of 3 m at a crossing"},
+  {"ref": "FV525", "box": [-10640, 26800, -10540, 26990], "why": "dip of 2 m"},
+  {"ref": "RV555 S1D1 m12", "box": [-7760, -2430, -7580, -2300], "why": "hole of 4 to 10 m across the road"},
+  {"ref": "FV5452", "box": [3420, 21520, 3580, 21640], "why": "under the E39, whose deck was taken for the ground"},
+  {"ref": "KV1124", "box": [700, 37230, 860, 37390], "why": "hole of 3 m at a stream"},
+  {"ref": "KV4146", "box": [780, -1850, 930, -1790], "why": "under a bridge that was taken for the ground"},
+  {"ref": "FV5460", "new": 1, "box": [4630, 28880, 4750, 29010], "why": "hump of 4 m: road moved since the survey"},
+  {"ref": "FV5425", "new": 1, "box": [4980, 12990, 5190, 13110], "why": "hole of 5 m: road moved since the survey"},
+  {"ref": "FV5464", "new": 1, "box": [3110, 28630, 3260, 28780], "why": "hump of 5 m: road moved since the survey"},
+  {"ref": "FV5300", "box": [-2560, 11560, -2460, 11740], "why": "bridge of 63 m that the map does not name"}
+ ],
+ "decks": [{"ref": "FV5300", "box": [-2560, 11560, -2460, 11740], "w": 7.0, "k": "secondary"}]
+}
