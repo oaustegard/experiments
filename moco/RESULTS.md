@@ -10,9 +10,9 @@ square mile, and for a way to add rides at any time, with his own saved Strava r
 ## Answer
 
 Open data is enough to build the whole area. The page has 1,059 blocks of 1 km² with 354,872 buildings and 5,540,425 trees, and 340,370 of the roofs follow a laser survey. The
-blocks take 182 MB in all, and the outlines of the roads another 29 MB. A visitor downloads 10 MB first and then a median of 139 kB for each block that comes near.
+blocks take 182 MB in all. A visitor downloads 10 MB first and then a median of 139 kB for each block that comes near.
 
-Near the visitor, the edges of roads, driveways and sidewalks follow surveys by Montgomery County and Washington (finding 11).
+Near the visitor, the edges of roads, driveways and sidewalks follow outlines surveyed by Montgomery County and Washington (finding 11). These are separate files of 29 MB in all, with a median of 21 kB for a block.
 
 The page can follow a real route. A simulated bike rode six of Oskar's Strava routes, 355 km in all, without stopping, and was on a mapped road or path for more than 99% of the distance. A ride opens with a map of the whole route. Signs at the roadside show the turns, and six other riders keep the visitor's pace.
 
@@ -72,13 +72,13 @@ puts a railway deck above it. A road below a motorway bridge keeps its own level
 
    A steep deck is not a height step: the six rides of finding 2 meet no step at a bridge, but they can meet a ramp.
 
-11. **Road edges and kerbs** (Round 10, `pipeline/edges.py`, `pipeline/kerbs.py`, `results/edges.json`). Washington and Montgomery County have both drawn the outlines of their roads, driveways and sidewalks from aerial photos of 2023 ([Planimetrics 2023](https://opendata.dc.gov) and the county planning department's [Impervious 2023](https://montgomeryplans.org/server9/rest/services/Overlays/Impervious_2023/MapServer)). The page draws these outlines within 256 m of the camera, or 128 m on a phone. Farther away the edges come from the ground picture, with one pixel per metre. The outlines come on top of the blocks, with a median of 21 kB for each. Lane lines, crosswalks, trees, lamps and the routes of the cars are shifted to fit the outlines, and a tree with no room beside the road is left out. No tree stands on a road, and 39 lamps do. <!-- @evidence[[results/edges.json#lamps_in_a_road]] -->
+11. **Road edges and kerbs** (Round 10, `pipeline/edges.py`, `pipeline/kerbs.py`, `results/edges.json`). Washington and Montgomery County have both drawn the outlines of their roads, driveways and sidewalks from aerial photos of 2023 ([Planimetrics 2023](https://opendata.dc.gov) and the county planning department's [Impervious 2023](https://montgomeryplans.org/server9/rest/services/Overlays/Impervious_2023/MapServer)). The page draws these outlines within 256 m of the camera, or 128 m on a phone. Farther away the edges come from the ground picture, with one pixel per metre. Lane lines, crosswalks, lamps and the routes of the cars have their positions from OpenStreetMap, and the trees from the laser survey or canopy maps. All are shifted to fit the outlines, and a tree with no room beside the road is left out. No tree stands on a road. Of the lamps 39 do, and they were not looked at one by one. <!-- @evidence[[results/edges.json#lamps_in_a_road]] -->
 
-   Of 14,221 km of road edge, 9,145 km have a kerb. <!-- @evidence[[results/edges.json#kerb_km]] --> Washington surveyed its kerbs. No list of kerbs was found for the county, so `kerbs.py` looks for them in the state's aerial photo, taken before the leaves come out. A concrete gutter shows there as a thin pale line along the asphalt. A small neural net scores each stretch of edge. It was trained on roads with a sidewalk right beside them, which nearly always have a kerb, and on rural roads without one, which nearly never do. Sidewalks, drain inlets, recorded shoulders and the county's urban, suburban and rural road areas shift the score. On 37 stretches of about 120 m that Claude judged by eye from the same photo and kept out of the training, it was right on 33: it missed 3 of 24 kerbs and saw one on 1 of 13 roads without. The score that separates the two was chosen on the same 37 stretches, so expect somewhat more mistakes elsewhere. A further 11 stretches could not be judged by eye and were left out.
+   Of 14,221 km of road edge, 9,145 km have a kerb. <!-- @evidence[[results/edges.json#kerb_km]] --> Washington surveyed its kerbs. No list of kerbs was found for the county, so `kerbs.py` looks for them in the state's aerial photo, taken before the leaves come out. A concrete gutter shows there as a thin pale line along the asphalt. A small neural net scores each stretch of edge. It was trained on roads with a sidewalk right beside them, which nearly always have a kerb, and on rural roads without one, which nearly never do. A sidewalk close by, a drain inlet of the kind that sits in a kerb, or an urban road area raises the score, and a shoulder or a rural road area lowers it. On 37 stretches of about 120 m that Claude judged by eye from the same photo and kept out of the training, it was right on 33: it missed 3 of 24 kerbs and saw one on 1 of 13 roads without. The score above which an edge counts as having a kerb was chosen on the same 37 stretches, so expect somewhat more mistakes elsewhere. A further 11 stretches could not be judged by eye and were left out.
 
-   Shoulders come from the state's Bicycle Level of Traffic Stress map, which rates how stressful a road is to cycle on and records the width of the shoulder on each side. There the white edge line is painted with the shoulder outside it.
+   Shoulders come from the state's Bicycle Level of Traffic Stress map, which rates how stressful a road is to cycle on and records the width of the shoulder on each side. On roads with a shoulder, the page paints the white edge line with the shoulder outside it.
 
-   Kerbs are flat paint: they have a gutter and a pale top, and no height. The blocks also take in strips of Virginia and of the counties around Montgomery. These are outside the two surveys, so roads there have a usual width for their class in OpenStreetMap.
+   On the page a kerb is painted on flat ground, as a gutter with a pale strip beside it. The blocks also take in strips of Virginia and of the counties around Montgomery. These are outside the two surveys, so roads there have a usual width for their class in OpenStreetMap, and a kerb where OpenStreetMap gives the street a sidewalk or a kerb.
 
 ## Method
 
@@ -91,10 +91,24 @@ come from the 1 m canopy heights by Meta and the World Resources Institute.
 **Map.** Building outlines, roads, water and land cover from Overture Maps (release 2026-12-16.0), and lane counts, crossings and signals from OpenStreetMap. Ground colour, leaf type and evergreen woods come from
 Sentinel-2 pictures of June and March.
 
-**Blocks.** `pipeline/cells.py` builds each block of 1 km² on its own: a ground mesh that is finer near roads and houses, walls and roofs, trees, water, paint on the roads and a ground picture of 1,024 × 1,024 pixels. Wall colours, windows and moving cars are invented, except in the four blocks of finding 7. Files are named by
+**Blocks.** `pipeline/cells.py` builds each block of 1 km² on its own: a ground mesh that is finer near roads and houses, walls and roofs, trees, water, paint on the roads and a ground picture of 1,024 × 1,024 pixels. Wall colours, windows and moving cars are invented. The four blocks of finding 7 have wall materials, storeys, porches and garages from public records. Files are named by
 their content hash and lie in a public bucket, so an extension of the area uploads only new blocks.
 
-**Road edges.** `pipeline/edges.py` joins the surveyed outlines of 2023 into one shape per block and moves what stands or is painted on the road. `pipeline/kerbs.py` finds the kerbs in the county. The order is `edges.py fetch` and `build`, `kerbs.py strips`, `train` and `find`, then `edges.py tiles`, `lines`, `publish` and `report`; the top of each file says what every step reads and writes. They start from finished blocks, so a new full build needs them again. The page draws the outlines on the graphics card into a texture of distances, from which the ground shader takes a sharp edge at any zoom.
+**Road edges.** `pipeline/edges.py` joins the surveyed outlines of 2023 into one shape per block, shifts lane lines to fit it, and moves trees and lamps off the road. `pipeline/kerbs.py` finds the kerbs in the county. Both work on finished blocks, so they have to run again whenever `cells.py` has built the blocks anew. The top of each file says what every step reads and writes:
+
+```
+python3 edges.py fetch
+python3 edges.py build
+python3 kerbs.py strips
+python3 kerbs.py train
+python3 kerbs.py find
+python3 edges.py tiles
+python3 edges.py lines
+python3 edges.py publish
+python3 edges.py report
+```
+
+The page draws the outlines on the graphics card into a texture that holds, for each point of the ground, the distance to the nearest edge. The ground shader takes a sharp edge from it at any zoom.
 
 **Page.** three.js, with web workers that unpack each block and triangulate its ground. The code derives from [`bergen/`](../bergen/RESULTS.md), a similar page of Bergen, Norway. It has seasons, live weather and moving cars. Code, controls and how to run it: the page's
 [README](https://github.com/oaustegard/oaustegard.github.io/tree/main/fun-and-games/moco).
