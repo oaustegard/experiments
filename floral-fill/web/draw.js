@@ -35,7 +35,8 @@ function inkParts(p) { if (p.parts) return p.parts; const A = r => { let s = 0; 
   for (const q of all) if (Math.sign(q.a) !== sign) (out.findLast(g => inside(...q.r[0], g.rings[0])) || out[0]).rings.push(q.r); for (const g of out) { const r = g.rings[0], n = Math.max(1, Math.floor(r.length / 24)); g.near = r.filter((_, i) => i % n === 0); } return p.parts = out; }
 
 // ---- petals: outlines in the flower's own frame, inside the room its cell leaves ---------------------------------------
-export function petals(f) { const n = f.reach.length, at = a => { const u = ((a / (2 * Math.PI)) % 1 + 1) % 1 * n, k = u | 0; return f.reach[k % n] * (1 - u + k) + f.reach[(k + 1) % n] * (u - k); }, out = [];
+export const reachAt = (f, a) => { const n = f.reach.length, u = ((a / (2 * Math.PI)) % 1 + 1) % 1 * n, k = u | 0; return f.reach[k % n] * (1 - u + k) + f.reach[(k + 1) % n] * (u - k); };      // room of the flower's cell in the direction a
+export function petals(f) { const at = a => reachAt(f, a), out = [];
   let s = f.k * 1e6 | 0; const R = () => { s = Math.imul(s ^ s >>> 15, 0x2c1b3c6d) + 0x9e3779b9 | 0; return (s >>> 0) / 4294967296; };
   const layers = f.tag ? [[10, .97, 0], [8, .68, 1]] : [[8, .97, 0], [7, .69, 1], [6, .45, 2]];
   layers.forEach(([m, sc, c], L) => { const order = Array.from({ length: m }, (_, i) => i).sort(() => R() - .5);
@@ -81,19 +82,23 @@ export function drawBud(pen, M, o, US, T, r, pal, k = M.scale) {
   halfLeaf(pen, M, o, US, 0, gl, gl, da); pen.fill(pal.bloom[0]); halfLeaf(pen, M, o, US, 1, gl, gl, da); pen.fill(pal.bloom[1]);
   const cup = { ...o, len: o.len * .46, bend: 0, l: o.l.map(v => v * .98), r: o.r.map(v => v * .98) }; for (const s of [0, 1]) { halfLeaf(pen, M, cup, US, s, gl, gl, da); pen.fill(pal.ink); } }
 
-export function drawFlower(pen, M, f, T, r, pal, k = M.scale) {
-  const g = T - f.t; if (g <= 0) return; f.petals ||= petals(f); const cols = f.tag ? pal.eye : pal.bloom, eye = !!f.tag;
-  for (const q of f.petals) { const h = back((g - q.L * .22 - q.tint * .15) / 1.15); if (h <= 0) continue; const a = q.a + (1 - h) * .9 + (f.sway || 0), c = Math.cos(a), s = Math.sin(a), n = q.pts.length;
-    const P = i => { const v = q.pts[i % n]; M.put(f.x + (c * v[0] - s * v[1]) * h, f.y + (s * v[0] + c * v[1]) * h); return [M.X, M.Y]; };
-    pen.begin(); let p = P(0); pen.move(p[0], p[1]); p = P(1); for (let i = 1; i < n - 1; i++) { const z = P(i + 1); if (i === 5) { pen.line(p[0], p[1]); p = z; continue; } if (i === 4) { pen.quad(p[0], p[1], z[0], z[1]); p = z; continue; } pen.quad(p[0], p[1], (p[0] + z[0]) / 2, (p[1] + z[1]) / 2); p = z; } const z = P(0); pen.quad(p[0], p[1], z[0], z[1]); pen.close();
-    pen.fill(cols[q.c]); pen.stroke(q.L ? cols[Math.max(0, q.c - 1)] : pal.bg, r * (q.L ? .018 : .03) * k); }
-  const h = back((g - .5) / .9); if (h <= 0) return; const R = f.size * (eye ? .42 : .17) * h, ring = (rad, m, dot, col) => { pen.begin(); for (let i = 0; i < m; i++) { const a = i * 2 * Math.PI / m; M.put(f.x + Math.cos(a) * rad, f.y + Math.sin(a) * rad); pen.disc(M.X, M.Y, dot * k); } pen.fill(col); };
+// One petal: pts in its own frame, turned by a around (x, y), stretched by sx and sy. m: the point along it that lies on (x, y).
+export function petalPath(pen, M, x, y, a, pts, sx = 1, sy = 1, m = 0) { const c = Math.cos(a), s = Math.sin(a), n = pts.length, P = i => { const v = pts[i % n], u = (v[0] - m) * sx, w = v[1] * sy; M.put(x + c * u - s * w, y + s * u + c * w); return [M.X, M.Y]; };
+  pen.begin(); let p = P(0); pen.move(p[0], p[1]); p = P(1); for (let i = 1; i < n - 1; i++) { const z = P(i + 1); if (i === 5) { pen.line(p[0], p[1]); p = z; continue; } if (i === 4) { pen.quad(p[0], p[1], z[0], z[1]); p = z; continue; } pen.quad(p[0], p[1], (p[0] + z[0]) / 2, (p[1] + z[1]) / 2); p = z; } const z = P(0); pen.quad(p[0], p[1], z[0], z[1]); pen.close(); }
+// The heart of a flower, R wide, with its ring of pollen.
+export function drawHeart(pen, M, f, R, eye, pal, k = M.scale) { const ring = (rad, m, dot, col) => { pen.begin(); for (let i = 0; i < m; i++) { const a = i * 2 * Math.PI / m; M.put(f.x + Math.cos(a) * rad, f.y + Math.sin(a) * rad); pen.disc(M.X, M.Y, dot * k); } pen.fill(col); };
   pen.begin(); for (let i = 0; i <= 12; i++) { const a = i * Math.PI / 6; M.put(f.x + Math.cos(a) * R, f.y + Math.sin(a) * R); i ? pen.line(M.X, M.Y) : pen.move(M.X, M.Y); } pen.fill(eye && pal.dark ? pal.bg : pal.ink); ring(R * .68, 9, R * .15, pal.pollen); if (eye) { M.put(f.x - R * .22, f.y - R * .25); pen.begin(); pen.disc(M.X, M.Y, R * .2 * k); pen.fill('#ffffff'); } }
 
-// The whole plant, lying flat.
-export function drawFlat(pen, M, p, T, pal, look) {
+export function drawFlower(pen, M, f, T, r, pal, k = M.scale) {
+  const g = T - f.t; if (g <= 0) return; f.petals ||= petals(f); const cols = f.tag ? pal.eye : pal.bloom, eye = !!f.tag;
+  for (const q of f.petals) { const h = back((g - q.L * .22 - q.tint * .15) / 1.15); if (h <= 0) continue; petalPath(pen, M, f.x, f.y, q.a + (1 - h) * .9 + (f.sway || 0) + (f.rock || 0), q.pts, h, h);
+    pen.fill(cols[q.c]); pen.stroke(q.L ? cols[Math.max(0, q.c - 1)] : pal.bg, r * (q.L ? .018 : .03) * k); }
+  const h = back((g - .5) / .9); if (h > 0) drawHeart(pen, M, f, f.size * (eye ? .42 : .17) * h, eye, pal, k); }
+
+// The whole plant, lying flat. bare: without its flowers, but for the eye.
+export function drawFlat(pen, M, p, T, pal, look, bare = false) {
   for (const g of p.parts || []) { const age = (T - g.t) / 1.5, c = pen.c, part = c && age < 1; if (age <= 0) continue; if (part) { c.save(); c.beginPath(); M.put(...g.at); c.arc(M.X, M.Y, ease(age) * g.far * M.scale, 0, 7); c.clip(); }
     pen.begin(); for (const ring of g.rings) { ring.forEach(([x, y], i) => { M.put(x, y); i ? pen.line(M.X, M.Y) : pen.move(M.X, M.Y); }); pen.close(); } pen.fill(pal.ink, 'evenodd'); if (part) c.restore(); }
   const [bx, by, bw, bh] = p.box, tone = (o, side) => look(((o.x - bx) / bw * .55 + (o.y - by) / bh * .45) + .10 * Math.sin(o.x / (p.r * 6) + o.y / (p.r * 8)) + (o.k - .5) * .12, side ? .42 + o.k * .1 : -.06 + o.k * .1);
-  for (const e of p.edges) drawEdge(pen, M, e, T, pal.ink); for (const o of p.leaves) drawLeaf(pen, M, o, p.US, T, p.r, pal, tone); for (const o of p.buds) drawBud(pen, M, o, p.US, T, p.r, pal); for (const f of p.flowers) drawFlower(pen, M, f, T, p.r, pal); }
+  for (const e of p.edges) drawEdge(pen, M, e, T, pal.ink); for (const o of p.leaves) drawLeaf(pen, M, o, p.US, T, p.r, pal, tone); for (const o of p.buds) drawBud(pen, M, o, p.US, T, p.r, pal); for (const f of p.flowers) if (!bare || f.tag) drawFlower(pen, M, f, T, p.r, pal); }
 export { smooth, mix, hex, css };

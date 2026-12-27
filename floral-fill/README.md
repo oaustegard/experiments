@@ -18,14 +18,16 @@ AI agent that built the page, is named after one of Odin's ravens.
   farther from the starting point start later.
 - **Leaves and Flowers.** The first slider sets the size of the leaves, the second the number of flowers. Grow again makes a new
   plant in the same shape.
+- **Bloom and fade.** A switch that sets the flowers in motion: each one withers, loses its petals to the wind, buds and opens
+  again. It is off at first. A link copied while it is on opens with the flowers in motion.
 - **Wingbeat**, for the flying raven, goes from a glide to 3.9 beats a second and starts at about half a beat a second. Drag to
   look at the bird from another side.
 - **Saving and sharing.** Save a PNG, or an SVG for print and plotting. For a raven, a word, a clock or a flight, the page's
   address contains the settings and the word you typed, so a copied link opens the same shape. Drawings and your own pictures
   are not in it.
 
-With the system's reduced-motion setting on, plants appear fully grown and the raven stays still until the wingbeat slider is
-moved.
+With the system's reduced-motion setting on, plants appear fully grown, the raven stays still until the wingbeat slider is
+moved, and the flowers stay in bloom until Bloom and fade is switched on, even in a link that has it on.
 
 To run the page from a copy of this repository, start `python3 -m http.server` in its root folder and open
 `/floral-fill/web/`.
@@ -89,6 +91,18 @@ The first version drew a few leaves many times too long, right across their neig
 fast, some cells are long slivers, and a leaf was checked against the vines at only six points along it. Now the whole midline
 is checked and no leaf is longer than about one and a half of the smaller cell at its ends.
 
+## How the flowers bloom and fade
+
+Every flower has its own clock (`web/season.js`). It blooms for 9 to 17 seconds. Then, in 15 seconds, it dries and curls, loses its petals one by one,
+stands bare, grows a bud at the end of its stem and opens. The starting times are spread evenly over a whole round, so that with
+27 flowers between 22 and 67% are in bloom at any moment. While a flower opens, its petals fan out from the bud and are kept short enough to stay
+in the flower's own cell. The petals in the air are the only parts that cross others.
+
+All petals ride the same wind, which comes in gusts. The place of a petal depends only on how long ago it came off and how far
+the wind has blown since, so the page stores no paths, and a saved picture shows the moment it was saved. When there are many
+flowers, some petals shrivel where they are, which leaves about 60 in the air at most. On the flying raven they stream behind the bird instead.
+The rest of the plant is drawn once and kept, so a frame costs little more than the flowers and petals.
+
 ## How the seconds change
 
 `web/morph.js` pairs every leaf, bud and flower of one digit with one of the next, so that the squared distances add up to as
@@ -109,6 +123,8 @@ last second of every ten.
 | Leaves that cross a vine or cover another leaf, in three layouts of a test picture with stripes beside plain colour | none |
 | Area that two leaves, buds or flowers both cover while one digit turns into the next: worst of 11 moments in each of the 11 changes | 1.2% |
 | Time to draw a frame of the clock at 1280 x 800, in Chromium in the same container | 1.6 ms |
+| Largest step of any point of a petal in a sixtieth of a second, on the flower | 2.6% of the flower's radius |
+| Time to draw a frame with the flowers in motion, raven and whole picture, in the same container | 1.1 and 1.7 ms |
 | Pixels given to the right shape, in a test picture of five shapes under noise and a gradient | over 98.5% |
 | Border length covered by a vine in the same picture, two layouts | over 99.5% |
 | Leaves that reach into another shape there | under 0.4% |
@@ -130,6 +146,7 @@ around it. The page was tried in Chromium at desktop and phone sizes, and has no
 | `web/picture.js` | reads and draws a whole picture |
 | `web/clock.js` | the clock: which digit when, and where |
 | `web/morph.js` | the seconds: turning one digit into the next |
+| `web/season.js` | flowers that wither, lose their petals, bud and open again |
 | `web/app.js`, `web/worker.js` | the page |
 | `tests/` | `node --test tests/*.test.mjs` |
 | `run/play.cjs` | uses every control of the page and checks what happens |

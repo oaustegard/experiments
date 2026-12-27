@@ -1,7 +1,7 @@
 // A clock whose digits are plants. A digit that is about to change draws back in the last second or so of its minute, and the
 // next one starts to grow as the minute turns. The seconds never grow: the leaves of each number fly to their places in the next
 // one, the last digit all the time, the one before it in the last second of every ten. Two pairs of flowers take turns to open.
-import { drawFlat, drawFlower, flatMap, clamp, smooth } from './draw.js'; import { Morph } from './morph.js';
+import { drawFlat, drawFlower, flatMap, clamp, smooth } from './draw.js'; import { Morph } from './morph.js'; import { drawLiving, drawAdrift } from './season.js';
 const BACK = 1400, AHEAD = 25000, pad = n => String(n).padStart(2, '0');
 
 export function digits(ms, h12) { const d = new Date(ms), h = d.getHours(), H = h12 ? String(h % 12 || 12) : pad(h); return [...H.padStart(2, ' '), ...pad(d.getMinutes())]; }
@@ -34,7 +34,10 @@ export class Clock {
       if (u < 1) { boxes[0][0] = x[0]; boxes[1][0] = x[1] * u + (cx - a * k / 2) * (1 - u); } return { k, boxes, dots: [1, 2].flatMap(i => [-.16, .16].map(d => [cx + d * k, row(i) - mid / 2 * k, r * k])) }; }
     const full = 6 * a + 3 * gap + 2 * mid, one = (1 - u) * (a + gap), k = Math.min(w / full, h), y0 = top + (h - k) / 2, x0 = (W - (full - one) * k) / 2 - one * k, at = i => x0 + (i * a + Math.ceil(i / 2) * gap + (i >> 1) * mid) * k;
     return { k, boxes: [0, 1, 2, 3, 4, 5].map(i => [at(i), y0, a * k, k]), dots: [2, 4].flatMap(i => [.32, .70].map(v => [at(i) - mid / 2 * k, y0 + v * k, r * k])) }; }
-  drawDigits(pen, L, pal, look) { this.slots.forEach((s, i) => { if (!s.p || s.T <= 0) return; const [x, y, w, h] = L.boxes[i], k = h / s.p.h; drawFlat(pen, flatMap(k, x, y), s.p, s.T, pal, look); }); }
+  each(L, draw) { this.slots.forEach((s, i) => { if (!s.p || s.T <= 0) return; const [x, y, , h] = L.boxes[i], k = h / s.p.h; draw(flatMap(k, x, y), s.p, s.T, k); }); }
+  drawDigits(pen, L, pal, look, bare) { this.each(L, (M, p, T) => drawFlat(pen, M, p, T, pal, look, bare)); }
+  // The flowers of the hours and minutes while they bloom and fade, then their petals in the air, above every digit.
+  drawLife(pen, L, pal, breeze) { this.each(L, (M, p, T) => { for (const f of p.flowers) if (!f.tag) drawLiving(pen, M, f, T, p.r, pal); }); this.each(L, (M, p, T, k) => drawAdrift(pen, M, p, T, pal, breeze(k))); }
   drawSeconds(pen, L, pal, look) { if (!this.shows || !this.born) return; seconds(this.ms).forEach(([a, b, u], i) => { const [x, y, , h] = L.boxes[4 + i]; this.way(a, b).draw(pen, flatMap(h, x, y), this.calm ? 0 : u, pal, look, smooth(this.born)); }); }
   drawDots(pen, L, pal) { const f = this.sec % 2; this.flowers.forEach((o, i) => { const [x, y, r] = L.dots[i], u = (f + i) % 2, open = this.calm ? 1 : u < 1 ? smooth(u / .55) : 1 - smooth((u - 1) / .55); drawFlower(pen, flatMap(r, x, y), o, .62 + 1.5 * open, .55, pal); }); }
   get turning() { return !this.calm; }

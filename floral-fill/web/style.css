@@ -32,9 +32,13 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .seg label { position: relative; display: grid; }
 .seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .seg span { display: grid; place-items: center; min-height: 38px; padding: 0 14px; border-radius: 19px; white-space: nowrap; }
-.seg label:hover span { background: var(--soft); }
+.seg label:hover span, .pill:hover span { background: var(--soft); }
 .seg input:checked + span { background: var(--ink); color: var(--bg); font-weight: 700; }
 .seg input:focus-visible + span { outline: 3px solid var(--bloom); outline-offset: 2px; }
+.tints { display: contents; } .pill { position: relative; display: grid; grid-area: 2 / 3; justify-self: end; } .pill i { font-style: normal; white-space: pre; }
+.pill input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pill span { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 22px; white-space: nowrap; }
+.pill input:checked + span { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 700; } .pill input:focus-visible + span { outline: 3px solid var(--bloom); outline-offset: 2px; } .pill input:disabled + span { opacity: .45; }
 .ctx { min-height: 44px; display: grid; align-items: center; }
 .slides { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px 22px; }
 .slide { display: grid; } .slide[hidden] { display: none; }
@@ -64,14 +68,19 @@ body.bare { cursor: none; } body.bare .dock, body.bare header { display: none; }
 @media (max-width: 1060px) {
   .dock { grid-template-columns: 1fr 1fr; justify-content: stretch; max-width: 560px; width: 100%; margin: 0 auto; gap: 6px 22px; padding-top: 6px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
   #shapes { grid-area: auto / span 2; grid-template-columns: repeat(6, auto); } .seg span { padding: 0 4px; } .ctx { grid-area: auto / span 2; min-height: 0; }
-  .slides { grid-area: auto / span 2; } .swatches { grid-area: auto / span 2; justify-content: center; gap: 14px; } .acts { grid-area: auto / span 2; } .acts button { flex: 1 1 auto; padding: 0 10px; }
+  .slides { grid-area: auto / span 2; } .tints { grid-area: auto / span 2; display: flex; align-items: center; justify-content: space-between; gap: 6px; container-type: inline-size; } .swatches { gap: 6px; } .swatches:has(#own:not([hidden])) { gap: 0; } .swatches:has(#own:not([hidden])) + .pill span { padding: 0 9px; } .pill { grid-area: auto; } .pill span { padding: 0 11px; } .acts { grid-area: auto / span 2; } .acts button { flex: 1 1 auto; padding: 0 10px; }
 }
 @media (max-width: 1060px) and (max-height: 560px) and (orientation: landscape) {                  /* a phone on its side: controls beside the picture */
   body { grid-template: minmax(0, 1fr) / minmax(0, 1fr) 300px; } .dock { overflow-y: auto; align-content: start; height: 100dvh; padding-top: calc(10px + env(safe-area-inset-top)); padding-left: 6px; } .seg span { font-size: 15px; } }
+
+@media (max-width: 380px), (max-width: 1060px) and (max-height: 560px) and (orientation: landscape) {      /* narrow controls: tighter, and only the number of shapes beside three sliders */
+  .row.fit { gap: 6px; flex-wrap: wrap; font-size: 15.5px; } .row.fit > button:not(.thumb) { padding: 0 8px; } .slides:has([data-whole]:not([hidden])) output:not(#parts-out) { display: none; } }
+@media (max-width: 340px) { #shapes span { font-size: 15px; padding: 0 3px; } }
 
 dialog { width: min(600px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); overflow: auto; border: 1px solid var(--line); border-radius: 3px 28px 28px 28px; padding: 26px 28px; background: var(--bg); color: var(--ink); box-shadow: 0 18px 60px rgb(0 0 0 / .35); }
 dialog::backdrop { background: rgb(10 12 20 / .45); }
 dialog h2:focus { outline: none; } dialog h2 { font: 400 28px/1.15 Abril, Didot, Georgia, serif; margin: 0 0 12px; }
 dialog p { margin: 0 0 12px; text-wrap: pretty; } dialog a { color: inherit; text-underline-offset: 3px; } dialog a:hover { text-decoration-thickness: 2px; }
 dialog form { display: flex; justify-content: flex-end; }
+@container (max-width: 353px) { .swatches:has(#own:not([hidden])) + .pill i { display: none; } } @container (max-width: 332px) { .pill i { display: none; } }
 @media (prefers-reduced-motion: reduce) { body { transition: none; } }
