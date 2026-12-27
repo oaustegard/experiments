@@ -338,6 +338,10 @@ def landing(p, z, D):
     return np.interp(s, [0, s[-1]], e)
 def reach(q, t, road):
     """A deck that the map ends short of the bank, over the slope, is carried on for up to 9 m to the first place where the ground is as high as its last point, and 2 m more, since the page knows the ground every 2.5 m."""
+    if t.get("highway") in ORDER and t["highway"] not in ("cycleway", "footway", "path") and len(q) > 1 and ENDS.get(tuple(np.round(q[-1, :2], 1)), 0) < 2:
+        # a road deck lies 3 m over the levelled road, so that no dip of the bank shows between the two
+        a, b = q[-1, :2], q[-2, :2]; x = a + (a - b) / max(np.hypot(*(a - b)), 1e-6) * 3; h = float(road.level(x[None])[0])
+        if abs(h - q[-1, 2]) < 1: return np.vstack([q, [*x, h + .02, h]])
     if t.get("highway", "rail") in MAJOR or "meet" in t or len(q) < 2 or ENDS.get(tuple(np.round(q[-1, :2], 1)), 0) > 1: return q
     a, b = q[-1, :2], q[-2, :2]; x = a + (a - b) / max(np.hypot(*(a - b)), 1e-6) * np.arange(0, 10)[:, None]; W = (int(x[:, 0].min()) - 4, int(x[:, 1].min()) - 4, int(x[:, 0].max()) + 5, int(x[:, 1].max()) + 5); g = grid.Grid(fill(raw("dtm", W)), W, 1).at(*x.T); r = road.level(x) if t.get("highway") in ORDER else np.full(10, np.nan); g = np.where(np.isfinite(r), r, g); up = np.nonzero(g >= q[-1, 2] - .15)[0]
     k = min(up[0] + 2, 9) if len(up) else 0; return q if not len(up) or up[0] == 0 else np.vstack([q, [*x[k], min(g[k], q[-1, 2] + .1), g[k]]])

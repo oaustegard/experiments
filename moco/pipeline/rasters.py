@@ -103,8 +103,10 @@ def dom_one(k):
             (a0, b0, a1, b1), t, l, v = lidar.load(RAW / "las" / f"{name}.npz", last); u0, u1, v0, v1 = max(x0, a0), min(x0 + C, a1), max(y0, b0), min(y0 + C, b1)
             if u1 <= u0 or v1 <= v0: continue
             d = np.s_[y0 + C - v1:y0 + C - v0, u0 - x0:u1 - x0]; s = np.s_[b1 - v1:b1 - v0, u0 - a0:u1 - a0]; D, S = [np.s_[2 * q[0].start:2 * q[0].stop, 2 * q[1].start:2 * q[1].stop] for q in (d, s)]; top[D] = np.fmax(top[D], t[S]); low[d] = np.where(np.isnan(low[d]), l[s], low[d]); veg[d] = np.maximum(veg[d], v[s])
-    # height above the ground of the same survey; where that has no ground return (under a building) the ground of the elevation model
-    g = up(np.where(np.isnan(low), dtm, low)); out = []
+    # height above the ground of the same survey; where that has no ground return (under a building or a bridge) the ground of the elevation model.
+    # The county's survey of 2018 lies 1.2 to 1.4 m lower than that model, so there the model is brought down by the difference in this block.
+    d = low - dtm; d = d[np.isfinite(d)]; d = 0. if area.LIDAR != "noaa" else float(np.median(d)) if len(d) > 2000 else -1.32
+    g = up(np.where(np.isnan(low), dtm + d, low)); out = []
     for top in tops:
         # half metres without a return take the mean of their neighbours, as long as those are not all empty
         have = ~np.isnan(top); h = top - g; n = cv2.blur(have.astype("f4"), (3, 3)); m = cv2.blur(np.where(have & np.isfinite(h), h, 0).astype("f4"), (3, 3)) / np.maximum(n, 1e-6); out.append(np.where(have & np.isfinite(h), h, np.where(n > .1, m, np.nan)))

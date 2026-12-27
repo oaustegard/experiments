@@ -1,53 +1,75 @@
 {
- "note": "Heights of bridge decks and simulated rides on the published blocks, 2026-12-26. steps between road and deck are at the places where the two meet.",
+ "note": "Heights of bridge decks and simulated rides on the blocks of 2026-12-27. steps between road and deck are at the places where the two meet.",
  "decks": 1846,
- "road_decks_lowered": 173,
- "metres_of_road_changed": 10118,
+ "road_decks_lowered": 85,
+ "metres_of_road_changed": 1875,
  "joints": 1530,
  "joints_with_step_over_30cm": 0,
  "rides": {
   "W2": {
    "km": 57.6,
    "on_mapped_road": 1,
-   "climbed_m": 329,
+   "climbed_m": 330,
    "route_climb_m": 263,
-   "steps_over_25cm": 1
+   "steps_over_25cm": 0
   },
   "Cappuccino": {
    "km": 60.6,
    "on_mapped_road": 0.998,
-   "climbed_m": 510,
+   "climbed_m": 515,
    "route_climb_m": 472,
    "steps_over_25cm": 0
   },
   "N2 (97 km)": {
    "km": 97.1,
    "on_mapped_road": 0.997,
-   "climbed_m": 1035,
+   "climbed_m": 1037,
    "route_climb_m": 975,
-   "steps_over_25cm": 5
+   "steps_over_25cm": 0
   },
   "Short Nooner": {
    "km": 46.5,
    "on_mapped_road": 0.996,
-   "climbed_m": 558,
+   "climbed_m": 561,
    "route_climb_m": 508,
-   "steps_over_25cm": 2
+   "steps_over_25cm": 0
   },
   "FT2 (50 km)": {
    "km": 49.9,
    "on_mapped_road": 0.999,
-   "climbed_m": 439,
+   "climbed_m": 434,
    "route_climb_m": 373,
    "steps_over_25cm": 0
   },
   "Goon": {
    "km": 43.8,
    "on_mapped_road": 0.997,
-   "climbed_m": 418,
+   "climbed_m": 417,
    "route_climb_m": 368,
-   "steps_over_25cm": 2
+   "steps_over_25cm": 0
   }
  },
- "decks_steeper_than_15_percent_somewhere": 673
+ "decks_steeper_than_15_percent_somewhere": 322,
+ "survey_offset": {
+  "what": "height of a bridge deck minus height of the road just beyond it, in metres, median over the bridge ends where the laser sees both",
+  "before": {
+   "ends": 142,
+   "median": -1.26,
+   "note": "121 of the 142 ends lay 0.8 to 1.6 m low; the other 21 are in Washington"
+  },
+  "after": {
+   "ends": 181,
+   "median": 0.02,
+   "p5": -0.14,
+   "p95": 0.18
+  },
+  "survey_minus_ground_model_m": {
+   "what": "bare ground in the 2018 survey minus the 2025 ground model, medians of 271 pieces from 49 of the 486 tiles",
+   "median": -1.32,
+   "p2": -1.4,
+   "p98": -1.21,
+   "min": -1.41,
+   "max": -1.18
+  }
+ }
 }
