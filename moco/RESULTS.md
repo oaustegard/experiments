@@ -96,7 +96,7 @@ Sentinel-2 pictures of June and March.
 **Blocks.** `pipeline/cells.py` builds each block of 1 km² on its own: a ground mesh that is finer near roads and houses, walls and roofs, trees, water, paint on the roads and a ground picture of 1,024 × 1,024 pixels. Wall colours, windows and moving cars are invented. The four blocks of finding 7 have wall materials, storeys, porches and garages from public records. Files are named by
 their content hash and lie in a public bucket, so an extension of the area uploads only new blocks.
 
-**Road edges.** `pipeline/edges.py` joins the surveyed outlines of 2023 into one shape per block, shifts lane lines to fit it, and moves trees and lamps off the road. `pipeline/kerbs.py` finds the kerbs in the county. Both work on finished blocks, so they have to run again whenever `cells.py` has built the blocks anew. The top of each file says what every step reads and writes:
+**Road edges.** `pipeline/edges.py` joins the surveyed outlines of 2023 into one shape per block, shifts lane lines to fit it, and moves trees and lamps off the road. `pipeline/kerbs.py` finds the kerbs in the county from an aerial photo with a small neural network (finding 11); Washington's are in its survey. Both work on finished blocks, so they have to run again whenever `cells.py` has built the blocks anew. The top of each file says what every step reads and writes:
 
 ```
 python3 edges.py fetch
@@ -110,7 +110,7 @@ python3 edges.py publish
 python3 edges.py report
 ```
 
-The page draws the outlines on the graphics card into a texture that holds, for each point of the ground, the distance to the nearest edge. The ground shader takes a sharp edge from it at any zoom. The raised kerbs are built in the browser by `raised.js`, in the folder shared with the `bergen` page. `node pipeline/kerb_check.mjs` builds those of six blocks outside the browser, one of them a rural block that has none, and writes what it measures to `results/kerb-strips.json`.
+The page draws the outlines on the graphics card into a texture that holds, for each point of the ground, the distance to the nearest edge. The ground shader takes a sharp edge from it at any zoom. Near the camera [`raised.js`](https://github.com/oaustegard/oaustegard.github.io/blob/main/fun-and-games/shared/raised.js) builds kerbs that stand 15 cm above the road. `node pipeline/kerb_check.mjs` builds those of six blocks outside the browser and writes to `results/kerb-strips.json` how long each block takes and how high the ground is lifted on either side of a kerb.
 
 **Grass.** Within 40 m of the camera, or 24 m on a phone, lawns have blades of grass that sway in the wind (`js/turf.js` of the page). The page draws the ground around the camera from straight above into a small picture of its colour, its height and where grass grows, and draws it again when the camera has moved a few metres. The graphics card reads from that picture where each blade can stand. Grass grows where the map has no building, pavement, water, rock or woods and the satellite picture is not the colour of bare earth. Farther off, a lawn takes its colour from the satellite picture, with invented lush and dry parts, patches and tufts. There are no blades in snow, or on a device so slow that the page has dropped to its lowest level of detail.
 
