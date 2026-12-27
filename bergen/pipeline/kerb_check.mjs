@@ -1,0 +1,25 @@
+/* The raised kerbs that the page builds, checked outside the browser: how long a block takes, how much of its kerb has the full height, and what a wheel or a foot meets on either side.
+
+  node kerb_check.mjs [site folder]      results/kerb-strips.json; exits 1 if a strip has no ground, if the road itself is lifted in more than 1% of the places, or if land stands higher than a kerb
+
+It reads what the page reads: the squares of data/region and the outlines in data/region/edges. The detailed ground of the town and of Flatøy is not in it. Points of the kerb are taken
+evenly; "road" is 0.3 m in front of the face, "behind" 0.4 m past it, "level" the places where a path or a crosswalk meets the kerb. */
+import fs from "fs"; import path from "path"; import { fileURLToPath } from "url"; import { Worker, isMainThread, parentPort, workerData } from "worker_threads";
+const HERE = path.dirname(fileURLToPath(import.meta.url)), SITE = path.resolve(process.argv[2] || path.join(process.env.EXPERIMENTS_SPOKES_ROOT || path.join(HERE, "../../.."), "oaustegard.github.io"), "fun-and-games/bergen"), DATA = path.join(SITE, "data/region"), I = JSON.parse(fs.readFileSync(path.join(DATA, "index.json"))), r = (v, n = 3) => +v.toFixed(n);
+if (isMainThread) {
+  const N = 4, parts = await Promise.all(Array.from({ length: N }, (_, i) => new Promise((yes, no) => new Worker(fileURLToPath(import.meta.url), { argv: process.argv.slice(2), workerData: { i, N } }).on("message", yes).on("error", no)))), L = parts.flat(), s = (k) => L.reduce((a, b) => a + b[k], 0), ms = L.map((q) => q.ms).sort((a, b) => a - b), big = L.map((q) => q.mb).sort((a, b) => a - b);
+  const R = { rise_m: .15, blocks: L.length, kerb_points: s("all"), ms_median: r(ms[ms.length >> 1], 0), ms_max: r(ms.at(-1), 0), megabytes_max: r(big.at(-1), 1), full_height_share: r(s("full") / s("all")), points: s("road"), road_lifted: r(s("lifted") / s("road"), 4), behind_mean_m: r(s("height") / s("road")), behind_low: r(s("low") / s("road"), 4), behind_too_high: s("high"), without_ground: s("bare"), level_places: s("dips"), level_mean_m: r(s("dipped") / s("dips")), broken: s("broken") };
+  fs.writeFileSync(path.join(HERE, "../results/kerb-strips.json"), JSON.stringify(R, null, 1) + "\n"); console.log(JSON.stringify(R, null, 1)); process.exit(+(R.broken > 0 || R.behind_too_high > 0 || R.road_lifted > .01));
+}
+const [{ unpack }, { ground, sheet, dips }, { raise, lift, RISE }] = await Promise.all(["js/data.js", "js/cellwork.js", "../shared/raised.js"].map((f) => import(path.join(SITE, f)))), read = (f) => unpack("data:application/octet-stream;base64," + fs.readFileSync(path.join(DATA, f)).toString("base64")), out = [], land = new Map();
+const jobs = I.kerbs.filter((k) => k.split("_").map((v) => Math.floor(v / 2)).join("_") in I.cells).sort((a, b) => a.split("_").map((v) => Math.floor(v / 2)).join("_") < b.split("_").map((v) => Math.floor(v / 2)).join("_") ? -1 : 1), a0 = Math.floor(jobs.length * workerData.i / workerData.N), a1 = Math.floor(jobs.length * (workerData.i + 1) / workerData.N);
+for (const k of jobs.slice(a0, a1)) {
+  const [i, j] = k.split("_").map(Number), id = Math.floor(i / 2) + "_" + Math.floor(j / 2); if (!land.has(id)) { land.clear(); land.set(id, ground(await read(id + ".bin.gz"))); } const G = land.get(id), E = await read(`edges/${k}-${I.edges[k]}.bin.gz`), t = performance.now(), at = sheet([{ p: G.p, ix: G.ix, x: Math.floor(i / 2) * 2000 + 1000 - i * 1000 - 500, y: Math.floor(j / 2) * 2000 + 1000 - j * 1000 - 500, z: 480, s: 1 / 32 }]), D = dips(E), K = raise(E, D, at), ms = performance.now() - t; if (!K) continue;
+  const n = K.p.length / 4, S = { k, ms, mb: (K.p.byteLength + K.nr.byteLength + K.up.byteLength + K.ix.byteLength) / 1e6, all: 0, full: 0, road: 0, lifted: 0, height: 0, high: 0, low: 0, bare: 0, dips: 0, dipped: 0, broken: 0 }, g = {};
+  for (let q = 0; q < n; q++) { at(K.p[q * 4] / 64, K.p[q * 4 + 1] / 64, g); if (g.z !== g.z) S.bare++; else if (Math.abs(g.z - K.p[q * 4 + 2] / 128 - K.mid) > .3 + .1 * Math.hypot(g.x, g.y) / Math.sqrt(Math.max(.02, 1 - g.x * g.x - g.y * g.y))) S.broken++; } for (const v of K.ix) if (v >= n) S.broken++;
+  for (let q = 0; q < n; q += 6) { S.all++; const top = (K.up[(q + 1) * 4] - 50) / 1000; if (top < RISE - .001) continue; S.full++; if (S.full % 7) continue; const x = K.p[q * 4] / 64, y = K.p[q * 4 + 1] / 64, a = K.nr[q * 4 + 2] / 32767, b = K.nr[q * 4 + 3] / 32767; S.road++; if (lift(K, x - a * .3, y - b * .3) > .02) S.lifted++; const h = lift(K, x + a * .4, y + b * .4); S.height += h; if (h > RISE + .01) S.high++; if (h < .1) S.low++; }
+  // where a path meets a kerb, someone who walks along it is lifted by a hand's breadth at most
+  for (const [x0, y0, x1, y1] of D) for (let q = 0; q < n; q += 6) { const x = K.p[q * 4] / 64, y = K.p[q * 4 + 1] / 64, u = x1 - x0, v = y1 - y0, l = Math.hypot(u, v) || 1, f = ((x - x0) * u + (y - y0) * v) / l; if (f < 0 || f > l || Math.abs((x - x0) * v - (y - y0) * u) / l > .3) continue; S.dips++; S.dipped += Math.max(0, (K.up[(q + 1) * 4] - 50) / 1000); }
+  out.push(S);
+}
+parentPort.postMessage(out); process.exit(0);

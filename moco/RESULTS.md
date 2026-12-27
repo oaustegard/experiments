@@ -110,7 +110,7 @@ python3 edges.py publish
 python3 edges.py report
 ```
 
-The page draws the outlines on the graphics card into a texture that holds, for each point of the ground, the distance to the nearest edge. The ground shader takes a sharp edge from it at any zoom. The raised kerbs are built in the browser by `js/raised.js` of the page. `node pipeline/kerb_check.mjs` builds those of six blocks outside the browser, one of them a rural block that has none, and writes what it measures to `results/kerb-strips.json`.
+The page draws the outlines on the graphics card into a texture that holds, for each point of the ground, the distance to the nearest edge. The ground shader takes a sharp edge from it at any zoom. The raised kerbs are built in the browser by `raised.js`, in the folder shared with the `bergen` page. `node pipeline/kerb_check.mjs` builds those of six blocks outside the browser, one of them a rural block that has none, and writes what it measures to `results/kerb-strips.json`.
 
 **Grass.** Within 40 m of the camera, or 24 m on a phone, lawns have blades of grass that sway in the wind (`js/turf.js` of the page). The page draws the ground around the camera from straight above into a small picture of its colour, its height and where grass grows, and draws it again when the camera has moved a few metres. The graphics card reads from that picture where each blade can stand. Grass grows where the map has no building, pavement, water, rock or woods and the satellite picture is not the colour of bare earth. Farther off, a lawn takes its colour from the satellite picture, with invented lush and dry parts, patches and tufts. There are no blades in snow, or on a device so slow that the page has dropped to its lowest level of detail.
 
