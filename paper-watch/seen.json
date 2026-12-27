@@ -1,5 +1,5 @@
 {
- "last_run": "2026-12-26T01:54:46.358087+00:00",
+ "last_run": "2026-12-27T01:53:32.794700+00:00",
  "papers": {
   "2610.18861": {
    "title": "Hybrid Reasoning Agents",
@@ -5955,11 +5955,11 @@
    "first_seen": "2026-12-26",
    "best_rank": null,
    "upvotes": 0,
-   "reviewed": "2026-12-26",
+   "reviewed": "2026-12-27",
    "read": "none",
    "practical": "LOW",
-   "attempts": 1,
-   "review": "Second attempt; pds.delve.town is still refused by the session proxy, so the record was not read. From the queue summary: about 0.16-0.19% of hosted did:plc identities hold a rotation key above their provider, at most 4 of 6,993 plausibly user-chosen. Measurement of the ecosystem, nothing to adopt; Oskar decided against self-hosting a PDS (memory 1d8be68f)."
+   "attempts": 2,
+   "review": "Not read again: pds.delve.town is still refused by the session proxy for curl, and WebFetch reaches the record but returns only a summary, which does not count as reading it. From the queue summary: about 0.16-0.19% of hosted did:plc identities hold a rotation key above their provider's, at most 4 of 6,993 plausibly user-chosen; an ecosystem measurement with nothing to adopt, and Oskar decided against self-hosting a PDS (memory 1d8be68f)."
   },
   "2612.28614": {
    "title": "Substrate Before Synthesis: Facts, Abstractions, Perspectives, and Goals as a Provenance-Typed Memory for Agent Continuity",
@@ -6260,6 +6260,36 @@
    "stage": "triage",
    "triage": 1,
    "review": "Range-filtered IVF index; retrieval infra, no thread"
+  },
+  "2612.27532": {
+   "title": "Penro Loop: The Endless Ascent Inside a Finite Context Window",
+   "first_seen": "2026-12-27",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-27",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "Training-free context self-management (fold finished spans into summaries when the cached-read saving pays for the edit, archive originals, recall via a summary directory), code at github.com/muzhi-xie/penro-loop. Gains are thin at 128K (69.0% to 70.3%, cost 81%) and large at 1M only against a Native baseline that rarely compacted; no plain trim or recent-turns baseline, single runs, API models only, and DeepSeek-V4.1-Flash got worse at 1M (66 to 42). Worth a read for the cache-payback gate, which applies directly to any Muninn or Claude Code history-editing scheme.",
+   "signal": "On neural-context-management and the untested editable-transcript arm of freehand-ablation: one context edit dropped the prompt-cache hit rate from 96% to 39% (recovering to 78% the next call), so history rewrites only pay when gated on cached-read economics; and the paper's own ablation Penro-Base often matches or beats the full method.",
+   "sources": [
+    "s2_recommendations"
+   ]
+  },
+  "2612.29360": {
+   "title": "In-Context Learning as a Rehearsal of Recovery for Depth Pruning",
+   "first_seen": "2026-12-27",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-27",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "Picks blocks to drop by how much removal hurts in-context learning (JS divergence on ICL probes, about 3% of a prune-and-repair run), on five 7-8B instruct models with a 90-115K-example LoRA repair. About 2 points over ShortGPT on the five-backbone mean, worst-case gap to the best criterion 2.9 vs 6.3; code promised at naver-ai/ICL4DepthPruning but not released. Orchestrator lowered from MEDIUM: small gains at 7-8B, no code, and no active thread uses depth pruning.",
+   "signal": "Bears on monad-weight-edit, which ruled out depth pruning at 0.045+ nats KL per removed layer without repair: this paper finds damage-before-repair scores are a weak guide to quality after a LoRA repair, so that result rules out unrepaired pruning only.",
+   "sources": [
+    "s2_recommendations"
+   ]
   }
  }
 }
