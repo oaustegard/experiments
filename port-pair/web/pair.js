@@ -5,7 +5,7 @@
   "use strict";
   const SB = "https://austegard.com/experiments/port-pair/web/switchboard.html";
   const SB_ORIGIN = new URL(SB).origin;
-  const BUILD = "2026-12-06e";
+  const BUILD = "2026-12-27a";
   const TAB_ID = crypto.randomUUID();
   const FENCE = "gemini"; /* the fenced-block language Claude uses to address Gemini */
 
