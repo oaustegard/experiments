@@ -11,8 +11,8 @@ AI agent that built the page, is named after one of Odin's ravens.
 - **Picture.** Choose, drop or paste one; it stays on the device. Whole finds the shapes in the picture, draws their borders
   as vines and fills them with leaves, in the picture's own colours or in one of the four palettes. The Shapes slider sets how
   many shapes to find, from 14 to 140. Outline fills whatever differs from the background, which suits logos and silhouettes.
-- **Clock.** A digit that is about to change draws back in the last second or so of its minute, and the next one grows as the
-  minute turns. Fill the screen hides the controls and, where the browser allows, keeps the screen on; a tap brings them back.
+- **Clock.** Hours, minutes and seconds. An hour or minute digit that is about to change draws back in the last second or so of its
+  minute, and the next one grows as the minute turns. In the seconds, the leaves of each number fly to their places in the next one. Fill the screen hides the controls and, where the browser allows, keeps the screen on; a tap brings them back.
 - **Starting point.** Tap the standing raven, a word or a picture and the plant shrinks away, then grows again from the point you
   tapped. In Draw, a tap adds to the drawing. Where a shape has separate pieces, each piece is its own plant, and the pieces
   farther from the starting point start later.
@@ -87,6 +87,15 @@ The first version drew a few leaves many times too long, right across their neig
 fast, some cells are long slivers, and a leaf was checked against the vines at only six points along it. Now the whole midline
 is checked and no leaf is longer than about one and a half of the smaller cell at its ends.
 
+## How the seconds change
+
+`web/morph.js` pairs every leaf, bud and flower of one digit with one of the next, so that the squared distances add up to as
+little as possible (the Hungarian method). On such paths two leaves never head for the same spot at the same time, though they can come
+closer than at rest, so each also shrinks while a neighbour is too near. Parts left over shrink away or grow. Vines and thin
+strokes are carried along by the leaves around them; they thin out in the first half and return as those of the new digit. The last digit
+moves through the whole second, slowly around each full number so that it can be read. The digit before it changes only in the
+last second of every ten.
+
 ## Measurements
 
 | check | result |
@@ -96,6 +105,8 @@ is checked and no leaf is longer than about one and a half of the smaller cell a
 | Share of the shape under leaves, buds and flowers; the rest is vines and the gaps between parts | 49 to 52% |
 | Largest jump in the flight at 0.47 and at 1.5 beats a second (1 is perfectly steady) | 1.06 and 1.14 |
 | Leaves that cross a vine or cover another leaf, in three layouts of a test picture with stripes beside plain colour | none |
+| Area that two leaves, buds or flowers both cover while one digit turns into the next: worst of 11 moments in each of the 11 changes | 1.2% |
+| Time to draw a frame of the clock at 1280 x 800, in Chromium in the same container | 1.6 ms |
 | Pixels given to the right shape, in a test picture of five shapes under noise and a gradient | over 98.5% |
 | Border length covered by a vine in the same picture, two layouts | over 99.5% |
 | Leaves that reach into another shape there | under 0.4% |
@@ -116,6 +127,7 @@ around it. The page was tried in Chromium at desktop and phone sizes, and has no
 | `web/outlines.js` | finds the shapes in a picture and the borders between them |
 | `web/picture.js` | reads and draws a whole picture |
 | `web/clock.js` | the clock: which digit when, and where |
+| `web/morph.js` | the seconds: turning one digit into the next |
 | `web/app.js`, `web/worker.js` | the page |
 | `tests/` | `node --test tests/*.test.mjs` |
 | `run/play.cjs` | uses every control of the page and checks what happens |
