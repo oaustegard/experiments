@@ -77,8 +77,10 @@ picture appears as a line drawing before the leaves fill it.
 smaller again in narrow shapes, and prefer to lie along the nearest border or line. Each half of a leaf takes the mean colour it
 covers, moved 28% toward the mean of its shape and slightly strengthened; dull dark parts turn a little green. The ground is the picture and the shapes' mean colours
 mixed, at 50 to 84% of the brightness and darker beside the main vines. Every vine is green, lighter over dark parts, so that the plant
-can be followed across the whole picture. Flowers and buds take the strongest hues found in the picture: one that stands out on dark
-parts, a related one on light parts. Flowers grow only where there is little detail.
+can be followed across the whole picture. Flowers and buds share out the strongest hues found in the picture, and cream: on dark
+parts one that stands out, on light parts a related one, and everywhere one that is still rare nearby. Each flower then varies a little in hue,
+strength and lightness. When leaves are larger, as on a phone, the vines are slimmed so that they keep their width in the picture.
+Flowers grow only where there is little detail.
 
 An earlier version had no shapes. It followed detail and colour alone, and the picture came out soft, with no line drawn
 anywhere.

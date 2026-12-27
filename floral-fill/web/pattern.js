@@ -20,7 +20,7 @@ const COS = Float64Array.from({ length: 48 }, (_, k) => Math.cos(k * Math.PI / 2
 // sdf: signed distance of the part to fill. r: size of one cell in pixels. scale(x,y): local multiplier of r.
 // lie: { ang(x,y), sure(x,y) } the direction leaves should lie in, and how much that matters there (0 to 1).
 // fixed: [{x, y, tag}] places where a flower must sit. root: where the plant starts.
-// frame: { label(x,y), lines: [{ pts, sides: [a, b], w }] } borders between shapes, each of which becomes a vine of width w * r. Cells
+// frame: { label(x,y), lines: [{ pts, sides: [a, b], w }] } borders between shapes, each of which becomes a vine of width w * r (times fine, if given). Cells
 // keep to one shape each, their corners sit on the borders, and the vines inside a shape branch off its border.
 export function fill({ sdf, r, seed = 1, flowers = 0.055, buds = 0.42, scale = () => 1, fixed = [], root = null, heavy = 1.75, lie = null, frame = null }) {
   const R = rng(seed), { w: W, h: H } = sdf, rad = (x, y) => r * scale(x, y), F = frame && rails(frame.lines, W, H, r), wall = F ? (x, y) => Math.min(sdf.at(x, y), F.dist.at(x, y)) : (x, y) => sdf.at(x, y), side = F ? frame.label : () => 0;
@@ -125,7 +125,7 @@ export function fill({ sdf, r, seed = 1, flowers = 0.055, buds = 0.42, scale = (
   const cand = (F ? [...mv, ...fast.keys()].filter(t => inner[t]) : mv).filter(t => tree[t].length).sort((a, b) => Math.hypot(nx[a] - px, ny[a] - py) - Math.hypot(nx[b] - px, ny[b] - py));
   for (const s of cand) { if (seen[s]) continue; roots.push(s); seen[s] = 1; const q = [s]; for (let k = 0; k < q.length; k++) for (const [b, e] of tree[q[k]]) if (!seen[b]) { seen[b] = 1; par[b] = q[k]; kids[q[k]].push([b, e]); q.push(b); }
     for (let k = q.length - 1; k >= 0; k--) { load[q[k]] += bloomOf.has(q[k]) ? 4 : 1; if (par[q[k]] >= 0) load[par[q[k]]] += load[q[k]]; } }
-  const wide = v => nr[v] * ((F ? .065 : 0.060) + (F ? .085 : 0.080) * Math.min(1, Math.sqrt(load[v] / 160))), endT = new Map(), todo = roots.map(s => ({ s, t: null })), edgeAt = new Map();
+  const fine = frame?.fine ?? 1, wide = v => fine * nr[v] * ((F ? .065 : 0.060) + (F ? .085 : 0.080) * Math.min(1, Math.sqrt(load[v] / 160))), endT = new Map(), todo = roots.map(s => ({ s, t: null })), edgeAt = new Map();
   while (todo.length) { const { s, t } = todo.pop();
     const path = [s]; let d = t, v = s, first = true;
     for (;;) { const ks = kids[v].filter(([b]) => !edgeAt.has(b)); if (!ks.length) break; let best = null;
@@ -138,7 +138,7 @@ export function fill({ sdf, r, seed = 1, flowers = 0.055, buds = 0.42, scale = (
     for (let k = 0; k < path.length; k++) { const v = path[k], left = kids[v].filter(([b]) => !edgeAt.has(b)); for (const [b] of left) { const T = sp.tangent(k), e = [nx[b] - nx[v], ny[b] - ny[v]], l = Math.hypot(e[0], e[1]) || 1, a = turn(T[0], T[1], e[0], e[1]), m = a < 100 ? .55 : a > 150 ? 0 : .25; let tx = T[0] * m + e[0] / l * (1 - m), ty = T[1] * m + e[1] / l * (1 - m); const q = Math.hypot(tx, ty) || 1; todo.push({ s: v, t: [tx / q, ty / q] }); } } }
 
   if (F) ge.forEach((g, k) => { if (g.extra) out.edges.push(rail(k, g.a, g.b)); });
-  function rail(g, a, b) { const q = ge[g].strip, back = q.a !== a, l = F.lines[q.line], w = p => l.w * r * clamp(scale(...p), .55, 1), pts = F.cut(q.line, back ? q.s1 : q.s0, back ? q.s0 : q.s1); return { a, b, pts, wa: w(pts), wb: w(pts.slice(-2)), g, frame: true, line: q.line }; }
+  function rail(g, a, b) { const q = ge[g].strip, back = q.a !== a, l = F.lines[q.line], w = p => l.w * fine * r * clamp(scale(...p), .55, 1), pts = F.cut(q.line, back ? q.s1 : q.s0, back ? q.s0 : q.s1); return { a, b, pts, wa: w(pts), wb: w(pts.slice(-2)), g, frame: true, line: q.line }; }
 
   // ---- what is already taken: ink of the vines, then each leaf as it is placed ------------------------------
   const ink = new Uint8Array(W * H), stamp = (x, y, q) => { const a = Math.max(0, Math.ceil(x - q)), b = Math.min(W - 1, Math.floor(x + q)), c = Math.max(0, Math.ceil(y - q)), d = Math.min(H - 1, Math.floor(y + q)); for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) if ((i - x) ** 2 + (j - y) ** 2 <= q * q) ink[j * W + i] = 1; };

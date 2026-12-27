@@ -1,7 +1,7 @@
 import { PALETTES, table, schedule, drawFlat, flatMap, canvasPen, svgPen, clamp, ease, smooth } from './draw.js';
 import { Flock, SHEETS, EYES, HEAD, HEART, outlines, wingbeat, sky } from './flight.js';
 import { RAVEN } from './shapes.js';
-import { analyse, outline, sized, vines, framed, dress, recolour, groundPixels, drawPicture } from './picture.js';
+import { analyse, outline, sized, vines, fineness, framed, dress, recolour, groundPixels, drawPicture } from './picture.js';
 import { Clock } from './clock.js';
 
 const $ = s => document.querySelector(s), log = (m, a) => { try { relay.log(m, a); } catch {} };
@@ -49,10 +49,10 @@ const DIGIT = { asp: 590 / 721 }; function digitShape(ch, seed) { const L = cloc
 const makeDigit = async (ch, seed) => { await document.fonts.load('100px Abril', '0123456789').catch(() => {}); const s = digitShape(ch, seed), j = flatJob(s), { p } = await ask(j); schedule(p, p.w * (.2 + .6 * (seed * .618 % 1)), p.h, s.seconds); return p; };
 
 // A whole picture: small leaves where it has detail, lying along its lines, each in the colour of what it covers.
-function photoJob() { const im = S.image, { x: _, w: bw, h: bh } = photoBox(), n = Math.min(1300 * Math.pow(5000 / 1300, S.size / 100), bw * bh / 48), long = clamp(17 * Math.sqrt(n * Math.max(im.w / im.h, im.h / im.w)) * 1.12, 560, 1250), k = long / Math.max(im.w, im.h), w = Math.round(im.w * k), h = Math.round(im.h * k);
+function photoJob() { const im = S.image, { x: _, w: bw, h: bh } = photoBox(), n = Math.min(1300 * Math.pow(5000 / 1300, S.size / 100), bw * bh / (DPR > 1.4 ? 30 : 48)), long = clamp(17 * Math.sqrt(n * Math.max(im.w / im.h, im.h / im.w)) * 1.12, 560, 1250), k = long / Math.max(im.w, im.h), w = Math.round(im.w * k), h = Math.round(im.h * k);
   const q = Math.min(1, 420 / Math.max(im.w, im.h)), aw = Math.max(8, Math.round(im.w * q)), ah = Math.max(8, Math.round(im.h * q)), small = pixels(im.col, aw, ah), map = outline(analyse(small, aw, ah), small, shapes()), kk = w / aw; im.map = map; let mask; if (im.cut === 'alpha') mask = raster({ draw(c, w, h) { c.drawImage(im.c, 0, 0, w, h); } }, w, h).mask; else { mask = new Float32Array(w * h); for (let y = 2; y < h - 2; y++) mask.fill(1, y * w + 2, y * w + w - 2); }
   let r = Math.sqrt(w * h / n), scale = map.scale; for (let k = 0; k < 4; k++) { let room = 0; for (let y = 0; y < ah; y++) for (let x = 0; x < aw; x++) room += mask[Math.min(h - 1, (y + .5) * h / ah | 0) * w + Math.min(w - 1, (x + .5) * w / aw | 0)] / scale[y * aw + x] ** 2; r = Math.sqrt(room * w * h / (aw * ah) / n); scale = sized(map, kk, r); }      // narrow shapes get smaller leaves, which changes how many fit
-  return { mask, w, h, r, map: { w: aw, h: ah, scale, ang: map.ang, sure: map.sure, label: map.label, lines: vines(map, kk) }, seed: S.seed, flowers: flowersAt() * .6, buds: .1, root: [w / 2, h] }; }
+  return { mask, w, h, r, map: { w: aw, h: ah, scale, ang: map.ang, sure: map.sure, label: map.label, lines: vines(map, kk), fine: fineness(n) * clamp(.62 + .38 * Math.max(bw, bh) / 560, .78, 1) }, seed: S.seed, flowers: flowersAt() * .6, buds: .1, root: [w / 2, h] }; }
 const pixels = (src, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, w, h); return g.getImageData(0, 0, w, h).data; };
 const TOP = 54, FOOT = 34, photoBox = () => { const { w, h } = S.image, k = Math.min((W - 32) / w, (H - TOP - FOOT) / h); return { x: (W - w * k) / 2, y: TOP + (H - TOP - FOOT - h * k) / 2, w: w * k, h: h * k }; };
 // Colours of the picture as it is, or repainted in one of the palettes; and the shaded ground behind the leaves.
