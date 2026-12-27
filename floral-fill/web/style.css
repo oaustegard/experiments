@@ -1,7 +1,8 @@
 @font-face { font-family: Abril; src: url(fonts/abril.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: Alegreya; src: url(fonts/alegreya-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: Alegreya; src: url(fonts/alegreya-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
-:root { --bg: #f4eddf; --ink: #151a30; --leaf: #1f5a72; --bloom: #c8452f; --line: color-mix(in srgb, var(--ink) 26%, var(--bg)); --soft: color-mix(in srgb, var(--ink) 9%, var(--bg)); color-scheme: light; }
+:root { --bg: #f4eddf; --ink: #151a30; --leaf: #1f5a72; --bloom: #c8452f; --line: color-mix(in srgb, var(--ink) 26%, var(--bg)); --soft: color-mix(in srgb, var(--ink) 9%, var(--bg)); color-scheme: light;
+  --top: env(safe-area-inset-top, 0px); --right: env(safe-area-inset-right, 0px); --bottom: env(safe-area-inset-bottom, 0px); --left: env(safe-area-inset-left, 0px); }
 :root.dark { color-scheme: dark; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -54,7 +55,9 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 
 .seg.two { grid-template-columns: auto auto; grid-area: auto; }
 .row { align-items: center; } .row.fit { gap: 8px; } .thumb { width: 44px; height: 44px; min-height: 44px; padding: 0; overflow: hidden; border-radius: 50%; flex: none; } .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 #own span { background: conic-gradient(#c65a3a, #e0b35a, #7f9a4a, #3f7fa3, #5b4a86, #c65a3a); }
-body.bare { cursor: none; } body.bare .dock, body.bare header { display: none; }
+#alone { position: absolute; right: max(8px, env(safe-area-inset-right)); bottom: -5px; width: 44px; padding: 0; border: 0; display: grid; place-items: center; }
+body.bare { grid-template: minmax(0, 1fr) / minmax(0, 1fr); } body.bare .dock, body.bare header, body.bare #alone { display: none; } body.idle { cursor: none; }
+body.bare .hint { inset: auto 0 calc(14px + env(safe-area-inset-bottom)); width: fit-content; padding: 6px 16px; border-radius: 22px; background: var(--bg); opacity: 1; } body.bare .hint:empty { display: none; }
 .swatches { display: flex; gap: 6px; }
 .swatches label { position: relative; width: 44px; height: 44px; display: grid; place-items: center; }
 .swatches input { position: absolute; inset: 0; margin: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }

@@ -12,7 +12,10 @@ AI agent that built the page, is named after one of Odin's ravens.
   as vines and fills them with leaves, in the picture's own colours or in one of the four palettes. The Shapes slider sets how
   many shapes to find, from 14 to 140. Outline fills whatever differs from the background, which suits logos and silhouettes.
 - **Clock.** Hours, minutes and seconds. An hour or minute digit that is about to change draws back in the last second or so of its
-  minute, and the next one grows as the minute turns. In the seconds, the leaves of each number fly to their places in the next one. Fill the screen hides the controls and, where the browser allows, keeps the screen on; a tap brings them back.
+  minute, and the next one grows as the minute turns. In the seconds, the leaves of each number fly to their places in the next one.
+- **Fill the screen.** The button in the corner of the picture hides the controls, for any shape, and where the browser allows keeps
+  the screen on. A tap or Escape brings them back. Words are broken into other lines if that suits the screen better, and the space beside
+  a picture takes the colour of its edge.
 - **Starting point.** Tap the standing raven, a word or a picture and the plant shrinks away, then grows again from the point you
   tapped. In Draw, a tap adds to the drawing. Where a shape has separate pieces, each piece is its own plant, and the pieces
   farther from the starting point start later.
