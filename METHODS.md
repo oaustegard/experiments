@@ -7326,6 +7326,7 @@ plays to listeners.
 - **Test "nothing overlaps" on the outlines that are drawn.** Fill every part into a grid of 3 by 3 samples a pixel, store which part owns each sample, and count the samples that two parts claim.
   A test on the cells or on bounding circles misses a leaf that bends out of its cell.
 - **Limit the cell size by area divided by outline length.** For a stroke that ratio is about half its width. `floral-fill` keeps the cell radius below 1.15 times it, because a stroke narrower than one leaf gets no pattern at all.
+- **When cell sizes vary fast, check a part along its whole length.** `floral-fill` tested each leaf at six points. With equal cells that was enough; with cells that shrink over a short distance, a few leaves passed between the points and lay across their neighbours. A test picture with fine stripes beside plain colour brings this out.
 - **For an animation with a speed control, add up the phase frame by frame and ease the speed.** Computing the phase as time multiplied by speed makes the picture jump whenever the slider moves.
 - **Find sudden jumps by comparing each frame's change with the changes around it.** `floral-fill/run/smooth.cjs` steps the clock by hand and divides the change between two frames by the median of seven, three on each side and itself.
   A steady movement stays near 1, and one part that suddenly appears in front of another stands out.

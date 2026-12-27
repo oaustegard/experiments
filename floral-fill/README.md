@@ -1,14 +1,17 @@
 # floral-fill: fill any shape with a plant that grows
 
-[Overgrown](https://experiments.austegard.com/floral-fill/web/) is a web page that fills a raven, a word, a drawing or the
-outline of a picture with vines, leaves and flowers, none of which overlap. The plant starts from one point and grows until it
+[Overgrown](https://experiments.austegard.com/floral-fill/web/) is a web page that fills a raven, a word, a clock, a
+drawing or a picture with vines, leaves and flowers, none of which overlap. The plant starts from one point and grows until it
 reaches every edge of the shape. The page also has a flying raven whose body and wings are made of the same pattern. Muninn, the
 AI agent that built the page, is named after one of Odin's ravens.
 
 ## Using it
 
-- **Shape.** Raven, In flight, Word (up to 24 characters), Draw, or Picture. A picture can be chosen, dropped or pasted, and
-  works best with a plain background: whatever differs from the background becomes the shape. The picture stays on the device.
+- **Shape.** Raven, In flight, Word (up to 24 characters), Clock, Draw, or Picture.
+- **Picture.** Choose, drop or paste one; it stays on the device. Whole makes the entire picture out of leaves, in its own
+  colours or in one of the four palettes. Outline fills whatever differs from the background, which suits logos and silhouettes.
+- **Clock.** A digit that is about to change draws back in the last second or so of its minute, and the next one grows as the
+  minute turns. Fill the screen hides the controls and, where the browser allows, keeps the screen on; a tap brings them back.
 - **Starting point.** Tap the standing raven, a word or a picture and the plant shrinks away, then grows again from the point you
   tapped. In Draw, a tap adds to the drawing. Where a shape has separate pieces, each piece is its own plant, and the pieces
   farther from the starting point start later.
@@ -16,8 +19,9 @@ AI agent that built the page, is named after one of Odin's ravens.
   plant in the same shape.
 - **Wingbeat**, for the flying raven, goes from a glide to 3.9 beats a second and starts at about half a beat a second. Drag to
   look at the bird from another side.
-- **Saving and sharing.** Save a PNG, or an SVG for print and plotting. For a raven, a word or a flight, the page's address
-  contains the settings and the word you typed, so a copied link opens the same shape. Drawings and pictures are not in it.
+- **Saving and sharing.** Save a PNG, or an SVG for print and plotting. For a raven, a word, a clock or a flight, the page's
+  address contains the settings and the word you typed, so a copied link opens the same shape. Drawings and your own pictures
+  are not in it.
 
 With the system's reduced-motion setting on, plants appear fully grown and the raven stays still until the wingbeat slider is
 moved.
@@ -53,6 +57,18 @@ drawn on a 2D canvas, farthest parts first. The long feathers of the wing tips a
 recorded from a bird in [`raven-first-flight`](../raven-first-flight/RESULTS.md), an experiment in which simulated ravens work
 out how to fly. Leaves fall off now and then and grow back.
 
+## A picture in leaves
+
+`web/picture.js` measures two things in the picture: how much detail there is around each point, and which way its lines run
+(a structure tensor). Leaves are up to 3.4 times larger where the picture is plain than where it has the most detail, and they
+prefer to lie along the lines. Each half of a leaf takes the mean colour it covers, slightly lightened. Behind the leaves lies a
+blurred copy of the picture at 50 to 84% of its brightness, so the leaves look lit and the gaps look shaded. Flowers grow only
+where there is little detail, so that none lands on an eye.
+
+The first version drew a few leaves many times too long, right across their neighbours. Where the size of the leaves changes
+fast, some cells are long slivers, and a leaf was checked against the vines at only six points along it. Now the whole midline
+is checked and no leaf is longer than about one and a half of the smaller cell at its ends.
+
 ## Measurements
 
 | check | result |
@@ -61,7 +77,9 @@ out how to fly. Leaves fall off now and then and grow back.
 | Leaf, bud and flower area that lies on a vine | 0.029% at most |
 | Share of the shape under leaves, buds and flowers; the rest is vines and the gaps between parts | 49 to 52% |
 | Largest jump in the flight at 0.47 and at 1.5 beats a second (1 is perfectly steady) | 1.06 and 1.14 |
+| Leaves that cross a vine or cover another leaf, in three layouts of a test picture with stripes beside plain colour | none |
 | Time to work out a raven of 474 cells, in Chromium in a cloud container | 0.8 s |
+| Time to work out a picture of 2,600 cells, in Node in the same container | 2.2 to 3.2 s |
 
 The first three rows are for the flat pattern in seven test shapes, among them a disc, a ring, a comb and a spike. On the flying
 raven, the wings pass in front of the body. A jump is the change between two frames divided by the median of the seven changes
@@ -74,6 +92,8 @@ around it. The page was tried in Chromium at desktop and phone sizes, and has no
 | `web/pattern.js`, `web/field.js` | the pattern, and the distance to the outline, which it uses to stay inside |
 | `web/draw.js` | growth times, colours, and drawing to canvas or SVG |
 | `web/flight.js` | the raven's body, the two sheets and the flight |
+| `web/picture.js` | reads and draws a whole picture |
+| `web/clock.js` | the clock: which digit when, and where |
 | `web/app.js`, `web/worker.js` | the page |
 | `tests/` | `node --test tests/*.test.mjs` |
 | `run/play.cjs` | uses every control of the page and checks what happens |
@@ -82,5 +102,7 @@ around it. The page was tried in Chromium at desktop and phone sizes, and has no
 | `run/wingbeat.mjs` | records the wingbeat |
 
 The standing raven's outline is Caleb M. Gordon's *Corvus corax* from
-[PhyloPic](https://www.phylopic.org/images/73ae2599-c13c-45a9-811d-5c75ef7c8037), public domain. Fonts: Abril Fatface and
+[PhyloPic](https://www.phylopic.org/images/73ae2599-c13c-45a9-811d-5c75ef7c8037), public domain. The sample
+pictures are Johannes Vermeer's *Girl with a Pearl Earring* (about 1665), public domain, and Stéfan van der Walt's photo of the cat
+Chelsea, CC0, from scikit-image. Fonts: Abril Fatface and
 Alegreya Sans, under the SIL Open Font License. The cells are computed with Mapbox's `delaunator`, under the ISC licence.

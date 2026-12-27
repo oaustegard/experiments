@@ -18,8 +18,9 @@ const turn = (ax, ay, bx, by) => Math.acos(clamp((ax * bx + ay * by) / (Math.sqr
 const COS = Float64Array.from({ length: 48 }, (_, k) => Math.cos(k * Math.PI / 24)), SIN = Float64Array.from({ length: 48 }, (_, k) => Math.sin(k * Math.PI / 24));
 
 // sdf: signed distance of the part to fill. r: size of one cell in pixels. scale(x,y): local multiplier of r.
+// lie: { ang(x,y), sure(x,y) } the direction leaves should lie in, and how much that matters there (0 to 1).
 // fixed: [{x, y, tag}] places where a flower must sit. root: where the plant starts.
-export function fill({ sdf, r, seed = 1, flowers = 0.055, buds = 0.42, scale = () => 1, fixed = [], root = null, heavy = 1.75 }) {
+export function fill({ sdf, r, seed = 1, flowers = 0.055, buds = 0.42, scale = () => 1, fixed = [], root = null, heavy = 1.75, lie = null }) {
   const R = rng(seed), { w: W, h: H } = sdf, rad = (x, y) => r * scale(x, y);
   // ---- sites ---------------------------------------------------------------------------------------
   const sx = [], sy = [], sr = [], tag = [], hv = [], cs = r * 1.0, gw = Math.ceil(W / cs) + 1, gh = Math.ceil(H / cs) + 1, grid = Array.from({ length: gw * gh }, () => []);
@@ -33,7 +34,7 @@ export function fill({ sdf, r, seed = 1, flowers = 0.055, buds = 0.42, scale = (
   const order = new Uint32Array(pool.length / 2).map((_, i) => i); for (let i = order.length - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0; [order[i], order[j]] = [order[j], order[i]]; }
   for (const f of fixed) add(f.x, f.y, rad(f.x, f.y) * heavy, true, f.tag);
   const want = Math.round(amount * flowers); let nh = 0; const apart = flowers > 0 ? 0.74 / Math.sqrt(flowers) : 0;
-  for (const i of order) { if (nh >= want) break; const x = pool[2 * i], y = pool[2 * i + 1], q = rad(x, y); if (sdf.at(x, y) < q * 0.85) continue;
+  for (const i of order) { if (nh >= want) break; const x = pool[2 * i], y = pool[2 * i + 1], q = rad(x, y); if (sdf.at(x, y) < q * 0.85 || (lie && scale(x, y) < .95)) continue;
     let ok = true; for (let s = 0; s < sx.length; s++) if (hv[s] && Math.hypot(sx[s] - x, sy[s] - y) < apart * (tag[s] ? 0.6 : 1) * q) { ok = false; break; } if (ok) { add(x, y, q * heavy, true); nh++; } }
   for (const [lo, hi, k] of [[0.40, 0.54, 0.80], [0.46, 1e9, 0.83], [0.30, 1e9, 0.80]])
     for (const i of order) { const x = pool[2 * i], y = pool[2 * i + 1], q = rad(x, y), d = sdf.at(x, y); if (d >= lo * q && d <= hi * q && free(x, y, q, k)) add(x, y, q, false); }
@@ -64,7 +65,7 @@ export function fill({ sdf, r, seed = 1, flowers = 0.055, buds = 0.42, scale = (
 
   // ---- room in each cell, as distances along rays from its middle ------------------------------------
   const mx = new Float64Array(n), my = new Float64Array(n), room = new Float32Array(n * RAYS), carea = new Float64Array(n);
-  const cast = (i, x, y, a, gap) => { const c = cell[i], ux = Math.cos(a), uy = Math.sin(a); let best = 4 * sr[i];
+  const cast = (i, x, y, a, gap) => { const c = cell[i], ux = Math.cos(a), uy = Math.sin(a); let best = (lie ? 1.15 : 4) * sr[i];
     for (let k = 0; k < c.length; k++) { const A = c[k], B = c[(k + 1) % c.length], ax = cx[A] - x, ay = cy[A] - y, bx = cx[B] - cx[A], by = cy[B] - cy[A], den = ux * by - uy * bx; if (Math.abs(den) < 1e-9) continue; const t = (ax * by - ay * bx) / den, s = (ax * uy - ay * ux) / den; if (t > 0 && s >= -1e-9 && s <= 1 + 1e-9 && t < best) best = t; }
     best -= gap; let t = 0; while (t < best) { const px = x + ux * t, py = y + uy * t; if (px < 0 || py < 0 || px >= W || py >= H) break; const d = sdf.at(px, py); if (d < 0.35) break; t += Math.max(0.4, d * 0.92); } return Math.max(0, Math.min(t, best)); };
   for (let i = 0; i < n; i++) { let x = sx[i], y = sy[i];
@@ -92,8 +93,13 @@ export function fill({ sdf, r, seed = 1, flowers = 0.055, buds = 0.42, scale = (
   for (const [, h] of hs) { if (stem.has(h)) continue; let best = null;
     for (const a of cell[h]) if (inner[a] && !tan.has(a)) for (const e of adj[a]) { const g = ge[e], b = other(e, a); if (g.i === h || g.j === h || tan.has(b)) continue; const t = turn(cx[a] - mx[h], cy[a] - my[h], cx[b] - cx[a], cy[b] - cy[a]); if (!best || t < best.t) best = { t, a, e }; }
     if (best && best.t < 62) { stem.set(h, best.a); shut.add(best.a); const d = dir(best.a, other(best.e, best.a)); tan.set(best.a, d); run(best.a, best.e, d); } }
-  for (;;) { let best = null;
-    for (const [a, d] of tan) { if (shut.has(a)) continue; for (const e of adj[a]) { const g = ge[e]; if (g.used) continue; const b = other(e, a); if (tan.has(b)) continue; const v = dir(a, b); let t = turn(d[0], d[1], v[0], v[1]); t = Math.min(t, 180 - t) + (e * 7919 % 25); if (!best || t < best.t) best = { t, a, e }; } }
+  // branches, straightest first: a heap of every edge that leaves a node already on a vine; stale ones are dropped when they come up
+  const heap = [], less = (x, y) => x.t < y.t || (x.t === y.t && x.s < y.s), fresh = q => !shut.has(q.a) && !ge[q.e].used && !tan.has(other(q.e, q.a)); let known = 0, order2 = [];
+  const push = q => { let i = heap.push(q) - 1; while (i && less(q, heap[(i - 1) >> 1])) { heap[i] = heap[(i - 1) >> 1]; i = (i - 1) >> 1; } heap[i] = q; };
+  const pop = () => { const top = heap[0], q = heap.pop(); if (heap.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && less(heap[c + 1], heap[c])) c++; if (!less(heap[c], q)) break; heap[i] = heap[c]; i = c; } heap[i] = q; } return top; };
+  const offer = a => { const d = tan.get(a); adj[a].forEach((e, k) => { const v = dir(a, other(e, a)); let t = turn(d[0], d[1], v[0], v[1]); t = Math.min(t, 180 - t) + (e * 7919 % 25); push({ t, a, e, s: known * 16 + k }); }); known++; };
+  for (;;) { let best = null; if (tan.size > known) { order2 = [...tan.keys()]; while (known < order2.length) offer(order2[known]); }
+    while (heap.length && !best) { const q = heap[0]; if (!fresh(q)) { pop(); continue; } best = q; }
     if (best && best.t < 112) { run(best.a, best.e, dir(best.a, other(best.e, best.a))); continue; }
     const a = mv.find(t => !tan.has(t) && adj[t].some(e => !tan.has(other(e, t)))); if (a === undefined) break;
     const e = adj[a].find(e => !tan.has(other(e, a))), d = dir(a, other(e, a)); tan.set(a, d); run(a, e, d); }
@@ -124,7 +130,7 @@ export function fill({ sdf, r, seed = 1, flowers = 0.055, buds = 0.42, scale = (
   const ink = new Uint8Array(W * H), stamp = (x, y, q) => { const a = Math.max(0, Math.ceil(x - q)), b = Math.min(W - 1, Math.floor(x + q)), c = Math.max(0, Math.ceil(y - q)), d = Math.min(H - 1, Math.floor(y + q)); for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) if ((i - x) ** 2 + (j - y) ** 2 <= q * q) ink[j * W + i] = 1; };
   for (const e of out.edges) if (!e.bloom) for (let k = 0; k < e.pts.length - 2; k += 2) { const l = Math.ceil(Math.hypot(e.pts[k + 2] - e.pts[k], e.pts[k + 3] - e.pts[k + 1]) / .7) || 1; for (let s = 0; s <= l; s++) { const u = s / l; stamp(e.pts[k] + (e.pts[k + 2] - e.pts[k]) * u, e.pts[k + 1] + (e.pts[k + 3] - e.pts[k + 1]) * u, Math.max(.75, (e.wa + (e.wb - e.wa) * (k / 2 + u) / (e.pts.length / 2 - 1)) / 2)); } }
   const vine = distanceTo(ink, W, H), full = new Uint8Array(W * H);
-  const ok = (i, x, y, gap) => { if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) return false; const dx = x - mx[i], dy = y - my[i], a = (Math.atan2(dy, dx) / TAU + 1) % 1 * RAYS, k = a | 0, u = a - k, lim = room[i * RAYS + k % RAYS] * (1 - u) + room[i * RAYS + (k + 1) % RAYS] * u; return dx * dx + dy * dy < lim * lim && vine.at(x, y) > gap && !full[(y + .5 | 0) * W + (x + .5 | 0)]; };
+  const ok = (i, x, y, gap) => { if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) return false; if (full[(y + .5 | 0) * W + (x + .5 | 0)] || vine.at(x, y) <= gap) return false; const dx = x - mx[i], dy = y - my[i], a = (Math.atan2(dy, dx) / TAU + 1) % 1 * RAYS, k = a | 0, u = a - k, lim = room[i * RAYS + k % RAYS] * (1 - u) + room[i * RAYS + (k + 1) % RAYS] * u; return dx * dx + dy * dy < lim * lim; };
   const paint = (poly, gap) => { let y0 = 1e9, y1 = -1; for (const p of poly) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } for (let y = Math.max(0, Math.floor(y0)); y <= Math.min(H - 1, Math.ceil(y1)); y++) { const xs = []; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[j], b = poly[i]; if ((a[1] > y) !== (b[1] > y)) xs.push(a[0] + (y - a[1]) / (b[1] - a[1]) * (b[0] - a[0])); } xs.sort((a, b) => a - b); for (let k = 0; k + 1 < xs.length; k += 2) for (let x = Math.max(0, Math.ceil(xs[k] - gap)); x <= Math.min(W - 1, xs[k + 1] + gap); x++) full[y * W + x] = 1; }
     for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[j], b = poly[i], l = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])) || 1; for (let s = 0; s < l; s++) { const x = a[0] + (b[0] - a[0]) * s / l, y = a[1] + (b[1] - a[1]) * s / l; for (let v = Math.ceil(y - gap); v <= y + gap; v++) for (let u = Math.ceil(x - gap); u <= x + gap; u++) if (u >= 0 && v >= 0 && u < W && v < H) full[v * W + u] = 1; } } };
 
@@ -132,6 +138,7 @@ export function fill({ sdf, r, seed = 1, flowers = 0.055, buds = 0.42, scale = (
   const US = [.1, .22, .36, .52, .68, .84], PROF = [.30, .42, .54].map(p => US.map(u => Math.sin(Math.PI * Math.pow(u, Math.log(.5) / Math.log(p))) ** .9 * (1 - .12 * u)));
   const fit = (i, bx, by, tx, ty, bend, cap, gap) => { const ax = tx - bx, ay = ty - by, L = Math.hypot(ax, ay), ux = ax / L, uy = ay / L, sides = []; let A = 0;
     const mid = US.map(u => bend * L * 4 * u * (1 - u)); for (let k = 0; k < US.length; k++) if (!ok(i, bx + ux * US[k] * L - uy * mid[k], by + uy * US[k] * L + ux * mid[k], gap * .6)) return null;
+    if (lie) for (let u = .06; u < 1; u += .055) { const m = bend * L * 4 * u * (1 - u); if (!ok(i, bx + ux * u * L - uy * m, by + uy * u * L + ux * m, gap * .4)) return null; }      // where sizes change fast, a vine can pass between two of the six points
     for (const s of [1, -1]) { const room = US.map((u, k) => { let v = 0; const st = L * .035; while (v < cap * L && ok(i, bx + ux * u * L - uy * (mid[k] + s * (v + st)), by + uy * u * L + ux * (mid[k] + s * (v + st)), gap)) v += st; return v; });
       let bw = 0, bp = 0; PROF.forEach((p, q) => { let m = cap * L; p.forEach((f, k) => { m = Math.min(m, room[k] / f); }); const f = m * (q === 1 ? 1.06 : 1); if (f > bw) { bw = f; bp = q; } }); bw = Math.min(bw, cap * L); sides.push(US.map((u, k) => mid[k] + s * bw * PROF[bp][k])); A += bw * L * .62; }
     return { x: bx, y: by, a: Math.atan2(uy, ux), len: L, bend, l: sides[0], r: sides[1], area: A }; };
@@ -148,7 +155,7 @@ export function fill({ sdf, r, seed = 1, flowers = 0.055, buds = 0.42, scale = (
     taken[h] = 1; out.flowers.push({ x: mx[h], y: my[h], size: med, reach: Array.from(reach), edge: id < 0 ? -1 : edgeTo.get(id) ?? -1, tag: tag[h], k: R(), spin: R() * TAU }); }
 
   // ---- buds at vine ends --------------------------------------------------------------------------------
-  const gapAt = i => .05 * rad(mx[i], my[i]) + .25, bent = [0, .07, -.07];
+  const gapAt = i => .05 * rad(mx[i], my[i]) + .25, bent = [0, .07, -.07], straight = [0];
   for (const k of tips) { const e = out.edges[k]; if (R() > buds) continue; const T = endT.get(e.b); if (!T) continue; let best = null;
     for (let t = 0; t < 3; t++) { const i = tri[3 * e.b + t]; if (i >= n || taken[i]) continue; const q = rad(mx[i], my[i]); if (carea[i] < .42 * q * q) continue; const a = turn(T[0], T[1], mx[i] - nx[e.b], my[i] - ny[e.b]); if (a < 52 && (!best || a < best.a)) best = { a, i, q }; }
     if (!best) continue; const { i, q } = best; let bl = null; for (let s = 0; s < RAYS; s++) { const a = s * TAU / RAYS, x = mx[i] + Math.cos(a) * room[i * RAYS + s] * .9, y = my[i] + Math.sin(a) * room[i * RAYS + s] * .9, dx = x - nx[e.b], dy = y - ny[e.b], l = Math.hypot(dx, dy), v = l * Math.cos(Math.min(1.5, turn(T[0], T[1], dx, dy) / 57.3 * 1.6)); if (!bl || v > bl.v) bl = { v, x: dx / l, y: dy / l, l }; }
@@ -156,14 +163,15 @@ export function fill({ sdf, r, seed = 1, flowers = 0.055, buds = 0.42, scale = (
     f.edge = k; f.f = 1; f.sx = nx[e.b]; f.sy = ny[e.b]; f.k = R(); taken[i] = 1; paint(outline(f), gapAt(i)); out.buds.push(f); }
 
   // ---- leaves -------------------------------------------------------------------------------------------
-  const place = (i, small) => { const q = rad(mx[i], my[i]), gap = gapAt(i), c = [];
+  const place = (i, small) => { const q = rad(mx[i], my[i]), gap = gapAt(i), c = []; const ca = lie ? Math.cos(lie.ang(mx[i], my[i])) : 0, sa = lie ? Math.sin(lie.ang(mx[i], my[i])) : 0, sure = lie ? .75 * lie.sure(mx[i], my[i]) : 0, along = (dx, dy, l) => sure ? 1 - sure * (1 - Math.abs(dx * ca + dy * sa) / l) : 1;
     const from = (k, u) => { const e = out.edges[k], p = Math.min(e.pts.length / 2 - 2, (u * (e.pts.length / 2 - 1)) | 0), x = e.pts[2 * p], y = e.pts[2 * p + 1], dx = e.pts[2 * p + 2] - x, dy = e.pts[2 * p + 3] - y, v = u * (e.pts.length / 2 - 1) - p, l = Math.hypot(dx, dy) || 1; return { x: x + dx * v, y: y + dy * v, tx: dx / l, ty: dy / l, k, u, w: (e.wa + (e.wb - e.wa) * u) / 2 }; };
     const B = []; for (const k of edgesOf[i]) for (const u of small ? [.15, .3, .45, .6, .75, .9] : [.2, .5, .8]) B.push(from(k, u)); for (const k of endsOf[i]) B.push({ ...from(k, 1), end: true });
     for (const b of B) { let t1 = null, t2 = null; for (let s = 0; s < RAYS; s++) { const m = room[i * RAYS + s] * .97, x = mx[i] + COS[s] * m, y = my[i] + SIN[s] * m, dx = x - b.x, dy = y - b.y, l = Math.sqrt(dx * dx + dy * dy); if (l < .3 * q) continue;
-        const lean = turn(b.tx, b.ty, dx, dy), good = b.end ? 1 - Math.max(0, lean - 25) / 120 : lean < 20 ? .55 : lean < 100 ? 1 : Math.max(.3, 1 - (lean - 100) / 90), v = (small ? .6 * l + .4 * q : l) * good; if (!t1 || v > t1.v) { t2 = t1; t1 = { v, x, y, good }; } else if (!t2 || v > t2.v) t2 = { v, x, y, good }; } if (t1) c.push([t1.v, b, t1]); if (t2) c.push([t2.v * .95, b, t2]); }
+        const lean = turn(b.tx, b.ty, dx, dy), good = (b.end ? 1 - Math.max(0, lean - 25) / 120 : lean < 20 ? .55 : lean < 100 ? 1 : Math.max(.3, 1 - (lean - 100) / 90)) * along(dx, dy, l), v = (small ? .6 * l + .4 * q : l) * good; if (!t1 || v > t1.v) { t2 = t1; t1 = { v, x, y, good }; } else if (!t2 || v > t2.v) t2 = { v, x, y, good }; } if (t1) c.push([t1.v, b, t1]); if (t2) c.push([t2.v * .95, b, t2]); }
     c.sort((a, b) => b[0] - a[0]); let best = null;
-    for (const [, b, t] of c.slice(0, small ? 14 : 9)) for (const cut of small ? [1, .7, .45] : [1, .8]) { const dx = t.x - b.x, dy = t.y - b.y, l = Math.hypot(dx, dy) * cut, ux = dx / Math.hypot(dx, dy), uy = dy / Math.hypot(dx, dy), s0 = Math.min(.3 * l, b.w + gap * 1.5 + .04 * l); if (l < .28 * q) continue;
-      for (const bend of bent) { const f = fit(i, b.x + ux * s0, b.y + uy * s0, b.x + ux * l, b.y + uy * l, bend, .5, gap); if (!f) continue; const ratio = f.area / .62 / (f.len * f.len), v = f.area * t.good * Math.min(1, ratio / .34); if (!best || v > best.v) best = { v, f, b }; } }
+    let tried = 0; for (const [, b, t] of c.slice(0, small ? 14 : 9)) { if (lie && best && ++tried > 4) break; for (const cut of small ? [1, .7, .45] : [1, .8]) { const dx = t.x - b.x, dy = t.y - b.y, full = Math.hypot(dx, dy), l = Math.min(full * cut, lie ? 1.75 * Math.min(rad(b.x, b.y), rad(t.x, t.y)) : 1e9), ux = dx / Math.hypot(dx, dy), uy = dy / Math.hypot(dx, dy), s0 = Math.min(.3 * l, b.w + gap * 1.5 + .04 * l); if (l < .28 * q) continue;
+      for (const bend of lie ? straight : bent) { const f = fit(i, b.x + ux * s0, b.y + uy * s0, b.x + ux * l, b.y + uy * l, bend, .5, gap); if (!f) continue; const ratio = f.area / .62 / (f.len * f.len), v = f.area * t.good * Math.min(1, ratio / .34); if (!best || v > best.v) best = { v, f, b }; } } }
+    if (lie && best) { const o = best.f; for (const bend of [.07, -.07]) { const f = fit(i, o.x, o.y, o.x + Math.cos(o.a) * o.len, o.y + Math.sin(o.a) * o.len, bend, .5, gap); if (f && f.area > best.f.area) best = { ...best, f }; } }          // a picture has thousands of leaves: bend only the best one
     const least = small ? .045 : .075; if (!best || best.f.area < least * q * q) return false;
     const { f, b } = best; f.edge = b.k; f.f = b.u; f.sx = b.x; f.sy = b.y; f.k = R(); f.small = !!small; paint(outline(f), gap); out.leaves.push(f); return true; };
   for (let i = 0; i < n; i++) if (!taken[i] && place(i, false)) taken[i] = 1;
