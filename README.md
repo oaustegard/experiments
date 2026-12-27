@@ -26,6 +26,7 @@ under five minutes. `remex-vs-higgs-ablation/` has all three.
 
 | Experiment | Started | Status | Results | Origin |
 |---|---|---|---|---|
+| [`floral-fill/`](floral-fill/README.md) | 2026-12-27 | **done, [live](https://experiments.austegard.com/floral-fill/web/) — Overgrown, a page that fills a raven, a word, a drawing or a picture's outline with vines, leaves and flowers that grow from one point and do not overlap, after Lingdong Huang's method at the MIT Media Lab. In seven test shapes, at most 0.001% of the leaf and flower area is covered twice. A flying raven made of the same pattern has a wingbeat that can be slowed to a glide** | [`README.md`](floral-fill/README.md) | Oskar, with a link to the Media Lab page: "This seems like something that you might enjoy?", and then "An animation of a flying raven could also be neat" |
 | [`annarbor/`](annarbor/RESULTS.md) | 2026-12-27 | **done, [live](https://austegard.com/deepzoom/ann-arbor-real-estate.html#16.50/42.27640/-83.73950/osm/c/3d,420,20,-25) — a 3D view inside the Ann Arbor property map: 42,639 buildings, the University of Michigan's landmarks modeled by hand, and the reading room of the Law Library. Can photographs color the houses? Straight-down aerial photos cannot (correlation about 0.3 with street photos). Dated street photos in the public library's archive, read by a vision model for $0.80, colored 853 houses; the others borrow the finish of a similar one** | [RESULTS](annarbor/RESULTS.md) | Oskar, for his Ann Arbor property map |
 | [`model-ear/`](model-ear/README.md) | 2026-12-26 | **in progress: a simulated human ear, built by an AI that cannot hear, that predicts what a person will hear in eight audio illusions. It matches known human pitch results within 1%, and hears the faint extra tone that two tones create in the inner ear about 20 dB too quietly. Its answers were written down before any vote; no person has voted yet** | [`README.md`](model-ear/README.md) | Oskar to Muninn, 2026-12-26: "Can you develop 'hearing' by using your other 'senses' and applying tooling and reasoning?" |
 | [`pca-trellis-codec/`](pca-trellis-codec/RESULTS.md) | 2026-12-25 | **done: a way to compress embedding vectors for search, using principal axes and a trellis code. On collections of 55,000 to 100,000 vectors it needs 30 to 41% fewer bytes than the indexes in Meta's FAISS library for the same recall@10 between 0.8 and 0.9, 8 to 21% fewer than FAISS with the same preprocessing, and 37 to 46% fewer than remex. SAQ, a published method that also uses principal axes, needs about the same bytes with two embedding models and clearly fewer with a third, once modified. It searched about 60 times faster in the one test, so for most uses SAQ is the better choice** | [`RESULTS.md`](pca-trellis-codec/RESULTS.md) + `codec.py`, `decode.mjs` | How much smaller can an embedding index get at the same recall if the bits go where the variance is? |
@@ -375,6 +376,12 @@ under five minutes. `remex-vs-higgs-ablation/` has all three.
 | [`snooker-break/`](snooker-break/RESULTS.md) | 2026-05-10 | done | [`RESULTS.md`](snooker-break/RESULTS.md), [page](https://austegard.com/fun-and-games/snooker-break.html) | In 100,000 simulated breaks of each, a professional opponent would pot the next ball 4.5% of the time after the end-red break and 28% after Shaun Murphy's third-red break; in real matches it is 20% over all breaks |
 
 ## Per-experiment notes
+
+### `floral-fill/` — any shape filled with a growing plant
+
+Points scattered through a shape divide it into cells, vines run along the borders between cells, and each cell grows one leaf, bud or
+flower. The vines are joined into one tree, so the plant can start from any point. The flying raven is two flat sheets of the pattern bent
+around a 3D body, with the wingbeat recorded from `raven-first-flight`.
 
 ### `model-ear/` — a simulated ear that predicts what people will hear
 

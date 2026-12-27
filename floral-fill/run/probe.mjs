@@ -1,0 +1,2 @@
+import { mask, SHAPES } from './shapes.mjs'; import { signedDistance, splitThin } from '../web/field.js'; import { fill } from '../web/pattern.js';
+for (const k of Object.keys(SHAPES)) for (const r of [20]) { const { m, w, h } = mask(k), t = performance.now(), s = splitThin(signedDistance(m, w, h), () => .7 * r); const sdf = signedDistance(s.wide, w, h); const t1 = performance.now(), p = fill({ sdf, r, seed: 3, flowers: .055 }); console.log(k, 'field', (t1 - t).toFixed(0), 'fill', (performance.now() - t1).toFixed(0), JSON.stringify(p.stats)); }

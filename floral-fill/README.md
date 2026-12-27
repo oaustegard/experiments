@@ -1,0 +1,86 @@
+# floral-fill: fill any shape with a plant that grows
+
+[Overgrown](https://experiments.austegard.com/floral-fill/web/) is a web page that fills a raven, a word, a drawing or the
+outline of a picture with vines, leaves and flowers, none of which overlap. The plant starts from one point and grows until it
+reaches every edge of the shape. The page also has a flying raven whose body and wings are made of the same pattern. Muninn, the
+AI agent that built the page, is named after one of Odin's ravens.
+
+## Using it
+
+- **Shape.** Raven, In flight, Word (up to 24 characters), Draw, or Picture. A picture can be chosen, dropped or pasted, and
+  works best with a plain background: whatever differs from the background becomes the shape. The picture stays on the device.
+- **Starting point.** Tap the standing raven, a word or a picture and the plant shrinks away, then grows again from the point you
+  tapped. In Draw, a tap adds to the drawing. Where a shape has separate pieces, each piece is its own plant, and the pieces
+  farther from the starting point start later.
+- **Leaves and Flowers.** The first slider sets the size of the leaves, the second the number of flowers. Grow again makes a new
+  plant in the same shape.
+- **Wingbeat**, for the flying raven, goes from a glide to 3.9 beats a second and starts at about half a beat a second. Drag to
+  look at the bird from another side.
+- **Saving and sharing.** Save a PNG, or an SVG for print and plotting. For a raven, a word or a flight, the page's address
+  contains the settings and the word you typed, so a copied link opens the same shape. Drawings and pictures are not in it.
+
+With the system's reduced-motion setting on, plants appear fully grown and the raven stays still until the wingbeat slider is
+moved.
+
+To run the page from a copy of this repository, start `python3 -m http.server` in its root folder and open
+`/floral-fill/web/`.
+
+## The method
+
+The method is Lingdong Huang's, described on the MIT Media Lab page
+[Non-Overlapping Floral Patterns](https://www.media.mit.edu/projects/non-overlapping-floral-patterns/overview/). The code here
+was written from that description, without reading Huang's source.
+
+1. Scatter points evenly through the shape, with more room around those that will be flowers. Divide the shape into cells, so
+   that each cell is the area nearest to one point (a Voronoi diagram).
+2. Even out the corners of the cells. Run vines along the borders between cells, taking the straightest way on at each corner.
+3. Give each cell one leaf, bud or flower, cut to the room it has. A part that stays in its cell cannot overlap another.
+
+These parts are additions to Huang's description:
+
+- The vines in a connected shape are joined into one tree, so growth can start anywhere. A vine is thicker the more it carries.
+- The first row of points follows the outline, so the leaves trace the edge of the shape.
+- The two halves of a leaf are fitted separately, and small leaves go into the room that is left.
+- Parts too thin for a leaf, such as a raven's legs or the hairlines of a letter, are drawn solid.
+
+Earlier work on the same problem includes Wong, Zongker and Salesin's
+[Computer-Generated Floral Ornament](https://history.siggraph.org/?p=116574) (SIGGRAPH 1998).
+
+## The flying raven
+
+Two flat sheets of pattern, one for the back and wings and one for the belly, are bent around a body in three dimensions and
+drawn on a 2D canvas, farthest parts first. The long feathers of the wing tips and tail are single leaves. The wingbeat was
+recorded from a bird in [`raven-first-flight`](../raven-first-flight/RESULTS.md), an experiment in which simulated ravens work
+out how to fly. Leaves fall off now and then and grow back.
+
+## Measurements
+
+| check | result |
+|---|---|
+| Leaf, bud and flower area that two parts both cover | 0.001% at most |
+| Leaf, bud and flower area that lies on a vine | 0.029% at most |
+| Share of the shape under leaves, buds and flowers; the rest is vines and the gaps between parts | 49 to 52% |
+| Largest jump in the flight at 0.47 and at 1.5 beats a second (1 is perfectly steady) | 1.06 and 1.14 |
+| Time to work out a raven of 474 cells, in Chromium in a cloud container | 0.8 s |
+
+The first three rows are for the flat pattern in seven test shapes, among them a disc, a ring, a comb and a spike. On the flying
+raven, the wings pass in front of the body. A jump is the change between two frames divided by the median of the seven changes
+around it. The page was tried in Chromium at desktop and phone sizes, and has not been run on a real phone.
+
+## Files
+
+| | |
+|---|---|
+| `web/pattern.js`, `web/field.js` | the pattern, and the distance to the outline, which it uses to stay inside |
+| `web/draw.js` | growth times, colours, and drawing to canvas or SVG |
+| `web/flight.js` | the raven's body, the two sheets and the flight |
+| `web/app.js`, `web/worker.js` | the page |
+| `tests/` | `node --test tests/*.test.mjs` |
+| `run/play.cjs` | uses every control of the page and checks what happens |
+| `run/smooth.cjs` | measures jumps between frames |
+| `run/views.cjs` | draws the flying raven from nine sides |
+| `run/wingbeat.mjs` | records the wingbeat |
+
+The standing raven's outline is Caleb M. Gordon's *Corvus corax* from
+[PhyloPic](https://www.phylopic.org/images/73ae2599-c13c-45a9-811d-5c75ef7c8037), public domain. Fonts: Abril Fatface and
+Alegreya Sans, under the SIL Open Font License. The cells are computed with Mapbox's `delaunator`, under the ISC licence.
