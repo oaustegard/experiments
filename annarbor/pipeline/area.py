@@ -14,6 +14,7 @@ GREEN = ("S2C_17TKG_20260607_0_L2A", "S2C_16TGM_20260607_0_L2A", "S2C_17TKG_2025
 BARE = ("S2A_17TKG_20240329_0_L2A", "S2A_16TGM_20240329_0_L2A", "S2A_17TKG_20250326_0_L2A", "S2A_16TGN_20240329_0_L2A")       # and before the leaves are out
 LIDAR = "3dep"              # lidar.py: the survey of Washtenaw County, flown in April 2017 (its name says 2016), from Microsoft's Planetary Computer
 CITY_DOM = False
+STREETS = True              # edges.py: streets.py, in this folder, has the surveyed edges of the streets
 # ---- corrections to the map
 SHORT = []
 REBUILT = ("North University Avenue", "East Huron River Drive", "Packard Street", "South Fourth Avenue", "South University Avenue", "John Street", "Marshall Court", "South Fifth Avenue", "South Thayer Street")       # closed for works when the map was made, open in the pictures of 2026

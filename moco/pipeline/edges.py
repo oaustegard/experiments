@@ -10,7 +10,9 @@
   python3 edges.py report              results/edges.json: the counts quoted in RESULTS.md
 
 Without block names every block is done. The blocks come from results/edges-source.json, the index before this step, so a second run starts from the same ones. After a new full build (extras.py index), delete that file first.
-What the survey does not show, as in Virginia, comes from the lines of OpenStreetMap with their usual widths."""
+What the survey does not show, as in Virginia, comes from the lines of OpenStreetMap with their usual widths.
+
+For Ann Arbor (AREA=annarbor), annarbor/pipeline/streets.py writes raw/edges instead, and fetch only gets the blocks."""
 import gzip, hashlib, json, pickle, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from multiprocessing import Pool
@@ -23,6 +25,7 @@ DC = "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Planimetrics_202
 MC = "https://montgomeryplans.org/server9/rest/services/Overlays/Impervious_2023/MapServer/0"
 SRC = ROOT / "results" / "edges-source.json"; LIVE, FETCHED, MADE = RAW / "live", RAW / "edges", WORK / "edges"
 ROADS = {1050, 1060, 1090, 1091, 1093}; LOTS = {1065, 1070}; ISLANDS = {1056}       # codes of the District: road, alley, intersection and those hidden below something; drives and parking; paved islands
+OWN = getattr(area, "STREETS", False)                   # the place has a script of its own that writes raw/edges (annarbor/pipeline/streets.py)
 SD = 24.                                                # the ground picture holds distances in 1/24 m
 T, HALF = 160, C // 2
 def split(a): return np.frombuffer(np.ascontiguousarray(a).tobytes(), "u1").reshape(-1, a.dtype.itemsize).T.copy()
@@ -54,7 +57,7 @@ def layer(u, w, code, where="1=1", lines=False):
 def fetch(k):
     f = FETCHED / f"{k}.pkl"; b = LIVE / f"{k}-{source()[k]}.bin.gz"
     if not b.exists(): b.write_bytes(get(f"{PUBLIC}{STORE}/{b.name}"))
-    if f.exists(): return 0
+    if f.exists() or OWN: return 0
     i, j = map(int, k.split("_")); w = (i * C - 25, j * C - 25, i * C + C + 25, j * C + C + 25); D = dict(mc=layer(MC, w, "FEATURE_CODE", "FEATURE_CODE < 2000 OR FEATURE_CODE IN (6203,6204,6205)"))
     if i > 9 and j < -5: D |= dict(road=layer(DC + "10", w, "FEATURECODE"), walk=layer(DC + "11", w, "FEATURECODE"), kerb=layer(DC + "3", w, "FEATURECODE", lines=True))
     t = f.with_suffix(".part"); t.write_bytes(pickle.dumps(D)); t.rename(f); return 1
@@ -108,7 +111,7 @@ def outlines(k, D, M, pic):
     road = merge(pick(mc, {1201}) + pick(dc, ROADS)); lot = merge(pick(mc, {1202}) + pick(dc, LOTS)); drive = pick(mc, {1205}); paved = merge(pick(mc, {1206, 1208, 1204, 6203, 6204, 6205}) + [shape(r) for c, r in D.get("walk", [])] + pick(dc, ISLANDS))
     # an asphalt drive is dark in the ground picture of the four blocks that had a photo; elsewhere all are taken for asphalt
     def dark(g): p = g.representative_point(); return not own or sample(pic["car"], p.x - i * C, p.y - j * C) > sample(pic["paved"], p.x - i * C, p.y - j * C)
-    light = [g for g in drive if not dark(g)]; lot = merge([lot] + [g for g in drive if dark(g)]); paved = merge([paved] + light)
+    light = [g for g in drive if not dark(g)] + [shape(r) for r in D.get("light", [])]; lot = merge([lot] + [g for g in drive if dark(g)]); paved = merge([paved] + light)
     # a bridge hides the ground below it. Its outline is taken away between its ends, which lie under the deck, and the roads below come from their lines
     deck = []
     for q in M["bridges"]:
@@ -117,11 +120,11 @@ def outlines(k, D, M, pic):
     deck = merge(deck); low = [g.buffer(v / 2) for f, v, g in G if not f & (W.FOOT | W.TUNNEL | W.BRIDGE)]; road = road.difference(deck); paved = paved.difference(deck); lot = lot.difference(deck)
     if not deck.is_empty: road = merge([road] + [p for g in low for p in areas(g.intersection(deck), 4)])
     # what the survey does not have: new roads, and the other side of the river
-    hard = merge([road, lot]); near = Beside(hard.buffer(3)); fresh, foot, seen = [], [], [0, 0]
+    hard = merge([road, lot]); near = Beside(hard.buffer(3)); lane = Beside(merge([g.buffer(3) for g in [hard] + light] + [shape(r).buffer(1) for c, r in D.get("walk", [])])) if OWN else near; fresh, foot, seen = [], [], [0, 0]       # lane: a cart track may be concrete, or counted as a walk
     for f, v, g in G:
         if f & (W.TUNNEL | W.BRIDGE) or g.is_empty: continue
         if f & W.FOOT: foot.append((v, g)); continue
-        rest = near.off(g); seen[0] += g.length; seen[1] += rest.length; fresh += [q.buffer(v / 2 if not f & W.SERVICE else max(v, 3) / 2) for q in shapely.get_parts(rest) if q.length > 18]
+        rest = (lane if f & W.SERVICE else near).off(g); seen[0] += g.length; seen[1] += rest.length; fresh += [q.buffer(v / 2 if not f & W.SERVICE else max(v, 3) / 2) for q in shapely.get_parts(rest) if q.length > 18]
     if fresh: fresh = merge(fresh + ([road] if seen[1] > .5 * seen[0] else [])).buffer(3).buffer(-3) if seen[1] > .5 * seen[0] else merge(fresh); road = merge([road, fresh])
     hard = merge([road, lot, paved]); near = Beside(hard.buffer(1.5)); paved = merge([paved] + [q.buffer(v / 2) for v, g in foot for q in shapely.get_parts(near.off(g)) if q.length > 12])
     # squares and sports courts, which only the map has: from the ground picture, without what lies along roads and paths
@@ -249,7 +252,7 @@ def write(A, M):
 def made(i, j): return {n: shapely.from_wkb(g) for n, g in pickle.loads((MADE / f"{i}_{j}.pkl").read_bytes()).items()}
 def tile_of(k):
     """The outlines of a block with their kerbs, as the page reads them: along the District's own kerb lines, elsewhere along the edges that kerbs.py found to have one; none where a drive meets the road."""
-    i, j = map(int, k.split("_")); g = made(i, j); D = pickle.loads((FETCHED / f"{k}.pkl").read_bytes()); f = FETCHED / f"{k}.kerbs"; K = [LineString(p) for _, r in D.get("kerb", []) for p in r] + ([LineString(p) for p in pickle.loads(f.read_bytes())] if f.exists() else []); soft = merge(K).buffer(.8).intersection(g["road"].boundary.buffer(.25)).difference(g["light"].buffer(.4)) if K else Polygon()
+    i, j = map(int, k.split("_")); g = made(i, j); D = pickle.loads((FETCHED / f"{k}.pkl").read_bytes()); f = FETCHED / f"{k}.kerbs"; K = [LineString(p) for _, r in D.get("kerb", []) for p in r] + ([LineString(p) for p in pickle.loads(f.read_bytes())] if f.exists() else []); soft = merge(K).buffer(.8).intersection(g["car" if OWN else "road"].boundary.buffer(.25)).difference(Polygon() if OWN else g["light"].buffer(.4)) if K else Polygon()
     a, ka = cut(g["car"], i, j, soft); b, kb = cut(g["paved"], i, j, None); L = a + b; Z = dict(p=split(np.vstack([np.diff(c, axis=0, prepend=[[0, 0]]) if n == 0 else np.vstack([c[:1] - L[n - 1][-1:], np.diff(c, axis=0)]) for n, c in enumerate(L)]).astype("<i2").T.copy()) if L else np.zeros((2, 0), "u1"), n=np.array([len(c) for c in L]).astype("<u2"), k=np.array([0] * len(a) + [1] * len(b), "u1"), e=np.packbits(np.concatenate(ka + kb)) if L else np.zeros(0, "u1"))
     z = write(Z, dict(cell=[i, j])); (MADE / f"{k}.bin.gz").write_bytes(z); return dict(kb=round(len(z) / 1e3, 1), steps=sum(len(c) - 1 for c in L))
 def build(q):

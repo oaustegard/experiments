@@ -6,7 +6,9 @@ Oskar Austegard asked for it on 2026-12-26: a 3D layer on his property map, with
 
 ## Answer
 
-The page shows all of Ann Arbor: 99 blocks of 1 km² with 42,639 buildings and 503,610 trees. The blocks take 32.0 MB in all.
+The page shows all of Ann Arbor: 99 blocks of 1 km² with 42,639 buildings and 500,137 trees. The blocks take 32.7 MB in all.
+
+Near the visitor, the edges of streets follow lines that the city has drawn along its pavement, and curbs stand 15 cm (6 in) high, an assumed height (finding 9). This takes 5.1 MB in addition to the blocks.
 
 Photographs taken straight down, the only kind that covers the whole city, are not enough to color houses. Compared with street photographs of the same 623 houses, the wall colors read from them were little better than those of a house picked at random, and brick could not be told from painted boards. Photographs taken at an angle are better, and street photographs settle it.
 
@@ -34,11 +36,27 @@ The round after each heading is the entry in the log below.
 
 8. **Wolverine Village** (Round 1, `pipeline/young.py`). The five halls opened in August 2026. Their 69 roofs were drawn from the city's photo of 2026 and their heights scaled so that the shadows agree with those of a surveyed neighbor. They are good to about 1.5 m.
 
+9. **Street edges and curbs** (Round 2, `pipeline/streets.py`, `results/edges.json`). The city's base map of 2026 has [lines along the edge of the pavement](https://a2maps.a2gov.org/a2arcgis/rest/services/CachedAerials/2026Roads/MapServer/9), and a code on each line tells what kind of edge it is. The service does not explain the codes. Comparing them with the aerial photo in 25 places gave their meaning:
+
+   - 204: an edge with a curb
+   - 200: lines added since about 2000, nearly all with a curb and treated as such
+   - 202: a paved edge without a curb
+   - 203: alleys, driveways and gravel
+   - 201: the edge of a bridge
+
+   864 of the 1,028 km of streets in the 99 blocks have such lines. The others, mostly in the townships around the city, have a usual width for their class in OpenStreetMap, and a curb where OpenStreetMap gives them a sidewalk or a curb. The page draws the edges within 256 m of the visitor, or 128 m on a phone, and beyond that shows a picture of the ground with one pixel per meter. It has 1,893 km of street edge, and 888 km of it have a curb, not counting the openings at driveways. <!-- @evidence[[results/edges.json#kerb_km]] -->
+
+   Claude judged 48 random places on these edges from the photo, before seeing what the page has there (`results/kerbs-check.json`). In 12 of them the photo did not settle whether there is a curb. The page agreed in 30 of the other 36. <!-- @evidence[[results/kerbs-check.json#agree]] --> It missed five curbs, two of them at driveway openings, and drew one in a parking lot that has none. In 13 of the 48 the edge itself was off by about a meter or more, mostly on service roads in parking lots, which the city has not drawn.
+
+   Trees and street lamps come from other sources and are moved off the streets to fit. No tree stands on a street. Of 12,264 lamps, 22 do. <!-- @evidence[[results/edges.json#lamps_in_a_road]] -->
+
+10. **Streets closed for works** (Round 2, `pipeline/streets.py`). OpenStreetMap takes a street out of its road network while it is closed for construction. In the data used here that was true of North University Avenue and parts of Packard Street and South University Avenue, among others. The city's lines still run along both sides of these streets, so `streets.py` looks for the empty space between two curbs where OpenStreetMap has no street. It found 90 pieces, 5.6 hectares in all, and the page draws them as streets. The 16 largest and nine others were compared with the photo: 24 are streets, and one is an old road under a parking lot, where the mistake does not show.
+
 ## Method
 
 **Shared code.** The blocks come from the pipeline in [`moco/`](../moco/RESULTS.md), run with `AREA=annarbor`, and the page draws them with that page's engine. `pipeline/area.py` has what differs: the map projection, the survey and the names.
 
-**Ground, roofs and trees.** Building outlines come from OpenStreetMap, Overture Maps and the city. 1 m elevation and the laser survey of Washtenaw County from the USGS 3D Elevation Program, flown in April 2017. `pipeline/shapes.py` slides each building's outline from the map onto the survey, up to 2 m, and cuts its roof into rectangles with a gable, a hip or a flat top. `pipeline/levels.py` cuts large buildings into pieces of equal height.
+**Ground, roofs and trees.** Building outlines come from OpenStreetMap, Overture Maps and the city. The ground model, with 1 m between points, and the laser survey of Washtenaw County, flown in April 2017, come from the USGS 3D Elevation Program. `pipeline/shapes.py` slides each building's outline from the map onto the survey, up to 2 m, and cuts its roof into rectangles with a gable, a hip or a flat top. `pipeline/levels.py` cuts large buildings into pieces of equal height.
 
 **Aerial photos.** The city's map services have orthophotos of 2015, 2018, 2020, 2023, 2024, 2025 and 2026. In each, buildings lean away from the point below the aircraft. `pipeline/lean.py` measures how many meters the roofs move per meter of height, building by building and year by year. With that, `pipeline/walls.py` knows which strip of the picture shows a wall, and which wall it is.
 
@@ -50,9 +68,15 @@ The round after each heading is the entry in the log below.
 
 **Colors on the page.** `pipeline/houses.py` gives a photographed house its own finish: wall material, wall color and the color of gables or upper floor. Every other house gets the finish of one of the ten photographed houses most like it in year built, size, height and place, and never the same finish twice within 70 m. Homes that share a wall get one finish, and strong colors such as turquoise are rarely passed on. Where an angled photo shows the house, its color counts too. Large buildings have the colors read from the aerial photos, and well-known ones have colors set by hand from street photos (`pipeline/known.py`).
 
+**Street edges.** The city's lines run around blocks and traffic islands and do not say which side is the street. `pipeline/streets.py` starts from the middle line of each street in OpenStreetMap. Every 2.5 m it looks to both sides for the nearest line, and the strips between these points make up the street. At a junction it looks in all directions from the point where the middle lines meet, which adds the rounded corners.
+
+**Driveways and sidewalks.** These come from the city's map of paved surfaces of 2023. That map covers lots only, so `streets.py` extends each driveway across the verge to the street. The photo of 2026 tells which driveways to draw in asphalt and which in concrete: concrete is brighter and more yellow. In a sample of driveways, 26 of the 30 that could be judged by eye had the right material, and most of the others were concrete in shade.
+
+**Curbs.** The city's lines cross driveways without a break, so `streets.py` leaves an opening where a car can drive in: where paving meets the street over less than 16 m, since wider contacts are mostly plazas and sidewalks along the curb, and where OpenStreetMap has a service road coming in. `moco/pipeline/edges.py` then moves lane lines, trees and lamps to fit the streets, and the page builds the raised curbs in the browser.
+
 **Landmarks.** Modeled by hand from the survey's heights and from photographs; the code is in the page's `ann-arbor-3d/landmarks.js`. The reading room of the Law Library is in `reading-room.js`: length, width, window bays and height from the survey and the university's published description, furniture and paneling from photographs, crests invented.
 
-**Order of the scripts.** Each name is a script and its command, run as `AREA=annarbor python3 shapes.py trace`; the docstring of each says what it writes. `street read` needs Gemini access and `publish` a Cloudflare token. Shapes are traced and applied twice because the new buildings and Wolverine Village change them. `overture`, `osmus`, `rasters dtm wide sat`, `lidar`, `rasters dom`, `mapdata`, `grade`; `shapes trace`; `photos fetch`; `lean YEAR` for each year; `young read`, `young gone`, `young lay`; `shapes trace` again; `shapes use`, `levels cut`, `young village`, `shapes use`, `levels use`, `landmarks`; `city fetch`, `city ground`; `cells build`; `landmarks` again; `walls read`, `oblique read`, `walls solve`; `street read`, `street colours`; `houses`, `compare`; `cells paint`, `cells pack`; `extras wide homes roads streets index`; `ways`; `extras report`, `publish`. `shapes`, `levels`, `young`, `landmarks`, `photos`, `lean`, `city`, `walls`, `oblique`, `street`, `houses` and `compare` are in this folder, the others in `moco/pipeline`. The raw data takes 38 GB.
+**Order of the scripts.** Each name is a script and its command, run as `AREA=annarbor python3 shapes.py trace`; the docstring of each says what it writes. `street read` needs Gemini access and `publish` a Cloudflare token. Shapes are traced and applied twice because the new buildings and Wolverine Village change them. `overture`, `osmus`, `rasters dtm wide sat`, `lidar`, `rasters dom`, `mapdata`, `grade`; `shapes trace`; `photos fetch`; `lean YEAR` for each year; `young read`, `young gone`, `young lay`; `shapes trace` again; `shapes use`, `levels cut`, `young village`, `shapes use`, `levels use`, `landmarks`; `city fetch`, `city ground`; `cells build`; `landmarks` again; `walls read`, `oblique read`, `walls solve`; `street read`, `street colours`; `houses`, `compare`; `cells paint`, `cells pack`; `extras wide homes roads streets index`; `ways`; `extras report`, `publish`. The street edges are a second pass over the blocks that `publish` has sent: `streets fetch`, `streets roads`, `edges fetch`, `streets survey`, `edges build`, `streets kerbs`, `edges tiles`, `edges lines`, `edges publish`, `edges report`. `edges publish` needs the Cloudflare token as well. `results/edges-source.json` lists the blocks that the pass starts from. After a new `cells build` and `publish`, delete that file and run the pass again. Two checks follow it: `kerb_sample draw` and `kerb_sample score` for the comparison of curbs with the photo in finding 9, and `node moco/pipeline/kerb_check.mjs` for the shape of the raised curbs. `shapes`, `levels`, `young`, `landmarks`, `photos`, `lean`, `city`, `walls`, `oblique`, `street`, `houses`, `compare`, `streets` and `kerb_sample` are in this folder, the others in `moco/pipeline`. The raw data takes 38 GB.
 
 **Left out.** Google Street View's terms do not allow reading colors from it. KartaView's open dashcam pictures show 278 of 28,152 houses, and Panoramax had 6 pictures in the city. Owners, prices and addresses of lots are not in the blocks.
 
@@ -61,3 +85,9 @@ The round after each heading is the entry in the log below.
 ### Round 1, 2026-12-26 and 2026-12-27
 
 Built the blocks, measured the lean, read colors from straight-down photos and found that they did not match the houses. Added angled photos, then street photos, and measured both against each other. Modeled the landmarks and the reading room.
+
+### Round 2, 2026-12-27: surveyed street edges and raised curbs
+
+Oskar asked for what the page of Montgomery County had been given the same day: street edges from a survey, where OpenStreetMap's middle lines with a usual width had served until then, and curbs that stand up from the street. All 99 blocks were changed, starting from the published ones.
+
+The first rule for openings looked at the width of the paving alone, up to 12.8 m. Of 4,239 places where a service road crosses the edge of a street, 1,116 kept a curb, and in 22 of 24 such places the photo showed a real entrance. That is why service roads now open the curb too. The same pictures showed driveways drawn over the grass beside long parking lots, and cart paths on a golf course drawn twice, once from the city's map and once from OpenStreetMap, 2 m apart. Both were corrected before publishing.

@@ -7243,6 +7243,10 @@ composition; LinearKV (arXiv 2608.11231) reports that composing all cached state
 - **Take the vision model's paint-card colour over pixels measured in its rectangles.** "The colour as it would look on a paint card in neutral daylight" cancels the light of the day; the measured pixels do not. `gemini-3.5-flash-lite` cost $0.80 for 971 photos.
 - **The lean of an orthophoto measures heights.** Buildings lean away from the camera's ground point by a fixed share of their height, about (p − c) / 3,300 m here. Fit that share per year on surveyed roofs, then slide the outline of a new building until it lies on edges in several years:
   median error 0.95 m on 216 buildings (`annarbor/pipeline/young.py`). Bound the result by the kind of building, since a few come out absurd.
+- **Before training a model to find curbs, look through the line layers of the city's base map services.** Ann Arbor's cached base map has a layer called "Edge Of Pavement" with a code on each line, and one of the codes means a curb. The service documents none of them, but 25 close-ups of the aerial photo were enough to tell
+  them apart (`annarbor/pipeline/streets.py`). The lines run around blocks and do not say which side is the street. To get areas, cast rays to both sides from OpenStreetMap's middle line, and all around at junctions.
+- **Curb lines run straight across driveways.** Open them where paving from a parcel or impervious-surface map meets the street, and also wherever an OpenStreetMap service road crosses. With the paving alone, limited to 12.8 m wide, 1,116 of 4,239 service roads still met a curb, and 22 of 24 looked at were real entrances.
+- **OpenStreetMap takes streets out of the road network while they are closed for construction.** They turn up as empty space between two surveyed curbs, outside all lots and gray in the photo: 90 pieces in Ann Arbor, 24 of the 25 looked at being streets.
 
 ### Building an American county from open data (moco)
 
