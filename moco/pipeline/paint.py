@@ -9,6 +9,7 @@ from region import WIDE
 
 def split(a): return np.frombuffer(np.ascontiguousarray(a).tobytes(), "u1").reshape(-1, a.dtype.itemsize).T.copy()       # byte planes: high bytes compress well on their own
 CHURCH = ("church", "cathedral", "chapel", "religious", "temple", "synagogue", "mosque")
+ROOMS = ("school", "kindergarten", "college", "university", "hospital", "library", "civic", "public", "government", "office", "hotel", "dormitory", "apartments", "residential", "terrace", "house", "detached", "fire_station")       # low or not, these have rows of windows
 HOME = ("house", "detached", "residential", "terrace", "semidetached_house", "yes", "bungalow", "static_caravan")
 def style(b):
     """0 house, 1 older or smaller block, 2 modern block with bands of windows, 3 hall, 4 church, 5 shed or garage."""
@@ -16,7 +17,7 @@ def style(b):
     if k in CHURCH: return 4
     if monument(b): return 3
     if k in ("garage", "garages", "shed", "carport", "hut", "roof", "service", "outbuilding", "shelter", "guardhouse") or a < 28: return 5
-    if k in ("industrial", "warehouse", "hangar", "barn", "stable", "greenhouse", "farm_auxiliary") or a > 1500 and h < 9: return 3
+    if k in ("industrial", "warehouse", "hangar", "barn", "stable", "greenhouse", "farm_auxiliary") or a > 1500 and h < 9 and not (k in ROOMS or "School" in t.get("name", "")): return 3
     flat = b["slope"] < .06
     if flat and (a > 260 and h > 11 or h > 20): return 2
     if a < 420 and h < 15 and (k in HOME or k in ("apartments", "retail", "commercial")): return 0

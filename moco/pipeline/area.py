@@ -16,6 +16,8 @@ THIRD = ("n40w078", "n40w077", "n39w078", "n39w077")       # sheets of the 1/3 a
 GREEN = ("S2B_18SUJ_20260603_0_L2A", "S2A_18STJ_20260603_1_L2A", "S2A_17SQD_20260603_1_L2A", "S2C_18SUJ_20250603_0_L2A")       # Sentinel-2 scenes in leaf
 BARE = ("S2B_18SUJ_20240325_0_L2A", "S2C_18STJ_20250318_0_L2A", "S2C_17SQD_20250318_0_L2A", "S2A_18SUJ_20230224_0_L2A")       # and before the leaves are out
 LIDAR = "noaa"              # lidar.py: the county's survey of 2018
+HIGH = 110                  # no building outside Washington is higher than this above the ground: what lies above it in the survey is cloud
+STEPS = True                # roofs.py: large and tall buildings as flat and tilted parts with walls between them
 CITY_DOM = True             # the District has height models of its own
 # ---- corrections to the map
 SHORT = [(12639, -3602, 22, 16)]      # Grosvenor Lane over the I-270 spur

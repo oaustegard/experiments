@@ -9,30 +9,29 @@ square mile, and for a way to add rides at any time, with his own saved Strava r
 
 ## Answer
 
-Open data is enough to build the whole area. The page has 1,059 blocks of 1 km² with 358,107 buildings and 5,611,292 trees, and 335,958 of the roofs follow a laser survey. The
-blocks take 207 MB in all. A visitor downloads 10 MB first and then a median of 151 kB for each block that comes near.
+Open data is enough to build the whole area. The page has 1,059 blocks of 1 km² with 354,872 buildings and 5,577,145 trees, and 340,370 of the roofs follow a laser survey. The
+blocks take 165 MB in all. A visitor downloads 10 MB first and then a median of 123 kB for each block that comes near.
 
 The page can follow a real route. A simulated bike rode six of Oskar's Strava routes, 355 km in all, without stopping, and was on a mapped road or path for more than 99% of the distance. A ride opens with a map of the whole route. Signs at the roadside show the turns, and six other riders keep the visitor's pace.
 
-The weakest parts are houses under trees and small bridges, 322 of which are steeper than a real one would be (finding 10). A laser pulse can bounce off a crown first and the roof last, and the pipeline kept only the highest return, so a crown hides the roof below it. A rule in `pipeline/roofs.py`
-estimates those roofs from the lower heights measured inside each outline. Reading the survey again for the last returns would show the real ones.
+The weakest parts are small bridges, 272 of which are steeper than a real one would be (finding 10), and buildings newer than the laser survey of 2018. Outlines drawn from newer aerial pictures are left out where the survey shows bare ground under a tree. There are about 3,300 of those, with a median of 18 m². Most look like tree crowns mistaken for sheds, but some may be houses built since, and they were not checked one by one.
 
 ## Findings
 
 The round after each heading is the entry in the log below that describes the work.
 
-1. **Size** (Round 1, `results/build.json`). The page has 358,107 buildings, 5,611,292 trees, 1,846 bridge decks and 91,993 street lamps. <!-- @evidence[[results/build.json#buildings]] --> The largest block is 1,234 kB, on the east side of Dupont Circle. The roofs without a survey height are plain shapes at the height that Overture Maps gives.
+1. **Size** (Round 1, `results/build.json`). The page has 354,872 buildings, 5,577,145 trees, 1,846 bridge decks and 91,993 street lamps. <!-- @evidence[[results/build.json#buildings]] --> The largest block is 766 kB, in Washington. The roofs without a survey height are plain shapes at the height that Overture Maps gives.
 
 2. **Rides** (Rounds 2 and 8, `results/bridges.json`). A simulated rider at 220 W (the page starts at 200 W) followed six of Oskar's Strava routes from start to finish, under the names he gave them. No point of any route lay outside the blocks. <!-- @evidence[[results/bridges.json#rides]] -->
 
    | Route | km | On a mapped road or path | Climbed on the page, m | Climb in the route file, m |
    |---|---|---|---|---|
    | W2 | 57.6 | 100.0% | 330 | 263 |
-   | Cappuccino | 60.6 | 99.8% | 515 | 472 |
-   | N2 | 97.1 | 99.7% | 1,037 | 975 |
-   | Short Nooner | 46.5 | 99.6% | 561 | 508 |
-   | FT2 | 49.9 | 99.9% | 434 | 373 |
-   | Goon | 43.8 | 99.7% | 417 | 368 |
+   | Cappuccino | 60.6 | 99.8% | 514 | 472 |
+   | N2 | 97.1 | 99.7% | 1,033 | 975 |
+   | Short Nooner | 46.5 | 99.6% | 557 | 508 |
+   | FT2 | 49.9 | 99.9% | 433 | 373 |
+   | Goon | 43.8 | 99.7% | 414 | 368 |
 
    None of the six has a height step: a place where the wheels rise or drop by more than 25 cm within 1/25 of a second, which the rider sees as a bump. The climb on the page is 6 to 25% higher than in the route file, and which of the two is closer to the real road was not checked.
 
@@ -45,27 +44,29 @@ puts a railway deck above it. A road below a motorway bridge keeps its own level
 
    The map data can also draw a bridge shorter than it is, and the road then dips down the embankment at both ends. `SHORT` in `pipeline/mapdata.py` lists such bridges with the missing metres. It lists one, Grosvenor Lane over the I-270 spur, and the other bridges were not checked for this.
 
-5. **House heights** (Rounds 1 and 8, `pipeline/roofs.py`, `results/homes.json`). Trees over a house hide its roof from the laser, so `pipeline/roofs.py` estimates such roofs from the lower heights inside the outline. A house under 400 m² that comes out more than 12 m tall is probably wrong. In 25 blocks around Potomac, 161 of 5,147 houses (3.1%) come out that tall. <!-- @evidence[[results/homes.json#tall_houses_near_potomac]] --> Some may be large houses that really are; they were not checked.
+5. **Roofs** (Rounds 1, 8 and 9, `pipeline/roofs.py`, `results/homes.json`). A laser pulse can bounce off a crown first and the roof last, so the roofs follow the last returns, which show most roofs under trees. A house under 400 m² that comes out more than 12 m tall is probably wrong. In 25 blocks around Potomac, 94 of 5,059 houses (1.9%) come out that tall. <!-- @evidence[[results/homes.json#tall_houses_near_potomac]] --> Some may be large houses that really are; they were not checked.
+   A roof over 400 m², or higher than 11 m, is split into flat or sloping parts, and each part stands on walls of its own. A school with wings of different heights therefore has clean steps between them.
 
-6. **Walls and traffic** (Round 1, pictures of the page). Some tall buildings have streaked, uneven walls, because their roofs follow a noisy surface at the edges. Cars do not stop at red lights.
+6. **Traffic** (Round 1, pictures of the page). Cars do not stop at red lights.
 
-7. **Houses from public records** (Rounds 3 and 8, `pipeline/homes.py`, `results/homes.json`). As a trial of making a neighbourhood recognisable, 2,092 houses in four blocks around Parkwood, between Bethesda and Kensington, were matched to Maryland's property assessments. <!-- @evidence[[results/homes.json#total]] --> The records give the wall material, the number of storeys, and porches and garages. An aerial photo of 2023 gives the colours of roofs and driveways, and county maps give the outlines of driveways, front walks and pools.
-   The laser saw enough of the roof to measure the eaves, the lower edge of the roof, on 973 of the houses. On 849 of those (87%) the height lies in the range expected for the recorded storeys, for example 2.0 to 4.7 m for one storey and 4.2 to 7.5 m for two. The eaves of the remaining houses could not be measured. The four blocks take 1,519 kB together.
+7. **Houses from public records** (Rounds 3 and 8, `pipeline/homes.py`, `results/homes.json`). As a trial of making a neighbourhood recognisable, 2,091 houses in four blocks around Parkwood, between Bethesda and Kensington, were matched to Maryland's property assessments. <!-- @evidence[[results/homes.json#total]] --> The records give the wall material, the number of storeys, and porches and garages. An aerial photo of 2023 gives the colours of roofs and driveways, and county maps give the outlines of driveways, front walks and pools.
+   The laser saw enough of the roof to measure the eaves, the lower edge of the roof, on 1,127 of the houses. On 986 of those (87%) the height lies in the range expected for the recorded storeys, for example 2.0 to 4.7 m for one storey and 4.2 to 7.5 m for two. The eaves of the remaining houses could not be measured. The four blocks take 1,404 kB together.
 
-   The records do not give the colour of bricks and boards, so wall, door and shutter colours are invented. Which side of a house the front door is on is worked out from the nearest street and front walk, not recorded. Of the chimneys, 982 were seen in the laser survey and 907 were placed by guess. Whether residents recognise the streets was not checked.
+   The records do not give the colour of bricks and boards, so wall, door and shutter colours are invented. Which side of a house the front door is on is worked out from the nearest street and front walk, not recorded. Of the chimneys, 882 were seen in the laser survey and 1,011 were placed by guess. Whether residents recognise the streets was not checked.
 
-8. **Landmarks** (Round 3, `js/landmarks.js` in the page). Nine buildings are modelled by hand: the Capitol, the White House, the Washington Monument, the Lincoln Memorial, the Kennedy Center, the National Cathedral, the Basilica of the National Shrine, the Washington D.C. Temple and the tower of the naval hospital in Bethesda.
-   Seven follow the outlines and heights in the laser survey, except that the Washington Monument's 169 m was entered by hand, because the pipeline cuts heights off at 120 m. The survey leaves out the Capitol and the White House. Those two have the right outline and position from the map data, but their heights and details are approximate: they were written from memory of commonly quoted dimensions and not checked against drawings.
+8. **Landmarks** (Rounds 3 and 9, `js/landmarks.js` and `js/ferry.js` in the page). Nine buildings are modelled by hand: the Capitol, the White House, the Washington Monument, the Lincoln Memorial, the Kennedy Center, the National Cathedral, the Basilica of the National Shrine, the Washington D.C. Temple and the tower of the naval hospital in Bethesda.
+   Seven follow the outlines and heights in the laser survey, except that the Washington Monument's 169 m was entered by hand, because an earlier version of the pipeline cut heights off at 120 m. The survey leaves out the Capitol and the White House. Those two have the right outline and position from the map data, but their heights and details are approximate: they were written from memory of commonly quoted dimensions and not checked against drawings.
+   The cable ferry at White's Ferry crosses the Potomac all day, with cars on board. Its size and the two landings were measured in the laser survey, which caught it at the bank. The real one has been out of service since December 2020.
 
 9. **Finding a place** (Round 4, `pipeline/find.py`, `pipeline/find_check.mjs`). The page's map searches 304,177 addresses from the National Address Database <!-- @evidence[[results/find.json#addresses]] --> and 24,534 shops, schools, parks and other named places from Overture Maps <!-- @evidence[[results/find.json#places]] -->, as well as streets and intersections. The addresses and places take 1.1 MB. The search runs in the browser, in about 10 ms on a desktop processor.
    To see how many real addresses the search knows, two random samples were drawn from official lists and searched for by their full address. It found 1,599 of 1,599 houses from Maryland's property records <!-- @evidence[[results/find_check.json#maryland]] --> and 1,980 of 1,981 addresses from the District of Columbia's own list <!-- @evidence[[results/find_check.json#washington]] -->. An earlier sample of 1,869 Maryland houses turned up three that are missing, such as 241 Goodall Street in Gaithersburg. For a missing number the page offers the closest ones on that street. Misspelled street names are not corrected.
    Fly here stops about 30 m from a house, on the street side, at the angle with the fewest trees and roofs in the way.
 
-10. **Bridge heights** (Rounds 5, 7 and 8, `pipeline/cells.py`, `pipeline/grade.py`, `results/bridges.json`). Of the 1,846 bridges, 322 are steeper than 15% somewhere, more than a real bridge would be: a rider meets a hump or a ramp there. They were not checked one by one.
+10. **Bridge heights** (Rounds 5, 7, 8 and 9, `pipeline/cells.py`, `pipeline/grade.py`, `results/bridges.json`). Of the 1,846 bridges, 272 are steeper than 15% somewhere, more than a real bridge would be: a rider meets a hump or a ramp there. They were not checked one by one.
 
    Outside Washington, bridges and roofs come from a laser survey of 2018 and the ground from the federal elevation model of 2025. The survey puts bare ground about 1.3 m lower (1.2 to 1.4 m, measured on 49 of its 486 tiles), and `pipeline/rasters.py` corrects for that block by block. Washington has height models of its own that need no correction. At 181 bridge ends where the laser sees both the deck and the road beyond it clearly, the deck lies 2 cm above the road (median), and 90% lie between 14 cm below and 18 cm above. <!-- @evidence[[results/bridges.json#survey_offset]] -->
 
-   The survey often sees the trees above a small bridge in the woods and not its deck. Two rules correct this. A deck that stands far above the ground beyond both ends (by 3 m if it is also short and uneven, otherwise by 8 m) is drawn as a straight line between the banks. A deck with an end 0.25 to 2 m above the bank is tilted until that end lies on the bank. The rules set the height of 85 bridges on roads and cycleways, and of others on footpaths. <!-- @evidence[[results/bridges.json#road_decks_lowered]] --> They leave out bridges over 120 m, main roads and railways, which often do stand high above the ground.
+   In the woods the survey can see the trees above a small bridge and not its deck. Two rules correct this. A deck that stands far above the ground beyond both ends (by 3 m if it is also short and uneven, otherwise by 8 m) is drawn as a straight line between the banks. A deck with an end 0.25 to 2 m above the bank is tilted until that end lies on the bank. In the current build the second pass over the roads changed the height at 29 bridges. <!-- @evidence[[results/bridges.json#road_decks_lowered]] --> They leave out bridges over 120 m, main roads and railways, which often do stand high above the ground.
 
    A steep deck is not a height step: the six rides of finding 2 meet no step at a bridge, but they can meet a ramp.
 
@@ -74,7 +75,7 @@ puts a railway deck above it. A road below a motorway bridge keeps its own level
 **Ground.** 1 m elevation from the USGS 3D Elevation Program, three collections of 2021 to 2025, with Washington's own terrain model of 2024 in the gaps. Roads get one smooth height profile each, which the ground, the
 cars and the bikes share. Road bridges come from the same laser data as the roofs.
 
-**Roofs and trees.** In Maryland, 486 tiles of the 2018 Montgomery County lidar from NOAA, reduced to the highest return per half metre. In Washington, the District's surface model of 2024. Where neither survey reaches, trees
+**Roofs and trees.** In Maryland, 486 tiles of the 2018 Montgomery County lidar from NOAA, reduced to the highest first and last return per half metre. In Washington, the District's surface model of 2024. Where neither survey reaches, trees
 come from the 1 m canopy heights by Meta and the World Resources Institute.
 
 **Map.** Building outlines, roads, water and land cover from Overture Maps (release 2026-12-16.0), and lane counts, crossings and signals from OpenStreetMap. Ground colour, leaf type and evergreen woods come from
@@ -131,3 +132,8 @@ Near kilometre 9 the W2 file follows a path, and the page had moved the ride ont
 
 Oskar asked for the last five bumps on N2 to go. All were at bridges whose decks lay 1.2 to 1.4 m below the road. Of 142 bridge ends measured, 121 were 0.8 to 1.6 m too low, and the other 21 were in Washington, which has its own survey. The cause is in finding 10. All 1,059 blocks were built again. The houses rose with the bridges: the pipeline now finds the eaves of 973 houses in the Parkwood trial in the survey, up from 729, and the share that fits the recorded storeys went from 86% to 87%.
 The three steps left after that were at bridges that end exactly where the bank starts to fall. The drawn bridge now runs on for 3 m past each end, on top of the road, which covers the gap.
+
+### Round 9, 2026-12-27: towers in the air, a school in pieces, and the ferry
+
+Oskar reported three faults. Tall towers stood among the houses of Chevy Chase: they were clouds, which the laser had hit and the pipeline had taken for roofs. `lidar.py` now drops returns more than 110 m above the ground. Kensington Parkwood Elementary School had a tangle of walls, for two reasons. The roof followed noise in the survey, and the page numbered wall corners in 8 bits, which breaks a building with more than 255 of them. White's Ferry had no ferry.
+All survey tiles were read again, this time keeping the last returns, and all blocks were built again. The first try lost the bridge decks, some by 6 to 9 m, because the reader had been set to skip the class of points that marks them. A comparison with the published bridges showed it before anything was published. The six rides were ridden again with no height step.

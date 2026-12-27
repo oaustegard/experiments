@@ -2,65 +2,65 @@
  "note": "Houses matched to property records in the four trial blocks; storeys_agree counts houses whose eaves, measured by laser, fit the recorded number of storeys.",
  "blocks": {
   "13_-4": {
-   "buildings": 465,
+   "buildings": 457,
    "houses": 329,
    "roofs": 325,
-   "chimneys_seen": 162,
-   "chimneys_assumed": 134,
+   "chimneys_seen": 153,
+   "chimneys_assumed": 145,
    "garages": 91,
    "porches": 81,
-   "storeys_agree": 166,
-   "storeys_compared": 197
+   "storeys_agree": 189,
+   "storeys_compared": 230
   },
   "14_-4": {
-   "buildings": 1174,
+   "buildings": 1164,
    "houses": 828,
    "roofs": 821,
-   "chimneys_seen": 374,
-   "chimneys_assumed": 335,
+   "chimneys_seen": 314,
+   "chimneys_assumed": 391,
    "garages": 202,
    "porches": 246,
-   "storeys_agree": 348,
-   "storeys_compared": 411
+   "storeys_agree": 408,
+   "storeys_compared": 466
   },
   "13_-5": {
-   "buildings": 472,
+   "buildings": 467,
    "houses": 358,
    "roofs": 357,
-   "chimneys_seen": 187,
-   "chimneys_assumed": 152,
+   "chimneys_seen": 183,
+   "chimneys_assumed": 156,
    "garages": 172,
    "porches": 99,
-   "storeys_agree": 157,
-   "storeys_compared": 175
+   "storeys_agree": 175,
+   "storeys_compared": 200
   },
   "14_-5": {
-   "buildings": 796,
-   "houses": 577,
-   "roofs": 572,
-   "chimneys_seen": 259,
-   "chimneys_assumed": 286,
-   "garages": 246,
-   "porches": 98,
-   "storeys_agree": 178,
-   "storeys_compared": 190
+   "buildings": 789,
+   "houses": 576,
+   "roofs": 571,
+   "chimneys_seen": 232,
+   "chimneys_assumed": 319,
+   "garages": 244,
+   "porches": 97,
+   "storeys_agree": 214,
+   "storeys_compared": 231
   }
  },
  "total": {
-  "buildings": 2907,
-  "houses": 2092,
-  "roofs": 2075,
-  "chimneys_seen": 982,
-  "chimneys_assumed": 907,
-  "garages": 711,
-  "porches": 524,
-  "storeys_agree": 849,
-  "storeys_compared": 973
+  "buildings": 2877,
+  "houses": 2091,
+  "roofs": 2074,
+  "chimneys_seen": 882,
+  "chimneys_assumed": 1011,
+  "garages": 709,
+  "porches": 523,
+  "storeys_agree": 986,
+  "storeys_compared": 1127
  },
  "kilobytes": {
-  "after": 1519
+  "after": 1404
  },
- "agree_percent": 87.3,
+ "agree_percent": 87.5,
  "tall_houses_near_potomac": {
   "what": "buildings under 400 m2 taller than 12 m in blocks 3..7, -7..-3",
   "before": {
@@ -70,6 +70,10 @@
   "after": {
    "buildings": 5147,
    "tall": 161
+  },
+  "with_last_returns": {
+   "buildings": 5059,
+   "tall": 94
   }
  }
 }

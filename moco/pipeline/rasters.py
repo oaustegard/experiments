@@ -96,7 +96,7 @@ def dom_one(k):
     import lidar
     i, j = k; p = RAW / f"dom_{i}_{j}.npy"
     if p.exists(): return 0.
-    x0, y0 = i * C, j * C; low = np.full((C, C), np.nan, "f4"); veg = np.zeros((C, C), "u1"); w = box(x0, y0, x0 + C, y0 + C); dtm = np.load(RAW / f"dtm_{i}_{j}.npy"); up = lambda a: np.repeat(np.repeat(a, 2, 0), 2, 1); kinds = (False, True) if area.LIDAR == "3dep" else (False,); tops = [np.full((2 * C, 2 * C), np.nan, "f4") for _ in kinds]
+    x0, y0 = i * C, j * C; low = np.full((C, C), np.nan, "f4"); veg = np.zeros((C, C), "u1"); w = box(x0, y0, x0 + C, y0 + C); dtm = np.load(RAW / f"dtm_{i}_{j}.npy"); up = lambda a: np.repeat(np.repeat(a, 2, 0), 2, 1); kinds = False, True; tops = [np.full((2 * C, 2 * C), np.nan, "f4") for _ in kinds]
     for _, name, _, b in TILES:
         if not w.intersects(box(*b)): continue
         for last, top in zip(kinds, tops):
@@ -112,10 +112,10 @@ def dom_one(k):
         have = ~np.isnan(top); h = top - g; n = cv2.blur(have.astype("f4"), (3, 3)); m = cv2.blur(np.where(have & np.isfinite(h), h, 0).astype("f4"), (3, 3)) / np.maximum(n, 1e-6); out.append(np.where(have & np.isfinite(h), h, np.where(n > .1, m, np.nan)))
     h = out[0]; have = ~np.isnan(tops[0]); q = RAW / f"dc_{i}_{j}.npy"
     if q.exists():
-        a = np.load(q); a = np.where(DC(i, j), a, np.nan); u = cv2.resize(np.nan_to_num(a), None, fx=2, fy=2, interpolation=cv2.INTER_LINEAR); h = np.where(up(np.isfinite(a)), u, h)
+        a = np.load(q); a = np.where(DC(i, j), a, np.nan); u = cv2.resize(np.nan_to_num(a), None, fx=2, fy=2, interpolation=cv2.INTER_LINEAR); t = up(np.isfinite(a)); h = np.where(t, u, h); out[1] = np.where(t, u, out[1])
     q = RAW / f"leaf_{i}_{j}.npy"
     if q.exists(): h = np.where(np.isnan(h) & (cv2.blur(have.astype("f4"), (41, 41)) < .02), up(np.load(q).astype("f4")), h)
-    if len(out) > 1: save(RAW / f"rof_{i}_{j}.npy", out[1].astype("f2"))
+    save(RAW / f"rof_{i}_{j}.npy", out[1].astype("f2"))
     save(RAW / f"veg_{i}_{j}.npy", veg); save(p, h.astype("f2")); return float(np.isnan(h).mean())
 def DC(i, j):
     from rasterio import features
