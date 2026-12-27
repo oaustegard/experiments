@@ -20,8 +20,10 @@ const COS = Float64Array.from({ length: 48 }, (_, k) => Math.cos(k * Math.PI / 2
 // sdf: signed distance of the part to fill. r: size of one cell in pixels. scale(x,y): local multiplier of r.
 // lie: { ang(x,y), sure(x,y) } the direction leaves should lie in, and how much that matters there (0 to 1).
 // fixed: [{x, y, tag}] places where a flower must sit. root: where the plant starts.
-export function fill({ sdf, r, seed = 1, flowers = 0.055, buds = 0.42, scale = () => 1, fixed = [], root = null, heavy = 1.75, lie = null }) {
-  const R = rng(seed), { w: W, h: H } = sdf, rad = (x, y) => r * scale(x, y);
+// frame: { label(x,y), lines: [{ pts, sides: [a, b], w }] } borders between shapes, each of which becomes a vine of width w * r. Cells
+// keep to one shape each, their corners sit on the borders, and the vines inside a shape branch off its border.
+export function fill({ sdf, r, seed = 1, flowers = 0.055, buds = 0.42, scale = () => 1, fixed = [], root = null, heavy = 1.75, lie = null, frame = null }) {
+  const R = rng(seed), { w: W, h: H } = sdf, rad = (x, y) => r * scale(x, y), F = frame && rails(frame.lines, W, H, r), wall = F ? (x, y) => Math.min(sdf.at(x, y), F.dist.at(x, y)) : (x, y) => sdf.at(x, y), side = F ? frame.label : () => 0;
   // ---- sites ---------------------------------------------------------------------------------------
   const sx = [], sy = [], sr = [], tag = [], hv = [], cs = r * 1.0, gw = Math.ceil(W / cs) + 1, gh = Math.ceil(H / cs) + 1, grid = Array.from({ length: gw * gh }, () => []);
   const add = (x, y, q, h, t) => { grid[((y / cs) | 0) * gw + ((x / cs) | 0)].push(sx.length); sx.push(x); sy.push(y); sr.push(q); hv.push(h); tag.push(t || null); };
@@ -34,24 +36,32 @@ export function fill({ sdf, r, seed = 1, flowers = 0.055, buds = 0.42, scale = (
   const order = new Uint32Array(pool.length / 2).map((_, i) => i); for (let i = order.length - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0; [order[i], order[j]] = [order[j], order[i]]; }
   for (const f of fixed) add(f.x, f.y, rad(f.x, f.y) * heavy, true, f.tag);
   const want = Math.round(amount * flowers); let nh = 0; const apart = flowers > 0 ? 0.74 / Math.sqrt(flowers) : 0;
-  for (const i of order) { if (nh >= want) break; const x = pool[2 * i], y = pool[2 * i + 1], q = rad(x, y); if (sdf.at(x, y) < q * 0.85 || (lie && scale(x, y) < .95)) continue;
+  for (const i of order) { if (nh >= want) break; const x = pool[2 * i], y = pool[2 * i + 1], q = rad(x, y); if (wall(x, y) < q * 0.85 || (lie && scale(x, y) < .95)) continue;
     let ok = true; for (let s = 0; s < sx.length; s++) if (hv[s] && Math.hypot(sx[s] - x, sy[s] - y) < apart * (tag[s] ? 0.6 : 1) * q) { ok = false; break; } if (ok) { add(x, y, q * heavy, true); nh++; } }
   for (const [lo, hi, k] of [[0.40, 0.54, 0.80], [0.46, 1e9, 0.83], [0.30, 1e9, 0.80]])
-    for (const i of order) { const x = pool[2 * i], y = pool[2 * i + 1], q = rad(x, y), d = sdf.at(x, y); if (d >= lo * q && d <= hi * q && free(x, y, q, k)) add(x, y, q, false); }
+    for (const i of order) { const x = pool[2 * i], y = pool[2 * i + 1], q = rad(x, y), d = wall(x, y); if (d >= lo * q && d <= hi * q && free(x, y, q, k)) add(x, y, q, false); }
   const n = sx.length, out = { w: W, h: H, r, seed, edges: [], leaves: [], buds: [], flowers: [], nodes: null, stats: {} };
   if (n < 3) return lonely(out, sdf, sx, sy, R);
 
   // ---- Voronoi cells: corner t is the circumcentre of triangle t --------------------------------------
   const D = 20 * (W + H), P = new Float64Array(2 * (n + 8)); for (let i = 0; i < n; i++) { P[2 * i] = sx[i]; P[2 * i + 1] = sy[i]; }
   for (let k = 0; k < 8; k++) { P[2 * (n + k)] = W / 2 + D * Math.cos(k * TAU / 8 + .1); P[2 * (n + k) + 1] = H / 2 + D * Math.sin(k * TAU / 8 + .1); }
-  const dl = new Delaunator(P), tri = dl.triangles, half = dl.halfedges, nt = tri.length / 3, cx = new Float64Array(nt), cy = new Float64Array(nt), inner = new Uint8Array(nt);
+  const dl = new Delaunator(P), tri = dl.triangles, half = dl.halfedges, nt = tri.length / 3, N = nt + (F ? F.ends : 0), cx = new Float64Array(N), cy = new Float64Array(N), inner = new Uint8Array(N), fast = new Uint8Array(N);
   for (let t = 0; t < nt; t++) { const [x, y] = circum(P, tri[3 * t], tri[3 * t + 1], tri[3 * t + 2]); cx[t] = x; cy[t] = y; const real = tri[3 * t] < n && tri[3 * t + 1] < n && tri[3 * t + 2] < n; inner[t] = real && x > 0 && y > 0 && x < W && y < H && sdf.at(x, y) > 0.27 * rad(x, y) ? 1 : 0; }
   const start = new Int32Array(n + 8).fill(-1); for (let e = 0; e < tri.length; e++) { const p = tri[e % 3 === 2 ? e - 2 : e + 1]; if (start[p] < 0 || half[e] < 0) start[p] = e; }
   const cell = Array.from({ length: n }, (_, i) => { const c = []; let e = start[i]; const e0 = e; if (e < 0) return c; do { c.push((e / 3) | 0); e = half[e % 3 === 2 ? e - 2 : e + 1]; } while (e >= 0 && e !== e0); return c; });
 
+  // corners between two shapes move onto the border between them; along every border they become the knots of one vine
+  const own = F ? Int32Array.from({ length: n }, (_, i) => side(sx[i], sy[i])) : null, rep = new Int32Array(N).map((_, i) => i), strips = [];
+  if (F) { const on = F.lines.map(() => []); for (let t = 0; t < nt; t++) { const [a, b, c] = [0, 1, 2].map(k => tri[3 * t + k]); if (a >= n || b >= n || c >= n) continue; const S = new Set([own[a], own[b], own[c]]); if (S.size < 2) continue; inner[t] = 0; const q = F.snap(cx[t], cy[t], S, 1.3 * r); if (!q || sdf.at(q.x, q.y) < .2 * rad(q.x, q.y)) continue; inner[t] = fast[t] = 1; cx[t] = q.x; cy[t] = q.y; on[q.line].push([q.s, t]); }
+    F.lines.forEach((l, k) => { const A = nt + l.a, B = nt + l.b, P = l.pts, L = l.s.at(-1); for (const [v, i] of [[A, 0], [B, P.length - 1]]) { cx[v] = P[i][0]; cy[v] = P[i][1]; inner[v] = fast[v] = 1; } let last = [0, A]; const near = s => .3 * rad(...F.at(k, s)), cut = [last];
+      for (const [s, t] of on[k].sort((p, q) => p[0] - q[0])) { if (s - last[0] < near(s)) { rep[t] = last[1]; } else if (L - s < near(s)) rep[t] = B; else cut.push(last = [s, t]); if (rep[t] !== t) { cx[t] = cx[rep[t]]; cy[t] = cy[rep[t]]; } } cut.push([L, B]);
+      for (let i = 1; i < cut.length; i++) if (cut[i][0] - cut[i - 1][0] > 1e-3) strips.push({ line: k, a: cut[i - 1][1], b: cut[i][1], s0: cut[i - 1][0], s1: cut[i][0] }); }); }
+
   // ---- relax the corners: toward the centre of the room each one has, away from the flowers -------------
   const guard = []; for (const ring of contours(sdf)) { let acc = 1e9; for (let i = 0; i < ring.length; i++) { const q = ring[i], p = ring[i ? i - 1 : ring.length - 1]; acc += Math.hypot(q[0] - p[0], q[1] - p[1]); if (acc > 0.45 * r) { guard.push(q[0], q[1]); acc = 0; } } }
-  const mv = []; for (let t = 0; t < nt; t++) if (inner[t]) mv.push(t);
+  if (F) F.lines.forEach((l, k) => { for (let s = 0; s < l.s.at(-1);) { const q = F.at(k, s); guard.push(q[0], q[1]); s += .45 * rad(q[0], q[1]); } });
+  const mv = []; for (let t = 0; t < nt; t++) if (inner[t] && !fast[t]) mv.push(t);
   const near = mv.map(t => { let b = -1, bd = 1e9; for (let s = 0; s < n; s++) if (hv[s]) { const d = Math.hypot(sx[s] - cx[t], sy[s] - cy[t]) / sr[s]; if (d < bd) { bd = d; b = s; } } return bd < 1.5 ? b : -1; });
   if (mv.length > 3) for (let it = 0; it < 26; it++) {
     const Q = new Float64Array(2 * mv.length + guard.length); mv.forEach((t, i) => { Q[2 * i] = cx[t]; Q[2 * i + 1] = cy[t]; }); Q.set(guard, 2 * mv.length);
@@ -59,8 +69,8 @@ export function fill({ sdf, r, seed = 1, flowers = 0.055, buds = 0.42, scale = (
     mv.forEach((t, i) => { const q = rad(cx[t], cy[t]); let dx = 0, dy = 0;
       if (c[2 * i] === c[2 * i]) { dx = c[2 * i] - cx[t]; dy = c[2 * i + 1] - cy[t]; const l = Math.hypot(dx, dy), m = Math.min(1, 0.4 * q / (l || 1)) * 0.34; dx *= m; dy *= m; }
       const s = near[i]; if (s >= 0) { const ex = cx[t] - sx[s], ey = cy[t] - sy[s], l = Math.hypot(ex, ey) || 1, want = sr[s] * 0.56; if (l < want) { dx += ex / l * (want - l) * .35; dy += ey / l * (want - l) * .35; } }
-      let x = cx[t] + dx, y = cy[t] + dy; const d = sdf.at(x, y), lim = 0.33 * q; if (d < lim) { const [gx, gy] = sdf.grad(x, y); x += gx * (lim - d) * .8; y += gy * (lim - d) * .8; }
-      if (sdf.at(x, y) > 0.2 * q) { cx[t] = x; cy[t] = y; } });
+      let x = cx[t] + dx, y = cy[t] + dy; const d = wall(x, y), lim = 0.33 * q; if (d < lim) { const [gx, gy] = F && F.dist.at(x, y) < sdf.at(x, y) ? F.dist.grad(x, y) : sdf.grad(x, y); x += gx * (lim - d) * .8; y += gy * (lim - d) * .8; }
+      if (wall(x, y) > 0.2 * q && (!F || side(x, y) === side(cx[t], cy[t]))) { cx[t] = x; cy[t] = y; } });
   }
 
   // ---- room in each cell, as distances along rays from its middle ------------------------------------
@@ -75,12 +85,13 @@ export function fill({ sdf, r, seed = 1, flowers = 0.055, buds = 0.42, scale = (
     mx[i] = x; my[i] = y; }
 
   // ---- vine graph: borders between two cells whose ends both lie well inside -----------------------------
-  const adj = Array.from({ length: nt }, () => []), ge = [];
-  for (let e = 0; e < tri.length; e++) { const f = half[e]; if (f < e) continue; const a = (e / 3) | 0, b = (f / 3) | 0; if (!inner[a] || !inner[b]) continue; const x = (cx[a] + cx[b]) / 2, y = (cy[a] + cy[b]) / 2; if (sdf.at(x, y) < 0.2 * rad(x, y)) continue; const id = ge.length; ge.push({ a, b, i: tri[e], j: tri[e % 3 === 2 ? e - 2 : e + 1], used: false }); adj[a].push(id); adj[b].push(id); }
+  const adj = Array.from({ length: N }, () => []), ge = [];
+  for (let e = 0; e < tri.length; e++) { const f = half[e]; if (f < e) continue; const a = rep[(e / 3) | 0], b = rep[(f / 3) | 0]; if (!inner[a] || !inner[b] || a === b) continue; if (F && own[tri[e]] !== own[tri[e % 3 === 2 ? e - 2 : e + 1]]) continue; const x = (cx[a] + cx[b]) / 2, y = (cy[a] + cy[b]) / 2; if (sdf.at(x, y) < 0.2 * rad(x, y)) continue; const id = ge.length; ge.push({ a, b, i: tri[e], j: tri[e % 3 === 2 ? e - 2 : e + 1], used: false }); adj[a].push(id); adj[b].push(id); }
   const other = (e, a) => ge[e].a === a ? ge[e].b : ge[e].a, dir = (a, b) => { const x = cx[b] - cx[a], y = cy[b] - cy[a], l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
-  const tan = new Map(), up = new Int32Array(nt).map((_, i) => i), find = a => { while (up[a] !== a) a = up[a] = up[up[a]]; return a; }, stem = new Map(), shut = new Set();
-  const heavyAt = Array.from({ length: nt }, () => []); for (let i = 0; i < n; i++) if (hv[i] && carea[i] > 0) for (const t of cell[i]) heavyAt[t].push(i);
+  const tan = new Map(), up = new Int32Array(N).map((_, i) => i), find = a => { while (up[a] !== a) a = up[a] = up[up[a]]; return a; }, stem = new Map(), shut = new Set();
+  const heavyAt = Array.from({ length: N }, () => []); for (let i = 0; i < n; i++) if (hv[i] && carea[i] > 0) for (const t of cell[i]) heavyAt[rep[t]].push(i);
   const join = e => { ge[e].used = true; up[find(ge[e].a)] = find(ge[e].b); };
+  for (const q of strips) { const id = ge.length; ge.push({ a: q.a, b: q.b, i: n, j: n, used: true, strip: q }); adj[q.a].push(id); adj[q.b].push(id); if (find(q.a) === find(q.b)) ge[id].extra = true; else join(id); const v = F.dir(q.line, q.s0), w = F.dir(q.line, q.s1); if (!tan.has(q.a)) tan.set(q.a, v); if (!tan.has(q.b)) tan.set(q.b, w); }
   const run = (a, e0, d) => {                                                 // walk on from node a over edge e0
     const curl = R() < .5 ? -1 : 1; let e = e0, len = 0;
     for (;;) { const b = other(e, a), nd = dir(a, b); join(e); len++; if (tan.has(b)) return; tan.set(b, nd); d = nd; a = b;
@@ -108,13 +119,13 @@ export function fill({ sdf, r, seed = 1, flowers = 0.055, buds = 0.42, scale = (
     c.sort((a, b) => b[0] - a[0]); for (const [m, e] of c) if (m >= least && find(ge[e].a) !== find(ge[e].b)) join(e); }
 
   // ---- orient the trees from the root, split them into smooth runs, draw splines ----------------------------
-  const nx = Array.from(cx), ny = Array.from(cy), nr = Array.from(cx, (x, i) => inner[i] ? rad(x, cy[i]) : r), tree = Array.from({ length: nt }, (_, a) => adj[a].filter(e => ge[e].used).map(e => [other(e, a), e]));
+  const nx = Array.from(cx), ny = Array.from(cy), nr = Array.from(cx, (x, i) => inner[i] ? rad(x, cy[i]) : r), tree = Array.from({ length: N }, (_, a) => adj[a].filter(e => ge[e].used && !ge[e].extra).map(e => [other(e, a), e]));
   const bloomOf = new Map(); for (const [h, a] of stem) if (tree[a].length) { const id = nx.length; nx.push(mx[h]); ny.push(my[h]); nr.push(sr[h]); tree.push([[a, -1]]); tree[a].push([id, -1]); bloomOf.set(id, h); }
   const px = root ? root[0] : W / 2, py = root ? root[1] : H, seen = new Uint8Array(nx.length), kids = tree.map(() => []), par = new Int32Array(nx.length).fill(-1), load = new Float64Array(nx.length), roots = [];
-  const cand = mv.filter(t => tree[t].length).sort((a, b) => Math.hypot(nx[a] - px, ny[a] - py) - Math.hypot(nx[b] - px, ny[b] - py));
+  const cand = (F ? [...mv, ...fast.keys()].filter(t => inner[t]) : mv).filter(t => tree[t].length).sort((a, b) => Math.hypot(nx[a] - px, ny[a] - py) - Math.hypot(nx[b] - px, ny[b] - py));
   for (const s of cand) { if (seen[s]) continue; roots.push(s); seen[s] = 1; const q = [s]; for (let k = 0; k < q.length; k++) for (const [b, e] of tree[q[k]]) if (!seen[b]) { seen[b] = 1; par[b] = q[k]; kids[q[k]].push([b, e]); q.push(b); }
     for (let k = q.length - 1; k >= 0; k--) { load[q[k]] += bloomOf.has(q[k]) ? 4 : 1; if (par[q[k]] >= 0) load[par[q[k]]] += load[q[k]]; } }
-  const wide = v => nr[v] * (0.060 + 0.080 * Math.min(1, Math.sqrt(load[v] / 160))), endT = new Map(), todo = roots.map(s => ({ s, t: null })), edgeAt = new Map();
+  const wide = v => nr[v] * (0.060 + (F ? .03 : 0.080) * Math.min(1, Math.sqrt(load[v] / 160))), endT = new Map(), todo = roots.map(s => ({ s, t: null })), edgeAt = new Map();
   while (todo.length) { const { s, t } = todo.pop();
     const path = [s]; let d = t, v = s, first = true;
     for (;;) { const ks = kids[v].filter(([b]) => !edgeAt.has(b)); if (!ks.length) break; let best = null;
@@ -122,9 +133,12 @@ export function fill({ sdf, r, seed = 1, flowers = 0.055, buds = 0.42, scale = (
       if (!best) break; const l = Math.hypot(best.e[0], best.e[1]) || 1; d = [best.e[0] / l, best.e[1] / l]; v = best.k[0]; path.push(v); edgeAt.set(v, best.k[1]); first = false; }
     if (path.length < 2) continue;
     const sp = spline(path.map(p => nx[p]), path.map(p => ny[p]), t);
-    for (let k = 1; k < path.length; k++) { const v = path[k], a = path[k - 1], pts = sp(k - 1); out.edges.push({ a, b: v, pts, wa: k === 1 ? Math.min(wide(v) * 1.15, wide(a)) : wide(a), wb: wide(v), g: edgeAt.get(v), bloom: bloomOf.has(v) }); }
+    for (let k = 1; k < path.length; k++) { const v = path[k], a = path[k - 1], pts = sp(k - 1); const g = edgeAt.get(v); if (g >= 0 && ge[g].strip) out.edges.push(rail(g, a, v)); else out.edges.push({ a, b: v, pts, wa: k === 1 ? Math.min(wide(v) * 1.15, wide(a)) : wide(a), wb: wide(v), g, bloom: bloomOf.has(v) }); }
     endT.set(path.at(-1), sp.tangent(path.length - 1));
     for (let k = 0; k < path.length; k++) { const v = path[k], left = kids[v].filter(([b]) => !edgeAt.has(b)); for (const [b] of left) { const T = sp.tangent(k), e = [nx[b] - nx[v], ny[b] - ny[v]], l = Math.hypot(e[0], e[1]) || 1, a = turn(T[0], T[1], e[0], e[1]), m = a < 100 ? .55 : a > 150 ? 0 : .25; let tx = T[0] * m + e[0] / l * (1 - m), ty = T[1] * m + e[1] / l * (1 - m); const q = Math.hypot(tx, ty) || 1; todo.push({ s: v, t: [tx / q, ty / q] }); } } }
+
+  if (F) ge.forEach((g, k) => { if (g.extra) out.edges.push(rail(k, g.a, g.b)); });
+  function rail(g, a, b) { const q = ge[g].strip, back = q.a !== a, l = F.lines[q.line], w = p => l.w * r * clamp(scale(...p), .55, 1), pts = F.cut(q.line, back ? q.s1 : q.s0, back ? q.s0 : q.s1); return { a, b, pts, wa: w(pts), wb: w(pts.slice(-2)), g, frame: true, line: q.line }; }
 
   // ---- what is already taken: ink of the vines, then each leaf as it is placed ------------------------------
   const ink = new Uint8Array(W * H), stamp = (x, y, q) => { const a = Math.max(0, Math.ceil(x - q)), b = Math.min(W - 1, Math.floor(x + q)), c = Math.max(0, Math.ceil(y - q)), d = Math.min(H - 1, Math.floor(y + q)); for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) if ((i - x) ** 2 + (j - y) ** 2 <= q * q) ink[j * W + i] = 1; };
@@ -144,8 +158,10 @@ export function fill({ sdf, r, seed = 1, flowers = 0.055, buds = 0.42, scale = (
     return { x: bx, y: by, a: Math.atan2(uy, ux), len: L, bend, l: sides[0], r: sides[1], area: A }; };
   const outline = f => { const c = Math.cos(f.a), s = Math.sin(f.a), g = (u, v) => [f.x + c * u * f.len - s * v, f.y + s * u * f.len + c * v]; return [g(0, 0), ...US.map((u, k) => g(u, f.l[k])), g(1, 0), ...US.map((u, k) => g(u, f.r[k])).reverse()]; };
   const edgesOf = Array.from({ length: n }, () => []), endsOf = Array.from({ length: n }, () => []);
-  out.edges.forEach((e, k) => { if (e.g >= 0) { edgesOf[ge[e.g].i].push(k); edgesOf[ge[e.g].j].push(k); } });
-  const tips = []; out.edges.forEach((e, k) => { if (!e.bloom && !kids[e.b].length) { tips.push(k); for (let t = 0; t < 3; t++) endsOf[tri[3 * e.b + t]]?.push(k); } });
+  if (F) { const at = (x, y) => { let b = -1, bd = 1e9; const gx = (x / cs) | 0, gy = (y / cs) | 0; for (let m = 1; m < 5 && b < 0; m += 1.5) for (let j = Math.max(0, gy - m | 0); j <= Math.min(gh - 1, gy + m); j++) for (let i = Math.max(0, gx - m | 0); i <= Math.min(gw - 1, gx + m); i++) for (const s of grid[j * gw + i]) { const d = (sx[s] - x) ** 2 + (sy[s] - y) ** 2; if (d < bd) { bd = d; b = s; } } return b; };
+    out.edges.forEach((e, k) => { if (!e.frame) return; const m = e.pts.length / 2 - 1, S = new Set(); for (const u of [.25, .5, .75]) { const p = Math.min(m - 1, u * m | 0), dx = e.pts[2 * p + 2] - e.pts[2 * p], dy = e.pts[2 * p + 3] - e.pts[2 * p + 1], l = Math.hypot(dx, dy) || 1, q = .3 * rad(e.pts[2 * p], e.pts[2 * p + 1]); for (const s of [1, -1]) S.add(at(e.pts[2 * p] - dy / l * q * s, e.pts[2 * p + 1] + dx / l * q * s)); } for (const i of S) if (i >= 0) edgesOf[i].push(k); }); }
+  out.edges.forEach((e, k) => { if (e.g >= 0 && !e.frame) { edgesOf[ge[e.g].i].push(k); edgesOf[ge[e.g].j].push(k); } });
+  const tips = []; out.edges.forEach((e, k) => { if (!e.bloom && !e.frame && !fast[e.b] && !kids[e.b].length) { tips.push(k); for (let t = 0; t < 3; t++) endsOf[tri[3 * e.b + t]]?.push(k); } });
 
   // ---- flowers ------------------------------------------------------------------------------------------
   const taken = new Uint8Array(n), edgeTo = new Map(); out.edges.forEach((e, k) => edgeTo.set(e.b, k));
@@ -212,3 +228,12 @@ function spline(x, y, t0) { const n = x.length, h = []; for (let i = 0; i < n - 
   const mx = solve(x, t0 ? t0[0] : null), my = solve(y, t0 ? t0[1] : null), ev = (v, M, i, t) => { const H = h[i], u = H - t; return M[i] * u * u * u / (6 * H) + M[i + 1] * t * t * t / (6 * H) + (v[i] / H - M[i] * H / 6) * u + (v[i + 1] / H - M[i + 1] * H / 6) * t; }, dv = (v, M, i, t) => { const H = h[i], u = H - t; return -M[i] * u * u / (2 * H) + M[i + 1] * t * t / (2 * H) + (v[i + 1] - v[i]) / H - (M[i + 1] - M[i]) * H / 6; };
   const sp = k => { const o = new Float32Array(2 * (STEPS + 1)); for (let s = 0; s <= STEPS; s++) { const t = h[k] * s / STEPS; o[2 * s] = ev(x, mx, k, t); o[2 * s + 1] = ev(y, my, k, t); } return o; };
   sp.tangent = k => { const i = Math.min(k, n - 2), t = k > n - 2 ? h[n - 2] : 0, a = dv(x, mx, i, t), b = dv(y, my, i, t), l = Math.hypot(a, b) || 1; return [a / l, b / l]; }; return sp; }
+
+// The borders of a frame as rails: how far a point is from the nearest one, where on it the nearest place is, and pieces of it.
+function rails(lines, W, H, r) { const ids = new Map(), id = p => { const k = `${p[0].toFixed(2)},${p[1].toFixed(2)}`; if (!ids.has(k)) ids.set(k, ids.size); return ids.get(k); }, ink = new Uint8Array(W * H), cs = Math.max(4, r / 2), gw = Math.ceil(W / cs) + 1, gh = Math.ceil(H / cs) + 1, grid = new Map(), step = Math.max(1, r / 12);
+  const L = lines.map((l, k) => { const s = [0]; for (let i = 1; i < l.pts.length; i++) s.push(s[i - 1] + Math.hypot(l.pts[i][0] - l.pts[i - 1][0], l.pts[i][1] - l.pts[i - 1][1])); return { ...l, s, a: id(l.pts[0]), b: id(l.pts.at(-1)) }; });
+  const at = (k, s) => { const l = L[k], S = l.s; let i = 0, j = S.length - 1; while (j - i > 1) { const m = (i + j) >> 1; if (S[m] <= s) i = m; else j = m; } const u = clamp((s - S[i]) / (S[j] - S[i] || 1), 0, 1), p = l.pts[i], q = l.pts[j]; return [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]; };
+  L.forEach((l, k) => { const e = l.s.at(-1), n = Math.max(1, Math.ceil(e / step)); for (let i = 0; i <= n; i++) { const s = e * i / n, [x, y] = at(k, s), g = (y / cs | 0) * gw + (x / cs | 0); (grid.get(g) || grid.set(g, []).get(g)).push([x, y, k, s]); } for (let s = 0; s <= e; s += .7) { const [x, y] = at(k, s); if (x >= 0 && y >= 0 && x < W && y < H) ink[(y | 0) * W + (x | 0)] = 1; } });
+  const snap = (x, y, S, far) => { let best = null, bd = far * far; const m = Math.ceil(far / cs), gx = x / cs | 0, gy = y / cs | 0; for (let j = gy - m; j <= gy + m; j++) for (let i = gx - m; i <= gx + m; i++) { if (i < 0 || i >= gw) continue; for (const q of grid.get(j * gw + i) || []) { const [a, b] = L[q[2]].sides; if (!S.has(a) || !S.has(b)) continue; const d = (q[0] - x) ** 2 + (q[1] - y) ** 2; if (d < bd) { bd = d; best = q; } } } return best && { x: best[0], y: best[1], line: best[2], s: best[3] }; };
+  return { lines: L, ends: ids.size, dist: distanceTo(ink, W, H), at, snap, dir: (k, s) => { const a = at(k, Math.max(0, s - 1.5)), b = at(k, s + 1.5), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; },
+    cut: (k, s0, s1) => { const n = Math.max(STEPS, Math.ceil(Math.abs(s1 - s0) / Math.max(1.5, r / 10))), o = new Float32Array(2 * n + 2); for (let i = 0; i <= n; i++) { const p = at(k, s0 + (s1 - s0) * i / n); o[2 * i] = p[0]; o[2 * i + 1] = p[1]; } return o; } }; }

@@ -8,8 +8,9 @@ AI agent that built the page, is named after one of Odin's ravens.
 ## Using it
 
 - **Shape.** Raven, In flight, Word (up to 24 characters), Clock, Draw, or Picture.
-- **Picture.** Choose, drop or paste one; it stays on the device. Whole makes the entire picture out of leaves, in its own
-  colours or in one of the four palettes. Outline fills whatever differs from the background, which suits logos and silhouettes.
+- **Picture.** Choose, drop or paste one; it stays on the device. Whole finds the shapes in the picture, draws their borders
+  as vines and fills them with leaves, in the picture's own colours or in one of the four palettes. The Shapes slider sets how
+  many shapes to find, from 14 to 140. Outline fills whatever differs from the background, which suits logos and silhouettes.
 - **Clock.** A digit that is about to change draws back in the last second or so of its minute, and the next one grows as the
   minute turns. Fill the screen hides the controls and, where the browser allows, keeps the screen on; a tap brings them back.
 - **Starting point.** Tap the standing raven, a word or a picture and the plant shrinks away, then grows again from the point you
@@ -59,11 +60,26 @@ out how to fly. Leaves fall off now and then and grow back.
 
 ## A picture in leaves
 
-`web/picture.js` measures two things in the picture: how much detail there is around each point, and which way its lines run
-(a structure tensor). Leaves are up to 3.4 times larger where the picture is plain than where it has the most detail, and they
-prefer to lie along the lines. Each half of a leaf takes the mean colour it covers, slightly lightened. Behind the leaves lies a
-blurred copy of the picture at 50 to 84% of its brightness, so the leaves look lit and the gaps look shaded. Flowers grow only
-where there is little detail, so that none lands on an eye.
+`web/outlines.js` finds the shapes, in the way of [`svg-in-browser`](../svg-in-browser/README.md) and the image-to-svg skill
+behind it:
+
+1. A Kuwahara filter flattens texture and leaves edges sharp.
+2. Neighbouring pixels of like colour join into patches, about 1,000 to 2,500 in a photo.
+3. Patches join across the weakest border until the wanted number of shapes is left. A border is strong when the colours on its
+   two sides differ, when the step between them is sharp, and when both sides are large.
+4. Each border is followed once, from one point where three shapes meet to the next, and smoothed. Both shapes share that line.
+
+`web/pattern.js` then turns every border into a vine, thicker where the contrast is higher. A cell keeps to one shape, the
+corners of cells beside a border move onto it, and the vines inside a shape branch off its border. The borders grow first, so the
+picture appears as a line drawing before the leaves fill it.
+
+`web/picture.js` sets the leaves. They are up to 3.4 times larger where the picture is plain than where it has the most detail,
+smaller again in narrow shapes, and prefer to lie along the nearest border or line. Each half of a leaf takes the mean colour it
+covers, moved 28% toward the mean of its shape and slightly lightened. The ground is the picture and the shapes' mean colours
+mixed, at 50 to 84% of the brightness. Flowers grow only where there is little detail, so that none lands on an eye.
+
+An earlier version had no shapes. It followed detail and colour alone, and the picture came out soft, with no line drawn
+anywhere.
 
 The first version drew a few leaves many times too long, right across their neighbours. Where the size of the leaves changes
 fast, some cells are long slivers, and a leaf was checked against the vines at only six points along it. Now the whole midline
@@ -78,8 +94,11 @@ is checked and no leaf is longer than about one and a half of the smaller cell a
 | Share of the shape under leaves, buds and flowers; the rest is vines and the gaps between parts | 49 to 52% |
 | Largest jump in the flight at 0.47 and at 1.5 beats a second (1 is perfectly steady) | 1.06 and 1.14 |
 | Leaves that cross a vine or cover another leaf, in three layouts of a test picture with stripes beside plain colour | none |
+| Pixels given to the right shape, in a test picture of five shapes under noise and a gradient | over 98.5% |
+| Border length covered by a vine in the same picture, two layouts | over 99.5% |
+| Leaves that reach into another shape there | under 0.4% |
 | Time to work out a raven of 474 cells, in Chromium in a cloud container | 0.8 s |
-| Time to work out a picture of 2,600 cells, in Node in the same container | 2.2 to 3.2 s |
+| Time to find the shapes and to work out a picture of 2,600 cells, in Chromium in the same container, four pictures at once | 0.5 to 0.6 s and 3.3 to 4.2 s |
 
 The first three rows are for the flat pattern in seven test shapes, among them a disc, a ring, a comb and a spike. On the flying
 raven, the wings pass in front of the body. A jump is the change between two frames divided by the median of the seven changes
@@ -92,6 +111,7 @@ around it. The page was tried in Chromium at desktop and phone sizes, and has no
 | `web/pattern.js`, `web/field.js` | the pattern, and the distance to the outline, which it uses to stay inside |
 | `web/draw.js` | growth times, colours, and drawing to canvas or SVG |
 | `web/flight.js` | the raven's body, the two sheets and the flight |
+| `web/outlines.js` | finds the shapes in a picture and the borders between them |
 | `web/picture.js` | reads and draws a whole picture |
 | `web/clock.js` | the clock: which digit when, and where |
 | `web/app.js`, `web/worker.js` | the page |
