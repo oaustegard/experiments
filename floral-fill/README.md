@@ -75,8 +75,10 @@ picture appears as a line drawing before the leaves fill it.
 
 `web/picture.js` sets the leaves. They are up to 3.4 times larger where the picture is plain than where it has the most detail,
 smaller again in narrow shapes, and prefer to lie along the nearest border or line. Each half of a leaf takes the mean colour it
-covers, moved 28% toward the mean of its shape and slightly lightened. The ground is the picture and the shapes' mean colours
-mixed, at 50 to 84% of the brightness. Flowers grow only where there is little detail, so that none lands on an eye.
+covers, moved 28% toward the mean of its shape and slightly strengthened; dull dark parts turn a little green. The ground is the picture and the shapes' mean colours
+mixed, at 50 to 84% of the brightness and darker beside the main vines. Every vine is green, lighter over dark parts, so that the plant
+can be followed across the whole picture. Flowers and buds take the strongest hues found in the picture: one that stands out on dark
+parts, a related one on light parts. Flowers grow only where there is little detail.
 
 An earlier version had no shapes. It followed detail and colour alone, and the picture came out soft, with no line drawn
 anywhere.

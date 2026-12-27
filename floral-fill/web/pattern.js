@@ -125,7 +125,7 @@ export function fill({ sdf, r, seed = 1, flowers = 0.055, buds = 0.42, scale = (
   const cand = (F ? [...mv, ...fast.keys()].filter(t => inner[t]) : mv).filter(t => tree[t].length).sort((a, b) => Math.hypot(nx[a] - px, ny[a] - py) - Math.hypot(nx[b] - px, ny[b] - py));
   for (const s of cand) { if (seen[s]) continue; roots.push(s); seen[s] = 1; const q = [s]; for (let k = 0; k < q.length; k++) for (const [b, e] of tree[q[k]]) if (!seen[b]) { seen[b] = 1; par[b] = q[k]; kids[q[k]].push([b, e]); q.push(b); }
     for (let k = q.length - 1; k >= 0; k--) { load[q[k]] += bloomOf.has(q[k]) ? 4 : 1; if (par[q[k]] >= 0) load[par[q[k]]] += load[q[k]]; } }
-  const wide = v => nr[v] * (0.060 + (F ? .03 : 0.080) * Math.min(1, Math.sqrt(load[v] / 160))), endT = new Map(), todo = roots.map(s => ({ s, t: null })), edgeAt = new Map();
+  const wide = v => nr[v] * ((F ? .065 : 0.060) + (F ? .085 : 0.080) * Math.min(1, Math.sqrt(load[v] / 160))), endT = new Map(), todo = roots.map(s => ({ s, t: null })), edgeAt = new Map();
   while (todo.length) { const { s, t } = todo.pop();
     const path = [s]; let d = t, v = s, first = true;
     for (;;) { const ks = kids[v].filter(([b]) => !edgeAt.has(b)); if (!ks.length) break; let best = null;
