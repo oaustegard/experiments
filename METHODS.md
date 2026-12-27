@@ -7314,3 +7314,14 @@ plays to listeners.
   from its harmonics, and a partly filtered second harmonic is enough to keep the original pitch.
 - **Test a quiz by answering with its answer key.** Compare answers by option number: comparing the displayed text marks a right answer
   wrong as soon as the two wordings differ, and a test that gives arbitrary answers does not notice.
+
+### Fitting a pattern into any outline, and animating it (floral-fill)
+
+[`floral-fill`](floral-fill/README.md) divides a shape into cells, puts one leaf or flower in each, and bends the same pattern around a flying bird.
+
+- **Test "nothing overlaps" on the outlines that are drawn.** Fill every part into a grid of 3 by 3 samples a pixel, store which part owns each sample, and count the samples that two parts claim.
+  A test on the cells or on bounding circles misses a leaf that bends out of its cell.
+- **Limit the cell size by area divided by outline length.** For a stroke that ratio is about half its width. `floral-fill` keeps the cell radius below 1.15 times it, because a stroke narrower than one leaf gets no pattern at all.
+- **For an animation with a speed control, add up the phase frame by frame and ease the speed.** Computing the phase as time multiplied by speed makes the picture jump whenever the slider moves.
+- **Find sudden jumps by comparing each frame's change with the changes around it.** `floral-fill/run/smooth.cjs` steps the clock by hand and divides the change between two frames by the median of seven, three on each side and itself.
+  A steady movement stays near 1, and one part that suddenly appears in front of another stands out.

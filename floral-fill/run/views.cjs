@@ -1,0 +1,7 @@
+// Contact sheet of the flying raven: camera angles and wingbeat phases.  node run/views.cjs OUT.png [hash]
+const { serve, chromium } = require('./shot.cjs');
+(async () => { const [out, hash = 'shape=fly', cols = '3', w = '640', h = '500', list] = process.argv.slice(2), s = await serve(), b = await chromium.launch(), p = await b.newPage({ viewport: { width: +w, height: +h + 190 } }); p.on('pageerror', e => console.log('pageerror', e.stack)); await p.route(u => !/localhost/.test(u.host), r => r.abort());
+  await p.goto(`http://localhost:${s.address().port}/floral-fill/web/index.html#${hash}`); await p.waitForFunction(() => window.__stats, null, { timeout: 40000 });
+  const V = list ? JSON.parse(list) : [[2.4, .3, .0], [2.4, .3, .3], [2.4, .3, .62], [2.4, .3, .8], [-1.57, 1.3, .15], [-.6, .3, .8], [-2.25, .46, .1], [-2.6, -.5, .4], [3.14, .2, .5]];
+  const urls = []; for (const [yaw, pitch, phase, T] of V) urls.push(await p.evaluate(([yaw, pitch, phase, T]) => { const a = __app; a.cam.yaw = yaw; a.cam.pitch = pitch; a.S.beat = 100; a.flock.hz = 1; a.flock.clock = 0; a.flock.phase = phase; a.T = T ?? 40; a.paint(); return document.querySelector('#view').toDataURL(); }, [yaw, pitch, phase, T]));
+  await p.setViewportSize({ width: +w * +cols, height: +h * Math.ceil(V.length / +cols) }); await p.setContent(`<body style="margin:0;display:grid;grid-template-columns:repeat(${cols},max-content)">${urls.map(u => `<img src="${u}">`).join('')}`); await p.waitForTimeout(200); await (await p.$('body')).screenshot({ path: out }); await b.close(); s.close(); })();

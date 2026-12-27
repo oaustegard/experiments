@@ -1,0 +1,8 @@
+// Screenshots of the page in chosen states.  node run/shot.cjs OUT.png 'hash' [WxH] [seconds] [js]
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const root = path.resolve(__dirname, '../..'), types = { js: 'text/javascript', css: 'text/css', html: 'text/html', json: 'application/json', woff2: 'font/woff2' };
+const serve = () => new Promise(r => { const s = http.createServer((q, a) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { a.writeHead(e ? 404 : 200, { 'content-type': types[f.split('.').pop()] || 'application/octet-stream' }); a.end(e ? '' : d); }); }).listen(0, () => r(s)); });
+module.exports = { serve, chromium };
+if (require.main === module) (async () => { const [out, hash = '', size = '1200x800', secs = '0', js = ''] = process.argv.slice(2), [w, h] = size.split('x').map(Number), s = await serve(), b = await chromium.launch(), p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: +(process.env.DPR || 1), hasTouch: w < 600, isMobile: w < 600 });
+  p.on('console', m => console.log('console', m.type(), m.text())); p.on('pageerror', e => console.log('pageerror', e.stack)); await p.route(u => !/localhost/.test(u.host), r => r.abort());
+  await p.goto(`http://localhost:${s.address().port}/floral-fill/web/index.html#${hash}`); await p.waitForFunction(() => window.__stats, null, { timeout: 40000 }); if (+secs) await p.evaluate(t => { __app.T = t; }, +secs); if (js) await p.evaluate(js); await p.waitForTimeout(400); console.log(JSON.stringify(await p.evaluate(() => __stats))); await p.screenshot({ path: out }); await b.close(); s.close(); })();
