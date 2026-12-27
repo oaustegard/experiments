@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-26T01:54:56.886982+00:00",
+ "generated": "2026-12-27T00:33:50.409161+00:00",
  "since": "2026-12-25T01:54:46.358087+00:00",
- "scanned": 119,
+ "scanned": 121,
  "queue": [
   {
    "id": "at://did:plc:a3vq3hjlkz2nbf67bpv5z6qs/com.minomobi.rxiv.version/plc-recovery-keys-v4",
@@ -42,7 +42,7 @@
    "error": "HTTPError: HTTP Error 400: Bad Request"
   },
   "arxiv": {
-   "count": 58
+   "count": 33
   },
   "s2_recommendations": {
    "count": 20
@@ -53,31 +53,22 @@
  },
  "candidates": [
   {
-   "id": "2612.32529",
-   "title": "PATH-GRPO: Placement-Aware Teacher Hinting for Data-Scarce Multi-Turn Agents",
+   "id": "2612.29360",
+   "title": "In-Context Learning as a Rehearsal of Recovery for Depth Pruning",
    "sources": [
     "s2_recommendations"
    ],
-   "published": "2026-12-19",
-   "abstract": "Training a language-model agent with reinforcement learning (RL) is hard when training tasks are few and most attempts fail. With so few tasks, a supervised warm start before RL has little to learn from. Group-relative methods such as GRPO learn from reward differences within a group of attempts, so a group in which every attempt fails gives no learning signal. Most existing hint methods for such groups study single-turn reasoning, where the hint can only go in the prompt. In a multi-turn agent, a hint can enter at any turn, so where it enters becomes a design choice. We introduce PATH-GRPO (Placement-Aware Teacher Hinting with GRPO). When every attempt fails, a teacher chooses a restart turn, reads the reference solution, and writes an insight that explains how to find the answer. The policy retries from that turn, and we remove the insight before the update (stripping), so that the update sees the same inputs as evaluation, where the policy gets no help. With only 90 AppWorld tasks ..."
+   "published": "2026-12-17",
+   "abstract": "Depth pruning removes whole transformer blocks and then repairs the model. Existing criteria choose the blocks by the damage a removal does before repair. But they cannot tell which of two equally damaging removals repair will undo, because that depends on whether the remaining layers can still learn. Repairing and testing every candidate is out of reach (removing 9 of 36 layers alone leaves 94 million sets), so practice falls back on heuristics such as dropping a contiguous block of late layers. We instead find a better set with a few forward passes, drawing on the view that in-context learning is an implicit weight update. We therefore score a removal by how much it hurts the model's in-context learning ability. Over 1.6K prune-and-repair runs on five language models, we find that this probe helps predict post-repair quality better than present-damage scores alone, and more so with demonstrations than without, as our view expects. The same runs show why the choice matters. At a ..."
   },
   {
-   "id": "2612.26017",
-   "title": "Evidence-Driven Discovery Loops for AI-Train-AI: From Trials to Better Decisions",
+   "id": "2612.27532",
+   "title": "Penro Loop: The Endless Ascent Inside a Finite Context Window",
    "sources": [
     "s2_recommendations"
    ],
    "published": "2026-12-16",
-   "abstract": "In AI-train-AI, agents autonomously propose, implement, and evaluate machine learning solutions in a closed discovery loop. These experiments consume substantial resources and often fail or yield marginal gains. Under a limited budget, final solution quality depends on choosing when to refine or combine implementations and which candidates to build on. Trial-derived meta signals about improvement, failure, and cost can improve numerical source selection, yet their supporting evidence remains only partially used in experiment design. We introduce the Evidence-Driven Discovery Loop (EDL) to use these signals more fully by coupling evidence organization with operation-aware inspection and experiment construction. Its outer loop captures successful and failed trials, deterministically organizes implementations by algorithmic direction, and links modification intents to evaluated outcomes. Its inner agentic policy, Operation-aware Evidence Control (OEC), uses compact direction cards and ..."
-  },
-  {
-   "id": "2612.19988",
-   "title": "Which User Preferences Survive an Agent Migration? Learning to Propose Harness Changes for a Frozen Foundation Model",
-   "sources": [
-    "s2_recommendations"
-   ],
-   "published": "2026-12-12",
-   "abstract": "A user asks to see the recommendation first. The old tool happened to return two records; the new tool returns two per page. Carrying forward the display order may be appropriate. Treating the old first page as a confirmed limit silently drops evidence. We ask how an agent can preserve a confirmed requirement while re-verifying the procedure that implements it. A user confirms one attribute of a result: after a change of model, tool or audience, the system must keep that requirement, re-verify its implementation and leave unconfirmed attributes undetermined. We separate what the user authorized, what the tools did and what a previous edit actually fixed. An agent with a frozen foundation model may consult a small model to clarify intent, probe a failure or propose an edit. The host controls execution and requires fresh verification after a change. Two synthetic checks show why final accuracy alone is insufficient. An inverted policy and an inverted adapter produce the same four ..."
+   "abstract": "In a standard agent loop, context grows continuously as a task progresses. Even with prefix KV caching, repeatedly reading an expanding history incurs steep inference cost. Enlarging the context window only postpones capacity exhaustion, while compressing longer histories into a bounded summary risks losing critical details. Moreover, irrelevant or superseded history can interfere with reasoning, so a longer context does not necessarily improve quality. We introduce Penro Loop, a training-free context self-management method enabling the task-executing model to combine task semantics with inference cost, autonomously deciding when to organize context, what to retain, and when to recall original text via a multi-level summary directory. Across our two primary models, Penro Loop raises aggregate multi-turn data-analysis accuracy at 128K from 69.0% to 70.3% while cutting cost by 19%, and lifts average multi-stage software engineering score at 272K from 0.773 to 0.893 while cutting cost by ..."
   }
  ]
 }
