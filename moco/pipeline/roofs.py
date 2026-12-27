@@ -123,6 +123,12 @@ def _build(oid, tags, poly, err):
     poly = shapely.geometry.polygon.orient(poly.simplify(.2))
     if poly.geom_type != "Polygon" or poly.area < 6: return None
     rings = [np.array(poly.exterior.coords)[:-1]] + [np.array(i.coords)[:-1] for i in poly.interiors if Polygon(i).area > 4]
+    if len(rings) > 1:       # a hole that touches the outline or another hole stops the triangulation dead
+        edge = shapely.linearrings(rings[0]); keep = [rings[0]]
+        for r in rings[1:]:
+            h = shapely.linearrings(r)
+            if h.distance(edge) > .05: keep.append(r); edge = shapely.union(edge, h)
+        rings = keep
     poly = Polygon(rings[0], rings[1:])
     g = ground(np.vstack(rings)); zb = float(np.median(g)); zmin = float(g.min())
     dg = G["dom"]; res = dg.res
@@ -142,7 +148,7 @@ def _build(oid, tags, poly, err):
     # Trees over a house: the survey is the highest return, so a crown hides the roof. The roof is the lowest common level among the smooth cells, and cells far
     # above it belong to a tree. A house that is all crown gets the height on the map.
     hid = False
-    if poly.area < 600 and rest.sum() >= 8:
+    if poly.area < 600 and rest.sum() >= 8 and "of" not in tags:
         q = rest & (local_planes(np.nan_to_num(a, nan=zb), rest, 1)[1] < .1); hs = a[q if q.sum() >= max(8, .08 * rest.sum()) else rest] - zb; lv0 = float(np.percentile(hs, 35)); known = told if told > 2 else lv * 3.1 + 1 if lv else 0
         hid = lv0 > (known + 6 if known else 15) and q.sum() < .45 * rest.sum(); rest &= a < zb + lv0 + 5
     if m.sum() < 8 or med < 1.8 or gone > .3 and told > 8 or rest.sum() < 8 or hid:

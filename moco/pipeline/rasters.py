@@ -5,7 +5,7 @@
   python3 rasters.py wide     raw/wide.npy, ground every 10 m over region.WIDE: USGS 1/3 arc-second
   python3 rasters.py sat      raw/s2.npy, Sentinel-2 at 10 m over region.WIDE: red, green, blue, near infrared in early June, then red and near infrared before the leaves are out
   python3 rasters.py leaf     raw/leaf_I_J.npy, canopy height every metre from Meta and the World Resources Institute (satellite pictures), for blocks the laser survey does not cover
-  python3 rasters.py dom [i,j ...]      raw/dom_I_J.npy, height above ground every half metre, and raw/veg_I_J.npy; needs lidar.py, dtm and dc"""
+  python3 rasters.py dom [i,j ...]      raw/dom_I_J.npy, height above ground every half metre, raw/rof_I_J.npy, the same from the last returns alone, for roofs under trees (3DEP), and raw/veg_I_J.npy; needs lidar.py, dtm and dc"""
 import io, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from multiprocessing import Pool
@@ -19,7 +19,7 @@ import region
 
 os.environ.update(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY="6", GDAL_HTTP_RETRY_DELAY="2", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif", GDAL_HTTP_MULTIRANGE="YES", GDAL_CACHEMAX="256")
 S3 = "/vsicurl/https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/"
-SETS = ("MD_Central_Processing_D24", "MD_Western_2021_D21", "VA_NorthernVA_B22")
+SETS = area.DTM
 B = lambda: region.candidates()
 def save(p, a): q = p.with_suffix(".part.npy"); np.save(q, a); q.rename(p)
 def tries(f, n=5):
@@ -37,7 +37,7 @@ def dtm_one(k):
             for ty in range((Y - 10) // 10000 + 1, (Y + C + 10) // 10000 + 2):       # a tile is named after its north-west corner
                 if not np.isnan(a).any(): continue
                 def read():
-                    try: d = rasterio.open(f"{S3}1m/Projects/{s}/TIFF/USGS_1M_18_x{tx}y{ty}_{s}.tif")
+                    try: d = rasterio.open(f"{S3}1m/Projects/{s}/TIFF/" + area.DTM_NAME.format(x=tx, y=ty, s=s))
                     except rasterio.errors.RasterioIOError as e:
                         if "404" in str(e) or "not recognized" in str(e) or "does not exist" in str(e): return None
                         raise
@@ -75,8 +75,8 @@ def onto(paths, res, dtype="f4", how=Resampling.bilinear):
                 a = np.full(out.shape, np.nan, "f4"); reproject(rasterio.band(d, 1), a, dst_transform=T, dst_crs=EPSG, dst_nodata=np.nan, src_nodata=d.nodata, resampling=how, num_threads=4); return a
         a = tries(one); out = np.where(np.isnan(out), a, out)
     return out
-def wide(): a = onto([f"{S3}13/TIFF/current/{n}/USGS_13_{n}.tif" for n in ("n40w078", "n40w077", "n39w078", "n39w077")], 10, how=Resampling.average); save(RAW / "wide.npy", a); print("wide", a.shape, np.nanpercentile(a, [0, 50, 100]), "no data", np.isnan(a).mean())
-GREEN = ("S2B_18SUJ_20260603_0_L2A", "S2A_18STJ_20260603_1_L2A", "S2A_17SQD_20260603_1_L2A", "S2C_18SUJ_20250603_0_L2A"); BARE = ("S2B_18SUJ_20240325_0_L2A", "S2C_18STJ_20250318_0_L2A", "S2C_17SQD_20250318_0_L2A", "S2A_18SUJ_20230224_0_L2A")
+def wide(): a = onto([f"{S3}13/TIFF/current/{n}/USGS_13_{n}.tif" for n in area.THIRD], 10, how=Resampling.average); save(RAW / "wide.npy", a); print("wide", a.shape, np.nanpercentile(a, [0, 50, 100]), "no data", np.isnan(a).mean())
+GREEN, BARE = area.GREEN, area.BARE
 def sat():
     def url(s, b): u = s.split("_"); return f"/vsicurl/https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/{int(u[1][:2])}/{u[1][2]}/{u[1][3:]}/{u[2][:4]}/{int(u[2][4:6])}/{s}/{b}.tif"
     with ThreadPoolExecutor(6) as ex: A = list(ex.map(lambda q: onto([url(s, q[1]) for s in q[0]], 10), [(GREEN, "B04"), (GREEN, "B03"), (GREEN, "B02"), (GREEN, "B08"), (BARE, "B04"), (BARE, "B08")]))
@@ -96,21 +96,24 @@ def dom_one(k):
     import lidar
     i, j = k; p = RAW / f"dom_{i}_{j}.npy"
     if p.exists(): return 0.
-    x0, y0 = i * C, j * C; top = np.full((2 * C, 2 * C), np.nan, "f4"); low = np.full((C, C), np.nan, "f4"); veg = np.zeros((C, C), "u1"); w = box(x0, y0, x0 + C, y0 + C)
+    x0, y0 = i * C, j * C; low = np.full((C, C), np.nan, "f4"); veg = np.zeros((C, C), "u1"); w = box(x0, y0, x0 + C, y0 + C); dtm = np.load(RAW / f"dtm_{i}_{j}.npy"); up = lambda a: np.repeat(np.repeat(a, 2, 0), 2, 1); kinds = (False, True) if area.LIDAR == "3dep" else (False,); tops = [np.full((2 * C, 2 * C), np.nan, "f4") for _ in kinds]
     for _, name, _, b in TILES:
         if not w.intersects(box(*b)): continue
-        (a0, b0, a1, b1), t, l, v = lidar.load(RAW / "las" / f"{name}.npz"); u0, u1, v0, v1 = max(x0, a0), min(x0 + C, a1), max(y0, b0), min(y0 + C, b1)
-        if u1 <= u0 or v1 <= v0: continue
-        d = np.s_[y0 + C - v1:y0 + C - v0, u0 - x0:u1 - x0]; s = np.s_[b1 - v1:b1 - v0, u0 - a0:u1 - a0]; D, S = [np.s_[2 * q[0].start:2 * q[0].stop, 2 * q[1].start:2 * q[1].stop] for q in (d, s)]; top[D] = np.fmax(top[D], t[S]); low[d] = np.where(np.isnan(low[d]), l[s], low[d]); veg[d] = np.maximum(veg[d], v[s])
-    dtm = np.load(RAW / f"dtm_{i}_{j}.npy"); up = lambda a: np.repeat(np.repeat(a, 2, 0), 2, 1); have = ~np.isnan(top)
-    # height above the ground of the same survey; where that has no ground return (under a building) the ground of 2025
-    g = np.where(np.isnan(low), dtm, low); h = top - up(g); q = RAW / f"dc_{i}_{j}.npy"
-    # half metres without a return take the mean of their neighbours, as long as those are not all empty
-    n = cv2.blur(have.astype("f4"), (3, 3)); m = cv2.blur(np.where(have & np.isfinite(h), h, 0).astype("f4"), (3, 3)) / np.maximum(n, 1e-6); h = np.where(have & np.isfinite(h), h, np.where(n > .1, m, np.nan))
+        for last, top in zip(kinds, tops):
+            (a0, b0, a1, b1), t, l, v = lidar.load(RAW / "las" / f"{name}.npz", last); u0, u1, v0, v1 = max(x0, a0), min(x0 + C, a1), max(y0, b0), min(y0 + C, b1)
+            if u1 <= u0 or v1 <= v0: continue
+            d = np.s_[y0 + C - v1:y0 + C - v0, u0 - x0:u1 - x0]; s = np.s_[b1 - v1:b1 - v0, u0 - a0:u1 - a0]; D, S = [np.s_[2 * q[0].start:2 * q[0].stop, 2 * q[1].start:2 * q[1].stop] for q in (d, s)]; top[D] = np.fmax(top[D], t[S]); low[d] = np.where(np.isnan(low[d]), l[s], low[d]); veg[d] = np.maximum(veg[d], v[s])
+    # height above the ground of the same survey; where that has no ground return (under a building) the ground of the elevation model
+    g = up(np.where(np.isnan(low), dtm, low)); out = []
+    for top in tops:
+        # half metres without a return take the mean of their neighbours, as long as those are not all empty
+        have = ~np.isnan(top); h = top - g; n = cv2.blur(have.astype("f4"), (3, 3)); m = cv2.blur(np.where(have & np.isfinite(h), h, 0).astype("f4"), (3, 3)) / np.maximum(n, 1e-6); out.append(np.where(have & np.isfinite(h), h, np.where(n > .1, m, np.nan)))
+    h = out[0]; have = ~np.isnan(tops[0]); q = RAW / f"dc_{i}_{j}.npy"
     if q.exists():
         a = np.load(q); a = np.where(DC(i, j), a, np.nan); u = cv2.resize(np.nan_to_num(a), None, fx=2, fy=2, interpolation=cv2.INTER_LINEAR); h = np.where(up(np.isfinite(a)), u, h)
     q = RAW / f"leaf_{i}_{j}.npy"
     if q.exists(): h = np.where(np.isnan(h) & (cv2.blur(have.astype("f4"), (41, 41)) < .02), up(np.load(q).astype("f4")), h)
+    if len(out) > 1: save(RAW / f"rof_{i}_{j}.npy", out[1].astype("f2"))
     save(RAW / f"veg_{i}_{j}.npy", veg); save(p, h.astype("f2")); return float(np.isnan(h).mean())
 def DC(i, j):
     from rasterio import features
@@ -123,11 +126,11 @@ if __name__ == "__main__":
         if c == "dtm": each(dtm_one, K, 16)
         elif c == "leaf":
             import lidar
-            cov = shapely.union_all([box(*q[3]) for q in lidar.tiles()] + [dc_shape()]); each(leaf_one, [k for k in K if box(k[0] * C, k[1] * C, k[0] * C + C, k[1] * C + C).difference(cov).area > 2e4], 12)
+            cov = shapely.union_all([box(*q[3]) for q in lidar.tiles()] + ([dc_shape()] if area.CITY_DOM else [])); each(leaf_one, [k for k in K if box(k[0] * C, k[1] * C, k[0] * C + C, k[1] * C + C).difference(cov).area > 2e4], 12)
         elif c == "dc": s = dc_shape(); each(dc_one, [k for k in K if s.intersects(box(k[0] * C, k[1] * C, k[0] * C + C, k[1] * C + C))], 6); v = [q for q in OFF.values() if q is not None]; print("the District's ground minus the national one, medians of", len(v), "blocks that have both:", np.round(v, 2).tolist())
         elif c == "dom":
             import lidar
-            TILES = lidar.tiles(); DCS = dc_shape(); bad = []
+            TILES = lidar.tiles(); DCS = dc_shape() if area.CITY_DOM else None; bad = []
             done = {q.stem for q in (RAW / "las").glob("*.npz")}; miss = {q[1] for q in TILES} - done; T = [(q[1], box(*q[3])) for q in TILES if q[1] in miss]; late = [k for k in K if any(g.intersects(box(k[0] * C, k[1] * C, k[0] * C + C, k[1] * C + C)) for _, g in T)]; K = [k for k in K if k not in late]; print(len(K), "blocks have all their tiles,", len(late), "still wait for some", flush=True)
             with Pool(4) as p:
                 for q, (k, v) in enumerate(zip(K, p.imap(dom_one, K, chunksize=4))):

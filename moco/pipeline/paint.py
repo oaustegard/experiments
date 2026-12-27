@@ -12,7 +12,7 @@ CHURCH = ("church", "cathedral", "chapel", "religious", "temple", "synagogue", "
 HOME = ("house", "detached", "residential", "terrace", "semidetached_house", "yes", "bungalow", "static_caravan")
 def style(b):
     """0 house, 1 older or smaller block, 2 modern block with bands of windows, 3 hall, 4 church, 5 shed or garage."""
-    t = b["tags"]; k = t.get("building", "yes"); a = b["poly"].area; h = b["zt"] - b["zb"]
+    t = b["tags"]; k = t.get("building", "yes"); a = t.get("whole", b["poly"].area); h = b["zt"] - b["zb"]
     if k in CHURCH: return 4
     if monument(b): return 3
     if k in ("garage", "garages", "shed", "carport", "hut", "roof", "service", "outbuilding", "shelter", "guardhouse") or a < 28: return 5
@@ -39,7 +39,11 @@ def run():
     B, at = [], []
     for p in sorted((WORK / "cells").glob("*.pkl")):
         for k, b in enumerate(pickle.load(open(p, "rb"))["bld"]): B.append({q: b[q] for q in ("tags", "poly", "zt", "zb", "slope")}); at.append((p.stem, k))
-    n = len(B); print(n, "buildings", flush=True); c = np.array([b["poly"].centroid.coords[0] for b in B]); st = np.array([style(b) for b in B]); area = np.array([b["poly"].area for b in B]); rng = np.random.default_rng(11); wall, roof = np.zeros((n, 3)), np.zeros((n, 3)); s2 = np.load(RAW / "s2.npy", mmap_mode="r"); K = [b["tags"].get("building", "yes") for b in B]
+    n = len(B); print(n, "buildings", flush=True); c = np.array([b["poly"].centroid.coords[0] for b in B]); st = np.array([style(b) for b in B]); one = {}
+    for i, b in enumerate(B): one.setdefault(b["tags"].get("of", i), []).append(i)       # the pieces of a building (annarbor/pipeline/levels.py) are of one kind: that of the highest large piece
+    for v in one.values():
+        if len(v) > 1: big = max(B[i]["poly"].area for i in v); st[v] = st[max((i for i in v if B[i]["poly"].area > .3 * big), key=lambda i: B[i]["zt"])]
+    area = np.array([b["poly"].area for b in B]); rng = np.random.default_rng(11); wall, roof = np.zeros((n, 3)), np.zeros((n, 3)); s2 = np.load(RAW / "s2.npy", mmap_mode="r"); K = [b["tags"].get("building", "yes") for b in B]
     kind = np.where(st == 4, "church", np.where(st == 2, "tower", np.where(st == 3, "works", np.where(st == 1, "block", "house")))).astype(object); kind[[k in ("barn", "stable", "farm_auxiliary") for k in K]] = "barn"
     # houses that touch each other are rows; all houses of a row built as one share their colour half of the time
     ids = np.nonzero(st == 0)[0]; T = shapely.STRtree([B[i]["poly"].buffer(.6) for i in ids]); a, b = T.query([B[i]["poly"] for i in ids], predicate="intersects"); lab = connected_components(coo_matrix((np.ones(len(a)), (a, b)), shape=(len(ids),) * 2))[1] if len(ids) else np.zeros(0, int); many = np.bincount(lab, minlength=1)[lab] > 2 if len(ids) else np.zeros(0, bool); kind[ids[many]] = "row"
@@ -48,6 +52,7 @@ def run():
     first = {}; same = rng.random(lab.max() + 1 if len(lab) else 0) < .5
     for i, l, m in zip(ids, lab, many):
         if m and same[l]: wall[i] = wall[first.setdefault(l, i)]
+    for v in one.values(): wall[v] = wall[v[0]]
     # a garage or a shed takes the colour of the house it stands by
     small = st == 5; own = np.nonzero(~small)[0]
     if small.any() and len(own): d, k = cKDTree(c[own]).query(c[small], distance_upper_bound=45); m = np.isfinite(d) & (rng.random(len(d)) < .7); wall[np.nonzero(small)[0][m]] = wall[own[k[m]]]; wall[np.nonzero(small)[0][~m]] = TONES["beige"]

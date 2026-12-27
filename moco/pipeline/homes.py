@@ -292,6 +292,7 @@ def apply(stem, B, col):
         if "base" in h: b = b | dict(zb=h["base"], zmin=min(b["zmin"], h["base"]))
         if "mesh" in h: b = b | h["mesh"]
         if "mat" in h and st != 4: b = b | dict(own=(h["mat"] | bool(h.get("shut")) << 3, round(h.get("floor", 0) * 50), *enc(h.get("second", h["wall"]), .82), round(h.get("front", 0) % (2 * np.pi) / (2 * np.pi) * 255), min(h.get("door", 15), 15) | min(h.get("gate", 15), 15) << 4, min(255, round(h.get("length", 0) / .15)))); w = enc(h["wall"], .82); st = 0 if "stories" in h else st
+        elif "wall" in h: w = enc(h["wall"], .82)       # a bigger building keeps its style and takes the colour in the photographs
         if "roof" in h: r = enc(np.array(h["roof"]), .6)
         out.append(b); tone.append((st, w, r))
     return out, tone, D["more"]

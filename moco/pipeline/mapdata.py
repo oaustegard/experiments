@@ -41,6 +41,7 @@ def roads():
     O = pq.read_table(RAW / "osm_highways.parquet").to_pandas().set_index("id"); O = O[~O.index.duplicated()]; O = {k: {a: b for a, b in v.items() if isinstance(b, str)} for k, v in O.to_dict("index").items()}
     R, G = table("segment", ["id", "names", "subtype", "class", "subclass", "road_surface", "road_flags", "rail_flags", "level_rules", "access_restrictions", "sources"]); road, rail, n = [], [], 0
     for r, g in zip(R, G):
+        if r["subtype"] == "road" and r["class"] == "unknown" and name(r) in getattr(area, "REBUILT", ()): r["class"] = "tertiary"        # closed for works when the map was made
         if r["subtype"] not in ("road", "rail") or r["class"] == "unknown" and r["subtype"] == "road" or g.geom_type != "LineString": continue
         F, V = r["road_flags"] if r["subtype"] == "road" else r["rail_flags"], r["level_rules"]; F = F if val(F) else None; V = V if val(V) else None; way = [(int(s["record_id"][1:].split("@")[0]), s.get("between")) for s in r["sources"] if s["dataset"] == "OpenStreetMap" and s["record_id"] and s["record_id"][0] == "w"] if val(r["sources"]) else []
         at = cuts(g, F, V, [dict(between=b) for _, b in way if b is not None])
@@ -66,7 +67,7 @@ def roads():
             road.append((t, c))
     print(len(road), "road pieces,", n, "with a lane count,", len(rail), "of rail", flush=True); return road, rail
 # Bridges that the map draws too short: a place on the deck, and the metres missing at the west and the east end. Their decks are also tilted to meet the road at both ends (cells.py span)
-SHORT = [(12639, -3602, 22, 16)]      # Grosvenor Lane over the I-270 spur
+SHORT = area.SHORT
 def longer(R):
     R = list(R)
     for x, y, west, east in SHORT:
@@ -156,7 +157,7 @@ def places():
     for r in pq.read_table(RAW / "ov_division.parquet", columns=["subtype", "class", "names", "population", "geometry"]).to_pandas().to_dict("records"):
         k = dict(locality=1, borough=1, macrohood=2, neighborhood=2, microhood=3).get(r["subtype"]); g = shapely.from_wkb(r["geometry"])
         if k is None or not name(r) or g.geom_type != "Point": continue
-        x, y = map(float, region.proj(g.x, g.y)); out.append([name(r), round(x), round(y), 0 if name(r) == "Washington" else k + (r["class"] in ("hamlet", "village") and k == 1)])
+        x, y = map(float, region.proj(g.x, g.y)); out.append([name(r), round(x), round(y), 0 if name(r) == area.MAIN else k + (r["class"] in ("hamlet", "village") and k == 1)])
     (WORK / "places.json").write_text(json.dumps(out, ensure_ascii=False)); print(len(out), "place names", [p[0] for p in out[:12]])
 if __name__ == "__main__":
     CELLS = shapely.STRtree([box(i * C - 120, j * C - 120, i * C + C + 120, j * C + C + 120) for i, j in region.candidates()]); t = time.time(); places(); F = read(); pickle.dump(F["road"], open(WORK / "roads.pkl", "wb")); split(F); s = [p.stat().st_size for p in (WORK / "feat").glob("*.pkl")]; print(len(s), "blocks,", round(sum(s) / 1e6), "MB", f"{time.time() - t:.0f}s")

@@ -20,7 +20,7 @@ from common import *
 from region import WIDE
 
 Q = 32              # vertices sit on a grid of 1/32 m
-Z0 = 480            # and their heights are counted from here
+Z0 = area.Z0        # and their heights are counted from here
 PAD = 48            # metres read around a window, more than any filter below reaches
 CAR = ("motorway", "trunk", "primary", "secondary", "tertiary", "motorway_link", "trunk_link", "primary_link", "secondary_link", "tertiary_link", "unclassified", "residential", "living_street", "road", "service")
 ERR = (1.6, .6)     # largest height error of the ground in metres: in open country, and by roads and houses
@@ -29,18 +29,21 @@ G = {}
 
 # ---- heights ---------------------------------------------------------------------------------------------------------
 def raw(n, w):
-    """Raster `n` over the window w = (x0, y0, x1, y1), whole metres; NaN where there is no block. `dom` has two pixels to a metre."""
-    k = 2 if n == "dom" else 1; x0, y0, x1, y1 = w; a = np.full(((y1 - y0) * k, (x1 - x0) * k), np.nan, "f4")
+    """Raster `n` over the window w = (x0, y0, x1, y1), whole metres; NaN where there is no block. `dom` and `rof` have two pixels to a metre."""
+    k = 2 if n in ("dom", "rof") else 1; x0, y0, x1, y1 = w; a = np.full(((y1 - y0) * k, (x1 - x0) * k), np.nan, "f4")
     for i in range(x0 // C, (x1 - 1) // C + 1):
         for j in range(y0 // C, (y1 - 1) // C + 1):
             p = RAW / f"{n}_{i}_{j}.npy"
             if not p.exists(): continue
             u0, u1, v0, v1 = max(x0, i * C), min(x1, i * C + C), max(y0, j * C), min(y1, j * C + C)
             a[(y1 - v1) * k:(y1 - v0) * k, (u0 - x0) * k:(u1 - x0) * k] = np.load(p, mmap_mode="r")[(j * C + C - v1) * k:(j * C + C - v0) * k, (u0 - i * C) * k:(u1 - i * C) * k]
-    return a
+    return area.later(a, n, w) if k == 2 and hasattr(area, "later") else a
+def roofed(w):
+    """Height above ground for the roofs: what the last returns of the laser hit, where the survey tells them apart, so that a tree over a house does not raise its roof."""
+    a = raw("rof", w); return np.nan_to_num(np.where(np.isnan(a), raw("dom", w), a))
 def surface(w):
     """What the laser met first, in metres above the sea, every half metre."""
-    g = fill(raw("dtm", w)); return np.repeat(np.repeat(g, 2, 0), 2, 1) + np.nan_to_num(raw("dom", w))
+    g = fill(raw("dtm", w)); return np.repeat(np.repeat(g, 2, 0), 2, 1) + roofed(w)
 def burn(gs, w, res=1.):
     gs = [g for g in gs if g is not None and not g.is_empty]; s = (round((w[3] - w[1]) / res), round((w[2] - w[0]) / res))
     return features.rasterize(gs, s, transform=from_origin(w[0], w[3], res, res)).astype(bool) if gs else np.zeros(s, bool)
@@ -67,6 +70,7 @@ def height(w, roads=True):
     if k.any(): a = np.where(k, z - np.minimum(cv2.distanceTransform(k.astype("u1"), cv2.DIST_L2, 5) * .4, 1.6), a)
     if roads and (P := G["grade"].pieces(p)):
         r, c = np.nonzero(burn([LineString(q[:, :2]).buffer(q[0, 3] + VERGE) for q in P if len(q) > 1], p)); z = G["grade"].level(np.column_stack([p[0] + c + .5, p[3] - r - .5])); k = np.isfinite(z); a[r[k], c[k]] = z[k]
+    if hasattr(area, "ground"): a = area.ground(a, p)
     return a[PAD:-PAD, PAD:-PAD].astype("f4")
 
 def rdp(s, z, tol, gap):
@@ -227,13 +231,13 @@ def sample(a, b, w, n):
 def ndvi(a): return (a[..., 3] - a[..., 0]) / (a[..., 3] + a[..., 0] + 1)
 def cover(w, nd):
     """Signed distances to the edges of carriageways, paving and grass as one 1024 px picture."""
-    import homes; own = homes.ground(w); b = box(*w).buffer(10); n = 4096 if own else 2048; res = C / n; car, paved, green, gravel, yard = [], [], [], [], []
+    import homes; own = homes.ground(w); full = bool(own and own["road"]); b = box(*w).buffer(10); n = 4096 if own else 2048; res = C / n; car, paved, green, gravel, yard = [], [], [], [], []
     for t, c in hits("road", b):
         g = LineString(c); h = t["highway"]; k = width(t)
         if t.get("bridge") or not k: continue
-        if own and (t.get("footway") in ("sidewalk", "crossing") or t.get("service") == "driveway"): continue      # drawn better by the county
+        if own and (full and t.get("footway") in ("sidewalk", "crossing") or t.get("service") == "driveway"): continue      # drawn better by the county
         rough = t.get("surface") in ("ground", "fine_gravel", "gravel", "dirt", "compacted", "earth", "rock", "wood", "grass", "unpaved", "wood", "woodchips", "sand")
-        if own and h in CAR and h != "service": car.append(g.buffer(min(k / 2, 2.2)))       # the county has the real outline
+        if full and h in CAR and h != "service": car.append(g.buffer(min(k / 2, 2.2)))       # the county has the real outline
         elif h in CAR and not (rough and h == "service"):
             car.append(g.buffer(k / 2))
             if t.get("sidewalk") in ("both", "yes"): paved.append(g.buffer(k / 2 + 1.9))
@@ -400,13 +404,14 @@ def signals(w):
 # ---- one block ---------------------------------------------------------------------------------------------------------
 def ready(i, j):
     """Read what lies in and around a block."""
-    F = pickle.load(open(WORK / "feat" / f"{i}_{j}.pkl", "rb")); geo = dict(bld=lambda v: v[2], road=lambda v: LineString(v[1]), bridge=lambda v: LineString(v[1]), rail=lambda v: LineString(v[1]), wire=lambda v: v[1], area=lambda v: v[1], water=lambda v: v[1]); G.clear()
+    F = pickle.load(open(WORK / "feat" / f"{i}_{j}.pkl", "rb")); geo = dict(bld=lambda v: v[2], bld0=lambda v: v[2], road=lambda v: LineString(v[1]), bridge=lambda v: LineString(v[1]), rail=lambda v: LineString(v[1]), wire=lambda v: v[1], area=lambda v: v[1], water=lambda v: v[1]); G.clear()
+    gone = getattr(area, "gone", lambda: ())(); F["bld"] = [v for v in F["bld"] if v[1].get("of", v[0]) not in gone]; F["bld0"] = [v for v in F.get("bld0", []) if v[0] not in gone]      # the outlines of the map, where better ones took their place: no tree grows inside those either
     for k, v in F.items(): G[k] = (shapely.STRtree([geo.get(k, lambda q: q)(q) for q in v]), v)
     G["grade"] = Roads(f"grade/{i}_{j}.npz"); G["s2"] = np.load(RAW / "s2.npy", mmap_mode="r")
 def cell(ij):
     t0 = time.time(); i, j = ij; w = (i * C, j * C, i * C + C, j * C + C); b = box(*w); ready(i, j); H = height(w); W = (w[0] - 20, w[1] - 20, w[2] + 20, w[3] + 20); HG = G["Z"] = grid.Grid(height(W), W, 1)
     import roofs
-    R = dict(cell=[i, j]); R["mesh"] = mesh(i, j, H, lines_of(i, j), shore(w, HG)); R["water"] = sheet(w, i, j); top = np.nan_to_num(raw("dom", W)); roofs.G.update(dom=grid.Grid(np.repeat(np.repeat(fill(raw("dtm", W)), 2, 0), 2, 1) + top, W, .5), dtm=HG); B = []
+    R = dict(cell=[i, j]); R["mesh"] = mesh(i, j, H, lines_of(i, j), shore(w, HG)); R["water"] = sheet(w, i, j); top = np.nan_to_num(raw("dom", W)); roofs.G.update(dom=grid.Grid(np.repeat(np.repeat(fill(raw("dtm", W)), 2, 0), 2, 1) + roofed(W), W, .5), dtm=HG); B = []
     for oid, t, g in hits("bld", b):
         c = g.centroid
         if not (w[0] <= c.x < w[2] and w[1] <= c.y < w[3]): continue
@@ -417,7 +422,7 @@ def cell(ij):
         elif q: print("roof", oid, q["err"])
     R["bld"] = B; a = lambda n: sample(G["s2"], WIDE, w, n); nd = a(500); R["ground"], car = cover(w, ndvi(nd))
     can = cv2.resize(top, None, fx=.5, fy=.5, interpolation=cv2.INTER_NEAREST); can = np.maximum.reduce([top[q::2, r::2] for q in (0, 1) for r in (0, 1)])[20:-20, 20:-20]
-    off = burn([g.buffer(7 if modelled(g) else 1) for _, _, g in hits("bld", b.buffer(8))] + [LineString(c).buffer(width(t) / 2 + 1.5) for t, c in hits("bridge", b)] + [g for _, g, _ in hits("water", b)] + [g for g in hits("pier", b)], w)
+    off = burn([g.buffer(7 if modelled(g) else 1) for _, _, g in hits("bld", b.buffer(8)) + hits("bld0", b.buffer(8))] + getattr(area, "clear", lambda: [])() + [LineString(c).buffer(width(t) / 2 + 1.5) for t, c in hits("bridge", b)] + [g for _, g, _ in hits("water", b)] + [g for g in hits("pier", b)], w)
     wire = burn([g.buffer(16 if t["power"] == "line" else 5) for t, g in hits("wire", b)], w); can = np.where(wire, cv2.morphologyEx(np.clip(can, -1, 60).astype("f4"), cv2.MORPH_OPEN, np.ones((3, 3), "u1")), can)
     can = np.where(off, 0, np.clip(can, 0, 45)).astype("f4"); n = round(C / TREE); s = sample(G["s2"], WIDE, w, n); R["trees"], R["spot"], *R["cleared"] = clearing(ij, w, *woods(w, can, (s[..., 5] - s[..., 4]) / (s[..., 5] + s[..., 4] + 1)))
     R["top"] = cv2.resize(H, (C // 10, C // 10), interpolation=cv2.INTER_AREA), cv2.resize(can * (ni.uniform_filter((can > 2).astype("f4"), 9) > .45), (C // 10, C // 10), interpolation=cv2.INTER_AREA)      # for extras.py wide
@@ -432,11 +437,14 @@ def run(ij):
 FLOOR = np.array([2.75, 3.5, 3.45, 4.5, 6, 3])      # storey height by style
 def files(): return sorted((WORK / "cells").glob("*.pkl"))
 # buildings that the page draws from a model of its own (js/landmarks.js): their centres
-MODELS = [(16162.5, -4634.1), (15500.3, -13888.4), (21590.4, -13718.3), (13646.7, -5932.2), (17187.5, -18513.2), (17245.7, -18513.5), (18483.0, -18519.6), (18389.6, -17608.0), (18390.4, -17587.3), (16719.6, -17766.5), (20759.9, -18532.5)]
+MODELS = area.MODELS
 def modelled(g): c = g.centroid; return any(abs(c.x - x) + abs(c.y - y) < 1 for x, y in MODELS)
+# and, by name, those that it draws and that people can walk into: they are not in the blocks at all
+def open_model(b): return b["tags"].get("name") in getattr(area, "OPEN", ()) or any(g.contains(b["poly"].centroid) for g in getattr(area, "clear", lambda: [])())
 SMALL = {"garage", "garages", "shed", "boathouse", "carport", "hut", "greenhouse", "cabin", "roof", "outbuilding", "toilets", "kiosk", "service", "farm_auxiliary"}
 def low(b):
     """A garage or a hut under a tree got the height of the tree: such small buildings get the height of their kind. None when the survey is believable."""
+    if "of" in b["tags"]: return None       # a piece of a larger building
     t = b["tags"].get("building"); a = b["poly"].area; h = b["zt"] - b["zb"]
     if t in SMALL and a < 140: return {"garage": 3.4, "garages": 3.4, "carport": 2.8, "shed": 2.8, "farm_auxiliary": 4.}.get(t, 4.2) if h > 6.5 else None
     return 9.5 if a < 70 and h > 11.5 and t not in ("church", "chapel", "tower", "yes", "industrial", "storage_tank", "silo") else None
@@ -444,6 +452,7 @@ def houses(B, col, o):
     """Roof corners and surfaces; the page puts up the walls from the outline of each roof. Positions in 1/32 m from the middle of the cell."""
     V, N, F, T, A, O = [], [], [], [], [], []
     for b, (st, w, r) in zip(B, col):
+        if open_model(b): continue
         W = b["walls"]; n = len(W)        # wall k runs from outline corner k to the next one of its ring
         v = b["v"]; f = b["f"]; e = v[f].astype("f8"); f = f[np.linalg.norm(np.cross(e[:, 1] - e[:, 0], e[:, 2] - e[:, 0]), axis=1) > 1e-3]
         if len(v) > 4000 or n < 3 or not len(f): SKIP.append(b["id"]); continue
