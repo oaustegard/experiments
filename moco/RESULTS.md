@@ -12,9 +12,9 @@ square mile, and for a way to add rides at any time, with his own saved Strava r
 Open data is enough to build the whole area. The page has 1,059 blocks of 1 km² with 358,107 buildings and 5,611,292 trees, and 335,958 of the roofs follow a laser survey. The
 blocks take 207 MB in all. A visitor downloads 10 MB first and then a median of 151 kB for each block that comes near.
 
-The page can follow a real route. A simulated bike rode three of Oskar's Strava routes, 180 km in all, without stopping, and was on a mapped road or path for more than 99% of the distance. A ride opens with a map of the whole route. Signs at the roadside show the turns, and six other riders keep the visitor's pace.
+The page can follow a real route. A simulated bike rode six of Oskar's Strava routes, 355 km in all, without stopping, and was on a mapped road or path for more than 99% of the distance. A ride opens with a map of the whole route. Signs at the roadside show the turns, and six other riders keep the visitor's pace.
 
-The weakest part is houses under trees. A laser pulse can bounce off a crown first and the roof last, and the pipeline kept only the highest return, so a crown hides the roof below it. A rule in `pipeline/roofs.py`
+The weakest parts are houses under trees and small bridges, 322 of which are steeper than a real one would be (finding 10). A laser pulse can bounce off a crown first and the roof last, and the pipeline kept only the highest return, so a crown hides the roof below it. A rule in `pipeline/roofs.py`
 estimates those roofs from the lower heights measured inside each outline. Reading the survey again for the last returns would show the real ones.
 
 ## Findings
@@ -23,33 +23,36 @@ The round after each heading is the entry in the log below that describes the wo
 
 1. **Size** (Round 1, `results/build.json`). The page has 358,107 buildings, 5,611,292 trees, 1,846 bridge decks and 91,993 street lamps. <!-- @evidence[[results/build.json#buildings]] --> The largest block is 1,234 kB, on the east side of Dupont Circle. The roofs without a survey height are plain shapes at the height that Overture Maps gives.
 
-2. **Rides** (Round 2, `results/rides.json`). A simulated rider at 220 W (the page starts at 200 W) followed three of Oskar's Strava routes from start to finish, named here as he names them. No point of any route lay outside the blocks. <!-- @evidence[[results/rides.json#rides]] -->
+2. **Rides** (Rounds 2 and 8, `results/bridges.json`). A simulated rider at 220 W (the page starts at 200 W) followed six of Oskar's Strava routes from start to finish, under the names he gave them. No point of any route lay outside the blocks. <!-- @evidence[[results/bridges.json#rides]] -->
 
-   | Route | km | On a mapped road or path | Climbed on the page, m | Climb in the route file, m | Height steps over 25 cm |
-   |---|---|---|---|---|---|
-   | FT2 | 52.4 | 99.8% | 475 | 412 | 1 |
-   | Goon | 43.8 | 99.7% | 416 | 380 | 1 |
-   | N2 | 83.3 | 99.7% | 984 | 938 | 1 |
+   | Route | km | On a mapped road or path | Climbed on the page, m | Climb in the route file, m |
+   |---|---|---|---|---|
+   | W2 | 57.6 | 100.0% | 330 | 263 |
+   | Cappuccino | 60.6 | 99.8% | 515 | 472 |
+   | N2 | 97.1 | 99.7% | 1,037 | 975 |
+   | Short Nooner | 46.5 | 99.6% | 561 | 508 |
+   | FT2 | 49.9 | 99.9% | 434 | 373 |
+   | Goon | 43.8 | 99.7% | 417 | 368 |
 
-   "Mapped road or path" counts streets, cycle paths and roads closed to cars. The other 0.2 to 0.3% of the distance crosses car parks and service roads. Before a ride starts, the page moves the line of the route to the nearest road that runs the same way within 32 m, because route planners often draw along the sidewalk. No part of these three lines then lies on a sidewalk or a footpath. The climb on the page is 5 to 15% higher than in the route file, and which of the two is closer to the real road was not checked. A height step is a fault in the ground model that the rider sees as a bump: the wheels rise or drop by more than 25 cm within 1/25 of a second. The largest is about 30 cm.
+   None of the six has a height step: a place where the wheels rise or drop by more than 25 cm within 1/25 of a second, which the rider sees as a bump. The climb on the page is 6 to 25% higher than in the route file, and which of the two is closer to the real road was not checked.
 
-   The table is from Round 2. Finding 10 has later results: Goon again, a shorter FT2, a longer N2 and three more routes, with no height steps left.
+   Route planners often draw along the sidewalk, so before a ride starts the page moves its line to the nearest road that runs the same way within 32 m. On earlier versions of FT2, Goon and N2, no part of the line then lay on a sidewalk or a footpath; the other three were not checked for that. "Mapped road or path" counts streets, cycle paths and roads closed to cars. The rest of the distance, at most 0.4%, crosses car parks and service roads.
 
-3. **Turns** (Round 2, `results/rides.json`). `js/streets.js` finds the turns of a route from its bends and the street names before and after each one: 27 on FT2, 25 on Goon and 35 on N2. <!-- @evidence[[results/rides.json#rides]] --> Every one has a sign on the far side of the junction, facing the rider, and 80 of the 87 have another up to 90 m before it. The other 7 follow the start or the previous turn too closely for one. Whether the lists match the turns a rider would name was not checked.
+3. **Turns** (Round 2, `results/rides.json`). `js/streets.js` finds the turns of a route from its bends and the street names before and after each one: 27 on FT2, 25 on Goon and 35 on N2, in the versions of Round 2 (52, 44 and 83 km). <!-- @evidence[[results/rides.json#rides]] --> Every one has a sign on the far side of the junction, facing the rider, and 80 of the 87 have another up to 90 m before it. The other 7 follow the start or the previous turn too closely for one. Whether the lists match the turns a rider would name was not checked.
 
-4. **Bridges** (Rounds 1 and 2, `pipeline/grade.py`). The federal ground survey counts some railway bridges as ground. Taken as it is, it makes Beach Drive climb 15 m where the road passes under the railway. `pipeline/grade.py` finds such rises, keeps the road level and
+4. **Roads under and beside bridges** (Rounds 1 and 2, `pipeline/grade.py`). The federal ground survey counts some railway bridges as ground. Taken as it is, it makes Beach Drive climb 15 m where the road passes under the railway. `pipeline/grade.py` finds such rises, keeps the road level and
 puts a railway deck above it. A road below a motorway bridge keeps its own level too.
 
    The map data can also draw a bridge shorter than it is, and the road then dips down the embankment at both ends. `SHORT` in `pipeline/mapdata.py` lists such bridges with the missing metres. It lists one, Grosvenor Lane over the I-270 spur, and the other bridges were not checked for this.
 
-5. **House heights** (Rounds 1 and 8, `pipeline/roofs.py`, `results/homes.json`). Trees over a house hide its roof from the laser, so `pipeline/roofs.py` estimates such roofs from the lower heights inside the outline. A house under 400 m² that comes out more than 12 m tall is probably wrong. In 25 blocks around Potomac, 3.1% of the houses (161 of 5,147) come out that tall. It was 1.2% on the same blocks before Round 8 raised the houses outside Washington by about 1.3 m. Some may be large houses that really are that tall; they were not checked. The estimate is there because the highest laser return alone gave 10.8% in Round 1, with the lower heights; that was not measured again.
+5. **House heights** (Rounds 1 and 8, `pipeline/roofs.py`, `results/homes.json`). Trees over a house hide its roof from the laser, so `pipeline/roofs.py` estimates such roofs from the lower heights inside the outline. A house under 400 m² that comes out more than 12 m tall is probably wrong. In 25 blocks around Potomac, 161 of 5,147 houses (3.1%) come out that tall. <!-- @evidence[[results/homes.json#tall_houses_near_potomac]] --> Some may be large houses that really are; they were not checked.
 
 6. **Walls and traffic** (Round 1, pictures of the page). Some tall buildings have streaked, uneven walls, because their roofs follow a noisy surface at the edges. Cars do not stop at red lights.
 
 7. **Houses from public records** (Rounds 3 and 8, `pipeline/homes.py`, `results/homes.json`). As a trial of making a neighbourhood recognisable, 2,092 houses in four blocks around Parkwood, between Bethesda and Kensington, were matched to Maryland's property assessments. <!-- @evidence[[results/homes.json#total]] --> The records give the wall material, the number of storeys, and porches and garages. An aerial photo of 2023 gives the colours of roofs and driveways, and county maps give the outlines of driveways, front walks and pools.
-   The laser saw enough of the roof to measure the eaves, the lower edge of the roof, on 973 of the houses. On 849 of those (87%) the height lies in the range expected for the recorded storeys, for example 2.0 to 4.7 m for one storey and 4.2 to 7.5 m for two. The other houses were not checked. The four blocks take 1,519 kB together.
+   The laser saw enough of the roof to measure the eaves, the lower edge of the roof, on 973 of the houses. On 849 of those (87%) the height lies in the range expected for the recorded storeys, for example 2.0 to 4.7 m for one storey and 4.2 to 7.5 m for two. The eaves of the remaining houses could not be measured. The four blocks take 1,519 kB together.
 
-   The records do not give the colour of bricks and boards, so wall, door and shutter colours are invented. Which side of a house the front door is on is worked out from the nearest street and front walk, not recorded. Of the chimneys, 982 were seen in the laser survey and 907 were placed by guess. No resident has yet said whether the streets are recognisable.
+   The records do not give the colour of bricks and boards, so wall, door and shutter colours are invented. Which side of a house the front door is on is worked out from the nearest street and front walk, not recorded. Of the chimneys, 982 were seen in the laser survey and 907 were placed by guess. Whether residents recognise the streets was not checked.
 
 8. **Landmarks** (Round 3, `js/landmarks.js` in the page). Nine buildings are modelled by hand: the Capitol, the White House, the Washington Monument, the Lincoln Memorial, the Kennedy Center, the National Cathedral, the Basilica of the National Shrine, the Washington D.C. Temple and the tower of the naval hospital in Bethesda.
    Seven follow the outlines and heights in the laser survey, except that the Washington Monument's 169 m was entered by hand, because the pipeline cuts heights off at 120 m. The survey leaves out the Capitol and the White House. Those two have the right outline and position from the map data, but their heights and details are approximate: they were written from memory of commonly quoted dimensions and not checked against drawings.
@@ -60,20 +63,11 @@ puts a railway deck above it. A road below a motorway bridge keeps its own level
 
 10. **Bridge heights** (Rounds 5, 7 and 8, `pipeline/cells.py`, `pipeline/grade.py`, `results/bridges.json`). Of the 1,846 bridges, 322 are steeper than 15% somewhere, more than a real bridge would be: a rider meets a hump or a ramp there. They were not checked one by one.
 
-   The laser survey of 2018, which gives the bridges and roofs, puts bare ground about 1.3 m lower than the federal elevation model of 2025, which gives the ground (1.2 to 1.4 m, measured on 49 of the survey's 486 tiles). The pipeline had mixed the two wherever the survey has no ground of its own, under bridges and houses, so those stood about 1.3 m too low everywhere outside Washington. `rasters.py dom` now takes the difference out block by block. Where the laser sees a deck and the road beyond it clearly, the deck lay 1.26 m below the road before (median of 142 bridge ends) and now lies 2 cm above it (median of 181, since more ends pass the test for a clear view). Of the 181, 90% lie between 14 cm below and 18 cm above. <!-- @evidence[[results/bridges.json#survey_offset]] -->
+   Outside Washington, bridges and roofs come from a laser survey of 2018 and the ground from the federal elevation model of 2025. The survey puts bare ground about 1.3 m lower (1.2 to 1.4 m, measured on 49 of its 486 tiles), and `pipeline/rasters.py` corrects for that block by block. Washington has height models of its own that need no correction. At 181 bridge ends where the laser sees both the deck and the road beyond it clearly, the deck lies 2 cm above the road (median), and 90% lie between 14 cm below and 18 cm above. <!-- @evidence[[results/bridges.json#survey_offset]] -->
 
    The survey often sees the trees above a small bridge in the woods and not its deck. Two rules correct this. A deck that stands far above the ground beyond both ends (by 3 m if it is also short and uneven, otherwise by 8 m) is drawn as a straight line between the banks. A deck with an end 0.25 to 2 m above the bank is tilted until that end lies on the bank. The rules set the height of 85 bridges on roads and cycleways, and of others on footpaths. <!-- @evidence[[results/bridges.json#road_decks_lowered]] --> They leave out bridges over 120 m, main roads and railways, which often do stand high above the ground.
 
-   A simulated bike rode six routes on the corrected bridges and met no height step over 25 cm. <!-- @evidence[[results/bridges.json#rides]] --> Goon is the route of finding 2; the FT2 and N2 are other versions of the routes there.
-
-   | route | km | % on a mapped road |
-   |---|---|---|
-   | W2 | 57.6 | 100.0 |
-   | Cappuccino | 60.6 | 99.8 |
-   | N2 (97 km) | 97.1 | 99.7 |
-   | Short Nooner | 46.5 | 99.6 |
-   | FT2 (50 km) | 49.9 | 99.9 |
-   | Goon | 43.8 | 99.7 |
+   A steep deck is not a height step: the six rides of finding 2 meet no step at a bridge, but they can meet a ramp.
 
 ## Method
 
