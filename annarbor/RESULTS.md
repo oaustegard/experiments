@@ -8,7 +8,7 @@ Oskar Austegard asked for it on 2026-12-26: a 3D layer on his property map, with
 
 The page shows all of Ann Arbor: 99 blocks of 1 km² with 42,639 buildings and 500,137 trees. The blocks take 32.7 MB in all.
 
-Near the visitor, the edges of streets follow lines that the city has drawn along its pavement, and curbs stand 15 cm (6 in) high, an assumed height (finding 9). This takes 5.1 MB in addition to the blocks. Lawns nearby have blades of grass.
+Near the visitor, the edges of streets follow lines that the city has drawn along its pavement, and curbs stand 15 cm (6 in) high, an assumed height (finding 9). The outlines of the streets take another 5.1 MB. Nearby lawns have invented blades of grass.
 
 Photographs taken straight down, the only kind that covers the whole city, are not enough to color houses. Compared with street photographs of the same 623 houses, the wall colors read from them were little better than those of a house picked at random, and brick could not be told from painted boards. Photographs taken at an angle are better, and street photographs settle it.
 
