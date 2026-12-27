@@ -9,18 +9,20 @@ square mile, and for a way to add rides at any time, with his own saved Strava r
 
 ## Answer
 
-Open data is enough to build the whole area. The page has 1,059 blocks of 1 km² with 354,872 buildings and 5,577,145 trees, and 340,370 of the roofs follow a laser survey. The
-blocks take 165 MB in all. A visitor downloads 10 MB first and then a median of 123 kB for each block that comes near.
+Open data is enough to build the whole area. The page has 1,059 blocks of 1 km² with 354,872 buildings and 5,540,425 trees, and 340,370 of the roofs follow a laser survey. The
+blocks take 182 MB in all, and the outlines of the roads another 29 MB. A visitor downloads 10 MB first and then a median of 139 kB for each block that comes near.
+
+Near the visitor, the edges of roads, driveways and sidewalks follow surveys by Montgomery County and Washington (finding 11).
 
 The page can follow a real route. A simulated bike rode six of Oskar's Strava routes, 355 km in all, without stopping, and was on a mapped road or path for more than 99% of the distance. A ride opens with a map of the whole route. Signs at the roadside show the turns, and six other riders keep the visitor's pace.
 
-The weakest parts are small bridges, 272 of which are steeper than a real one would be (finding 10), and buildings newer than the laser survey of 2018. Outlines drawn from newer aerial pictures are left out where the survey shows bare ground under a tree. There are about 3,300 of those, with a median of 18 m². Most look like tree crowns mistaken for sheds, but some may be houses built since, and they were not checked one by one.
+The weakest parts are small bridges, 272 of which are steeper than a real one would be (finding 10), and buildings newer than the laser survey of 2018. Building outlines drawn from newer aerial pictures are left out where the survey shows bare ground under a tree. There are about 3,300 of those, with a median of 18 m². Most look like tree crowns mistaken for sheds, but some may be houses built since, and they were not checked one by one.
 
 ## Findings
 
 The round after each heading is the entry in the log below that describes the work.
 
-1. **Size** (Round 1, `results/build.json`). The page has 354,872 buildings, 5,577,145 trees, 1,846 bridge decks and 91,993 street lamps. <!-- @evidence[[results/build.json#buildings]] --> The largest block is 766 kB, in Washington. The roofs without a survey height are plain shapes at the height that Overture Maps gives.
+1. **Size** (Rounds 1 and 10, `results/build.json`, `results/edges.json`). The page has 354,872 buildings, 1,846 bridge decks and 91,993 street lamps <!-- @evidence[[results/build.json#buildings]] -->, and 5,540,425 trees <!-- @evidence[[results/edges.json#trees]] -->. The largest block is 774 kB, in Washington. The roofs without a survey height are plain shapes at the height that Overture Maps gives.
 
 2. **Rides** (Rounds 2 and 8, `results/bridges.json`). A simulated rider at 220 W (the page starts at 200 W) followed six of Oskar's Strava routes from start to finish, under the names he gave them. No point of any route lay outside the blocks. <!-- @evidence[[results/bridges.json#rides]] -->
 
@@ -50,7 +52,7 @@ puts a railway deck above it. A road below a motorway bridge keeps its own level
 6. **Traffic** (Round 1, pictures of the page). Cars do not stop at red lights.
 
 7. **Houses from public records** (Rounds 3 and 8, `pipeline/homes.py`, `results/homes.json`). As a trial of making a neighbourhood recognisable, 2,091 houses in four blocks around Parkwood, between Bethesda and Kensington, were matched to Maryland's property assessments. <!-- @evidence[[results/homes.json#total]] --> The records give the wall material, the number of storeys, and porches and garages. An aerial photo of 2023 gives the colours of roofs and driveways, and county maps give the outlines of driveways, front walks and pools.
-   The laser saw enough of the roof to measure the eaves, the lower edge of the roof, on 1,127 of the houses. On 986 of those (87%) the height lies in the range expected for the recorded storeys, for example 2.0 to 4.7 m for one storey and 4.2 to 7.5 m for two. The eaves of the remaining houses could not be measured. The four blocks take 1,404 kB together.
+   The laser saw enough of the roof to measure the eaves, the lower edge of the roof, on 1,127 of the houses. On 986 of those (87%) the height lies in the range expected for the recorded storeys, for example 2.0 to 4.7 m for one storey and 4.2 to 7.5 m for two. The eaves of the remaining houses could not be measured. The four blocks take 1,445 kB together.
 
    The records do not give the colour of bricks and boards, so wall, door and shutter colours are invented. Which side of a house the front door is on is worked out from the nearest street and front walk, not recorded. Of the chimneys, 882 were seen in the laser survey and 1,011 were placed by guess. Whether residents recognise the streets was not checked.
 
@@ -70,6 +72,14 @@ puts a railway deck above it. A road below a motorway bridge keeps its own level
 
    A steep deck is not a height step: the six rides of finding 2 meet no step at a bridge, but they can meet a ramp.
 
+11. **Road edges and kerbs** (Round 10, `pipeline/edges.py`, `pipeline/kerbs.py`, `results/edges.json`). Washington and Montgomery County have both drawn the outlines of their roads, driveways and sidewalks from aerial photos of 2023 ([Planimetrics 2023](https://opendata.dc.gov) and the county planning department's [Impervious 2023](https://montgomeryplans.org/server9/rest/services/Overlays/Impervious_2023/MapServer)). The page draws these outlines within 256 m of the camera, or 128 m on a phone. Farther away the edges come from the ground picture, with one pixel per metre. The outlines come on top of the blocks, with a median of 21 kB for each. Lane lines, crosswalks, trees, lamps and the routes of the cars are shifted to fit the outlines, and a tree with no room beside the road is left out. No tree stands on a road, and 39 lamps do. <!-- @evidence[[results/edges.json#lamps_in_a_road]] -->
+
+   Of 14,221 km of road edge, 9,145 km have a kerb. <!-- @evidence[[results/edges.json#kerb_km]] --> Washington surveyed its kerbs. No list of kerbs was found for the county, so `kerbs.py` looks for them in the state's aerial photo, taken before the leaves come out. A concrete gutter shows there as a thin pale line along the asphalt. A small neural net scores each stretch of edge. It was trained on roads with a sidewalk right beside them, which nearly always have a kerb, and on rural roads without one, which nearly never do. Sidewalks, drain inlets, recorded shoulders and the county's urban, suburban and rural road areas shift the score. On 37 stretches of about 120 m that Claude judged by eye from the same photo and kept out of the training, it was right on 33: it missed 3 of 24 kerbs and saw one on 1 of 13 roads without. The score that separates the two was chosen on the same 37 stretches, so expect somewhat more mistakes elsewhere. A further 11 stretches could not be judged by eye and were left out.
+
+   Shoulders come from the state's Bicycle Level of Traffic Stress map, which rates how stressful a road is to cycle on and records the width of the shoulder on each side. There the white edge line is painted with the shoulder outside it.
+
+   Kerbs are flat paint: they have a gutter and a pale top, and no height. The blocks also take in strips of Virginia and of the counties around Montgomery. These are outside the two surveys, so roads there have a usual width for their class in OpenStreetMap.
+
 ## Method
 
 **Ground.** 1 m elevation from the USGS 3D Elevation Program, three collections of 2021 to 2025, with Washington's own terrain model of 2024 in the gaps. Roads get one smooth height profile each, which the ground, the
@@ -83,6 +93,8 @@ Sentinel-2 pictures of June and March.
 
 **Blocks.** `pipeline/cells.py` builds each block of 1 km² on its own: a ground mesh that is finer near roads and houses, walls and roofs, trees, water, paint on the roads and a ground picture of 1,024 × 1,024 pixels. Wall colours, windows and moving cars are invented, except in the four blocks of finding 7. Files are named by
 their content hash and lie in a public bucket, so an extension of the area uploads only new blocks.
+
+**Road edges.** `pipeline/edges.py` joins the surveyed outlines of 2023 into one shape per block and moves what stands or is painted on the road. `pipeline/kerbs.py` finds the kerbs in the county. The order is `edges.py fetch` and `build`, `kerbs.py strips`, `train` and `find`, then `edges.py tiles`, `lines`, `publish` and `report`; the top of each file says what every step reads and writes. They start from finished blocks, so a new full build needs them again. The page draws the outlines on the graphics card into a texture of distances, from which the ground shader takes a sharp edge at any zoom.
 
 **Page.** three.js, with web workers that unpack each block and triangulate its ground. The code derives from [`bergen/`](../bergen/RESULTS.md), a similar page of Bergen, Norway. It has seasons, live weather and moving cars. Code, controls and how to run it: the page's
 [README](https://github.com/oaustegard/oaustegard.github.io/tree/main/fun-and-games/moco).
@@ -137,3 +149,13 @@ The three steps left after that were at bridges that end exactly where the bank 
 
 Oskar reported three faults. Tall towers stood among the houses of Chevy Chase: they were clouds, which the laser had hit and the pipeline had taken for roofs. `lidar.py` now drops returns more than 110 m above the ground. Kensington Parkwood Elementary School had a tangle of walls, for two reasons. The roof followed noise in the survey, and the page numbered wall corners in 8 bits, which breaks a building with more than 255 of them. White's Ferry had no ferry.
 All survey tiles were read again, this time keeping the last returns, and all blocks were built again. The first try lost the bridge decks, some by 6 to 9 m, because the reader had been set to skip the class of points that marks them. A comparison with the published bridges showed it before anything was published. The six rides were ridden again with no height step.
+
+### Round 10, 2026-12-27: surveyed road edges, kerbs and shoulders
+
+Oskar asked what it would take to get straight kerbs, since the edges were still "a bit too organic and wobbly", and then asked to start with the Parkwood neighborhood. Round 6 had drawn the edges from OpenStreetMap's middle lines, with a usual width for each class of road. An edge could move at most 1.1 m from where the ground picture had it. Where the usual width was further off than that, the wobble of the picture came back. The surveyed outlines replace both. All 1,059 blocks were changed the same day, starting from the published ones, and nothing else in them changed.
+
+The first rule for kerbs was a sidewalk beside the road. It left gaps next to drives and missed the many suburban streets that have a kerb and no sidewalk: of 16 suburban stretches with no sidewalk within 6 m, the photo shows a kerb on 11. Oskar asked how suburban and rural roads could be told apart, and that led to the photo. Looking for a bright ridge along the edge did not work, because concrete drives, cars and shadows make ridges too. The net learns from stretches whose surroundings leave little doubt.
+
+Moving the lines of the cars had left points a metre apart in some bends, and in a simulated minute at Dupont Circle five cars swung round within one frame. Points on main roads now lie at least 4 m apart and on side streets 2.5 m, and `bergen/pipeline/check_fleet.mjs` finds no jump at any of its places.
+
+Raising the kerbs by 15 cm was left for later.
