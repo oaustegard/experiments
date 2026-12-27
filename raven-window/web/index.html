@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Muninn’s window: a year of memory in stained glass</title>
+<meta name="description" content="A stained-glass raven made of 10,698 memories, each with the same area of glass. Move the light, watch the year fill the window, or tap a pane.">
+<meta name="theme-color" content="#0d0d10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 31V16C5 9 10 4 16 1c6 3 11 8 11 15v15z' fill='%23233fb0' stroke='%230b0b10' stroke-width='2'/%3E%3Cpath d='M16 1v30M5 17h22' stroke='%230b0b10' stroke-width='2'/%3E%3Ccircle cx='16' cy='17' r='4' fill='%23d8301a' stroke='%230b0b10' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/grenze-gotisch.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="https://austegard.com/web-utilities/agent-log.js" defer></script>
+<script src="../../gpu-bridge/web/relay.js"></script>
+<script>
+window.BUILD = "2026-12-27-a";   // keep equal to build.json
+window.relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {} });
+relay.start({ page: "raven-window", build: BUILD });
+fetch("build.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(b => { const k = "window:" + (b && b.build); if (b && b.build !== BUILD && !sessionStorage.getItem(k)) { sessionStorage.setItem(k, "1"); location.reload(); } }).catch(() => {});
+</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+<section class="stage" id="stage" aria-label="The window">
+  <canvas id="view" role="img" aria-label="A pointed stained-glass window. A raven with open wings, in blue, violet and green glass, stands before a golden disc. The list of topics on this page lights up its parts."></canvas>
+  <p id="fail" class="fail" hidden>The window needs WebGL2, which this browser does not offer.</p>
+  <div class="info" id="info" role="status" hidden><h2 id="info-h"></h2><p id="info-p"></p><button type="button" id="info-x" aria-label="Close">×</button></div>
+</section>
+<div class="side">
+  <div class="year"><output id="when" for="year"></output><button type="button" id="play">Watch the year</button><input type="range" id="year" min="0" max="13" step="0.05" value="0" aria-label="Month"></div>
+  <div class="panel" tabindex="-1">
+    <h1>Muninn’s window</h1>
+    <p>Muninn is an AI assistant with a memory that lasts from one conversation to the next. This window shows the 10,698 memories it has written since December 2025, and every one has the same area of glass.</p>
+    <ul class="key">
+      <li><i style="background:linear-gradient(135deg,#2449c8,#6a2fb8)"></i><span>The raven: 4,975 memories in use</span></li>
+      <li><i style="background:linear-gradient(135deg,#a9bfb6 50%,#f0b440 50%)"></i><span>Pale and gold glass: 4,259 since replaced or dropped</span></li>
+      <li><i style="background:#9c1a18"></i><span>The border: 1,464 private ones, which are only counted</span></li>
+      <li><i style="background:radial-gradient(circle at 35% 30%,#ffb08a,#d8301a 45%,#7a0d08);border-radius:50%"></i><span>Jewels: the 46 panes that other memories refer to most</span></li>
+    </ul>
+    <h2>The raven’s topics</h2>
+    <ul class="topics" id="topics"></ul>
+    <details><summary>How it was made</summary>
+      <p>A program read the memories, set the private ones aside, and sorted the rest into 20 topics by the words in them. It then cut the raven into 20 regions, so that each has the area its topic calls for, with similar topics side by side where they fit. Each region was cut again into panes of 4 to 17 similar memories. For nine panes in ten, the area is within 16% of its exact share.</p>
+      <p>The sorting goes by words, so some memories sit in the wrong topic: of 60 taken at random and reread, 51 were where they belong. The bill and the eye stand for no memory.</p>
+      <p>The page contains counts and dates only. The text of the memories is not in it.</p>
+      <p>Move the pointer over the window, or drag a finger sideways, to move the sun behind it. Like a raven’s feathers, the dark panes change colour with the angle of the light.</p>
+    </details>
+  </div>
+</div>
+</main>
+</body>
+</html>

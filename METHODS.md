@@ -7319,6 +7319,16 @@ plays to listeners.
 - **Test a quiz by answering with its answer key.** Compare answers by option number: comparing the displayed text marks a right answer
   wrong as soon as the two wordings differ, and a test that gives arbitrary answers does not notice.
 
+### Showing counts as areas in a picture, and lighting it as glass (raven-window)
+
+[`raven-window`](raven-window/README.md) shows 10,698 memories as a stained-glass raven, with the same area for each.
+
+- **Adjust the weights of a Voronoi diagram to get areas that match counts.** After each pass, raise a cell's weight by the area it lacks and lower it by the area it has too much of, and move the sites only in the first three quarters of the passes. With 80 passes the panes came within 1.4% of their share on average before the lines were smoothed.
+- **Put the stretch in the pixel, not in the cell.** When each pixel measures distance along the direction of the feather it lies on, cells follow a curved wing without any cutting afterwards.
+- **Large regions can come apart; check that each is one piece.** A stretched, weighted cell may have islands. Giving the islands to their neighbours costs area, so choose among several starts by the share of loose pixels.
+- **Coloured glass looks deep only beside bright glass.** With all panes equally bright the window looked like pastel tiles. Raising the pale panes, cutting the dark ones to a few percent, and lowering the glow over the lead fixed it.
+- **Test published data for what it must not have.** `raven-window/tests/window.test.mjs` fails on any key or word in the data file that is not on a short list, so that a later change to the program cannot let private text through.
+
 ### Fitting a pattern into any outline, and animating it (floral-fill)
 
 [`floral-fill`](floral-fill/README.md) divides a shape into cells, puts one leaf or flower in each, and bends the same pattern around a flying bird.

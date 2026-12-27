@@ -26,6 +26,7 @@ under five minutes. `remex-vs-higgs-ablation/` has all three.
 
 | Experiment | Started | Status | Results | Origin |
 |---|---|---|---|---|
+| [`raven-window/`](raven-window/README.md) | 2026-12-27 | **done, [live](https://experiments.austegard.com/raven-window/web/) — Muninn's window, a stained-glass raven made of all 10,698 memories Muninn has written since December 2025, each with the same area of glass. 20 topics, a month slider that fills the window as the memories were written, and a sun that follows the pointer** | [`README.md`](raven-window/README.md) | Oskar: "let's go beyond plants, use another pattern for the memory raven" |
 | [`floral-fill/`](floral-fill/README.md) | 2026-12-27 | **done, [live](https://experiments.austegard.com/floral-fill/web/) — Overgrown, a page that fills a raven, a word, a clock, a drawing or a picture with vines, leaves and flowers that grow from one point and do not overlap, after Lingdong Huang's method at the MIT Media Lab. In seven test shapes, at most 0.001% of the leaf and flower area is covered twice. A flying raven made of the same pattern has a wingbeat that can be slowed to a glide. A photo is divided into shapes, whose borders become the main vines, and filled with about 2,500 leaves in its own colours** | [`README.md`](floral-fill/README.md) | Oskar, with a link to the Media Lab page: "This seems like something that you might enjoy?", and then "An animation of a flying raven could also be neat" |
 | [`annarbor/`](annarbor/RESULTS.md) | 2026-12-27 | **done, [live](https://austegard.com/deepzoom/ann-arbor-real-estate.html#16.50/42.27640/-83.73950/osm/c/3d,420,20,-25) — a 3D view inside the Ann Arbor property map: 42,639 buildings, the University of Michigan's landmarks modeled by hand, and the reading room of the Law Library. Can photographs color the houses? Straight-down aerial photos cannot (correlation about 0.3 with street photos). Dated street photos in the public library's archive, read by a vision model for $0.80, colored 853 houses; the others borrow the finish of a similar one** | [RESULTS](annarbor/RESULTS.md) | Oskar, for his Ann Arbor property map |
 | [`model-ear/`](model-ear/README.md) | 2026-12-26 | **in progress: a simulated human ear, built by an AI that cannot hear, that predicts what a person will hear in eight audio illusions. It matches known human pitch results within 1%, and hears the faint extra tone that two tones create in the inner ear about 20 dB too quietly. Its answers were written down before any vote; no person has voted yet** | [`README.md`](model-ear/README.md) | Oskar to Muninn, 2026-12-26: "Can you develop 'hearing' by using your other 'senses' and applying tooling and reasoning?" |
@@ -376,6 +377,11 @@ under five minutes. `remex-vs-higgs-ablation/` has all three.
 | [`snooker-break/`](snooker-break/RESULTS.md) | 2026-05-10 | done | [`RESULTS.md`](snooker-break/RESULTS.md), [page](https://austegard.com/fun-and-games/snooker-break.html) | In 100,000 simulated breaks of each, a professional opponent would pot the next ball 4.5% of the time after the end-red break and 28% after Shaun Murphy's third-red break; in real matches it is 20% over all breaks |
 
 ## Per-experiment notes
+
+### `raven-window/` — a memory store as a stained-glass window
+
+The glass is cut with weighted Voronoi cells whose weights are adjusted until every cell has the area its memories call for, in a metric
+stretched along the feathers. The memories are private: the repository has the programs, and counts, months and topic names, but no text.
 
 ### `floral-fill/` — any shape filled with a growing plant
 
