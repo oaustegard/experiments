@@ -14,7 +14,7 @@ const fitWord = () => { const words = S.word.trim().split(/\s+/).filter(Boolean)
     const m = lines.map(s => sc.measureText(s)), w = Math.max(...m.map(q => q.actualBoundingBoxLeft + q.actualBoundingBoxRight)), up = m[0].actualBoundingBoxAscent, down = m.at(-1).actualBoundingBoxDescent, h = up + down + 92 * (n - 1), k = Math.min(asp / w, 1 / h); if (!best || k > best.k) best = { k, lines, m, w, h, up }; }
   return { asp: best.w / best.h, draw(c, w, h) { const k = Math.min(w / best.w, h / best.h) * .97; c.font = `400 ${100 * k}px ${face}`; c.textBaseline = 'alphabetic'; best.lines.forEach((s, i) => { const q = best.m[i], lw = q.actualBoundingBoxLeft + q.actualBoundingBoxRight; c.fillText(s, w / 2 - lw * k / 2 + q.actualBoundingBoxLeft * k, h / 2 - best.h * k / 2 + (best.up + 92 * i) * k); }); } }; };
 const SHAPES = {
-  raven: () => ({ asp: RAVEN.w / RAVEN.h, seconds: 7, root: [.555, .765], fixed: [[.2565, .150]], zones: [[.12, .12, .34, .74]], draw(c, w, h) { const k = Math.min(w / RAVEN.w, h / RAVEN.h) * .985; c.setTransform(k, 0, 0, -k, (w - RAVEN.w * k) / 2, h - (h - RAVEN.h * k) / 2); c.fill(ravenPath); c.setTransform(1, 0, 0, 1, 0, 0); } }),
+  raven: () => ({ asp: RAVEN.w / RAVEN.h, seconds: 7, knot: 7, root: [.555, .765], fixed: [[.2565, .150]], zones: [[.12, .12, .34, .74]], draw(c, w, h) { const k = Math.min(w / RAVEN.w, h / RAVEN.h) * .985; c.setTransform(k, 0, 0, -k, (w - RAVEN.w * k) / 2, h - (h - RAVEN.h * k) / 2); c.fill(ravenPath); c.setTransform(1, 0, 0, 1, 0, 0); } }),
   word: fitWord,
   draw: () => S.strokes.length ? { asp: W / H, stage: true, draw(c, w, h) { drawStrokes(c, w, h); } } : null,
   picture: () => S.image ? { asp: S.image.w / S.image.h, draw(c, w, h) { c.drawImage(S.image.c, 0, 0, w, h); } } : null,
@@ -38,9 +38,9 @@ function flatJob(shape) {
   const seen = probe.n / (360 * bw) ** 2 * Math.min(W, shape.stage ? W : (H - 88) * shape.asp) ** 2, few = clamp(Math.pow(seen / 170000, .35), .4, 1.1);        // fewer, larger leaves when the shape is small on the screen
   let r = Math.min(Math.sqrt(probe.n / cells() / few), 1.15 * halfWidth(probe)), L = 360 * 17 / r; L = clamp(L, 420, 1150); r *= L / 360;                       // a cell is about 17 pixels, whatever its size on screen
   const w = Math.max(16, Math.round(L * bw)), h = Math.max(16, Math.round(L * bh)), { mask } = raster(shape, w, h);
-  return { mask, w, h, r, seed: S.seed, flowers: flowersAt(), stroke: true, fixed: S.bloom ? (shape.fixed || []).map(([x, y]) => ({ x: x * w, y: y * h, tag: 'eye' })) : [], zones: shape.zones ? shape.zones.map(([x, y, q, k]) => ({ x: x * w, y: y * h, r: q * w, k })) : null, root: shape.root ? [shape.root[0] * w, shape.root[1] * h] : [w / 2, h] }; }
+  return { mask, w, h, r, seed: S.seed, flowers: flowersAt(), stroke: true, knot: shape.knot, fixed: S.bloom ? (shape.fixed || []).map(([x, y]) => ({ x: x * w, y: y * h, tag: 'eye' })) : [], zones: shape.zones ? shape.zones.map(([x, y, q, k]) => ({ x: x * w, y: y * h, r: q * w, k })) : null, root: shape.root ? [shape.root[0] * w, shape.root[1] * h] : [w / 2, h] }; }
 function sheetJob(i) { const s = SHEETS[i], c = document.createElement('canvas'); c.width = s.w; c.height = s.h; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000'; outlines(g, i); const d = g.getImageData(0, 0, s.w, s.h).data, mask = new Float32Array(s.w * s.h); let n = 0; for (let k = 0; k < mask.length; k++) { mask[k] = d[4 * k + 3] / 255; n += mask[k]; }
-  const r = clamp((W < 600 ? 22 : 19.5) * Math.pow(cells() / 500, -.36), 12.5, 27); return { mask, w: s.w, h: s.h, r, thin: .55, seed: S.seed + i, flowers: flowersAt() * (i ? .8 : .72), buds: .22, fixed: i || !S.bloom ? [] : EYES, zones: i ? null : HEAD, root: HEART[i] }; }
+  const r = clamp((W < 600 ? 22 : 19.5) * Math.pow(cells() / 500, -.36), 12.5, 27); return { mask, w: s.w, h: s.h, r, thin: .55, knot: 7, seed: S.seed + i, flowers: flowersAt() * (i ? .8 : .72), buds: .22, fixed: i || !S.bloom ? [] : EYES, zones: i ? null : HEAD, root: HEART[i] }; }
 
 async function regrow(why) {
   const id = ++job, shape = S.shape === 'fly' ? null : SHAPES[S.shape](); hash(); hint();

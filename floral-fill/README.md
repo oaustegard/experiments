@@ -60,7 +60,7 @@ out how to fly. Leaves fall off now and then and grow back.
 | Leaf, bud and flower area that two parts both cover | 0.001% at most |
 | Leaf, bud and flower area that lies on a vine | 0.029% at most |
 | Share of the shape under leaves, buds and flowers; the rest is vines and the gaps between parts | 49 to 52% |
-| Largest jump in the flight at 0.47 and at 1.5 beats a second (1 is perfectly steady) | 1.07 and 1.14 |
+| Largest jump in the flight at 0.47 and at 1.5 beats a second (1 is perfectly steady) | 1.06 and 1.14 |
 | Time to work out a raven of 474 cells, in Chromium in a cloud container | 0.8 s |
 
 The first three rows are for the flat pattern in seven test shapes, among them a disc, a ring, a comb and a spike. On the flying

@@ -7,9 +7,9 @@ import { drawEdge, drawLeaf, drawBud, drawFlower, halfLeaf, vein, schedule, clam
 const RINGS = [[.258, -.0105, .0006, .0008], [.253, -.006, .003, .0046], [.241, -.0008, .0052, .0094], [.225, .003, .007, .0128], [.21, .0056, .0096, .015], [.201, .008, .016, .0192], [.187, .0112, .0222, .0242], [.169, .0112, .025, .0272], [.15, .0062, .0262, .0304], [.128, 0, .0306, .036], [.102, -.004, .0392, .0424], [.07, -.006, .0474, .0486], [.034, -.0075, .0508, .051], [-.006, -.007, .0492, .0484], [-.046, -.005, .044, .0416], [-.084, -.002, .037, .0326], [-.118, .001, .0296, .0232], [-.15, .003, .022, .014], [-.184, .003, .013, .005]];
 const D = Math.PI / 180, lerp = (a, b, t) => a + (b - a) * t, step = (a, b, x) => smooth((x - a) / (b - a));
 // ---- the body by station along X, tabulated ---------------------------------------------------------------------------
-const NX = 512, A0 = -.40, A1 = .30, col = () => new Float32Array(NX + 1), YC = col(), HW = col(), HH = col(), AM = col(), LD = col(), LV = col(), SHIFT = col(), WIN = col();
+const NX = 512, A0 = -.40, A1 = .30, col = () => new Float32Array(NX + 1), YC = col(), HW = col(), HH = col(), AM = col(), LD = col(), LV = col(), SHIFT = col(), WIN = col(), AV = col();   // AM, AV: how far round the body (from the top) the back ends and the belly begins
 for (let i = 0; i <= NX; i++) { const x = lerp(A0, A1, i / NX); let k = 0; while (k < RINGS.length - 2 && x < RINGS[k + 1][0]) k++; const p = RINGS[k], q = RINGS[k + 1], t = clamp((p[0] - x) / (p[0] - q[0]), 0, 1), g = j => lerp(p[j], q[j], smooth(t) * .5 + t * .5);
-  YC[i] = g(1); HW[i] = g(2); HH[i] = g(3); AM[i] = lerp(92, 140, step(.085, .15, x)) * D; const rms = Math.sqrt((HW[i] ** 2 + HH[i] ** 2) / 2); LD[i] = AM[i] * rms; LV[i] = (Math.PI - AM[i]) * rms; SHIFT[i] = Math.max(0, LD[i] - .9 * HW[i]) * step(.13, .06, x); WIN[i] = step(-.175, -.125, x) * step(.105, .06, x); }
+  YC[i] = g(1); HW[i] = g(2); HH[i] = g(3); AM[i] = lerp(92, 140, step(.085, .15, x)) * D; const rms = Math.sqrt((HW[i] ** 2 + HH[i] ** 2) / 2); LD[i] = AM[i] * rms; SHIFT[i] = Math.max(0, LD[i] - .9 * HW[i]) * step(.13, .06, x); WIN[i] = step(-.175, -.125, x) * step(.105, .06, x); AV[i] = lerp(AM[i], 60 * D, WIN[i]); LV[i] = (Math.PI - AV[i]) * rms; }                   // under a wing the belly reaches up to the shoulder
 const tab = (T, x) => { const u = clamp((x - A0) / (A1 - A0), 0, 1) * NX, i = Math.min(NX - 1, u | 0); return T[i] + (T[i + 1] - T[i]) * (u - i); };
 
 // ---- wing plan, spread -------------------------------------------------------------------------------------------------
@@ -20,7 +20,7 @@ const quill = k => { const [aft, len, at] = PRIM[k], d = J0.w - aft * D; return 
 const FINGERS = 7;
 
 // The sheets in pixels: px per span, and the outline of what is to be filled.
-export const PPS = 900, SHEETS = [{ w: Math.ceil(1.12 * PPS), h: Math.ceil(.50 * PPS), ox: .56, oy: .275 }, { w: Math.ceil(.22 * PPS), h: Math.ceil(.50 * PPS), ox: .11, oy: .275 }];
+export const PPS = 900, SHEETS = [{ w: Math.ceil(1.12 * PPS), h: Math.ceil(.50 * PPS), ox: .56, oy: .275 }, { w: Math.ceil(.24 * PPS), h: Math.ceil(.50 * PPS), ox: .12, oy: .275 }];
 const toPx = (S, s, a) => [(s + S.ox) * PPS, (S.oy - a) * PPS];
 export function outlines(ctx, sheet) { const S = SHEETS[sheet], poly = p => { ctx.beginPath(); p.forEach(([s, a], i) => { const [x, y] = toPx(S, s, a); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); ctx.fill(); };
   const L = sheet ? LV : LD, lo = -.165, right = []; for (let x = .258; x >= lo; x -= .004) right.push([tab(L, x), x]); poly([...right, ...right.map(([s, a]) => [-s, a]).reverse()]); if (sheet) return;
@@ -64,16 +64,16 @@ export class Bird {
   at(px, py) { const S = SHEETS[this.sheet === 1 ? 1 : 0], s = px / PPS - S.ox, a = S.oy - py / PPS, as = Math.abs(s), side = s < 0 ? -1 : 1, q = this.q;
     if (this.sheet === 2) { const v = -.126 - a, d = -q.del * .8; this.x = -.126 - v * Math.cos(d); this.y = .004 + v * Math.sin(-d) - .10 * v * v; this.z = s * (1 + .5 * (q.spread ?? .3)); return; }
     const w = tab(HW, a), h = tab(HH, a), yc = tab(YC, a);
-    if (this.sheet === 1) { const L = tab(LV, a), al = Math.PI - clamp(as / (L || 1), 0, 1.05) * (Math.PI - tab(AM, a)); this.x = a; this.y = yc + h * Math.cos(al); this.z = side * w * Math.sin(al); return; }
-    const L = tab(LD, a), al = as / (L || 1) * tab(AM, a), on = step(.42 * L, 1.15 * L, as) * Math.max(tab(WIN, a), step(1.08 * L, 1.7 * L, as)); let x = a, y = yc + h * Math.cos(Math.min(al, 2.6)), z = w * Math.sin(Math.min(al, 2.6));
+    if (this.sheet === 1) { this.on = 0; const L = tab(LV, a), al = Math.PI - clamp(as / (L || 1), 0, 1.05) * (Math.PI - tab(AV, a)); this.x = a; this.y = yc + h * Math.cos(al); this.z = side * w * Math.sin(al); return; }
+    const L = tab(LD, a), al = as / (L || 1) * tab(AM, a), on = this.on = step(.42 * L, 1.15 * L, as) * Math.max(tab(WIN, a), step(1.08 * L, 1.7 * L, as)); let x = a, y = yc + h * Math.cos(Math.min(al, 2.6)), z = w * Math.sin(Math.min(al, 2.6));
     if (on > 0) { this.wing(Math.max(0, as - tab(SHIFT, a)), a); x = lerp(x, this.x, on); y = lerp(y, this.y, on); z = lerp(z, this.z, on); } this.x = x; this.y = y; this.z = side * z; }
   // space -> screen
   show(x, y, z) { const { ct, st, cr, sr, R, U, F } = this, y1 = y * cr - z * sr, z1 = y * sr + z * cr, X = x * ct - y1 * st, Y = x * st + y1 * ct + this.q.z, Z = z1; this.wx = X; this.wy = Y; this.wz = Z;
     const d = this.dist - (X * F[0] + Y * F[1] + Z * F[2]), k = this.f / d; this.Z = d; this.X = this.cx + (X * R[0] + Y * R[1] + Z * R[2]) * k; this.Y = this.cy - (X * U[0] + Y * U[1] + Z * U[2]) * k; }
   put(px, py) { this.at(px, py); this.show(this.x, this.y, this.z); }
   // depth, facing and light of a small patch around (px, py)
-  patch(px, py, e = 5) { this.put(px - e, py); const ax = this.wx, ay = this.wy, az = this.wz, d1 = this.Z; this.put(px + e, py); const bx = this.wx - ax, by = this.wy - ay, bz = this.wz - az, d2 = this.Z; this.put(px, py - e); const cx = this.wx - ax - bx / 2, cy = this.wy - ay - by / 2, cz = this.wz - az - bz / 2;
-    let nx = by * cz - bz * cy, ny = bz * cx - bx * cz, nz = bx * cy - by * cx; const l = Math.hypot(nx, ny, nz) || 1, s = this.sheet === 1 ? 1 : -1; this.nx = s * nx / l; this.ny = s * ny / l; this.nz = s * nz / l; this.depth = (d1 + d2) / 2; this.face = this.nx * this.F[0] + this.ny * this.F[1] + this.nz * this.F[2]; }
+  patch(px, py, e = 5) { this.put(px - e, py); const ax = this.wx, ay = this.wy, az = this.wz, d1 = this.Z; this.put(px + e, py); const bx = this.wx - ax, by = this.wy - ay, bz = this.wz - az, d2 = this.Z; this.put(px, py - e); this.wingish = this.on; const cx = this.wx - ax - bx / 2, cy = this.wy - ay - by / 2, cz = this.wz - az - bz / 2;
+    let nx = by * cz - bz * cy, ny = bz * cx - bx * cz, nz = bx * cy - by * cx; const l = Math.hypot(nx, ny, nz) || 1, s = this.sheet === 1 ? -1 : 1; this.nx = s * nx / l; this.ny = s * ny / l; this.nz = s * nz / l; this.depth = (d1 + d2) / 2; this.face = this.nx * this.F[0] + this.ny * this.F[1] + this.nz * this.F[2]; }
 }
 
 // ---- one frame ---------------------------------------------------------------------------------------------------------
@@ -83,7 +83,7 @@ export class Flock {                                             // the plant on
   retime(from) { const [a, b] = this.plants; schedule(a, ...(from || HEART[0]), 6.0); schedule(b, ...HEART[1], 3.6); for (const o of [...b.edges]) { o.ta += .9; o.tb += .9; } for (const o of [...b.leaves, ...b.buds, ...b.flowers]) o.t += .9;
     for (const o of this.long.list) { let best = 1e9, t = 0; const y = o.sheet === 2 ? o.y - 12 : o.y; for (const e of a.edges) { const d = Math.hypot(a.nodes.x[e.b] - o.x, a.nodes.y[e.b] - y); if (d < best) { best = d; t = Math.max(e.ta, e.tb); } } o.t = t + .25 + .1 * (o.k % .3); }
     this.total = Math.max(a.total, b.total + .9, ...this.long.list.map(o => o.t + 1.2)); this.build(); }
-  build() { const I = this.items = [], push = (kind, sheet, o, x, y, p, bias) => I.push({ kind, sheet, o, x, y, p, bias, key: 0 }); this.plants.forEach((p, s) => { for (const e of p.edges) { const m = 2 * (e.pts.length >> 2); push(0, s, e, e.pts[m], e.pts[m + 1], p, .004); }
+  build() { const I = this.items = [], push = (kind, sheet, o, x, y, p, bias) => I.push({ kind, sheet, o, x, y, p, bias, key: 0 }); this.plants.forEach((p, s) => { for (const e of p.edges) { const m = e.bloom ? 2 * (p.nodes.x[e.b] === e.pts.at(-2) ? e.pts.length / 2 - 1 : 0) : 2 * (e.pts.length >> 2); push(0, s, e, e.pts[m], e.pts[m + 1], p, .004); }
       for (const o of p.leaves) push(1, s, o, o.x + Math.cos(o.a) * o.len * .5, o.y + Math.sin(o.a) * o.len * .5, p, 0); for (const o of p.buds) push(2, s, o, o.x, o.y, p, -.001); for (const o of p.flowers) push(3, s, o, o.x, o.y, p, -.003); for (const ring of p.ink) { let x = 0, y = 0; for (const q of ring) { x += q[0] / ring.length; y += q[1] / ring.length; } let t = 0, best = 1e9; for (const o of p.leaves) { const d = Math.hypot(o.x - x, o.y - y); if (d < best) { best = d; t = o.t; } } push(4, s, { ring, t }, x, y, p, .002); } });
     for (const o of this.long.list) push(1, o.sheet, o, o.x + Math.cos(o.a) * o.len * .5, o.y + Math.sin(o.a) * o.len * .5, this.plants[0], .006 + o.order); }
   shed(T) { const L = this.plants[0].leaves; for (let k = 0; k < 12; k++) { const o = L[(Math.random() * L.length) | 0]; if (o.small || o.loose || T < o.t + 2) continue; const B = this.bird; B.sheet = 0; B.at(o.x, o.y); const x = B.x, y = B.y + B.q.z, z = B.z; B.at(o.x + Math.cos(o.a) * o.len, o.y + Math.sin(o.a) * o.len); const d = [B.x - x, B.y + B.q.z - y, B.z - z];
@@ -91,7 +91,7 @@ export class Flock {                                             // the plant on
   hue(o, face) { const p = this.plants[0], u = Math.abs(o.x - p.w / 2) / (p.w / 2), v = o.y / p.h; return .10 + .62 * u + .16 * v + (o.k - .5) * .10 + .16 * (1 - Math.abs(face)); }
   // T: age of the plant. hz: wingbeats a second. calm 0..1: how slow the beat is, which lets the colours drift more.
   draw(pen, T, w, h, size, pal, look, calm, flow) { const B = this.bird, c = this.items, n = c.length; let m = 0; const order = this.order ||= []; order.length = 0;
-    for (let i = 0; i < n; i++) { const it = c[i], t0 = it.kind === 0 ? Math.min(it.o.ta, it.o.tb) : it.o.t; if (T <= t0) continue; B.sheet = it.sheet; B.patch(it.x, it.y); it.key = B.depth + it.bias * (B.face >= 0 ? 1 : -1); it.face = B.face; it.nx = B.nx; it.ny = B.ny; it.nz = B.nz; it.k = B.f / B.depth / PPS; order.push(it); }
+    for (let i = 0; i < n; i++) { const it = c[i], t0 = it.kind === 0 ? Math.min(it.o.ta, it.o.tb) : it.o.t; if (T <= t0) continue; B.sheet = it.sheet; B.patch(it.x, it.y); if (it.kind < 4 && !it.o.long && B.face < -.10 - 3 * B.wingish) continue; it.key = B.depth + it.bias * (B.face >= 0 ? 1 : -1); it.face = B.face; it.nx = B.nx; it.ny = B.ny; it.nz = B.nz; it.k = B.f / B.depth / PPS; order.push(it); }
     order.sort((a, b) => b.key - a.key);
     const wave = (.05 + .13 * calm), tone = (o, side) => { const it = tone.it, s = it.face >= 0 ? 1 : -1, lit = (it.nx * SUN[0] + it.ny * SUN[1] + it.nz * SUN[2]) * s, u = Math.abs(o.x - tone.p.w / 2) / PPS; const hue = o.long ? o.tone + .14 * (1 - Math.abs(it.face)) : this.hue(o, it.face);
       const drift = wave * Math.sin(2 * Math.PI * (u * 1.5 + o.y / PPS * .7 - flow)); const tilt = (o.pale || 0) + (side ? (o.long ? .48 : .30) : -.10) * (.7 + .3 * Math.sin(2 * Math.PI * (u * 1.1 - flow * .8))); return look(hue * .92 + drift, (.42 * lit - .02) * (.65 + .35 * smooth((it.face + .25) / .5)) + tilt - .34 * smooth((-it.face + .05) / .3)); };
