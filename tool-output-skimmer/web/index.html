@@ -17,7 +17,7 @@
   .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:12px 0; }
   select, button, textarea, input { font:inherit; color:var(--fg); background:var(--panel); border:1px solid var(--line); border-radius:6px; }
   select, button { padding:6px 10px; } button { cursor:pointer; }
-  label.k { display:flex; gap:8px; align-items:center; }
+  label.k { display:flex; gap:8px; align-items:center; min-width:0; max-width:100%; } label.k select { min-width:0; }
   input[type=range] { width:220px; accent-color:var(--acc); padding:0; }
   .stats { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
   .stat { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px 12px; min-width:130px; }
@@ -75,7 +75,7 @@ on outputs from other agents it is much weaker until it gets a few labelled exam
 <script type="module">
 import { loadSkimmer } from "./skimmer.js";
 
-const BUILD = "2026-12-24-1";   // keep equal to build.json
+const BUILD = "2026-12-27-1";   // keep equal to build.json
 window.Relay?.start?.({ page: "tool-output-skimmer", build: BUILD });
 const rlog = (...a) => window.Relay?.log?.(...a);
 fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((b) => {

@@ -33,7 +33,8 @@ button:disabled, select:disabled, input:disabled { opacity:.5; cursor:not-allowe
 .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 #drop { border:2px dashed var(--line); border-radius:10px; padding:14px; margin-top:12px; display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; justify-content:space-between; transition: background .1s, border-color .1s; }
 #drop.over { border-color:var(--acc); background:var(--soft); }
-#drop .msg { flex:1 1 16rem; }
+#drop .msg { flex:1 1 16rem; min-width:0; }
+#file { width:100%; max-width:24rem; box-sizing:border-box; }
 #drop .simp { flex:1 1 100%; display:grid; gap:4px; }
 #drop .simp select { justify-self:start; }
 .samples { display:flex; gap:8px; flex-wrap:wrap; }

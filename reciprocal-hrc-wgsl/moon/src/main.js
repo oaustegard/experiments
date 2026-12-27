@@ -15,7 +15,7 @@ import { SCENE, sceneLayout } from "../../web/raster.js";
 import { encodeShapes, circle, box, seg, wall, lamp } from "../../web/scenes.js";
 import { newRover, step, resolve } from "./drive.js";
 
-const BUILD = "2026-12-25-a";   // keep equal to build.json
+const BUILD = "2026-12-27-a";   // keep equal to build.json
 const relay = window.Relay?.start?.({ page: "reciprocal-hrc-moon", build: BUILD }) ?? null;
 const log = (m, a) => { try { relay?.log?.(m, a); } catch {} };
 fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((b) => {
