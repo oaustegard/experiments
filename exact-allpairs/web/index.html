@@ -28,11 +28,13 @@ fetch("build.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).the
     <h1>Every post against every other post</h1>
     <p class="lede">55,314 posts from a Bluesky list, each one an EmbeddingGemma 2 vector.
     Comparing all of them to all of them is 1,529,791,641 pairs and 2.3&nbsp;trillion
-    multiply&#8209;adds. Your graphics card can do it in a tab, and the answer is
+    multiply&#8209;adds. Your graphics card will do it in this tab, and the answer is
     <em>exact</em> — no index, no approximation, nothing skipped.</p>
-    <p class="lede">The reason to want the exact answer is that it is the only thing a
-    compressed index can be marked against. Run it, then see what the 2-bit codes
-    behind the search pages on this site actually get wrong.</p>
+    <p class="lede">It turns out not to need a graphics card: four ordinary CPU cores do
+    the same work in 37&nbsp;seconds. What the exact answer is good for is marking the
+    approximations. Run it, then see what the 2-bit compressed index behind the
+    <a href="../../embeddinggemma2-webgpu-tail/web/search.html">search pages on this
+    site</a> gets wrong when there is something to check it against.</p>
   </header>
 
   <section class="panel" id="runner">
@@ -61,7 +63,9 @@ fetch("build.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).the
     <p>Every row of the corpus as its own query, top-10, scored against the exact fp32
     graph computed on four CPU cores. The 2-bit row is the configuration the
     <a href="../../embeddinggemma2-webgpu-tail/web/search.html">Bluesky search page</a>
-    ships: remex, 2 bits a dimension, 200 bytes a post.</p>
+    ships — <a href="https://github.com/oaustegard/remex">remex</a>, 2 bits a dimension,
+    200 bytes a post — re-run here on these vectors, rather than a read of that page's own
+    codes.</p>
     <div id="arms"></div>
     <figure class="chart">
       <figcaption id="armcap">recall@10 against the exact graph, by bytes stored per post</figcaption>
@@ -71,8 +75,8 @@ fetch("build.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).the
 
   <section class="panel">
     <h2>3 — Where all the pairs sit</h2>
-    <p id="histlede">The exhaustive pass also counts every pair into a histogram — the one
-    statistic you cannot get from an index.</p>
+    <p id="histlede">The same exhaustive pass counts every pair into a histogram. An index
+    answers questions about a query; only a full pass describes the corpus itself.</p>
     <figure class="chart">
       <figcaption>cosine similarity of all 1,529,791,641 distinct pairs</figcaption>
       <div id="hist"></div>
