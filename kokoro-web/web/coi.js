@@ -1,8 +1,12 @@
-// Cross-origin isolation on a host that cannot send headers (GitHub Pages): a service worker re-serves every
-// response with COOP/COEP, so SharedArrayBuffer and onnxruntime-web's wasm threads work. Without isolation the
-// page runs on one thread, about 2.8x slower here (RESULTS.md). The pattern is gzuidhof's coi-serviceworker,
-// reduced to what this page needs. Every cross-origin fetch the page makes (jsdelivr, the R2 model) uses CORS,
-// which require-corp accepts. Load it as a classic script in <head>; ?nocoi turns it off.
+// Fallback for cross-origin isolation, which SharedArrayBuffer and onnxruntime-web's wasm threads need; without
+// it the page runs on one thread, about 2.8x slower here (RESULTS.md). experiments.austegard.com is Cloudflare
+// Pages and now sends COOP/COEP itself (the `isolate` key in pages.json, written into `_headers` by
+// _lib/pages_site.py), so on that host this script sees `crossOriginIsolated` already true and does nothing: no
+// registration and no reload. It still earns its place on a host that cannot send headers, GitHub Pages above all,
+// where a service worker re-serving every response is the only way and costs the first visit one reload. The
+// pattern is gzuidhof's coi-serviceworker, reduced to what this page needs. Every cross-origin fetch the page makes
+// (jsdelivr, the R2 model) uses CORS, which require-corp accepts. Load it as a classic script in <head>; ?nocoi
+// turns it off.
 if (typeof window === "undefined") {
   self.addEventListener("install", () => self.skipWaiting());
   self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
