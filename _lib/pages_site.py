@@ -155,6 +155,28 @@ def redirects(manifest):
     return lines
 
 
+def isolation_headers(manifest):
+    """Lines of Cloudflare Pages' `_headers` file. An entry with `"isolate": true` is served cross-origin isolated,
+    so `SharedArrayBuffer` exists and onnxruntime-web runs wasm threads. This site is Cloudflare Pages, which sends
+    headers; the service-worker workaround (`kokoro-web/web/coi.js`, for GitHub Pages, which cannot) costs every
+    first visit a reload. Isolation is opt-in per page, never site-wide: `require-corp` blocks any cross-origin
+    subresource that arrives without CORS or CORP, which would break the pages that load CDN scripts plainly.
+    """
+    lines = []
+    for e in manifest["pages"]:
+        if not e.get("isolate"):
+            continue
+        if "url" in e:  # hosted elsewhere: this site serves nothing to put a header on
+            raise SystemExit(f"pages: {e['title']!r} sets isolate but is a `url` entry served elsewhere")
+        path = "/" + str(e["path"]).strip("/")
+        # Both the directory itself and everything under it: the document is the response that has to
+        # carry the headers, and a visitor reaches it as `/<path>/` or as `/<path>/index.html`.
+        for pattern in (f"{path}/", f"{path}/*"):
+            lines += [pattern, "  Cross-Origin-Opener-Policy: same-origin",
+                      "  Cross-Origin-Embedder-Policy: require-corp"]
+    return lines
+
+
 def pages_2027():
     """experiment27's listed pages (title, blurb, url, image, added), or None when its pages.json cannot be read:
     the index then says so instead of showing an empty 2027 set."""
@@ -243,6 +265,9 @@ def build(out):
     # Without a top-level 404.html, Cloudflare Pages serves index.html with status 200 for every missing path.
     (out / "404.html").write_text(NOT_FOUND, encoding="utf-8")
     (out / "_redirects").write_text("\n".join(redirects(manifest)) + "\n", encoding="utf-8")
+    iso = isolation_headers(manifest)
+    if iso:
+        (out / "_headers").write_text("\n".join(iso) + "\n", encoding="utf-8")
     (out / "index.html").write_text(index_html(rows, new is not None), encoding="utf-8")
     sitemap, index = sitemap_and_index(rows)
     (out / "sitemap.xml").write_text(sitemap, encoding="utf-8")
