@@ -169,11 +169,12 @@ def isolation_headers(manifest):
         if "url" in e:  # hosted elsewhere: this site serves nothing to put a header on
             raise SystemExit(f"pages: {e['title']!r} sets isolate but is a `url` entry served elsewhere")
         path = "/" + str(e["path"]).strip("/")
-        # Both the directory itself and everything under it: the document is the response that has to
-        # carry the headers, and a visitor reaches it as `/<path>/` or as `/<path>/index.html`.
-        for pattern in (f"{path}/", f"{path}/*"):
-            lines += [pattern, "  Cross-Origin-Opener-Policy: same-origin",
-                      "  Cross-Origin-Embedder-Policy: require-corp"]
+        # One rule only. `/<path>/*` already matches the directory itself, and a second `/<path>/` rule
+        # matching the same response makes Cloudflare send each header twice; a browser reads the pair as
+        # the single value "require-corp, require-corp", which is not a valid token, so isolation silently
+        # goes off. Measured: duplicated, `crossOriginIsolated` is false.
+        lines += [f"{path}/*", "  Cross-Origin-Opener-Policy: same-origin",
+                  "  Cross-Origin-Embedder-Policy: require-corp"]
     return lines
 
 
