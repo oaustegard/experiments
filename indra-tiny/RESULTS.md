@@ -2,15 +2,15 @@
 
 ## Answer
 
-Datalab's Indra Tiny OCR turns a scan, photo or PDF into markdown in a browser tab at <https://austegard.com/experiments/indra-tiny/web/>. Its six networks, 952 KB in all, run on WebGPU shaders written for this project, without onnxruntime. Given the same gray pixels, the browser writes the same markdown as Datalab's Python package, indra-ocr 1.3.1, on all 10 test pages. <!-- @evidence[[results/parity.json#pages_same_markdown]] --> Reading accuracy is unscored.
+Datalab's Indra Tiny OCR turns a scan, photo or PDF into markdown in a browser tab at <https://austegard.com/experiments/indra-tiny/web/>. Its six networks, 952 KB in all, run on WebGPU shaders from [webgpu-kit](https://github.com/oaustegard/webgpu-kit), a library written for pages like this one. Given the same gray pixels, the browser writes the same markdown as Datalab's Python package, indra-ocr 1.3.1, on all 10 test pages. <!-- @evidence[[results/parity.json#pages_same_markdown]] --> Reading accuracy was not measured.
 
 On Oskar's Mac in Chrome 159 (WebGPU adapter "apple metal-3"), reading one document page takes 181 to 990 ms. <!-- @evidence[[results/deskew_mac.json#page_gpu_ms_max]] --> Without WebGPU the networks run in JavaScript: 30.5 s for one page in a 4-vCPU container.
 
 Indra Tiny's recognizer knows 1,697 characters, mostly Latin, Cyrillic, Devanagari, Greek and Bengali. It has no Chinese, Japanese, Korean, Thai, Arabic or Hebrew characters, and on those scripts it writes Latin look-alikes. <!-- @evidence[[results/vocab_scripts.json#chars]] -->
 
-Straightening a tilted page runs on the GPU too. On the Mac, turning a page upright and straightening it takes 7 to 15 ms, <!-- @evidence[[results/deskew_mac.json#orient_gpu_ms_max]] --> against 214 to 314 ms with the straightening in JavaScript. <!-- @evidence[[results/deskew_mac.json#orient_js_ms_max]] -->
+Before reading, the page detects a sideways or upside-down scan and straightens a tilted one. That takes 7 to 15 ms on the Mac. <!-- @evidence[[results/deskew_mac.json#orient_gpu_ms_max]] -->
 
-It is also an OCR choice in [Anything to Text](https://austegard.com/web-utilities/anything-to-text.html).
+Indra Tiny is also an OCR choice in [Anything to Text](https://austegard.com/web-utilities/anything-to-text.html).
 
 ## Findings
 
@@ -19,13 +19,20 @@ It is also an OCR choice in [Anything to Text](https://austegard.com/web-utiliti
    - The WebGPU executor's largest absolute difference from the JavaScript CPU executor is 1.84e-5. This was checked in headless Chromium on SwiftShader, Chromium's software implementation of WebGPU (`results/check_gpu_swiftshader.txt`).
    - The CPU executor's largest absolute difference from onnxruntime-node is 1.53e-5 (`results/check_cpu.txt`).
 3. On the Mac, each stage's time per page is in `results/parity.json`, `per_page.*.js_stage_ms`:
-   - Orientation and deskew: 191 to 272 ms on every page.
+   - Orientation and deskew: 191 to 272 ms on every page in that run, which did the deskew in JavaScript. Finding 4 has the current times.
    - Recognition: 107 to 551 ms. It grows with the number of lines, from 107 ms for the 25 lines of `handwriting_letter` to 551 ms for the 139 lines of `multi_column`.
    - Line detection: 37 to 96 ms.
    - Reading order: 5 to 13 ms.
    - The table reader: 170 to 644 ms on the four pages where it finds a table.
    - The recognizer takes 37 ms for a batch of 16 line crops 400 pixels wide, which sets the cost of one recognition step. <!-- @evidence[[results/parity.json#rec_batch_16x400_ms]] -->
-4. The skew search finds how many degrees a page is tilted. It turns small copies of the page through many angles and keeps the angle where the ink per pixel row varies most from row to row, because level text lines alternate with white gaps. It runs on the GPU and finds the same angle as the JavaScript version on all 10 pages. <!-- @evidence[[results/deskew_t4.json#same_angle]] --> It turns a 150-pixel thumbnail through 46 angles, then an 800-pixel thumbnail through about 24 to 37, and scores the row sums at each angle; all the angles of one step go in one dispatch. On a Google Colab machine with an Nvidia T4 (Chrome 161) the search takes 26 to 47 ms a page, <!-- @evidence[[results/deskew_t4.json#skew_gpu_ms_max]] --> against 818 to 2,195 ms in JavaScript on that machine's CPU. <!-- @evidence[[results/deskew_t4.json#skew_js_ms_max]] --> The page downscale and the rotation run on the GPU too. The orientation stage is these steps plus the network that detects sideways and upside-down pages, which runs on the GPU either way. It takes 136 to 208 ms, <!-- @evidence[[results/deskew_t4.json#orient_gpu_ms_max]] --> against 1,112 to 2,595 ms. <!-- @evidence[[results/deskew_t4.json#orient_js_ms_max]] --> The page's markdown is the Python package's on all 10 pages. <!-- @evidence[[results/deskew_t4.json#markdown_is_python]] --> On the one tilted page, `tilted_memo` (30°), the T4's rotated image differs from the JavaScript one in 25 of 866,700 pixels, each by one gray level; <!-- @evidence[[results/deskew_t4.json#rotated_pixels_off_max]] --> on SwiftShader the two are identical. On the Mac (Chrome 159) the search takes 2 to 3 ms <!-- @evidence[[results/deskew_mac.json#skew_gpu_ms_max]] --> against 171 to 265 ms, the stage 7 to 15 ms against 214 to 314 ms, and a whole page 181 to 990 ms against 394 to 1,197 ms. <!-- @evidence[[results/deskew_mac.json#page_js_ms_max]] --> All 10 pages have the same angle and markdown there as well, and the rotated `tilted_memo` differs in 69 pixels. <!-- @evidence[[results/deskew_mac.json#rotated_pixels_off_max]] --> The times in finding 3 predate this and have the straightening in JavaScript.
+4. Straightening on the GPU takes 7 to 15 ms a page on the Mac, against 214 to 314 ms in JavaScript. The skew search finds how many degrees a page is tilted. It turns a thumbnail 150 pixels on its long side through 46 angles, then one of 800 pixels through about 24 to 37, and keeps the angle where the ink per pixel row varies most from row to row, because level text lines alternate with white gaps. The orientation stage is this search, the page downscale and rotation, and the network that detects sideways and upside-down pages. The table gives the range over the 10 pages, in ms a page. The JavaScript columns have the search, downscale and rotation in JavaScript and every network on the GPU.
+
+   | machine | search, GPU | search, JavaScript | stage, GPU | stage, JavaScript |
+   |---|---|---|---|---|
+   | Mac, Chrome 159 | 2 to 3 <!-- @evidence[[results/deskew_mac.json#skew_gpu_ms_max]] --> | 171 to 265 <!-- @evidence[[results/deskew_mac.json#skew_js_ms_max]] --> | 7 to 15 <!-- @evidence[[results/deskew_mac.json#orient_gpu_ms_max]] --> | 214 to 314 <!-- @evidence[[results/deskew_mac.json#orient_js_ms_max]] --> |
+   | Google Colab, Nvidia T4, Chrome 161 | 26 to 47 <!-- @evidence[[results/deskew_t4.json#skew_gpu_ms_max]] --> | 818 to 2,195 <!-- @evidence[[results/deskew_t4.json#skew_js_ms_max]] --> | 136 to 208 <!-- @evidence[[results/deskew_t4.json#orient_gpu_ms_max]] --> | 1,112 to 2,595 <!-- @evidence[[results/deskew_t4.json#orient_js_ms_max]] --> |
+
+   A whole page on the Mac takes 181 to 990 ms, against 394 to 1,197 ms with the JavaScript deskew. <!-- @evidence[[results/deskew_mac.json#page_js_ms_max]] --> On both machines the two versions find the same angle on all 10 pages <!-- @evidence[[results/deskew_mac.json#same_angle]] --> and the markdown is the Python package's. <!-- @evidence[[results/deskew_mac.json#markdown_is_python]] --> The rotated image of `tilted_memo`, the one tilted page, differs between the versions in 69 of 866,700 pixels on the Mac <!-- @evidence[[results/deskew_mac.json#rotated_pixels_off_max]] --> and 25 on the T4, <!-- @evidence[[results/deskew_t4.json#rotated_pixels_off_max]] --> each by one gray level.
 5. With the CPU backend (`?backend=cpu`), `tilted_memo` took 30.5 s in headless Chromium in the container: 4.6 s for orientation, 8.5 s for detection and 17.3 s for recognition (`results/page_smoke_cpu.txt`).
 6. The ten test pages are listed below. Datalab drew its layout boxes and labels onto most of its example images, and Indra Tiny reads those labels as text, for example "Section-Header". `chinese_essay`, `korean_letter`, `scan` and `thai_calendar` are mostly in scripts outside Indra Tiny's vocabulary (`results/vocab_scripts.json`). They come out as Latin look-alikes, in Python and in the browser alike.
 
@@ -65,7 +72,7 @@ It is also an OCR choice in [Anything to Text](https://austegard.com/web-utiliti
 - `graph.js` folds constants and runs a whole network on the CPU. It is the reference for the GPU executor and the backend for browsers without WebGPU.
 - `gpu.js` runs a network on WebGPU, with one WGSL kernel per op family and integer shape arithmetic on the CPU. It runs 1x1 convolutions as matrix multiplies and gives reductions over short rows one thread per output. The page passes `{ uploadFeeds: false }`, so a network's inputs stay on the CPU until an op uploads them; the parity results in this file were measured that way. The kit's default uploads them when a run starts.
 
-The kit's `image.js` downscales the page, scores the skew angles and rotates the page, in OpenCV's float32 arithmetic. Without WebGPU, `web/imgproc.js` does the same in JavaScript.
+The kit's `image.js` downscales the page, scores the skew angles and rotates the page. It follows OpenCV's float32 arithmetic, because the Python package does these steps with OpenCV. Without WebGPU, `web/imgproc.js` does the same in JavaScript.
 
 When the recognizer loads, the page appends two nodes to its graph in memory, Softmax and ReduceMax. The browser then reads back one peak probability per frame instead of 1,698 logits.
 
