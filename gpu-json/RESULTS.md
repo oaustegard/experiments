@@ -9,9 +9,7 @@ JavaScript is faster in two cases:
 - **Smaller documents.** A GPU call takes at least 2.8 ms on the T4. `JSON.parse` is faster up to about 512 KB, and the regular expression up to about 2 MB. <!-- @evidence[[results/t4-summary.json#ms.16kb.gpuTape]] -->
 - **All the data as JavaScript objects.** Building what `JSON.parse` returns by way of the GPU takes 1.2 to 4.7 times as long, at 1 MB and more. <!-- @evidence[[results/t4-summary.json#ms.citm_catalog.objects_slowdown]] --> <!-- @evidence[[results/t4-summary.json#ms.2mb.objects_slowdown]] -->
 
-On 16,453 test documents the GPU parser gave the same results as a plain JavaScript version of it.
-
-The T4 was in a Colab VM, where times varied up to 2.4 times between runs. No laptop or phone has been measured. The [live page](https://experiments.austegard.com/gpu-json/web/) times the same comparison on the device that opens it.
+On an iPhone 16 Pro the GPU beat `JSON.parse` only from 16 MB, by 1.3 to 1.6 times, and the regular expression was fastest at every size (finding 8). The [live page](https://experiments.austegard.com/gpu-json/web/) times the same comparison on the device that opens it.
 
 ## Findings
 
@@ -43,10 +41,11 @@ The T4 was in a Colab VM, where times varied up to 2.4 times between runs. No la
 5. Timings were unsteady (`results/t4-summary.json`). GPU times varied up to 2.4 times between runs, on `twitter.json`, and processor times up to 2.3 times. A single measurement of the shaders alone is less reliable still: on `citm_catalog.json` it gave 36 ms in the first run and 2.9 ms in the third, while the whole job took 27 and 26 ms. The 2 MB listing took longer than the 4 MB one in all three runs. Most of the difference is in the shader that writes the index (9 ms against 1.8 ms), and the cause is not known.
 6. Writing the index to memory is the slowest shader, 31 ms of 58 ms at 64 MB, so it is the first one to improve (`results/t4-summary.json`). <!-- @evidence[[results/t4-summary.json#ms.64mb.emit]] --> <!-- @evidence[[results/t4-summary.json#ms.64mb.shaders]] -->
 7. The 16,453 checked documents are 5,813 valid ones and 10,640 invalid ones (`results/t4-check.json`). <!-- @evidence[[results/t4-check.json#valid]] --> <!-- @evidence[[results/t4-check.json#invalid]] --> They include the 318 files of the public JSONTestSuite, random documents and broken copies of them, every sequence of up to 4 tokens, and every array and object of up to 3 members. The JavaScript version was compared with `JSON.parse` on 120,165 more documents and agreed on all of them (`results/checks-cpu.txt`).
+8. On an iPhone 16 Pro, one run of the live page gave correct results at all six sizes (`results/iphone-16-pro.json`). Collecting `price` from 16 MB took 27 ms on the GPU, 34 ms with `JSON.parse` and 12 ms with the regular expression; from 64 MB, 88, 142 and 50 ms. At 4 MB `JSON.parse` was faster, 7 ms against 11 ms. The shaders took about 35 ms of the 113 ms needed to index 64 MB. The browser's clock there has steps of 1 ms.
 
 ## Method
 
-**Use.** `web/gpujson.js` and `web/shaders.js` are the parser. It needs a browser with WebGPU and has been run only in Chrome 161.
+**Use.** `web/gpujson.js` and `web/shaders.js` are the parser. It needs a browser with WebGPU and has been run in Chrome 161 and on an iPhone (iOS 27.2).
 
 ```js
 import { GpuJson, deviceDescriptor } from "./web/gpujson.js";
