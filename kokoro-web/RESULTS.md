@@ -5,7 +5,7 @@ every word gets a start and end time, which drive captions and cues. This experi
 onnxruntime-web and asks how small and light it can be made while every word keeps the time the PyTorch model gives
 it and the voice sounds the same. The page speaks ten fixed lines, whose phonemes were worked out ahead of time in
 Python by misaki, Kokoro's own phonemizer, and any text you type, in Muninn's voice, through a JavaScript port of
-misaki's dictionary path (Finding 8). The page is [live](https://austegard.com/experiments/kokoro-web/web/).
+misaki's dictionary path (Finding 11). The page is [live](https://experiments.austegard.com/kokoro-web/web/).
 Kokoro's weights and voices are Apache-2.0, kokoro-onnx's export is MIT, and misaki is Apache-2.0.
 
 ## Answer
@@ -17,9 +17,11 @@ In headless Chromium all 337 word times matched PyTorch exactly. <!-- @evidence[
 Every frequency band was within 0.05 dB of PyTorch, and the pitch error (4.1 cents median, 17.1 at the 90th
 percentile) was near that between two PyTorch runs (3.8 and 14.2). On 4 wasm threads on this container's 4 vCPUs
 it spoke 125 s of narration in 93.0 s, <!-- @evidence[[results/headline.json#browser_synth_s]] --> about 3× slower than
-native onnxruntime on the same CPUs (29 s); on one thread it took 261 s. A small service worker gives GitHub Pages the
-cross-origin isolation those threads need. After loading, the page held about 500 MB (with garbage collected; an
-empty page is 86 MB), and speaking the longest lines took it to about 800 MB.
+native onnxruntime on the same CPUs (29 s); on one thread it took 261 s. Those threads need cross-origin isolation,
+which re-enables `SharedArrayBuffer`; a Cloudflare Pages `_headers` rule now gives it on first load, replacing a
+service-worker reload. <!-- @evidence[[results/isolation_audit.json#kokoro_web.threads_live]] --> After loading, the
+page held about 500 MB (with garbage collected; an empty page is 86 MB), and speaking the longest lines took it to
+about 800 MB.
 
 What would change this: speed on real hardware (a laptop CPU, WebGPU on a real GPU), which nothing here measured,
 and a listening test, since every audio comparison is a measurement.
@@ -44,19 +46,44 @@ and a listening test, since every audio comparison is a measurement.
    garbage collection) was 615 MB with the page holding the bytes and 498 MB without. <!-- @evidence[[results/headline.json#mem_release_mb]] -->
    Speaking adds about 310 MB for the longest lines. onnxruntime's arena and memory-pattern options made no
    difference. (memory round)
-5. **Threads matter 2.8×.** The same model on one wasm thread took 260.8 s for 125 s of speech, against 93.0 s on
-   four. <!-- @evidence[[results/headline.json#browser_1thread_synth_s]] --> GitHub Pages sends no isolation headers,
-   so `web/coi.js` registers a service worker that adds them and reloads the page once. Served with no headers,
-   the page came up isolated and used four threads. Where isolation fails, it falls back to one thread. A machine
-   with fewer cores uses as many as it has. (service-worker round)
-6. **onnxruntime turns fp16 weights back into fp32 at load but keeps int8 ones packed.** fp16 and fp32 files used
+5. **Threads matter 2.8×.** On one wasm thread the `mixed` file took 260.8 s for 125 s of speech, against 92.6 s on
+   four. <!-- @evidence[[results/headline.json#browser_1thread_synth_s]] --> (The shipped `mixed+te+n` file was
+   measured on four threads only, at 93.0 s.) Where isolation fails the page falls back to one thread, and a machine
+   with fewer cores uses as many as it has. (browser round)
+6. **A response header replaces the service worker and its reload.** This page is served from Cloudflare Pages, which
+   sends headers, so `"isolate": true` in `pages.json` writes a COOP/COEP rule into `_headers`. The live page is
+   isolated on its first load and runs 4 threads, with no service worker controlling it and nothing blocked.
+   <!-- @evidence[[results/isolation_audit.json#kokoro_web.threads_live]] --> `web/coi.js` is still shipped and still
+   loaded, as the fallback for a host that cannot send headers; it now finds `crossOriginIsolated` already true and
+   returns without registering anything. It does not unregister a worker an earlier visit installed, so a returning
+   visitor stays on that worker until they clear it, and the figures here are for a fresh profile.
+   (isolation-audit round)
+7. **Two `_headers` rules matching one response send COOP and COEP twice, and a duplicated pair turns isolation
+   off silently.** On Cloudflare Pages `/<dir>/*` already matches the directory index, so adding `/<dir>/` as well
+   made each header arrive twice. A browser reads the pair as the one value `require-corp, require-corp`, which is
+   not a valid token: served once, `crossOriginIsolated` was true; served twice, false, with no console error and
+   no change to the page.
+   <!-- @evidence[[results/isolation_audit.json#duplicate_header_trap.headers_sent_twice_isolated]] -->
+   The page kept working only because `coi.js` was still there to take over. (isolation-audit round)
+8. **Of the twelve WebAssembly pages across austegard.com and this repo, only two ask for threads, and both
+   already had isolation; on two more, isolating them would be a regression.**
+   <!-- @evidence[[results/isolation_audit.json#pages_wanting_threads]] --> Seven pages (eight modules) ship a build
+   with an unshared memory and no `pthread` symbol, so there are no threads to enable at all: Ghostscript,
+   WordCraft's 26.7 MB Rust module, php-in-cobol and the four wasm-viewmodel-preact pages.
+   <!-- @evidence[[results/isolation_audit.json#single_threaded_build_pages]] --> tiny-voca-voices pins
+   onnxruntime-web 1.18 because 1.19+ ships only the threaded build, whose 4 GB shared-memory reservation failed on
+   an iPhone, and 1.18 picks its non-threaded build only when the page asks for one thread *and* is not isolated —
+   so isolating that page puts the reservation back in play. Anything to Text picks ffmpeg's single-thread core to
+   avoid needing isolation at all. Upscaler is the twelfth and the one open question, measured in the
+   isolation-audit round. (isolation-audit round)
+9. **onnxruntime turns fp16 weights back into fp32 at load but keeps int8 ones packed.** fp16 and fp32 files used
    the same memory (1,328 and 1,299 MB after load) and the same time; the int8 files used 750–800 MB. So int8 saves
    memory as well as download, and fp16 saves only download. (browser round)
-7. **Brotli beats gzip by 3%, and Cloudflare R2 serves it pre-compressed.** 88.1 MB against 90.9 MB at gzip -9. The
+10. **Brotli beats gzip by 3%, and Cloudflare R2 serves it pre-compressed.** 88.1 MB against 90.9 MB at gzip -9. The
    file is over GitHub's 100 MB limit, so it lives in a public R2 bucket. Uploaded with `Content-Encoding: br`, it is
    served with that header and with CORS for austegard.com, and the decoded bytes hash the same as the file. Another
    site would host its own copy (`build.py` makes it). (hosting)
-8. **misaki's dictionary path ports to JavaScript closely enough to type into.** `web/g2p.js` replaces spaCy with a
+11. **misaki's dictionary path ports to JavaScript closely enough to type into.** `web/g2p.js` replaces spaCy with a
    small tokenizer and neighbour rules for part of speech, and has no espeak. Against misaki itself (British, espeak
    off) it gave the same phonemes for 99.4% of the narration's words <!-- @evidence[[results/headline.json#g2p_narration_word_rate]] -->
    and 98.2% of 2,610 words of this repo's prose. <!-- @evidence[[results/headline.json#g2p_prose_word_rate]] --> The rest are
@@ -218,3 +245,72 @@ return while nothing reaches the speaker. The page now marks its context stale w
 running state), and the next tap closes it and makes a new one; each play keeps the context it started in.
 `revisit_check.mjs` plays line 5, fakes hide-and-return, plays line 10: the first context was closed, a second was
 made, and line 10's sound started in it while it was running.
+
+### Cross-origin isolation audit (2026-12-28)
+
+Asked across both sites: which pages need `SharedArrayBuffer` or wasm threads, which actually get them, and fix the
+gaps. Twelve WebAssembly pages: seven on experiments.austegard.com (Cloudflare Pages, which sends response
+headers) and five on austegard.com (GitHub Pages, which cannot: github/community #13309, open since 2021). For each, what the
+runtime asks for was read from the source and from the module's own memory section — an unshared memory and no
+`pthread` symbol mean the build has no threads to enable — and isolation was then read in headless Chromium on the
+live page rather than inferred from its script tags.
+
+The two pages that ask for threads both had isolation, and no page that lacks it asks for it. What was wrong was
+the mechanism on one of them.
+
+| Page | Host | Runtime | Threads | Isolated | Action |
+|---|---|---|---|---|---|
+| `/kokoro-web/web/` | CF | onnxruntime-web wasm, `numThreads = isolated ? min(cores,4) : 1` | asks for 4 | yes, 4 threads | **changed**: was `coi.js` + reload, now a `_headers` rule |
+| `/ai-tools/kokoro-voice/` | GH | onnxruntime-web 1.31.1 wasm, same gate | asks for 4 | yes | none: its own `sw.js` is the only route on this host |
+| `/web-utilities/upscaler.html` | GH | ORT 1.30, WebGPU first, wasm fallback, `numThreads` unset | would take 2 | no | none: open question, measured below |
+| `/web-utilities/pdf-compressor.html` | GH | Ghostscript `@jspawn/ghostscript-wasm@0.0.2` | build has none | no | none possible |
+| `/web-utilities/wordcraft/` | GH | Rust `wasm-bindgen`, 26.7 MB from jsDelivr | build has none | no | none possible |
+| `/php-in-cobol/web/` | CF | Emscripten, memory 2048→32768 × 64 KiB, unshared | build has none | no | none possible |
+| `/wasm-viewmodel-preact/web/` and its `seats/`, `crossfilter/`, `kanban/` pages | CF | hand-built wasm, 17 × 64 KiB, unshared | build has none | no | none possible |
+| `/web-utilities/anything-to-text.html` | GH | transformers.js on WebGPU, ffmpeg 0.12.10 single-thread core | declined | no | none wanted: the core is picked to avoid needing isolation |
+| `/tiny-voca-voices/web/` | CF | onnxruntime-web 1.18 non-threaded build, `threads = 1` | declined | no | none wanted: isolating it risks an iPhone OOM |
+
+"Build has none" and "declined" are different answers. The four rows marked "build has none" are seven pages that
+cannot be threaded whatever the headers say; the last two rows could be and are not, on purpose, and isolating them
+would be a regression (Finding 8).
+
+**`coi.js` was solving a problem this page does not have.** Its comment read "a host that cannot send headers (GitHub
+Pages)", but `/kokoro-web/web/` is served from Cloudflare Pages, which does send headers. Before this round no server
+on either site was sending COOP or COEP for any page: both isolated pages got it entirely from a service worker in
+the browser. Measured on kokoro-voice, which keeps its worker because GitHub Pages leaves it no choice, the reload
+costs 887 ms to isolated against 611 ms with the worker off (`?nosw`), and two main-frame navigations against one.
+`pages.json` now takes `"isolate": true` and `_lib/pages_site.py` writes a `_headers` rule for that path. On the live
+page after the deploy: `crossOriginIsolated` true, `SharedArrayBuffer` present, `wasm · 4 threads`, no service worker
+controlling the page, no blocked subresource, one navigation, 532 ms to isolated. Those figures are for a fresh
+profile; `coi.js` does not unregister a worker an earlier visit installed, so anyone who used the page before the
+deploy keeps that worker until they clear it, and stays isolated through it.
+
+**The first version of that rule sent every header twice and turned isolation off.** Emitting both `/<dir>/` and
+`/<dir>/*` made Cloudflare match the directory index twice. A browser reads the duplicate pair as the single value
+`require-corp, require-corp`, which is not a valid token, so isolation goes off — with no console error, and with
+`curl` showing the headers present. Served once `crossOriginIsolated` was true; twice, false. The page went on
+working only because `coi.js` was still there to take over. `/<dir>/*` alone matches the index, so the generator
+emits one rule, and the check is to count the headers on the deployed response rather than look for them.
+
+Isolation is opt-in per path for a second reason: `require-corp` blocks any cross-origin subresource that arrives
+without CORS or CORP (per the COEP spec; not measured here), so a site-wide `/*` rule would break the pages that load
+a CDN script plainly — `anything-to-text.html` above all, which pulls from esm.sh, jsDelivr and four experiment
+directories.
+
+**Upscaler was measured and left alone.** It never sets `numThreads`, but ORT 1.30 would take threads if offered.
+Served locally with and without COOP/COEP, its wasm fallback settled on 1 thread against 2 — 2 of this container's 4
+cores, which caps the gain — and a 128 px tile took 1,509 ms against 771 ms, 1.96×. Against that: it is on GitHub
+Pages, so a service worker is the only way to isolate it, and the page's primary path is WebGPU, which gains nothing
+from wasm threads, so every visitor would pay the reload for a fallback only browsers without WebGPU reach. A worker
+registered from `/web-utilities/upscaler.html` would also default to scope `/web-utilities/` and isolate every
+sibling page there, `anything-to-text.html` included; narrowing the scope at registration needs no header and would
+fix that, but it has to be paired with a WebGPU probe before the app starts, so the reload lands before the user has
+picked a file. That is more machinery than this round can justify on its own, and how often WebGPU is absent for
+these visitors was not measured.
+
+Noticed while rewriting the Answer and not resolved: its pitch pair (4.1 cents median, 17.1 p90) and its "within
+0.05 dB" band figure match no round here. Finding 1 and Build round 2 both give 4.0 / 16.5 for the shipped file, and
+the band figures in the rounds are 0.04 (build round 1), 0.02 (Finding 3) and 0.01 (browser round). This round did not
+measure pitch or bands and did not change those numbers; they need checking against the artefacts.
+
+Measurements in `results/isolation_audit.json`; raw browser probes in `results/isolation_probe_*.json`.

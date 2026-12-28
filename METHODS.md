@@ -887,12 +887,40 @@ one survives, work out the shortest input that exposes it and why the run did no
   for any pitch change. (`kokoro-web` Finding 1)
 - **onnxruntime folds fp16 + `Cast` weights back to fp32 at load but keeps `DequantizeLinear` int8 weights packed.**
   An fp16 Kokoro file used as much memory as fp32 (1.33 vs 1.30 GB in the browser); int8 files used 750–800 MB, at the
-  same speed. fp16 saves download only. (`kokoro-web` Finding 6)
+  same speed. fp16 saves download only. (`kokoro-web` Finding 9)
 - **Drop the page's copy of the model bytes after `InferenceSession.create`.** onnxruntime-web copies them into wasm
   memory; keeping the JS buffer cost 117 MB resident on a 102 MB model. wasm memory never shrinks, so the load-time
   high-water mark stays resident. (`kokoro-web` Finding 4)
-- **wasm threads on GitHub Pages: a service worker that adds COOP/COEP (`kokoro-web/web/coi.js`).** Without isolation
-  onnxruntime-web runs one thread, 2.8× slower for Kokoro. Every cross-origin fetch must use CORS under `require-corp`.
+- **wasm threads need cross-origin isolation; ask the host for headers before reaching for a service worker.**
+  Without isolation onnxruntime-web runs one thread, 2.8× slower for Kokoro. Cloudflare Pages sends headers, so a
+  page on experiments.austegard.com gets isolated with a `_headers` rule and no reload (`"isolate": true` in
+  `pages.json`, written by `_lib/pages_site.py`). GitHub Pages cannot send headers (github/community #13309, open
+  since 2021), so a page on austegard.com needs a service worker that re-serves every response with COOP/COEP
+  (`kokoro-web/web/coi.js`, `oaustegard.github.io ai-tools/kokoro-voice/sw.js`), which costs the first visit one
+  reload: 887 ms to isolated against 611 ms with the worker off, two main-frame navigations against one. Either way
+  every cross-origin fetch must use CORS under `require-corp`. (`kokoro-web` Findings 5 and 6)
+- **Two `_headers` rules matching one response send the header twice, and a duplicated COOP/COEP pair silently
+  turns isolation off.** On Cloudflare Pages `/<dir>/*` already matches the directory index, so adding `/<dir>/` as
+  well sends each header twice; a browser reads the pair as the single value `require-corp, require-corp`, which is
+  not a valid token, so `crossOriginIsolated` goes false with no console error and `curl` still showing the header
+  present. Measured both ways. Verify a deployed response by *counting* the headers (`curl -D - | grep -c`), since
+  grepping for one finds the broken case too. (`kokoro-web` Finding 7)
+- **Scope isolation to the paths that need it, never site-wide.** Per the COEP spec `require-corp` blocks any
+  cross-origin subresource that arrives without CORS or CORP, so a `/*` rule would break every page that loads a CDN
+  script plainly (not measured here; the audit avoided the case rather than testing it). The same hazard applies to a
+  service worker, whose default scope is its own directory: one registered for a page in a shared directory isolates
+  every sibling page in it, so register it with a narrower scope, which needs no header (widening is what needs
+  `Service-Worker-Allowed`). (`kokoro-web` Finding 8)
+- **Before adding isolation to a page, check whether its wasm build has threads at all: parse the module's memory
+  section.** A `shared: false` memory (limits flag bit 1 clear) and no `pthread` symbol mean there is nothing to
+  enable, and a service worker would cost every visitor a reload for no gain. Seven of the twelve wasm pages across
+  austegard.com and this repo are such builds, eight modules in all (Ghostscript, WordCraft's Rust module,
+  php-in-cobol, the four wasm-viewmodel-preact pages). (`kokoro-web` Finding 8)
+- **Isolating a page can change which wasm build onnxruntime-web picks, which is a regression on a phone.** 1.19+
+  ships only the threaded build, whose 4 GB shared-memory reservation fails on an iPhone with
+  `RangeError: Out of memory`; 1.18 still has a non-threaded build but picks it only when the page asks for one
+  thread *and* is not cross-origin isolated. So a page pinned to 1.18 for that reason (`tiny-voca-voices`) must not
+  be isolated: isolation is not a no-op there. (`kokoro-web` Finding 8)
 - **The public R2 bucket serves pre-compressed files: upload with `Content-Encoding: br`.** It answers with that
   header and CORS for austegard.com, and browsers decode it (`kokoro-web/upload_r2.py`). Files over GitHub's 100 MB
   limit can live there.

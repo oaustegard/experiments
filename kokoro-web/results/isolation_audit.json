@@ -1,0 +1,129 @@
+{
+  "_doc": "Cross-origin isolation audit of every WebAssembly page on austegard.com and in this repo (2026-12-28). Isolation read in headless Chromium on the live pages; thread counts read from the runtime, not inferred from script tags; wasm memory flags parsed from the module's own memory section (shared=false means the build cannot use threads at all).",
+  "pages_audited": 12,
+  "pages_wanting_threads": 2,
+  "pages_isolated": 2,
+  "pages_changed": 1,
+  "kokoro_web": {
+    "isolated_live": true,
+    "shared_array_buffer": "function",
+    "threads_live": 4,
+    "service_worker_controlling": false,
+    "blocked_subresources": 0,
+    "main_frame_navigations_after": 1,
+    "main_frame_navigations_before": 2,
+    "load_to_isolated_ms_after": 532,
+    "isolation_source_after": "cloudflare-pages-_headers"
+  },
+  "kokoro_voice": {
+    "isolated_live": true,
+    "shared_array_buffer": "function",
+    "service_worker_controlling": true,
+    "isolation_source": "own sw.js",
+    "load_to_isolated_ms_worker_on": 887,
+    "load_to_isolated_ms_worker_off": 611,
+    "reload_cost_ms": 276,
+    "main_frame_navigations": 2
+  },
+  "duplicate_header_trap": {
+    "headers_sent_once_isolated": true,
+    "headers_sent_twice_isolated": false
+  },
+  "upscaler_wasm_fallback": {
+    "numThreads_not_isolated": 1,
+    "numThreads_isolated": 2,
+    "infer_128px_ms_not_isolated": [
+      1765,
+      1531,
+      1509
+    ],
+    "infer_128px_ms_isolated": [
+      1080,
+      771,
+      771
+    ],
+    "steady_infer_ms_not_isolated": 1509,
+    "steady_infer_ms_isolated": 771,
+    "speedup": 1.96,
+    "session_create_ms_not_isolated": 1738,
+    "session_create_ms_isolated": 1313,
+    "hardware_concurrency": 4,
+    "changed": false,
+    "why_not_changed": "WebGPU is the page's primary path and never benefits; the worker's scope would be /web-utilities/, which would isolate every sibling page there, anything-to-text.html included"
+  },
+  "single_threaded_builds": {
+    "_doc": "shared=false in the module's memory section: the build has no threads to enable. Eight modules across seven pages \u2014 wasm-viewmodel-preact/web ships both vm.wasm and vm-simd.wasm.",
+    "php-in-cobol/web/phpcob.wasm": {
+      "shared": false,
+      "min_pages": 2048,
+      "max_pages": 32768,
+      "pthread_strings": 0
+    },
+    "wasm-viewmodel-preact/web/vm.wasm": {
+      "shared": false,
+      "min_pages": 17
+    },
+    "wasm-viewmodel-preact/web/vm-simd.wasm": {
+      "shared": false,
+      "min_pages": 17
+    },
+    "wasm-viewmodel-preact/seats/web/vm.wasm": {
+      "shared": false,
+      "min_pages": 17
+    },
+    "wasm-viewmodel-preact/crossfilter/web/vm.wasm": {
+      "shared": false,
+      "min_pages": 17
+    },
+    "wasm-viewmodel-preact/kanban/web/vm.wasm": {
+      "shared": false,
+      "min_pages": 17
+    },
+    "wordcraft (jsDelivr, 26.7 MB)": {
+      "shared": false,
+      "min_pages": 173,
+      "imported_memory": 0
+    },
+    "ghostscript-wasm@0.0.2/gs.wasm": {
+      "shared": false,
+      "min_pages": 1024,
+      "max_pages": 32768,
+      "pthread_strings": 0
+    }
+  },
+  "deliberately_single_threaded": {
+    "tiny-voca-voices": "onnxruntime-web 1.18 non-threaded build on purpose: 1.19+ ships only the threaded build, which reserves 4 GB of shared memory up front and failed on an iPhone with RangeError: Out of memory. TinyVoca.load() passes no threads, so numThreads is 1.",
+    "anything-to-text": "ffmpeg 0.12.10 single-thread core chosen so no SharedArrayBuffer is needed; models run on WebGPU where present."
+  },
+  "no_server_sends_isolation_headers_before": [
+    "austegard.com/ai-tools/kokoro-voice/",
+    "austegard.com/web-utilities/upscaler.html",
+    "austegard.com/web-utilities/pdf-compressor.html",
+    "austegard.com/web-utilities/anything-to-text.html",
+    "austegard.com/web-utilities/wordcraft/",
+    "experiments.austegard.com/kokoro-web/web/",
+    "experiments.austegard.com/tiny-voca-voices/web/",
+    "experiments.austegard.com/php-in-cobol/web/"
+  ],
+  "not_isolated_and_not_wanting_it": [
+    "austegard.com/web-utilities/wordcraft/",
+    "austegard.com/web-utilities/pdf-compressor.html",
+    "austegard.com/web-utilities/anything-to-text.html",
+    "austegard.com/web-utilities/upscaler.html",
+    "experiments.austegard.com/tiny-voca-voices/web/",
+    "experiments.austegard.com/php-in-cobol/web/",
+    "experiments.austegard.com/wasm-viewmodel-preact/web/",
+    "experiments.austegard.com/wasm-viewmodel-preact/seats/web/",
+    "experiments.austegard.com/wasm-viewmodel-preact/crossfilter/web/",
+    "experiments.austegard.com/wasm-viewmodel-preact/kanban/web/"
+  ],
+  "single_threaded_build_pages": 7,
+  "single_threaded_build_modules": 8,
+  "buckets": {
+    "ask_for_threads_and_isolated": 2,
+    "unshared_build_pages": 7,
+    "single_threaded_on_purpose": 2,
+    "open_question": 1,
+    "total": 12
+  }
+}
