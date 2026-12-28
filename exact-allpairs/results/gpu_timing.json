@@ -1,0 +1,85 @@
+{
+ "job": "allpairs-1",
+ "device": "Mac",
+ "adapter": "apple metal-3",
+ "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+ "page_version": 12,
+ "job_total_ms": 9226.3,
+ "note": "job_total_ms includes fetching 170 MB of vectors from R2; the per-run ms below are GPU dispatch + readback only",
+ "d": 768,
+ "k": 10,
+ "limits": {
+  "maxStorageBufferBindingSize": 4294967292,
+  "maxComputeWorkgroupStorageSize": 32768
+ },
+ "wg": 128,
+ "shared_bytes": 24576,
+ "runs": [
+  {
+   "n": 8192,
+   "ms": 67.9,
+   "seconds": 0.068,
+   "gmac_per_s": 759.1,
+   "pairs": 33550336,
+   "windows": 1,
+   "win_rows": 8192
+  },
+  {
+   "n": 16384,
+   "ms": 226.4,
+   "seconds": 0.226,
+   "gmac_per_s": 910.6,
+   "pairs": 134209536,
+   "windows": 1,
+   "win_rows": 16384
+  },
+  {
+   "n": 32768,
+   "ms": 869.8,
+   "seconds": 0.87,
+   "gmac_per_s": 948.1,
+   "pairs": 536854528,
+   "windows": 1,
+   "win_rows": 32768
+  },
+  {
+   "n": 55314,
+   "ms": 2421.1,
+   "seconds": 2.421,
+   "gmac_per_s": 970.6,
+   "pairs": 1529791641,
+   "windows": 1,
+   "win_rows": 55314
+  }
+ ],
+ "full_corpus": {
+  "n": 55314,
+  "seconds": 2.421,
+  "gmac_per_s": 970.6,
+  "pairs": 1529791641,
+  "windows": 1,
+  "agreement_with_numpy": 0.9990219474274172,
+  "row0_neighbours": [
+   3,
+   39342,
+   14137,
+   1014,
+   38391,
+   14115,
+   5571,
+   24155,
+   27544,
+   14178
+  ]
+ },
+ "cpu_comparison": {
+  "cpu_seconds_55314": 36.654976671999975,
+  "cpu_gmac_per_s_55314": 64.10595927409138,
+  "gpu_seconds_55314": 2.421,
+  "speedup_vs_cpu": 15.14,
+  "cpu_seconds_50000": 26.753394343999844,
+  "estimate_seconds_50000": 20,
+  "estimate_over_measured": 10.11
+ },
+ "job_total_seconds": 9.226
+}

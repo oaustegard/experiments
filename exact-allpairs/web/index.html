@@ -30,8 +30,9 @@ fetch("build.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).the
     Comparing all of them to all of them is 1,529,791,641 pairs and 2.3&nbsp;trillion
     multiply&#8209;adds. Your graphics card will do it in this tab, and the answer is
     <em>exact</em> — no index, no approximation, nothing skipped.</p>
-    <p class="lede">It turns out not to need a graphics card: four ordinary CPU cores do
-    the same work in 37&nbsp;seconds. What the exact answer is good for is marking the
+    <p class="lede">A Mac does it in 2.4&nbsp;seconds. Four ordinary CPU cores do the same
+    work in 37, so the graphics card is worth about 15&times; here and not the thousandfold
+    the arithmetic invites you to assume. What the exact answer is good for is marking the
     approximations. Run it, then see what the 2-bit compressed index behind the
     <a href="../../embeddinggemma2-webgpu-tail/web/search.html">search pages on this
     site</a> gets wrong when there is something to check it against.</p>
@@ -56,6 +57,10 @@ fetch("build.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).the
     <div id="log" class="log"></div>
     <div id="stats" class="tiles" hidden></div>
     <div id="verify" class="verify" hidden></div>
+    <p class="note">Measured elsewhere, for comparison: all 55,314 posts take
+    <b>2.42&nbsp;s</b> at 971 G&nbsp;mult&#8209;adds/s in Chrome on an M&#8209;series Mac, and
+    <b>36.7&nbsp;s</b> on four container CPU cores with numpy. Downloading the 170&nbsp;MB of
+    vectors takes longer than either.</p>
   </section>
 
   <section class="panel">
