@@ -14,17 +14,17 @@ The model is 95% of what the page downloads, so it is the only part worth shrink
 vocoder, Kokoro's acoustic text encoder and its energy predictor as int8, and the rest at fp16, is 102 MB unpacked.
 Brotli-encoded it is 88.1 MB, against 325 MB for the fp32 export. <!-- @evidence[[results/headline.json#model_br_mb]] -->
 In headless Chromium all 337 word times matched PyTorch exactly. <!-- @evidence[[results/headline.json#words_exact]] -->
-Every frequency band was within 0.05 dB of PyTorch, and the pitch error (4.1 cents median, 17.1 at the 90th
-percentile) was near that between two PyTorch runs (3.8 and 14.2). On 4 wasm threads on this container's 4 vCPUs
+Every frequency band was within 0.05 dB of PyTorch, <!-- @evidence[[results/tilt.json#/wasm4-mixed+te+n vs torch312/3-6k_db]] -->
+and the pitch error (4.1 cents median, <!-- @evidence[[results/pitch.json#/wasm4-mixed+te+n/median_cents]] -->
+17.1 at the 90th percentile) <!-- @evidence[[results/pitch.json#/wasm4-mixed+te+n/p90_cents]] -->
+was near the 3.8 and 14.2 between two PyTorch runs. On 4 wasm threads on this container's 4 vCPUs
 it spoke 125 s of narration in 93.0 s, <!-- @evidence[[results/headline.json#browser_synth_s]] --> about 3× slower than
-native onnxruntime on the same CPUs (29 s); on one thread it took 261 s. Those threads need cross-origin isolation,
+native onnxruntime on the same CPUs (29 s). Those threads need cross-origin isolation,
 which re-enables `SharedArrayBuffer`; a Cloudflare Pages `_headers` rule now gives it on first load, replacing a
 service-worker reload. <!-- @evidence[[results/isolation_audit.json#kokoro_web.threads_live]] --> After loading, the
-page held about 500 MB (with garbage collected; an empty page is 86 MB), and speaking the longest lines took it to
-about 800 MB.
+page held about 500 MB, and about 800 MB on the longest lines.
 
-What would change this: speed on real hardware (a laptop CPU, WebGPU on a real GPU), which nothing here measured,
-and a listening test, since every audio comparison is a measurement.
+What would change this: speed on real hardware, which nothing here measured, and a listening test.
 
 ## Findings
 
@@ -308,9 +308,10 @@ fix that, but it has to be paired with a WebGPU probe before the app starts, so 
 picked a file. That is more machinery than this round can justify on its own, and how often WebGPU is absent for
 these visitors was not measured.
 
-Noticed while rewriting the Answer and not resolved: its pitch pair (4.1 cents median, 17.1 p90) and its "within
-0.05 dB" band figure match no round here. Finding 1 and Build round 2 both give 4.0 / 16.5 for the shipped file, and
-the band figures in the rounds are 0.04 (build round 1), 0.02 (Finding 3) and 0.01 (browser round). This round did not
-measure pitch or bands and did not change those numbers; they need checking against the artefacts.
+The Answer's pitch pair and band figure were queried in this round and then checked against the artefacts: both are
+the shipped file measured in the browser on 4 wasm threads, the arm the Answer describes (`pitch.json`,
+`wasm4-mixed+te+n`: 4.1 and 17.1 cents; `tilt.json`, worst band 0.05 dB at 3-6 kHz). Finding 1's 16.5 cents is the
+same file on the other arm, `web-mixed+te+n`. The numbers were right and carried no evidence reference, which is why
+they read as unsourced; they have one now.
 
 Measurements in `results/isolation_audit.json`; raw browser probes in `results/isolation_probe_*.json`.
