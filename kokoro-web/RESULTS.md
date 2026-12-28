@@ -10,21 +10,20 @@ Kokoro's weights and voices are Apache-2.0, kokoro-onnx's export is MIT, and mis
 
 ## Answer
 
-The model is 95% of what the page downloads, so it is the only part worth shrinking now. A file that stores the
+The model is 95% of what the page downloads, so it is the only part worth shrinking. A file storing the
 vocoder, Kokoro's acoustic text encoder and its energy predictor as int8, and the rest at fp16, is 102 MB unpacked.
 Brotli-encoded it is 88.1 MB, against 325 MB for the fp32 export. <!-- @evidence[[results/headline.json#model_br_mb]] -->
 In headless Chromium all 337 word times matched PyTorch exactly. <!-- @evidence[[results/headline.json#words_exact]] -->
 Every frequency band was within 0.05 dB of PyTorch, <!-- @evidence[[results/tilt.json#/wasm4-mixed+te+n vs torch312/3-6k_db]] -->
-and the pitch error (4.1 cents median, <!-- @evidence[[results/pitch.json#/wasm4-mixed+te+n/median_cents]] -->
-17.1 at the 90th percentile) <!-- @evidence[[results/pitch.json#/wasm4-mixed+te+n/p90_cents]] -->
-was near the 3.8 and 14.2 between two PyTorch runs. On 4 wasm threads on this container's 4 vCPUs
-it spoke 125 s of narration in 93.0 s, <!-- @evidence[[results/headline.json#browser_synth_s]] --> about 3× slower than
-native onnxruntime on the same CPUs (29 s). Those threads need cross-origin isolation,
-which re-enables `SharedArrayBuffer`; a Cloudflare Pages `_headers` rule now gives it on first load, replacing a
-service-worker reload. <!-- @evidence[[results/isolation_audit.json#kokoro_web.threads_live]] --> After loading, the
-page held about 500 MB, and about 800 MB on the longest lines.
+and the pitch error (4.1 cents median, 17.1 at the 90th percentile) <!-- @evidence[[results/pitch.json#/wasm4-mixed+te+n/p90_cents]] -->
+was near the 3.8 and 14.2 cents between two PyTorch runs; both figures are that file read on 4 wasm threads.
+On this container's 4 vCPUs it spoke 125 s of narration in 93.0 s, <!-- @evidence[[results/headline.json#browser_synth_s]] --> about 3× slower than
+native onnxruntime (29 s). Those threads need cross-origin isolation,
+which re-enables `SharedArrayBuffer`; a Cloudflare Pages `_headers` rule gives it on first load. <!-- @evidence[[results/isolation_audit.json#kokoro_web.threads_live]] --> After loading, the
+page held about 500 MB against an empty page's 86 MB, and 800 MB on the longest lines.
 
-What would change this: speed on real hardware, which nothing here measured, and a listening test.
+What would change this: speed on real hardware, which nothing here measured, and a listening test, since every
+audio claim here is a measurement and nobody has listened.
 
 ## Findings
 
