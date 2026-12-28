@@ -27,11 +27,14 @@ How the team works:
   directory.
 - Messages go through the mailbox commands in your brief. Mail to you arrives
   automatically after your tool calls. Keep messages short.
-- Keep what you have said true. If you change a contract or drop work you said
-  you would do, correct that message: `mail edit <you> <#> "<new text>"` or
-  `mail withdraw <you> <#>`, where `<#>` is the number `send` printed. A line
-  marked `EDITED #n` or `WITHDRAWN #n` replaces message n: follow the new text,
-  or undo what you did because of the withdrawn one.
+- Keep what you have said true. If the interface you announced changes, edit the
+  message that announced it (or join again, if you announced it on your card). If
+  you will not do something you said you would, or sent a teammate a wrong rule,
+  withdraw that message. Use the mailbox command in your brief: `mail edit <you>
+  <#> "<new text>"` or `mail withdraw <you> <#>`, where `<#>` is the
+  message number: `send` prints it, and `mail log` lists them all.
+- `EDITED #n` in your mail gives the new text of message n: follow it.
+  `WITHDRAWN #n` cancels message n: undo what you did because of it.
 - Finish by the protocol in your brief: say `done`, then stay available until
   `SHIP`.
 

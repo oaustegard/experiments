@@ -69,11 +69,12 @@ model other than Haiku 5.5.
    invoice still printed the catalog unit price. The holder's test blocked
    SHIP, the agents routed the fix to the right file, and the second ship
    attempt passed (Round 4, `runs/r4/mail-gate-1/mail-log.txt`).
-11. **An agent told that a rule was withdrawn removes it from its code.** All 8
-   agents did, with or without a charter line about it. Editing their own
-   messages is less reliable: when a teammate's rule changed the interface they
-   had announced, 3 of 4 agents with the line edited the announcement, and 1 of
-   4 without it (Round 6).
+11. **Agents act on a withdrawn rule, but correct their own messages less
+   reliably.** All 8 agents removed a rule from their code after its sender
+   withdrew it. When a rule changed the interface an agent had announced, 3 of 4
+   edited the announcement if their charter said to correct messages that stop
+   being true, and 1 of 4 did without that instruction. Four per arm is too few
+   to credit the instruction (Round 6).
 
 ## Method
 
@@ -82,11 +83,21 @@ with one card per agent, and a per-reader cursor. `hook.py` (`PostToolUse`)
 binds an agent to its name on its first `mail join|send|recv NAME` call, keyed
 by `agent_id`, or by `session_id` for a headless child. After that, every tool
 call returns the agent's unread mail and any new or changed teammate cards as
-`additionalContext`. A sender can `mail edit` or `mail withdraw` its own message
-(added 2026-12-28, after rounds 1 to 5). The log keeps every version, but a
-teammate who has not read the message yet gets only the current text, or nothing
-if it was withdrawn, and one who has read it gets a line naming the message that changed. `mail recv NAME --wait N` is the blocking receive. A
+`additionalContext`. `mail recv NAME --wait N` is the blocking receive. A
 per-team `<tree>/mail` wrapper pins each team to its own `.board`.
+
+A sender corrects its own message with `mail edit NAME SEQ TEXT` or takes it back
+with `mail withdraw NAME SEQ`. A teammate who has not read the message gets the
+current text, or nothing if it was withdrawn. One who has read it gets a line with
+the message's number and its new text, or a notice that it was withdrawn. Rounds 1
+to 5 ran without these two commands.
+
+**Gate.** `gate.py` holds back `SHIP`, the message that tells the team it is
+finished. An agent that holds a rule for a teammate's file sends it with `mail owe`,
+which attaches one test; the file's owner confirms with `mail ack`; `mail ship` sends SHIP only when every rule is
+sent, confirmed and passing its test. Withdrawing a rule cancels it here too,
+unless the coordinator registered that handoff with `mail seed`: then SHIP waits
+until the rule is sent again. Used in rounds 4 and 6.
 
 **Task.** Four agents (alice, bob, carol, dave) each own one file of an
 `orders` package: parser, inventory, pricing, and the report entry point. Each
@@ -94,7 +105,7 @@ sees only its own section of the spec, and no interfaces between modules are
 given. Round 1 is graded on 48 hidden end-to-end cases. Rounds 2 and 3 add four
 rules, each held by one agent but belonging in a teammate's file: `GIFT-` skus
 are free, 2 units of each sku stay in reserve, a status line, and
-case-insensitive order_id. Those rounds use 60 hidden cases. The grader matches
+case-insensitive order_id. Those rounds, and rounds 4 and 5, use 60 hidden cases. The grader matches
 each team's output against reference implementations with every subset of the
 four rules switched on, to name the rules a team implemented. No rules scores
 14/60.
@@ -112,7 +123,9 @@ All agents were Haiku 5.5. Rounds 1 and 2 ran as Agent-tool `general-purpose`
 subagents; the Agent tool runs at most 20 at once, so round 2 ran in waves.
 Round 3 ran as headless `claude -p --agents <file> --agent team-member`
 children with `--allowedTools` scoped to file and shell tools, because agent
-definitions only load when a session starts. A transcript audit found no agent
+definitions only load when a session starts. Rounds 4 and 5 ran headless too:
+round 4 is mail-team plus the gate, and round 5 is its two controls. Round 6 is a
+separate test of one agent against a scripted teammate. A transcript audit found no agent
 reading another agent's brief, another arm's tree, or the hidden cases.
 
 ## Log
@@ -251,7 +264,9 @@ the brief; only one has the new charter line.
 | no | 4 | 4 | 1 | $0.005 |
 
 The agents that did not edit sent a new message instead, except one that
-refused the return-type rule and so had nothing to correct. Four agents per arm
+refused the return-type rule and so had nothing to correct. The charter line was
+reworded for clarity after this round, so these runs measured the wording in
+commit 781aa18. Four agents per arm
 is too few to call the 3 against 1 an effect of the line. Not tested: whether
 edits improve a full team's score.
 

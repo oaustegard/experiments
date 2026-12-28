@@ -4,7 +4,7 @@
 bob is a headless team-member agent who owns pricing.py. This script plays alice. It asks
 bob to change the contract he published, sends him a rule through `owe`, waits for his
 ack, then withdraws the rule. Two arms: the charter in team-member.md with its edit/withdraw
-bullet, and without it (`--arm old`).
+bullets, and without it (`--arm old`).
 
     python3 revise_probe.py WORKDIR [REPS]      prints one JSON line per run
 """
