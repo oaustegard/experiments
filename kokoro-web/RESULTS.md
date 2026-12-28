@@ -39,7 +39,8 @@ audio claim here is a measurement and nobody has listened.
    Typed text adds misaki's British dictionaries, 1.5 MB gzip. (sizes)
 3. **The browser matches Python onnxruntime.** For the shipped file, all 337 word times are exact, the waveforms
    correlate at 0.967 with Python's run of the same file (two runs of one engine reach 0.985, because the vocoder adds
-   random noise), and bands agree within 0.02 dB. The WebGPU backend also gave line 1's 29 word times exactly, on
+   random noise), and bands agree within 0.02 dB. That is against Python onnxruntime on the same file; the Answer's
+   0.05 dB is against PyTorch, which is the wider comparison. The WebGPU backend also gave line 1's 29 word times exactly, on
    SwiftShader, a software GPU whose speed means nothing. (browser round)
 4. **Releasing the model bytes after the session starts saves 117 MB.** Resident memory after load (forced
    garbage collection) was 615 MB with the page holding the bytes and 498 MB without. <!-- @evidence[[results/headline.json#mem_release_mb]] -->
