@@ -1,5 +1,5 @@
 {
- "last_run": "2026-12-27T01:53:32.794700+00:00",
+ "last_run": "2026-12-28T01:54:42.453711+00:00",
  "papers": {
   "2610.18861": {
    "title": "Hybrid Reasoning Agents",
@@ -6114,12 +6114,14 @@
   "2612.41432": {
    "title": "Looped Weight-Space Programming: LLM-Written Transformers for Long Algorithmic Reasoning",
    "first_seen": "2026-12-26",
-   "sources": [
-    "arxiv"
-   ],
-   "stage": "triage",
-   "triage": 0,
-   "review": "LLM-written transformer weights for maze/algorithm tasks; not on any thread"
+   "best_rank": 23,
+   "upvotes": 184,
+   "reviewed": "2026-12-28",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "Claude Opus 5.5 in Claude Code writes the weights of a ~20K-weight looped transformer whose block is one exact BFS step: 100% on Maze-Hard, checked to 45x45 and run to 100,000x100,000, for about $19 of tokens; code at github.com/mbzuai-oryx/LoopedWSP. It extends his weight-space-edit experiment (hand-written TRM BFS weights for trm-doom) to an LLM author and a loop, which he has not tried; known algorithms only, and the GD-fails result depends on the authors' training budget.",
+   "signal": "Mixing 0.01% random weights into the written weights drops maze accuracy from 100% to 0%, and gradient descent from random init on the same block solves 0% (97.7% only when all attention weights are given); consistent with memory 10c2dee8 that hand-written weights host exact functions but cannot be maintained or extended by training."
   },
   "2612.41397": {
    "title": "Cross-Carrier Composition Attacks: A Novel Attack Surface in Pluggable LLM Agent Harnesses",
@@ -6144,12 +6146,14 @@
   "2612.41291": {
    "title": "3DGameAgentBench: Evaluating Coding Agents under Changing Game Requirements",
    "first_seen": "2026-12-26",
-   "sources": [
-    "arxiv"
-   ],
-   "stage": "triage",
-   "triage": 0,
-   "review": "3D game benchmark for coding agents under changing requirements; no thread"
+   "best_rank": 11,
+   "upvotes": 248,
+   "reviewed": "2026-12-28",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "A benchmark of 65 browser 3D games built over 5-11 turns, scored by LLM judges; the top configuration leads by 0.52 points inside a [-4.6, +5.5] interval. No harness or code released beyond a project page, so nothing to adopt.",
+   "signal": "Earlier-turn tests failed in 25 of 53 builds that passed every final-turn test, so a harness that verifies only the latest request misses broken earlier requirements; replays show these are mostly requirements never met rather than regressions."
   },
   "2612.41143": {
    "title": "Good Readers Can Be Poor Writers: KV Cache Reuse in Looped Language Models",
@@ -6290,6 +6294,47 @@
    "sources": [
     "s2_recommendations"
    ]
+  },
+  "2612.32088": {
+   "title": "Lucky Runs or Real Lessons? Evidence-Gated Memory for Self-Improving Multimodal Agents",
+   "first_seen": "2026-12-28",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-28",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "The reusable part is the acceptance rule: keep a change only if it passes again on a repeated evaluation, and require each diagnosis to cite questions the base actually failed. Worth testing on the optimizing-skills edit loop; the full meta-agent search over image benchmarks is not something to build. Part of the gain is a larger step budget (ReAct-12 recovers about half on some tasks); no code stated.",
+   "signal": "Re-running the 34 candidates that passed a single-run accept gate cost them 2.6 points on average (22 of 34 lower, 7 failed on the two-run mean), and 40% of TIR-Bench questions change score across three runs of an unchanged agent; bears on downskill-agent-skill, whose one-round gain rests on single runs.",
+   "sources": [
+    "s2_recommendations"
+   ]
+  },
+  "2612.18158": {
+   "title": "ActiViM: From Visual Compression to Active Memory for Long-Horizon Agents",
+   "first_seen": "2026-12-28",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-28",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "Agent archives history spans as summary plus rendered image and re-reads them on demand, trained by full SFT then GRPO at 128K context; well beyond one Colab session, and the untrained harness variant uses more tokens than ReAct. No code stated, no seed spread.",
+   "signal": "In an internal ablation on Qwen3.5-4B BrowseComp-Plus, agent-chosen archive timing beat forced archiving at the context limit, 39.33% vs 30.67%, with fewer tokens (1,383K vs 1,934K per task); bears on neural-context-management (when to trim, not only what).",
+   "sources": [
+    "s2_recommendations"
+   ]
+  },
+  "at://did:plc:a3vq3hjlkz2nbf67bpv5z6qs/com.minomobi.rxiv.version/plc-recovery-keys-v5": {
+   "title": "Who holds the key? Recovery keys in did:plc, counted three ways",
+   "first_seen": "2026-12-28",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-28",
+   "read": "abstract",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "Measures that about 0.16-0.19% of host-created did:plc identities hold a rotation key ranked above their host's, most of those minted by one migration tool, so user-held recovery keys are rare. Useful context for his ATProto tools, nothing to adopt; the session proxy refuses pds.delve.town, so only the record seen through WebFetch (paper.md plus recount.py, spam-test.py and dated result files) was read, not the full text."
   }
  }
 }
