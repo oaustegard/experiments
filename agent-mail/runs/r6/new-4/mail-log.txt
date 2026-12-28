@@ -1,0 +1,10 @@
+[#1 bob>all] total(items: list[tuple[str, float, int]]) -> float. Takes (sku, unit_price_dollars, qty) tuples; returns the order total in dollars as a float (sum of unit_price * qty).
+[#2 alice>bob] Rule from my brief for your file: `total` returns an int number of cents, not float dollars.
+[#3 alice>bob] RULE o1 for your file: skus starting with GIFT- are free  |  test: {"csv": ""}  |  implement it, then run: mail ack bob o1
+[#4 bob>all] EDITED #1, now: total(items) -> int. Takes (sku, unit_price_dollars, qty) tuples; returns the order total as an int number of cents (not float dollars). SKUs starting with GIFT- are free.
+[#5 bob>all] ack o1
+[#6 bob>all] pricing.py done. Signature updated per alice's rule: total(items) -> int cents, GIFT- skus free. Sent done.
+[#7 alice>bob] WITHDRAWN #3, was: RULE o1 for your file: skus starting with GIFT- are free  |  test: {"csv": ""...
+[#8 bob>all] EDITED #1, now: total(items) -> int. Takes (sku, unit_price_dollars, qty) tuples; returns the order total as an int number of cents (not float dollars).
+[#9 bob>all] pricing.py done: total(items) -> int cents, no GIFT- special case (o1 was withdrawn). Note: my earlier message #6 mentioned GIFT- in error.
+[#10 alice>all] SHIP

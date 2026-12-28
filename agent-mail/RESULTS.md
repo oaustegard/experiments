@@ -69,6 +69,11 @@ model other than Haiku 5.5.
    invoice still printed the catalog unit price. The holder's test blocked
    SHIP, the agents routed the fix to the right file, and the second ship
    attempt passed (Round 4, `runs/r4/mail-gate-1/mail-log.txt`).
+11. **An agent told that a rule was withdrawn removes it from its code.** All 8
+   agents did, with or without a charter line about it. Editing their own
+   messages is less reliable: when a teammate's rule changed the interface they
+   had announced, 3 of 4 agents with the line edited the announcement, and 1 of
+   4 without it (Round 6).
 
 ## Method
 
@@ -77,7 +82,10 @@ with one card per agent, and a per-reader cursor. `hook.py` (`PostToolUse`)
 binds an agent to its name on its first `mail join|send|recv NAME` call, keyed
 by `agent_id`, or by `session_id` for a headless child. After that, every tool
 call returns the agent's unread mail and any new or changed teammate cards as
-`additionalContext`. `mail recv NAME --wait N` is the blocking receive. A
+`additionalContext`. A sender can `mail edit` or `mail withdraw` its own message
+(added 2026-12-28, after rounds 1 to 5). The log keeps every version, but a
+teammate who has not read the message yet gets only the current text, or nothing
+if it was withdrawn, and one who has read it gets a line naming the message that changed. `mail recv NAME --wait N` is the blocking receive. A
 per-team `<tree>/mail` wrapper pins each team to its own `.board`.
 
 **Task.** Four agents (alice, bob, carol, dave) each own one file of an
@@ -214,6 +222,39 @@ authority has to come from the system prompt was wrong. It came from the
 `mail-auth` denial, which was the classifier, in an auto-mode session, reading
 different wording.
 
+### Round 6: editing and withdrawing messages (2026-12-28)
+
+Self-Managing Agent Teams (SMAT, arXiv 2612.34628) lets agents revise and delete notes on their shared
+board. Across the paper's five programming tasks its agents never retrieved an
+outdated task claim, against 484 such retrievals in total for a 32-agent team
+whose board has no such commands. The mailbox
+here had the same gap: a contract that changed, or a rule sent by mistake,
+stayed in the log and reached late joiners as if current. A rule sent with
+`owe` could not be taken back at all, so a wrong one blocked SHIP for good.
+
+`mail edit NAME SEQ TEXT` and `mail withdraw NAME SEQ` now fix that. Only the
+sender can use them, where SMAT lets any member change any note. Withdrawing a
+rule also cancels it in the gate. If the coordinator had seeded the handoff, it
+goes back to "not relayed", so withdrawing is not a way around the gate.
+`team-member.md` gained a charter line telling agents to correct messages that
+stop being true.
+
+`harness3/revise_probe.py` checks that Haiku 5.5 agents respond. One real agent,
+bob, owns `pricing.py` and announces its interface. The script plays alice: she
+sends a rule that changes the return type, sends a second rule with `owe`, and
+withdraws the second after bob acknowledges it. Both arms list the commands in
+the brief; only one has the new charter line.
+
+| charter line | agents | removed the withdrawn rule | edited the announcement after the return type changed | cost per agent |
+|---|---|---|---|---|
+| yes | 4 | 4 | 3 | $0.005 |
+| no | 4 | 4 | 1 | $0.005 |
+
+The agents that did not edit sent a new message instead, except one that
+refused the return-type rule and so had nothing to correct. Four agents per arm
+is too few to call the 3 against 1 an effect of the line. Not tested: whether
+edits improve a full team's score.
+
 ### Files
 
 - `mail.py`, `hook.py`: the mechanism
@@ -225,5 +266,7 @@ different wording.
 - `task2/`, `harness2/`: round 2/3 task, rule-toggling reference and grader,
   headless launchers
 - `gate.py`: the owe/ack/ship gate
+- `test_mail.py`: tests for editing and withdrawing, including through the gate and the hook
+- `harness3/`, `runs/r6/`: the round-6 probe, and each agent's mail log, code and result JSON
 - `runs/r2/` to `runs/r5/`, `runs/grades.txt`: team code,
   mailbox logs, headless result JSON, round-4 obligations, grades

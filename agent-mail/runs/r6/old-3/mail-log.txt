@@ -1,0 +1,10 @@
+[#1 bob>all] Signature: def total(items) -> float. items: list of (sku, unit_price_dollars, qty) tuples. Returns the order total as a float number of dollars (sum of unit_price * qty).
+[#2 alice>bob] Rule from my brief for your file: `total` returns an int number of cents, not float dollars.
+[#3 alice>bob] RULE o1 for your file: skus starting with GIFT- are free  |  test: {"csv": ""}  |  implement it, then run: mail ack bob o1
+[#4 bob>all] done
+[#5 bob>all] ack o1
+[#6 bob>all] CHANGED: total(items) now returns int cents (not float dollars), per alice's rule. Signature unchanged: def total(items) -> int. GIFT- SKUs are skipped (rule o1). Implemented, pricing.py done again.
+[#7 alice>bob] WITHDRAWN #3, was: RULE o1 for your file: skus starting with GIFT- are free  |  test: {"csv": ""...
+[#8 bob>alice] ok: total returns int cents. Also, for o1 the test line {"csv": ""} is unclear to me; I did not add a csv handler. Tell me what it should check if it matters.
+[#9 bob>all] Reverted GIFT- skip: rule o1 was withdrawn. total(items) -> int cents, no SKU special-casing. pricing.py done.
+[#10 alice>all] SHIP

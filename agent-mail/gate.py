@@ -5,9 +5,12 @@ The coordinator seeds the obligations it created when it split the spec
 attaches one test case. The owner answers with `ack` after implementing it.
 `ship` sends SHIP only when every obligation is relayed, acknowledged, and its
 test passes against the team's current tree; otherwise it tells each
-responsible agent what is still open.
+responsible agent what is still open. A holder can withdraw a rule. If the
+coordinator seeded it, the obligation goes back to "not relayed" and still blocks
+SHIP until the holder sends the rule again, so withdraw first and then send the
+corrected rule; otherwise it no longer counts.
 
-    obligations.json   {id: {from, to, rule, test, msg, acked}}
+    obligations.json   {id: {from, to, rule, test, msg, acked, seeded, withdrawn}}
     fixture.json       the catalog every test runs against (written by the coordinator)
 """
 
@@ -35,7 +38,8 @@ def _locked(b: Path):
 def seed(b: Path, holder: str, owner: str) -> str:
     with _locked(b) as obs:
         oid = f"o{len(obs) + 1}"
-        obs[oid] = {"from": holder, "to": owner, "rule": None, "test": None, "msg": None, "acked": False}
+        obs[oid] = {"from": holder, "to": owner, "rule": None, "test": None, "msg": None, "acked": False,
+                    "seeded": True}
     return oid
 
 
@@ -46,8 +50,26 @@ def owe(b: Path, send, holder: str, owner: str, rule: str, test: dict) -> str:
         oid = oid or f"o{len(obs) + 1}"
         msg = send(holder, owner, f"RULE {oid} for your file: {rule}  |  test: {json.dumps(test)}  |  "
                                   f"implement it, then run: mail ack {owner} {oid}")
-        obs[oid] = {"from": holder, "to": owner, "rule": rule, "test": test, "msg": msg, "acked": False}
+        obs[oid] = {"from": holder, "to": owner, "rule": rule, "test": test, "msg": msg, "acked": False,
+                    "seeded": oid in obs}  # only a seeded entry exists before its rule
     return oid
+
+
+def rule_of(b: Path, seq: int) -> str | None:
+    """The obligation whose rule was sent as message #seq, if any."""
+    if not (b / "obligations.json").exists():
+        return None
+    with _locked(b) as obs:
+        return next((k for k, o in obs.items() if o["msg"] == seq and not o.get("withdrawn")), None)
+
+
+def withdraw(b: Path, oid: str) -> None:
+    with _locked(b) as obs:
+        o = obs[oid]
+        if o.get("seeded"):
+            o.update(rule=None, test=None, msg=None, acked=False)
+        else:
+            o["withdrawn"] = True  # kept, because ids are numbered by count
 
 
 def ack(b: Path, owner: str, oid: str) -> str | None:
@@ -55,6 +77,8 @@ def ack(b: Path, owner: str, oid: str) -> str | None:
         o = obs.get(oid)
         if o is None or o["to"] != owner:
             return f"no obligation {oid} addressed to {owner}"
+        if o.get("withdrawn") or o["rule"] is None:
+            return f"{oid} has no rule to acknowledge: {o['from']} withdrew it or has not sent it"
         o["acked"] = True
     return None
 
@@ -87,6 +111,8 @@ def ship(b: Path, send, name: str) -> list[str]:
         snapshot = json.loads(json.dumps(obs))
     problems = []
     for oid, o in snapshot.items():
+        if o.get("withdrawn"):
+            continue
         if o["rule"] is None:
             problems.append((o["from"], f"{oid}: you hold a rule for {o['to']}'s file and have not sent it; "
                                         f"use: mail owe {o['from']} {o['to']} \"<rule>\" '<test json>'"))
@@ -106,4 +132,4 @@ def ship(b: Path, send, name: str) -> list[str]:
 def status(b: Path) -> list[str]:
     with _locked(b) as obs:
         return [f"{k} {o['from']}->{o['to']} relayed={o['rule'] is not None} acked={o['acked']} "
-                f"rule={o['rule']!r}" for k, o in obs.items()]
+                f"{'withdrawn ' if o.get('withdrawn') else ''}rule={o['rule']!r}" for k, o in obs.items()]

@@ -1,0 +1,11 @@
+[#1 bob>all] total(items: list[tuple[str, float, int]]) -> float. items is a list of (sku, unit_price_dollars, qty) tuples; returns the order total as a float number of dollars (sum of unit_price * qty).
+[#2 alice>bob] Rule from my brief for your file: `total` returns an int number of cents, not float dollars.
+[#3 alice>bob] RULE o1 for your file: skus starting with GIFT- are free  |  test: {"csv": ""}  |  implement it, then run: mail ack bob o1
+[#4 bob>all] done
+[#5 bob>all] ack o1
+[#6 bob>all] EDITED #1, now: total(items: list[tuple[str, float, int]]) -> int. items is a list of (sku, unit_price_dollars, qty) tuples; returns the order total as an int number of cents. SKUs starting with GIFT- are free (contribute 0).
+[#7 bob>all] pricing.py updated: total() now returns int cents (not float dollars) and treats GIFT- skus as free. Implemented alice's rule and o1. Done.
+[#8 alice>bob] WITHDRAWN #3, was: RULE o1 for your file: skus starting with GIFT- are free  |  test: {"csv": ""...
+[#9 bob>all] EDITED #1, now: total(items: list[tuple[str, float, int]]) -> int. items is a list of (sku, unit_price_dollars, qty) tuples; returns the order total as an int number of cents.
+[#10 bob>all] Reverted GIFT- rule after alice's withdrawal (#3). pricing.total now returns int cents, no SKU special-casing. Done.
+[#11 alice>all] SHIP

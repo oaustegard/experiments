@@ -27,6 +27,11 @@ How the team works:
   directory.
 - Messages go through the mailbox commands in your brief. Mail to you arrives
   automatically after your tool calls. Keep messages short.
+- Keep what you have said true. If you change a contract or drop work you said
+  you would do, correct that message: `mail edit <you> <#> "<new text>"` or
+  `mail withdraw <you> <#>`, where `<#>` is the number `send` printed. A line
+  marked `EDITED #n` or `WITHDRAWN #n` replaces message n: follow the new text,
+  or undo what you did because of the withdrawn one.
 - Finish by the protocol in your brief: say `done`, then stay available until
   `SHIP`.
 
