@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JSON on the GPU: a parser in WGSL, raced against JSON.parse</title>
+<meta name="description" content="A JSON parser that runs on your graphics card through WebGPU. Race it against JSON.parse on your own device, with a test document or your own file.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f3f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12171a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23257de0'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='21' font-weight='700' text-anchor='middle' fill='white'%3E%7B%7D%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="https://austegard.com/web-utilities/agent-log.js" defer></script>
+<script src="../../gpu-bridge/web/relay.js"></script>
+<script>
+window.BUILD = "2026-12-28-a";   // keep equal to build.json
+window.relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {}, warn() {}, error() {} });
+relay.start({ page: "gpu-json", build: BUILD });
+fetch("build.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(b => { const k = "gpu-json:" + (b && b.build); if (b && b.build !== BUILD && !sessionStorage.getItem(k)) { sessionStorage.setItem(k, "1"); location.reload(); } }).catch(() => {});
+</script>
+<script type="importmap">{"imports": {"preact": "./vendor/preact.module.js", "preact/hooks": "./vendor/hooks.module.js", "htm": "./vendor/htm.module.js", "htm/preact": "./vendor/htm-preact.module.js"}}</script>
+<script type="module" src="app.js"></script>
+</head>
+<body><main id="app"><noscript>This page needs JavaScript and WebGPU.</noscript></main></body>
+</html>

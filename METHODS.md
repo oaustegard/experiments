@@ -745,10 +745,19 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
   caveat. A reviewer reading the replies found it: Haiku 5.5 kept that caveat in 9 of 16 runs. List what must
   survive and check each item. (`haiku55-gaps/RESULTS.md`)
 
+**Run planted bugs against the same settings as the real check.** The JSON parser in `gpu-json` accepts a
+container when each value in it agrees with the value before it about being in an object or an array. With that
+comparison deleted from the shader, the check still passed, although a text as short as `1,1` exposes the bug. The full check tries
+every sequence of up to 4 tokens and contains that text; the planted-bug run had used a shorter setting without them. Trying every
+array and object of up to 3 whole members (3,276 texts) is quick and catches the bug. Plant one bug per rule, and when
+one survives, work out the shortest input that exposes it and why the run did not contain it. (`gpu-json/run/check_red.mjs`, `memberTexts` in
+`gpu-json/run/docs.js`)
+
 ## Portable code (extraction candidates)
 
 | What | Where | Effort |
 |---|---|---|
+| WGSL passes from a JSON parser: a prefix scan over any associative operation (supply the type `M`, its identity and `op`), and matching brackets by nesting depth. Checked on 16,453 documents on a T4 | `gpu-json/web/shaders.js` (shaders), `gpu-json/web/gpujson.js` (dispatches) | moderate |
 | Jittered exponential backoff + chunking + atomic JSON checkpoint + CF-gateway LLM client | `phase-a-bridges/scripts/common.py` (mirrored as `te-bridges/scripts/te_common.py`) | trivial |
 | `RemaxBuilder` stacked-SimHash quantizer, numpy-only, chunked Hamming | `phase-a-bridges/scripts/remax.py` | trivial |
 | uint64-view POPCNT Hamming kernel (`xor.view(np.uint64)` + `np.bitwise_count`), ~10× a LUT gather | `remax-hamming-speedup/bench.py` | trivial |
@@ -1316,6 +1325,21 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
   Ship the bench as a Pages page with a Run button and a Copy JSON button that records the adapter and
   user agent, and ask Oskar to paste a second run: minutes of his time against ~40 min per software run.
   (`embeddinggemma2-webgpu-tail/web/bench_tail.html`, `RESULTS.md` round 4)
+- **WebGPU runs on a Colab T4's real GPU in headless Chromium, once the Vulkan driver is registered.** The VM has
+  NVIDIA's libraries in `/usr/lib64-nvidia` and no ICD file. Write one that names `libEGL_nvidia.so.0`; the usual
+  `libGLX_nvidia.so.0` fails without an X server. Then set `LD_LIBRARY_PATH=/usr/lib64-nvidia` and launch Playwright's
+  default headless shell with `--enable-unsafe-webgpu --ignore-gpu-blocklist --enable-features=Vulkan
+  --use-angle=vulkan --disable-vulkan-surface --no-sandbox`. The adapter reads "nvidia turing". With
+  `channel="chromium"` there was no adapter, or SwiftShader. Playwright's sync API has to run in a subprocess,
+  outside the notebook's event loop. A Modal L4 container has no NVIDIA Vulkan libraries, only llvmpipe, so this
+  does not work there. (`gpu-json/run/colab/`)
+- **WebGPU uploads: a pooled `MAP_WRITE` staging buffer was up to 3 times faster than `queue.writeBuffer`.** On a Colab T4
+  in Chrome 161, 16 MB took 7.0 ms against 20.1 ms, and 64 MB took 48 ms against 81 ms. Creating a new buffer with
+  `mappedAtCreation` for each upload gave no gain at 16 MB and was slower at 64 MB. Reading back, use the mapped range
+  in place: copying it out with `slice()` took 15.6 ms at 16 MB against 4.3 ms. (`gpu-json/results/t4-copy.txt`)
+- **Short WebGPU jobs have a floor that no shader change removes.** On the same T4 a parse of 16 KB and one of 512 KB both
+  took about 2.8 ms, of which the shaders were 0.2 ms at 16 KB. Compare against the CPU at several sizes before deciding that a
+  GPU version is worth writing. (`gpu-json/results/`)
 - **WebGPU: one uniform buffer per dispatch, not `queue.writeBuffer` into a shared one.** A
   `writeBuffer` lands before the whole submit, so several dispatches recorded into one command
   encoder all see the last value written. Create each uniform `mappedAtCreation` and destroy it right

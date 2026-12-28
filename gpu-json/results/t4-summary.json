@@ -1,0 +1,727 @@
+{
+ "adapter": "nvidia turing",
+ "chrome": "161.0.8219.4",
+ "runs": 3,
+ "ms": {
+  "16kb": {
+   "bytes": 15756,
+   "tokens": 2554,
+   "jsonParse": 0.065,
+   "jsonParse_runs": [
+    0.088,
+    0.065,
+    0.063
+   ],
+   "jsonParseText": 0.061,
+   "jsonParseText_runs": [
+    0.102,
+    0.06,
+    0.061
+   ],
+   "jsTape": 0.267,
+   "jsTape_runs": [
+    0.429,
+    0.257,
+    0.267
+   ],
+   "gpuTape": 2.8,
+   "gpuTape_runs": [
+    2.85,
+    2.75,
+    2.8
+   ],
+   "gpuOnly": 2.75,
+   "gpuOnly_runs": [
+    2.8,
+    2.75,
+    2.75
+   ],
+   "gpuObjects": 3.1,
+   "gpuObjects_runs": [
+    3.3,
+    3.1,
+    3.033
+   ],
+   "jsonColumn": 0.08,
+   "jsonColumn_runs": [
+    0.13,
+    0.08,
+    0.076
+   ],
+   "regexColumn": 0.027,
+   "regexColumn_runs": [
+    0.044,
+    0.027,
+    0.027
+   ],
+   "gpuColumn": 2.9,
+   "gpuColumn_runs": [
+    2.975,
+    2.9,
+    2.85
+   ],
+   "shaders": 0.217,
+   "emit": 0.047,
+   "index_vs_js": 0.1,
+   "index_vs_parse": 0.02,
+   "objects_slowdown": 47.69,
+   "column_vs_parse": 0.03,
+   "column_vs_regex": 0.01
+  },
+  "64kb": {
+   "bytes": 63743,
+   "tokens": 10268,
+   "jsonParse": 0.27,
+   "jsonParse_runs": [
+    0.512,
+    0.257,
+    0.27
+   ],
+   "jsonParseText": 0.255,
+   "jsonParseText_runs": [
+    0.5,
+    0.243,
+    0.255
+   ],
+   "jsTape": 1.025,
+   "jsTape_runs": [
+    1.967,
+    1,
+    1.025
+   ],
+   "gpuTape": 2.75,
+   "gpuTape_runs": [
+    2.95,
+    2.75,
+    2.75
+   ],
+   "gpuOnly": 2.7,
+   "gpuOnly_runs": [
+    2.95,
+    2.7,
+    2.7
+   ],
+   "gpuObjects": 3.95,
+   "gpuObjects_runs": [
+    5.2,
+    3.95,
+    3.9
+   ],
+   "jsonColumn": 0.3,
+   "jsonColumn_runs": [
+    0.575,
+    0.286,
+    0.3
+   ],
+   "regexColumn": 0.129,
+   "regexColumn_runs": [
+    0.225,
+    0.127,
+    0.129
+   ],
+   "gpuColumn": 2.85,
+   "gpuColumn_runs": [
+    3.1,
+    2.85,
+    2.8
+   ],
+   "shaders": 0.402,
+   "emit": 0.104,
+   "index_vs_js": 0.37,
+   "index_vs_parse": 0.1,
+   "objects_slowdown": 14.63,
+   "column_vs_parse": 0.11,
+   "column_vs_regex": 0.05
+  },
+  "256kb": {
+   "bytes": 255850,
+   "tokens": 41066,
+   "jsonParse": 1.1,
+   "jsonParse_runs": [
+    2,
+    1.05,
+    1.1
+   ],
+   "jsonParseText": 1,
+   "jsonParseText_runs": [
+    1.9,
+    0.967,
+    1
+   ],
+   "jsTape": 4.05,
+   "jsTape_runs": [
+    7.6,
+    4.05,
+    4
+   ],
+   "gpuTape": 2.8,
+   "gpuTape_runs": [
+    3.2,
+    2.8,
+    2.8
+   ],
+   "gpuOnly": 2.75,
+   "gpuOnly_runs": [
+    3.05,
+    2.7,
+    2.75
+   ],
+   "gpuObjects": 7.4,
+   "gpuObjects_runs": [
+    12.2,
+    7.3,
+    7.4
+   ],
+   "jsonColumn": 1.275,
+   "jsonColumn_runs": [
+    2.25,
+    1.275,
+    1.225
+   ],
+   "regexColumn": 0.555,
+   "regexColumn_runs": [
+    0.85,
+    0.555,
+    0.543
+   ],
+   "gpuColumn": 2.9,
+   "gpuColumn_runs": [
+    3.25,
+    2.85,
+    2.9
+   ],
+   "shaders": 0.673,
+   "emit": 0.174,
+   "index_vs_js": 1.45,
+   "index_vs_parse": 0.39,
+   "objects_slowdown": 6.73,
+   "column_vs_parse": 0.44,
+   "column_vs_regex": 0.19
+  },
+  "512kb": {
+   "bytes": 511750,
+   "tokens": 81985,
+   "jsonParse": 2.267,
+   "jsonParse_runs": [
+    4.1,
+    2.267,
+    2.15
+   ],
+   "jsonParseText": 2,
+   "jsonParseText_runs": [
+    3.95,
+    2,
+    2
+   ],
+   "jsTape": 8.3,
+   "jsTape_runs": [
+    16.1,
+    7.9,
+    8.3
+   ],
+   "gpuTape": 2.9,
+   "gpuTape_runs": [
+    3.2,
+    2.85,
+    2.9
+   ],
+   "gpuOnly": 2.85,
+   "gpuOnly_runs": [
+    3,
+    2.75,
+    2.85
+   ],
+   "gpuObjects": 12.4,
+   "gpuObjects_runs": [
+    22.2,
+    12,
+    12.4
+   ],
+   "jsonColumn": 2.55,
+   "jsonColumn_runs": [
+    4.7,
+    2.55,
+    2.45
+   ],
+   "regexColumn": 1.225,
+   "regexColumn_runs": [
+    1.75,
+    1.225,
+    1.05
+   ],
+   "gpuColumn": 3,
+   "gpuColumn_runs": [
+    3.35,
+    3,
+    3
+   ],
+   "shaders": 0.931,
+   "emit": 0.25,
+   "index_vs_js": 2.86,
+   "index_vs_parse": 0.78,
+   "objects_slowdown": 5.47,
+   "column_vs_parse": 0.85,
+   "column_vs_regex": 0.41
+  },
+  "1mb": {
+   "bytes": 999841,
+   "tokens": 160024,
+   "jsonParse": 9,
+   "jsonParse_runs": [
+    9,
+    5.4,
+    12.2
+   ],
+   "jsonParseText": 7.4,
+   "jsonParseText_runs": [
+    7.4,
+    4,
+    8.65
+   ],
+   "jsTape": 27.5,
+   "jsTape_runs": [
+    27.5,
+    15.9,
+    30.9
+   ],
+   "gpuTape": 5.7,
+   "gpuTape_runs": [
+    5.7,
+    4.3,
+    5.8
+   ],
+   "gpuOnly": 4.3,
+   "gpuOnly_runs": [
+    4.3,
+    3.55,
+    4.5
+   ],
+   "gpuObjects": 40.1,
+   "gpuObjects_runs": [
+    40.1,
+    24.1,
+    51.4
+   ],
+   "jsonColumn": 9.8,
+   "jsonColumn_runs": [
+    9.8,
+    8.7,
+    11.4
+   ],
+   "regexColumn": 4.3,
+   "regexColumn_runs": [
+    4.3,
+    3.05,
+    4.7
+   ],
+   "gpuColumn": 5.6,
+   "gpuColumn_runs": [
+    5.8,
+    4.3,
+    5.6
+   ],
+   "shaders": 2.011,
+   "emit": 0.764,
+   "index_vs_js": 4.82,
+   "index_vs_parse": 1.58,
+   "objects_slowdown": 4.46,
+   "column_vs_parse": 1.75,
+   "column_vs_regex": 0.77
+  },
+  "2mb": {
+   "bytes": 1999835,
+   "tokens": 319669,
+   "jsonParse": 18,
+   "jsonParse_runs": [
+    10.6,
+    18,
+    23.5
+   ],
+   "jsonParseText": 14.6,
+   "jsonParseText_runs": [
+    8,
+    14.6,
+    17.2
+   ],
+   "jsTape": 58.6,
+   "jsTape_runs": [
+    32.9,
+    58.6,
+    69.6
+   ],
+   "gpuTape": 15.4,
+   "gpuTape_runs": [
+    16.3,
+    15.4,
+    15.3
+   ],
+   "gpuOnly": 13.4,
+   "gpuOnly_runs": [
+    14.3,
+    13.3,
+    13.4
+   ],
+   "gpuObjects": 85.4,
+   "gpuObjects_runs": [
+    52.6,
+    85.4,
+    100.9
+   ],
+   "jsonColumn": 20.2,
+   "jsonColumn_runs": [
+    12.5,
+    20.2,
+    24.4
+   ],
+   "regexColumn": 8.8,
+   "regexColumn_runs": [
+    6.1,
+    8.8,
+    8.9
+   ],
+   "gpuColumn": 15.7,
+   "gpuColumn_runs": [
+    16,
+    15.2,
+    15.7
+   ],
+   "shaders": 10.662,
+   "emit": 8.947,
+   "index_vs_js": 3.81,
+   "index_vs_parse": 1.17,
+   "objects_slowdown": 4.74,
+   "column_vs_parse": 1.29,
+   "column_vs_regex": 0.56
+  },
+  "4mb": {
+   "bytes": 3999897,
+   "tokens": 637538,
+   "jsonParse": 33.4,
+   "jsonParse_runs": [
+    21.6,
+    33.4,
+    35
+   ],
+   "jsonParseText": 28.4,
+   "jsonParseText_runs": [
+    16.2,
+    28.4,
+    28.7
+   ],
+   "jsTape": 108.7,
+   "jsTape_runs": [
+    65.9,
+    117.1,
+    108.7
+   ],
+   "gpuTape": 7.7,
+   "gpuTape_runs": [
+    7.7,
+    8.8,
+    7.7
+   ],
+   "gpuOnly": 5.3,
+   "gpuOnly_runs": [
+    5,
+    5.5,
+    5.3
+   ],
+   "gpuObjects": 145.8,
+   "gpuObjects_runs": [
+    83.4,
+    148,
+    145.8
+   ],
+   "jsonColumn": 37.3,
+   "jsonColumn_runs": [
+    25.6,
+    37.3,
+    39.1
+   ],
+   "regexColumn": 16.5,
+   "regexColumn_runs": [
+    13.1,
+    16.5,
+    17.6
+   ],
+   "gpuColumn": 7.3,
+   "gpuColumn_runs": [
+    7.1,
+    7.7,
+    7.3
+   ],
+   "shaders": 2.986,
+   "emit": 1.794,
+   "index_vs_js": 14.12,
+   "index_vs_parse": 4.34,
+   "objects_slowdown": 4.37,
+   "column_vs_parse": 5.11,
+   "column_vs_regex": 2.26
+  },
+  "16mb": {
+   "bytes": 15999754,
+   "tokens": 2545506,
+   "jsonParse": 137.1,
+   "jsonParse_runs": [
+    143.4,
+    137.1,
+    85.9
+   ],
+   "jsonParseText": 110.6,
+   "jsonParseText_runs": [
+    111.5,
+    110.6,
+    62.8
+   ],
+   "jsTape": 340.4,
+   "jsTape_runs": [
+    340.4,
+    473.4,
+    253.5
+   ],
+   "gpuTape": 31.6,
+   "gpuTape_runs": [
+    32,
+    31.6,
+    30.7
+   ],
+   "gpuOnly": 23.1,
+   "gpuOnly_runs": [
+    23.8,
+    23.1,
+    22.7
+   ],
+   "gpuObjects": 397.6,
+   "gpuObjects_runs": [
+    397.6,
+    670.5,
+    391.2
+   ],
+   "jsonColumn": 124.2,
+   "jsonColumn_runs": [
+    124.2,
+    192.6,
+    115.5
+   ],
+   "regexColumn": 70.1,
+   "regexColumn_runs": [
+    70.1,
+    94.1,
+    62.5
+   ],
+   "gpuColumn": 32.2,
+   "gpuColumn_runs": [
+    29.6,
+    33.9,
+    32.2
+   ],
+   "shaders": 14.776,
+   "emit": 7.593,
+   "index_vs_js": 10.77,
+   "index_vs_parse": 4.34,
+   "objects_slowdown": 2.9,
+   "column_vs_parse": 3.86,
+   "column_vs_regex": 2.18
+  },
+  "64mb": {
+   "bytes": 63999795,
+   "tokens": 10137793,
+   "jsonParse": 478.9,
+   "jsonParse_runs": [
+    464.5,
+    478.9,
+    625.5
+   ],
+   "jsonParseText": 531.2,
+   "jsonParseText_runs": [
+    568.6,
+    384.3,
+    531.2
+   ],
+   "jsTape": 1164,
+   "jsTape_runs": [
+    1525.1,
+    1058.6,
+    1164
+   ],
+   "gpuTape": 121.9,
+   "gpuTape_runs": [
+    149.3,
+    120.8,
+    121.9
+   ],
+   "gpuOnly": 90.2,
+   "gpuOnly_runs": [
+    75,
+    90.2,
+    90.9
+   ],
+   "gpuObjects": 1715.5,
+   "gpuObjects_runs": [
+    2220.8,
+    1715.5,
+    1692.6
+   ],
+   "jsonColumn": 515.2,
+   "jsonColumn_runs": [
+    540.9,
+    496.7,
+    515.2
+   ],
+   "regexColumn": 238.3,
+   "regexColumn_runs": [
+    238.3,
+    229.7,
+    240
+   ],
+   "gpuColumn": 105.6,
+   "gpuColumn_runs": [
+    105.6,
+    104.7,
+    107.7
+   ],
+   "shaders": 57.981,
+   "emit": 31.228,
+   "index_vs_js": 9.55,
+   "index_vs_parse": 3.93,
+   "objects_slowdown": 3.58,
+   "column_vs_parse": 4.88,
+   "column_vs_regex": 2.26
+  },
+  "twitter": {
+   "bytes": 15787901,
+   "tokens": 739327,
+   "jsonParse": 144.9,
+   "jsonParse_runs": [
+    94,
+    144.9,
+    146.5
+   ],
+   "jsonParseText": 60.8,
+   "jsonParseText_runs": [
+    32.6,
+    60.8,
+    68.5
+   ],
+   "jsTape": 379,
+   "jsTape_runs": [
+    202.6,
+    379,
+    396.9
+   ],
+   "gpuTape": 63.3,
+   "gpuTape_runs": [
+    25.9,
+    63.4,
+    63.3
+   ],
+   "gpuOnly": 59.2,
+   "gpuOnly_runs": [
+    22.5,
+    59.2,
+    60
+   ],
+   "gpuObjects": 375.2,
+   "gpuObjects_runs": [
+    199.9,
+    375.2,
+    386.9
+   ],
+   "shaders": 36.856,
+   "emit": 24.725,
+   "index_vs_js": 5.99,
+   "index_vs_parse": 2.29,
+   "objects_slowdown": 2.59
+  },
+  "canada": {
+   "bytes": 15757365,
+   "tokens": 1562654,
+   "jsonParse": 97.1,
+   "jsonParse_runs": [
+    155.1,
+    94.1,
+    97.1
+   ],
+   "jsonParseText": 92.1,
+   "jsonParseText_runs": [
+    110.5,
+    82.6,
+    92.1
+   ],
+   "jsTape": 230.2,
+   "jsTape_runs": [
+    219.9,
+    246.3,
+    230.2
+   ],
+   "gpuTape": 29.7,
+   "gpuTape_runs": [
+    29.4,
+    30.8,
+    29.7
+   ],
+   "gpuOnly": 25.1,
+   "gpuOnly_runs": [
+    26,
+    23.8,
+    25.1
+   ],
+   "gpuObjects": 408.1,
+   "gpuObjects_runs": [
+    403.6,
+    408.1,
+    420.7
+   ],
+   "shaders": 8.63,
+   "emit": 2.566,
+   "index_vs_js": 7.75,
+   "index_vs_parse": 3.27,
+   "objects_slowdown": 4.2
+  },
+  "citm_catalog": {
+   "bytes": 15544846,
+   "tokens": 765317,
+   "jsonParse": 134,
+   "jsonParse_runs": [
+    90.2,
+    134,
+    136.7
+   ],
+   "jsonParseText": 61.6,
+   "jsonParseText_runs": [
+    37.9,
+    61.6,
+    63.3
+   ],
+   "jsTape": 345.3,
+   "jsTape_runs": [
+    180.9,
+    360.2,
+    345.3
+   ],
+   "gpuTape": 25.8,
+   "gpuTape_runs": [
+    26.8,
+    23.9,
+    25.8
+   ],
+   "gpuOnly": 22.4,
+   "gpuOnly_runs": [
+    22.4,
+    20.6,
+    27
+   ],
+   "gpuObjects": 157.5,
+   "gpuObjects_runs": [
+    101.4,
+    157.5,
+    193.3
+   ],
+   "shaders": 2.902,
+   "emit": 1.068,
+   "index_vs_js": 13.38,
+   "index_vs_parse": 5.19,
+   "objects_slowdown": 1.18
+  }
+ }
+}

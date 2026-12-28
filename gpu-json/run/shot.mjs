@@ -1,0 +1,20 @@
+// Opens the page in headless Chromium, runs one small race and takes pictures. node run/shot.mjs OUT_DIR
+import path from "node:path";
+import { open, ROOT } from "./browser.mjs";
+const out = process.argv[2] ?? ".";
+const b = await open({ "/gpu-json/": ROOT, "/gpu-bridge/": path.join(ROOT, "../gpu-bridge") }, { viewport: { width: 1100, height: 900 } });
+await b.page.goto(b.url + "/gpu-json/web/index.html");
+await b.page.waitForSelector(".tokens li", { timeout: 20000 });
+await b.page.check("input[value=\"64000\"]");
+await b.page.click("button.main");
+await b.page.waitForSelector(".result", { timeout: 40000 });
+await b.page.check("input[value=\"256000\"]"); await b.page.click("button.main");
+await b.page.waitForSelector(".all tbody tr:nth-child(2)", { timeout: 60000 });
+await b.page.screenshot({ path: path.join(out, "wide.png"), fullPage: true });
+await b.page.setViewportSize({ width: 390, height: 844 });
+await b.page.emulateMedia({ colorScheme: "dark" });
+await b.page.screenshot({ path: path.join(out, "phone-dark.png"), fullPage: true });
+await b.page.fill("textarea", `{"a": [1, 2}`);
+await b.page.waitForSelector(".tape .bad");
+console.log("error shown:", await b.page.textContent(".tape .bad"));
+await b.close();

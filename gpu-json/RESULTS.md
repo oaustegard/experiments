@@ -1,0 +1,116 @@
+# JSON parsing on the GPU with WGSL
+
+## Answer
+
+A parser written in WGSL, the language of WebGPU shaders, was faster than JavaScript in one kind of job: collecting one numeric field from a large document. On a generated 16 MB shop listing that took 32 ms on a Tesla T4 GPU, 124 ms with `JSON.parse` and a loop, and 70 ms with a regular expression, which does not check that the JSON is valid. <!-- @evidence[[results/t4-summary.json#ms.16mb.gpuColumn]] --> <!-- @evidence[[results/t4-summary.json#ms.16mb.jsonColumn]] --> <!-- @evidence[[results/t4-summary.json#ms.16mb.regexColumn]] -->
+
+JavaScript is faster in two cases:
+
+- **Smaller documents.** A GPU call takes at least 2.8 ms on the T4. `JSON.parse` is faster up to about 512 KB, and the regular expression up to about 2 MB. <!-- @evidence[[results/t4-summary.json#ms.16kb.gpuTape]] -->
+- **All the data as JavaScript objects.** Building what `JSON.parse` returns by way of the GPU takes 1.2 to 4.7 times as long, at 1 MB and more. <!-- @evidence[[results/t4-summary.json#ms.citm_catalog.objects_slowdown]] --> <!-- @evidence[[results/t4-summary.json#ms.2mb.objects_slowdown]] -->
+
+On 16,453 test documents the GPU parser gave the same results as a plain JavaScript version of it.
+
+The T4 was in a Colab VM, where times varied up to 2.4 times between runs. No laptop or phone has been measured. The [live page](https://experiments.austegard.com/gpu-json/web/) times the same comparison on the device that opens it.
+
+## Findings
+
+1. For reading one field, the GPU overtakes `JSON.parse` between 512 KB and 1 MB (`results/t4-summary.json`). These are medians; at 2 MB `JSON.parse` was still faster in one of the three runs. The table has times in milliseconds for three jobs, each starting from the document's UTF-8 bytes:
+   - *Field*: collect every `price` into a `Float64Array`. The real files have no such field, so they have no time.
+   - *Index*: check the whole document and list every value with its kind and position. A page can then read only the values it needs.
+   - *Objects*: build what `JSON.parse` returns.
+
+   "Records" is the generated shop listing, with 8 fields per item. `twitter.json`, `canada.json` (mostly numbers) and `citm_catalog.json` (mostly indentation) are files often used to compare JSON parsers, repeated here to about 16 MB.
+
+| document | field: JSON.parse | field: regex | field: GPU | index: JavaScript | index: GPU | objects: JSON.parse | objects: GPU, then JavaScript |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| records, 16 KB | 0.08 | 0.03 | 2.9 | 0.27 | 2.8 | 0.07 | 3.1 |
+| records, 64 KB | 0.30 | 0.13 | 2.9 | 1.0 | 2.8 | 0.27 | 4.0 |
+| records, 256 KB | 1.3 | 0.56 | 2.9 | 4.0 | 2.8 | 1.1 | 7.4 |
+| records, 512 KB | 2.5 | 1.2 | 3.0 | 8.3 | 2.9 | 2.3 | 12.4 |
+| records, 1 MB | 9.8 | 4.3 | 5.6 | 27.5 | 5.7 | 9.0 | 40.1 |
+| records, 2 MB | 20.2 | 8.8 | 15.7 | 58.6 | 15.4 | 18.0 | 85.4 |
+| records, 4 MB | 37.3 | 16.5 | 7.3 | 109 | 7.7 | 33.4 | 146 |
+| records, 16 MB | 124 | 70.1 | 32.2 | 340 | 31.6 | 137 | 398 |
+| records, 64 MB | 515 | 238 | 106 | 1164 | 122 | 479 | 1716 |
+| twitter.json, 16 MB | – | – | – | 379 | 63.3 | 145 | 375 |
+| canada.json, 16 MB | – | – | – | 230 | 29.7 | 97.1 | 408 |
+| citm_catalog.json, 16 MB | – | – | – | 345 | 25.8 | 134 | 158 |
+
+2. Checking and indexing 4 MB or more is 6 to 14 times faster on the GPU than in the JavaScript version of the parser (`results/t4-summary.json`). <!-- @evidence[[results/t4-summary.json#ms.4mb.index_vs_js]] --> <!-- @evidence[[results/t4-summary.json#ms.twitter.index_vs_js]] --> It also takes less time than `JSON.parse`, by 2.3 to 5.2 times, but `JSON.parse` builds the objects as well. <!-- @evidence[[results/t4-summary.json#ms.twitter.index_vs_parse]] --> <!-- @evidence[[results/t4-summary.json#ms.citm_catalog.index_vs_parse]] --> simdjson, a fast parser in C++, was not measured, natively or as WebAssembly.
+3. The regular expression is faster than the GPU up to 2 MB, and the GPU is 2.2 to 2.3 times faster from 4 MB (`results/t4-summary.json`). <!-- @evidence[[results/t4-summary.json#ms.16mb.column_vs_regex]] --> <!-- @evidence[[results/t4-summary.json#ms.4mb.column_vs_regex]] --> The regular expression can also match text inside a string, and it does not notice broken JSON.
+4. Up to 512 KB the GPU's time barely changes with size: 2.8 ms at 16 KB and 2.9 ms at 512 KB. The shaders take 0.2 ms and 0.9 ms of that (`results/t4-summary.json`). <!-- @evidence[[results/t4-summary.json#ms.512kb.gpuTape]] --> <!-- @evidence[[results/t4-summary.json#ms.512kb.shaders]] --> The rest was not broken down. It includes copying the text to the GPU, reading the result back and waiting.
+5. Timings were unsteady (`results/t4-summary.json`). GPU times varied up to 2.4 times between runs, on `twitter.json`, and processor times up to 2.3 times. A single measurement of the shaders alone is less reliable still: on `citm_catalog.json` it gave 36 ms in the first run and 2.9 ms in the third, while the whole job took 27 and 26 ms. The 2 MB listing took longer than the 4 MB one in all three runs. Most of the difference is in the shader that writes the index (9 ms against 1.8 ms), and the cause is not known.
+6. Writing the index to memory is the slowest shader, 31 ms of 58 ms at 64 MB, so it is the first one to improve (`results/t4-summary.json`). <!-- @evidence[[results/t4-summary.json#ms.64mb.emit]] --> <!-- @evidence[[results/t4-summary.json#ms.64mb.shaders]] -->
+7. The 16,453 checked documents are 5,813 valid ones and 10,640 invalid ones (`results/t4-check.json`). <!-- @evidence[[results/t4-check.json#valid]] --> <!-- @evidence[[results/t4-check.json#invalid]] --> They include the 318 files of the public JSONTestSuite, random documents and broken copies of them, every sequence of up to 4 tokens, and every array and object of up to 3 members. The JavaScript version was compared with `JSON.parse` on 120,165 more documents and agreed on all of them (`results/checks-cpu.txt`).
+
+## Method
+
+**Use.** `web/gpujson.js` and `web/shaders.js` are the parser. It needs a browser with WebGPU and has been run only in Chrome 161.
+
+```js
+import { GpuJson, deviceDescriptor } from "./web/gpujson.js";
+const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
+const parser = await GpuJson.create(await adapter.requestDevice(deviceDescriptor(adapter)));
+const prices = await parser.column(bytes, "price");  // Uint8Array of JSON in, Float64Array out
+const { n, t0, t1 } = await parser.parse(bytes);     // the index; throws SyntaxError on invalid JSON
+```
+
+**The idea.** Whether a comma in a JSON text separates two values depends on whether it is inside a string, and that
+depends on every byte before it. The post [JSON Huang](http://chunkofcoal.com/posts/gpu-json/) on chunkofcoal.com
+gives each GPU thread a few bytes and has it compute a function: for each state the
+parser could arrive in, which state it would leave in. Those functions can be combined in any grouping, so a tree of
+threads (a prefix scan) can work out the real state at every byte. The post is part 1 of a series. It covers this step and lists
+the later ones, so steps 2 to 6 below are a design made for this experiment and may differ from what the series goes on to describe.
+
+**The steps.**
+
+1. *Strings.* Each thread turns 128 bytes into bit masks that mark the quotes and backslashes, and computes their function. Arriving inside a string
+   only swaps "inside" and "outside" in the answer. The function therefore needs two cases, with the first byte escaped by a backslash before it or
+   not, and two bits for each: whether the byte after the 128 is escaped, and whether the 128 contain an odd number of quotes that open or close a string. A prefix scan in three passes turns
+   the functions into states.
+2. *Counting.* A second scan counts values and brackets, adds up nesting depth, and tells each thread whether the
+   last thing before its bytes was a comma or a colon. After step 3, the count sets the size of the remaining passes on the GPU.
+3. *Index.* Each value and bracket gets two 32-bit words. The first has its position and kind. The second has the matching
+   bracket for a bracket, and the end position for a string, number or literal. The code calls this list the tape.
+4. *Brackets.* The partner of a closing bracket is the nearest earlier entry with a smaller nesting depth. A tree that stores
+   the smallest depth in each group of 4, then 16, then 64 entries lets a thread skip groups that cannot contain it.
+5. *Grammar.* A value after a colon, or a string before one, can only be in an object. Any other value inside a container can only be in an array.
+   Each value is compared with the one before it in the same container, the first with the opening bracket and the last with the closing one, so a
+   container where every pair agrees is correct throughout.
+6. *Numbers and literals* are checked character by character. For `column()`, the GPU also sends back each number as an integer and a power of
+   ten. JavaScript makes the final double, by way of a string when one multiplication or division would not be exact.
+
+**Limits.** Documents can be up to 2^29 − 64 bytes with up to 2^26 values and brackets, or less where the GPU's buffer limit is lower. The parser does
+not check that strings are valid UTF-8; like `TextDecoder` in its default mode, it accepts them. A byte order mark is
+rejected. `column()` misses a key that the document writes with escapes, as the regular expression does.
+
+**Timing.** The machine is a Colab VM with a Tesla T4 and 2 virtual CPUs, and the browser is headless Chrome 161. In each run, `web/bench.js`
+gives every method the same bytes in turn, at least 5 times, and takes the median. The table has the median of three such runs.
+The `JSON.parse` and regular expression times include decoding the bytes to a string. GPU times include the copies to and from the GPU, and leave out compiling the
+shaders, which happens once. To repeat it, `run/colab/run.sh` runs the benchmark on a Colab session and `run/summary.py` makes the table;
+`node run/bench.mjs` runs it in a local headless Chromium.
+
+**Checks.** `node run/check_cpu.mjs` compares the JavaScript version of the parser (`web/tape.js`) with `JSON.parse`, and
+`node run/check_gpu.mjs` compares the GPU's index with the JavaScript version's. `run/check_rule.mjs` tests step 5 against `JSON.parse` on
+every sequence of up to 7 tokens and every array and object of up to 4 members. `run/check_red.mjs` plants five bugs in the shaders, one at a
+time, and requires the GPU check to fail on each.
+
+## Log
+
+### Round 1 (2026-12-28): engine and first T4 timings
+
+Uploading 16 MB took 20 ms with `queue.writeBuffer` and 7 ms through a reused mapped buffer. Copying the tape out of the mapped result took 16 ms, and
+reading it in place 4 ms (`results/t4-copy.txt`, made by `run/colab/copy.py`). The parser uses the faster of each. Its first grammar pass looked up
+the bracket around every token; the comparison with neighbours in step 5 is faster.
+
+A Modal L4 was tried first. Its container has no NVIDIA Vulkan libraries, so Chrome had only a software GPU there.
+
+### Round 2 (2026-12-28): the planted-bug check
+
+`check_red.mjs` reported one planted bug as missed: with the comparison between neighbouring values removed from the shader, the GPU check still
+passed. A text as short as `1,1` exposes that bug. The full GPU check includes it when run with `--all 4`, which tries every sequence of up to 4 tokens, but the
+planted-bug run used a shorter setting without that option. The planted-bug run now includes every array and object of up to 3 members. The parser passes them, and all
+five planted bugs are caught (`results/checks-gpu.txt`).
+
+The regular expression was added as a second JavaScript method for reading one field, and the timings were run again.
