@@ -2,6 +2,16 @@
   "_doc": "Pages published to https://experiments.austegard.com/ (the site's Experiments page; austegard.com has no other list of them) by .github/workflows/pages.yml. Opt-in: an experiment's HTML is served only when listed here. `path` is a file or a directory (a directory ships its web files: html, js, css, json, images, fonts, wasm, bin). `url` instead links a page hosted elsewhere. Built by _lib/pages_site.py, which fails on a missing path. Every experiment `web` directory with an HTML file is either listed here or named under `unlisted` with the reason it is not a page for readers; the build warns about the rest and test_every_web_dir_is_listed fails. `added` (YYYY-MM-DD, the day the page first shipped) orders the page newest first.",
   "pages": [
     {
+      "title": "Every post against every other post: an exact similarity graph on your GPU",
+      "experiment": "exact-allpairs",
+      "added": "2026-12-28",
+      "path": [
+        "exact-allpairs/web",
+        "gpu-bridge/web/relay.js"
+      ],
+      "blurb": "55,314 Bluesky posts, 1,529,791,641 pairs, every one scored exactly in a browser tab — then see what the 2-bit compressed index behind the search pages gets wrong when there is an exact answer to compare it to"
+    },
+    {
       "title": "JSON on the GPU: a parser in WGSL, raced against JSON.parse",
       "experiment": "gpu-json",
       "added": "2026-12-28",
@@ -474,7 +484,10 @@
       "title": "Self-painting SVG",
       "experiment": "svg-timeline",
       "added": "2026-10-23",
-      "path": ["svg-timeline/web/index.html", "svg-timeline/web/index.build.json"],
+      "path": [
+        "svg-timeline/web/index.html",
+        "svg-timeline/web/index.build.json"
+      ],
       "blurb": "Any picture becomes one SVG that sketches itself in charcoal, paints itself in and falls apart; built in the page, no JavaScript in the output"
     },
     {

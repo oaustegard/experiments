@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Every post against every other post: an exact similarity graph on your GPU</title>
+<meta name="description" content="55,314 Bluesky posts, 1.53 billion pairs, scored exactly in a browser tab on WebGPU — and what a compressed index gets wrong when you have the exact answer to compare it to.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23257de0'/%3E%3Cg fill='white'%3E%3Ccircle cx='9' cy='9' r='2.6'/%3E%3Ccircle cx='23' cy='9' r='2.6'/%3E%3Ccircle cx='9' cy='23' r='2.6'/%3E%3Ccircle cx='23' cy='23' r='2.6'/%3E%3C/g%3E%3Cg stroke='white' stroke-width='1.4' opacity='.85'%3E%3Cpath d='M9 9 L23 9 M9 9 L9 23 M9 9 L23 23 M23 9 L9 23 M23 9 L23 23 M9 23 L23 23'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="https://austegard.com/web-utilities/agent-log.js" defer></script>
+<script src="../../gpu-bridge/web/relay.js"></script>
+<script>
+window.BUILD = "2026-12-28-a";   // keep equal to build.json
+window.relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {}, warn() {}, error() {} });
+relay.start({ page: "exact-allpairs", build: BUILD });
+fetch("build.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(b => { const k = "exact-allpairs:" + (b && b.build); if (b && b.build !== BUILD && !sessionStorage.getItem(k)) { sessionStorage.setItem(k, "1"); location.reload(); } }).catch(() => {});
+</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main class="wrap viz-root">
+
+  <header class="head">
+    <p class="kicker">oaustegard / experiments</p>
+    <h1>Every post against every other post</h1>
+    <p class="lede">55,314 posts from a Bluesky list, each one an EmbeddingGemma 2 vector.
+    Comparing all of them to all of them is 1,529,791,641 pairs and 2.3&nbsp;trillion
+    multiply&#8209;adds. Your graphics card can do it in a tab, and the answer is
+    <em>exact</em> — no index, no approximation, nothing skipped.</p>
+    <p class="lede">The reason to want the exact answer is that it is the only thing a
+    compressed index can be marked against. Run it, then see what the 2-bit codes
+    behind the search pages on this site actually get wrong.</p>
+  </header>
+
+  <section class="panel" id="runner">
+    <h2>1 — Run it on your GPU</h2>
+    <div id="gpu-status" class="status">checking WebGPU…</div>
+    <div class="controls">
+      <label>Corpus
+        <select id="size">
+          <option value="4096">4,096 posts · 13 MB</option>
+          <option value="8192">8,192 posts · 25 MB</option>
+          <option value="16384" selected>16,384 posts · 50 MB</option>
+          <option value="55314">all 55,314 · 170 MB</option>
+        </select>
+      </label>
+      <label>Neighbours <select id="k"><option>5</option><option selected>10</option><option>20</option></select></label>
+      <button id="run" disabled>Compute the exact graph</button>
+    </div>
+    <div class="bar" hidden><div id="fill"></div></div>
+    <div id="log" class="log"></div>
+    <div id="stats" class="tiles" hidden></div>
+    <div id="verify" class="verify" hidden></div>
+  </section>
+
+  <section class="panel">
+    <h2>2 — What the compression costs</h2>
+    <p>Every row of the corpus as its own query, top-10, scored against the exact fp32
+    graph computed on four CPU cores. The 2-bit row is the configuration the
+    <a href="../../embeddinggemma2-webgpu-tail/web/search.html">Bluesky search page</a>
+    ships: remex, 2 bits a dimension, 200 bytes a post.</p>
+    <div id="arms"></div>
+    <figure class="chart">
+      <figcaption id="armcap">recall@10 against the exact graph, by bytes stored per post</figcaption>
+      <div id="armchart"></div>
+    </figure>
+  </section>
+
+  <section class="panel">
+    <h2>3 — Where all the pairs sit</h2>
+    <p id="histlede">The exhaustive pass also counts every pair into a histogram — the one
+    statistic you cannot get from an index.</p>
+    <figure class="chart">
+      <figcaption>cosine similarity of all 1,529,791,641 distinct pairs</figcaption>
+      <div id="hist"></div>
+    </figure>
+    <p class="note" id="histnote"></p>
+  </section>
+
+  <section class="panel">
+    <h2>4 — Look at a post's neighbours</h2>
+    <p>Exact neighbours beside the ones the 2-bit index returns. A row the index missed
+    is marked; follow a link to read the post on Bluesky.</p>
+    <div class="controls">
+      <label>Post row <input id="row" type="number" min="0" value="0" step="1"></label>
+      <button id="rand">Random</button>
+    </div>
+    <div id="nb" class="nb"><p class="note">The exact graph and the post table are 8 MB; they load when you reach this far.</p></div>
+  </section>
+
+  <footer class="foot">
+    <p>Corpus: post snippets from Oskar's <em>Artificial (and real) Intelligence</em>
+    Bluesky list, embedded with EmbeddingGemma 2 (q4 ONNX), 768 dimensions, unit norm.
+    Vectors and precomputed graphs come from R2; the kernel is
+    <a href="https://github.com/oaustegard/webgpu-kit">webgpu-kit</a>'s <code>knnWGSL</code>.
+    <a href="https://github.com/oaustegard/experiments/tree/main/exact-allpairs">Source and write-up</a>.</p>
+  </footer>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+ "n": 55314,
+ "tau": 0.9,
+ "window": 50,
+ "true_edges": 3069,
+ "remex_version": "2.2.1",
+ "arms": {
+  "remex2": {
+   "window_tail_max_score": 0.843220591545105,
+   "window_is_sufficient": true,
+   "reported_edges": 3147,
+   "true_positives": 3058,
+   "false_positives": 89,
+   "recall": 0.996415770609319,
+   "precision": 0.9717190975532253,
+   "seconds": 32.384293071
+  },
+  "remex4": {
+   "window_tail_max_score": 0.8440348505973816,
+   "window_is_sufficient": true,
+   "reported_edges": 3089,
+   "true_positives": 3067,
+   "false_positives": 22,
+   "recall": 0.999348321928967,
+   "precision": 0.9928779540304306,
+   "seconds": 31.84683339100002
+  }
+ }
+}

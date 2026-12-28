@@ -1,0 +1,47 @@
+{
+ "n": 55314,
+ "d": 768,
+ "queries": 55314,
+ "k": 10,
+ "remex_version": "2.2.1",
+ "arms": {
+  "remex1": {
+   "recall@1": 0.6657265791662147,
+   "recall@10": 0.7084155909896229,
+   "top1_exact": 0.6657265791662147,
+   "search_seconds": 33.233134259999986,
+   "encode_seconds": 0.6477135039999666,
+   "bytes_per_vector": 104.0
+  },
+  "remex2": {
+   "recall@1": 0.8221245977510214,
+   "recall@10": 0.8498879126441768,
+   "top1_exact": 0.8221245977510214,
+   "search_seconds": 32.83072466100003,
+   "encode_seconds": 0.8257295770000042,
+   "bytes_per_vector": 200.0
+  },
+  "remex4": {
+   "recall@1": 0.9461438333875691,
+   "recall@10": 0.9536030661315399,
+   "top1_exact": 0.9461438333875691,
+   "search_seconds": 35.22843058500007,
+   "encode_seconds": 0.80596016100003,
+   "bytes_per_vector": 392.0
+  },
+  "int8": {
+   "recall@1": 0.9987525762013234,
+   "recall@10": 0.9993328994467947,
+   "top1_exact": 0.9987525762013234,
+   "search_seconds": 43.05982045600001,
+   "bytes_per_vector": 772
+  },
+  "f16": {
+   "recall@1": 0.9940521386990635,
+   "recall@10": 0.9976045847344253,
+   "top1_exact": 0.9940521386990635,
+   "search_seconds": 30.250917496000056,
+   "bytes_per_vector": 1536
+  }
+ }
+}
