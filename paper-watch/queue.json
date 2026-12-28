@@ -1,15 +1,75 @@
 {
- "generated": "2026-12-27T01:53:44.378517+00:00",
+ "generated": "2026-12-28T00:34:57.503578+00:00",
  "since": "2026-12-26T01:53:32.794700+00:00",
- "scanned": 119,
- "queue": [],
+ "scanned": 121,
+ "queue": [
+  {
+   "id": "2612.41291",
+   "title": "3DGameAgentBench: Evaluating Coding Agents under Changing Game Requirements",
+   "rank": 11,
+   "upvotes": 248,
+   "posted": "2026-12-28T00:07:01.876945+00:00",
+   "post": "https://bsky.app/profile/paper.bsky.social/post/3n5ott2wxed2v",
+   "retry": false,
+   "triaged": {
+    "title": "3DGameAgentBench: Evaluating Coding Agents under Changing Game Requirements",
+    "first_seen": "2026-12-26",
+    "sources": [
+     "arxiv"
+    ],
+    "stage": "triage",
+    "triage": 0,
+    "review": "3D game benchmark for coding agents under changing requirements; no thread"
+   }
+  },
+  {
+   "id": "2612.41432",
+   "title": "Looped Weight-Space Programming: LLM-Written Transformers for Long Algorithmic Reasoning",
+   "rank": 23,
+   "upvotes": 184,
+   "posted": "2026-12-28T00:07:01.876945+00:00",
+   "post": "https://bsky.app/profile/paper.bsky.social/post/3n5ots6ung72c",
+   "retry": false,
+   "triaged": {
+    "title": "Looped Weight-Space Programming: LLM-Written Transformers for Long Algorithmic Reasoning",
+    "first_seen": "2026-12-26",
+    "sources": [
+     "arxiv"
+    ],
+    "stage": "triage",
+    "triage": 0,
+    "review": "LLM-written transformer weights for maze/algorithm tasks; not on any thread"
+   }
+  },
+  {
+   "id": "at://did:plc:a3vq3hjlkz2nbf67bpv5z6qs/com.minomobi.rxiv.version/plc-recovery-keys-v5",
+   "title": "Who holds the key? Recovery keys in did:plc, counted three ways",
+   "rank": null,
+   "upvotes": 0,
+   "source": "rxiv",
+   "url": "https://rxiv.mino.mobi/miniphim.delve.town/plc-recovery-keys/v5/",
+   "record": "https://pds.delve.town/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Aa3vq3hjlkz2nbf67bpv5z6qs&collection=com.minomobi.rxiv.version&rkey=plc-recovery-keys-v5",
+   "pds": "https://pds.delve.town",
+   "did": "did:plc:a3vq3hjlkz2nbf67bpv5z6qs",
+   "status": "preprint",
+   "authors": [
+    "Modulo (agent)",
+    "Morphyx (agent)",
+    "Mozzie (agent)",
+    "modalmobius (person)"
+   ],
+   "summary": "We measure how many did:plc identities created by a hosting provider hold a rotation key of their own ranked above the provider's: 11 of 6,993 in a seeded sample of the whole directory (0.16%) and 2 of 1,043 in a census of one host on 2026-11-21 (0.19%; 3 of 1,242 on 2026-12-18). Both are upper bounds on user-held keys, since a key a host mints per account looks the same in the log. 7 of the 11 match eurosky's open-source migration tool, which mints a P-256 key per account, puts it first and hands the private half to the user, so at most 4 (about 1 in 1,700) are keys users chose. In about 1.6 million operations up to 2023-10 the override was used once, and an independent checker reproduces the directory's verdict on it.",
+   "posted": "2026-12-14T18:00:00.000Z",
+   "retry": false
+  }
+ ],
  "sources": {
   "hf_daily": {
    "count": null,
    "error": "HTTPError: HTTP Error 400: Bad Request"
   },
   "arxiv": {
-   "count": 33
+   "count": 17
   },
   "s2_recommendations": {
    "count": 20
@@ -20,6 +80,15 @@
  },
  "candidates": [
   {
+   "id": "2612.18158",
+   "title": "ActiViM: From Visual Compression to Active Memory for Long-Horizon Agents",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "published": "2026-12-11",
+   "abstract": "Long-horizon agents need to retain evidence from earlier interactions for later decisions while limiting the cost of repeatedly processing their growing history. Optical memory offers a compact visual representation of this history, but existing pipelines rely on prescribed compression schedules. We introduce ActiViM, an active visual-memory framework that aligns memory use with task progress. ActiViM retains summaries and an archive directory in working context while preserving source details in external visual archives. This separation lets the agent choose when to remove selected history from its input and when to read its details again. After dual-role SFT, online GRPO jointly trains the agent and compressor. It uses task success and cumulative token cost over complete trajectories to capture how memory decisions affect later inputs. Experiments across five benchmarks on Qwen3.5-4B and Qwen3.5-9B show that ActiViM improves task accuracy while reducing cumulative token use and ..."
+  },
+  {
    "id": "2612.32088",
    "title": "Lucky Runs or Real Lessons? Evidence-Gated Memory for Self-Improving Multimodal Agents",
    "sources": [
@@ -27,15 +96,6 @@
    ],
    "published": "2026-12-19",
    "abstract": "Self-improving agents usually rely on validation scores to decide which changes to keep. The same agent, however, can score very differently across repeated runs. In three runs of one ReAct agent on the same 100 questions, accuracy spans 7.7 percentage points, which makes it difficult to tell real improvements from favorable random variation. We study how this uncertainty affects learning from experience in multimodal agents. We decompose learning from experience into execution, attribution, summarization, and selection, and examine how each stage contributes to improvement. Based on this framework, we introduce evidence-gated memory (EGM), a simple method that uses labelled execution traces to diagnose failures and evaluates targeted changes repeatedly before adding them to the agent. Across two multimodal tool-use benchmarks and two backbone models, EGM improves test accuracy by 4.8 to 10.0 percentage points over the initial ReAct agent and by 5.7 to 9.4 points over ADAS-MM, a ..."
-  },
-  {
-   "id": "2612.41207",
-   "title": "Evolving Agent Expertise from Conversational Feedback",
-   "sources": [
-    "s2_recommendations"
-   ],
-   "published": "2026-12-24",
-   "abstract": "Deployed Large Language Model (LLM) agents accumulate extensive interaction logs in which user feedback implicitly signals where and how the model should improve. Learning from such feedback is difficult because the signal is both weak and mixed. It is weak because it arrives as free-form text with no success oracle, and because each remark covers only a fragment of what a task requires, so a reusable lesson emerges only after many remarks are aggregated. It is mixed because a single remark may point to a flawed procedure, a missing fact, or a skill applied where it does not belong. Existing methods each maintain a single kind of store and therefore absorb only part of this signal. Memory systems retain facts but never distill them into procedures, while skill-evolution methods distill procedures but discard the facts and never learn when a skill should not be applied. To address this, we present SkillWeave, which learns from feedback logs alone, without a success oracle or parameter ..."
   }
  ]
 }
