@@ -2,15 +2,15 @@
 
 ## Answer
 
-Datalab's Indra Tiny OCR turns a scan, photo or PDF into markdown in a browser tab at <https://austegard.com/experiments/indra-tiny/web/>. Its six networks, 952 KB in all, run on WGSL kernels written for it, with no onnxruntime. Given the same gray pixels, the browser writes the same markdown as Datalab's Python package, indra-ocr 1.3.1, on all 10 test pages. <!-- @evidence[[results/parity.json#pages_same_markdown]] --> Those pages test that match; reading accuracy is unscored.
+Datalab's Indra Tiny OCR turns a scan, photo or PDF into markdown in a browser tab at <https://austegard.com/experiments/indra-tiny/web/>. Its six networks, 952 KB in all, run on WebGPU shaders written for this project, without onnxruntime. Given the same gray pixels, the browser writes the same markdown as Datalab's Python package, indra-ocr 1.3.1, on all 10 test pages. <!-- @evidence[[results/parity.json#pages_same_markdown]] --> Reading accuracy is unscored.
 
-On Oskar's Mac in Chrome 158 (WebGPU adapter "apple metal-3"), reading one document page takes 352 to 1,170 ms. Setting up the models takes 60 ms once their files are downloaded. <!-- @evidence[[results/parity.json#model_load_ms]] --> Without WebGPU the networks run in JavaScript on the CPU. That took 30.5 s for one page in a 4-vCPU cloud container.
+On Oskar's Mac in Chrome 158 (WebGPU adapter "apple metal-3"), reading one document page takes 352 to 1,170 ms. Without WebGPU the networks run in JavaScript: 30.5 s for one page in a 4-vCPU container.
 
 Indra Tiny's recognizer knows 1,697 characters, mostly Latin, Cyrillic, Devanagari, Greek and Bengali. It has no Chinese, Japanese, Korean, Thai, Arabic or Hebrew characters, and on those scripts it writes Latin look-alikes. <!-- @evidence[[results/vocab_scripts.json#chars]] -->
 
-On the Mac, recognition takes 107 to 551 ms a page, turning the page upright and straightening it 191 to 272 ms, and the table reader up to 644 ms on pages with tables.
+Straightening a tilted page runs on the GPU too. On a Google Colab machine with an Nvidia T4, turning a page upright and straightening it takes 136 to 208 ms, <!-- @evidence[[results/deskew_t4.json#orient_gpu_ms_max]] --> against 1,112 to 2,595 ms with the straightening in JavaScript on that machine's CPU. The Mac times above were measured before this, and include 191 to 272 ms for that stage.
 
-Indra Tiny is also an OCR choice in [Anything to Text](https://austegard.com/web-utilities/anything-to-text.html), austegard.com's in-browser file-to-text tool.
+It is also an OCR choice in [Anything to Text](https://austegard.com/web-utilities/anything-to-text.html).
 
 ## Findings
 
@@ -25,7 +25,7 @@ Indra Tiny is also an OCR choice in [Anything to Text](https://austegard.com/web
    - Reading order: 5 to 13 ms.
    - The table reader: 170 to 644 ms on the four pages where it finds a table.
    - The recognizer takes 37 ms for a batch of 16 line crops 400 pixels wide, which sets the cost of one recognition step. <!-- @evidence[[results/parity.json#rec_batch_16x400_ms]] -->
-4. The orientation stage runs the orientation network on the GPU and a skew search on the CPU. The search rotates a 150-pixel thumbnail 46 times, then an 800-pixel thumbnail about 24 to 37 times, and scores the row profile of each rotation. In the 4-vCPU container the search alone takes 529 to 935 ms a page (`results/skew_cpu.json`). <!-- @evidence[[results/skew_cpu.json#skew_ms_max]] --> Its share of the Mac's 191 to 272 ms was not measured. Running the search on the GPU has not been tried.
+4. The skew search finds how many degrees a page is tilted. It turns small copies of the page through many angles and keeps the angle where the ink per pixel row varies most from row to row, because level text lines alternate with white gaps. It runs on the GPU and finds the same angle as the JavaScript version on all 10 pages. <!-- @evidence[[results/deskew_t4.json#same_angle]] --> It turns a 150-pixel thumbnail through 46 angles, then an 800-pixel thumbnail through about 24 to 37, and scores the row sums at each angle; all the angles of one step go in one dispatch. On a Google Colab machine with an Nvidia T4 (Chrome 161) the search takes 26 to 47 ms a page, <!-- @evidence[[results/deskew_t4.json#skew_gpu_ms_max]] --> against 818 to 2,195 ms in JavaScript on that machine's CPU. <!-- @evidence[[results/deskew_t4.json#skew_js_ms_max]] --> The page downscale and the rotation run on the GPU too. The orientation stage is these steps plus the network that detects sideways and upside-down pages, which runs on the GPU either way. It takes 136 to 208 ms, <!-- @evidence[[results/deskew_t4.json#orient_gpu_ms_max]] --> against 1,112 to 2,595 ms. <!-- @evidence[[results/deskew_t4.json#orient_js_ms_max]] --> The page's markdown is the Python package's on all 10 pages. <!-- @evidence[[results/deskew_t4.json#markdown_is_python]] --> On the one tilted page, `tilted_memo` (30°), the T4's rotated image differs from the JavaScript one in 25 of 866,700 pixels, each by one gray level; <!-- @evidence[[results/deskew_t4.json#rotated_pixels_off_max]] --> on SwiftShader the two are identical. The Mac times in finding 3 were taken with this stage in JavaScript; the GPU version has not been timed there.
 5. With the CPU backend (`?backend=cpu`), `tilted_memo` took 30.5 s in headless Chromium in the container: 4.6 s for orientation, 8.5 s for detection and 17.3 s for recognition (`results/page_smoke_cpu.txt`).
 6. The ten test pages are listed below. Datalab drew its layout boxes and labels onto most of its example images, and Indra Tiny reads those labels as text, for example "Section-Header". `chinese_essay`, `korean_letter`, `scan` and `thai_calendar` are mostly in scripts outside Indra Tiny's vocabulary (`results/vocab_scripts.json`). They come out as Latin look-alikes, in Python and in the browser alike.
 
@@ -59,11 +59,13 @@ Indra Tiny is also an OCR choice in [Anything to Text](https://austegard.com/web
 
 `meta.json` holds the vocabulary and settings. `table_verify.json` holds the weights of a logistic classifier that turns blocks which only look like tables back into text.
 
-**Engine.** The networks run on the ONNX executor of [webgpu-kit](https://github.com/oaustegard/webgpu-kit) v0.2.0, vendored in `web/webgpu-kit/`. Its three modules, under `web/webgpu-kit/onnx/`:
+**Engine.** The networks run on the ONNX executor of [webgpu-kit](https://github.com/oaustegard/webgpu-kit) v0.9.0, vendored in `web/webgpu-kit/`. Its three ONNX modules, under `web/webgpu-kit/onnx/`:
 
 - `onnx.js` reads the ONNX protobuf.
 - `graph.js` folds constants and runs a whole network on the CPU. It is the reference for the GPU executor and the backend for browsers without WebGPU.
 - `gpu.js` runs a network on WebGPU, with one WGSL kernel per op family and integer shape arithmetic on the CPU. It runs 1x1 convolutions as matrix multiplies and gives reductions over short rows one thread per output. The page passes `{ uploadFeeds: false }`, so a network's inputs stay on the CPU until an op uploads them; the parity results in this file were measured that way. The kit's default uploads them when a run starts.
+
+The kit's `image.js` downscales the page, scores the skew angles and rotates the page, in OpenCV's float32 arithmetic. Without WebGPU, `web/imgproc.js` does the same in JavaScript.
 
 When the recognizer loads, the page appends two nodes to its graph in memory, Softmax and ReduceMax. The browser then reads back one peak probability per frame instead of 1,698 logits.
 
@@ -91,7 +93,8 @@ When the recognizer loads, the page appends two nodes to its graph in memory, So
 - `run/kit_ab.mjs`: the vendored executor against the copy of it this experiment ran from at git ref `c772330`, CPU and GPU, on every model output (`results/kit_ab.txt`).
 - `run/check_pages.mjs`: whole pages against the reference, in headless Chromium.
 - `run/bridge/job.js` measures real GPU timings. `run/bridge/submit.sh` sends it through the GPU bridge, a job queue that runs browser code on Oskar's Mac. The job runs every page twice and times the second pass. `run/summarize.py` turns its result into `results/parity.json`.
-- `run/skew_time.mjs`: times the skew search.
+- `run/skew_time.mjs`: times the JavaScript skew search in Node.
+- `web/bench_deskew.js`: compares the GPU and JavaScript versions of the page downscale, skew search and rotation, then whole pages with each. `run/deskew_ab.mjs` runs it on SwiftShader, `run/colab/run.sh` on a Colab GPU and `run/bridge/deskew_job.js` on Oskar's devices; `run/deskew_summary.py` writes `results/deskew_t4.json` from it.
 - `run/page_smoke.mjs`: drives `web/index.html` itself.
 
 ## Log
@@ -108,3 +111,12 @@ Datalab released Indra Tiny under Apache-2.0 with indra-ocr 1.3.1, tagged 2026-1
 - The model files moved from the repository to R2 the same day, as they have for the other experiments' weights.
 - The ONNX executor (`web/onnx.js`, `graph.js`, `wgsl.js`) then moved into webgpu-kit as its `onnx/` module, released as v0.2.0 and vendored back into `web/webgpu-kit/`. On every output of the six models, the vendored executor gives the same bits as the page's own executor did, on the CPU and on SwiftShader's WebGPU, with the same 0 to 122 ops left on the CPU per model (`results/kit_ab.txt`). <!-- @evidence[[results/kit_ab.txt]] -->
 - The Mac then ran the vendored build (job `indra-tiny-2`, `results/parity_kit.json`). It matched Python on all 10 pages. <!-- @evidence[[results/parity_kit.json#pages_same_markdown]] --> Each page took 4.5 to 5.6 times as long as in `indra-tiny-1`. To see whether the kit caused that, a second job sent right after it ran the older build from before the executor moved into webgpu-kit (commit `c772330`, job `indra-tiny-1-control`, `results/parity_control.json`). That build was slow by the same factor, 4.1 to 5.8 times `indra-tiny-1`; per page, the kit build ran between 6% faster and 19% slower than it. The recognizer batch took 142 ms on the old build and 164 ms on the kit build, against 37 ms in `indra-tiny-1`. <!-- @evidence[[results/parity_control.json#rec_batch_16x400_ms]] --> The kit does not explain the slowdown, which points to the Mac's state that afternoon (heat, power or a background tab, none of them checked). The timings in the sections above come from `indra-tiny-1`.
+
+### 2026-12-28
+
+Oskar asked to try a WGSL version of the skew search. `indra-browser/`, the experiment that runs the full Indra model, already ran its search on the GPU (`web/deskew.js`). Its kernels moved into webgpu-kit as `image.js` (v0.9.0), with two additions: downscales by a whole-number ratio, and reading an image inverted, so the thumbnails never leave the GPU between steps.
+
+- The page now vendors webgpu-kit v0.9.0 where it had v0.2.1, which also updates its ONNX executor. On SwiftShader the six networks differ from the CPU executor by at most 1.84e-5, the same as with v0.2.1.
+- Colab T4: search 818–2,195 ms in JavaScript, 26–47 ms on the GPU; orientation stage 1,112–2,595 ms and 136–208 ms (`results/deskew_t4.json`). Search times are the median of 5 runs; stage times come from whole-page runs, the slower of 2. The VM's CPU is slower than the Mac's, and the JavaScript search was not tuned for speed, so the ratio does not carry over to the Mac.
+- What is left of the stage on the GPU is mostly the orientation network.
+- A timing run on Oskar's Mac is queued (job `indra-tiny-deskew-2` on the GPU bridge); it has no result yet.

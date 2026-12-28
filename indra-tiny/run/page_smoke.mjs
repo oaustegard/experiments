@@ -4,7 +4,7 @@ import { open } from "./serve.mjs";
 const [img, ...rest] = process.argv.slice(2);
 const cpu = rest.includes("--cpu");
 const { page, url, close } = await open();
-await page.goto(`${url}/web/index.html${cpu ? "?backend=cpu" : ""}`);
+await page.goto(`${url}/web/index.html?models=models/${cpu ? "&backend=cpu" : ""}`);
 await page.waitForFunction(() => /Ready|Could not/.test(document.getElementById("status-text").textContent), null, { timeout: 120000 });
 console.log("status:", await page.textContent("#status-text"));
 const t0 = Date.now();

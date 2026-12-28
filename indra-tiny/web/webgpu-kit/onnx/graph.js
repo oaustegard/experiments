@@ -3,7 +3,7 @@
 // against. Constant subgraphs (weights behind DequantizeLinear and Cast, constant shape arithmetic)
 // are folded once at load. Models from opset 11 up load. An op outside OPS fails at load; an attribute
 // an op does not implement (auto_pad SAME_UPPER or SAME_LOWER, pooling dilations, Resize modes other
-// than nearest-asymmetric-floor) fails when it runs.
+// than nearest-asymmetric-floor and linear-half_pixel) fails when it runs.
 //
 //   const g = Graph.fromBytes(bytes);
 //   const out = g.run({ x: { dtype: "f32", dims: [1, 1, H, W], data } });   // {name: tensor}
@@ -327,6 +327,46 @@ export function softmaxAxis(n, dims) {
 
 const CAST = { [DT.FLOAT]: "f32", [DT.INT64]: "i64", [DT.INT32]: "i64", [DT.BOOL]: "bool", [DT.FLOAT16]: "f16" };
 
+// Resize's mode, output dims and scales. Two forms are implemented: nearest-neighbour with asymmetric
+// coordinates and floor rounding, over any axes, and linear with half_pixel coordinates over the last two axes
+// of a 4-D input (what torch's F.interpolate(mode="bilinear", align_corners=False) exports).
+export function resizePlan(n, dims, scales, sizes) {
+  const mode = n.attrs.mode ?? "nearest", ct = n.attrs.coordinate_transformation_mode ?? "half_pixel";
+  const nearest = mode === "nearest" && ct === "asymmetric" && (n.attrs.nearest_mode ?? "round_prefer_floor") === "floor";
+  const linear = mode === "linear" && ct === "half_pixel" && !n.attrs.antialias;
+  if (!nearest && !linear)
+    throw new Error(`Resize ${mode} ${ct} ${n.attrs.nearest_mode}: only nearest, asymmetric, floor and linear, half_pixel are supported`);
+  if (n.attrs.axes) throw new Error("Resize: the axes attribute is not supported");
+  let od, sc;
+  if (sizes && size(sizes.dims)) { od = ints(sizes); sc = od.map((v, i) => v / dims[i]); }
+  else { sc = Array.from(scales.data); od = dims.map((v, i) => Math.floor(v * sc[i])); }
+  if (linear && (dims.length !== 4 || sc[0] !== 1 || sc[1] !== 1))
+    throw new Error("Resize linear: only the last two axes of a 4-D input can be resized");
+  return { mode, od, sc };
+}
+// For one axis: the two source indices of each output position and the weight of the second.
+function linearMap(D, L, s) {
+  const lo = new Int32Array(D), hi = new Int32Array(D), w = new Float32Array(D);
+  for (let i = 0; i < D; i++) {
+    const p = Math.min(Math.max(f32(f32((i + 0.5) / f32(s)) - 0.5), 0), L - 1);
+    lo[i] = Math.floor(p); hi[i] = Math.min(lo[i] + 1, L - 1); w[i] = p - lo[i];
+  }
+  return { lo, hi, w };
+}
+function resizeLinear(x, od, sc) {
+  const [N, C, H, W] = x.dims, [, , OH, OW] = od, d = new Float32Array(size(od));
+  const my = linearMap(OH, H, sc[2]), mx = linearMap(OW, W, sc[3]);
+  for (let q = 0, e = 0; q < N * C; q++)
+    for (let i = 0; i < OH; i++) {
+      const a = (q * H + my.lo[i]) * W, b = (q * H + my.hi[i]) * W, v = my.w[i];
+      for (let j = 0; j < OW; j++, e++) {
+        const l = mx.lo[j], h = mx.hi[j], u = mx.w[j];
+        d[e] = (x.data[a + l] * (1 - u) + x.data[a + h] * u) * (1 - v) + (x.data[b + l] * (1 - u) + x.data[b + h] * u) * v;
+      }
+    }
+  return T("f32", od, d);
+}
+
 export const OPS = {
   Constant: (n) => [tensorData(n.attrs.value)],
   Identity: (n, [x]) => [x],
@@ -399,7 +439,9 @@ export const OPS = {
     return [gatherStrided(x, p.od, p.base, p.st)];
   },
   Concat: (n, xs) => {
-    xs = xs.filter((x) => x && size(x.dims) > 0 || (x && x.dims.length && xs.length === 1));
+    // zero-length inputs add nothing, but when all are, the output still has their shape
+    const some = xs.filter((x) => x && size(x.dims) > 0);
+    xs = some.length ? some : xs.filter((x) => x);
     const r = xs[0].dims.length, a = axisOf(n.attrs.axis, r);
     const od = xs[0].dims.slice();
     od[a] = xs.reduce((s, x) => s + x.dims[a], 0);
@@ -484,6 +526,7 @@ export const OPS = {
   Sqrt: (n, [x]) => [unary(x, Math.sqrt)],
   Abs: (n, [x]) => [unary(x, Math.abs)],
   Neg: (n, [x]) => [unary(x, (v) => -v)],
+  Ceil: (n, [x]) => [unary(x, Math.ceil)],
   Sin: (n, [x]) => [unary(x, Math.sin)],
   Cos: (n, [x]) => [unary(x, Math.cos)],
   Exp: (n, [x]) => [unary(x, Math.exp)],
@@ -578,6 +621,7 @@ export const OPS = {
   Conv: (n, [x, w, b]) => [conv(x, w, b, n.attrs)],
   MaxPool: (n, [x]) => [pool(x, n.attrs, true)],
   AveragePool: (n, [x]) => [pool(x, n.attrs, false)],
+  GlobalAveragePool: (n, [x]) => [reduce(x, x.dims.map((_, i) => i).slice(2), 1, 0, (s, v) => s + v, (s, c) => s / c)],
   DepthToSpace: (n, [x]) => {
     const [N, C, H, W] = x.dims, bs = n.attrs.blocksize, crd = n.attrs.mode === "CRD";
     const c = C / (bs * bs);
@@ -586,14 +630,9 @@ export const OPS = {
     return [T(x.dtype, [N, c, H * bs, W * bs], p.data)];
   },
   Resize: (n, [x, roi, scales, sizes]) => {
-    const mode = n.attrs.mode ?? "nearest", ct = n.attrs.coordinate_transformation_mode ?? "half_pixel";
-    if (mode !== "nearest" || ct !== "asymmetric" || (n.attrs.nearest_mode ?? "round_prefer_floor") !== "floor")
-      throw new Error(`Resize ${mode} ${ct} ${n.attrs.nearest_mode}: only nearest, asymmetric, floor is supported`);
-    if (n.attrs.axes) throw new Error("Resize: the axes attribute is not supported");
+    const { mode, od, sc } = resizePlan(n, x.dims, scales, sizes);
+    if (mode === "linear") return [resizeLinear(x, od, sc)];
     const r = x.dims.length;
-    let od, sc;
-    if (sizes && size(sizes.dims)) { od = ints(sizes); sc = od.map((v, i) => v / x.dims[i]); }
-    else { sc = Array.from(scales.data); od = x.dims.map((v, i) => Math.floor(v * sc[i])); }
     const xs = stridesOf(x.dims), n0 = size(od), d = alloc(x.dtype, n0);
     const maps = od.map((D, a) => Int32Array.from({ length: D }, (_, i) => Math.min(Math.floor(i / sc[a]), x.dims[a] - 1)));
     const idx = new Array(r).fill(0);

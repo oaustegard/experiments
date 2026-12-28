@@ -12,12 +12,18 @@
 // CPU until an op that uploads its input (Conv) or reads a GPU tensor, which is how Indra Tiny ran
 // before this module moved into webgpu-kit.
 //
+// A value one run makes and a later run reads (a KV cache) need not leave the GPU:
+//   const a = await r.run(feeds, ["logits"], { hold: ["kv_out"] });     // a.kv_out is a GPU tensor
+//   const b = await r.run({ ...next, kv_in: a.kv_out }, ["logits"], { hold: ["kv_out"] });
+//   r.free(a.kv_out);                                                   // yours until you free it
+//
 // Each kernel is specialized only by its op (the WGSL source); shapes, strides and offsets go in a
 // small storage buffer of u32 words, so an input of any size compiles nothing new after the first one.
 
-import { OPS, bstrides, broadcastDims, convUnsupported, size, sliceParams, softmaxAxis, stridesOf } from "./graph.js";
+import { OPS, bstrides, broadcastDims, convUnsupported, resizePlan, size, sliceParams, softmaxAxis, stridesOf } from "./graph.js";
 
 const WG = 64;
+const MAX_GROUPS = 65535; // WebGPU's default maxComputeWorkgroupsPerDimension
 const MAXR = 6; // tensor rank the index kernels handle
 const axisOf = (a, r) => (a < 0 ? a + r : a);
 const ints = (t) => Array.from(t.data, Number);
@@ -111,6 +117,29 @@ const ew = (expr, nIn) => HEAD(nIn) + MATH + `${MAIN}
   Y[e] = ${expr};
 }`;
 
+// elementwise, one input, written over that input: P = [n, f0, f1]. A buffer cannot be bound for reading
+// and for writing in one dispatch, so this needs a kernel of its own.
+const ewInPlace = (expr) => HEAD(0) + MATH + `${MAIN}
+  if (e >= P[0]) { return; }
+  let f0 = pf(1u); let f1 = pf(2u);
+  let a = Y[e];
+  Y[e] = ${expr};
+}`;
+
+// add a broadcast input to a tensor in its own buffer: P = [n, rank, dims[6], st[6]]
+const ADD_TO = HEAD(1) + `${MAIN}
+  if (e >= P[0]) { return; }
+  let r = P[1];
+  var rem = e;
+  var o = 0u;
+  for (var k = 0u; k < r; k++) {
+    let a = r - 1u - k;
+    o += (rem % P[2u + a]) * P[8u + a];
+    rem = rem / P[2u + a];
+  }
+  Y[e] = Y[e] + X0[o];
+}`;
+
 // strided copy: P = [n, rank, dims[6], src st[6], src off, dst st[6], dst off]
 const COPY = HEAD(1) + `${MAIN}
   if (e >= P[0]) { return; }
@@ -185,8 +214,9 @@ const CONV = HEAD(3) + `${MAIN}
   Y[e] = s;
 }`;
 
-// batched matmul, 16 x 16 tiles: P = [M, K, N, nb, brank, bdims[4], ast[4], bst[4]]  (batch strides in
-// matrices); grid = (ceil(N/16), ceil(M/16), nb)
+// batched matmul, 16 x 16 tiles: P = [M, K, N, nb, brank, bdims[4], ast[4], bst[4], first[3]]  (batch
+// strides in matrices); grid = (ceil(N/16), ceil(M/16), nb), split into several dispatches where a side is
+// over MAX_GROUPS, each starting at workgroup `first`
 const MM = `
 @group(0) @binding(0) var<storage, read> P: array<u32>;
 @group(0) @binding(1) var<storage, read_write> Y: array<f32>;
@@ -194,7 +224,8 @@ const MM = `
 @group(0) @binding(3) var<storage, read> B: array<f32>;
 var<workgroup> ta: array<f32, 256>;
 var<workgroup> tb: array<f32, 256>;
-@compute @workgroup_size(16, 16) fn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_id) l: vec3<u32>) {
+@compute @workgroup_size(16, 16) fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_id) l: vec3<u32>) {
+  let wg = wid + vec3<u32>(P[17], P[18], P[19]);
   let M = P[0]; let K = P[1]; let N = P[2];
   let q = wg.z;
   // batch offsets
@@ -338,6 +369,22 @@ const POOL = HEAD(1) + `${MAIN}
   Y[e] = s;
 }`;
 
+// bilinear resize with half_pixel coordinates of [n / (OH OW), H, W]: P = [n, H, W, OH, OW, f sy, f sx]
+const RESIZE_LINEAR = HEAD(1) + `${MAIN}
+  if (e >= P[0]) { return; }
+  let H = P[1]; let W = P[2]; let OH = P[3]; let OW = P[4];
+  let q = e / (OH * OW); let oy = (e / OW) % OH; let ox = e % OW;
+  let py = clamp((f32(oy) + 0.5) / bitcast<f32>(P[5]) - 0.5, 0.0, f32(H - 1u));
+  let px = clamp((f32(ox) + 0.5) / bitcast<f32>(P[6]) - 0.5, 0.0, f32(W - 1u));
+  let y0 = u32(py); let x0 = u32(px);
+  let y1 = min(y0 + 1u, H - 1u); let x1 = min(x0 + 1u, W - 1u);
+  let v = py - f32(y0); let u = px - f32(x0);
+  let b = q * H * W;
+  let top = X0[b + y0 * W + x0] * (1.0 - u) + X0[b + y0 * W + x1] * u;
+  let bot = X0[b + y1 * W + x0] * (1.0 - u) + X0[b + y1 * W + x1] * u;
+  Y[e] = top * (1.0 - v) + bot * v;
+}`;
+
 const UNARY = {
   Sigmoid: "1.0 / (1.0 + exp(-a))",
   HardSwish: "a * clamp(a * (1.0 / 6.0) + 0.5, 0.0, 1.0)",
@@ -346,6 +393,7 @@ const UNARY = {
   Sqrt: "sqrt(a)",
   Abs: "abs(a)",
   Neg: "-a",
+  Ceil: "ceil(a)",
   Exp: "exp(a)",
   Sin: "sc_(a, false)",
   Cos: "sc_(a, true)",
@@ -474,6 +522,7 @@ export class Gpu {
   }
   async read(buf, n) {
     this.submit();
+    if (!n) return new Float32Array(0);
     const st = this.device.createBuffer({ size: n * 4, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
     const enc = this.device.createCommandEncoder();
     enc.copyBufferToBuffer(buf, 0, st, 0, n * 4);
@@ -487,7 +536,9 @@ export class Gpu {
 }
 
 // GPU tensor: {gpu: true, dtype: "f32" | "bool", dims, buf, owner} (owner: the record that holds
-// the buffer's reference count, shared by views such as Reshape)
+// the buffer's reference count, shared by views such as Reshape). owner.holds counts the claims that outlive
+// an op: one per held tensor not yet freed, and one per use as a feed while a run is in progress. A buffer
+// with a claim on it is neither released nor written in place.
 const isG = (t) => t && t.gpu;
 
 function pad6(a, fill = 0) { const o = a.slice(); while (o.length < MAXR) o.push(fill); return o; }
@@ -544,6 +595,20 @@ export class GpuGraph {
     this.gpu.dispatch(ew(expr, xs.length), words, out.buf, xs.map((x) => x.buf), this.gpu.grid(n));
     return out;
   }
+  // y = expr(x), into x's own buffer when the caller has established that nothing else reads it
+  unaryOp(expr, x, dtype, inPlace, fs = [0, 0]) {
+    if (!inPlace) return this.ewOp(expr, [x], this.mk(dtype, x.dims), fs);
+    const n = size(x.dims);
+    this.gpu.dispatch(ewInPlace(expr), [n, { f: fs[0] }, { f: fs[1] }], x.buf, [], this.gpu.grid(n));
+    this.inPlaceOps++;
+    return this.view(x, x.dims, dtype);
+  }
+  // y += b, for a bias on a product this op has just made: nothing else can be reading y
+  addTo(y, b) {
+    const n = size(y.dims);
+    this.gpu.dispatch(ADD_TO, [n, y.dims.length, ...pad6(y.dims, 1), ...pad6(bstrides(b.dims, y.dims))], y.buf, [b.buf], this.gpu.grid(n));
+    return y;
+  }
   copy(x, dims, sst, soff, dst, dstSt, doff) {
     const n = size(dims);
     if (!n) return;
@@ -551,6 +616,7 @@ export class GpuGraph {
     this.gpu.dispatch(COPY, words, dst.buf, [x.buf], this.gpu.grid(n));
   }
   rowOp(x, D, inner, mode, out, extra = [], eps = 0) {
+    if (!size(out.dims)) return out; // D may be 0
     const rows = size(x.dims) / D;
     if (D <= SHORT_ROW && (mode === 0 || mode === 1 || mode === 5)) {
       this.gpu.dispatch(SROW, [rows, D, inner, mode], out.buf, [x.buf], this.gpu.grid(rows));
@@ -561,20 +627,21 @@ export class GpuGraph {
     return out;
   }
 
-  // a GPU implementation of node n, or null when the op runs on the CPU
-  gpuOp(n, ins) {
+  // a GPU implementation of node n, or null when the op runs on the CPU. inPlace: n is the only reader left of
+  // its first input's buffer, so an elementwise op may overwrite it
+  gpuOp(n, ins, inPlace = false) {
     const op = n.op, A = n.attrs;
     const f = ins[0];
     if (op === "Identity" && isG(f)) return [f];
     if (op in UNARY && op !== "Clip" && op !== "Identity" && isG(f)) {
-      return [this.ewOp(UNARY[op], [f], this.mk(BOOL_OUT.has(op) ? "bool" : "f32", f.dims))];
+      return [this.unaryOp(UNARY[op], f, BOOL_OUT.has(op) ? "bool" : "f32", inPlace)];
     }
     if (op === "Clip" && isG(f)) {
       const lo = ins[1] ? ins[1].data[0] : A.min ?? -3.4e38, hi = ins[2] ? ins[2].data[0] : A.max ?? 3.4e38;
-      return [this.ewOp(UNARY.Clip, [f], this.mk("f32", f.dims), [lo, hi])];
+      return [this.unaryOp(UNARY.Clip, f, "f32", inPlace, [lo, hi])];
     }
     if (op === "Cast" && isG(f)) {
-      if (A.to === 9) return [this.ewOp(UNARY.CastBool, [f], this.mk("bool", f.dims))];
+      if (A.to === 9) return [this.unaryOp(UNARY.CastBool, f, "bool", inPlace)];
       if (A.to === 1) return [this.view(f, f.dims, "f32")];
       return null; // to int: CPU
     }
@@ -621,7 +688,9 @@ export class GpuGraph {
     }
     if (op === "Concat" && ins.some(isG)) {
       if (ins.some((t) => t && !isG(t) && t.dtype === "i64")) return null;
-      const xs = ins.filter((t) => t && size(t.dims) > 0).map((t, k) => this.up(t));
+      const some = ins.filter((t) => t && size(t.dims) > 0);
+      // zero-length inputs add nothing, but when all are, the output still has their shape
+      const xs = (some.length ? some : ins.filter((t) => t)).map((t) => this.up(t));
       const r = xs[0].dims.length, a = axisOf(A.axis, r);
       const od = xs[0].dims.slice();
       od[a] = xs.reduce((s, x) => s + x.dims[a], 0);
@@ -657,10 +726,12 @@ export class GpuGraph {
       return [out];
     }
     if (op === "Resize" && isG(f)) {
-      const meta = OPS.Resize(n, [{ dtype: "f32", dims: f.dims, data: new Float32Array(size(f.dims)) }, ...ins.slice(1)])[0];
-      const od = meta.dims, sc = od.map((v, i) => v / f.dims[i]);
-      // as the CPU op: out/in when sizes are given, else the scales input
-      const scales = ins[3] && size(ins[3].dims) ? sc : Array.from(ins[2].data);
+      const { mode, od, sc: scales } = resizePlan(n, f.dims, ins[2], ins[3]);
+      if (mode === "linear") {
+        const out = this.mk("f32", od), tot = size(od);
+        this.gpu.dispatch(RESIZE_LINEAR, [tot, f.dims[2], f.dims[3], od[2], od[3], { f: scales[2] }, { f: scales[3] }], out.buf, [f.buf], this.gpu.grid(tot));
+        return [out];
+      }
       const out = this.mk(f.dtype, od);
       this.gpu.dispatch(RESIZE, [size(od), od.length, ...pad6(od, 1), ...pad6(stridesOf(f.dims)), ...pad6(f.dims, 1), 0, 0, 0, 0, 0, 0, ...pad6(scales.map((v) => ({ f: v })), { f: 1 })],
         out.buf, [f.buf], this.gpu.grid(size(od)));
@@ -682,11 +753,8 @@ export class GpuGraph {
         // pointwise: W [O, C] x X [N, C, H*W] on the tiled matmul kernel
         const y = this.matmul(this.view(w, [O, C]), this.view(x, [N, C, H * W]));
         if (!isG(f)) this.drop(x);
-        if (!b) return [this.view(y, od)];
-        const out = this.mk("f32", od);
-        this.ewOp("a + b", [this.view(y, [N, O, H * W]), this.view(b, [O, 1])], this.view(out, [N, O, H * W]));
-        this.drop(y);
-        return [out];
+        if (b) this.addTo(this.view(y, [N, O, H * W]), this.view(b, [O, 1]));
+        return [this.view(y, od)];
       }
       const out = this.mk("f32", od);
       const tot = size(od);
@@ -704,11 +772,7 @@ export class GpuGraph {
       }
       const y = this.matmul(a, b);
       if (op === "Gemm" && ins[2]) {
-        const c = this.up(ins[2], n.inputs[2]);
-        const out = this.mk("f32", y.dims);
-        this.ewOp("a + b", [y, c], out);
-        this.drop(y);
-        return [out];
+        this.addTo(y, this.up(ins[2], n.inputs[2]));
       }
       return [y];
     }
@@ -723,9 +787,14 @@ export class GpuGraph {
       if (!contiguous) return null;
       const a0 = axes[0], a1 = axes.at(-1);
       const D = size(f.dims.slice(a0, a1 + 1)), inner = size(f.dims.slice(a1 + 1));
+      if (!D) return null; // reducing nothing gives the op's initial value: CPU
       const keep = A.keepdims ?? 1;
       const od = keep ? f.dims.map((d, i) => (axes.includes(i) ? 1 : d)) : f.dims.filter((_, i) => !axes.includes(i));
       return [this.rowOp(f, D, inner, op === "ReduceMean" ? 1 : op === "ReduceSum" ? 0 : 5, this.mk("f32", od))];
+    }
+    if (op === "GlobalAveragePool" && isG(f)) {
+      const od = f.dims.map((d, i) => (i < 2 ? d : 1));
+      return [this.rowOp(f, size(f.dims.slice(2)), 1, 1, this.mk("f32", od))];
     }
     if (op === "ArgMax" && isG(f) && !A.select_last_index) {
       const r = f.dims.length, a = axisOf(A.axis ?? 0, r);
@@ -794,30 +863,69 @@ export class GpuGraph {
     if (a.dims.length === 1) dims.splice(-2, 1);
     if (b.dims.length === 1) dims.splice(-1, 1);
     const out = this.mk("f32", dims);
-    this.gpu.dispatch(MM, [M, K, N, nb, batch.length, ...pad4(batch, 1), ...pad4(ast), ...pad4(bst)], out.buf, [a.buf, b.buf],
-      [Math.ceil(N / 16), Math.ceil(M / 16), nb]);
+    const words = [M, K, N, nb, batch.length, ...pad4(batch, 1), ...pad4(ast), ...pad4(bst)];
+    const [gx, gy, gz] = [Math.ceil(N / 16), Math.ceil(M / 16), nb], len = (g, i) => Math.min(g - i, MAX_GROUPS);
+    for (let z = 0; z < gz; z += MAX_GROUPS)
+      for (let y = 0; y < gy; y += MAX_GROUPS)
+        for (let x = 0; x < gx; x += MAX_GROUPS)
+          this.gpu.dispatch(MM, [...words, x, y, z], out.buf, [a.buf, b.buf], [len(gx, x), len(gy, y), len(gz, z)]);
     return out;
   }
 
   drop(t) {
     if (!isG(t) || t.owner.refs === Infinity) return;
-    if (t.owner.dead) return;
+    if (t.owner.dead || t.owner.holds > 0) return;
     t.owner.dead = true;
     // a computed buffer can be reused at once (dispatches in a pass run in order); an uploaded one is already
     // in this.pending, destroyed after the commands that read it are submitted
     if (!t.owner.temp) this.gpu.release(t.owner.buf);
   }
 
-  async run(feeds, want = this.g.outputs) {
+  // One claim on a tensor's buffer, and its end: the last one to go releases the buffer.
+  #claim(t) { t.owner.holds = (t.owner.holds ?? 0) + 1; }
+  #unclaim(t) { t.owner.holds--; this.drop(t); }
+
+  // A value that outlives the run, as a GPU tensor of its own: free() it when done.
+  #holdOut(t) {
+    if (!isG(t)) {
+      if (t.dtype === "i64") return t; // integers stay on the CPU, where the ops that read them run
+      t = this.up(t);
+    }
+    const o = t.owner;
+    if (o.temp) {
+      // an upload would be destroyed when this run ends
+      o.temp = false;
+      this.pending = this.pending.filter((b) => b !== o.buf);
+    }
+    this.#claim(t);
+    return this.view(t, t.dims);
+  }
+
+  // Give back a tensor that run() held. Safe while a run that was fed it is still in progress (the buffer goes
+  // when that run ends), on a tensor already freed, and on a CPU tensor (nothing to do).
+  free(t) {
+    if (!isG(t) || t.freed) return;
+    t.freed = true;
+    this.#unclaim(t);
+  }
+
+  // feeds: {name: tensor}, a tensor being a CPU one or one an earlier run held (on this executor or another
+  // sharing its Gpu), which the run reads and leaves alone. Returns {name: tensor} for `want`, read back to
+  // the CPU, plus the values named in `hold`, left on the GPU; a name in both is held, not read back.
+  async run(feeds, want = this.g.outputs, { hold = [] } = {}) {
     const g = this.g, gpu = this.gpu;
     const v = new Map(g.consts);
+    const fed = Object.entries(feeds).filter(([, t]) => isG(t));
+    for (const [k, t] of fed) if (t.freed || t.owner.dead) throw new Error(`feed ${k}: the tensor was freed`);
+    for (const [, t] of fed) this.#claim(t);
     try {
-      return await this.#run(g, gpu, v, feeds, want);
+      return await this.#run(g, gpu, v, feeds, [...want].filter((k) => !hold.includes(k)), [...new Set(hold)]);
     } catch (e) {
       // a failed run hands its live intermediates back to the pool, so the finally below frees them
       for (const t of v.values()) if (isG(t)) this.drop(t);
       throw e;
     } finally {
+      for (const [, t] of fed) this.#unclaim(t);
       gpu.submit();
       for (const b of this.pending) b.destroy();
       this.pending = [];
@@ -825,10 +933,10 @@ export class GpuGraph {
     }
   }
 
-  async #run(g, gpu, v, feeds, want) {
+  async #run(g, gpu, v, feeds, want, hold) {
     // reference counts of GPU buffers: how many live values point at each owner
     const ownerUses = new Map();
-    const keep = new Set(want);
+    const keep = new Set([...want, ...hold]);
     for (const [k, t] of Object.entries(feeds)) {
       // a feed no node reads and no caller wants is not uploaded (nothing would release it)
       if (this.uploadFeeds && !isG(t) && (t.dtype === "f32" || t.dtype === "bool") && (g.lastUse.has(k) || keep.has(k))) {
@@ -844,12 +952,21 @@ export class GpuGraph {
       ownerUses.set(t.owner, c);
       if (c <= 0) this.drop(t);
     };
+    // whether node i is the last to read its first input's buffer: no later reader of the value, no other live
+    // value on the buffer (a Reshape of it), and not a weight, a feed, a held tensor or a wanted output
+    const lastReader = (n, i) => {
+      const x = n.inputs[0], t = v.get(x);
+      if (!isG(t) || g.lastUse.get(x) !== i || keep.has(x)) return false;
+      const o = t.owner;
+      return o.refs !== Infinity && !o.temp && !(o.holds > 0) && ownerUses.get(o) === 1;
+    };
+    this.inPlaceOps = 0;
     let cpuOps = 0, reads = 0;
     for (let i = 0; i < g.nodes.length; i++) {
       const n = g.nodes[i];
       let ins = n.inputs.map((x) => (x ? v.get(x) : null));
       const tp = this.profile ? performance.now() : 0;
-      let outs = this.gpuOp(n, ins);
+      let outs = this.gpuOp(n, ins, lastReader(n, i));
       if (!outs) {
         // the CPU op: bring GPU inputs back (Shape reads only the dims)
         if (n.op === "Shape") outs = OPS.Shape(n, [{ dims: ins[0].dims }]);
@@ -874,6 +991,7 @@ export class GpuGraph {
       for (const x of new Set(n.inputs)) if (x && g.lastUse.get(x) === i && !keep.has(x)) release(x);
       for (const o of n.outputs) if (!g.lastUse.has(o) && !keep.has(o)) release(o);
     }
+    for (const k of hold) if (!v.get(k)) throw new Error(`hold: the graph has no value ${k}`);
     const res = {};
     for (const k of want) {
       const t = v.get(k);
@@ -883,7 +1001,8 @@ export class GpuGraph {
         release(k);
       } else res[k] = t;
     }
-    this.stats = { cpuOps, reads, dispatches: gpu.dispatches };
+    for (const k of hold) res[k] = this.#holdOut(v.get(k));
+    this.stats = { cpuOps, reads, dispatches: gpu.dispatches, inPlace: this.inPlaceOps };
     return res;
   }
 }

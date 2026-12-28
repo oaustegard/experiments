@@ -14,6 +14,7 @@
 
 import { Graph } from "./webgpu-kit/onnx/graph.js";
 import { Gpu, GpuGraph } from "./webgpu-kit/onnx/gpu.js";
+import { ImageOps, inverseAffine } from "./webgpu-kit/image.js";
 import { components, img, pyRound, resize, rot90, rotationMatrix, warpAffine } from "./imgproc.js";
 import { BLOCK_CLASSES, GRID_LABELS, TABLE, clsArgmax, decodeBlocksOrder, lineFeatures, median, orderXycut, pageBlocks, pageMarkdown, splitBlocks, xycutBlocks } from "./layout.js";
 import { Vocab, flip, hasRtl, pySplit, pyStrip } from "./text.js";
@@ -40,25 +41,63 @@ function shrinkTo(gray, side) {
   return resize(gray, Math.max(1, pyRound(gray.w * s)), Math.max(1, pyRound(gray.h * s)), "area");
 }
 
-export function preview(gray, side = PREVIEW_SIDE) {
-  return side / Math.max(gray.h, gray.w) >= 1 ? gray : shrinkTo(gray, side);
+// Each of preview, estimateSkew and rotatePage runs in JS, or on the GPU when given `ops` (webgpu-kit's
+// ImageOps), with the same arithmetic.
+export async function preview(gray, side = PREVIEW_SIDE, ops = null) {
+  return side / Math.max(gray.h, gray.w) >= 1 ? gray : shrink(gray, side, ops);
 }
 
-function inkThumb(gray, side) {
-  const t = shrinkTo(gray, side);
-  for (let i = 0; i < t.data.length; i++) t.data[i] = 255 - t.data[i];
-  return t;
+async function shrink(gray, side, ops) {
+  const s = side / Math.max(gray.h, gray.w);
+  if (!ops || s >= 1) return shrinkTo(gray, side);
+  const page = ops.load(gray), t = gpuShrink(ops, page, side);
+  try { return await ops.read(t); } finally { ops.free(page, t); }
 }
 
-function rowSharpness(ink, a) {
-  const r = warpAffine(ink, rotationMatrix(ink.w / 2, ink.h / 2, a, 1), ink.w, ink.h, 0);
-  let prev = null, s = 0;
-  for (let y = 0; y < r.h; y++) {
-    let p = 0;
-    for (let x = 0; x < r.w; x++) p += r.data[y * r.w + x];
-    if (prev !== null) s += (p - prev) ** 2;
-    prev = p;
+function gpuShrink(ops, page, side) {
+  const s = side / Math.max(page.h, page.w);
+  return ops.areaDown(page, Math.max(1, pyRound(page.w * s)), Math.max(1, pyRound(page.h * s)));
+}
+
+// The ink thumbnail (255 - gray) of `gray` at each side: { w, h, rows(angles) }, where rows gives the row
+// sums of the thumbnail turned by each angle, border 0. On the GPU all angles go in one dispatch.
+function inkThumbs(gray, sides, ops) {
+  if (!ops) {
+    const thumbs = sides.map((side) => {
+      const ink = shrinkTo(gray, side);
+      for (let i = 0; i < ink.data.length; i++) ink.data[i] = 255 - ink.data[i];
+      return { w: ink.w, h: ink.h, rows: async (angles) => angles.map((a) => rowSums(warpAffine(ink, turn(ink, a), ink.w, ink.h, 0))) };
+    });
+    return { thumbs, free() {} };
   }
+  const small = Math.max(gray.w, gray.h);
+  const page = ops.load(gray);
+  const ims = sides.map((side) => (side < small ? gpuShrink(ops, page, side) : ops.load(shrinkTo(gray, side))));
+  const thumbs = ims.map((im) => ({
+    w: im.w, h: im.h,
+    async rows(angles) {
+      const r = await ops.warpRowSums(im, angles.map((a) => inverseAffine(turn(im, a))), { invert: true });
+      return angles.map((_, i) => r.subarray(i * im.h, (i + 1) * im.h));
+    },
+  }));
+  return { thumbs, free: () => ops.free(page, ...ims) };
+}
+
+const turn = (im, deg) => rotationMatrix(im.w / 2, im.h / 2, deg, 1);
+
+function rowSums(im) {
+  const out = new Uint32Array(im.h);
+  for (let y = 0; y < im.h; y++) {
+    let s = 0;
+    for (let x = 0; x < im.w; x++) s += im.data[y * im.w + x];
+    out[y] = s;
+  }
+  return out;
+}
+
+function sharpness(rows) {
+  let s = 0;
+  for (let y = 1; y < rows.length; y++) s += (rows[y] - rows[y - 1]) ** 2;
   return s;
 }
 
@@ -66,32 +105,33 @@ function rowSharpness(ink, a) {
 const arange = (a, b, st) => { const out = []; const n = Math.ceil((b - a) / st), d = (a + st) - a; for (let i = 0; i < n; i++) out.push(a + i * d); return out; };
 
 // pipeline.estimate_skew
-export function estimateSkew(gray, side = 800) {
-  const score = (ink, angles) => angles.map((a) => rowSharpness(ink, a));
-  const fine = inkThumb(gray, side);
-  let m = 0;
-  for (const v of fine.data) m += v;
-  if (m / fine.data.length < 0.003 * 255) return 0.0;
-  const coarse = inkThumb(gray, Math.floor((side * 3) / 16));
-  const grid = arange(-DESKEW_MAX, DESKEW_MAX + 1e-6, 2.0);
-  const scores = score(coarse, grid);
-  const top = scores.map((s, i) => [s, i]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).slice(-2).map((p) => grid[p[1]]);
-  const starts = [...new Set([0.0, ...top])];
-  const near = starts.flatMap((a0) => arange(a0 - 2.0, a0 + 2.0 + 1e-6, 0.5));
-  const uniq = [...new Set(near)];
-  const vals = score(fine, uniq);
-  const seen = new Map(uniq.map((a, i) => [a, vals[i]]));
-  let a1 = near[0];
-  for (const a of near) if (seen.get(a) > seen.get(a1)) a1 = a;
-  const last = arange(a1 - 0.5, a1 + 0.5 + 1e-6, 0.1);
-  const lv = score(fine, last);
-  let best = last[0], bv = -Infinity;
-  last.forEach((a, i) => { if (lv[i] > bv) { bv = lv[i]; best = a; } });
-  return best;
+export async function estimateSkew(gray, side = 800, ops = null) {
+  const { thumbs: [fine, coarse], free } = inkThumbs(gray, [side, Math.floor((side * 3) / 16)], ops);
+  try {
+    const grid = arange(-DESKEW_MAX, DESKEW_MAX + 1e-6, 2.0);
+    const scores = (await coarse.rows(grid)).map(sharpness);
+    const top = scores.map((s, i) => [s, i]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).slice(-2).map((p) => grid[p[1]]);
+    const starts = [...new Set([0.0, ...top])];
+    const near = starts.flatMap((a0) => arange(a0 - 2.0, a0 + 2.0 + 1e-6, 0.5));
+    const uniq = [...new Set(near)];
+    const rows = await fine.rows(uniq);
+    // too little ink to measure: the row sums at angle 0, which is always in `near`, add up to the page's ink
+    if (rows[uniq.indexOf(0)].reduce((s, v) => s + v, 0) / (fine.w * fine.h) < 0.003 * 255) return 0.0;
+    const seen = new Map(uniq.map((a, i) => [a, sharpness(rows[i])]));
+    let a1 = near[0];
+    for (const a of near) if (seen.get(a) > seen.get(a1)) a1 = a;
+    const last = arange(a1 - 0.5, a1 + 0.5 + 1e-6, 0.1);
+    const lv = (await fine.rows(last)).map(sharpness);
+    let best = last[0], bv = -Infinity;
+    last.forEach((a, i) => { if (lv[i] > bv) { bv = lv[i]; best = a; } });
+    return best;
+  } finally { free(); }
 }
 
-export function rotatePage(gray, deg) {
-  return warpAffine(gray, rotationMatrix(gray.w / 2, gray.h / 2, deg, 1), gray.w, gray.h, "replicate");
+export async function rotatePage(gray, deg, ops = null) {
+  if (!ops) return warpAffine(gray, turn(gray, deg), gray.w, gray.h, "replicate");
+  const page = ops.load(gray), t = ops.warp(page, inverseAffine(turn(gray, deg)), { border: "replicate" });
+  try { return await ops.read(t); } finally { ops.free(page, t); }
 }
 
 function unrotateBox(box, deg, w, h) {
@@ -103,8 +143,8 @@ function unrotateBox(box, deg, w, h) {
   return [cl(Math.min(...xs), w), cl(Math.min(...ys), h), cl(Math.max(...xs), w), cl(Math.max(...ys), h)].map((v) => pyRound(v * 10) / 10);
 }
 
-function orientInput(gray, side = ORIENT_SIDE) {
-  const small = shrinkTo(gray, side);
+async function orientInput(gray, side = ORIENT_SIDE, ops = null) {
+  const small = await shrink(gray, side, ops);
   const out = new Float32Array(side * side);
   for (let y = 0; y < small.h; y++) for (let x = 0; x < small.w; x++) out[y * side + x] = f32(1 - f32(small.data[y * small.w + x] / 255));
   return out;
@@ -271,13 +311,15 @@ const F = (dims, data) => ({ dtype: "f32", dims, data });
 // ------------------------------------------------------------------ the reader
 
 export class IndraTiny {
-  // backend: "gpu" (WebGPU, the default when the browser has it) or "cpu" (onnx/graph.js, slow but anywhere)
+  // backend: "gpu" (WebGPU, the default when the browser has it) or "cpu" (onnx/graph.js, slow but anywhere).
+  // After loading on "gpu", setting `ops` to null moves the preview, skew search and rotation back to JS.
   static async load(base, { fetchBytes, log = () => {}, backend = null, device = null, furniture = false } = {}) {
     const url = new URL(base, typeof location !== "undefined" ? location.href : undefined);
     const fb = fetchBytes ?? (async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`); return r.arrayBuffer(); });
     const json = async (f) => JSON.parse(new TextDecoder().decode(await fb(new URL(f, url).href)));
     const t0 = now();
     const o = new IndraTiny();
+    o.ops = null;
     o.log = log;
     o.furniture = furniture;
     if (!backend) backend = typeof navigator !== "undefined" && navigator.gpu ? "gpu" : "cpu";
@@ -291,6 +333,7 @@ export class IndraTiny {
         device = await adapter.requestDevice({ requiredLimits: { maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize, maxBufferSize: adapter.limits.maxBufferSize } });
       }
       gpu = new Gpu(device);
+      o.ops = new ImageOps(device);
     }
     o.backend = backend;
     const [meta, verify, uexc, ...bytes] = await Promise.all([json("meta.json"), json("table_verify.json"), json("uexc.json"), ...MODELS.map((m) => fb(new URL(`${m}.onnx`, url).href))]);
@@ -321,11 +364,11 @@ export class IndraTiny {
 
   async read(gray, { turn = true } = {}) {
     const t0 = now();
-    const small = preview(gray);
-    const a = estimateSkew(small);
+    const small = await preview(gray, PREVIEW_SIDE, this.ops);
+    const a = await estimateSkew(small, 800, this.ops);
     let k = 0;
     if (turn) {
-      const p = await this.orientationProbs(Math.abs(a) >= DESKEW_MIN ? rotatePage(small, a) : small);
+      const p = await this.orientationProbs(Math.abs(a) >= DESKEW_MIN ? await rotatePage(small, a, this.ops) : small);
       k = p.indexOf(Math.max(...p));
       if (!(p[k] > ORIENT_MIN)) {
         const sideways = p[1] + p[3] + (p.length > VERTICAL ? p[VERTICAL] : 0);
@@ -339,14 +382,14 @@ export class IndraTiny {
   }
 
   async orientationProbs(gray) {
-    const r = await this.nets.orient.run({ x: F([1, 1, ORIENT_SIDE, ORIENT_SIDE], orientInput(gray)) }, ["p"]);
+    const r = await this.nets.orient.run({ x: F([1, 1, ORIENT_SIDE, ORIENT_SIDE], await orientInput(gray, ORIENT_SIDE, this.ops)) }, ["p"]);
     return Array.from(r.p.data);
   }
 
   async readTurn(gray, a, small, p) {
     const conf = async (g, bx) => (bx.length ? mean((await this.recognize(g, bx)).map((r) => r[1])) : 0.0);
-    const [up] = this.turnPage(gray, 0, a, small);
-    const [ccw] = this.turnPage(gray, 3, a, small);
+    const [up] = await this.turnPage(gray, 0, a, small);
+    const [ccw] = await this.turnPage(gray, 3, a, small);
     const sel = longestFirst(await this.detect(ccw));
     const cw = rot90(ccw, 2), w = ccw.w, h = ccw.h;
     const selCw = sel.map((b) => [w - b[2], h - b[3], w - b[0], h - b[1], b[4]]);
@@ -359,17 +402,17 @@ export class IndraTiny {
 
   async readHalfTurn(gray, a, small) {
     const conf = async (g) => { const bx = longestFirst(await this.detect(g)); return bx.length ? mean((await this.recognize(g, bx)).map((r) => r[1])) : 0.0; };
-    const [up] = this.turnPage(gray, 0, a, small);
-    const [down] = this.turnPage(gray, 2, a, small);
+    const [up] = await this.turnPage(gray, 0, a, small);
+    const [down] = await this.turnPage(gray, 2, a, small);
     return (await conf(down)) > (await conf(up)) ? 2 : 0;
   }
 
-  turnPage(gray, k, a, small) {
+  async turnPage(gray, k, a, small) {
     const q = k === VERTICAL ? 1 : -k;
     if (k === VERTICAL) gray = rot90(gray, 1);
     else if (k) gray = rot90(gray, -k);
-    if (k === 1 || k === 3 || k === VERTICAL) a = estimateSkew(small ? rot90(small, q) : gray);
-    if (Math.abs(a) >= DESKEW_MIN) gray = rotatePage(gray, a);
+    if (k === 1 || k === 3 || k === VERTICAL) a = await estimateSkew(small ? rot90(small, q) : gray, 800, this.ops);
+    if (Math.abs(a) >= DESKEW_MIN) gray = await rotatePage(gray, a, this.ops);
     else a = 0.0;
     return [gray, k, a];
   }
@@ -377,7 +420,7 @@ export class IndraTiny {
   async readAt(gray, k, a, small) {
     const t = {};
     let t0 = now();
-    const [g2, k2, skew] = this.turnPage(gray, k, a, small);
+    const [g2, k2, skew] = await this.turnPage(gray, k, a, small);
     t.orient_ms = now() - t0;
     t0 = now();
     const boxes = await this.detect(g2);

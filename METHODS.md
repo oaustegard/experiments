@@ -6743,6 +6743,10 @@ are measured on the actual prompt shape. Ember accepts `minimal`, which `claude 
   with 1/32-pixel fixed-point coordinates differed on 6.6% of pixels; float32 sampling through
   `invertAffineTransform`, rounded half to even, differed on 58 of 513,600. INTER_AREA decimation reproduces cv2
   exactly with float32 sums in OpenCV's table order. (`indra-browser/web/imgproc.js`)
+- **A deskew search belongs on the GPU: every angle's row sums in one dispatch, about 90 KB to read back.** On a Colab T4 it
+  took 26–47 ms a page against 818–2,195 ms in JavaScript on the VM's CPU, with the same angle on 10 of 10 pages.
+  webgpu-kit `image.js` (v0.9.0) has the kernels: `warpRowSums`, `areaDown`, `warp`. The angle-0 row sums also add up to
+  the page's ink, so the blank-page test needs no extra readback. (`indra-tiny/web/tiny.js` `estimateSkew`)
 - **`np.arange` steps by `(start + step) − start`.** `np.arange(-1.0, 1e-6, 0.1)[7]` is −0.30000000000000016;
   `start + i * step` gives −0.29999999999999993, which failed indra-ocr's `abs(a) >= 0.3` deskew test and left a
   tilted page unstraightened. (`indra-browser/web/indra.js` `arange`)

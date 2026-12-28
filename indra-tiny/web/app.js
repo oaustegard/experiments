@@ -3,7 +3,7 @@
 import { IndraTiny } from "./tiny.js";
 import { readSliced } from "../../page-slices/web/slices.js";   // a page over 4 times longer than wide is read in parts
 
-const BUILD = "2026-12-25-s2"; // keep equal to build.json
+const BUILD = "2026-12-28-gpuskew"; // keep equal to build.json
 // Datalab's model files live on R2 (austegard-media), not in the Pages bundle; the bucket's CORS allows
 // austegard.com. ?models=models/ reads a local copy instead (run/fetch_models.sh puts one in web/models/).
 const MODELS = new URLSearchParams(location.search).get("models") || "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/indra-tiny/models/";
