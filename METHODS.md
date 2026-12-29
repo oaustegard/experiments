@@ -4150,10 +4150,8 @@ Measured on an M5 Max (128 GB) running Ternary Bonsai 2.5 27B through the PrismM
   matrix-vector product took 1.42 to 1.61x. Metal's fast and safe math modes differed by under 5%. Chrome
   rounds WebGPU timestamp queries to 65.536 µs, so repeat a short kernel within one pass and divide.
   Still 65.536 µs in Chrome 159, and feeding the pipeline 10x the data works too where repeating a pass would
-  overwrite its own buffers. A quantized reading does not look broken - it is a plausible small number, and a
-  median over rounds is stable because every round rounds the same way: the tell is two passes doing visibly
-  different work and reporting byte-identical times. `audio-mel` read 0.065536 ms for both its FFT and its
-  filterbank at 3,000 frames, and took it for a measurement. (`metal-calib/README.md`, `results/ratio*.json`,
+  overwrite its own buffers. What a quantized reading looks like, so you notice before trusting it, is under
+  "Profile WGSL engines per kernel" below. (`metal-calib/README.md`, `results/ratio*.json`,
   `gpu-bridge/README.md` `mel-mac-*`)
 - **A Metal compute kernel file compiles as C++ on Linux behind a nine-line stand-in for `<metal_stdlib>`, so a WGSL
   port of it can be checked without a Mac.** Define `kernel` and `device` as empty, `constant` as `const`, `half` as
@@ -5440,6 +5438,18 @@ a module is invalid; the browser's message and line come from the module's `getC
 `bevy-webgpu/web/gpu-diag.js` logs with the surrounding source lines.
 
 ### Profile WGSL engines per kernel before fusing: a Mac dispatch is ~1.5 µs (ettin-kernel-profile)
+
+**Before you trust any per-pass number on a Mac, check it is not one timestamp bucket.** Chrome rounds WebGPU
+timestamp queries to 65.536 µs (metal-calib, above), and a rounded reading does not look broken: it is a
+plausible small number, and a median over rounds is perfectly stable because every round rounds the same way.
+The tell is two passes doing visibly different work and reporting byte-identical times. `audio-mel` read
+0.065536 ms for both its 400-point FFT and its 80-mel filterbank over 3,000 frames and took it for a
+measurement; at 30,000 frames the same passes read 9 and 6 buckets. Divide every reading by 65.536 µs and ask
+whether the bucket count is big enough to carry the conclusion - under about 5 it is not. Fixes: repeat the
+kernel in its own pass until the pass takes milliseconds (below), or, where a pass would overwrite its own
+buffers, feed the pipeline 10x the data and divide. Also do not read a submit-to-idle wall clock as compute:
+for `audio-mel` it ran 25% over the sum of the pass timestamps, the difference being submission and the
+completion signal. (`gpu-bridge/README.md` `mel-mac-*`)
 
 On the Mac's Apple GPU (Chrome 156, timestamp queries) an empty dispatch costs 0.9 µs and one with a read-write
 binding 1.47 µs, so the Ettin-17m decider's 122 dispatches are 3% of a 6 ms decision. Each kernel timed alone
