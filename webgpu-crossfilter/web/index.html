@@ -13,7 +13,7 @@
 <script src="https://austegard.com/web-utilities/agent-log.js" defer></script>
 <script src="../../gpu-bridge/web/relay.js"></script>
 <script>
-window.BUILD = "2026-12-29-c";   // keep equal to build.json
+window.BUILD = "2026-12-29-d";   // keep equal to build.json
 window.relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {}, warn() {}, error() {} });
 relay.start({ page: "webgpu-crossfilter", build: BUILD });
 fetch("build.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(b => { const k = "webgpu-crossfilter:" + (b && b.build); if (b && b.build !== BUILD && !sessionStorage.getItem(k)) { sessionStorage.setItem(k, "1"); location.reload(); } }).catch(() => {});
