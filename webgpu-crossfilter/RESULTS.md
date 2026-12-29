@@ -11,7 +11,7 @@ On a server with a Tesla T4 it can. Recounting 13 charts over 13,069,067 taxi tr
 - Just after a pause a recount takes 28 ms at 13 million rows, because an idle T4 lowers its clock. <!-- @evidence[[results/t4-summary.json#sizes.13m.gpu_first]] -->
 - Opening the 13 million rows is slow: 53 seconds after the download.
 
-For 72 million rows of gene data it takes 10.7 ms. <!-- @evidence[[results/genome-summary.json#sizes.alphamissense-all.gpu]] -->
+Recounting 72 million rows of gene data takes 10.7 ms. <!-- @evidence[[results/genome-summary.json#sizes.alphamissense-all.gpu]] -->
 
 No laptop or phone has been measured. The server's processor is slow, so a laptop may show a smaller gap. "Run the comparison" on the page times your device.
 
