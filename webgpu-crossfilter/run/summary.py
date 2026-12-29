@@ -1,7 +1,10 @@
-"""Medians over the T4 runs:  python3 run/summary.py results/t4-1.json results/t4-2.json ... > results/t4-summary.json"""
+"""Medians over the T4 runs:  python3 run/summary.py results/t4-batch.json results/t4-1.json results/t4-2.json ... > results/t4-summary.json
+The first file is a run with {"only": [], "batch": true}; only its `batch` times are used."""
 import json, sys
 from statistics import median
-runs = [json.load(open(p)) for p in sys.argv[1:]]
+alone, *runs = [json.load(open(p)) for p in sys.argv[1:]]
+assert not any(x["batch"]["differ"] for x in alone["rows"])
+alone = {x["sample"]: x["batch"]["ms"] for x in alone["rows"]}
 assert all(x["agree"] for r in runs for x in r["rows"]) and not any(r["errors"] for r in runs)
 out = {"runs": len(runs), "adapter": runs[0]["adapter"], "cores": runs[0]["cores"], "chrome": runs[0]["chrome"], "columns": runs[0]["rows"][-1]["columns"],
        "compared": sum(x["compared"] for r in runs for x in r["rows"]), "differ": sum(x["differ"] for r in runs for x in r["rows"]), "sizes": {}}
@@ -17,6 +20,7 @@ for x in sorted(names.values(), key=lambda x: x["rows"]):
     rows = [y for r in runs for y in r["rows"] if y["sample"] == x["sample"]]
     row = {"rows": x["rows"], "runs": len(rows)}
     for f in ("convertMs", "sendMs", "sentMB", "gpuMB"): row[f] = r3(median(y[f] for y in rows))
+    row["gpu_alone"] = r3(median(alone[x["sample"]])); row["gpu_alone_range"] = [r3(f(alone[x["sample"]])) for f in (min, max)]
     for j, e in enumerate(x["engines"]):
         name = e["key"] if e["key"] != "js" else "js" + e["detail"].split()[0]
         if all("ms" in y["engines"][j] and y["engines"][j]["ms"] for y in rows):

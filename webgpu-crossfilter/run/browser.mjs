@@ -30,7 +30,7 @@ export async function open({ dirs = {}, gpu = true, viewport, ...opts } = {}) {
   const context = await browser.newContext({ viewport: viewport ?? { width: 1280, height: 900 }, ...opts });
   const cache = new Map();
   await context.route((u) => u.hostname !== "127.0.0.1", async (r) => {
-    const u = new URL(r.request().url()), name = u.pathname.split("/").pop();
+    const u = new URL(r.request().url()), name = u.pathname.split("/").pop() || "index.html";
     const local = [process.env.DUCKDB_DIST, process.env.SAMPLES].filter(Boolean).map((d) => path.join(d, name)).find((f) => fs.existsSync(f));
     if (r.request().method() !== "GET") return r.abort();
     if (!cache.has(u.href)) cache.set(u.href, local ? fs.readFileSync(local) : await curl(u.href));

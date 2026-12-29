@@ -1,12 +1,23 @@
 // The page's own comparison (web/race.js) at several table sizes, in a browser. bench({ samples, threads }) returns
-// one row a size (only: [] times the GPU alone): load times, GPU memory and each engine's median step.
+// one row a size (only: [] leaves out the other engines, batch: true adds the GPU's own time): load times, GPU memory and each engine's median step.
 import { Table, download } from "../web/data.js";
 import { CrossFilter } from "../web/webgpu-kit/columnar.js";
-import { race } from "../web/race.js";
-import { BINS } from "../web/spec.js";
+import { race, sweep } from "../web/race.js";
+import { BINS, applyFilter } from "../web/spec.js";
 
 const R2 = "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/datasets/webgpu-crossfilter/";
-export async function bench({ samples = ["taxi-10k", "taxi-100k", "taxi-300k", "taxi-1m", "taxi-3m", "taxi-13m"], threads = [1, navigator.hardwareConcurrency], onRow = () => {}, only, steps } = {}) {
+// The GPU's own time for a step. A single step also waits for the browser to notice that the GPU is done, which Chrome
+// checks about once a millisecond. So `size` steps are started together and the time to the last answer is divided.
+export async function gpuAlone(engine, col, slot, { size = 32, times = 9, warmup = 1500 } = {}) {
+  const moves = sweep(col, size), one = (f) => { applyFilter(engine, slot, col, f); return engine.count(); };
+  const alone = []; for (const f of moves) alone.push(await one(f));
+  const batch = async () => { const t = performance.now(), out = await Promise.all(moves.map(one)); return [(performance.now() - t) / moves.length, out]; };
+  for (const t0 = performance.now(); performance.now() - t0 < warmup;) await batch();
+  const ms = []; let differ = 0;
+  for (let k = 0; k < times; k++) { const [t, out] = await batch(); ms.push(+t.toFixed(4)); out.forEach((r, i) => { if (r.selected !== alone[i].selected || r.counts.some((v, j) => v !== alone[i].counts[j])) differ++; }); }
+  return { size: moves.length, ms, differ };
+}
+export async function bench({ samples = ["taxi-10k", "taxi-100k", "taxi-300k", "taxi-1m", "taxi-3m", "taxi-13m"], threads = [1, navigator.hardwareConcurrency], onRow = () => {}, only, steps, batch = false } = {}) {
   const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" }), i = adapter.info, rows = [];
   const { maxBufferSize, maxStorageBufferBindingSize } = adapter.limits, device = await adapter.requestDevice({ requiredLimits: { maxBufferSize, maxStorageBufferBindingSize } });
   const errors = []; device.addEventListener("uncapturederror", (e) => errors.push(e.error.message));
@@ -20,6 +31,7 @@ export async function bench({ samples = ["taxi-10k", "taxi-100k", "taxi-300k", "
     onRow({ start: s, at: Date.now() });
     const out = await race({ table, engine, cols, slots, filters: new Map(), threads: s === "one row" ? [1] : threads, ...(only ? { only } : {}), ...(steps ? { steps } : {}) });
     const row = { sample: s, rows: table.rows, columns: cols.length, convertMs: Math.round(t1 - t0), sendMs: Math.round(t2 - t1), sentMB: +(bytes / 1e6).toFixed(1), gpuMB: +(CrossFilter.bytes({ rows: table.rows, slots: 16, coded: cols.filter((c) => c.kind !== "text").length }) / 1e6).toFixed(1), ...out };
+    if (batch) { const on = cols.find((c) => c.name === out.on); row.batch = await gpuAlone(engine, on, slots.get(on.i)); }
     rows.push(row); onRow(row); engine.destroy();
   }
   return { adapter: [i.vendor, i.architecture, i.device, i.description].filter(Boolean).join(" "), cores: navigator.hardwareConcurrency, ua: navigator.userAgent, errors, rows };

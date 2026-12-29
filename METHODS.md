@@ -1369,12 +1369,17 @@ one survives, work out the shortest input that exposes it and why the run did no
   took about 2.8 ms, of which the shaders were 0.2 ms at 16 KB. Compare against the CPU at several sizes before deciding that a
   GPU version is worth writing. (`gpu-json/results/`)
 - **A GPU that has been idle runs short jobs at its idle clock, so warm it up before timing.** On a Colab T4 a step over 3
-  million rows took a median 10.4 ms until the card had been busy for about half a second, and 2.5 ms after that. `nvidia-smi` showed the change: from
-  state P8 (300 MHz, memory at 405 MHz) to P0 (585 MHz and up, memory at 5,000 MHz). The first benchmark therefore showed 13 million rows
+  million rows took about 11 ms until the card had been busy for about a third of a second, and 2.6 ms after that. `nvidia-smi` showed the
+  change: from state P8 (memory at 405 MHz) to P0 (memory at 5,000 MHz, core clock rising more slowly). The first benchmark therefore showed 13 million rows
   taking less time than 3 million. Run the job for 1.5 s untimed, keep every timing and not only the median, and log the clock beside
   them: `nvidia-smi --query-gpu=clocks.sm,clocks.mem,pstate --format=csv,noheader,nounits -lms 200`. Report the cold
   time too when users will run the job now and then, since that is the speed they get. (`webgpu-crossfilter/web/race.js`,
   `webgpu-crossfilter/run/colab/bench.py`)
+- **A single short WebGPU job is timed in steps of about a millisecond, so batch to get the GPU's own time.** On the same T4 one job, from
+  submit to `mapAsync` resolving, took 2.6, 3.7 or 4.8 ms with little in between, and the median was the same for 10,000 rows and 13 million.
+  That is the delay a page gets, but it hides what the shader costs. Start 32 jobs without awaiting them, wait for all, and divide.
+  A quick bandwidth sum catches it too: 10 million extra rows for 0.05 ms was more memory traffic than the card can carry.
+  (`gpuAlone` in `webgpu-crossfilter/run/bench.js`)
 - **`colab exec` can hang without ever starting the cell.** It waited four minutes on a T4 whose kernel log had no trace of the second
   cell. Running the script with `colab ssh -s NAME -- '...'` worked at once and streams the output. A local timeout leaves
   the remote process running, holding its port, so start by killing the last run. (`webgpu-crossfilter/run/colab/run.sh`)
