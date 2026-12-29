@@ -1,0 +1,519 @@
+{
+ "gpu": {
+  "second_256_s": 18.4,
+  "cells": 16777216,
+  "steps": 44160,
+  "gcells_per_s": 40.2,
+  "ms_per_candidate_room": 0.79,
+  "batch_ms": 202.3
+ },
+ "verify": {
+  "worst_db": -87.5,
+  "worst_mode_pct_vs_scheme": 0.015,
+  "worst_mode_pct_vs_theory": 0.42
+ },
+ "all": {
+  "maps": 8,
+  "cases": 48,
+  "best": 1.774,
+  "median": 3.55,
+  "worst": 6.86,
+  "try1": 3.611,
+  "try3": 2.896,
+  "try6": 2.585,
+  "tape": {
+   "pick": 2.351,
+   "shortlist5": 2.178,
+   "pick_pct": 9.714,
+   "rank_corr": 0.565,
+   "spectrum_corr": 0.661,
+   "rms_db": 4.083,
+   "dim_err_pct": 0.0,
+   "better_than_median_maps": 8,
+   "gain_db": 1.199,
+   "gain_sd": 0.583
+  },
+  "generic": {
+   "pick": 3.256,
+   "shortlist5": 2.753,
+   "pick_pct": 38.758,
+   "rank_corr": 0.321,
+   "spectrum_corr": 0.168,
+   "rms_db": 6.402,
+   "dim_err_pct": 20.27,
+   "better_than_median_maps": 4,
+   "gain_db": 0.294,
+   "gain_sd": 0.905
+  },
+  "photo": {
+   "pick": 2.531,
+   "shortlist5": 2.219,
+   "pick_pct": 13.52,
+   "rank_corr": 0.511,
+   "spectrum_corr": 0.474,
+   "rms_db": 4.907,
+   "dim_err_pct": 5.336,
+   "better_than_median_maps": 8,
+   "gain_db": 1.019,
+   "gain_sd": 0.348
+  },
+  "photo2x": {
+   "pick": 2.763,
+   "shortlist5": 2.3,
+   "pick_pct": 21.753,
+   "rank_corr": 0.454,
+   "spectrum_corr": 0.318,
+   "rms_db": 5.508,
+   "dim_err_pct": 10.952,
+   "better_than_median_maps": 8,
+   "gain_db": 0.787,
+   "gain_sd": 0.326
+  },
+  "photo+1": {
+   "pick": 2.544,
+   "shortlist5": 2.212,
+   "pick_pct": 13.666,
+   "rank_corr": 0.531,
+   "spectrum_corr": 0.609,
+   "rms_db": 4.277,
+   "dim_err_pct": 3.884,
+   "better_than_median_maps": 8,
+   "gain_db": 1.006,
+   "gain_sd": 0.379
+  },
+  "photo+3": {
+   "pick": 2.521,
+   "shortlist5": 2.161,
+   "pick_pct": 14.822,
+   "rank_corr": 0.549,
+   "spectrum_corr": 0.677,
+   "rms_db": 3.841,
+   "dim_err_pct": 2.612,
+   "better_than_median_maps": 8,
+   "gain_db": 1.029,
+   "gain_sd": 0.313
+  },
+  "photo_vs_generic": {
+   "mean": 0.725,
+   "sd": 1.037,
+   "photo_better": 5,
+   "generic_better": 2
+  }
+ },
+ "tuned_room": {
+  "maps": 2,
+  "cases": 12,
+  "best": 2.105,
+  "median": 3.911,
+  "worst": 7.212,
+  "try1": 3.929,
+  "try3": 3.226,
+  "try6": 2.887,
+  "tape": {
+   "pick": 2.576,
+   "shortlist5": 2.147,
+   "pick_pct": 5.658,
+   "rank_corr": 0.573,
+   "spectrum_corr": 0.733,
+   "rms_db": 4.081,
+   "dim_err_pct": 0.0,
+   "better_than_median_maps": 2,
+   "gain_db": 1.335,
+   "gain_sd": 0.17
+  },
+  "generic": {
+   "pick": 2.707,
+   "shortlist5": 2.507,
+   "pick_pct": 6.894,
+   "rank_corr": 0.343,
+   "spectrum_corr": 0.306,
+   "rms_db": 6.134,
+   "dim_err_pct": 12.75,
+   "better_than_median_maps": 2,
+   "gain_db": 1.204,
+   "gain_sd": 0.507
+  },
+  "photo": {
+   "pick": 2.634,
+   "shortlist5": 2.467,
+   "pick_pct": 7.316,
+   "rank_corr": 0.518,
+   "spectrum_corr": 0.517,
+   "rms_db": 5.135,
+   "dim_err_pct": 5.336,
+   "better_than_median_maps": 2,
+   "gain_db": 1.277,
+   "gain_sd": 0.15
+  },
+  "photo2x": {
+   "pick": 2.869,
+   "shortlist5": 2.472,
+   "pick_pct": 14.145,
+   "rank_corr": 0.486,
+   "spectrum_corr": 0.352,
+   "rms_db": 5.749,
+   "dim_err_pct": 10.952,
+   "better_than_median_maps": 2,
+   "gain_db": 1.042,
+   "gain_sd": 0.069
+  },
+  "photo+1": {
+   "pick": 2.705,
+   "shortlist5": 2.415,
+   "pick_pct": 9.607,
+   "rank_corr": 0.523,
+   "spectrum_corr": 0.56,
+   "rms_db": 4.853,
+   "dim_err_pct": 6.232,
+   "better_than_median_maps": 2,
+   "gain_db": 1.206,
+   "gain_sd": 0.01
+  },
+  "photo+3": {
+   "pick": 2.831,
+   "shortlist5": 2.555,
+   "pick_pct": 11.94,
+   "rank_corr": 0.521,
+   "spectrum_corr": 0.697,
+   "rms_db": 4.2,
+   "dim_err_pct": 2.293,
+   "better_than_median_maps": 2,
+   "gain_db": 1.08,
+   "gain_sd": 0.023
+  },
+  "photo_vs_generic": {
+   "mean": 0.073,
+   "sd": 0.657,
+   "photo_better": 1,
+   "generic_better": 1
+  }
+ },
+ "untuned_three": {
+  "maps": 6,
+  "cases": 36,
+  "best": 1.663,
+  "median": 3.43,
+  "worst": 6.743,
+  "try1": 3.505,
+  "try3": 2.785,
+  "try6": 2.485,
+  "tape": {
+   "pick": 2.276,
+   "shortlist5": 2.189,
+   "pick_pct": 11.066,
+   "rank_corr": 0.562,
+   "spectrum_corr": 0.638,
+   "rms_db": 4.083,
+   "dim_err_pct": 0.0,
+   "better_than_median_maps": 6,
+   "gain_db": 1.154,
+   "gain_sd": 0.679
+  },
+  "generic": {
+   "pick": 3.439,
+   "shortlist5": 2.835,
+   "pick_pct": 49.38,
+   "rank_corr": 0.313,
+   "spectrum_corr": 0.122,
+   "rms_db": 6.492,
+   "dim_err_pct": 22.777,
+   "better_than_median_maps": 2,
+   "gain_db": -0.009,
+   "gain_sd": 0.809
+  },
+  "photo": {
+   "pick": 2.497,
+   "shortlist5": 2.136,
+   "pick_pct": 15.588,
+   "rank_corr": 0.508,
+   "spectrum_corr": 0.459,
+   "rms_db": 4.832,
+   "dim_err_pct": 5.336,
+   "better_than_median_maps": 6,
+   "gain_db": 0.933,
+   "gain_sd": 0.36
+  },
+  "photo2x": {
+   "pick": 2.727,
+   "shortlist5": 2.242,
+   "pick_pct": 24.289,
+   "rank_corr": 0.443,
+   "spectrum_corr": 0.307,
+   "rms_db": 5.427,
+   "dim_err_pct": 10.952,
+   "better_than_median_maps": 6,
+   "gain_db": 0.702,
+   "gain_sd": 0.337
+  },
+  "photo+1": {
+   "pick": 2.49,
+   "shortlist5": 2.145,
+   "pick_pct": 15.02,
+   "rank_corr": 0.533,
+   "spectrum_corr": 0.626,
+   "rms_db": 4.085,
+   "dim_err_pct": 3.101,
+   "better_than_median_maps": 6,
+   "gain_db": 0.94,
+   "gain_sd": 0.424
+  },
+  "photo+3": {
+   "pick": 2.417,
+   "shortlist5": 2.03,
+   "pick_pct": 15.783,
+   "rank_corr": 0.559,
+   "spectrum_corr": 0.671,
+   "rms_db": 3.722,
+   "dim_err_pct": 2.719,
+   "better_than_median_maps": 6,
+   "gain_db": 1.012,
+   "gain_sd": 0.368
+  },
+  "photo_vs_generic": {
+   "mean": 0.942,
+   "sd": 1.092,
+   "photo_better": 4,
+   "generic_better": 1
+  }
+ },
+ "roomB": {
+  "maps": 2,
+  "cases": 12,
+  "best": 1.834,
+  "median": 3.563,
+  "worst": 6.641,
+  "try1": 3.647,
+  "try3": 2.929,
+  "try6": 2.615,
+  "tape": {
+   "pick": 2.382,
+   "shortlist5": 2.232,
+   "pick_pct": 9.517,
+   "rank_corr": 0.505,
+   "spectrum_corr": 0.597,
+   "rms_db": 4.596,
+   "dim_err_pct": 0.0,
+   "better_than_median_maps": 2,
+   "gain_db": 1.181,
+   "gain_sd": 0.673
+  },
+  "generic": {
+   "pick": 4.321,
+   "shortlist5": 2.961,
+   "pick_pct": 78.93,
+   "rank_corr": 0.239,
+   "spectrum_corr": 0.344,
+   "rms_db": 5.486,
+   "dim_err_pct": 9.443,
+   "better_than_median_maps": 0,
+   "gain_db": -0.758,
+   "gain_sd": 0.079
+  },
+  "photo": {
+   "pick": 2.603,
+   "shortlist5": 2.247,
+   "pick_pct": 12.972,
+   "rank_corr": 0.518,
+   "spectrum_corr": 0.461,
+   "rms_db": 5.312,
+   "dim_err_pct": 5.336,
+   "better_than_median_maps": 2,
+   "gain_db": 0.961,
+   "gain_sd": 0.182
+  },
+  "photo2x": {
+   "pick": 2.591,
+   "shortlist5": 2.259,
+   "pick_pct": 12.673,
+   "rank_corr": 0.489,
+   "spectrum_corr": 0.301,
+   "rms_db": 5.954,
+   "dim_err_pct": 10.952,
+   "better_than_median_maps": 2,
+   "gain_db": 0.972,
+   "gain_sd": 0.24
+  },
+  "photo+1": {
+   "pick": 2.707,
+   "shortlist5": 2.289,
+   "pick_pct": 17.366,
+   "rank_corr": 0.509,
+   "spectrum_corr": 0.558,
+   "rms_db": 4.758,
+   "dim_err_pct": 3.147,
+   "better_than_median_maps": 2,
+   "gain_db": 0.857,
+   "gain_sd": 0.268
+  },
+  "photo+3": {
+   "pick": 2.78,
+   "shortlist5": 2.321,
+   "pick_pct": 22.316,
+   "rank_corr": 0.487,
+   "spectrum_corr": 0.595,
+   "rms_db": 4.395,
+   "dim_err_pct": 2.373,
+   "better_than_median_maps": 2,
+   "gain_db": 0.783,
+   "gain_sd": 0.289
+  },
+  "photo_vs_generic": {
+   "mean": 1.719,
+   "sd": 0.104,
+   "photo_better": 2,
+   "generic_better": 0
+  }
+ },
+ "real_all": {
+  "maps": 8,
+  "cases": 14,
+  "best": 1.774,
+  "median": 3.55,
+  "worst": 6.86,
+  "try1": 3.614,
+  "try3": 2.885,
+  "try6": 2.598,
+  "tape": {
+   "pick": 2.351,
+   "shortlist5": 2.178,
+   "pick_pct": 9.714,
+   "rank_corr": 0.565,
+   "spectrum_corr": 0.661,
+   "rms_db": 4.083,
+   "dim_err_pct": 0.0,
+   "better_than_median_maps": 8,
+   "gain_db": 1.199,
+   "gain_sd": 0.583
+  },
+  "photo": {
+   "pick": 2.493,
+   "shortlist5": 2.144,
+   "pick_pct": 12.242,
+   "rank_corr": 0.555,
+   "spectrum_corr": 0.293,
+   "rms_db": 5.613,
+   "dim_err_pct": 8.901,
+   "better_than_median_maps": 8,
+   "gain_db": 1.058,
+   "gain_sd": 0.448
+  },
+  "photo+1": {
+   "pick": 2.368,
+   "shortlist5": 2.263,
+   "pick_pct": 10.877,
+   "rank_corr": 0.546,
+   "spectrum_corr": 0.485,
+   "rms_db": 4.657,
+   "dim_err_pct": 6.877,
+   "better_than_median_maps": 8,
+   "gain_db": 1.182,
+   "gain_sd": 0.622
+  },
+  "photo+3": {
+   "pick": 2.341,
+   "shortlist5": 2.136,
+   "pick_pct": 10.809,
+   "rank_corr": 0.593,
+   "spectrum_corr": 0.698,
+   "rms_db": 3.658,
+   "dim_err_pct": 3.06,
+   "better_than_median_maps": 8,
+   "gain_db": 1.209,
+   "gain_sd": 0.651
+  }
+ },
+ "photos": {
+  "n": 7,
+  "height_err_rms_pct": 9.5,
+  "height_err_min_pct": -6.8,
+  "height_err_max_pct": 19.1,
+  "shape_err_pct": [
+   -0.8,
+   -1.0,
+   -0.2,
+   -0.2,
+   -9.8
+  ],
+  "by_photo": {
+   "ListeningRoom-000": {
+    "height_err_pct": 19.1,
+    "width_err_pct": 18.1
+   },
+   "ListeningRoom-001": {
+    "height_err_pct": 6.9,
+    "width_err_pct": 5.8
+   },
+   "VRLab-000": {
+    "height_err_pct": 10.1,
+    "width_err_pct": 9.9
+   },
+   "VRLab-001": {
+    "height_err_pct": -5.1,
+    "width_err_pct": -5.3
+   },
+   "ProductRoom-000": {
+    "height_err_pct": -3.0,
+    "width_err_pct": null
+   },
+   "ProductRoom-001": {
+    "height_err_pct": -6.8,
+    "width_err_pct": null
+   },
+   "RoomB-000": {
+    "height_err_pct": -6.0,
+    "width_err_pct": -15.2
+   }
+  }
+ },
+ "oracle": {
+  "rank_corr": [
+   0.59,
+   0.72,
+   0.84,
+   0.68,
+   0.61,
+   0.35,
+   0.48,
+   0.56
+  ],
+  "spectrum_corr": [
+   0.65,
+   0.78,
+   0.9,
+   0.87,
+   0.64,
+   0.64,
+   0.66,
+   0.59
+  ],
+  "mean_spectrum": 0.72,
+  "mean_rank": 0.6
+ },
+ "figure": {
+  "Measured": {
+   "pick_measured_db": 2.13,
+   "pct": 0.0,
+   "rank_corr": 1.0
+  },
+  "From the tape measure": {
+   "pick_measured_db": 2.93,
+   "pct": 14.5,
+   "rank_corr": 0.68
+  },
+  "From one photo": {
+   "pick_measured_db": 2.93,
+   "pct": 14.5,
+   "rank_corr": 0.67
+  },
+  "One photo + 3 mic positions": {
+   "pick_measured_db": 2.93,
+   "pct": 14.5,
+   "rank_corr": 0.72
+  },
+  "measured_range": {
+   "best": 2.13,
+   "median": 3.72,
+   "worst": 7.84
+  }
+ }
+}

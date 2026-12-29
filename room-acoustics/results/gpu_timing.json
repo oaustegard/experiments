@@ -1,0 +1,333 @@
+{
+ "job": "room-acoustics-2",
+ "adapter": "apple metal-3",
+ "browser": "Chrome 159, macOS",
+ "rows": [
+  {
+   "kind": "big",
+   "n": [
+    256,
+    256,
+    256
+   ],
+   "h": 0.01347,
+   "steps": 1024,
+   "wg": [
+    32,
+    4,
+    2
+   ],
+   "fs": 44127,
+   "cells": 16777216,
+   "setupMs": 11,
+   "ms": 433.2,
+   "msPerStep": 0.423,
+   "gcups": 39.66,
+   "peak": 0.005812637973576784,
+   "tailPeak": 0.005273729097098112,
+   "nonFinite": 0,
+   "firstStep": 309,
+   "expectStep": 321
+  },
+  {
+   "kind": "big",
+   "n": [
+    256,
+    256,
+    256
+   ],
+   "h": 0.01347,
+   "steps": 1024,
+   "wg": [
+    64,
+    4,
+    1
+   ],
+   "fs": 44127,
+   "cells": 16777216,
+   "setupMs": 10,
+   "ms": 429.7,
+   "msPerStep": 0.4196,
+   "gcups": 39.98,
+   "peak": 0.005812637973576784,
+   "tailPeak": 0.005273729097098112,
+   "nonFinite": 0,
+   "firstStep": 309,
+   "expectStep": 321
+  },
+  {
+   "kind": "big",
+   "n": [
+    256,
+    256,
+    256
+   ],
+   "h": 0.01347,
+   "steps": 1024,
+   "wg": [
+    256,
+    1,
+    1
+   ],
+   "fs": 44127,
+   "cells": 16777216,
+   "setupMs": 10,
+   "ms": 427.9,
+   "msPerStep": 0.4179,
+   "gcups": 40.15,
+   "peak": 0.005812637973576784,
+   "tailPeak": 0.005273729097098112,
+   "nonFinite": 0,
+   "firstStep": 309,
+   "expectStep": 321
+  },
+  {
+   "kind": "big",
+   "n": [
+    256,
+    256,
+    256
+   ],
+   "h": 0.01347,
+   "steps": 44160,
+   "wg": [
+    64,
+    4,
+    1
+   ],
+   "fs": 44127,
+   "cells": 16777216,
+   "setupMs": 11,
+   "ms": 18441.6,
+   "msPerStep": 0.4176,
+   "gcups": 40.17,
+   "peak": 0.0060050711035728455,
+   "tailPeak": 0.003697003237903118,
+   "nonFinite": 0,
+   "firstStep": 309,
+   "expectStep": 321
+  },
+  {
+   "kind": "big",
+   "n": [
+    430,
+    320,
+    192
+   ],
+   "h": 0.0135,
+   "steps": 1024,
+   "wg": [
+    64,
+    4,
+    1
+   ],
+   "fs": 44029,
+   "cells": 26419200,
+   "setupMs": 15,
+   "ms": 670.3,
+   "msPerStep": 0.6546,
+   "gcups": 40.36,
+   "peak": 0.004649197682738304,
+   "tailPeak": 0.004649197682738304,
+   "nonFinite": 0,
+   "firstStep": 542,
+   "expectStep": 554
+  },
+  {
+   "kind": "batch",
+   "n": [
+    24,
+    46,
+    16
+   ],
+   "h": 0.17,
+   "steps": 2816,
+   "B": 1,
+   "R": 16,
+   "wg": [
+    16,
+    4,
+    4
+   ],
+   "fs": 3497,
+   "cells": 17664,
+   "setupMs": 2,
+   "ms": 20.1,
+   "msPerStep": 0.0071,
+   "gcups": 2.47,
+   "peak": 0.029795313253998756,
+   "tailPeak": 0.025611648336052895,
+   "nonFinite": 0,
+   "firstStep": 23,
+   "expectStep": 30
+  },
+  {
+   "kind": "batch",
+   "n": [
+    24,
+    46,
+    16
+   ],
+   "h": 0.17,
+   "steps": 2816,
+   "B": 16,
+   "R": 16,
+   "wg": [
+    16,
+    4,
+    4
+   ],
+   "fs": 3497,
+   "cells": 282624,
+   "setupMs": 2,
+   "ms": 29.6,
+   "msPerStep": 0.0105,
+   "gcups": 26.89,
+   "peak": 0.029795313253998756,
+   "tailPeak": 0.025611648336052895,
+   "nonFinite": 0,
+   "firstStep": 23,
+   "expectStep": 30
+  },
+  {
+   "kind": "batch",
+   "n": [
+    24,
+    46,
+    16
+   ],
+   "h": 0.17,
+   "steps": 2816,
+   "B": 64,
+   "R": 16,
+   "wg": [
+    16,
+    4,
+    4
+   ],
+   "fs": 3497,
+   "cells": 1130496,
+   "setupMs": 2,
+   "ms": 62.2,
+   "msPerStep": 0.0221,
+   "gcups": 51.18,
+   "peak": 0.029995322227478027,
+   "tailPeak": 0.025611648336052895,
+   "nonFinite": 0,
+   "firstStep": 23,
+   "expectStep": 30
+  },
+  {
+   "kind": "batch",
+   "n": [
+    24,
+    46,
+    16
+   ],
+   "h": 0.17,
+   "steps": 2816,
+   "B": 128,
+   "R": 16,
+   "wg": [
+    16,
+    4,
+    4
+   ],
+   "fs": 3497,
+   "cells": 2260992,
+   "setupMs": 2,
+   "ms": 108.1,
+   "msPerStep": 0.0384,
+   "gcups": 58.9,
+   "peak": 0.029995322227478027,
+   "tailPeak": 0.025611648336052895,
+   "nonFinite": 0,
+   "firstStep": 23,
+   "expectStep": 30
+  },
+  {
+   "kind": "batch",
+   "n": [
+    24,
+    46,
+    16
+   ],
+   "h": 0.17,
+   "steps": 2816,
+   "B": 256,
+   "R": 16,
+   "wg": [
+    16,
+    4,
+    4
+   ],
+   "fs": 3497,
+   "cells": 4521984,
+   "setupMs": 3,
+   "ms": 202.3,
+   "msPerStep": 0.0718,
+   "gcups": 62.95,
+   "peak": 0.029995322227478027,
+   "tailPeak": 0.025611648336052895,
+   "nonFinite": 0,
+   "firstStep": 23,
+   "expectStep": 30
+  },
+  {
+   "kind": "batch",
+   "n": [
+    24,
+    46,
+    16
+   ],
+   "h": 0.17,
+   "steps": 2816,
+   "B": 512,
+   "R": 16,
+   "wg": [
+    16,
+    4,
+    4
+   ],
+   "fs": 3497,
+   "cells": 9043968,
+   "setupMs": 6,
+   "ms": 681.5,
+   "msPerStep": 0.242,
+   "gcups": 37.37,
+   "peak": 0.030016617849469185,
+   "tailPeak": 0.025611648336052895,
+   "nonFinite": 0,
+   "firstStep": 23,
+   "expectStep": 30
+  },
+  {
+   "kind": "batch",
+   "n": [
+    24,
+    46,
+    16
+   ],
+   "h": 0.17,
+   "steps": 2816,
+   "B": 128,
+   "R": 990,
+   "wg": [
+    16,
+    4,
+    4
+   ],
+   "fs": 3497,
+   "cells": 2260992,
+   "setupMs": 8,
+   "ms": 275.4,
+   "msPerStep": 0.0978,
+   "gcups": 23.12,
+   "peak": 0.031121959909796715,
+   "tailPeak": 0.025677716359496117,
+   "nonFinite": 0,
+   "firstStep": 23,
+   "expectStep": 30
+  }
+ ]
+}

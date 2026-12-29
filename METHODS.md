@@ -1407,6 +1407,16 @@ one survives, work out the shortest input that exposes it and why the run did no
   about a quarter cell larger, while its first six partial ratios matched the Bessel-zero ratios
   within 0.26%. A rectangle aligned with the grid matched the scheme's discrete dispersion relation to
   0.09 cents, which is the stronger check of the code. (`room-drum/test/verify.mjs modes`)
+- **In a float32 wave simulation, make the centre coefficient exact, or a uniform pressure drifts.** The leapfrog
+  update multiplies the centre cell by `2 - 2(lx + ly + lz)` and its six neighbours by `lx`, `ly`, `lz`. If those are
+  rounded to float32 separately, they no longer sum to 2 and the mean pressure oscillates by itself: the error
+  against float64 was -71 dB after 700 steps. Round each `l` to a multiple of 2^-20 first, so the sum is exact, and
+  update in increments (`u + (u - u_prev) + sum l*(neighbour - u)`). The same run then came out at -87 dB or better.
+  (`room-acoustics/web/engine.js`)
+- **Zenodo serves byte ranges, so one folder of a huge zip can be read without downloading the zip.** Fetch the last
+  64 KB, find the zip64 end record (`PK\x06\x06`), read the central directory, then request the members you want; files
+  of one folder usually sit next to each other, so ask for about 24 MB at a time. This took 1,024 impulse responses
+  out of a 39 GB archive in about two minutes. (`room-acoustics/study/isobel_zip.py`)
 - **Gemma 4's image processor scales every image up to fill its token budget.** `Gemma4ImageProcessor` resizes to
   the largest size that fits `max_soft_tokens` (280 by default), so a 768x48 text line becomes 3168x192 px (198 x 12
   patches) whatever its source resolution. To feed an image at a chosen resolution, patchify by hand: 16 px
@@ -4308,6 +4318,11 @@ fixtures as bytes and decode them; normalise `\r\n` only, as `run-tests.php` doe
 
 ## Cache and measurement hygiene
 
+- **Do not centre a search grid on the answer you expect.** A test looked for each room resonance on a 0.01 Hz grid that
+  started exactly 0.25 Hz below the predicted frequency, so the prediction was itself a grid point and the test
+  reported agreement to 1e-13 %. Starting the grid off-centre and refining the peak with a parabola gave the real
+  worst case, 0.015 %. Agreement to machine precision from a float32 simulation is the sign to look for.
+  (`room-acoustics/test/verify.mjs`)
 - **A byte-matching decompilation runner has to compare relocations by target, and has to be
   validated on the original source.** Compile with `-ffunction-sections -fdata-sections` so every
   function and variable has its own section, zero the relocation fields, and compare each
