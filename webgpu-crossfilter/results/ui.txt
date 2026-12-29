@@ -1,27 +1,27 @@
-sample
 no WebGPU
 software WebGPU
+genomics
+sample
 bad input
 files
-genomics
 ok   a broken file says: No magic bytes found at end of file 'in_x.parquet'
 ok   an unreachable address says: no-such-host.invalid does not let other web pages read this file, or it cannot be reached. Download it and drop it here instead.
 ok   and a good file after them opens
 ok   bad input: no errors in the console
 ok   odd.csv opens (13 charts)
 ok   odd.xlsx opens (3 charts)
+ok   odd.arrows opens (13 charts)
+ok   one-row.csv opens (2 charts)
 ok   JavaScript counts instead, and agrees with SQL
 ok   no WebGPU: no errors in the console
-ok   odd.arrows opens (13 charts)
 ok   a software adapter is passed over for JavaScript
 ok   software WebGPU: no errors in the console
-ok   one-row.csv opens (2 charts)
+ok   odd.parquet opens (16 charts)
+ok   files: no errors in the console
 ok   every row passes at first (987805)
 ok   counted by the shaders
 ok   dragging picks whole hours ({"lo":12,"hi":18})
 ok   and the count is SQL's
-ok   odd.parquet opens (16 charts)
-ok   files: no errors in the console
 ok   its edge can be dragged ({"lo":12,"hi":23})
 ok   the selection can be moved ({"lo":7,"hi":18})
 ok   two values can be picked

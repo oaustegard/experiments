@@ -1,11 +1,12 @@
-"""Builds the page's two genomics samples.
+"""Builds the page's three genomics samples.
 
-    python3 run/make_genomics.py RAW_DIR OUT_DIR        (needs the duckdb package; about 6 GB of memory)
+    python3 run/make_genomics.py RAW_DIR OUT_DIR        (needs the duckdb package; 8 GB of memory and 10 GB of disk)
 
 clinvar.parquet        one row for each variant in NCBI's ClinVar VCF (GRCh38), with the AlphaMissense score where the variant is one
                        letter of DNA that changes one amino acid
 alphamissense.parquet  every such change in the genes of chromosomes 1, 13 and 17, scored by AlphaMissense, with the
                        ClinVar verdict where there is one
+alphamissense-all.parquet  the same for every chromosome, with fewer columns
 
 OUT_DIR/small gets 60,000 random rows of each, for run/check.mjs.
 
@@ -27,8 +28,9 @@ raw, out = Path(sys.argv[1]), Path(sys.argv[2])
 raw.mkdir(parents=True, exist_ok=True); out.mkdir(parents=True, exist_ok=True)
 for name, url in FILES.items():
     if not (raw / name).exists(): urllib.request.urlretrieve(url, raw / name)
-con = duckdb.connect()
-con.execute(f"SET memory_limit = '6GB'; SET temp_directory = '{out / 'tmp'}'")
+work = out / "work.duckdb"; work.unlink(missing_ok=True)
+con = duckdb.connect(str(work))                             # on disk, because the 72 million scores do not fit in memory
+con.execute(f"SET memory_limit = '8GB'; SET temp_directory = '{out / 'tmp'}'")
 tsv = lambda name, more: f"read_csv('{raw / name}', delim = '\t', quote = '', all_varchar = true, {more})"
 
 # The most severe of a variant's consequences, which ClinVar lists for every transcript.
@@ -56,11 +58,10 @@ SELECT vcf.chr, pos, ref, alt, af,
   try_cast(nullif(regexp_extract(name, '\\(p\\.\\(?[A-Z][a-z][a-z]([0-9]+)', 1), '') AS INT) AS protein_position
 FROM vcf LEFT JOIN s USING (id)""")
 con.execute(f"""CREATE TABLE am AS SELECT chr[4:] AS chr, pos::INT AS pos, ref, alt, uid, change, score::DOUBLE AS score
-FROM {tsv("am.tsv.gz", "header = false, comment = '#', names = ['chr', 'pos', 'ref', 'alt', 'genome', 'uid', 'transcript', 'change', 'score', 'class']")}
-WHERE chr IN ('chr1', 'chr13', 'chr17') OR (chr, pos::INT) IN (SELECT ('chr' || chr, pos) FROM clinvar)""")
+FROM {tsv("am.tsv.gz", "header = false, comment = '#', names = ['chr', 'pos', 'ref', 'alt', 'genome', 'uid', 'transcript', 'change', 'score', 'class']")}""")
 
 # How long each protein is: the last position AlphaMissense scored. A gene with several proteins gets its longest.
-con.execute(f"""CREATE TABLE lengths AS SELECT uid, max(change[2:-2]::INT) AS length FROM {tsv("am.tsv.gz", "header = false, comment = '#', names = ['chr', 'pos', 'ref', 'alt', 'genome', 'uid', 'transcript', 'change', 'score', 'class']")} GROUP BY uid""")
+con.execute("CREATE TABLE lengths AS SELECT uid, max(change[2:-2]::INT) AS length FROM am GROUP BY uid")
 con.execute(f"""CREATE TABLE genes AS SELECT uid, min(symbol) AS gene FROM (SELECT symbol, unnest(string_split(trim(uniprot_ids, '"'), '|')) AS uid FROM {tsv("hgnc.tsv", "header = true")} WHERE uniprot_ids IS NOT NULL) GROUP BY uid""")
 percent = lambda at, length: f"CASE WHEN {at} <= {length} THEN round(100 * {at} / {length}, 1) END AS percent_along_protein"
 
@@ -82,9 +83,11 @@ ORDER BY try_cast(c.chr AS INT) NULLS LAST, c.chr, c.pos""")
 
 AMINO = dict(zip("ARNDCQEGHILKMFPSTWYV", "Alanine Arginine Asparagine Aspartate Cysteine Glutamine Glutamate Glycine Histidine Isoleucine Leucine Lysine Methionine Phenylalanine Proline Serine Threonine Tryptophan Tyrosine Valine".split()))
 names = "MAP {" + ", ".join(f"'{k}': '{v}'" for k, v in AMINO.items()) + "}"
-save("alphamissense", f"""
+scored = lambda more, where, order: f"""
 WITH v AS (SELECT chr, pos, ref, alt, any_value(verdict) AS verdict, any_value(stars) AS stars, any_value(last_reviewed) AS last_reviewed FROM clinvar GROUP BY ALL)
-SELECT coalesce(v.verdict, 'Not in ClinVar') AS verdict, a.score AS alphamissense, coalesce(g.gene, a.uid) AS gene, {percent('a.change[2:-2]::INT', 'l.length')}, a.change[2:-2]::INT AS protein_position,
-       {names}[a.change[1]] AS amino_acid, {names}[a.change[-1]] AS becomes, a.ref || ' to ' || a.alt AS dna_change, a.chr AS chromosome,
-       a.pos AS position, v.stars, v.last_reviewed
-FROM am a LEFT JOIN v USING (chr, pos, ref, alt) LEFT JOIN genes g USING (uid) LEFT JOIN lengths l USING (uid) WHERE a.chr IN ('1', '13', '17') ORDER BY a.chr::INT, a.pos""")
+SELECT coalesce(v.verdict, 'Not in ClinVar') AS verdict, a.score AS alphamissense, coalesce(g.gene, a.uid) AS gene, {percent('a.change[2:-2]::INT', 'l.length')},{more[0]}
+       {names}[a.change[1]] AS amino_acid, {names}[a.change[-1]] AS becomes, a.ref || ' to ' || a.alt AS dna_change, a.chr AS chromosome, a.pos AS position{more[1]}
+FROM am a LEFT JOIN v USING (chr, pos, ref, alt) LEFT JOIN genes g USING (uid) LEFT JOIN lengths l USING (uid) {where} ORDER BY {order}"""
+save("alphamissense", scored((" a.change[2:-2]::INT AS protein_position,", ", v.stars, v.last_reviewed"), "WHERE a.chr IN ('1', '13', '17')", "a.chr::INT, a.pos"))
+save("alphamissense-all", scored(("", ""), "", "try_cast(a.chr AS INT) NULLS LAST, a.chr, a.pos, a.ref, a.alt, a.uid"))
+con.close(); work.unlink()

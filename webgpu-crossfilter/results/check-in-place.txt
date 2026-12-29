@@ -1,0 +1,6 @@
+ok   alphamissense-all.parquet: 60000 rows, 9 columns charted, 12117 counts compared, read in place, 0 differ
+ok   alphamissense.parquet: 60000 rows, 12 columns charted, 16149 counts compared, read in place, 0 differ
+ok   clinvar.parquet: 60000 rows, 15 columns charted, 20202 counts compared, read in place, 0 differ
+ok   odd.parquet: 20011 rows, 31 columns charted, 41727 counts compared, read in place, 1 filters on one text value, 0 differ
+     not charted: empty is empty in every row; uid is text that is different in nearly every row (about 20,011 values); note is text that is different in nearly every row (about 20,011 values); list is a list, which has no chart here; rec is a nested record, which has no chart here; blob is blob, which has no chart here; span is interval, which has no chart here
+4 files, 90195 counts compared, 0 files with a fault

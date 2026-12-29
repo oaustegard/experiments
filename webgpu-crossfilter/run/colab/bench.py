@@ -14,6 +14,9 @@ def watch():
     q = subprocess.Popen(["nvidia-smi", "--query-gpu=clocks.sm,clocks.mem,pstate", "--format=csv,noheader,nounits", "-lms", "200"], stdout=subprocess.PIPE, text=True)
     for line in q.stdout: clocks.append([int(time.time() * 1000), *line.strip().split(", ")])
 threading.Thread(target=watch, daemon=True).start()
+def beat():                                                 # Colab's ssh drops after 5 minutes without output
+    while True: time.sleep(60); print(json.dumps({"beat": int(time.time() * 1000), "freeMB": int(open("/proc/meminfo").read().split("MemAvailable:")[1].split()[0]) // 1024}), flush=True)
+threading.Thread(target=beat, daemon=True).start()
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--no-sandbox", "--enable-unsafe-webgpu", "--ignore-gpu-blocklist",
         "--enable-features=Vulkan", "--use-angle=vulkan", "--disable-vulkan-surface"])

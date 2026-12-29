@@ -1,7 +1,7 @@
 // Any table in, Arrow columns out. DuckDB-WASM reads the file into a table; from there each column leaves as Arrow
 // record batches whose buffers are copied, value for value, into the counting engine's chunks.
 import * as duck from "./vendor/duckdb.js";
-import { BINS, MAX_BARS, MISSING, binSQL, classify, edgeCodes, filterSQL, id, numberBins, storage, str, timeBins, keepsCodes } from "./spec.js";
+import { BINS, MAX_BARS, MISSING, binSQL, classify, edgeCodes, filterSQL, id, numberBins, plainSQL, storage, str, timeBins, keepsCodes } from "./spec.js";
 
 const CDN = "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.33.1-dev57.0/dist/";
 const READERS = [
@@ -25,6 +25,11 @@ export function readerFor(name, head = new Uint8Array()) {
   return READERS[1][1];
 }
 
+// Parquet that would take more than this as a table in DuckDB is read where it lies: slower to query, but only the
+// compressed file is in memory. DuckDB has about 3.1 GB in a browser, and the comparison needs some of it.
+const ROOM = 2.4e9;
+const WIDTH = { BOOLEAN: 1, TINYINT: 1, UTINYINT: 1, SMALLINT: 2, USMALLINT: 2, INTEGER: 4, UINTEGER: 4, FLOAT: 4, DATE: 4, BIGINT: 8, UBIGINT: 8, DOUBLE: 8, TIMESTAMP: 8 };
+
 export class Table {
   static async start(onStep = () => {}) {
     onStep("Starting DuckDB");
@@ -39,10 +44,10 @@ export class Table {
   async sql(q) { return (await this.conn.query(q)).toArray().map((r) => r.toJSON()); }
 
   // file: a File, or { name, bytes }
-  async open(file, onStep = () => {}) {
+  async open(file, onStep = () => {}, room = ROOM) {
     const isFile = file instanceof Blob, head = isFile ? new Uint8Array(await file.slice(0, 64).arrayBuffer()) : file.bytes;
     const read = readerFor(file.name, head), name = "in_" + file.name.replace(/[^\w.-]+/g, "_").slice(-60);
-    await this.conn.query("DROP TABLE IF EXISTS t; DROP TABLE IF EXISTS r;");
+    await this.conn.query("DROP TABLE IF EXISTS r"); await this._forget();
     onStep("Converting to columns");
     if (read === "arrow") {
       const table = duck.tableFromIPC(isFile ? new Uint8Array(await file.arrayBuffer()) : file.bytes);
@@ -50,7 +55,11 @@ export class Table {
     } else {
       if (isFile) await this.db.registerFileHandle(name, file, duck.DuckDBDataProtocol.BROWSER_FILEREADER, true);
       else await this.db.registerFileBuffer(name, file.bytes);
-      try { await this.conn.query(`CREATE TABLE t AS SELECT * FROM ${read(name)}`); } finally { await this.db.dropFile(name).catch(() => {}); }
+      try {
+        if (read === READERS[0][1] && await this._tableBytes(read(name)) > room) {
+          await this.conn.query(`CREATE VIEW t AS SELECT * FROM ${read(name)}`); this.inPlace = name;
+        } else await this.conn.query(`CREATE TABLE t AS SELECT * FROM ${read(name)}`);
+      } finally { if (!this.inPlace) await this.db.dropFile(name).catch(() => {}); }
     }
     this.rows = Number((await this.sql("SELECT count(*) AS n FROM t"))[0].n);
     if (!this.rows) throw new Error("That file has no rows.");
@@ -58,6 +67,15 @@ export class Table {
     this.cols = (await this.sql("DESCRIBE t")).map((c, i) => ({ i, name: c.column_name, sqlType: c.column_type, ...classify(c.column_name, c.column_type) }));
     await this._inspect();
     return this;
+  }
+
+  async _tableBytes(from) {
+    const [{ n }] = await this.sql(`SELECT count(*) AS n FROM ${from}`), cols = await this.sql(`DESCRIBE SELECT * FROM ${from}`);
+    return Number(n) * cols.reduce((sum, c) => sum + (WIDTH[c.column_type] ?? 16), 0);
+  }
+  async _forget() {                                        // t is a table, or a view of a file that is still registered
+    if (this.inPlace) { await this.conn.query("DROP VIEW IF EXISTS t"); await this.db.dropFile(this.inPlace).catch(() => {}); this.inPlace = null; }
+    else await this.conn.query("DROP TABLE IF EXISTS t");
   }
 
   // Range, missing cells and the middle 99.6% of every column, in two scans.
@@ -74,7 +92,7 @@ export class Table {
     if (!sel.length) return;
     const [a] = await this.sql(`SELECT ${sel.join(", ")} FROM t`);
     const every = Math.max(1, Math.floor(this.rows / 60000)), num = live.filter((c) => c.kind !== "text" && a[`lo${c.i}`] != null);
-    const [q] = num.length ? await this.sql(`SELECT ${num.map((c) => `quantile_cont((${val(c)})::DOUBLE, [0.002, 0.998])${c.int ? "" : ` FILTER (WHERE isfinite(${c.expr}))`} AS q${c.i}`).join(", ")} FROM t WHERE rowid % ${every} = 0`) : [];
+    const [q] = num.length ? await this.sql(`SELECT ${num.map((c) => `quantile_cont((${val(c)})::DOUBLE, [0.002, 0.998])${c.int ? "" : ` FILTER (WHERE isfinite(${c.expr}))`} AS q${c.i}`).join(", ")} FROM ${this.inPlace ? `read_parquet(${str(this.inPlace)}, file_row_number = true) WHERE file_row_number` : "t WHERE rowid"} % ${every} = 0`) : [];
     for (const c of live) {
       c.present = Number(a[`n${c.i}`]); c.missing = this.rows - c.present;
       if (!c.present) { c.kind = "none"; c.why = "empty in every row"; continue; }
@@ -143,7 +161,7 @@ export class Table {
     return got.map((r) => ({ label: r.v, code: Number(r.code) }));
   }
   where(filters, but = -1, race = false) {                   // filters: Map of column index -> filter
-    const parts = [...filters].filter(([i]) => i !== but).map(([i, f]) => { const c = this.cols[i]; return `(${filterSQL(c, f, race ? `v${i}` : `(${c.expr})`, race ? `b${i}` : binSQL(c, `(${c.expr})`))})`; });
+    const parts = [...filters].filter(([i]) => i !== but).map(([i, f]) => { const c = this.cols[i]; return `(${(!race && plainSQL(c, f)) || filterSQL(c, f, race ? `v${i}` : `(${c.expr})`, race ? `b${i}` : binSQL(c, `(${c.expr})`))})`; });
     return parts.length ? ` WHERE ${parts.join(" AND ")}` : "";
   }
   async preview(filters, n = 25) {

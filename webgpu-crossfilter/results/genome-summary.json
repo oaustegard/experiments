@@ -1,0 +1,82 @@
+{
+ "runs": 3,
+ "adapter": "nvidia turing",
+ "cores": 2,
+ "chrome": "161.0.8219.4",
+ "columns": 9,
+ "compared": 27151,
+ "differ": 0,
+ "sizes": {
+  "one-row": {
+   "rows": 1,
+   "runs": 3,
+   "convertMs": 237.0,
+   "sendMs": 143.0,
+   "sentMB": 0.0,
+   "gpuMB": 0.0,
+   "gpu_alone": 0.44,
+   "gpu_alone_range": [
+    0.42,
+    0.56
+   ],
+   "gpu": 0.5,
+   "gpu_range": [
+    0.5,
+    1.5
+   ],
+   "gpu_first": 1.0,
+   "gpu_until_ms": 13.8,
+   "gpu_p95": 0.6,
+   "js1": 0.15,
+   "js1_range": [
+    0.1,
+    0.15
+   ],
+   "js1_p95": 1.1,
+   "js1_vs_gpu": 0.3,
+   "duckdb": 11.6,
+   "duckdb_range": [
+    3.95,
+    14.0
+   ],
+   "duckdb_p95": 18.6,
+   "duckdb_vs_gpu": 23.2
+  },
+  "alphamissense-all": {
+   "rows": 71697556,
+   "runs": 3,
+   "convertMs": 23700.0,
+   "sendMs": 126000.0,
+   "sentMB": 3150.0,
+   "gpuMB": 2290.0,
+   "gpu_alone": 9.41,
+   "gpu_alone_range": [
+    9.38,
+    9.67
+   ],
+   "gpu": 10.7,
+   "gpu_range": [
+    10.6,
+    10.8
+   ],
+   "gpu_first": 14.4,
+   "gpu_until_ms": 29.9,
+   "gpu_p95": 11.4,
+   "js1": 2000.0,
+   "js1_range": [
+    1650.0,
+    2610.0
+   ],
+   "js1_p95": 3700.0,
+   "js1_vs_gpu": 187.0,
+   "js2": 1870.0,
+   "js2_range": [
+    1290.0,
+    2470.0
+   ],
+   "js2_p95": 2570.0,
+   "js2_vs_gpu": 175.0,
+   "duckdb": null
+  }
+ }
+}

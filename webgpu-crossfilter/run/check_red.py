@@ -9,7 +9,8 @@ BUGS = [("validity bits read one off", "web/data.js", "const on = src ? (src[(fr
         ("SQL bar edge one unit off", "web/spec.js", "sql: `${s}` };", "sql: `${s + 1n}` };", "odd.csv"),
         ("cpu.js: range includes its end", "web/cpu.js", "v[i] >= hi ?", "v[i] > hi ?", "odd.csv"),
         ("cpu.js: borrow lost in 64-bit subtraction", "web/cpu.js", "- bh - (l < 0 ? 1 : 0)", "- bh", "odd.parquet"),
-        ("filter on one text value takes its neighbour", "web/spec.js", "engine.setRange(slot, f.code, f.code + 1)", "engine.setRange(slot, f.code + 1, f.code + 2)", "odd.json")]
+        ("filter on one text value takes its neighbour", "web/spec.js", "engine.setRange(slot, f.code, f.code + 1)", "engine.setRange(slot, f.code + 1, f.code + 2)", "odd.json"),
+        ("row list looks for another text", "web/spec.js", "? [f.label] :", "? [f.label + 'x'] :", "odd.json")]
 missed = 0
 for i in range(0, len(BUGS), 3):
     jobs = []
@@ -18,6 +19,6 @@ for i in range(0, len(BUGS), 3):
         (d / file).write_text(t.replace(old, new))
         jobs.append((name, d, subprocess.Popen(["node", "run/check.mjs", ODD, data, "--steps", "14", "--seed", "5"], cwd=d, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)))
     for name, d, p in jobs:
-        out = p.communicate(timeout=100)[0]; hit = re.search(r"\n     (.*? gpu .*?) under", out)
+        out = p.communicate(timeout=100)[0]; hit = re.search(r"\n     (.*? gpu .*?(?= under)|preview gave .*)", out)
         missed += not hit; print("caught" if hit else "MISSED", name, "|", hit[1] if hit else out[-200:], flush=True); shutil.rmtree(d.parent)
 sys.exit(missed)

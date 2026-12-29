@@ -1,21 +1,21 @@
 // The three engines against each other: every file is opened as the page opens it, then random filters are set, moved
 // and cleared, and every count from the shaders, from cpu.js and from DuckDB's SQL has to be the same number.
-//   SAMPLES=DIR DUCKDB_DIST=DIR node run/check.mjs DIR [--steps 25] [--seed 1] [name...]      DIR: what make_odd.py wrote
+//   SAMPLES=DIR DUCKDB_DIST=DIR node run/check.mjs DIR [--steps 25] [--seed 1] [--room 0] [name...]      --room 0 reads Parquet in place, as the page does with large files.      DIR: what make_odd.py wrote
 import fs from "node:fs";
 import { open } from "./browser.mjs";
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i < 0 ? d : Number(args.splice(i, 2)[1]); };
-const steps = opt("--steps", 25), seed = opt("--seed", 1), [dir, ...names] = args;
+const steps = opt("--steps", 25), seed = opt("--seed", 1), room = opt("--room", 2.4e9), [dir, ...names] = args;
 const files = fs.readdirSync(dir).filter((f) => !names.length || names.includes(f));
 const b = await open({ dirs: { "/files/": dir } });
 await b.page.goto(b.url + "/blank");
 let bad = 0, compared = 0;
 for (const f of files) {
-  const out = await b.page.evaluate(async ({ f, steps, seed }) => {
+  const out = await b.page.evaluate(async ({ f, steps, seed, room }) => {
     const { Table, download } = await import("/web/data.js"), { CpuPool } = await import("/web/cpu-pool.js"), { CrossFilter } = await import("/web/webgpu-kit/columnar.js"), S = await import("/web/spec.js");
     let x = seed * 7919 + f.length; const r = () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 2 ** 32; };
     globalThis.T ??= await Table.start(); globalThis.D ??= await (await navigator.gpu.requestAdapter()).requestDevice();
     let gpuError = null; D.onuncapturederror = (e) => { gpuError ??= e.error.message; };
-    try { await T.open(await download("/files/" + encodeURIComponent(f))); } catch (e) { return { error: "open: " + e.message }; }
+    try { await T.open(await download("/files/" + encodeURIComponent(f)), () => {}, room); } catch (e) { return { error: "open: " + e.message }; }
     const live = T.cols.filter((c) => c.kind !== "none"), res = { rows: T.rows, charted: live.length, left: T.cols.filter((c) => c.kind === "none").map((c) => `${c.name} is ${c.why}`), compared: 0, bad: 0, first: null, passed: 0 };
     for (let at = 0; at < live.length; at += 12) {          // a dozen columns at a time
       const cols = live.slice(at, at + 12), filters = new Map();
@@ -27,7 +27,7 @@ for (const f of files) {
       for (let k = 0; k <= steps; k++) {
         const s = Math.floor(r() * cols.length), c = cols[s]; let g = null;
         if (k && r() > 0.25) {
-          if (c.kind === "text" && S.keepsCodes(c) && r() < 0.5) { const code = Math.floor(r() ** 3 * c.distinct); g = { code, label: String(code) }; res.single = (res.single ?? 0) + 1; }
+          if (c.kind === "text" && S.keepsCodes(c) && r() < 0.5) { const code = Math.floor(r() ** 3 * c.distinct); g = { code, label: (await T.sql(`SELECT enum_range(NULL::dict${c.i})[${code + 1}]::VARCHAR AS v`))[0].v }; res.single = (res.single ?? 0) + 1; }
           else if (c.kind === "text" || r() < 0.1) g = { bins: [...new Set(Array.from({ length: 1 + Math.floor(r() * 6) }, () => (r() < 0.1 ? S.MISSING : Math.floor(r() * (c.kind === "text" ? c.top.length + 1 : S.barCount(c.bins))))))] };
           else { const n = S.barCount(c.bins); let p = r() * n, q = r() * n; if (p > q) [p, q] = [q, p]; g = { lo: S.valueAt(c, p), hi: S.valueAt(c, q) };
             const pick = () => { const v = real.get(c.i); return v[Math.floor(r() * v.length)]; };
@@ -45,11 +45,11 @@ for (const f of files) {
       gpu.destroy(); cpu.destroy(); await T.endRace();
     }
     if (gpuError) { res.bad++; res.first = "GPU error: " + gpuError; }
-    return res;
-  }, { f, steps, seed });
+    res.inPlace = !!T.inPlace; return res;
+  }, { f, steps, seed, room });
   if (out.error || out.bad || !out.passed) bad++;
   compared += out.compared ?? 0;
-  console.log(`${out.error || out.bad ? "FAIL" : "ok  "} ${f}: ${out.error ?? `${out.rows} rows, ${out.charted} columns charted, ${out.compared} counts compared${out.single ? `, ${out.single} filters on one text value` : ""}, ${out.bad} differ`}${out.first ? "\n     " + out.first : ""}${out.left?.length ? "\n     not charted: " + out.left.join("; ") : ""}`);
+  console.log(`${out.error || out.bad ? "FAIL" : "ok  "} ${f}: ${out.error ?? `${out.rows} rows, ${out.charted} columns charted, ${out.compared} counts compared${out.inPlace ? ", read in place" : ""}${out.single ? `, ${out.single} filters on one text value` : ""}, ${out.bad} differ`}${out.first ? "\n     " + out.first : ""}${out.left?.length ? "\n     not charted: " + out.left.join("; ") : ""}`);
 }
 await b.close();
 console.log(`${files.length} files, ${compared} counts compared, ${bad} files with a fault`);

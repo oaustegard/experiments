@@ -4,3 +4,4 @@ caught SQL bar edge one unit off | row id bin 0: gpu 500, js 500, duckdb 501
 caught cpu.js: range includes its end | selected: gpu 20, js 21, duckdb 20
 caught cpu.js: borrow lost in 64-bit subtraction | two_hours bin 12: gpu 836, js 725, duckdb 836
 caught filter on one text value takes its neighbour | selected: gpu 5, js 5, duckdb 4
+caught row list looks for another text | preview gave 0 rows of 4

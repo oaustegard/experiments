@@ -5,18 +5,19 @@ import { signal } from "@preact/signals";
 import { ACCEPT, Table, download } from "./data.js";
 import { CpuPool } from "./cpu-pool.js";
 import { CrossFilter } from "./webgpu-kit/columnar.js";
-import { BINS, applyFilter, barCount, count, keepsCodes, short } from "./spec.js";
+import { BINS, applyFilter, barCount, count, keepsCodes, short, slotsFor } from "./spec.js";
 import { Exact, Histogram, Values, filterText } from "./chart.js";
 import { race } from "./race.js";
 
 const R2 = "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/datasets/webgpu-crossfilter/";
 const SAMPLES = [
-  { title: "Or try variants in human genes", items: [["clinvar", "4.6 million reported", "47 MB"], ["alphamissense", "13 million possible", "51 MB"]] },
+  { title: "Or try variants in human genes", items: [["clinvar", "4.6 million reported", "47 MB"], ["alphamissense", "13 million possible", "51 MB"], ["alphamissense-all", "72 million possible", "236 MB"]], note: "The largest needs about 2.3 GB of graphics memory, so open it on a computer." },
   { title: "Or New York taxi trips from 2024", items: [["taxi-1m", "1 million", "12 MB"], ["taxi-3m", "3 million", "32 MB"], ["taxi-13m", "13 million", "143 MB"]] },
 ];
 const ABOUT = {
   clinvar: "Each row is a variant, a difference in human DNA, that laboratories have reported to ClinVar, a public database, with their verdict on whether it causes disease. The alphamissense chart has a computer model's score, from 0 for probably harmless to 1 for probably harmful, for variants that swap one amino acid, a building block of proteins. To see which genes have the most undecided variants that the model finds suspicious, click Uncertain in the verdict chart and drag across the alphamissense chart from 0.9 to 1. Long and often tested genes will have more of them. This is for exploring, not for medical decisions.",
   alphamissense: "Each row is one change of a single letter of DNA that would swap one amino acid, a building block of proteins, in the genes of chromosomes 1, 13 and 17, whether or not it has been found in anyone. The alphamissense chart has a computer model's score, from 0 for probably harmless to 1 for probably harmful. The verdict is from ClinVar, a public database of reported variants, which has only 3.5% of these. As an example, find BRCA1 in the gene chart and drag across the alphamissense chart from 0.9 to 1. In the percent_along_protein chart the bars are then tallest near the start and the end, the parts of this protein where the model expects changes to do harm. This is for exploring, not for medical decisions.",
+  "alphamissense-all": "Each row is one change of a single letter of DNA that would swap one amino acid, a building block of proteins, in the genes of all chromosomes, whether or not it has been found in anyone. The alphamissense chart has a computer model's score, from 0 for probably harmless to 1 for probably harmful. The verdict is from ClinVar, a public database of reported variants, which has only 3.6% of these. As an example, drag across the alphamissense chart from 0.9 to 1. In the amino_acid chart, tryptophan, cysteine and phenylalanine then reach well past their short lines, which mark an even spread: replacing one of these is more often scored harmful. This is for exploring, not for medical decisions.",
 };
 const SLOTS = 16;
 const small = matchMedia("(max-width: 640px)").matches;
@@ -44,10 +45,10 @@ async function getDevice() {
   d.lost.then((l) => { if (l.reason === "destroyed") return; device = null; fail("GPU lost", l.message); problem.value = "The browser took the graphics card away, usually because memory ran out. Reload the page and try a smaller file or fewer columns."; });
   return (device = d);
 }
-const makeEngine = async (rows) => {
+const makeEngine = async (rows, slots) => {
   const dev = param("engine") === "js" ? null : await getDevice();
-  if (dev) return Object.assign(await CrossFilter.create(dev, { rows, slots: SLOTS, bins: BINS }), { label: "GPU", detail: dev.label });
-  const p = await CpuPool.create({ rows, slots: SLOTS, bins: BINS });
+  if (dev) return Object.assign(await CrossFilter.create(dev, { rows, slots, bins: BINS }), { label: "GPU", detail: dev.label });
+  const p = await CpuPool.create({ rows, slots, bins: BINS });
   return Object.assign(p, { label: "JavaScript", detail: `${p.threads} threads` });
 };
 
@@ -65,7 +66,7 @@ async function openTable(get, from, link) {
     table = await t.open(file, say);
     const t2 = performance.now(), able = table.cols.filter((c) => c.kind !== "none");
     if (!able.length) throw new Error("None of this file's columns can be charted: " + table.cols.slice(0, 4).map((c) => `${c.name} is ${c.why}`).join("; ") + ".");
-    engine = await makeEngine(table.rows);
+    engine = await makeEngine(table.rows, slotsFor(table.cols));
     let bytes = 0; const pick = able.slice(0, small ? 8 : SLOTS);
     for (const [k, c] of pick.entries()) bytes += await addColumn(c, k, (f) => say(`Sending ${c.name} to the ${engine.label === "GPU" ? "GPU" : "counting threads"}`, (k + f) / pick.length));
     await baseline(); shown.value = pick.map((c) => c.i);
@@ -94,7 +95,7 @@ async function baseline() {
   for (const [i, f] of filters.value) applyFilter(engine, slots.get(i), table.cols[i], f);
   result.value = filters.value.size ? await engine.count() : r;
 }
-const memory = () => CrossFilter.bytes({ rows: table.rows, slots: SLOTS, coded: [...slots.keys()].filter((i) => keepsCodes(table.cols[i])).length });
+const memory = () => CrossFilter.bytes({ rows: table.rows, slots: slotsFor(table.cols), coded: [...slots.keys()].filter((i) => keepsCodes(table.cols[i])).length });
 
 async function toggleColumn(c) {
   if (status.value) return;
@@ -103,7 +104,7 @@ async function toggleColumn(c) {
       const s = slots.get(c.i), f = new Map(filters.value); f.delete(c.i);
       engine.remove(s); slots.delete(c.i); filters.value = f; shown.value = shown.value.filter((i) => i !== c.i); recount(); return;
     }
-    const free = Array.from({ length: SLOTS }, (_, i) => i).find((s) => ![...slots.values()].includes(s));
+    const free = Array.from({ length: slotsFor(table.cols) }, (_, i) => i).find((s) => ![...slots.values()].includes(s));
     if (free === undefined) return;
     status.value = { text: `Sending ${c.name}` };
     await addColumn(c, free, (part) => { status.value = { text: `Sending ${c.name}`, part }; });
@@ -173,7 +174,7 @@ function Opener() {
         <div class="line"><input id="url" name="url" type="url" required placeholder="https://" disabled=${off} autocomplete="off" /><button disabled=${off}>Open</button></div></form>
     </div>
     <div class="samples">${SAMPLES.map((g) => html`<p>${g.title}</p>
-      <div class="line">${g.items.map(([k, n, size]) => html`<button type="button" disabled=${off} onClick=${() => loadSample(k)}><b>${n}</b> <span>${size}</span></button>`)}</div>`)}</div>
+      <div class="line">${g.items.map(([k, n, size]) => html`<button type="button" disabled=${off} onClick=${() => loadSample(k)}><b>${n}</b> <span>${size}</span></button>`)}</div>${g.note && html`<p class="fine">${g.note}</p>`}`)}</div>
     <p class="status" role="status">${s && html`<progress max="1" value=${s.part}></progress> ${s.text}`}</p>
   </section>`;
 }
