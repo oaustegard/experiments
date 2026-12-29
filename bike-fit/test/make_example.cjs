@@ -5,7 +5,7 @@ const { chromium } = require("playwright"), fs = require("fs"), path = require("
   const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] }), out = path.join(__dirname, "../web/example"), one = async (clip, view) => {
     const p = await b.newPage(); p.on("pageerror", (e) => console.log(clip, e.message)); await p.goto("http://localhost:8765/bike-fit/web/");
     const r = await p.evaluate(async ([clip, view]) => {
-      const { Pose, fetchModel } = await import("./js/pose.js"), { analyse } = await import("./js/analyse.js"), pose = await Pose.load(await fetchModel(() => {}, "../models/"), { force: "wasm" }), v = document.body.appendChild(document.createElement("video"));
+      const { Pose, fetchModel } = await import("./js/pose.js"), { analyse } = await import("./js/measure.js"), pose = await Pose.load(await fetchModel(() => {}, "../models/"), { force: "wasm" }), v = document.body.appendChild(document.createElement("video"));
       const f = await analyse(v, await (await fetch(`../test/clips/${clip}.mp4`)).blob(), pose, { view, crank: 170, roll: 0 }), T = f.flip.t, turn = 60 / f.r.m.cadence, a = T.findIndex((t) => t > turn * .98), n = T.length;
       // one turn is enough here, and 800 px across
       const keep = Array.from({ length: a + 1 }, (_, i) => i + Math.max(0, Math.round((n - a) / 2) - 1)), pics = [], W = 800, c = Object.assign(document.createElement("canvas"), { width: W, height: Math.round(W * f.h / f.w) });

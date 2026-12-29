@@ -5,7 +5,7 @@ import { KINDS, FitError, rescale } from "./fit.js";
 import { SIDE, FRONT, judge, show, verdict, advice, moved } from "./advice.js";
 import { Pose, fetchModel } from "./pose.js";
 import { Capture, wakeVoice, wakeLean, say } from "./capture.js";
-import { analyse } from "./analyse.js";
+import { analyse } from "./measure.js";
 import { paint, card, crop, kneeAt } from "./draw.js";
 import * as store from "./store.js";
 

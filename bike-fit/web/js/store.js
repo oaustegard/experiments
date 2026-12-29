@@ -1,5 +1,5 @@
 // Saved fits, in this browser's IndexedDB. A fit is { id, label, date, kind, crank, side?, front? }; side and front are what
-// analyse.js returns: the result r, the size of the picture, and a flipbook of JPEGs with the joints of each.
+// measure.js returns: the result r, the size of the picture, and a flipbook of JPEGs with the joints of each.
 const open = () => new Promise((ok, no) => { const q = indexedDB.open("bike-fit", 1); q.onupgradeneeded = () => q.result.createObjectStore("fits", { keyPath: "id" }); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
 let db = null;
 const run = async (mode, f) => { db ||= open(); const d = await db; return new Promise((ok, no) => { const t = d.transaction("fits", mode), q = f(t.objectStore("fits")); t.oncomplete = () => ok(q?.result); t.onerror = t.onabort = () => no(t.error); }); };
