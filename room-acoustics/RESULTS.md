@@ -191,6 +191,9 @@ moved, because both play at once. A second phone or a computer plays the test so
 Placement uses 30 to 150 Hz of it and the equaliser cuts use up to 300. The page finds the hum in the recording, removes it and is left with the room's response (`web/js/sound.js`).
 Three or more recordings can correct the room's size, and one at the seat gives the cuts.
 
+A visitor can keep several rooms, each with a name, furniture, openings and recordings (`web/js/rooms.js`). They are saved in the browser and sent nowhere. Safari deletes a site's
+saved data after seven days of use without a visit, so the rooms can also be saved to a file and loaded from it.
+
 **Solver.** `web/webgpu-kit/wave.js` steps the 3D wave equation on a grid in WebGPU: each cell is updated from its six neighbours, and walls absorb a
 fixed share. It runs hundreds of small rooms at once, which is what adjusting a room to recordings needs. The study itself ran on a
 CPU version of the same scheme (`study/fdtd.c`, checked against theory in `study/check.py`). `node test/verify.mjs` checks the GPU version in
@@ -219,7 +222,7 @@ cd ../test; n() { node --experimental-default-type=module "$@"; }
 for p in behind wrong grid correct; do n openings.mjs $p DIR/$p.json; done; n openings.mjs merge ../results/openings.json DIR/{behind,wrong,grid,correct}.json    # finding 13
 n filters.mjs DIR ../results/filters.json; n sound.mjs DIR ../results/sound.json; n parity.mjs DIR; n photo.mjs    # finding 11, recordings, page against study, photo sizes
 for k in 0 1 2; do n correct.mjs DIR DIR/part$k.json $k; done; n correct.mjs merge ../results/correct.json DIR/part{0,1,2}.json
-for p in record pair again touch cpu; do NODE_PATH=$(npm root -g) n page.mjs DIR $p; done                          # the whole page in headless Chromium, needs Playwright
+for p in record pair again touch cpu rooms; do NODE_PATH=$(npm root -g) n page.mjs DIR $p; done                          # the whole page in headless Chromium, needs Playwright
 ```
 
 ## Log

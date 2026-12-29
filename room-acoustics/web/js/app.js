@@ -1,5 +1,5 @@
 import { h, render } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import htm from "htm";
 import { ABSORB, BANDS, BESIDE, DEPTH, TRUST, beats, mapAt, runs, standAt, suggest, toWall, wallLength } from "./acoustics.js";
 import { NEEDED, SWEEP, WIDE, bell, curveOf, cuts, unevenWith, wav } from "./sound.js";
@@ -7,8 +7,9 @@ import { Legend, Plan, rulers } from "./plan.js";
 import { Chart, Table } from "./chart.js";
 import { PhotoDialog } from "./measure.js";
 import { Recorder } from "./recorder.js";
+import * as Rooms from "./rooms.js";
 
-const html = htm.bind(h), QUERY = new URLSearchParams(location.search), KEY = "bass-map:2";
+const html = htm.bind(h), QUERY = new URLSearchParams(location.search);
 const log = (m, d) => { console.info("[bass-map]", m, d ?? ""); globalThis.Relay?.log?.(m, d); };
 
 // ---- the worker ----------------------------------------------------------------------------------------------------
@@ -36,13 +37,6 @@ function lengthField(unit) {
 const FIELD = { m: lengthField("m"), ft: lengthField("ft") };
 const Choice = ({ name, label, value, options, onChange }) => html`<fieldset class="choice"><legend>${label}</legend><div>${options.map(([v, t]) => html`<label key=${v}><input type="radio" name=${name} checked=${value === v} onChange=${() => onChange(v)} /><span>${t}</span></label>`)}</div></fieldset>`;
 
-// ---- what is remembered --------------------------------------------------------------------------------------------
-const START = {
-  unit: /-(US|LR|MM)$/i.test(navigator.language ?? "") ? "ft" : "m", size: [4, 5.2, 2.5], trust: "tape", error: null, fitted: null, kind: "pair", find: "speaker", ear: 1.1, stand: { pair: 0.8, one: 0.8, sub: 0.2 }, off: 0.25, takes: [], tune: [],
-  seat: [0.45, 0.7], at: { pair: [[0.22, 0.05], [0.78, 0.05]], one: [[0.5, 0.05]], sub: [[0.12, 0.09]] }, pieces: [{ wall: 0, u: 0.5, width: 1.8 }], openings: [],      // u: the middle as a fraction of the wall; acoustics.js says more
-};
-function load() { try { return { ...START, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return START; } }
-const store = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s, (_, v) => (typeof v === "number" ? +v.toPrecision(6) : v))); } catch {} };
 const plain = (r) => ({ power: Array.from(r.power), wide: Array.from(r.wide), weight: r.weight, heard: r.heard, snr: Math.round(r.snr.reduce((a, b) => a + b, 0) / r.snr.length) });
 
 // ---- recording one take --------------------------------------------------------------------------------------------
@@ -99,9 +93,36 @@ function Source({ source, setSource, player, them }) {
 // ---- the page ------------------------------------------------------------------------------------------------------
 const swing = (v) => (v == null || !Number.isFinite(v) ? "\u2013" : `${v.toFixed(1)} dB`), SIDES = ["top", "right", "bottom", "left"], KINDS = [["pair", "a pair"], ["one", "one speaker"], ["sub", "a subwoofer"]];
 const round = (p) => p.map((v) => v.toFixed(3)).join(), sameRoom = (a, b) => !!a && a.every((v, i) => Math.abs(v / b[i] - 1) < 0.1);      // a size corrected by less than a tenth is still the room the recordings were made in
-function App() {
-  const [s, setS] = useState(load), [map, setMap] = useState(null), [busy, setBusy] = useState(true), [cpu, setCpu] = useState(engine === "cpu"), [dead, setDead] = useState(null), [chosen, setChosen] = useState("A"), [tap, setTap] = useState("speaker"), [photo, setPhoto] = useState(false), [judged, setJudged] = useState([]), [fitting, setFitting] = useState(null), [source, setSource] = useState("other"), player = useRef(), voice = useRecorder({ get current() { return source === "this" ? player.current : null; } });
-  const set = (p) => setS((o) => { const n = { ...o, ...(typeof p === "function" ? p(o) : p) }; store(n); return n; }), length = lengthIn(s.unit), Length = FIELD[s.unit], L = s.fitted?.L ?? s.size, gam = s.fitted?.gam ?? [ABSORB, ABSORB, ABSORB];
+/** which room is shown, and which others there are; the page below starts afresh for each */
+function Home() {
+  const [room, setRoom] = useState(() => Rooms.first(/-(US|LR|MM)$/i.test(navigator.language ?? "") ? "ft" : "m")), [list, setList] = useState(() => Rooms.all().map(Rooms.brief)), [said, say] = useState(null), box = useRef();
+  const show = (r, unit) => { setRoom({ ...r, unit }); setList(Rooms.all().map(Rooms.brief)); };
+  const acts = {
+    list, said, box, open: (id, unit) => { const r = Rooms.read(id); say(null); if (r) show(r, unit); else setList(Rooms.all().map(Rooms.brief)); },
+    add: (unit) => { const r = Rooms.newRoom(Rooms.freeName("", Rooms.all().map((q) => q.name)), unit); say(null); log("room added"); show(r, unit); setTimeout(() => { box.current?.focus(); box.current?.select(); }); },
+    drop: (id, unit) => { Rooms.remove(id); const r = Rooms.all()[0] ?? Rooms.newRoom("Room 1", unit); say(null); log("room deleted"); show(r, unit); },
+    keep: (now) => { const rooms = [...Rooms.all().filter((r) => r.id !== now.id), now].sort((a, b) => a.made - b.made), a = document.createElement("a"); a.href = URL.createObjectURL(Rooms.toFile(rooms)); a.download = `bass-map-rooms-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); log("rooms to file", { rooms: rooms.length }); },
+    take: async (file, unit) => {
+      const r = file.size < 5e7 ? Rooms.fromFile(await file.text()) : null; log("rooms from file", r ? { added: r.added.length, same: r.same, full: r.full } : { refused: true }); if (!r) return say({ bad: true, text: "This is not a file of rooms saved from this page." });
+      const names = r.added.map((q) => q.name || "a room without a name"); if (r.added.length) show(r.added[0], unit);
+      say({ bad: r.full, text: [names.length && `Added ${LIST(names)}.`, r.same && `${r.same === 1 ? "One room was" : `${r.same} rooms were`} here already.`, r.full && "This browser has no space for the rest. Delete a room or some recordings, then load the file again."].filter(Boolean).join(" ") });
+    },
+  };
+  return html`<${App} key=${room.id} first=${room} rooms=${acts} />`;
+}
+function RoomBar({ s, set, rooms, length, held }) {
+  const file = useRef(), rows = [...rooms.list.filter((r) => r.id !== s.id), Rooms.brief(s)].sort((a, b) => a.made - b.made), n = s.takes.length + s.tune.length, title = (r) => `${r.name.trim() || "No name"}, ${r.size.slice(0, 2).map(length).join(" \u00d7 ")}`;
+  return html`<div class="rooms">${rows.length > 1 && html`<label class="field"><span>Room</span><select value=${s.id} disabled=${held} onChange=${(e) => rooms.open(e.target.value, s.unit)}>${rows.map((r) => html`<option key=${r.id} value=${r.id}>${title(r)}</option>`)}</select></label>`}
+    <label class="field"><span>Name of this room</span><input type="text" ref=${rooms.box} maxlength="60" autocomplete="off" enterkeyhint="done" value=${s.name} onInput=${(e) => set({ name: e.target.value })} /></label></div>
+    <div class="acts"><button type="button" class="quiet" disabled=${held} onClick=${() => rooms.add(s.unit)}>New room</button><button type="button" class="link" disabled=${held} onClick=${() => { if (confirm(`Delete ${s.name.trim() || "this room"}${n ? ` and its ${n} recording${n > 1 ? "s" : ""}` : ""}?`)) rooms.drop(s.id, s.unit); }}>Delete this room</button></div>
+    <details class="more"><summary>Keep a copy of your rooms</summary><p class="note">Rooms, with their furniture, openings and recordings, are saved in this browser as you go. Clearing the browser’s data deletes them, and Safari does so by itself after seven days of use without a visit here. A file keeps them safe, and moves them to another device.</p>
+      <div class="acts"><button type="button" class="quiet" onClick=${() => rooms.keep(s)}>Save all rooms to a file</button><button type="button" class="quiet" disabled=${held} onClick=${() => file.current.click()}>Load rooms from a file</button><input type="file" ref=${file} accept=".json,application/json" hidden aria-label="File of rooms" onChange=${(e) => { const f = e.target.files[0]; e.target.value = ""; if (f) rooms.take(f, s.unit); }} /></div></details>
+    ${rooms.said && html`<p class=${rooms.said.bad ? "wrong" : "hint"} role="status">${rooms.said.text}</p>`}`;
+}
+function App({ first: begin, rooms }) {
+  const [s, setS] = useState(begin), [unsaved, setUnsaved] = useState(false), [map, setMap] = useState(null), [busy, setBusy] = useState(true), [cpu, setCpu] = useState(engine === "cpu"), [dead, setDead] = useState(null), [chosen, setChosen] = useState("A"), [tap, setTap] = useState("speaker"), [photo, setPhoto] = useState(false), [judged, setJudged] = useState([]), [fitting, setFitting] = useState(null), [source, setSource] = useState("other"), player = useRef(), voice = useRecorder({ get current() { return source === "this" ? player.current : null; } });
+  const set = (p) => setS((o) => ({ ...o, ...(typeof p === "function" ? p(o) : p) })), length = lengthIn(s.unit), Length = FIELD[s.unit], L = s.fitted?.L ?? s.size, gam = s.fitted?.gam ?? [ABSORB, ABSORB, ABSORB];
+  useLayoutEffect(() => setUnsaved(!Rooms.save(s)), [s]);
   useEffect(() => { const f = (t, d) => { if (t === "engine") setCpu(d === "cpu"); if (t === "progress") setFitting((p) => (p == null ? p : d)); if (t === "dead") setDead(d); }; heard.add(f); return () => heard.delete(f); }, []);
   const { kind, find, seat, ear } = s, stand = s.stand[kind], pair = kind === "pair", sub = kind === "sub", forSeat = find === "seat", wall = !forSeat && !sub;
   const pieces = forSeat ? [] : s.pieces, openings = s.openings.map((o) => ({ ...o, ...fitHole(o, L) })), snap = (p) => standAt(p, L, s.off, s.pieces), speakers = s.at[kind].map((p) => (sub ? p : snap(p)));
@@ -142,6 +163,8 @@ function App() {
   return html`<main><header class="top"><h1>Bass Map</h1><p class="lead">A room makes some bass notes boom and swallows others, and moving a speaker changes which. This page simulates the sound waves in your room and shows where the bass is most even.</p></header>
     ${dead && html`<p class="error" role="alert">The simulation stopped: ${dead}. <button type="button" class="link" onClick=${() => location.reload()}>Reload the page</button></p>`}
     <div class="sheet"><section class="room" aria-labelledby="room"><div class="head"><h2 id="room">Your room</h2><${Choice} name="unit" label="Units" value=${s.unit} options=${[["m", "metres"], ["ft", "feet"]]} onChange=${(unit) => set({ unit })} /></div>
+      <${RoomBar} s=${s} set=${set} rooms=${rooms} length=${length} held=${!!voice.now || fitting != null} />
+      ${unsaved && html`<p class="wrong" role="alert">This browser did not save the last change: its storage is full or switched off. Save your rooms to a file before you close the page.</p>`}
       <div class=${`fields three ${s.unit}`}><${Length} key=${`w${s.unit}`} label="Width" value=${s.size[0]} min=${1.6} max=${16} onChange=${(v) => resize(0, v)} /><${Length} key=${`l${s.unit}`} label="Length" value=${s.size[1]} min=${1.6} max=${16} onChange=${(v) => resize(1, v)} /><${Length} key=${`h${s.unit}`} label="Height" value=${s.size[2]} min=${1.8} max=${6} onChange=${(v) => resize(2, v)} /></div>
       <div class="acts"><button type="button" onClick=${() => setPhoto(true)}>Measure from a photo</button></div>
       ${s.trust === "photo" ? html`<p class="note">Read from a photo${unsure.length ? `, give or take ${unsure.join(" and ")}` : ""}. The wall in the photo is the top wall of the plan.</p>` : html`<${Choice} name="trust" label="These sizes are" value=${s.trust} options=${[["tape", "measured"], ["guess", "a rough guess"]]} onChange=${(trust) => set({ trust, fitted: null })} />`}
@@ -177,7 +200,7 @@ function App() {
       ${ranked.length > 1 && html`<p class="verdict">Most even so far: <b>${label(best.id)}</b>, ${swing(best.score)} recorded.</p>`}
       ${kept.length >= 3 && html`<div class="correct"><p>${fitted ? html`The simulated room now matches the recordings with a score of <b>${s.fitted.agree[1].toFixed(2)}</b>, up from ${s.fitted.agree[0].toFixed(2)} (1 is perfect).${s.fitted.agree[1] < 0.4 ? " That is a poor match: an opening missing from the plan, a room that is not a box or a mark in the wrong place can cause it. Trust the recordings more than the map." : ""}` : `${kept.length} recordings are enough to correct the room's size and how much its walls absorb. The map is then drawn again, and its numbers come closer to your room's. To choose a place, trust the recordings first.`}</p>
         ${!fitted && html`<button type="button" class="main" disabled=${fitting != null || !!voice.now} onClick=${fit}>${fitting != null ? "Correcting the room" : "Correct the room"}</button>`}${fitting != null && html`<progress max="1" value=${fitting} aria-label="Correcting the room"></progress>`}</div>`}
-      ${s.takes.length > 0 && html`<div class="acts"><button type="button" class="link" onClick=${() => { if (confirm("Delete every recording of a place, for speakers, subwoofer and seats?")) { set({ takes: [], fitted: null }); setJudged([]); log("takes deleted"); } }}>Delete all ${s.takes.length} recordings</button></div>`}</section>
+      ${s.takes.length > 0 && html`<div class="acts"><button type="button" class="link" onClick=${() => { if (confirm("Delete every recording of a place, for speakers, subwoofer and seats?")) { set({ takes: [], fitted: null }); setJudged([]); log("takes deleted"); } }}>Delete ${s.takes.length > 1 ? `all ${s.takes.length} recordings` : "the recording"}</button></div>`}</section>
 
     <${Tune} s=${s} set=${set} voice=${voice} them=${them} pair=${pair} where=${`${speakers.map(round).join("/")} ${round(seat)}`} blocked=${fitting != null} />
     <section class="about" aria-labelledby="about"><h2 id="about">How far to trust it</h2>
@@ -185,7 +208,7 @@ function App() {
       <div class="scroll"><table class="cuts"><thead><tr><th scope="col">Placing</th><th scope="col">Typical place</th><th scope="col">First suggestion</th><th scope="col">Best recorded</th><th scope="col">Best there is</th></tr></thead><tbody>${TESTED.map((r) => html`<tr><th scope="row">${r[0]}</th>${r.slice(1).map((v) => html`<td>${v}</td>`)}</tr>`)}</tbody></table></div>
       <p>\u201cBest recorded\u201d is the most even of the first five suggestions, or of the first three for a pair. A range runs from a room of known size to one with the errors in size a photo can give. Two speakers already even each other out, so a pair gains the least from moving.</p>
       <p>The simulation treats your room as a bare box with the openings you add. It ignores what furniture does to the sound, and an L-shaped room can make the map wrong. The space behind an opening is treated as large and open. That is close enough for a doorway, but behind a wide opening a small bare room or hallway would change the bass too. The recordings matter more in all these cases. Openings were tested against finer simulations only, because no measured room with one was available. No real phone or furnished room has been tested against it yet.</p>
-      <p class="note">Photos and recordings stay on this device.</p></section>
+      <p class="note">Rooms, photos and recordings stay on this device.</p></section>
     <${PhotoDialog} open=${photo} onClose=${() => setPhoto(false)} Length=${Length} show=${length} log=${log} onUse=${({ size, error }) => { set({ size: size.map((v, i) => Math.min(i < 2 ? 16 : 6, Math.max(i < 2 ? 1.6 : 1.8, v))), error, trust: "photo", fitted: null }); }} /></main>`;
 }
 const LIST = (l) => (l.length < 2 ? l.join("") : `${l.slice(0, -1).join(", ")} and ${l.at(-1)}`), hold = (v, half) => Math.min(1 - Math.min(0.5, half), Math.max(Math.min(0.5, half), v));
@@ -211,7 +234,7 @@ function Tune({ s, set, voice, them, pair, where, blocked }) {
       <${Table} lines=${lines} from=${30} to=${300} head="Hz" />`}</section>`;
 }
 
-render(QUERY.has("play") ? html`<${PlayPage} />` : html`<${App} />`, document.getElementById("app"));
+render(QUERY.has("play") ? html`<${PlayPage} />` : html`<${Home} />`, document.getElementById("app"));
 // a cached copy of an older build loads itself again, once
 fetch("build.json", { cache: "no-store" }).then((r) => r.json()).then(({ build }) => { if (build !== globalThis.BUILD && sessionStorage.getItem("bass-map:reloaded") !== build) { log("newer build", { build, page: globalThis.BUILD }); sessionStorage.setItem("bass-map:reloaded", build); location.reload(); } }).catch(() => {});
 log("page ready", { play: QUERY.has("play"), gpu: !!navigator.gpu, mic: !!navigator.mediaDevices?.getUserMedia, touch: navigator.maxTouchPoints });
