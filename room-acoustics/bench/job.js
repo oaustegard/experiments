@@ -1,4 +1,4 @@
-// GPU Bridge job: times the 3D engine on real hardware. engine.js arrives as a string in the meta input.
+// GPU Bridge job: times the 3D engine on real hardware. web/webgpu-kit/wave.js arrives as a string in the meta input.
 //   big    one 256^3 grid of air (a few hundred steps, not a full second), several workgroup shapes
 //   batch  B copies of one fitting-sized room in a dispatch
 const { src, big = [], batch = [] } = ctx.inputs.meta;

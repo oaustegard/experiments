@@ -5,14 +5,14 @@ import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import http from "node:http"; import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url)), WEB = path.join(HERE, "..", "web");
-const srv = http.createServer((q, r) => { const f = path.join(WEB, path.basename(q.url)); if (q.url === "/") { r.writeHead(200, { "content-type": "text/html" }); return r.end("<title>t</title>"); }
+const srv = http.createServer((q, r) => { const f = path.join(WEB, "webgpu-kit", path.basename(q.url)); if (q.url === "/") { r.writeHead(200, { "content-type": "text/html" }); return r.end("<title>t</title>"); }
   if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": "text/javascript" }); r.end(fs.readFileSync(f)); });
 await new Promise((ok) => srv.listen(0, "127.0.0.1", ok));
 const b = await chromium.launch({ args: ["--enable-unsafe-webgpu", "--enable-features=Vulkan", "--use-vulkan=swiftshader", "--use-angle=swiftshader", "--use-webgpu-adapter=swiftshader"] });
 const page = await b.newPage(); page.on("console", (m) => console.log(m.text())); page.on("pageerror", (e) => console.log("ERR", e.message));
 await page.goto(`http://127.0.0.1:${srv.address().port}/`);
 const res = await page.evaluate(async () => {
-  const E = await import("./engine.js"), ad = await navigator.gpu.requestAdapter(), dev = await ad.requestDevice();
+  const E = await import("./wave.js"), ad = await navigator.gpu.requestAdapter(), dev = await ad.requestDevice();
   dev.addEventListener("uncapturederror", (e) => console.log("GPU", e.error.message));
   const lay = E.layout([18, 26, 12], [{ lo: [0.1, 0.05, 0], hi: [0.5, 0.2, 0.35], gam: 0.3 }]), fs = 4000;
   const g = [0.02, 0.05, 0.03, 0.08, 0.02, 0.1], mk = (L) => E.room(lay, { L, gam: g, fs, src: [0.4, L[1] - 0.5, 0.2], rec: [[3.1, 2.2, 1.1], [1.7, 4, 1.2], [L[0], 0, L[2]]] });

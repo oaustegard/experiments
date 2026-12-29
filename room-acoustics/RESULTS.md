@@ -3,32 +3,35 @@
 A room makes some bass notes boom and others vanish, and which ones depends on where the speaker and the listener are.
 Sound waves in a room can be simulated on a graphics card in the browser. The question was whether a photo of the room
 gives such a simulation good enough dimensions to say where the speaker should go, and what a microphone adds.
+[Bass Map](https://experiments.austegard.com/room-acoustics/web/) is the page that does it for your own room.
 
 ## Answer
 
-Yes, in plain and nearly empty rooms, with a tape measure for the walls a single photo did not show.
+Yes, in plain and nearly empty rooms, with a tape measure for walls the photo did not show.
 
-"Unevenness" is how far the bass at the listener swings between loud and quiet notes, in dB; lower is better. Across four measured
-rooms, the middle-ranked speaker spot scored 3.55 dB, <!-- @evidence[[results/summary.json#real_all.median]] -->
-an average corner 3.26 dB <!-- @evidence[[results/baselines.json#corner]] -->
-and the best spot 1.77 dB. <!-- @evidence[[results/summary.json#real_all.best]] -->
-The spot chosen from a real photo scored 2.49 dB, <!-- @evidence[[results/summary.json#real_all.photo.pick]] -->
-and one chosen from tape-measured dimensions 2.35 dB. <!-- @evidence[[results/summary.json#real_all.tape.pick]] -->
+"Unevenness" is how much louder or quieter than even a typical bass note is at the listener, in dB; lower is better. In four measured
+rooms, the middle-ranked speaker spot scored 3.55 dB <!-- @evidence[[results/summary.json#real_all.median]] -->
+and the best 1.77. <!-- @evidence[[results/summary.json#real_all.best]] -->
+With sizes a depth model read from real photos, the chosen spot scored 2.49 dB, <!-- @evidence[[results/summary.json#real_all.photo.pick]] -->
+and with tape-measured sizes 2.35. <!-- @evidence[[results/summary.json#real_all.tape.pick]] -->
 
-Placement needs no microphone. The best spot depends mostly on the room's proportions, which a photo gets better than its size.
-Size decides which notes boom, so tuning needs it: the correlation between predicted and measured response was
+With known dimensions and only spots against a wall, the choice scored 2.49 dB <!-- @evidence[[results/walls.json#mean.wall_true.pick]] -->
+and the middle-ranked spot 3.43. <!-- @evidence[[results/walls.json#mean.wall_true.typical]] -->
+A stereo pair gains less: 2.60 <!-- @evidence[[results/walls.json#mean.pair_true.pick]] -->
+against 3.00. <!-- @evidence[[results/walls.json#mean.pair_true.typical]] -->
+
+With errors in the room's size, the first suggestion scored 2.62 dB <!-- @evidence[[results/crawl.json#mean.pick]] -->
+and the smoothest of five recorded ones 2.12. <!-- @evidence[[results/crawl.json#mean.helped5]] -->
+Predicted and measured response correlated at
 0.29 from the photo <!-- @evidence[[results/summary.json#real_all.photo.spectrum_corr]] -->
-and 0.70 after recordings at three places. <!-- @evidence[[results/summary.json#real_all.photo+3.spectrum_corr]] -->
+and 0.70 after three recordings. <!-- @evidence[[results/summary.json#real_all.photo+3.spectrum_corr]] -->
 
-The simulation is fast enough for a web page: 0.79 ms per room on a Mac's GPU. <!-- @evidence[[results/summary.json#gpu.ms_per_candidate_room]] -->
-
-The recordings put the listener 0.2 m above the floor. Ear height, furniture, open-plan rooms, a phone's own microphone and
-equalising were not tested.
+Ear height, furniture, open-plan rooms and a real phone's microphone were not tested.
 
 ## Findings
 
-Findings 1 to 3 use simulated photo errors, which give 48 cases. Findings 4 and 5 use the errors a depth model made on seven real photos.
-Both are scored on the same eight measured maps: four rooms, two listener positions each.
+Findings 1 to 3 and 10 use simulated photo errors, which give 48 cases. Findings 4 and 5 use the errors a depth model made on seven real photos.
+All are scored on the same eight measured maps: four rooms, two listener positions each.
 
 1. **A photo did about as well as recording at six random spots near the walls** (`results/study.json`, `results/study_roomB.json`).
    The photo's pick averaged 2.53 dB <!-- @evidence[[results/summary.json#all.photo.pick]] -->
@@ -63,9 +66,40 @@ Both are scored on the same eight measured maps: four rooms, two listener positi
 7. **The GPU solver is accurate** (`test/verify.mjs`). Its error against a double-precision run is at most -87.5 dB, <!-- @evidence[[results/summary.json#verify.worst_db]] -->
    about one part in 24,000 of the signal's peak, and the ten lowest resonances of a box are within 0.42% of theory. <!-- @evidence[[results/summary.json#verify.worst_mode_pct_vs_theory]] -->
 8. **Simulating every audible note is affordable only for a tiny room; bass is cheap** (`results/gpu_timing.json`). Placement needs 30 to 150 Hz, where 17 cm cells are
-   enough and a 32 m² room takes 17,664 of them. <!-- @evidence[[results/gpu_timing.json#rows.5.cells]] -->
+   enough and a 32 m² room takes 17,664 of them, <!-- @evidence[[results/gpu_timing.json#rows.5.cells]] -->
+   or 0.79 ms on a Mac's GPU. <!-- @evidence[[results/summary.json#gpu.ms_per_candidate_room]] -->
    One second at 44.1 kHz with 256³ cells covers a cube of 3.45 m and took 18.4 s on the Mac, <!-- @evidence[[results/summary.json#gpu.second_256_s]] -->
    and even there waves travel within 2% of the right speed only up to about 3.3 kHz. Halving the cell size costs sixteen times the work.
+9. **The prediction still helps when speakers have to stand against a wall** (`results/walls.json`). These are means over the eight maps, with the room's true size:
+
+   | placing | middle-ranked | first suggestion | best of five suggestions | best there is |
+   |---|---|---|---|---|
+   | one speaker, 10 to 45 cm from a wall | 3.43 dB | 2.49 | 2.08 | 1.81 |
+   | a pair on one wall, facing the listener | 3.00 | 2.60 | 2.50 | 2.11 |
+   | a subwoofer anywhere on the floor | 3.57 | 2.53 | 2.14 | 1.70 |
+
+   Two speakers playing the same bass already even each other out, so a pair has the least to gain. Only five of the eight maps have room for such a pair,
+   so its row is the least certain.
+10. **Recording at the suggested spots beats correcting the map** (`results/crawl.json`). The first suggestion averaged 2.62 dB. <!-- @evidence[[results/crawl.json#mean.pick]] -->
+   Keeping the smoothest of three recorded spots gave 2.25 dB, <!-- @evidence[[results/crawl.json#mean.helped3]] -->
+   of five 2.12, <!-- @evidence[[results/crawl.json#mean.helped5]] -->
+   and of eight 2.03. <!-- @evidence[[results/crawl.json#mean.helped8]] -->
+   Correcting the room's size from the five recordings and then recording at three newly suggested spots gave 2.02, <!-- @evidence[[results/crawl.json#mean.helped53]] -->
+   no better than eight spots from the first map.
+11. **A few cuts from one recording even out the seat and its surroundings** (`results/filters.json`). At 150 seats in the measured rooms, up to four equaliser cuts worked
+   out from one recording took the unevenness from 2.54 to 1.82 dB <!-- @evidence[[results/filters.json#one at the seat]] -->
+   at the seat and from 2.61 to 2.03 dB <!-- @evidence[[results/filters.json#one nearby]] -->
+   at other measured points up to 45 cm away. Averaging three recordings did no better, at 2.03 dB. <!-- @evidence[[results/filters.json#three nearby]] -->
+12. **Recordings fix the floor's size and leave the ceiling to the tape measure** (`results/correct.json`). On each of the eight maps the room was sized by a rough guess and corrected from
+   recordings at five suggested places. The floor's sides went from 6.0% off <!-- @evidence[[results/correct.json#mean.start.floor_err_pct]] -->
+   to 2.1%, <!-- @evidence[[results/correct.json#mean.tight.floor_err_pct]] -->
+   while the ceiling went from 1.5% <!-- @evidence[[results/correct.json#mean.start.height_err_pct]] -->
+   to 2.1%. <!-- @evidence[[results/correct.json#mean.tight.height_err_pct]] -->
+   Letting the ceiling scale with the floor made it worse, at 4.3%, <!-- @evidence[[results/correct.json#mean.tied.height_err_pct]] -->
+   so the page barely moves the height it is given. The correlation with the recordings rose from 0.30 <!-- @evidence[[results/correct.json#mean.start.agree]] -->
+   to 0.68, <!-- @evidence[[results/correct.json#mean.tight.agree]] -->
+   but the corrected map's first suggestion was no better, at 2.82 dB <!-- @evidence[[results/correct.json#mean.tight.pick]] -->
+   against 2.70. <!-- @evidence[[results/correct.json#mean.start.pick]] -->
 
 ![Four floor plans of one room, coloured by how uneven the bass is at the listener for a speaker at each spot: measured, then predicted from a tape measure, from one photo, and from a photo with three microphone positions. The predicted plans show the same bad bands and corners as the measured one.](results/placement_maps.png)
 
@@ -80,7 +114,7 @@ Room B (4.16 × 6.46 × 2.30 m). In each, a subwoofer-sized speaker stood at two
 every point of a 32×32 grid. Swapping a speaker and a microphone leaves the response between them unchanged, so one grid
 read backwards is a measured map: a listener where the speaker stood, and a speaker tried at every grid point.
 Four rooms with two speaker positions make eight maps. The speaker stood 0.2 m above the floor and the grid was at 1.0 m (1.3 m in the
-Product Room), so read backwards the listener's ear is near the floor. Read forwards, the same numbers compare listening spots for a speaker on
+Product Room), so read backwards the listener's ear is 0.2 m from the floor. Read forwards, the same numbers compare listening spots for a speaker on
 the floor.
 Room B's report gives no speaker positions, so `study/srcpos.py` finds them from the sound's arrival times in the
 same recordings. For the six positions in the other three rooms it lands within 0.02 to 0.19 m of the published ones.
@@ -113,10 +147,22 @@ then repeats the placement test with those errors. No photo shows a whole room. 
 value scaled by the photo's average error on the sides it does show: the length or the width in three rooms, and both in the Product Room.
 The report does not say which walls the VR Lab photos show, so the wall that reads longer is taken to be the longer one.
 
-**Solver.** `web/engine.js` steps the 3D wave equation on a grid in WebGPU: each cell is updated from its six neighbours, and walls absorb a
+**Walls and pairs.** `study/walls.py` repeats the placement test with narrower choices. A pair is two places on one wall, 1 to 3.2 m apart, whose distances to the
+listener differ by less than 35 cm and which the listener sees 25 to 80 degrees apart. Its response is the sum of the two complex responses, measured
+and simulated alike, since both speakers play the same bass.
+
+**Page.** `web/` takes the room's size, or reads it off one photo: the reader marks the far wall's four corners and enters one real length, and
+the perspective gives the rest (`web/js/photo.js`), so no depth model is downloaded. That method was checked for size only: with one real length given, the wall's width came out within 0.3% on two photos of the VR Lab and
+9.6% low on one of Room B (`test/photo.mjs`). Speakers are tried along the walls, or on and beside the furniture the
+reader marks there, and a subwoofer anywhere on the floor. A simulated source at the listener's seat covers every position in one run. The test sound is a hum that rises from 24 to 400 Hz in 4.5 seconds and repeats every 6; the page finds it in the
+recording, removes it and is left with the room's response (`web/js/sound.js`). The tests run on measured rooms: `test/sound.mjs` for the
+recordings, `test/parity.mjs` for the page's acoustics against the study's Python, `test/photo.mjs`, `test/filters.mjs`, `test/correct.mjs` for the room's correction, and `test/page.mjs` for the whole page in headless Chromium.
+
+**Solver.** `web/webgpu-kit/wave.js` steps the 3D wave equation on a grid in WebGPU: each cell is updated from its six neighbours, and walls absorb a
 fixed share. It runs hundreds of small rooms at once, which is what adjusting a room to recordings needs. The study itself ran on a
 CPU version of the same scheme (`study/fdtd.c`, checked against theory in `study/check.py`). `node test/verify.mjs` checks the GPU version in
-headless Chromium and needs Playwright. There is no page for trying this on your own room yet.
+headless Chromium and needs Playwright. The solver now lives in [webgpu-kit](https://github.com/oaustegard/webgpu-kit), and the page
+runs the same scheme on the CPU where a browser has no WebGPU.
 
 **To rerun**, in `study/` (the fetched data stays out of git; after the downloads, the runs take about 25 minutes on four cores).
 It needs a C compiler, `pdfimages` from Poppler, and Python 3 with numpy, scipy, Pillow, onnxruntime and matplotlib. `h_100` is the microphone
@@ -133,6 +179,8 @@ python3 study.py ListeningRoom,VRLab,ProductRoom 6 $A ../results/study.json; pyt
 python3 geo.py {ListeningRoom,VRLab,ProductRoom}-00{0,1} RoomB-000
 python3 real.py ../results/real_photos.json ListeningRoom,VRLab,ProductRoom; python3 real.py ../results/real_photos_roomB.json RoomB
 python3 oracle.py ListeningRoom,VRLab,RoomB,ProductRoom ../results/oracle.json; python3 figure.py; python3 baselines.py; python3 summarize.py ../results
+python3 walls.py ../results/walls.json 3; python3 crawl.py 6 ../results/crawl.json 3; python3 calibrate.py ../results/calibrate.json    # the page's recording step, and its dB numbers
+python3 export.py DIR                                     # measured rooms for the tests in ../test
 ```
 
 ## Log
@@ -173,3 +221,19 @@ proportions always come out within 1%, and Room B's photo showed otherwise.
 
 **Licences.** The MoGe-2 weights are for non-commercial use (CC BY-NC-SA 4.0 and Waymo's terms, restated by Microsoft on 2026-12-11), so a page
 that ships them has to respect that. The recordings are CC BY 4.0, Aalborg University and Bang & Olufsen.
+
+### Round 2 (2026-12-29): the page
+
+Oskar asked for the page. While it was being built, Oskar pointed out that people do not put speakers in the middle of a room: they stand in, on or beside
+furniture against a wall, and only a subwoofer ends up almost anywhere. The first version coloured the whole floor for every speaker. The published one asks what is being
+placed. Speakers, alone or as a pair, are tried along the walls or at the furniture marked on the plan, and only a subwoofer gets the whole floor.
+`study/walls.py` was run to see whether the prediction still helps with so few places to choose from (finding 9).
+
+**What the simulation predicts can be printed next to what the phone records.** Over 1,483 places near the walls, a map's middle prediction was 0.85 to 1.09 times
+the middle measurement, 0.95 in the median map, and a single place was off by 0.70 dB on average (`results/calibrate.json`, with each room's published size), so the page shows the prediction unscaled.
+
+**The recording step.** `test/sound.mjs` plays the test sound through twelve measured responses from three of the rooms, with a small speaker's roll-off and distortion, room noise and a
+loop that starts at a random moment. The recovered response is off by 0.16 to 0.26 dB (root mean square) in the seven cases with a usable recording, and silence, plain noise and a
+recording cut short are refused (`results/sound.json`). In `test/page.mjs` the whole page runs on one measured room with sizes that start 3% off. Its recorded numbers came within 0.26 dB of
+the measured ones for one speaker at five places, and within 0.64 dB for three pairs.
+

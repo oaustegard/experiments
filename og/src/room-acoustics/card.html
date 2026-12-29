@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:A;src:url(../../../room-acoustics/web/fonts/archivo-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:N;src:url(../../../room-acoustics/web/fonts/archivo-narrow-latin-600-normal.woff2);font-weight:600}
+html,body{margin:0}
+.c{width:1200px;height:630px;position:relative;overflow:hidden;background:#101415;color:#e8edec;font-family:A}
+.map{position:absolute;left:-50px;top:-90px;width:700px;height:910px;transform:rotate(-6deg);box-sizing:border-box;border:14px solid #e8edec;background:url(map.png) center/100% 100%}
+.on{position:absolute;translate:-50% -50%;display:grid;place-items:center;box-sizing:border-box}
+.seat,.speaker{width:92px;height:92px;background:#e8edec;color:#101415;border:4px solid #101415}.seat{border-radius:50%}.speaker{border-radius:18px;background:#101415;color:#73eef2;border-color:#73eef2}
+svg{width:58px;height:58px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.txt{position:absolute;left:730px;top:150px;width:430px}
+h1{font:600 104px/.95 N;margin:0 0 26px;letter-spacing:-1px}
+p{font-size:32px;line-height:1.32;margin:0}
+</style></head><body><div class="c">
+<div class="map"><div class="on seat" style="left:62%;top:20%"><svg viewBox="0 0 24 24"><path d="M5 10V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3M3.500 10.500a2 2 0 0 1 4 0V14h9v-3.500a2 2 0 0 1 4 0V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg></div>
+<div class="on speaker" style="left:73.3%;top:65%"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="5.500"/><circle cx="12" cy="12" r="1.400"/></svg></div></div>
+<div class="txt"><h1>Bass Map</h1><p>Where to put your speakers or subwoofer for even bass</p></div>
+</div></body></html>
