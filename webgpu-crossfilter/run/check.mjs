@@ -27,7 +27,8 @@ for (const f of files) {
       for (let k = 0; k <= steps; k++) {
         const s = Math.floor(r() * cols.length), c = cols[s]; let g = null;
         if (k && r() > 0.25) {
-          if (c.kind === "text" || r() < 0.1) g = { bins: [...new Set(Array.from({ length: 1 + Math.floor(r() * 6) }, () => (r() < 0.1 ? S.MISSING : Math.floor(r() * (c.kind === "text" ? c.top.length + 1 : S.barCount(c.bins))))))] };
+          if (c.kind === "text" && S.keepsCodes(c) && r() < 0.5) { const code = Math.floor(r() ** 3 * c.distinct); g = { code, label: String(code) }; res.single = (res.single ?? 0) + 1; }
+          else if (c.kind === "text" || r() < 0.1) g = { bins: [...new Set(Array.from({ length: 1 + Math.floor(r() * 6) }, () => (r() < 0.1 ? S.MISSING : Math.floor(r() * (c.kind === "text" ? c.top.length + 1 : S.barCount(c.bins))))))] };
           else { const n = S.barCount(c.bins); let p = r() * n, q = r() * n; if (p > q) [p, q] = [q, p]; g = { lo: S.valueAt(c, p), hi: S.valueAt(c, q) };
             const pick = () => { const v = real.get(c.i); return v[Math.floor(r() * v.length)]; };
             if (r() < 0.5) { const [y, z] = [pick(), pick()]; g = { lo: Math.min(y, z), hi: Math.max(y, z) }; } }
@@ -48,7 +49,7 @@ for (const f of files) {
   }, { f, steps, seed });
   if (out.error || out.bad || !out.passed) bad++;
   compared += out.compared ?? 0;
-  console.log(`${out.error || out.bad ? "FAIL" : "ok  "} ${f}: ${out.error ?? `${out.rows} rows, ${out.charted} columns charted, ${out.compared} counts compared, ${out.bad} differ`}${out.first ? "\n     " + out.first : ""}${out.left?.length ? "\n     not charted: " + out.left.join("; ") : ""}`);
+  console.log(`${out.error || out.bad ? "FAIL" : "ok  "} ${f}: ${out.error ?? `${out.rows} rows, ${out.charted} columns charted, ${out.compared} counts compared${out.single ? `, ${out.single} filters on one text value` : ""}, ${out.bad} differ`}${out.first ? "\n     " + out.first : ""}${out.left?.length ? "\n     not charted: " + out.left.join("; ") : ""}`);
 }
 await b.close();
 console.log(`${files.length} files, ${compared} counts compared, ${bad} files with a fault`);

@@ -6,6 +6,12 @@ import { MISSING, barCount, barRange, count, positionOf, short, show, showRange,
 const H = 108, HEAD = 15, GRAB = 14;                        // HEAD: room above the bars for the scale's label
 const sum = (a, n) => { let s = 0; for (let i = 0; i < n; i++) s += a[i]; return s; };
 
+// Labels near an edge are pushed inwards; one that would then touch its neighbour is left out.
+function place(list, bw, w) {
+  let end = -Infinity;
+  return list.map(([p, label]) => { const x = p * bw, long = label.length * 6.4, anchor = x < 14 ? "start" : x > w - 18 ? "end" : "middle", from = x - (anchor === "start" ? 0 : anchor === "end" ? long : long / 2); return { x, label, anchor, from, to: from + long }; })
+    .filter((t, i, all) => { const next = all[i + 1]; if (t.from < end + 4 || (i === 0 && next && t.to + 4 > next.from)) return false; end = t.to; return true; });
+}
 export function Histogram({ col, now, all, filter, active, width, onFilter }) {
   const n = barCount(col.bins), w = width, bw = w / n, gap = bw > 5 ? 1.5 : bw > 3 ? 1 : 0.5;
   const [hover, setHover] = useState(null), drag = useRef(null), svg = useRef();
@@ -63,13 +69,13 @@ export function Histogram({ col, now, all, filter, active, width, onFilter }) {
       ${hover !== null && html`<rect class="hover" x=${hover * bw} y=${HEAD} width=${bw} height=${H - HEAD} />`}
       ${filter && [a, b].map((x) => html`<path class="edge" d=${`M${x} ${HEAD}V${H}`} /><rect class="grip" x=${Math.min(w - 5, Math.max(0, x - 2.5))} y=${(H + HEAD) / 2 - 12} width="5" height="24" rx="2.5" />`)}
       <text class="most" x="0" y="10">${short(Math.round(top))}</text>
-      ${ticks(col, Math.max(2, Math.floor(w / 62))).map(([p, label]) => html`<text class="tick" x=${p * bw} y=${H + 14} text-anchor=${p * bw < 14 ? "start" : p * bw > w - 18 ? "end" : "middle"}>${label}</text>`)}
+      ${place(ticks(col, Math.max(2, Math.floor(w / 62))), bw, w).map((t) => html`<text class="tick" x=${t.x} y=${H + 14} text-anchor=${t.anchor}>${t.label}</text>`)}
     </svg>
     <${Foot} col=${col} now=${now} />`;
 }
 
 const SHOWN = 10;
-export function Values({ col, now, all, filter, active, onFilter }) {
+export function Values({ col, now, all, filter, active, onFilter, find }) {
   const [more, setMore] = useState(false), k = col.top.length, rest = col.distinct > k;
   const cut = more || k <= SHOWN + 1 ? k : SHOWN, rows = col.top.slice(0, cut).map((label, i) => ({ label, bins: [i] }));
   if (cut < k || rest) rows.push({ label: `${count(col.distinct - cut)} others`, bins: Array.from({ length: k - cut + (rest ? 1 : 0) }, (_, i) => cut + i), others: true });
@@ -81,14 +87,25 @@ export function Values({ col, now, all, filter, active, onFilter }) {
     onFilter(s.size ? { bins: [...s].sort((a, b) => a - b) } : null);
   };
   return html`<${Head} col=${col} filter=${filter} onFilter=${onFilter} />
-    <ul class="values">${rows.map((r) => { const v = add(now, r), on = !filter || r.bins.some((b) => filter.bins.includes(b)); return html`<li key=${r.label}><button type="button" class=${on ? "value" : "value off"} aria-pressed=${!!filter && on} onClick=${() => pick(r)}>
+    <ul class="values">${rows.map((r) => { const v = add(now, r), on = !filter || (filter.bins ?? []).some((b) => r.bins.includes(b)); return html`<li key=${r.label}><button type="button" class=${on ? "value" : "value off"} aria-pressed=${!!filter && on} onClick=${() => pick(r)}>
       <span class="name">${r.label === "" ? "(blank)" : r.label}</span><span class="n">${count(v)}</span>
       ${!r.others && html`<span class="track"><i class="bar" style=${{ width: `${(v / top) * 100}%` }}></i>${active && html`<i class="expected" style=${{ left: `${((add(all, r) * share) / top) * 100}%` }}></i>`}</span>`}</button></li>`; })}</ul>
     ${k > SHOWN + 1 && html`<button type="button" class="link" onClick=${() => setMore(!more)}>${more ? "Show fewer" : `Show ${k} values`}</button>`}
+    ${rest && !col.bool && html`<${Find} col=${col} find=${find} onFilter=${onFilter} />`}
     <${Foot} col=${col} now=${now} />`;
 }
 
-export const filterText = (col, f) => (f.bins ? (() => { const named = f.bins.filter((b) => b < col.top.length).map((b) => col.top[b] || "(blank)"); const extra = f.bins.length - named.length; return named.length > 2 || !named.length ? `${named.length + extra} values` : named.join(", ") + (extra ? " and others" : ""); })() : showRange(col, f.lo, f.hi));
+// Any value of a long list, the ones without a bar included.
+function Find({ col, find, onFilter }) {
+  const [q, setQ] = useState(""), [got, setGot] = useState(null), last = useRef(""), id = `find-${col.i}`;
+  const search = async (text) => { setQ(text); const t = (last.current = text.trim()); if (!t) return setGot(null); const r = await find(t); if (last.current === t) setGot(r); return r; };
+  const take = (v) => { last.current = ""; setQ(""); setGot(null); onFilter(v.code < col.top.length ? { bins: [v.code] } : { code: v.code, label: v.label }); };
+  return html`<form class="find" onSubmit=${async (e) => { e.preventDefault(); const r = await search(q); if (r?.length) take(r[0]); }}>
+    <label for=${id}>Find one of ${count(col.distinct)}</label><input id=${id} type="search" value=${q} autocomplete="off" autocapitalize="off" spellcheck=${false} onInput=${(e) => search(e.target.value)} />
+    ${got && (got.length ? html`<ul>${got.map((v) => html`<li key=${v.code}><button type="button" onClick=${() => take(v)}>${v.label || "(blank)"}</button></li>`)}</ul>` : html`<p class="foot">No value contains “${q.trim()}”.</p>`)}</form>`;
+}
+
+export const filterText = (col, f) => (f.code !== undefined ? f.label : f.bins ? (() => { const named = f.bins.filter((b) => b < col.top.length).map((b) => col.top[b] || "(blank)"); const extra = f.bins.length - named.length; return named.length > 2 || !named.length ? `${named.length + extra} values` : named.join(", ") + (extra ? " and others" : ""); })() : showRange(col, f.lo, f.hi));
 
 function Head({ col, filter, onFilter, note }) {
   return html`<header><h3 title=${`${col.name} (${col.sqlType})`}>${col.name}</h3>

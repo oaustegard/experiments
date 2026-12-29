@@ -127,15 +127,19 @@ export function binSQL(col, x) {
   const cut = (lo, hi) => { if (lo === hi) return `${lo}`; const m = (lo + hi) >> 1; return `CASE WHEN ${x} >= ${e[m]} THEN ${cut(m + 1, hi)} ELSE ${cut(lo, m)} END`; };
   return `CASE WHEN ${x} IS NULL${col.int ? "" : ` OR isnan(${x})`} THEN ${MISSING} ELSE ${cut(0, e.length)} END::UTINYINT`;
 }
-// filter: { bins: [..] } or { lo, hi } with null for an open end. x and b: the SQL for the value and for its bin.
+// Text needs its codes on the engine only when some values share the last bar, to filter on one of those.
+export const keepsCodes = (col) => col.kind !== "text" || col.distinct > col.top.length;
+// filter: { bins: [..] }, { code, label } for one value of a text column, or { lo, hi } with null for an open end. x and b: the SQL for the value and for its bin.
 export function filterSQL(col, f, x, b) {
   if (f.bins) return `${b} IN (${[...f.bins].join(", ")})`;
+  if (f.code !== undefined) return `${x} = ${f.code}`;
   const parts = [f.lo === null ? null : `${x} >= ${bound(col, f.lo).sql}`, f.hi === null ? null : `${x} < ${bound(col, f.hi).sql}`, `${x} IS NOT NULL`, col.int ? null : `NOT isnan(${x})`];
   return parts.filter(Boolean).join(" AND ");
 }
 export function applyFilter(engine, slot, col, f) {
   if (!f) engine.clear(slot);
   else if (f.bins) engine.setBins(slot, [...f.bins]);
+  else if (f.code !== undefined) engine.setRange(slot, f.code, f.code + 1);
   else engine.setRange(slot, f.lo === null ? 0 : bound(col, f.lo).code, f.hi === null ? NULL_CODE : bound(col, f.hi).code);
 }
 

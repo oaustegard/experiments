@@ -41,6 +41,21 @@ const jobs = [
     await p.locator("button.main").click(); await p.waitForFunction(() => crossfilter.raced.value?.engines || crossfilter.raced.value?.error, null, { timeout: 60000 });
     const r = await cf(() => crossfilter.raced.value); ok(r.agree && r.engines.length === 3 && r.engines.every((e) => e.ms > 0), `the comparison ran, ${r.compared} numbers compared, ${r.differ} differ${r.error ?? ""}`); await calm(); ok(await sel() === N, "and it puts the filters back");
   }),
+  session("genomics", {}, async ({ b, p, ready, calm, sel, card, filter, sql, cf }) => {
+    await p.goto(b.url + "/web/?sample=clinvar"); await ready(); const N = await sel(); ok(N === await sql("SELECT count(*) AS n FROM t") && N > 4e6, `ClinVar opens (${N} rows)`);
+    ok(await p.locator(".about").count() === 1, "with a note on what a row is");
+    const box = card("gene").locator(".find input"); await box.fill("vhl"); await card("gene").locator(".find li").first().waitFor();
+    ok(await card("gene").locator(".find li button").first().textContent() === "VHL", "searching genes puts the exact match first");
+    await box.press("Enter"); await calm(); let f = await filter("gene"); ok(f.code > 61 && f.label === "VHL", `a gene without a bar can be picked (${JSON.stringify(f)})`);
+    ok(await sel() === await sql("SELECT count(*) AS n FROM t WHERE gene = 'VHL'"), "and the count is SQL's");
+    await card("verdict").locator(".value", { hasText: "Uncertain" }).click(); await calm();
+    ok(await sel() === await sql("SELECT count(*) AS n FROM t WHERE gene = 'VHL' AND verdict = 'Uncertain'"), "with a second filter too");
+    ok((await p.locator(".chips").textContent()).includes("gene: VHL"), "its name is shown at the top");
+    await box.fill("brca1"); await card("gene").locator(".find li button", { hasText: /^BRCA1$/ }).click(); await calm(); f = await filter("gene"); ok(f.bins?.length === 1, "a gene with a bar selects the bar");
+    ok(await sel() === await sql("SELECT count(*) AS n FROM t WHERE gene = 'BRCA1' AND verdict = 'Uncertain'"), "and the count is SQL's");
+    await box.fill("no such gene"); await card("gene").locator(".find .foot").waitFor(); ok(true, "a search with no match says so");
+    if (process.env.SHOTS) { await box.fill(""); await p.screenshot({ path: path.join(process.env.SHOTS, "clinvar.png"), fullPage: true }); }
+  }),
   session("files", {}, async ({ b, p, ready, calm, sel, cf }) => {
     await p.goto(b.url + "/web/?engine=gpu");
     for (const [f, n] of [["odd.csv", 20011], ["odd.xlsx", 2000], ["odd.arrows", 20011], ["one-row.csv", 1], ["odd.parquet", 20011]]) {

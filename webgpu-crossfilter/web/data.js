@@ -1,7 +1,7 @@
 // Any table in, Arrow columns out. DuckDB-WASM reads the file into a table; from there each column leaves as Arrow
 // record batches whose buffers are copied, value for value, into the counting engine's chunks.
 import * as duck from "./vendor/duckdb.js";
-import { BINS, MAX_BARS, MISSING, binSQL, classify, edgeCodes, filterSQL, id, numberBins, storage, str, timeBins } from "./spec.js";
+import { BINS, MAX_BARS, MISSING, binSQL, classify, edgeCodes, filterSQL, id, numberBins, storage, str, timeBins, keepsCodes } from "./spec.js";
 
 const CDN = "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.33.1-dev57.0/dist/";
 const READERS = [
@@ -114,7 +114,7 @@ export class Table {
   // Copy one column into an engine slot. The staging array is reused for every chunk.
   async load(engine, slot, c, onRows = () => {}) {
     if (c.kind === "text") { await this._dictionary(c); c.base = 0n; c.shift = 0; }
-    await engine.define(slot, { type: c.type, base: c.base, shift: c.shift, edges: edgeCodes(c), codes: c.kind !== "text" });
+    await engine.define(slot, { type: c.type, base: c.base, shift: c.shift, edges: edgeCodes(c), codes: keepsCodes(c) });
     const size = { i8: 1, u8: 1, i16: 2, u16: 2, i32: 4, u32: 4, f32: 4, i64: 8, u64: 8, f64: 8 }[c.type], max = Math.max(...engine.chunks.map((k) => k.n));
     const buf = new Uint8Array(max * size), valid = new Uint8Array(Math.ceil(max / 8));
     let k = 0, at = 0, holes = false, bytes = 0, done = 0;
@@ -136,6 +136,12 @@ export class Table {
     return bytes;
   }
 
+  // The values of a text column that contain `q`: an exact match first, then those that start with it, then the commonest.
+  async find(c, q, n = 8) {
+    const s = `'${q.toLowerCase().replaceAll("'", "''")}'`;
+    const got = await this.sql(`SELECT v, k - 1 AS code FROM (SELECT unnest(enum_range(NULL::dict${c.i}))::VARCHAR AS v, generate_subscripts(enum_range(NULL::dict${c.i}), 1) AS k) WHERE contains(lower(v), ${s}) ORDER BY lower(v) = ${s} DESC, starts_with(lower(v), ${s}) DESC, k LIMIT ${n}`);
+    return got.map((r) => ({ label: r.v, code: Number(r.code) }));
+  }
   where(filters, but = -1, race = false) {                   // filters: Map of column index -> filter
     const parts = [...filters].filter(([i]) => i !== but).map(([i, f]) => { const c = this.cols[i]; return `(${filterSQL(c, f, race ? `v${i}` : `(${c.expr})`, race ? `b${i}` : binSQL(c, `(${c.expr})`))})`; });
     return parts.length ? ` WHERE ${parts.join(" AND ")}` : "";

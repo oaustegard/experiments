@@ -1,27 +1,28 @@
+sample
 no WebGPU
 software WebGPU
 bad input
 files
-sample
+genomics
 ok   a broken file says: No magic bytes found at end of file 'in_x.parquet'
 ok   an unreachable address says: no-such-host.invalid does not let other web pages read this file, or it cannot be reached. Download it and drop it here instead.
 ok   and a good file after them opens
 ok   bad input: no errors in the console
 ok   odd.csv opens (13 charts)
 ok   odd.xlsx opens (3 charts)
+ok   JavaScript counts instead, and agrees with SQL
+ok   no WebGPU: no errors in the console
 ok   odd.arrows opens (13 charts)
 ok   a software adapter is passed over for JavaScript
 ok   software WebGPU: no errors in the console
-ok   JavaScript counts instead, and agrees with SQL
-ok   no WebGPU: no errors in the console
 ok   one-row.csv opens (2 charts)
 ok   every row passes at first (987805)
 ok   counted by the shaders
 ok   dragging picks whole hours ({"lo":12,"hi":18})
 ok   and the count is SQL's
-ok   its edge can be dragged ({"lo":12,"hi":23})
 ok   odd.parquet opens (16 charts)
 ok   files: no errors in the console
+ok   its edge can be dragged ({"lo":12,"hi":23})
 ok   the selection can be moved ({"lo":7,"hi":18})
 ok   two values can be picked
 ok   and the count is SQL's
@@ -33,6 +34,17 @@ ok   removing a column removes its filter
 ok   and the count is SQL's
 ok   and it can come back
 ok   clearing gives every row back
+ok   ClinVar opens (4629229 rows)
+ok   with a note on what a row is
+ok   searching genes puts the exact match first
+ok   a gene without a bar can be picked ({"code":288,"label":"VHL"})
+ok   and the count is SQL's
+ok   with a second filter too
+ok   its name is shown at the top
+ok   a gene with a bar selects the bar
+ok   and the count is SQL's
+ok   a search with no match says so
+ok   genomics: no errors in the console
 ok   the comparison ran, 39984 numbers compared, 0 differ
 ok   and it puts the filters back
 ok   sample: no errors in the console

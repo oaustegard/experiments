@@ -3,7 +3,7 @@
 import { Table, download } from "../web/data.js";
 import { CrossFilter } from "../web/webgpu-kit/columnar.js";
 import { race, sweep } from "../web/race.js";
-import { BINS, applyFilter } from "../web/spec.js";
+import { BINS, applyFilter, keepsCodes } from "../web/spec.js";
 
 const R2 = "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/datasets/webgpu-crossfilter/";
 // The GPU's own time for a step. A single step also waits for the browser to notice that the GPU is done, which Chrome
@@ -30,7 +30,7 @@ export async function bench({ samples = ["taxi-10k", "taxi-100k", "taxi-300k", "
     await engine.count(); const t2 = performance.now();
     onRow({ start: s, at: Date.now() });
     const out = await race({ table, engine, cols, slots, filters: new Map(), threads: s === "one row" ? [1] : threads, ...(only ? { only } : {}), ...(steps ? { steps } : {}) });
-    const row = { sample: s, rows: table.rows, columns: cols.length, convertMs: Math.round(t1 - t0), sendMs: Math.round(t2 - t1), sentMB: +(bytes / 1e6).toFixed(1), gpuMB: +(CrossFilter.bytes({ rows: table.rows, slots: 16, coded: cols.filter((c) => c.kind !== "text").length }) / 1e6).toFixed(1), ...out };
+    const row = { sample: s, rows: table.rows, columns: cols.length, convertMs: Math.round(t1 - t0), sendMs: Math.round(t2 - t1), sentMB: +(bytes / 1e6).toFixed(1), gpuMB: +(CrossFilter.bytes({ rows: table.rows, slots: 16, coded: cols.filter(keepsCodes).length }) / 1e6).toFixed(1), ...out };
     if (batch) { const on = cols.find((c) => c.name === out.on); row.batch = await gpuAlone(engine, on, slots.get(on.i)); }
     rows.push(row); onRow(row); engine.destroy();
   }

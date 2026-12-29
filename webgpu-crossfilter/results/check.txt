@@ -1,15 +1,13 @@
-ok   odd.parquet: 20011 rows, 31 columns charted, 51662 counts compared, 0 differ
-     not charted: empty is empty in every row; uid is text that is different in nearly every row (about 20,011 values); note is text that is different in nearly every row (about 20,011 values); list is a list, which has no chart here; rec is a nested record, which has no chart here; blob is blob, which has no chart here; span is interval, which has no chart here
-1 files, 51662 counts compared, 0 files with a fault
+ok   eu.csv: 3000 rows, 3 columns charted, 5018 counts compared, 2 filters on one text value, 0 differ
 ok   odd.arrow: 20011 rows, 13 columns charted, 21684 counts compared, 0 differ
 ok   odd.arrows: 20011 rows, 13 columns charted, 21684 counts compared, 0 differ
-ok   odd.csv: 20011 rows, 13 columns charted, 21684 counts compared, 0 differ
-ok   odd.json: 3000 rows, 3 columns charted, 5018 counts compared, 0 differ
-4 files, 70070 counts compared, 0 files with a fault
-ok   eu.csv: 3000 rows, 3 columns charted, 5018 counts compared, 0 differ
+ok   odd.csv: 20011 rows, 13 columns charted, 21684 counts compared, 1 filters on one text value, 0 differ
+ok   odd.json: 3000 rows, 3 columns charted, 5018 counts compared, 4 filters on one text value, 0 differ
 ok   odd.ndjson: 5000 rows, 6 columns charted, 10010 counts compared, 0 differ
      not charted: rec is a nested record, which has no chart here; list is a list, which has no chart here
+ok   odd.parquet: 20011 rows, 31 columns charted, 51662 counts compared, 1 filters on one text value, 0 differ
+     not charted: empty is empty in every row; uid is text that is different in nearly every row (about 20,011 values); note is text that is different in nearly every row (about 20,011 values); list is a list, which has no chart here; rec is a nested record, which has no chart here; blob is blob, which has no chart here; span is interval, which has no chart here
 ok   odd.xlsx: 2000 rows, 3 columns charted, 5018 counts compared, 0 differ
 ok   one-row.csv: 1 rows, 2 columns charted, 3354 counts compared, 0 differ
      not charted: word is empty in every row
-4 files, 23400 counts compared, 0 files with a fault
+9 files, 145132 counts compared, 0 files with a fault

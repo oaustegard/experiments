@@ -1,0 +1,130 @@
+{
+ "runs": 3,
+ "adapter": "nvidia turing",
+ "cores": 2,
+ "chrome": "161.0.8219.4",
+ "columns": 12,
+ "compared": 307209,
+ "differ": 0,
+ "sizes": {
+  "one-row": {
+   "rows": 1,
+   "runs": 3,
+   "convertMs": 223.0,
+   "sendMs": 111.0,
+   "sentMB": 0.0,
+   "gpuMB": 0.0,
+   "gpu_alone": 0.41,
+   "gpu_alone_range": [
+    0.29,
+    0.47
+   ],
+   "gpu": 0.5,
+   "gpu_range": [
+    0.5,
+    2.5
+   ],
+   "gpu_first": 0.8,
+   "gpu_until_ms": 9.4,
+   "gpu_p95": 2.5,
+   "js1": 0.1,
+   "js1_range": [
+    0.1,
+    0.15
+   ],
+   "js1_p95": 0.3,
+   "js1_vs_gpu": 0.2,
+   "duckdb": 5.15,
+   "duckdb_range": [
+    3.0,
+    13.4
+   ],
+   "duckdb_p95": 6.8,
+   "duckdb_vs_gpu": 10.3
+  },
+  "clinvar": {
+   "rows": 4629229,
+   "runs": 3,
+   "convertMs": 10200.0,
+   "sendMs": 17400.0,
+   "sentMB": 329.0,
+   "gpuMB": 278.0,
+   "gpu_alone": 0.834,
+   "gpu_alone_range": [
+    0.816,
+    0.853
+   ],
+   "gpu": 2.6,
+   "gpu_range": [
+    2.6,
+    2.6
+   ],
+   "gpu_first": 15.4,
+   "gpu_until_ms": 363.0,
+   "gpu_p95": 2.7,
+   "js1": 93.0,
+   "js1_range": [
+    90.9,
+    151.0
+   ],
+   "js1_p95": 146.0,
+   "js1_vs_gpu": 35.8,
+   "js2": 140.0,
+   "js2_range": [
+    76.4,
+    152.0
+   ],
+   "js2_p95": 233.0,
+   "js2_vs_gpu": 53.8,
+   "duckdb": 977.0,
+   "duckdb_range": [
+    961.0,
+    1480.0
+   ],
+   "duckdb_p95": 2040.0,
+   "duckdb_vs_gpu": 376.0
+  },
+  "alphamissense": {
+   "rows": 12619718,
+   "runs": 3,
+   "convertMs": 16000.0,
+   "sendMs": 29000.0,
+   "sentMB": 719.0,
+   "gpuMB": 606.0,
+   "gpu_alone": 1.48,
+   "gpu_alone_range": [
+    1.45,
+    2.03
+   ],
+   "gpu": 2.7,
+   "gpu_range": [
+    2.6,
+    2.7
+   ],
+   "gpu_first": 23.2,
+   "gpu_until_ms": 190.0,
+   "gpu_p95": 2.9,
+   "js1": 327.0,
+   "js1_range": [
+    188.0,
+    333.0
+   ],
+   "js1_p95": 391.0,
+   "js1_vs_gpu": 121.0,
+   "js2": 358.0,
+   "js2_range": [
+    183.0,
+    360.0
+   ],
+   "js2_p95": 384.0,
+   "js2_vs_gpu": 133.0,
+   "duckdb": 884.0,
+   "duckdb_range": [
+    882.0,
+    1230.0
+   ],
+   "duckdb_p95": 1510.0,
+   "duckdb_vs_gpu": 327.0
+  }
+ }
+}
