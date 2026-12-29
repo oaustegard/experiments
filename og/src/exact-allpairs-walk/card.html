@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=JetBrains+Mono:wght@400;500;700&display=block" rel="stylesheet">
+<style>
+html,body{margin:0}
+.c{width:1200px;height:630px;position:relative;overflow:hidden;
+   background:#0f1216;font-family:'JetBrains Mono',monospace;color:#e9edf2}
+.glow{position:absolute;left:-220px;top:-260px;width:900px;height:900px;
+   background:radial-gradient(circle,rgba(244,114,48,.17) 0,rgba(244,114,48,0) 62%)}
+.glow2{position:absolute;right:-240px;bottom:-300px;width:880px;height:880px;
+   background:radial-gradient(circle,rgba(37,125,224,.15) 0,rgba(37,125,224,0) 62%)}
+
+.title{position:absolute;left:62px;top:50px;width:380px}
+.kick{font-size:14px;letter-spacing:.22em;text-transform:uppercase;color:#f47230;font-weight:700}
+.name{font-family:'Fraunces',serif;font-weight:900;font-size:72px;line-height:.98;
+   letter-spacing:-2px;color:#fff;margin-top:18px}
+.sub{margin-top:22px;font-size:17px;line-height:1.5;color:#9fa9b6}
+.sub b{color:#e9edf2;font-weight:500}
+.stats{position:absolute;left:62px;bottom:48px;display:flex;gap:34px}
+.stat .v{font-family:'Fraunces',serif;font-weight:700;font-size:40px;line-height:1;color:#f47230}
+.stat .l{margin-top:7px;font-size:12.5px;letter-spacing:.07em;color:#8e99a6;text-transform:uppercase}
+
+.chain{position:absolute;left:490px;top:40px;width:660px;height:550px}
+.row{position:relative;padding-left:40px;margin-bottom:5px}
+.row .rail{position:absolute;left:11px;top:0;bottom:-5px;width:2px;background:#2b323c}
+.row:last-child .rail{display:none}
+.row .dot{position:absolute;left:5px;top:7px;width:14px;height:14px;border-radius:99px;
+   background:#0f1216;border:2.5px solid #f47230;box-sizing:border-box}
+.row.cap .dot{background:#f47230;width:16px;height:16px;left:4px}
+.row .who{font-size:12.5px;color:#7e8996;letter-spacing:.02em}
+.row .txt{font-size:15.5px;line-height:1.44;color:#dfe5ec;margin-top:3px}
+.row.mid .txt{color:#aeb8c4;font-size:14.5px}
+.cos{margin:4px 0 6px 40px;font-size:12.5px;color:#f47230;font-weight:700;letter-spacing:.04em}
+.cos span{color:#6d7885;font-weight:400}
+</style></head><body><div class="c">
+<div class="glow"></div><div class="glow2"></div>
+
+<div class="title">
+  <div class="kick">oaustegard / experiments</div>
+  <div class="name">Walk<br>between<br>two posts</div>
+  <div class="sub">55,314 Bluesky posts, joined to the ten nearest each in
+    meaning. Pick two and read the <b>shortest chain of hops</b> between them.</div>
+</div>
+<div class="stats">
+  <div class="stat"><div class="v">10</div><div class="l">median hops</div></div>
+  <div class="stat"><div class="v">26</div><div class="l">diameter</div></div>
+  <div class="stat"><div class="v">6&nbsp;ms</div><div class="l">per walk</div></div>
+</div>
+
+<div class="chain">
+  <div class="row cap"><div class="rail"></div><div class="dot"></div>
+    <div class="who">@gordon.bsky.social</div>
+    <div class="txt">“If you really believe in the positive uses of a technology and want to
+      protect it from regulation, you need to reduce or mitigate its downsides…”</div></div>
+  <div class="cos">↓ 0.774 <span>cosine</span></div>
+  <div class="row mid"><div class="rail"></div><div class="dot"></div>
+    <div class="who">@lu.is</div>
+    <div class="txt">Lots of people want to solve this with technology (and clearly we should do
+      what we can to minimize the blast radius of tech like this!) but also…</div></div>
+  <div class="cos">↓ 0.774</div>
+  <div class="row mid"><div class="rail"></div><div class="dot"></div>
+    <div class="who">@ayourtch.bsky.social</div>
+    <div class="txt">I thought this precise thing the other day — “that would be a funny way to
+      put the cyber criminals out of business”</div></div>
+  <div class="cos">↓ 0.771</div>
+  <div class="row mid"><div class="rail"></div><div class="dot"></div>
+    <div class="who">@croissanthology.com</div>
+    <div class="txt">It's better to personally do your part in neutralizing bad actors than to
+      fuss about your cybersecurity stack</div></div>
+  <div class="cos">↓ 0.743</div>
+  <div class="row mid"><div class="rail"></div><div class="dot"></div>
+    <div class="who">@meredithmeredith.bsky.social</div>
+    <div class="txt">The technical consensus is clear: you can't create a backdoor that only
+      lets the "good guys" in…</div></div>
+  <div class="cos">↓ 0.760</div>
+  <div class="row cap"><div class="rail"></div><div class="dot"></div>
+    <div class="who">@timkellogg.me</div>
+    <div class="txt">…he's saying that AI is causing software to be <b>too secure</b> — since spy
+      agencies rely on back doors, they'll have to create intentional ones</div></div>
+</div>
+</div></body></html>

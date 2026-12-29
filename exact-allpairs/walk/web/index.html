@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Walk between two posts, one nearest neighbour at a time</title>
+<meta name="description" content="Pick any two of 55,314 Bluesky posts and walk the shortest chain of nearest-neighbour hops between them. The graph is exact and it is in your browser, so each step answers instantly.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f47230'/%3E%3Cg stroke='white' stroke-width='1.7' fill='none' stroke-linecap='round'%3E%3Cpath d='M6 24 L12 14 L20 19 L26 8'/%3E%3C/g%3E%3Cg fill='white'%3E%3Ccircle cx='6' cy='24' r='2.8'/%3E%3Ccircle cx='12' cy='14' r='2'/%3E%3Ccircle cx='20' cy='19' r='2'/%3E%3Ccircle cx='26' cy='8' r='2.8'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="https://austegard.com/web-utilities/agent-log.js" defer></script>
+<script src="../../../gpu-bridge/web/relay.js"></script>
+<script>
+window.BUILD = "2026-12-29-a";   // keep equal to build.json
+window.relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {}, warn() {}, error() {} });
+relay.start({ page: "exact-allpairs-walk", build: BUILD });
+fetch("build.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(b => { const k = "exact-allpairs-walk:" + (b && b.build); if (b && b.build !== BUILD && !sessionStorage.getItem(k)) { sessionStorage.setItem(k, "1"); location.reload(); } }).catch(() => {});
+</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="head">
+    <p class="kicker">oaustegard / experiments</p>
+    <h1>Walk between two posts</h1>
+    <p class="lede">55,314 posts from a Bluesky list about AI, each one an EmbeddingGemma&nbsp;2
+    vector. Every post is joined to the ten posts nearest it in meaning. That graph is
+    sitting in this page, and nothing about it was sampled or indexed away: every one of the
+    1.5&nbsp;billion pairs was scored and the ten best kept. Pick
+    two posts and it shows you the shortest chain of neighbour-to-neighbour steps from one
+    to the other, with the cosine on every step.</p>
+    <p class="lede">Two posts drawn from the connected part of the graph come out
+    <strong>ten hops</strong> apart in the middle of the distribution, with nine posts in
+    between; the same degrees rewired at random would put them seven apart. Under the strict
+    edge rule a quarter of all post pairs have no path between them at all, and the
+    <q>Two at random</q> button only ever draws from the connected part. The chains often
+    drift by register (tone, sentence shape, a shared rhetorical move) as much as by
+    subject. This page downloads the finished graph, 2.2&nbsp;MB of it, rather than
+    <a href="../../web/">recomputing it</a>, because a walk needs the graph in memory and the
+    170&nbsp;MB of vectors behind it are not worth a phone's download.</p>
+  </header>
+
+  <section class="panel" id="loader">
+    <h2>Fetching the graph into this page</h2>
+    <div class="bar"><div id="fill"></div></div>
+    <div id="load-status" class="status">starting…</div>
+  </section>
+
+  <section class="panel" id="picker" hidden>
+    <h2>1 — Pick the two ends</h2>
+    <div class="ends">
+      <div class="end" id="end-a-box">
+        <p class="endlabel">From</p>
+        <div class="endcard" id="end-a">nothing picked</div>
+      </div>
+      <div class="end" id="end-b-box">
+        <p class="endlabel">To</p>
+        <div class="endcard" id="end-b">nothing picked</div>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="roll">Two at random</button>
+      <button id="swap" class="ghost">Swap ends</button>
+      <label>Edges
+        <select id="which">
+          <option value="mutual" selected>mutual (strict)</option>
+          <option value="union">union (loose)</option>
+        </select>
+      </label>
+    </div>
+    <div class="controls searchrow">
+      <label class="grow">Find a post
+        <input id="q" type="search" placeholder="type a word or a phrase" autocomplete="off" enterkeyhint="search">
+      </label>
+      <div class="radios" role="group" aria-label="which end a search result fills">
+        <label class="inline"><input type="radio" name="target" value="a" checked> set <span class="pin">From</span></label>
+        <label class="inline"><input type="radio" name="target" value="b"> set <span class="pin">To</span></label>
+      </div>
+    </div>
+    <div id="hits" class="hits"></div>
+    <p class="note"><strong>mutual</strong> joins two posts only when each is in the other's
+    ten nearest — strict, and a quarter of pairs end up with no path.
+    <strong>union</strong> needs only one of the two to have picked the other, which connects
+    almost everything and roughly halves the walks.</p>
+    <p id="pick-note" class="note"></p>
+  </section>
+
+  <section class="panel" id="walkpanel" hidden>
+    <h2>2 — The walk</h2>
+    <div id="walk-status" class="status"></div>
+    <div id="chain" class="chain"></div>
+  </section>
+
+  <section class="panel" id="lonely" hidden>
+    <h2>The loneliest posts on the list</h2>
+    <p>Every post has a tenth-nearest neighbour, and across the corpus the cosine to it is
+    0.739 in the middle. These are the rows where it is lowest — posts with almost nothing
+    beside them. The number on each is that cosine, so lower means more alone.</p>
+    <p id="lonely-note" class="note"></p>
+    <div id="lonely-list" class="hits"></div>
+  </section>
+
+  <section class="panel" id="stats" hidden>
+    <h2>The hop distance across the whole corpus</h2>
+    <div id="hopchart"></div>
+    <p id="hopnote" class="note"></p>
+    <div id="graphtable"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Where the graph comes from</h2>
+    <p>The graph comes from <a href="../../web/">exact-allpairs</a>, which scores all
+    1,529,791,641 pairs of these posts and keeps each row's ten nearest. The file this page
+    reads was produced by numpy on four CPU cores in 34&nbsp;seconds; the page next door runs
+    the same comparison on your own GPU in about 2.4&nbsp;seconds and agrees with that file
+    on 99.9% of neighbour slots. An edge here joins two posts when each is in the other's ten,
+    the <em>mutual</em> reading, which is strict: it holds 86% of the corpus in one
+    connected piece and leaves the rest in 6,093 small islands, 5,338 of them a single post
+    with no mutual edge at all. 25.5% of randomly chosen pairs have no path, and the page
+    says so when you pick two of them. Switch to the <em>union</em> reading and an edge needs
+    only one of the two to have picked the other; that connects 99.9% of the corpus and
+    halves the walks.</p>
+    <p>Posts are public Bluesky posts from Oskar's
+    <a href="https://bsky.app/profile/did:plc:r2whjvupgfw55mllpksnombn/lists/3lankcdrlip2f">Artificial
+    (and real) Intelligence</a> list, harvested 2026-10-19. Each line is the text the
+    vector was computed from: the first 200 characters of the post, which is what the
+    embedding saw, so the cosine on each step is the cosine between the lines you are
+    reading. Tap a post to open the original.</p>
+    <p class="note">The measurements quoted here, the scripts that produced them and the code
+    that draws this page are in
+    <a href="https://github.com/oaustegard/experiments/tree/main/exact-allpairs">oaustegard/experiments/exact-allpairs</a>.</p>
+  </section>
+
+</main>
+</body>
+</html>
