@@ -1,0 +1,39 @@
+no WebGPU
+software WebGPU
+bad input
+files
+sample
+ok   a broken file says: No magic bytes found at end of file 'in_x.parquet'
+ok   an unreachable address says: no-such-host.invalid does not let other web pages read this file, or it cannot be reached. Download it and drop it here instead.
+ok   and a good file after them opens
+ok   bad input: no errors in the console
+ok   odd.csv opens (13 charts)
+ok   odd.xlsx opens (3 charts)
+ok   odd.arrows opens (13 charts)
+ok   a software adapter is passed over for JavaScript
+ok   software WebGPU: no errors in the console
+ok   JavaScript counts instead, and agrees with SQL
+ok   no WebGPU: no errors in the console
+ok   one-row.csv opens (2 charts)
+ok   every row passes at first (987805)
+ok   counted by the shaders
+ok   dragging picks whole hours ({"lo":12,"hi":18})
+ok   and the count is SQL's
+ok   its edge can be dragged ({"lo":12,"hi":23})
+ok   odd.parquet opens (16 charts)
+ok   files: no errors in the console
+ok   the selection can be moved ({"lo":7,"hi":18})
+ok   two values can be picked
+ok   and the count is SQL's
+ok   a typed bound ({"lo":12.35,"hi":null})
+ok   25 matching rows listed
+ok   three filters shown at the top, and Clear all
+ok   a click inside a selection clears it
+ok   removing a column removes its filter
+ok   and the count is SQL's
+ok   and it can come back
+ok   clearing gives every row back
+ok   the comparison ran, 39984 numbers compared, 0 differ
+ok   and it puts the filters back
+ok   sample: no errors in the console
+all passed

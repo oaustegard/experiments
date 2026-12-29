@@ -1368,6 +1368,19 @@ one survives, work out the shortest input that exposes it and why the run did no
 - **Short WebGPU jobs have a floor that no shader change removes.** On the same T4 a parse of 16 KB and one of 512 KB both
   took about 2.8 ms, of which the shaders were 0.2 ms at 16 KB. Compare against the CPU at several sizes before deciding that a
   GPU version is worth writing. (`gpu-json/results/`)
+- **A GPU that has been idle runs short jobs at its idle clock, so warm it up before timing.** On a Colab T4 a step over 3
+  million rows took a median 10.4 ms until the card had been busy for about half a second, and 2.5 ms after that. `nvidia-smi` showed the change: from
+  state P8 (300 MHz, memory at 405 MHz) to P0 (585 MHz and up, memory at 5,000 MHz). The first benchmark therefore showed 13 million rows
+  taking less time than 3 million. Run the job for 1.5 s untimed, keep every timing and not only the median, and log the clock beside
+  them: `nvidia-smi --query-gpu=clocks.sm,clocks.mem,pstate --format=csv,noheader,nounits -lms 200`. Report the cold
+  time too when users will run the job now and then, since that is the speed they get. (`webgpu-crossfilter/web/race.js`,
+  `webgpu-crossfilter/run/colab/bench.py`)
+- **`colab exec` can hang without ever starting the cell.** It waited four minutes on a T4 whose kernel log had no trace of the second
+  cell. Running the script with `colab ssh -s NAME -- '...'` worked at once and streams the output. A local timeout leaves
+  the remote process running, holding its port, so start by killing the last run. (`webgpu-crossfilter/run/colab/run.sh`)
+- **Playwright cannot fulfil a request with a very large body.** Answering a 143 MB download through `route.fulfill` closed
+  the browser with no other message; a 32 MB one worked. Serve large files from the test's own HTTP server.
+  (`webgpu-crossfilter/run/browser.mjs`)
 - **WebGPU: one uniform buffer per dispatch, not `queue.writeBuffer` into a shared one.** A
   `writeBuffer` lands before the whole submit, so several dispatches recorded into one command
   encoder all see the last value written. Create each uniform `mappedAtCreation` and destroy it right

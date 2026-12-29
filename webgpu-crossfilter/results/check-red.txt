@@ -1,0 +1,5 @@
+caught validity bits read one off | i16 bin 33: gpu 212, js 212, duckdb 211
+caught validity bits of the last chunk kept | i16 bin 33: gpu 211, js 212, duckdb 211
+caught SQL bar edge one unit off | row id bin 0: gpu 500, js 500, duckdb 501
+caught cpu.js: range includes its end | selected: gpu 20, js 21, duckdb 20
+caught cpu.js: borrow lost in 64-bit subtraction | two_hours bin 12: gpu 836, js 725, duckdb 836
