@@ -4,16 +4,16 @@
 
 [The page](https://experiments.austegard.com/webgpu-crossfilter/web/) opens a CSV, Parquet, JSON, Arrow or Excel file in the browser and draws a bar chart for each column. Drag across one chart to filter the rows, and the others recount (crossfiltering). Can a graphics card, through WebGPU, recount millions of rows fast enough to follow?
 
-On a server with a Tesla T4 the counting is fast enough. Recounting 13 charts over 13,069,067 taxi trips takes 2.7 ms, against 289 ms for the same method in JavaScript on two threads and 1,850 ms for DuckDB, the database that opens the files, on one thread. <!-- @evidence[[results/t4-summary.json#sizes.13m.gpu]] --> <!-- @evidence[[results/t4-summary.json#sizes.13m.js2]] --> <!-- @evidence[[results/t4-summary.json#sizes.13m.duckdb]] --> All three gave the same counts.
+On a server with a Tesla T4 the counting is fast enough. Recounting 13 charts over 13,069,067 taxi trips takes 2.7 ms, against 289 ms for the same method in two JavaScript threads and 1,850 ms for DuckDB, the database that opens the files, on one thread. <!-- @evidence[[results/t4-summary.json#sizes.13m.gpu]] --> <!-- @evidence[[results/t4-summary.json#sizes.13m.js2]] --> <!-- @evidence[[results/t4-summary.json#sizes.13m.duckdb]] --> All three gave the same counts.
 
-- Drawing took about 10 ms on another server. The two were not timed together.
+- Drawing took about 10 ms on another server. At 60 frames a second both must fit in 16.7 ms.
 - Up to 100,000 rows JavaScript is no slower.
-- Just after a pause a recount takes 28 ms at 13 million rows, because an idle T4 lowers its clock. <!-- @evidence[[results/t4-summary.json#sizes.13m.gpu_first]] -->
-- Opening the 13 million rows takes 53 seconds.
+- After a pause, recounting 13 million rows takes 28 ms, because an idle T4 lowers its clock. <!-- @evidence[[results/t4-summary.json#sizes.13m.gpu_first]] -->
+- Opening that file takes 53 seconds.
 
 Recounting 9 charts over 72 million rows of gene data takes 10.7 ms. <!-- @evidence[[results/genome-summary.json#sizes.alphamissense-all.gpu]] -->
 
-No laptop or phone has been measured. The server's processor is slow, so a laptop may show a smaller gap. "Run the comparison" times your device.
+No laptop or phone has been measured. The server's processor is slow; a laptop may show a smaller gap. A button on the page times your device.
 
 ## Findings
 
@@ -42,7 +42,7 @@ The JavaScript and DuckDB times differ between runs by a factor of up to 2.2, an
 | 2,964,624 | 4.0 | 7.2 | 208 | 178 |
 | 13,069,067 | 20.1 | 33.3 | 915 | 784 |
 
-The last column is calculated, at 60 bytes a row: 4 for each of the 8 number and time columns and of the 2 text columns that have more values than bars, 16 for the bars, and 4 for the filters.
+Convert and send together are the time to open the file. The last column is calculated, at 60 bytes a row for this table.
 
 7. The counts are exact for the filter as the page applies it, which rounds the ends of a range on a decimal column to about 7 digits. On the T4, all three versions agreed on the 1,010,530 counts of the benchmark runs, a count being the height of one bar after one step. <!-- @evidence[[results/t4-summary.json#compared]] --> They also agreed on 145,132 counts over 9 small files made to be awkward, with every column type the page charts, missing values, NaN, infinities, 64-bit integers and dates before 1970. <!-- @evidence[[results/check.json#compared]] --> <!-- @evidence[[results/check.json#files]] --> That second check ran the shaders on SwiftShader, which runs WebGPU on the processor.
 8. DuckDB could be faster than shown. Its multi-threaded version works only on sites that send certain security headers, which this one does not, so it runs on one thread, and it counts each chart in a separate query. One thing helps it: the bar of every value is worked out beforehand, as it is for the GPU and JavaScript.
@@ -54,7 +54,8 @@ The last column is calculated, at 60 bytes a row: 4 for each of the 8 number and
 | AlphaMissense, 12,619,718 rows, 12 charts | 2.7 | 23 | 1.5 | 327 | 358 | 884 |
 
 Opening them on the T4 server took 28 and 45 seconds after the download. All three versions agreed on the 307,209 counts of these runs. <!-- @evidence[[results/genomics-summary.json#compared]] -->
-10. The largest table is AlphaMissense for all chromosomes, with 71,697,556 rows and 9 charts. A GPU step takes 10.7 ms, which leaves 6 ms of a frame at 60 frames a second for drawing, and that may not be enough. <!-- @evidence[[results/genome-summary.json#sizes.alphamissense-all.gpu]] --> JavaScript takes about 2,000 ms on one thread and 1,870 ms on two. <!-- @evidence[[results/genome-summary.json#sizes.alphamissense-all.js1]] --> <!-- @evidence[[results/genome-summary.json#sizes.alphamissense-all.js2]] --> DuckDB cannot be compared: it ran out of its 3.1 GB of memory while preparing the comparison's table. The GPU and JavaScript agreed on all 27,151 counts. <!-- @evidence[[results/genome-summary.json#compared]] --> The table takes 2.3 GB on the GPU, by calculation. Opening it took 150 seconds on the T4 server after the 236 MB download.
+
+10. The largest table is AlphaMissense for all chromosomes, with 71,697,556 rows and 9 charts. A GPU step takes 10.7 ms, which leaves 6 ms of a frame at 60 frames a second for drawing, and that may not be enough. <!-- @evidence[[results/genome-summary.json#sizes.alphamissense-all.gpu]] --> JavaScript takes about 2,000 ms on one thread and 1,870 ms on two. <!-- @evidence[[results/genome-summary.json#sizes.alphamissense-all.js1]] --> <!-- @evidence[[results/genome-summary.json#sizes.alphamissense-all.js2]] --> DuckDB cannot be compared: it ran out of its 3.1 GB of memory while building the table of bar numbers that it counts from (finding 8). The GPU and JavaScript agreed on all 27,151 counts. <!-- @evidence[[results/genome-summary.json#compared]] --> The table takes 2.3 GB on the GPU, by calculation. Opening it took 150 seconds on the T4 server after the 236 MB download.
 
 ## Method
 
@@ -75,6 +76,8 @@ A file's rows never leave the device. DuckDB has about 3.1 GB of memory in the b
 
 A code loses the low bits of a decimal or a very wide integer. The page therefore rounds the ends of a filter and the edges of the bars to values that have a code of their own, and uses those same rounded values when DuckDB counts or lists rows.
 
+The GPU holds 4 bytes a row for each number or time column and each text column with more than 61 values, 4 for every four charts, and 4 for the filters.
+
 The shaders are in `columnar.js` of [webgpu-kit](https://github.com/oaustegard/webgpu-kit), the WGSL library these experiments share, release v0.13.0, copied into `web/webgpu-kit/`. `web/data.js` is steps 1 and 2, `web/spec.js` chooses the bars, `web/cpu.js` is steps 3 to 6 in JavaScript, and `web/race.js` is the comparison.
 
 **Taxi data.** Yellow-taxi trips from the [NYC Taxi and Limousine Commission](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page), January to April 2024, with zone names joined in by `run/make_samples.py`. The 13,069,067 rows are all four months, the 2,964,624 rows are January, and the 987,805 rows are a third of January, picked by a hash. All three are samples on the page. The smaller sizes in the table are the first rows of the smallest sample. The 13 charts are pick-up time, hour, weekday, minutes, miles, fare, tip, total, passengers, payment type, pick-up borough, pick-up zone and drop-off zone; weekday, payment type and the last three are text. Odd values, such as negative fares, are left in.
@@ -87,7 +90,7 @@ The shaders are in `columnar.js` of [webgpu-kit](https://github.com/oaustegard/w
 
 All three have ClinVar's verdict and AlphaMissense's score, joined on the chromosome, the position, and the DNA letters before and after the change. `percent_along_protein` is the position divided by the length of the protein, taken from the last position AlphaMissense scored; for a gene with several proteins, ClinVar's rows use the longest. Gene names in the AlphaMissense table come from [HGNC](https://www.genenames.org/), and the few proteins without one keep their UniProt number. [AlphaMissense's scores were adjusted with a model trained on ClinVar](https://www.ebi.ac.uk/training/online/courses/alphafold/classifying-the-effects-of-missense-variants-using-alphamissense/understanding-pathogenicity-scores-from-alphamissense), so agreement between the verdict and the score is not independent evidence. The page uses the scores under CC BY 4.0, the licence that their repository and the Zenodo record give. The header inside the downloaded file names a non-commercial one from 2023.
 
-**Timing.** The server is a Colab virtual machine with a Tesla T4 and 2 virtual CPUs, and the browser is headless Chrome 161. A filter a quarter of a chart wide moves in 24 steps across the number or time chart with the most bars. Each version first repeats the sweep untimed for 1.5 seconds, so that the GPU is at full clock and the JavaScript is compiled. A version that spends 10 seconds stops early, with its steps spread over the sweep; in the first run DuckDB got through 16 of the 24 at 3 million taxi trips, 5 at 13 million, 9 on ClinVar and 11 on AlphaMissense, and JavaScript got through 4 to 7 at 72 million rows, so those medians are rougher. The tables have the median step of each run, and the median of 3 runs. "Without the waiting" is the time for 32 steps started together, divided by 32, and comes from a single run. "Just after a pause" is the median of the first three warm-up steps, which follow seconds of work that leaves the GPU idle. `run/colab/run.sh` repeats a run and `run/summary.py` makes the tables.
+**Timing.** The server is a Colab virtual machine with a Tesla T4 and 2 virtual CPUs, and the browser is headless Chrome 161. A filter a quarter of a chart wide moves in 24 steps across the number or time chart with the most bars. Each version first repeats the sweep untimed for 1.5 seconds, so that the GPU is at full clock and the JavaScript is compiled. A version that spends 10 seconds stops early, with its steps spread over the sweep; from 3 million rows up DuckDB finished 5 to 18 of the 24 steps, and JavaScript 4 to 7 at 72 million rows, so those medians are rougher. The tables have the median step of each run, and the median of 3 runs. "Without the waiting" is the time for 32 steps started together, divided by 32, and comes from a single run. "Just after a pause" is the median of the first three warm-up steps, which follow seconds of work that leaves the GPU idle. `run/colab/run.sh` repeats a run and `run/summary.py` makes the tables.
 
 **Checks.** `run/make_odd.py` writes the awkward files and `run/check.mjs` requires the GPU, JavaScript and DuckDB to give the same counts on them under random filters. It does the same for 60,000 random rows of each genomics table (`results/check-genomics.txt`), and with Parquet files read in place (`results/check-in-place.txt`). To show that this check can fail, `run/check_red.py` plants seven bugs in the page's code, one at a time, and all seven are caught (`results/check-red.txt`). The shaders have tests of their own in webgpu-kit. `run/ui.mjs` operates the page in a browser: dragging, typing, adding columns, broken files, and no WebGPU (`results/ui.txt`).
 
