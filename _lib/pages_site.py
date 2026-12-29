@@ -5,7 +5,8 @@
 Copies each listed file, or each listed directory's web files, to the same
 relative path under OUT, so a page keeps working with its relative links. Writes
 OUT/index.html (the listing), OUT/sitemap.xml and OUT/pages.json (every listed
-page with its title and blurb, read by the austegard.com search crawler) and
+page with its title, blurb and `tags`, read by the austegard.com search crawler
+and by that site's build_tools.py, which rolls the tags up into its facets) and
 OUT/404.html, and copies the site icons in _lib/site-icons/ to OUT. Exits 1 when a listed path does not exist or an entry has neither
 `path` nor `url`, so a stale manifest fails CI instead of shipping a dead link.
 An entry with `url` and `moved_from` (the directory this site used to serve it
@@ -199,7 +200,8 @@ def image_url(e):
 
 
 def sitemap_and_index(rows):
-    """sitemap.xml of the HTML pages served here, and pages.json of every listed page with its title and blurb."""
+    """sitemap.xml of the HTML pages served here, and pages.json of every listed page with its title,
+    blurb and tags."""
     urls, pages = [SITE], []
     for e, links, ext in rows:
         for i, link in enumerate(links):
@@ -211,7 +213,7 @@ def sitemap_and_index(rows):
                 urls.append(u)
             pages.append({"url": u, "title": e["title"], "blurb": e.get("blurb", ""), "experiment": e.get("experiment", ""),
                           "added": e.get("added"), "image": image_url(e), "external": ext, "primary": i == 0,
-                          "repo": e.get("repo", "experiments")})
+                          "repo": e.get("repo", "experiments"), "tags": e.get("tags", [])})
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     xml += [f"  <url><loc>{xml_escape(u)}</loc></url>" for u in dict.fromkeys(urls)]
     xml.append("</urlset>")

@@ -216,6 +216,12 @@ other 86 predate the rule and fail the lint until retrofitted.
    austegard.com search index (oaustegard.github.io `scripts/site-search/`, nightly at 04:41 UTC) crawls every
    page in them as kind `experiment` with the entry's title and blurb. Nothing to do per page; to see a new page
    in search before the next nightly run, dispatch `build-site-search.yml` in oaustegard.github.io.
+   **Every entry needs `tags`**, a handful of lowercase strings for what the page is and what it uses
+   (`"tags": ["bluesky", "webgpu", "embeddings"]`). They are published in `pages.json`, and austegard.com's
+   `build_tools.py` matches them against the facet labels in its `scripts/site-search/labels.yml` to build the
+   facet pages at `https://austegard.com/facets/<facet>/`, which cut across its districts — so a tag is how an
+   experiment reaches a facet, and the same tags feed that site's search. Reuse a tag an existing entry already
+   carries rather than coining a near-synonym; a tag no label claims is still a search tag and is not an error.
    **Every entry needs a link-preview image** (Oskar: "we always need an og:image"), `og/<slug>.jpg`, 1200x630,
    and it is designed for that page. Oskar, 2026-12-16, on the cards here being all "the same 2-column format, a
    black headline on white background, and then a page preview": be less formulaic. Follow Fun and Games on
