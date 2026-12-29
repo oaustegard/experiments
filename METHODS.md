@@ -4149,7 +4149,12 @@ Measured on an M5 Max (128 GB) running Ternary Bonsai 2.5 27B through the PrismM
   391 to 429 through Chrome); a 4,096-step multiply-add loop with no memory traffic took 1.52 to 1.58x; a
   matrix-vector product took 1.42 to 1.61x. Metal's fast and safe math modes differed by under 5%. Chrome
   rounds WebGPU timestamp queries to 65.536 µs, so repeat a short kernel within one pass and divide.
-  (`metal-calib/README.md`, `results/ratio*.json`)
+  Still 65.536 µs in Chrome 159, and feeding the pipeline 10x the data works too where repeating a pass would
+  overwrite its own buffers. A quantized reading does not look broken - it is a plausible small number, and a
+  median over rounds is stable because every round rounds the same way: the tell is two passes doing visibly
+  different work and reporting byte-identical times. `audio-mel` read 0.065536 ms for both its FFT and its
+  filterbank at 3,000 frames, and took it for a measurement. (`metal-calib/README.md`, `results/ratio*.json`,
+  `gpu-bridge/README.md` `mel-mac-*`)
 - **A Metal compute kernel file compiles as C++ on Linux behind a nine-line stand-in for `<metal_stdlib>`, so a WGSL
   port of it can be checked without a Mac.** Define `kernel` and `device` as empty, `constant` as `const`, `half` as
   `_Float16` and `uint3` as a struct, pass `-Wno-unknown-attributes` for the `[[buffer(n)]]` attributes, and call each
