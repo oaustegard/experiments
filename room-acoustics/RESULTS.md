@@ -155,18 +155,18 @@ How a difference of 1 dB in this score sounds was not tested.
 spot, with one absorption value for all surfaces. The listener's position is given exactly. The room's size comes from one of these:
 
 - *tape*: the published dimensions;
-- *photo*: the published dimensions with a random error like the one a depth model makes from one photo (8% on the overall
+- *photo*: the published dimensions with a random error like the one MoGe-2, the photo model described below, makes (8% on the overall
   size, 3% on each axis). The same six random errors are used on every map, which makes 48 cases. They average 5.3% per dimension;
 - *photo, twice the size error*: the same errors applied twice over, about 11% per dimension;
-- *photo + 1* and *photo + 3*: the same, then the dimensions and one absorption value per pair of walls are adjusted to fit recordings at one
+- *photo + 1* and *photo + 3*: *photo*, then the dimensions and one absorption value per pair of walls are adjusted to fit recordings at one
   or three microphone positions. Someone doing this would have to know where the microphone was to about 7 cm. The recordings come from the other speaker position, so the map being scored is never used;
 - *generic*: a control that uses one fixed 4.5 × 6.0 × 2.6 m box for every room and places the listener and spots at the same
   fractions of its length and width.
 
 The *corner* figure is the average of the measured scores at the spots nearest the four corners (`study/baselines.py`).
 
-How closely the fit should follow a recording was tuned on the Listening Room, and no other room was used to tune anything.
-The grid spacing follows the room's size, to save time.
+How closely that adjustment should follow a recording was tuned on the Listening Room, and no other room was used to tune anything.
+The simulation's cells are larger in larger rooms, to save time.
 
 **Real photos.** The dataset's reports contain seven wide photos of the rooms. MoGe-2, an open model that turns one photo into
 a 3D surface in metres, was run on each, and `study/geo.py` reads off floor, ceiling and wall planes. `study/real.py`
@@ -178,32 +178,35 @@ The report does not say which walls the VR Lab photos show, so the wall that rea
 listener differ by less than 35 cm and which the listener sees 25 to 80 degrees apart. Its response is the sum of the two complex responses, measured
 and simulated alike, since both speakers play the same bass.
 
-**Page.** A visitor enters the room's size, or takes a photo of one wall, marks its four corners and enters one real length; the perspective gives
-the rest (`web/js/photo.js`). With one real length given, the wall's width came out within 0.3% on two photos of the VR Lab and
-9.6% low on one of Room B (`test/photo.mjs`).
+**Page.** [Bass Map](https://experiments.austegard.com/room-acoustics/web/) (`web/`) draws a floor plan coloured by predicted unevenness and marks up to five suggested places, each with its score in dB.
 
-The visitor then says what they are placing. Speakers, alone or as a pair, are tried along the walls, or on and beside the furniture marked on the plan, which can stand against a wall or out in the room. A
-subwoofer is tried anywhere on the floor except inside furniture. Doorways and wide openings can be added to the walls. The simulation gets a hole there with 1.5 m of air
-behind it, whose far sides absorb the sound, and nothing is suggested in front of one (`web/js/openings.js`). Furniture only marks where speakers can go; its effect on the sound is not simulated. One simulation with the source at the listener's seat covers every position.
+*The room.* A visitor enters its size, or stands with their back to one wall, photographs the opposite one, marks its four corners and enters one real length, such as the ceiling
+height. The perspective gives the wall's other side and how far away it is, which is the room's length (`web/js/photo.js`). The wall's width came out within 0.3% on two photos of the VR Lab and
+9.6% low on one of Room B (`test/photo.mjs`). Doorways, wide openings and furniture can be added to the plan. An opening is simulated as a hole with 1.5 m of air
+behind it, whose far sides absorb the sound like a large open space (`web/js/openings.js`). Furniture only marks where speakers can go; its effect on the sound is not simulated.
 
-To check the suggestions, one speaker or a subwoofer goes on the seat and the phone records at each suggested place, which gives the same response as the other way round. A pair needs the phone on the seat and the speakers
-moved, because both play at once. A second phone or a computer plays the test sound, a hum that rises from 24 to 400 Hz in 4.5 seconds and repeats every 6.
-Placement uses 30 to 150 Hz of it and the equaliser cuts use up to 300. The page finds the hum in the recording, removes it and is left with the room's response (`web/js/sound.js`).
-Three or more recordings can correct the room's size, and one at the seat gives the cuts.
+*The suggestions.* Speakers, alone or as a pair, are tried along the walls, or on and beside the furniture if there is any. A subwoofer is tried anywhere on the floor except
+inside furniture. Nothing is suggested in front of an opening. Because swapping speaker and listener leaves the response unchanged, one simulation with the source at the seat covers every position.
 
-A visitor can keep several rooms, each with a name, furniture, openings and recordings (`web/js/rooms.js`). They are saved in the browser and sent nowhere. Safari deletes a site's
-saved data after seven days of use without a visit, so the rooms can also be saved to a file and loaded from it.
+*Checking them with a phone.* The same swap saves carrying the speaker around: one speaker or a subwoofer is put on the seat, and the phone is laid at each suggested place in turn and
+records there. A pair plays from two places at once, so there the phone stays on the seat and the speakers move. A second phone or a computer connected to the speaker plays the test sound, a hum that rises from
+24 to 400 Hz in 4.5 seconds and repeats every 6. The page compares the recording with the known hum to work out the room's response (`web/js/sound.js`) and shows the recorded unevenness next to the predicted one.
+Three or more recordings can correct the room's size. One made at the seat, with the speakers in their final places, gives settings for an equaliser: which frequencies to turn down, and by how much.
+Placement uses 30 to 150 Hz of the hum and the equaliser settings use up to 300.
+
+*Keeping rooms.* A visitor can keep several rooms, each with a name, furniture, openings and recordings (`web/js/rooms.js`). They stay in that browser on that device. Safari deletes a site's
+saved data after seven days of browsing without a visit to it, so the rooms can also be saved to a file and loaded from it.
 
 **Solver.** `web/webgpu-kit/wave.js` steps the 3D wave equation on a grid in WebGPU: each cell is updated from its six neighbours, and walls absorb a
 fixed share. It runs hundreds of small rooms at once, which is what adjusting a room to recordings needs. The study itself ran on a
 CPU version of the same scheme (`study/fdtd.c`, checked against theory in `study/check.py`). `node test/verify.mjs` checks the GPU version in
-headless Chromium and needs Playwright. The file is a copy from [webgpu-kit](https://github.com/oaustegard/webgpu-kit), and the page
+headless Chromium and needs Playwright. `wave.js` is a copy from [webgpu-kit](https://github.com/oaustegard/webgpu-kit), a collection of WebGPU building blocks, and the page
 runs the same scheme on the CPU where a browser has no WebGPU.
 
 **To rerun**, in `study/` (the fetched data stays out of git; after the downloads, the study's own runs take about 25 minutes on four cores).
 It needs a C compiler, Node, Playwright for the page tests, `pdfimages` from Poppler, and Python 3 with numpy, scipy, Pillow, onnxruntime and matplotlib. `h_100` is the microphone
-height in cm, `$s` the speaker position, `6` the number of random photo errors, and the `3` after an output file the number of processes. `DIR` is any empty folder for the
-measured rooms that the page's tests read:
+height in cm, `$s` the speaker position, `6` the number of random photo errors, and the `3` after an output file the number of processes. `DIR` is the full path of an empty folder for the
+measured rooms that the page's tests read. Everything after `export.py` tests the page and is not needed for the study's numbers, except findings 11 to 13:
 
 ```bash
 gcc -O3 -march=native -ffast-math -fPIC -shared -o libfdtd.so fdtd.c && python3 check.py
@@ -217,11 +220,11 @@ python3 geo.py {ListeningRoom,VRLab,ProductRoom}-00{0,1} RoomB-000
 python3 real.py ../results/real_photos.json ListeningRoom,VRLab,ProductRoom; python3 real.py ../results/real_photos_roomB.json RoomB
 python3 oracle.py ListeningRoom,VRLab,RoomB,ProductRoom ../results/oracle.json; python3 figure.py; python3 baselines.py; python3 summarize.py ../results
 python3 walls.py ../results/walls.json 3; python3 crawl.py 6 ../results/crawl.json 3; python3 calibrate.py ../results/calibrate.json    # findings 9 and 10, and predicted against measured unevenness
-python3 export.py DIR
+python3 export.py DIR                                     # the measured rooms, in the form the page's tests read
 cd ../test; n() { node --experimental-default-type=module "$@"; }
 for p in behind wrong grid correct; do n openings.mjs $p DIR/$p.json; done; n openings.mjs merge ../results/openings.json DIR/{behind,wrong,grid,correct}.json    # finding 13
 n filters.mjs DIR ../results/filters.json; n sound.mjs DIR ../results/sound.json; n parity.mjs DIR; n photo.mjs    # finding 11, recordings, page against study, photo sizes
-for k in 0 1 2; do n correct.mjs DIR DIR/part$k.json $k; done; n correct.mjs merge ../results/correct.json DIR/part{0,1,2}.json
+for k in 0 1 2; do n correct.mjs DIR DIR/part$k.json $k; done; n correct.mjs merge ../results/correct.json DIR/part{0,1,2}.json    # finding 12
 for p in record pair again touch cpu rooms; do NODE_PATH=$(npm root -g) n page.mjs DIR $p; done                          # the whole page in headless Chromium, needs Playwright
 ```
 
