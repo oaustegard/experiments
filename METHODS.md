@@ -753,6 +753,14 @@ array and object of up to 3 whole members (3,276 texts) is quick and catches the
 one survives, work out the shortest input that exposes it and why the run did not contain it. (`gpu-json/run/check_red.mjs`, `memberTexts` in
 `gpu-json/run/docs.js`)
 
+### Live sound from WebGPU (`risset-spiral`, 2026-12-29)
+
+- **Let the audio thread ask for sound.** The AudioWorklet reports how much it has played over a MessagePort that goes straight to the worker running WebGPU, and the worker renders until it is a set
+  time ahead. No timers and no shared memory are needed, so the page needs no special headers. On SwiftShader, 1,024-sample renders held with 70 ms queued and up to 1,960 partials.
+- **Keep oscillator phase as a u32 that counts turns.** It wraps by itself and stays exact at any length. WGSL's `sin` is only promised to 2^-11, so use a polynomial. Both are in webgpu-kit's `oscbank.js`.
+- **A voice that is switched off needs one more block to fade.** Give the partial buffer room for a full old set and a full new set, or the overflow is cut and can click.
+- **`phone_check.cjs` cannot test the sound of a page that is not deployed yet.** Worklet and worker files bypass its file server and return 404, so the page shows its own error there. Test playback from a local server.
+
 ## Portable code (extraction candidates)
 
 | What | Where | Effort |

@@ -2,6 +2,24 @@
   "_doc": "Pages published to https://experiments.austegard.com/ (the site's Experiments page; austegard.com has no other list of them) by .github/workflows/pages.yml. Opt-in: an experiment's HTML is served only when listed here. `path` is a file or a directory (a directory ships its web files: html, js, css, json, images, fonts, wasm, bin). `url` instead links a page hosted elsewhere. Built by _lib/pages_site.py, which fails on a missing path. Every experiment `web` directory with an HTML file is either listed here or named under `unlisted` with the reason it is not a page for readers; the build warns about the rest and test_every_web_dir_is_listed fails. `added` (YYYY-MM-DD, the day the page first shipped) orders the page newest first.",
   "pages": [
     {
+      "title": "Endless Glissando",
+      "experiment": "risset-spiral",
+      "added": "2026-12-29",
+      "slug": "risset-spiral",
+      "path": [
+        "risset-spiral/web",
+        "gpu-bridge/web/relay.js"
+      ],
+      "blurb": "A sound that climbs forever and never gets any higher, drawn as a spiral of lights with one light for each sine wave. Change its speed, turn it round, thicken it into a choir, or spin the spiral by hand. Up to 7,680 sine waves are computed on your graphics card as it plays, and you can save the result as a WAV",
+      "tags": [
+        "web audio",
+        "webgpu",
+        "generative music",
+        "wgsl",
+        "preact"
+      ]
+    },
+    {
       "title": "Bass Map: where to put your speakers",
       "experiment": "room-acoustics",
       "added": "2026-12-29",
