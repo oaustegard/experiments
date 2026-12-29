@@ -13,7 +13,7 @@ The error hardly changed, so most of it cancels in a comparison. Raising the sad
 
 The camera has to stand in the same place both times. Filming the same rider from 15° off the side changed the knee angle by up to 3.7°. <!-- @evidence[[results/accuracy.json#turned.right15]] -->
 
-The error on real people is unknown. On the two frames from the professional fit, the page's joint finder read 1.8° and 2.7° less than the fitting software, whose drawing was already on the picture. On real riders the error may even have the opposite sign. A test on real riders with markers or a goniometer (a protractor for joints) could change this answer. The page has not yet run on a phone.
+The error on real people is unknown. On the two frames from the professional fit, the page read the knee 3.4° and 4.2° less open than the fitting software, whose drawing was already on the picture. On real riders the error may even have the opposite sign. A test on real riders with markers or a goniometer (a protractor for joints) could change this answer. The page has not yet run on a phone.
 
 ## Findings
 
@@ -35,7 +35,7 @@ The error on real people is unknown. On the two frames from the professional fit
 
 **Test videos.** `test/rig/` draws a pedalling cyclist, with a body from the earlier page [rider-bodies](../rider-bodies/RESULTS.md), at 88 rpm for 6 seconds, and writes down the true position of every joint. There are eleven clips: eight from the side with different saddle heights, backs, bodies, clothes and picture shapes, two with the camera turned by 15°, and one from the front. Five of the eight were used to compare the joint finders. `test/fixtures/tracks.json.gz` contains the joints found in the clips and the true angles. `node --test test/fit.test.mjs` checks the analysis against them, and `node test/accuracy.mjs` writes `results/accuracy.json`.
 
-**The page.** `node test/e2e.cjs camera good` plays a clip as a fake camera in Chromium. The page finds the rider, notices the pedalling, records, measures and saves by itself. The knee at the bottom of the stroke read 145.2° when the clip was uploaded and 147.0° when it was recorded from the fake camera. Four short videos of real riders, found in other people's public repositories and not published here, also went through the analysis. A fifth, of a rider on rollers filmed with a hand-held camera, was refused for lack of steady pedalling.
+**The page.** `node test/stall.cjs once` checks that a model download that stops half way is started again. `node test/e2e.cjs camera good` plays a clip as a fake camera in Chromium. The page finds the rider, notices the pedalling, records, measures and saves by itself. The knee at the bottom of the stroke read 145.2° when the clip was uploaded and 147.0° when it was recorded from the fake camera. Four short videos of real riders, found in other people's public repositories and not published here, also went through the analysis. A fifth, of a rider on rollers filmed with a hand-held camera, was refused for lack of steady pedalling.
 
 ## Log
 
@@ -48,12 +48,15 @@ Compared the joint finders on the two frames of the professional fit. The fittin
 | model | before | after | change |
 |---|---|---|---|
 | fitting software | 150.0° | 145.4° | −4.6° |
-| RTMPose-m, 256×192 (used) | 148.2° | 142.7° | −5.5° |
+| RTMPose-m, 256×192, in the page | 146.6° | 141.2° | −5.4° |
+| the same model, run in Python | 148.2° | 142.7° | −5.5° |
 | RTMPose-m, 384×288 | 144.7° | 140.3° | −4.4° |
 | RTMPose-s | 156.3° | 146.7° | −9.6° |
 | MediaPipe lite | 146.5° | 142.8° | −3.7° |
 | MediaPipe full | 154.5° | 150.6° | −3.9° |
 | MediaPipe heavy | 145.7° | 143.4° | −2.3° |
+
+The page and the Python run cut the rider out of the frame in slightly different ways, which moved the knee angle by 1.5°.
 
 On the first frame, MediaPipe placed the shoulder 32 to 41 pixels from where the fitting software drew it, and RTMPose 9 to 16 (picture 920 pixels wide).
 

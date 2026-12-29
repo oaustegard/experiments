@@ -10,14 +10,22 @@ const HOST = "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/bike-fi
 const ORT = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/";
 const W = 192, H = 256, JOINTS = 26, MEAN = [123.675, 116.28, 103.53], SD = [58.395, 57.12, 57.375], GOOD = .3, ENOUGH = 10;
 
+const STALL = 15000;      // a download that brings nothing for so long (ms) is dropped and started again
+async function download(url, onProgress) {
+  const c = new AbortController(); let timer; const wait = () => { clearTimeout(timer); timer = setTimeout(() => c.abort(new Error("The model download stopped. Check the connection and try again.")), STALL); };
+  try {
+    wait(); const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw new Error(`The model did not download (${r.status}).`);
+    const out = new Uint8Array(BYTES), reader = r.body.getReader(); let n = 0;
+    for (;;) { wait(); const { done, value } = await reader.read(); if (done) break; if (n + value.length > BYTES) throw new Error("The model file is not the expected one."); out.set(value, n); n += value.length; onProgress(n / BYTES); }
+    if (n !== BYTES) throw new Error("The model download was cut short.");
+    return out;
+  } finally { clearTimeout(timer); }
+}
 /** The model file, from the browser's cache after the first visit. onProgress gets 0..1. */
 export async function fetchModel(onProgress = () => {}, base = HOST) {
   const url = base + FILE, store = await globalThis.caches?.open("bike-fit-model").catch(() => null);
   const kept = await store?.match(url).catch(() => null); if (kept) { const b = new Uint8Array(await kept.arrayBuffer()); if (b.length === BYTES) { onProgress(1); return b; } }
-  const r = await fetch(url); if (!r.ok) throw new Error(`The model did not download (${r.status}).`);
-  const out = new Uint8Array(BYTES), reader = r.body.getReader(); let n = 0;
-  for (;;) { const { done, value } = await reader.read(); if (done) break; if (n + value.length > BYTES) throw new Error("The model file is not the expected one."); out.set(value, n); n += value.length; onProgress(n / BYTES); }
-  if (n !== BYTES) throw new Error("The model download was cut short.");
+  let out; for (let left = 2; !out; left--) try { out = await download(url, onProgress); } catch (e) { if (!left) throw e; }
   await store?.put(url, new Response(out, { headers: { "content-type": "application/octet-stream" } })).catch(() => {});
   return out;
 }
