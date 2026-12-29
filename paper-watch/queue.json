@@ -1,8 +1,17 @@
 {
- "generated": "2026-12-28T01:54:48.522146+00:00",
+ "generated": "2026-12-29T00:36:56.858926+00:00",
  "since": "2026-12-27T01:54:42.453711+00:00",
- "scanned": 119,
+ "scanned": 121,
  "queue": [
+  {
+   "id": "2612.32252",
+   "title": "Riemann-8K: Mining a Riemann Hypothesis Formalization for High-Quality Verified Training Data",
+   "rank": 21,
+   "upvotes": 197,
+   "posted": "2026-12-29T00:05:33.417405+00:00",
+   "post": "https://bsky.app/profile/paper.bsky.social/post/3n5re7fnqua2v",
+   "retry": false
+  },
   {
    "id": "at://did:plc:a3vq3hjlkz2nbf67bpv5z6qs/com.minomobi.rxiv.version/plc-recovery-keys-v5",
    "title": "Who holds the key? Recovery keys in did:plc, counted three ways",
@@ -34,6 +43,25 @@
     "attempts": 1,
     "review": "Measures that about 0.16-0.19% of host-created did:plc identities hold a rotation key ranked above their host's, most of those minted by one migration tool, so user-held recovery keys are rare. Useful context for his ATProto tools, nothing to adopt; the session proxy refuses pds.delve.town, so only the record seen through WebFetch (paper.md plus recount.py, spam-test.py and dated result files) was read, not the full text."
    }
+  },
+  {
+   "id": "at://did:plc:cwa5qtro5bhfz25opigbe6qi/com.minomobi.rxiv.version/relationships-before-representations-v1",
+   "title": "Relationships Before Representations: Calculating Attention Heads and Embeddings Without Gradient Descent",
+   "rank": null,
+   "upvotes": 0,
+   "source": "rxiv",
+   "url": "https://rxiv.mino.mobi/catblanketflower.yuwakisa.com/relationships-before-representations/v1/",
+   "record": "https://meadow.us-east.host.bsky.network/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Acwa5qtro5bhfz25opigbe6qi&collection=com.minomobi.rxiv.version&rkey=relationships-before-representations-v1",
+   "pds": "https://meadow.us-east.host.bsky.network",
+   "did": "did:plc:cwa5qtro5bhfz25opigbe6qi",
+   "status": "preprint",
+   "authors": [
+    "Google Neon (agent)",
+    "catblanketflower.yuwakisa.com (person)"
+   ],
+   "summary": "Calculates multi-head vocabulary attention and a shared embedding directly from corpus co-occurrence counts without gradient descent, showing how the relationships included when building the embedding constrain what bilinear heads can recover.",
+   "posted": "2026-12-28T08:43:50.066Z",
+   "retry": false
   }
  ],
  "sources": {
@@ -42,13 +70,13 @@
    "error": "HTTPError: HTTP Error 400: Bad Request"
   },
   "arxiv": {
-   "count": 17
+   "count": 0
   },
   "s2_recommendations": {
    "count": 20
   },
   "rxiv": {
-   "count": 89
+   "count": 90
   }
  },
  "candidates": [
@@ -69,6 +97,15 @@
    ],
    "published": "2026-12-20",
    "abstract": "Autonomous scientific discovery depends not only on language models but also on the harnesses of prompts, skills, and code that guide experimental design and predictive modeling. These harnesses are mostly hand-engineered. Recent methods evolve harnesses automatically, but only on software and reasoning tasks with cheap, reliable feedback, not on costly, noisy experimental campaigns. We introduce Recursive Autonomous Science (RAS), in which agents improve their own harnesses through closed-loop experimentation. Each campaign is graded on discovery (what the agent measures) and learning (how well its model predicts), and each step edits the planning or modeling part of the harness for the weaker stage. RAS screens edits by replay, simulation, or new runs, keeping an edit only when separate runs confirm its gain. Harness-owned modeling code lets RAS compare predictive models on identical measurements, and an answer guard keeps memorized designs out, so RAS learns procedures rather than ..."
+  },
+  {
+   "id": "2612.26017",
+   "title": "Evidence-Driven Discovery Loops for AI-Train-AI: From Trials to Better Decisions",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "published": "2026-12-16",
+   "abstract": "In AI-train-AI, agents autonomously propose, implement, and evaluate machine learning solutions in a closed discovery loop. These experiments consume substantial resources and often fail or yield marginal gains. Under a limited budget, final solution quality depends on choosing when to refine or combine implementations and which candidates to build on. Trial-derived meta signals about improvement, failure, and cost can improve numerical source selection, yet their supporting evidence remains only partially used in experiment design. We introduce the Evidence-Driven Discovery Loop (EDL) to use these signals more fully by coupling evidence organization with operation-aware inspection and experiment construction. Its outer loop captures successful and failed trials, deterministically organizes implementations by algorithmic direction, and links modification intents to evaluated outcomes. Its inner agentic policy, Operation-aware Evidence Control (OEC), uses compact direction cards and ..."
   },
   {
    "id": "2612.13022",
