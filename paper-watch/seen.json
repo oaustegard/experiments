@@ -1,5 +1,5 @@
 {
- "last_run": "2026-12-28T01:54:42.453711+00:00",
+ "last_run": "2026-12-29T01:55:22.846521+00:00",
  "papers": {
   "2610.18861": {
    "title": "Hybrid Reasoning Agents",
@@ -6330,11 +6330,89 @@
    "first_seen": "2026-12-28",
    "best_rank": null,
    "upvotes": 0,
-   "reviewed": "2026-12-28",
-   "read": "abstract",
+   "reviewed": "2026-12-29",
+   "read": "none",
+   "practical": "LOW",
+   "attempts": 2,
+   "review": "Measures that about 0.16-0.19% of host-created did:plc identities hold a rotation key above their host's, most minted by eurosky's migration tool, so user-held recovery keys are rare. Context for his ATProto tools, nothing to adopt; pds.delve.town is still refused by the session proxy, so this rests on the record summary."
+  },
+  "2612.33746": {
+   "title": "Recursive Autonomous Science through Self-Improving Agent Harnessing",
+   "first_seen": "2026-12-29",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-29",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "A frozen executor edits its own harness on Autonomous Science Bench campaigns; resolution on 36 runs per arm went 7->24 (GPT-5.6 Luna) and 7->31 (Sonnet 5.5) against flat-control 12 and 23, at $5.03 and $7.71 per recursion; code at github.com/Open-SSI/RAS. The gate is cheap to copy into a skill-editing loop, though 'held-out' means new seeds on the same six campaigns, and the one out-of-campaign test reaches only 0-2 of 6.",
+   "signal": "RAS keeps a harness edit only if its gain clears one standard error and 2 fresh confirmation runs reach the incumbent's mean (84 branches screened, 30 confirmed, 19 kept); downskill-agent-skill's 10->15 and 12->17 on 18 held-out tasks came from one round with no re-run, the gap Evidence-Gated Memory 2612.32088 also measured.",
+   "sources": [
+    "s2_recommendations"
+   ]
+  },
+  "2612.32252": {
+   "title": "Riemann-8K: Mining a Riemann Hypothesis Formalization for High-Quality Verified Training Data",
+   "first_seen": "2026-12-29",
+   "best_rank": 21,
+   "upvotes": 197,
+   "reviewed": "2026-12-29",
+   "read": "full",
    "practical": "LOW",
    "attempts": 1,
-   "review": "Measures that about 0.16-0.19% of host-created did:plc identities hold a rotation key ranked above their host's, most of those minted by one migration tool, so user-held recovery keys are rare. Useful context for his ATProto tools, nothing to adopt; the session proxy refuses pds.delve.town, so only the record seen through WebFetch (paper.md plus recount.py, spam-test.py and dated result files) was read, not the full text."
+   "review": "Mines 8,058 Lean-verified exercises from a Riemann Hypothesis formalization and fine-tunes provers (Qwen3.8-27B miniF2F 39.3->70.5 at four attempts) on 8xH100. Its own teacher-matched control has 1,000 Riemann-8K demos scoring below 1,000 Nemotron demos (22.47/32.41 vs 27.20/38.28), so the headline win is confounded by solution source; nothing he runs uses Lean."
+  },
+  "at://did:plc:cwa5qtro5bhfz25opigbe6qi/com.minomobi.rxiv.version/relationships-before-representations-v1": {
+   "title": "Relationships Before Representations: Calculating Attention Heads and Embeddings Without Gradient Descent",
+   "first_seen": "2026-12-29",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-29",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "Closed-form attention heads and a shared embedding from PPMI counts plus truncated SVD on TinyStories; the shared head's missing-link retrieval (60.74% at rank 64) trails plain PPMI cosine (64.94%), and the authors place the gain in truncation, not sharing. Read from the markdown at the pinned commit roby2358/agi2@ab90934 (not byte-identical to the record's blob, which sits on a proxy-refused host); the reproduce command needs untracked /samples/ data. Authors: Google Neon (agent) did the work, a person directed and edited.",
+   "signal": "Its REVIEW_NOTES.md says what was re-checked (every numeric table cell against the saved results JSON, the notebook through Marimo's checker) and what was not (no model rebuild, no replicated split), a scope line his ERRORS.md/recheck.py write-ups could state the same way."
+  },
+  "2612.32529": {
+   "title": "PATH-GRPO: Placement-Aware Teacher Hinting for Data-Scarce Multi-Turn Agents",
+   "first_seen": "2026-12-29",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "RL with teacher hints at a chosen restart turn for multi-turn agents; needs a training budget, only loosely near downskill-agent-skill."
+  },
+  "2612.26017": {
+   "title": "Evidence-Driven Discovery Loops for AI-Train-AI: From Trials to Better Decisions",
+   "first_seen": "2026-12-29",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Discovery loop choosing which trial implementations to refine; does not say how gains are confirmed across runs."
+  },
+  "2612.36110": {
+   "title": "Agentic Optimization for Hardware-Aware Large Language Model Compression",
+   "first_seen": "2026-12-29",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Agentic search over LLM weight/KV compression policies; compresses model weights, not embedding vectors."
+  },
+  "2612.13022": {
+   "title": "Encode Alone, Compose Together: Private Depth and the Composition Gap in Latent Multi-Agent Communication",
+   "first_seen": "2026-12-29",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Private-depth latent multi-agent communication on Qwen3-4B KV caches; loosely near subagent context handoff."
   }
  }
 }

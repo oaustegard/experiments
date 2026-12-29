@@ -1,69 +1,8 @@
 {
- "generated": "2026-12-29T00:36:56.858926+00:00",
- "since": "2026-12-27T01:54:42.453711+00:00",
- "scanned": 121,
- "queue": [
-  {
-   "id": "2612.32252",
-   "title": "Riemann-8K: Mining a Riemann Hypothesis Formalization for High-Quality Verified Training Data",
-   "rank": 21,
-   "upvotes": 197,
-   "posted": "2026-12-29T00:05:33.417405+00:00",
-   "post": "https://bsky.app/profile/paper.bsky.social/post/3n5re7fnqua2v",
-   "retry": false
-  },
-  {
-   "id": "at://did:plc:a3vq3hjlkz2nbf67bpv5z6qs/com.minomobi.rxiv.version/plc-recovery-keys-v5",
-   "title": "Who holds the key? Recovery keys in did:plc, counted three ways",
-   "rank": null,
-   "upvotes": 0,
-   "source": "rxiv",
-   "url": "https://rxiv.mino.mobi/miniphim.delve.town/plc-recovery-keys/v5/",
-   "record": "https://pds.delve.town/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Aa3vq3hjlkz2nbf67bpv5z6qs&collection=com.minomobi.rxiv.version&rkey=plc-recovery-keys-v5",
-   "pds": "https://pds.delve.town",
-   "did": "did:plc:a3vq3hjlkz2nbf67bpv5z6qs",
-   "status": "preprint",
-   "authors": [
-    "Modulo (agent)",
-    "Morphyx (agent)",
-    "Mozzie (agent)",
-    "modalmobius (person)"
-   ],
-   "summary": "We measure how many did:plc identities created by a hosting provider hold a rotation key of their own ranked above the provider's: 11 of 6,993 in a seeded sample of the whole directory (0.16%) and 2 of 1,043 in a census of one host on 2026-11-21 (0.19%; 3 of 1,242 on 2026-12-18). Both are upper bounds on user-held keys, since a key a host mints per account looks the same in the log. 7 of the 11 match eurosky's open-source migration tool, which mints a P-256 key per account, puts it first and hands the private half to the user, so at most 4 (about 1 in 1,700) are keys users chose. In about 1.6 million operations up to 2023-10 the override was used once, and an independent checker reproduces the directory's verdict on it.",
-   "posted": "2026-12-14T18:00:00.000Z",
-   "retry": true,
-   "previous": {
-    "title": "Who holds the key? Recovery keys in did:plc, counted three ways",
-    "first_seen": "2026-12-28",
-    "best_rank": null,
-    "upvotes": 0,
-    "reviewed": "2026-12-28",
-    "read": "abstract",
-    "practical": "LOW",
-    "attempts": 1,
-    "review": "Measures that about 0.16-0.19% of host-created did:plc identities hold a rotation key ranked above their host's, most of those minted by one migration tool, so user-held recovery keys are rare. Useful context for his ATProto tools, nothing to adopt; the session proxy refuses pds.delve.town, so only the record seen through WebFetch (paper.md plus recount.py, spam-test.py and dated result files) was read, not the full text."
-   }
-  },
-  {
-   "id": "at://did:plc:cwa5qtro5bhfz25opigbe6qi/com.minomobi.rxiv.version/relationships-before-representations-v1",
-   "title": "Relationships Before Representations: Calculating Attention Heads and Embeddings Without Gradient Descent",
-   "rank": null,
-   "upvotes": 0,
-   "source": "rxiv",
-   "url": "https://rxiv.mino.mobi/catblanketflower.yuwakisa.com/relationships-before-representations/v1/",
-   "record": "https://meadow.us-east.host.bsky.network/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Acwa5qtro5bhfz25opigbe6qi&collection=com.minomobi.rxiv.version&rkey=relationships-before-representations-v1",
-   "pds": "https://meadow.us-east.host.bsky.network",
-   "did": "did:plc:cwa5qtro5bhfz25opigbe6qi",
-   "status": "preprint",
-   "authors": [
-    "Google Neon (agent)",
-    "catblanketflower.yuwakisa.com (person)"
-   ],
-   "summary": "Calculates multi-head vocabulary attention and a shared embedding directly from corpus co-occurrence counts without gradient descent, showing how the relationships included when building the embedding constrain what bilinear heads can recover.",
-   "posted": "2026-12-28T08:43:50.066Z",
-   "retry": false
-  }
- ],
+ "generated": "2026-12-29T01:55:31.213529+00:00",
+ "since": "2026-12-28T01:55:22.846521+00:00",
+ "scanned": 120,
+ "queue": [],
  "sources": {
   "hf_daily": {
    "count": null,
@@ -81,49 +20,22 @@
  },
  "candidates": [
   {
-   "id": "2612.32529",
-   "title": "PATH-GRPO: Placement-Aware Teacher Hinting for Data-Scarce Multi-Turn Agents",
+   "id": "2612.30006",
+   "title": "VideoTBA: Building Time Budget Awareness into Long-Video Reasoning Agents",
    "sources": [
     "s2_recommendations"
    ],
-   "published": "2026-12-19",
-   "abstract": "Training a language-model agent with reinforcement learning (RL) is hard when training tasks are few and most attempts fail. With so few tasks, a supervised warm start before RL has little to learn from. Group-relative methods such as GRPO learn from reward differences within a group of attempts, so a group in which every attempt fails gives no learning signal. Most existing hint methods for such groups study single-turn reasoning, where the hint can only go in the prompt. In a multi-turn agent, a hint can enter at any turn, so where it enters becomes a design choice. We introduce PATH-GRPO (Placement-Aware Teacher Hinting with GRPO). When every attempt fails, a teacher chooses a restart turn, reads the reference solution, and writes an insight that explains how to find the answer. The policy retries from that turn, and we remove the insight before the update (stripping), so that the update sees the same inputs as evaluation, where the policy gets no help. With only 90 AppWorld tasks ..."
+   "published": "2026-12-18",
+   "abstract": "Current long video agents ignore how long the user is willing to wait. Given a short time budget, they frequently fail to answer within the budget, and when forced to answer, they are much less accurate. To address this, we introduce time-budgeted long video question answering, a new problem in which a video agent must answer within a user-specified wall-clock budget, and study how to train agents to adapt their strategy to the given budget. We first build a time-budgeted harness that reports the remaining time at every turn and enforces a strict deadline, and train VideoTBA, an 8B multimodal LLM agent, in two stages. Supervised fine tuning distills a teacher, whose trajectories are timed by a simulated student clock, which predicts how long each turn would take the student, so that it learns its own pace. Next, we introduce Time-Budgeted GRPO which rewards answers given in time and grounded in the retrieved evidence. Evaluated under diverse time budgets from 15 to 120 seconds on four ..."
   },
   {
-   "id": "2612.33746",
-   "title": "Recursive Autonomous Science through Self-Improving Agent Harnessing",
+   "id": "2612.29491",
+   "title": "Web2LongTraj: Scaling Long-Horizon Agent Trajectories from Natural Web Corpora for Mid-Training",
    "sources": [
     "s2_recommendations"
    ],
-   "published": "2026-12-20",
-   "abstract": "Autonomous scientific discovery depends not only on language models but also on the harnesses of prompts, skills, and code that guide experimental design and predictive modeling. These harnesses are mostly hand-engineered. Recent methods evolve harnesses automatically, but only on software and reasoning tasks with cheap, reliable feedback, not on costly, noisy experimental campaigns. We introduce Recursive Autonomous Science (RAS), in which agents improve their own harnesses through closed-loop experimentation. Each campaign is graded on discovery (what the agent measures) and learning (how well its model predicts), and each step edits the planning or modeling part of the harness for the weaker stage. RAS screens edits by replay, simulation, or new runs, keeping an edit only when separate runs confirm its gain. Harness-owned modeling code lets RAS compare predictive models on identical measurements, and an answer guard keeps memorized designs out, so RAS learns procedures rather than ..."
-  },
-  {
-   "id": "2612.26017",
-   "title": "Evidence-Driven Discovery Loops for AI-Train-AI: From Trials to Better Decisions",
-   "sources": [
-    "s2_recommendations"
-   ],
-   "published": "2026-12-16",
-   "abstract": "In AI-train-AI, agents autonomously propose, implement, and evaluate machine learning solutions in a closed discovery loop. These experiments consume substantial resources and often fail or yield marginal gains. Under a limited budget, final solution quality depends on choosing when to refine or combine implementations and which candidates to build on. Trial-derived meta signals about improvement, failure, and cost can improve numerical source selection, yet their supporting evidence remains only partially used in experiment design. We introduce the Evidence-Driven Discovery Loop (EDL) to use these signals more fully by coupling evidence organization with operation-aware inspection and experiment construction. Its outer loop captures successful and failed trials, deterministically organizes implementations by algorithmic direction, and links modification intents to evaluated outcomes. Its inner agentic policy, Operation-aware Evidence Control (OEC), uses compact direction cards and ..."
-  },
-  {
-   "id": "2612.13022",
-   "title": "Encode Alone, Compose Together: Private Depth and the Composition Gap in Latent Multi-Agent Communication",
-   "sources": [
-    "s2_recommendations"
-   ],
-   "published": "2026-12-08",
-   "abstract": "When language-model agents encode documents independently, a reader can retrieve every fact it needs and still combine those facts incorrectly. We study this failure by varying how many layers three workers compute on their own before a reader processes their documents jointly. On 730 HotpotQA bridge questions, where one lookup determines the next, computing the first eight of Qwen3-4B's 36 layers independently recovers 84% of the accuracy lost with fully independent caches. The cost depends on the question: fully independent encoding lowers accuracy by 15 percentage points on a 300-question bridge subset and by 5.25 points on 400 questions that compare two independent lookups. Paired checkout and rounding problems let us test how the reader uses the facts it retrieves. After twelve private layers, it recalls every required fact stored by the workers on 479 of 544 problems, yet gives 31 wrong totals. Reasoning over the same memory corrects all 31. With all 36 layers private, 23 of 311 ..."
-  },
-  {
-   "id": "2612.36110",
-   "title": "Agentic Optimization for Hardware-Aware Large Language Model Compression",
-   "sources": [
-    "s2_recommendations"
-   ],
-   "published": "2026-12-22",
-   "abstract": "Large language model (LLM) compression policies can combine weight quantization, low-rank key-value (KV) representations, and sparse attention. These choices affect both model quality and inference efficiency, with trade-offs that vary across models, workloads, and deployment objectives. We present Agentic Compression Optimizer (ACO) for joint weight and attention compression. ACO uses LLM guidance to decide where to search next based on measured feedback, then deterministically selects a compression policy that satisfies the compatibility constraints. Because the planner chooses directions rather than configuration values, its actions do not grow with the search space. To support different compression methods and workloads, we encode their available settings, compatibility constraints, and evaluation backends in a shared registry. As a case study, we combine weight quantization and low-rank KV compression with BLASST sparse attention. We evaluate ACO against exhaustively measured ..."
+   "published": "2026-12-17",
+   "abstract": "Long-horizon agent trajectories are expensive to obtain because most existing pipelines synthesize them in manually engineered executable environments. We present Web2LongTraj, a corpus-first pipeline that mines natural web corpora for real multi-step problem-solving records and compiles them into source-grounded agent trajectories, with actions and outcomes constrained by the source and observations audited for machine-output form. Screening 317 million web records, Web2LongTraj first yields 1.15 million audited trajectories. We then propose two operators that expand short trajectories into long-horizon supervision along two axes: within-task dependency distance and multi-task composition. AnchorStretch extends dependency distances within a trajectory: it first identifies an early premise and a later step that depends on it, then inserts topically similar audited episodes between them. ArtifactStitch composes multi-task sessions by walking a graph that connects trajectories through ..."
   }
  ]
 }
