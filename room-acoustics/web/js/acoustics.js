@@ -3,6 +3,7 @@
 // (study.py, lib.py), which scored them on four measured rooms; test/parity.mjs checks this file against that code.
 // Positions are fractions of the room's length and width, because a wrong size then moves them with the walls. Heights are metres.
 import { RoomEngine, dftBasis, layout, minRate, reference, room } from "../webgpu-kit/wave.js";
+import { inOpening, openLayout } from "./openings.js";
 
 export const LOW = 30, HIGH = 150, SECONDS = 0.8, ABSORB = 0.03;
 export const BANDS = Array.from({ length: 70 }, (_, i) => 20 * 2 ** (i / 24)).filter((f) => f >= LOW && f <= HIGH);   // 24 per octave
@@ -66,9 +67,10 @@ export class Simulator {
   /** device: a GPUDevice, or null to run the same scheme on the CPU */
   constructor(device) { this.device = device; this.kind = device ? "gpu" : "cpu"; }
   /** cases: [{ L, gam: [3], src: [x, y, z], rec: [[x, y, z]] }] in metres, sharing n and fs. Returns the complex response
-   *  [case][place][FREQS][re, im]. */
-  async response(n, fs, cases, onCase) {
-    const lay = layout(n), steps = Math.floor(SECONDS * fs), basis = basisFor(fs, steps), rooms = cases.map((c) => room(lay, { L: c.L, gam: walls(c.gam), fs, src: c.src, rec: c.rec })), R = cases[0].rec.length;
+   *  [case][place][FREQS][re, im]. openings: [{ wall, u, width, height }], cut into the grid at the size L0. */
+  async response(n, fs, cases, { onCase, openings, L0 = cases[0].L } = {}) {
+    const holed = openings?.length > 0, lay = holed ? openLayout(n, L0, openings) : layout(n), steps = Math.floor(SECONDS * fs), basis = basisFor(fs, steps), R = cases[0].rec.length;
+    const rooms = cases.map((c) => { if (!holed) return room(lay, { L: c.L, gam: walls(c.gam), fs, src: c.src, rec: c.rec }); const h = c.L.map((v, a) => v / n[a]), at = (p) => p.map((v, a) => v + lay.shift[a] * h[a]); return room(lay, { L: lay.n.map((v, a) => v * h[a]), gam: Array(6).fill(0), solidGam: lay.gam(c.gam), fs, src: at(c.src), rec: c.rec.map(at) }); });
     const out = new Float32Array(cases.length * R * F * 2);
     if (this.device) {
       const most = Math.max(1, Math.floor(6e5 / (lay.dims[0] * lay.dims[1] * lay.dims[2])));     // cells per batch: keeps one submission short on a phone
@@ -107,7 +109,21 @@ export function onWall(w, along, off, L) { const u = along / wallLength(w, L); r
 /** the nearest wall to a point, and how far along it the point is */
 export function toWall([x, y], L) { const d = [y * L[1], (1 - x) * L[0], (1 - y) * L[1], x * L[0]], w = d.indexOf(Math.min(...d)); return { wall: w, along: (w % 2 ? y : x) * wallLength(w, L) }; }
 export const BESIDE = 0.4;            // metres to either side of a piece of furniture where a speaker can stand
-const allowed = (pieces, w, s) => !pieces?.length || pieces.some((p) => p.wall === w && Math.abs(s - p.along) <= p.width / 2 + BESIDE);
+export const DEPTH = 0.45;            // metres: how deep the furniture and the coloured band along the walls are drawn
+/** A piece of furniture is { wall, u, width } against a wall, u being its middle as a fraction of the wall, or { wall: -1, at: [x, y], turn, width }
+ *  anywhere on the floor, its length running along x, or along y if turned. Its middle, and which axis it runs along: */
+export const pieceAt = (p, L) => (p.wall < 0 ? p.at : onWall(p.wall, p.u * wallLength(p.wall, L), DEPTH / 2, L));
+export const runs = (p) => (p.wall < 0 ? (p.turn ? 1 : 0) : p.wall % 2);
+/** the line of a free-standing piece on which speakers stand, on it and beside it: metres along its axis */
+export function lineOf(p, L) { const a = runs(p), c = p.at[a] * L[a], r = p.width / 2 + BESIDE; return { a, lo: Math.max(0.15, c - r), hi: Math.min(L[a] - 0.15, c + r), point: (m) => (a ? [p.at[0], m / L[1]] : [m / L[0], p.at[1]]) }; }
+/** the nearest place where a speaker can stand: along a wall, `off` metres from it, or on the line of a free-standing piece */
+export function standAt(p, L, off, pieces) {
+  const t = toWall(p, L), n = wallLength(t.wall, L), all = [onWall(t.wall, clampTo(t.along, 0.15, n - 0.15), off, L)];
+  for (const q of pieces ?? []) if (q.wall < 0) { const l = lineOf(q, L); all.push(l.point(clampTo(p[l.a] * L[l.a], l.lo, Math.max(l.lo, l.hi)))); }
+  return all.reduce((a, b) => (gapOf(b, p, L) < gapOf(a, p, L) ? b : a));
+}
+const covers = (q, p, L, more) => { const c = pieceAt(q, L), a = runs(q); return Math.abs(p[a] - c[a]) * L[a] < q.width / 2 + more && Math.abs(p[1 - a] - c[1 - a]) * L[1 - a] < DEPTH / 2 + more; };
+const allowed = (pieces, w, s, L) => !pieces?.length || pieces.some((p) => p.wall === w && Math.abs(s - p.u * wallLength(w, L)) <= p.width / 2 + BESIDE);
 /** Can two places serve as a stereo pair? On one wall, 1 to 3.2 m apart, about equally far from the seat, and 25 to 80 degrees apart seen from it. */
 export function pairFits(p, q, seat, L) {
   const a = [(p[0] - seat[0]) * L[0], (p[1] - seat[1]) * L[1]], b = [(q[0] - seat[0]) * L[0], (q[1] - seat[1]) * L[1]], m = Math.hypot(...a), n = Math.hypot(...b), s = gapOf(p, q, L), deg = Math.acos(clampTo((a[0] * b[0] + a[1] * b[1]) / (m * n || 1), -1, 1)) * 180 / Math.PI;
@@ -118,29 +134,32 @@ export function pairFits(p, q, seat, L) {
  * the response between them unchanged, so the sound starts at whichever side stays put.
  *   kind  "pair" or "one": places against the walls, `off` metres from them; "sub": anywhere on the floor
  *   find  "speaker", or "seat": the speakers stay and the seat moves over the floor
- * seat [x, y] and speakers [[x, y], ...] are fractions of the floor; ear and stand are heights in metres; pieces [{ wall, along, width }].
+ * seat [x, y] and speakers [[x, y], ...] are fractions of the floor; ear and stand are heights in metres. pieces: speakers go on or beside
+ *   them and a subwoofer does not go where they are. openings: [{ wall, u, width, height }]; nothing goes in front of one.
  */
-export async function placementMap(sim, { L, gam = [ABSORB, ABSORB, ABSORB], kind, find, seat, speakers, ear, stand, off = 0.25, pieces }) {
+export async function placementMap(sim, { L, gam = [ABSORB, ABSORB, ABSORB], kind, find, seat, speakers, ear, stand, off = 0.25, pieces, openings }) {
   const n = cells(L), fs = minRate(n, L), at3 = (p, z) => [p[0] * L[0], p[1] * L[1], under(z, L)], finish = (map, D, spots) => { const pool = spots.length ? spots : [...Array(D.length / K).keys()], curve = common(D, pool), score = Float64Array.from({ length: D.length / K }, (_, i) => unevenness(D, i, curve)); return { ...map, L, kind, find, spots, curve, score, sorted: pool.map((i) => score[i]).sort((a, b) => a - b) }; };
   if (find === "speaker" && kind !== "sub") {
-    const step = sim.device ? 0.1 : 0.15, walls = [0, 1, 2, 3].map((w) => { const len = wallLength(w, L), m = Math.max(4, Math.round((len - 0.3) / step)); return Array.from({ length: m + 1 }, (_, i) => 0.15 + (len - 0.3) * i / m); });
-    const rows = walls.flatMap((list, wall) => list.map((along) => ({ wall, along, at: onWall(wall, along, off, L) }))), H = await sim.response(n, fs, [{ L, gam, src: at3(seat, ear), rec: rows.map((r) => at3(r.at, stand)) }]);
-    const sets = kind === "one" ? rows.map((_, i) => [i]) : rows.flatMap((r, i) => rows.slice(i + 1).flatMap((q, j) => (q.wall === r.wall && pairFits(r.at, q.at, seat, L) ? [[i, i + 1 + j]] : []))), all = sets.length ? sets : rows.map((_, i) => [i]);
-    const out = finish({ type: "wall", rows, sets: all, H, none: !sets.length }, levels(together(H, all), all.length, 6), all.map((_, i) => i).filter((i) => kind === "pair" || gapOf(rows[i].at, seat, L) > 0.8));
-    out.free = out.none ? [] : out.spots.filter((i) => all[i].every((r) => allowed(pieces, rows[r].wall, rows[r].along)));
+    const step = sim.device ? 0.1 : 0.15, spaced = (lo, hi, least) => { const m = Math.max(least, Math.round((hi - lo) / step)); return Array.from({ length: m + 1 }, (_, i) => lo + (hi - lo) * i / m); };
+    // the places: along the four walls, and along each free-standing piece. A pair stands on one such line.
+    const lines = [0, 1, 2, 3].map((w) => ({ wall: w, a: w % 2, list: spaced(0.15, wallLength(w, L) - 0.15, 4), point: (m) => onWall(w, m, off, L) })).concat((pieces ?? []).filter((p) => p.wall < 0).map((p) => { const l = lineOf(p, L); return { ...l, wall: -1, across: p.at[1 - l.a] * L[1 - l.a], list: spaced(l.lo, Math.max(l.lo + 0.1, l.hi), 2) }; }));
+    const rows = lines.flatMap((l, line) => l.list.map((along) => { const at = l.point(along); return { line, wall: l.wall, along, at, blocked: inOpening(at, openings, L, Math.max(0.7, off + 0.05)), open: l.wall < 0 || allowed(pieces, l.wall, along, L) }; })), H = await sim.response(n, fs, [{ L, gam, src: at3(seat, ear), rec: rows.map((r) => at3(r.at, stand)) }], { openings });
+    const sets = kind === "one" ? rows.map((_, i) => [i]) : rows.flatMap((r, i) => (r.blocked ? [] : rows.slice(i + 1).flatMap((q, j) => (q.line === r.line && !q.blocked && pairFits(r.at, q.at, seat, L) ? [[i, i + 1 + j]] : [])))), all = sets.length ? sets : rows.map((_, i) => [i]);
+    const out = finish({ type: "wall", rows, lines: lines.map(({ wall, a, across }) => ({ wall, a, across })), sets: all, H, none: !sets.length }, levels(together(H, all), all.length, 6), all.map((_, i) => i).filter((i) => (kind === "pair" || gapOf(rows[i].at, seat, L) > 0.8) && all[i].every((r) => !rows[r].blocked)));
+    out.free = out.none ? [] : out.spots.filter((i) => all[i].every((r) => rows[r].open));
     // what the ribbon along the walls shows: the place itself, or the best pair with a speaker there
-    out.ribbon = rows.map(() => Infinity); (out.none ? [] : all).forEach((set, i) => set.forEach((r) => { out.ribbon[r] = Math.min(out.ribbon[r], out.score[i]); })); out.open = rows.map((r) => allowed(pieces, r.wall, r.along)); return out;
+    out.ribbon = rows.map(() => Infinity); (out.none ? [] : all).forEach((set, i) => set.forEach((r) => { if (!rows[r].blocked) out.ribbon[r] = Math.min(out.ribbon[r], out.score[i]); })); return out;
   }
   const step = sim.device ? 0.17 : 0.26, nx = clampTo(Math.round(L[0] / step) + 1, 12, 56), ny = clampTo(Math.round(L[1] / step) + 1, 12, 56), at = []; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) at.push([i / (nx - 1), j / (ny - 1)]);
-  const fromSeat = find === "speaker", still = fromSeat ? [at3(seat, ear)] : speakers.map((p) => at3(p, stand)), rec = at.map((p) => at3(p, fromSeat ? stand : ear)), H = await sim.response(n, fs, still.map((src) => ({ L, gam, src, rec })));
-  const edge = (p) => Math.min(p[0] * L[0], (1 - p[0]) * L[0], p[1] * L[1], (1 - p[1]) * L[1]), hubs = fromSeat ? [seat] : speakers, N = at.length, spots = at.map((_, i) => i).filter((i) => edge(at[i]) > (fromSeat ? 0.12 : 0.4) && hubs.every((q) => gapOf(at[i], q, L) > (fromSeat ? 0.8 : 1.2)));
+  const fromSeat = find === "speaker", still = fromSeat ? [at3(seat, ear)] : speakers.map((p) => at3(p, stand)), rec = at.map((p) => at3(p, fromSeat ? stand : ear)), H = await sim.response(n, fs, still.map((src) => ({ L, gam, src, rec })), { openings });
+  const edge = (p) => Math.min(p[0] * L[0], (1 - p[0]) * L[0], p[1] * L[1], (1 - p[1]) * L[1]), hubs = fromSeat ? [seat] : speakers, N = at.length, spots = at.map((_, i) => i).filter((i) => edge(at[i]) > (fromSeat ? 0.12 : 0.4) && hubs.every((q) => gapOf(at[i], q, L) > (fromSeat ? 0.8 : 1.2)) && !inOpening(at[i], openings, L) && !(fromSeat && pieces?.some((q) => covers(q, at[i], L, 0.15))));
   const facing = speakers?.length === 2 && !fromSeat ? spots.filter((i) => pairFits(speakers[0], speakers[1], at[i], L)) : [];      // a seat for a pair faces it
   const out = finish({ type: "floor", nx, ny }, levels(together(H, at.map((_, i) => still.map((__, s) => s * N + i))), N, 6), spots); out.free = facing.length ? facing : out.spots; return out;
 }
 /** the map's value for a placement: [[x, y]] or, for a pair, [[x, y], [x, y]] */
 export function mapAt(map, places) {
   if (map.type === "wall") {
-    const near = places.map((p) => { const t = toWall(p, map.L); let b = -1; map.rows.forEach((r, i) => { if (r.wall === t.wall && (b < 0 || Math.abs(r.along - t.along) < Math.abs(map.rows[b].along - t.along))) b = i; }); return b; }); return unevenness(levels(together(map.H, [near]), 1, 6), 0, map.curve);
+    const near = places.map((p) => map.rows.reduce((b, r, i) => (gapOf(r.at, p, map.L) < gapOf(map.rows[b].at, p, map.L) ? i : b), 0)); return unevenness(levels(together(map.H, [near]), 1, 6), 0, map.curve);
   }
   const [x, y] = places[0], u = clampTo(x * (map.nx - 1), 0, map.nx - 1.001), v = clampTo(y * (map.ny - 1), 0, map.ny - 1.001), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, s = (p, q) => map.score[q * map.nx + p];
   return (1 - a) * (1 - b) * s(i, j) + a * (1 - b) * s(i + 1, j) + (1 - a) * b * s(i, j + 1) + a * b * s(i + 1, j + 1);
@@ -156,9 +175,9 @@ export function suggest(map, count = 5, { taken = [] } = {}) {
 
 // ---- recordings, simulated ------------------------------------------------------------------------------------------
 /** power at FREQS of every take in every room: takes [{ sources: [[x, y, z], ...], phone: [x, y, z] }], rooms [{ L, gam }] */
-async function hear(sim, n, fs, takes, rooms, onCase) {
+async function hear(sim, n, fs, takes, rooms, { openings, L0, onCase } = {}) {
   const list = (all) => { const m = new Map(); for (const p of all) if (!m.has(p.join())) m.set(p.join(), p); return [...m.values()]; }, S = list(takes.flatMap((t) => t.sources)), Q = list(takes.map((t) => t.phone)), swap = Q.length < S.length, from = swap ? Q : S, to = swap ? S : Q, id = (l, p) => l.findIndex((q) => q.join() === p.join());
-  const put = (p, L) => [p[0] * L[0], p[1] * L[1], under(p[2], L)], H = await sim.response(n, fs, rooms.flatMap(({ L, gam }) => from.map((p) => ({ L, gam, src: put(p, L), rec: to.map((q) => put(q, L)) }))), onCase && ((k) => onCase(k / from.length)));
+  const put = (p, L) => [p[0] * L[0], p[1] * L[1], under(p[2], L)], H = await sim.response(n, fs, rooms.flatMap(({ L, gam }) => from.map((p) => ({ L, gam, src: put(p, L), rec: to.map((q) => put(q, L)) }))), { openings, L0, onCase: onCase && ((k) => onCase(k / from.length)) });
   return together(H, rooms.flatMap((_, r) => takes.map((t) => t.sources.map((s) => (r * from.length + id(from, swap ? t.phone : s)) * to.length + id(to, swap ? s : t.phone)))));
 }
 
@@ -169,7 +188,7 @@ export const TRUST = { tape: { scale: 0.005, axis: [0.015, 0.015, 0.015] }, phot
  * Find the length, width, height and one absorption value per pair of walls that explain the recordings.
  * takes: [{ sources: [[x, y, z], ...], phone: [x, y, z], power: [FREQS], weight?: [BANDS] }]. Levenberg-Marquardt from several room sizes.
  */
-export async function fitRoom(sim, { L0, trust = TRUST.photo, takes, sigma = 5, starts = [-0.15, -0.1, -0.05, 0, 0.05, 0.1, 0.15], rounds = 7, onProgress }) {
+export async function fitRoom(sim, { L0, trust = TRUST.photo, takes, sigma = 5, starts = [-0.15, -0.1, -0.05, 0, 0.05, 0.1, 0.15], rounds = 7, openings, onProgress }) {
   const share = Array.isArray(trust.scale) ? trust.scale : Array(3).fill(trust.scale), wide = Math.max(...share), T = takes.length, n = cells(L0), reach = Math.min(0.3, 3.5 * Math.hypot(wide, Math.max(...trust.axis))), fs = minRate(n, L0.map((v) => v * Math.exp(-reach)));
   const all = new Float32Array(T * F); takes.forEach((t, i) => all.set(t.power, i * F)); const D = levels(all, T, 12), rows = takes.map((_, i) => i);
   const weight = new Float64Array(T * K).fill(1); takes.forEach((t, i) => t.weight && weight.set(t.weight, i * K));
@@ -177,7 +196,7 @@ export async function fitRoom(sim, { L0, trust = TRUST.photo, takes, sigma = 5, 
   const cov = [0, 1, 2].map((i) => [0, 1, 2].map((j) => share[i] * share[j] + (i === j ? trust.axis[i] ** 2 : 0))), chol = upperRoot(inverse(cov));
   let done = 0; const total = starts.length + 3 * rounds * 9;
   const residuals = async (thetas) => {     // each: T * K data terms, then 6 for the prior
-    const M = await hear(sim, n, fs, takes, thetas.map((th) => ({ L: th.slice(0, 3).map(Math.exp), gam: th.slice(3).map(Math.exp) })), sim.device ? null : (k) => onProgress?.(Math.min(0.99, (done + k) / total))); done += thetas.length; onProgress?.(Math.min(0.99, done / total));
+    const M = await hear(sim, n, fs, takes, thetas.map((th) => ({ L: th.slice(0, 3).map(Math.exp), gam: th.slice(3).map(Math.exp) })), { openings, L0, onCase: sim.device ? null : (k) => onProgress?.(Math.min(0.99, (done + k) / total)) }); done += thetas.length; onProgress?.(Math.min(0.99, done / total));
     return thetas.map((th, a) => {
       const E = levels(M.subarray(a * T * F, (a + 1) * T * F), T, 12); for (let i = 0; i < E.length; i++) E[i] -= D[i]; const c = common(E, rows, weight), r = new Float64Array(T * K + 6);
       for (let i = 0; i < T; i++) for (let k = 0; k < K; k++) { const e = (E[i * K + k] - c[k]) / sigma; r[i * K + k] = keep * Math.sqrt(weight[i * K + k]) * Math.sign(e) * Math.sqrt(2 * (Math.sqrt(1 + e * e) - 1)); }
@@ -214,9 +233,9 @@ function upperRoot(A) {          // U with U^T U = A
  * What the recordings say about their places. The speaker's and phone's own response is what recordings and simulation differ by,
  * smoothly and in the same way at every place; the map's curve then puts the scores on the map's scale.
  */
-export async function judge(sim, { L, gam, takes, map }) {
+export async function judge(sim, { L, gam, takes, map, openings }) {
   const T = takes.length, n = cells(L), fs = minRate(n, L), rows = takes.map((_, i) => i);
-  const P = await hear(sim, n, fs, takes, [{ L, gam }]), A = new Float32Array(T * F); takes.forEach((t, i) => A.set(t.power, i * F));
+  const P = await hear(sim, n, fs, takes, [{ L, gam }], { openings }), A = new Float32Array(T * F); takes.forEach((t, i) => A.set(t.power, i * F));
   const weight = new Float64Array(T * K).fill(1); takes.forEach((t, i) => t.weight && weight.set(t.weight, i * K));
   const out = {}; for (const frac of [6, 12]) {
     const M = levels(P, T, frac), D = levels(A, T, frac), E = D.map((v, i) => v - M[i]), own = common(E, rows, weight), base = map ? map.curve : common(M, rows);

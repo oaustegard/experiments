@@ -11,34 +11,35 @@ works out equaliser settings from a recording at your seat.
 
 Yes, in plain and nearly empty rooms, with a tape measure for walls the photo did not show.
 
-"Unevenness" is how much louder or quieter than even a typical bass note is at the listener, in dB; lower is better. The simulation's first
-suggestion is the spot where it predicts the least. The table gives the measured values, averaged over four rooms.
+"Unevenness" is how far bass notes typically stray from equal loudness at the listener, in dB; lower is better. The simulation's first
+suggestion is the spot where it predicts the least. Measured values, averaged over four rooms:
 
 | speaker spots allowed | room sized by | middle-ranked spot | first suggestion | best spot |
 |---|---|---|---|---|
 | 12 to 90 cm from a wall | photo | 3.55 | 2.49 | 1.77 |
 | 12 to 90 cm from a wall | tape measure | 3.55 | 2.35 | 1.77 |
 | 10 to 45 cm from a wall | tape measure | 3.43 | 2.49 | 1.81 |
-| two on one wall, a stereo pair | tape measure | 3.00 | 2.60 | 2.11 |
+| two on one wall, a stereo pair (five maps of eight) | tape measure | 3.00 | 2.60 | 2.11 |
 | anywhere on the floor, a subwoofer | tape measure | 3.57 | 2.53 | 1.70 |
 
-MoGe-2, a model that turns a picture into 3D measurements, read the photo. The page's corner marking was tested for size only.
+MoGe-2, a model that turns a picture into 3D measurements, read the photo. The page's corner marking was tested only for size.
 
 Recording at five suggested spots and keeping the smoothest gave 2.12 dB <!-- @evidence[[results/crawl.json#mean.helped5]] -->
-where the first suggestion gave 2.62. <!-- @evidence[[results/crawl.json#mean.pick]] -->
+where the first suggestion, with simulated photo errors, gave 2.62. <!-- @evidence[[results/crawl.json#mean.pick]] -->
 Equaliser settings from one recording at the listener's seat took the unevenness there from 2.54 to 1.82. <!-- @evidence[[results/filters.json#one at the seat]] -->
 
-Ear height, furniture, open-plan rooms and a real phone's microphone were not tested.
+Ear height, furniture and real phones were not tested; doorways only in simulation.
 
 ## Findings
 
-Every placement score comes from the same eight measured maps: four rooms, two listener positions each. The score of the first suggestion
+Except in finding 13, every placement score comes from the same eight measured maps (unevenness at each spot): four rooms, two listener positions each. The score of the first suggestion
 differs between findings because the tests size the room differently:
 
 - **1 to 3** and **10** add random errors, as large as a photo gives, to the published size. Findings 1 to 3 use one set of 48 cases and finding 10 another.
 - **5** uses the errors MoGe-2 made on real photos.
 - **9** uses the published size, with narrower choices of spot.
 - **12** starts from a rough guess, with each side of the floor off by about 6%.
+- **13** uses no measured room; its scores come from simulated ones.
 
 1. **A photo did about as well as recording at six random spots near the walls** (`results/study.json`, `results/study_roomB.json`).
    The photo's pick averaged 2.53 dB <!-- @evidence[[results/summary.json#all.photo.pick]] -->
@@ -56,7 +57,7 @@ differs between findings because the tests size the room differently:
 4. **One photo gets the proportions better than the size** (`results/photo_planes.json`). Over seven photos the ceiling height was wrong by 9.5% (root mean square), <!-- @evidence[[results/summary.json#photos.height_err_rms_pct]] -->
    ranging from -6.8% (too low) <!-- @evidence[[results/summary.json#photos.height_err_min_pct]] -->
    to +19.1% (too high). <!-- @evidence[[results/summary.json#photos.height_err_max_pct]] -->
-   Five photos also showed one wall from corner to corner. In four of them the ratio of width to height was off by at most -1.0%, <!-- @evidence[[results/summary.json#photos.shape_err_pct.1]] -->
+   Five photos also showed one wall from corner to corner. In four of them the ratio of width to height was off by no more than 1% (the worst was -1.0%), <!-- @evidence[[results/summary.json#photos.shape_err_pct.1]] -->
    so knowing one real length would have corrected both. In the fifth it was off by -9.8%. <!-- @evidence[[results/summary.json#photos.shape_err_pct.4]] -->
 5. **Microphone recordings correct the size but barely change the first suggestion** (`results/real_photos.json`, `results/real_photos_roomB.json`). Averaged over length, width and height,
    the error fell from 8.9% <!-- @evidence[[results/summary.json#real_all.photo.dim_err_pct]] -->
@@ -109,6 +110,23 @@ differs between findings because the tests size the room differently:
    against 2.70, <!-- @evidence[[results/correct.json#mean.start.pick]] -->
    and better in the test of finding 10, 2.41 dB <!-- @evidence[[results/crawl.json#mean.refit_pick]] -->
    against 2.62. <!-- @evidence[[results/crawl.json#mean.pick]] -->
+
+13. **A wide opening must be drawn on the plan; drawing a doorway improves the prediction a little** (`results/openings.json`). No measured room with an opening was found, so a simulated one stands in: 4 × 5.2 × 2.5 m, with
+   a hole in one wall and one of five spaces behind it. The same solver made both sides of the comparison, so a real room would match less well. The page always treats that space as large and open, by simulating 1.5 m of it with far sides that absorb all sound. "Match" is the average correlation between
+   the response it predicts at a place and the simulated real one:
+
+   | opening | space behind | match, opening on the plan | match, opening left out |
+   |---|---|---|---|
+   | doorway, 0.8 × 2 m | hallway, 4.5 × 1.2 m | 0.99 <!-- @evidence[[results/openings.json#doorway, hallway.page.match]] --> | 0.91 <!-- @evidence[[results/openings.json#doorway, hallway.sealed.match]] --> |
+   | 2.4 × 2.4 m | outdoors | 1.00 <!-- @evidence[[results/openings.json#wide, outdoors.page.match]] --> | 0.73 <!-- @evidence[[results/openings.json#wide, outdoors.sealed.match]] --> |
+   | 2.4 × 2.4 m | furnished room, 3 × 5 m | 0.97 <!-- @evidence[[results/openings.json#wide, furnished room 3 x 5 m.page.match]] --> | 0.69 <!-- @evidence[[results/openings.json#wide, furnished room 3 x 5 m.sealed.match]] --> |
+   | 2.4 × 2.4 m | bare room, 3 × 5 m | 0.88 <!-- @evidence[[results/openings.json#wide, room 3 x 5 m.page.match]] --> | 0.64 <!-- @evidence[[results/openings.json#wide, room 3 x 5 m.sealed.match]] --> |
+   | 2.4 × 2.4 m | hallway, 4.5 × 1.2 m | 0.91 <!-- @evidence[[results/openings.json#wide, hallway.page.match]] --> | 0.56 <!-- @evidence[[results/openings.json#wide, hallway.sealed.match]] --> |
+
+   With the opening to the bare room left out, the first suggestion scored 3.60 dB, <!-- @evidence[[results/openings.json#wide, room 3 x 5 m.sealed.pick]] --> against 3.20 with it <!-- @evidence[[results/openings.json#wide, room 3 x 5 m.page.pick]] -->
+   and 2.55 for the best place. <!-- @evidence[[results/openings.json#wide, room 3 x 5 m.page.best]] -->
+   The size correction of finding 12 also works in a room with an opening. The floor, 6% off at the start, ended 0.3% off with the wide opening on the plan <!-- @evidence[[results/openings.json#floor error in %, wide opening to a furnished room.opening on the plan]] -->
+   and 2% off without it. <!-- @evidence[[results/openings.json#floor error in %, wide opening to a furnished room.opening left out]] -->
 
 ![Four floor plans of one room, coloured by how uneven the bass is at the listener for a speaker at each spot: measured, then predicted from a tape measure, from one photo, and from a photo with three microphone positions. The predicted plans show the same bad bands and corners as the measured one.](results/placement_maps.png)
 
@@ -164,10 +182,11 @@ and simulated alike, since both speakers play the same bass.
 the rest (`web/js/photo.js`). With one real length given, the wall's width came out within 0.3% on two photos of the VR Lab and
 9.6% low on one of Room B (`test/photo.mjs`).
 
-The visitor then says what they are placing. Speakers, alone or as a pair, are tried along the walls, or on and beside the furniture marked on the plan. A
-subwoofer is tried anywhere on the floor. One simulation with the source at the listener's seat covers every position.
+The visitor then says what they are placing. Speakers, alone or as a pair, are tried along the walls, or on and beside the furniture marked on the plan, which can stand against a wall or out in the room. A
+subwoofer is tried anywhere on the floor except inside furniture. Doorways and wide openings can be added to the walls. The simulation gets a hole there with 1.5 m of air
+behind it, whose far sides absorb the sound, and nothing is suggested in front of one (`web/js/openings.js`). Furniture only marks where speakers can go; its effect on the sound is not simulated. One simulation with the source at the listener's seat covers every position.
 
-To check the suggestions, one speaker or a subwoofer goes on the seat and the phone records at each suggested place. A pair needs the phone on the seat and the speakers
+To check the suggestions, one speaker or a subwoofer goes on the seat and the phone records at each suggested place, which gives the same response as the other way round. A pair needs the phone on the seat and the speakers
 moved, because both play at once. A second phone or a computer plays the test sound, a hum that rises from 24 to 400 Hz in 4.5 seconds and repeats every 6.
 Placement uses 30 to 150 Hz of it and the equaliser cuts use up to 300. The page finds the hum in the recording, removes it and is left with the room's response (`web/js/sound.js`).
 Three or more recordings can correct the room's size, and one at the seat gives the cuts.
@@ -179,7 +198,7 @@ headless Chromium and needs Playwright. The file is a copy from [webgpu-kit](htt
 runs the same scheme on the CPU where a browser has no WebGPU.
 
 **To rerun**, in `study/` (the fetched data stays out of git; after the downloads, the study's own runs take about 25 minutes on four cores).
-It needs a C compiler, `pdfimages` from Poppler, and Python 3 with numpy, scipy, Pillow, onnxruntime and matplotlib. `h_100` is the microphone
+It needs a C compiler, Node, Playwright for the page tests, `pdfimages` from Poppler, and Python 3 with numpy, scipy, Pillow, onnxruntime and matplotlib. `h_100` is the microphone
 height in cm, `$s` the speaker position, `6` the number of random photo errors, and the `3` after an output file the number of processes. `DIR` is any empty folder for the
 measured rooms that the page's tests read:
 
@@ -197,7 +216,8 @@ python3 oracle.py ListeningRoom,VRLab,RoomB,ProductRoom ../results/oracle.json; 
 python3 walls.py ../results/walls.json 3; python3 crawl.py 6 ../results/crawl.json 3; python3 calibrate.py ../results/calibrate.json    # findings 9 and 10, and predicted against measured unevenness
 python3 export.py DIR
 cd ../test; n() { node --experimental-default-type=module "$@"; }
-n filters.mjs DIR ../results/filters.json; n sound.mjs DIR ../results/sound.json; n parity.mjs DIR; n photo.mjs    # cuts, recordings, page against study, photo sizes
+for p in behind wrong grid correct; do n openings.mjs $p DIR/$p.json; done; n openings.mjs merge ../results/openings.json DIR/{behind,wrong,grid,correct}.json    # finding 13
+n filters.mjs DIR ../results/filters.json; n sound.mjs DIR ../results/sound.json; n parity.mjs DIR; n photo.mjs    # finding 11, recordings, page against study, photo sizes
 for k in 0 1 2; do n correct.mjs DIR DIR/part$k.json $k; done; n correct.mjs merge ../results/correct.json DIR/part{0,1,2}.json
 for p in record pair again touch cpu; do NODE_PATH=$(npm root -g) n page.mjs DIR $p; done                          # the whole page in headless Chromium, needs Playwright
 ```
@@ -256,3 +276,11 @@ loop that starts at a random moment. The recovered response is off by 0.16 to 0.
 recording cut short are refused (`results/sound.json`). In `test/page.mjs` the whole page runs on one measured room with sizes that start 3% off. Its recorded numbers came within 0.26 dB of
 the measured ones for one speaker at five places, and within 0.64 dB for three pairs.
 
+### Round 3 (2026-12-29): openings, and furniture out in the room
+
+Oskar asked why furniture could only stand along a wall, and for doorways and larger openings. Furniture had been tied to the walls because the page used it only to say where
+speakers against a wall could go. It can now stand anywhere, and speakers are tried on and beside it there too.
+
+For openings, treating the hole itself as a surface that absorbs everything was tried first. It was nearly right for a doorway and worse for wide openings, so some of the air behind is simulated.
+Neither a measured room with its door open and closed nor a coupled pair of rooms with every dimension published turned up in a search. The closest is a set by McKenzie and
+others (Aalto University) with a meeting room open to a hallway, recorded along one line, but the ceiling heights are missing.

@@ -18,7 +18,7 @@ sim.then((s) => { if (s.kind === "cpu") say("log", { m: "engine", kind: "cpu" })
 
 const jobs = {
   map: (s, a) => placementMap(s, a),
-  async fit(s, a) { const r = await fitRoom(s, { ...a, onProgress: (p) => say("progress", p), ...(s.kind === "cpu" ? { starts: [-0.1, 0, 0.1], rounds: 4 } : {}) }), map = await placementMap(s, { ...a.map, L: r.L, gam: r.gam }); return { ...r, map, places: await judge(s, { L: r.L, gam: r.gam, takes: a.takes, map }) }; },
+  async fit(s, a) { const r = await fitRoom(s, { ...a, onProgress: (p) => say("progress", p), ...(s.kind === "cpu" ? { starts: [-0.1, 0, 0.1], rounds: 4 } : {}) }), map = await placementMap(s, { ...a.map, L: r.L, gam: r.gam }); return { ...r, map, places: await judge(s, { L: r.L, gam: r.gam, takes: a.takes, map, openings: a.openings }) }; },
   judge: (s, a) => judge(s, a),
   analyse: (s, a) => analyse(a.samples, a.rate),
 };
