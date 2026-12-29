@@ -349,7 +349,7 @@ def index_html(rows, have_2027=True):
 <main id="main">
   <div class="in sec-end">
     <header class="page-head">
-      <p class="kicker"><b lang="nb">Distrikt</b> &middot; District</p>
+      <p class="kicker"><b lang="nb">Rute</b> &middot; Grid square</p>
       <h1>Experiments</h1>
       <p class="lede">Every interactive page from the experiments repos, newest first: {n} of them</p>
     </header>
