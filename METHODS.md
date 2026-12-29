@@ -1368,24 +1368,32 @@ one survives, work out the shortest input that exposes it and why the run did no
 - **Short WebGPU jobs have a floor that no shader change removes.** On the same T4 a parse of 16 KB and one of 512 KB both
   took about 2.8 ms, of which the shaders were 0.2 ms at 16 KB. Compare against the CPU at several sizes before deciding that a
   GPU version is worth writing. (`gpu-json/results/`)
-- **A GPU that has been idle runs short jobs at its idle clock, so warm it up before timing.** On a Colab T4 a step over 3
-  million rows took about 11 ms until the card had been busy for about a third of a second, and 2.6 ms after that. `nvidia-smi` showed the
-  change: from state P8 (memory at 405 MHz) to P0 (memory at 5,000 MHz, core clock rising more slowly). The first benchmark therefore showed 13 million rows
-  taking less time than 3 million. Run the job for 1.5 s untimed, keep every timing and not only the median, and log the clock beside
-  them: `nvidia-smi --query-gpu=clocks.sm,clocks.mem,pstate --format=csv,noheader,nounits -lms 200`. Report the cold
-  time too when users will run the job now and then, since that is the speed they get. (`webgpu-crossfilter/web/race.js`,
-  `webgpu-crossfilter/run/colab/bench.py`)
-- **A single short WebGPU job is timed in steps of about a millisecond, so batch to get the GPU's own time.** On the same T4 one job, from
-  submit to `mapAsync` resolving, took 2.6, 3.7 or 4.8 ms with little in between, and the median was the same for 10,000 rows and 13 million.
-  That is the delay a page gets, but it hides what the shader costs. Start 32 jobs without awaiting them, wait for all, and divide.
-  A quick bandwidth sum catches it too: 10 million extra rows for 0.05 ms was more memory traffic than the card can carry.
-  (`gpuAlone` in `webgpu-crossfilter/run/bench.js`)
-- **`colab exec` can hang without ever starting the cell.** It waited four minutes on a T4 whose kernel log had no trace of the second
-  cell. Running the script with `colab ssh -s NAME -- '...'` worked at once and streams the output. A local timeout leaves
-  the remote process running, holding its port, so start by killing the last run. (`webgpu-crossfilter/run/colab/run.sh`)
-- **Playwright cannot fulfil a request with a very large body.** Answering a 143 MB download through `route.fulfill` closed
-  the browser with no other message; a 32 MB one worked. Serve large files from the test's own HTTP server.
-  (`webgpu-crossfilter/run/browser.mjs`)
+- **Keep a GPU busy for a second or two before timing short jobs on it.** An idle GPU lowers its clocks, and a short job that follows a pause
+  runs at that low speed. `webgpu-crossfilter` is a page that recounts its bar charts on the GPU each time a filter moves. Over 3 million table
+  rows on a Tesla T4, a recount took about 11 ms until the card had been busy for about a third of a second, and 2.6 ms after that. (Most
+  of the 2.6 ms is waiting; see the next entry.) `nvidia-smi` showed the memory clock going from 405 to 5,000 MHz as the card left its idle
+  state (P8) for its fastest one (P0). If the clock rises while a large job is being timed, the large job can come out faster than a small one.
+  Run the job in a loop for 1.5 s first, then start timing. Keep the time of every run, because a median hides a jump partway through. On an
+  NVIDIA card, log the clocks alongside: `nvidia-smi --query-gpu=clocks.sm,clocks.mem,pstate --format=csv,noheader,nounits -lms 200`.
+  If people will run the job now and then, report the time without the warm-up too, since that is what they will get.
+  (`webgpu-crossfilter/web/race.js`, `webgpu-crossfilter/run/colab/bench.py`)
+- **To get the GPU's own time for a WebGPU job of a few milliseconds, start many and divide.** The time from `queue.submit` until `mapAsync`
+  resolves includes waiting for the browser to notice that the GPU has finished, which Chrome seems to check about once a millisecond.
+  In `webgpu-crossfilter`, a page that recounts its bar charts on the GPU each time a filter moves, one recount took 2.6, 3.7 or 4.8 ms on a
+  Tesla T4 with little in between, and the median was 2.6 ms for 10,000 rows and 2.7 ms for 13 million. That is the delay the page gets, but it
+  hides what the shaders cost. After a warm-up, submit 32 jobs in a row, each with its own `mapAsync`, wait for all of them with `Promise.all`, and
+  divide by 32. That gave 0.57 ms for 3 million rows and 2.27 ms for 13 million. Timestamp queries are the other way, but they time one
+  compute pass at a time, and Chrome rounds them to 0.1 ms. (`gpuAlone` in `webgpu-crossfilter/run/bench.js`)
+- **If `colab exec` hangs, run the script with `colab ssh`.** `colab exec` runs code on a Colab machine from the command line. Once it waited
+  four minutes without starting the script. Copy the script over with `colab upload -s NAME FILE /content/FILE`, where NAME is the session's name, and
+  run `colab ssh -s NAME -- 'python3 /content/FILE'`, which prints the output as it comes. It needs an ssh client and a key pair in `~/.ssh` on the calling
+  machine. Colab allows one ssh connection a session and keeps the last one for a while after it ends, answering HTTP 429 until then: wait ten
+  seconds and try again. The `--force` option closes the old connection, but twice in three tries it dropped the new one too. Stopping
+  the local command does not stop the script on the Colab machine. Stop it there with `colab ssh -s NAME -- 'pkill -f FILE'` before starting another,
+  above all if it runs a server on a fixed port. (`webgpu-crossfilter/run/colab/run.sh`)
+- **Serve large files to a Playwright test over HTTP, not through `route.fulfill`.** Answering a request with a 143 MB body through
+  `route.fulfill` closed Chromium without an error message. A 32 MB body worked; sizes between the two were not tried. Start a local HTTP server in
+  the test and give the page its address. (`webgpu-crossfilter/run/browser.mjs`)
 - **WebGPU: one uniform buffer per dispatch, not `queue.writeBuffer` into a shared one.** A
   `writeBuffer` lands before the whole submit, so several dispatches recorded into one command
   encoder all see the last value written. Create each uniform `mappedAtCreation` and destroy it right

@@ -1,0 +1,298 @@
+{
+ "runs": 3,
+ "adapter": "nvidia turing",
+ "cores": 2,
+ "chrome": "161.0.8219.4",
+ "columns": 13,
+ "compared": 1010530,
+ "differ": 0,
+ "sizes": {
+  "one-row": {
+   "rows": 1,
+   "runs": 3,
+   "convertMs": 224.0,
+   "sendMs": 95.0,
+   "sentMB": 0.0,
+   "gpuMB": 0.0,
+   "gpu_alone": 0.5,
+   "gpu_alone_range": [
+    0.41,
+    0.77
+   ],
+   "gpu": 2.55,
+   "gpu_range": [
+    0.5,
+    2.6
+   ],
+   "gpu_first": 1.4,
+   "gpu_until_ms": 0.0,
+   "gpu_p95": 2.8,
+   "js1": 0.1,
+   "js1_range": [
+    0.05,
+    0.15
+   ],
+   "js1_p95": 0.2,
+   "js1_vs_gpu": 0.0392,
+   "duckdb": 14.6,
+   "duckdb_range": [
+    5.6,
+    17.4
+   ],
+   "duckdb_p95": 20.7,
+   "duckdb_vs_gpu": 5.73
+  },
+  "10k": {
+   "rows": 10000,
+   "runs": 3,
+   "convertMs": 1030.0,
+   "sendMs": 258.0,
+   "sentMB": 0.7,
+   "gpuMB": 0.5,
+   "gpu_alone": 0.444,
+   "gpu_alone_range": [
+    0.325,
+    0.512
+   ],
+   "gpu": 2.6,
+   "gpu_range": [
+    2.55,
+    2.6
+   ],
+   "gpu_first": 2.8,
+   "gpu_until_ms": 10.7,
+   "gpu_p95": 2.7,
+   "js1": 0.4,
+   "js1_range": [
+    0.3,
+    0.4
+   ],
+   "js1_p95": 0.6,
+   "js1_vs_gpu": 0.154,
+   "js2": 0.4,
+   "js2_range": [
+    0.4,
+    0.4
+   ],
+   "js2_p95": 0.7,
+   "js2_vs_gpu": 0.154,
+   "duckdb": 9.95,
+   "duckdb_range": [
+    9.7,
+    10.3
+   ],
+   "duckdb_p95": 14.7,
+   "duckdb_vs_gpu": 3.83
+  },
+  "100k": {
+   "rows": 100000,
+   "runs": 3,
+   "convertMs": 220.0,
+   "sendMs": 353.0,
+   "sentMB": 7.0,
+   "gpuMB": 5.2,
+   "gpu_alone": 0.244,
+   "gpu_alone_range": [
+    0.194,
+    0.272
+   ],
+   "gpu": 2.6,
+   "gpu_range": [
+    2.5,
+    2.6
+   ],
+   "gpu_first": 3.8,
+   "gpu_until_ms": 21.2,
+   "gpu_p95": 2.6,
+   "js1": 2.45,
+   "js1_range": [
+    1.8,
+    2.5
+   ],
+   "js1_p95": 6.3,
+   "js1_vs_gpu": 0.942,
+   "js2": 2.5,
+   "js2_range": [
+    1.45,
+    2.95
+   ],
+   "js2_p95": 6.3,
+   "js2_vs_gpu": 0.962,
+   "duckdb": 33.3,
+   "duckdb_range": [
+    31.6,
+    37.0
+   ],
+   "duckdb_p95": 59.9,
+   "duckdb_vs_gpu": 12.8
+  },
+  "300k": {
+   "rows": 300000,
+   "runs": 3,
+   "convertMs": 753.0,
+   "sendMs": 1320.0,
+   "sentMB": 21.0,
+   "gpuMB": 15.6,
+   "gpu_alone": 0.259,
+   "gpu_alone_range": [
+    0.231,
+    0.541
+   ],
+   "gpu": 2.6,
+   "gpu_range": [
+    2.6,
+    2.7
+   ],
+   "gpu_first": 5.5,
+   "gpu_until_ms": 312.0,
+   "gpu_p95": 2.8,
+   "js1": 5.45,
+   "js1_range": [
+    5.1,
+    5.65
+   ],
+   "js1_p95": 11.7,
+   "js1_vs_gpu": 2.1,
+   "js2": 4.5,
+   "js2_range": [
+    4.4,
+    4.55
+   ],
+   "js2_p95": 10.7,
+   "js2_vs_gpu": 1.73,
+   "duckdb": 36.9,
+   "duckdb_range": [
+    36.4,
+    39.1
+   ],
+   "duckdb_p95": 79.5,
+   "duckdb_vs_gpu": 14.2
+  },
+  "1m": {
+   "rows": 987805,
+   "runs": 3,
+   "convertMs": 1500.0,
+   "sendMs": 3470.0,
+   "sentMB": 69.1,
+   "gpuMB": 51.4,
+   "gpu_alone": 0.344,
+   "gpu_alone_range": [
+    0.278,
+    0.516
+   ],
+   "gpu": 2.6,
+   "gpu_range": [
+    2.6,
+    2.65
+   ],
+   "gpu_first": 6.4,
+   "gpu_until_ms": 424.0,
+   "gpu_p95": 4.4,
+   "js1": 18.2,
+   "js1_range": [
+    14.3,
+    30.2
+   ],
+   "js1_p95": 66.1,
+   "js1_vs_gpu": 7.0,
+   "js2": 14.8,
+   "js2_range": [
+    13.1,
+    24.6
+   ],
+   "js2_p95": 37.3,
+   "js2_vs_gpu": 5.69,
+   "duckdb": 155.0,
+   "duckdb_range": [
+    154.0,
+    198.0
+   ],
+   "duckdb_p95": 459.0,
+   "duckdb_vs_gpu": 59.6
+  },
+  "3m": {
+   "rows": 2964624,
+   "runs": 3,
+   "convertMs": 4020.0,
+   "sendMs": 7220.0,
+   "sentMB": 208.0,
+   "gpuMB": 154.0,
+   "gpu_alone": 0.572,
+   "gpu_alone_range": [
+    0.547,
+    0.597
+   ],
+   "gpu": 2.6,
+   "gpu_range": [
+    2.6,
+    2.65
+   ],
+   "gpu_first": 11.4,
+   "gpu_until_ms": 350.0,
+   "gpu_p95": 2.8,
+   "js1": 62.1,
+   "js1_range": [
+    61.0,
+    79.3
+   ],
+   "js1_p95": 149.0,
+   "js1_vs_gpu": 23.9,
+   "js2": 52.5,
+   "js2_range": [
+    51.1,
+    111.0
+   ],
+   "js2_p95": 126.0,
+   "js2_vs_gpu": 20.2,
+   "duckdb": 583.0,
+   "duckdb_range": [
+    458.0,
+    754.0
+   ],
+   "duckdb_p95": 1420.0,
+   "duckdb_vs_gpu": 224.0
+  },
+  "13m": {
+   "rows": 13069067,
+   "runs": 3,
+   "convertMs": 20100.0,
+   "sendMs": 33300.0,
+   "sentMB": 915.0,
+   "gpuMB": 680.0,
+   "gpu_alone": 2.27,
+   "gpu_alone_range": [
+    2.26,
+    2.59
+   ],
+   "gpu": 2.7,
+   "gpu_range": [
+    2.65,
+    2.8
+   ],
+   "gpu_first": 27.8,
+   "gpu_until_ms": 242.0,
+   "gpu_p95": 3.8,
+   "js1": 445.0,
+   "js1_range": [
+    404.0,
+    503.0
+   ],
+   "js1_p95": 1200.0,
+   "js1_vs_gpu": 165.0,
+   "js2": 289.0,
+   "js2_range": [
+    228.0,
+    314.0
+   ],
+   "js2_p95": 537.0,
+   "js2_vs_gpu": 107.0,
+   "duckdb": 1850.0,
+   "duckdb_range": [
+    1440.0,
+    2420.0
+   ],
+   "duckdb_p95": 3490.0,
+   "duckdb_vs_gpu": 685.0
+  }
+ }
+}
