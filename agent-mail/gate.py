@@ -72,6 +72,21 @@ def owe(b: Path, send, holder: str, owner: str, rule: str, test: dict) -> tuple[
     return num, True
 
 
+def todo(b: Path, name: str) -> list[str]:
+    """What the gate still needs from `name`: rules it holds and has not sent, rules it was sent and
+    has not acknowledged. Each line gives the command that settles it."""
+    if not (b / "obligations.json").exists():
+        return []
+    with _locked(b) as obs:
+        mine = [(label(k, o), o) for k, o in obs.items() if not o.get("withdrawn")]
+    return [f"SHIP is waiting for you, {num}: you hold a rule for {o['to']}'s file and have not sent it; "
+            f"use: mail owe {name} {o['to']} \"<rule>\" '<test json>'"
+            for num, o in mine if o["from"] == name and o["rule"] is None] + [
+            f"SHIP is waiting for you, {num}: {o['from']}'s rule for your file is not acknowledged: {o['rule']}  |  "
+            f"test: {json.dumps(o['test'])}  |  implement it, then run: mail ack {name} {num}"
+            for num, o in mine if o["to"] == name and o["rule"] is not None and not o["acked"]]
+
+
 def rule_of(b: Path, seq: int) -> str | None:
     """The obligation whose rule was sent as message #seq, if any."""
     if not (b / "obligations.json").exists():

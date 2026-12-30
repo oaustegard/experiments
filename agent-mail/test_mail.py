@@ -187,3 +187,43 @@ def test_hook_that_failed_to_print_shows_mail_and_cards_again(mail, tmp_path):
     said = hook(subprocess.PIPE).stdout
     assert "hello" in said and "peer joined alice" in said
     assert hook(subprocess.PIPE).stdout == ""
+
+
+def test_recv_reminds_an_agent_of_what_ship_waits_for(mail):
+    mail("seed", "alice", "bob")
+    assert mail("recv", "bob") == "(no mail)"  # nothing for bob to do until alice sends the rule
+    said = mail("recv", "alice")
+    assert "o1: you hold a rule for bob's file" in said and "mail owe alice bob" in said
+    mail("owe", "alice", "bob", *RULE)
+    assert mail("recv", "alice") == "(no mail)"
+    assert mail("recv", "bob").startswith("[#1 alice>bob] RULE o1")  # the mail itself, with no reminder
+    said = mail("recv", "bob")
+    assert "gift skus are free" in said and "mail ack bob o1" in said
+    mail("ack", "bob", "o1")
+    assert mail("recv", "bob") == "(no mail)"
+
+
+def test_reminder_names_the_current_wording_and_drops_withdrawn_rules(mail):
+    mail("seed", "alice", "bob")
+    mail("owe", "alice", "bob", *RULE)
+    mail("owe", "alice", "bob", "a mistake", RULE[1])
+    mail("recv", "bob")
+    mail("withdraw", "alice", 1)
+    mail("withdraw", "alice", 2)
+    mail("recv", "bob")
+    assert mail("recv", "bob") == "(no mail)"
+    mail("owe", "alice", "bob", "gift skus cost 1.00", RULE[1])
+    mail("recv", "bob")
+    said = mail("recv", "bob")
+    assert "o1.2" in said and "gift skus cost 1.00" in said and "mistake" not in said
+
+
+def test_a_long_wait_is_cut_short_only_for_an_agent_ship_waits_for(mail):
+    import time
+    mail("seed", "alice", "bob")
+    t = time.time()
+    assert "SHIP is waiting for you" in mail("recv", "alice", "--wait", "60")
+    assert time.time() - t < 20
+    t = time.time()
+    assert mail("recv", "bob", "--wait", "12") == "(no mail)"
+    assert time.time() - t >= 12

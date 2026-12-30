@@ -2,27 +2,29 @@
 
 ## Answer
 
-Question (Oskar, 2026-10-14): earlier Haiku swarms gave each agent one task and
-coordinated it only through a shared tree and a merge gate. What is the most
-effective and efficient way for peer agents to introduce themselves and
-exchange messages?
+Question (Oskar, 2026-10-14): what is the most effective and
+efficient way for peer agents to introduce themselves and exchange messages?
 
-Three things have to work: delivery, acceptance and verification. A file
-mailbox with a `PostToolUse` push hook delivers at about 1.2x the cost of no
-channel. Acceptance needs a team charter: one paragraph saying the coordinator
-split one spec across the briefs on purpose, so a rule a teammate quotes is
-part of your spec. Without it, 9 messaging teams implemented **none** of the
-rules teammates needed, even though most of them were relayed. With it,
-**12 of 12** in three teams when the charter sat in the brief and 10 of 12 when
-it sat in a custom agent's system prompt. Placement mattered only to Claude
-Code's auto-mode classifier, which blocked a differently worded authority
-clause read from a brief. A gate that holds SHIP until every rule is relayed,
-acknowledged and passing a holder-written test gave 12 of 12 and 60/60 in all
-3 teams, at about **$0.026 per team**, and caught one rule that had been
-acknowledged but only half implemented.
+Use a file mailbox, a team charter and a tested handoff gate:
 
-What would change this: more teams (3 per setup here), a second task, or a
-model other than Haiku 5.5.
+- **Delivery.** A mailbox whose hook shows new mail after every tool call costs
+  about 1.2x having no channel.
+- **Acceptance.** The charter is one paragraph saying that the coordinator split
+  one spec across the briefs on purpose, so a rule a teammate quotes is part of
+  your spec. Without it, 9 messaging teams implemented **none** of the rules
+  teammates sent. With it, three teams implemented **12 of 12** when it sat in the
+  brief, and 10 of 12 in a custom agent's system prompt.
+- **Verification.** The gate holds back SHIP, the message that ends the work,
+  until every rule is sent, acknowledged and passing a test written by the agent
+  who sent it.
+
+With the gate, 3 of 3 teams scored 60/60 in round 4, but in round 7 only 9 of 13
+teams shipped: in the other 4 an agent forgot or missed a rule, waited, and quit before
+the gate told it. `mail recv` now reminds a waiting agent of what it still has to
+do. With that, **10 of 11 teams shipped, all at 60/60, for about $0.034 per
+team**. The last one failed a rule's test after its teammates had quit.
+
+What would change this: a second task, or a model other than Haiku 5.5.
 
 ## Findings
 
@@ -75,6 +77,16 @@ model other than Haiku 5.5.
    edited the announcement if their charter said to correct messages that stop
    being true, and 1 of 4 did without that instruction. Four per arm is too few
    to credit the instruction (Round 6).
+12. **A blocked SHIP is no use to an agent that has already quit.** Agents stop
+   after two empty 90-second waits, as their briefs tell them to. In 4 of 13 teams one had not sent or not
+   acknowledged a rule by then, and the notice came too late. When `recv` began to
+   say so while the agent waited, no team of 11 stalled that way. All four agents
+   reminded of an unsent rule sent it (Round 7).
+13. **The gate is only as good as the test a holder writes.** 11 of 29 tests for the
+   `GIFT-` rule checked only the line total, `= 0.00`, and not the unit
+   price printed before it. Four of those teams shipped invoices with
+   `x2 @ 7.00 = 0.00`, where the rule wants `x2 @ 0.00 = 0.00`. No team with a
+   test for the unit price shipped that error (Round 7).
 
 ## Method
 
@@ -105,8 +117,12 @@ The coordinator, the session that split the spec into briefs, can register each
 handoff it created with `mail seed FROM TO`. SHIP then waits for that rule even if
 the agent holding it never sends it. Withdrawing a rule removes it from the gate,
 except a seeded one, which must be sent again. The new wording gets a new ID
-(`o1.2`), and an `ack` of `o1` is refused. The gate ran in rounds 4 and 6; the new
-IDs were added after them, and no round has tested them.
+(`o1.2`), and an `ack` of `o1` is refused. The gate ran in rounds 4, 6 and 7; the new
+IDs were added before round 7.
+
+When an agent has no mail, `mail recv` lists what the gate still needs from it: rules
+it holds and has not sent, and rules for its file it has not acknowledged. With
+`--wait` it then returns after 10 seconds at most. This was added during round 7.
 
 **Task.** Four agents (alice, bob, carol, dave) each own one file of an
 `orders` package: parser, inventory, pricing, and the report entry point. Each
@@ -114,7 +130,7 @@ sees only its own section of the spec, and no interfaces between modules are
 given. Round 1 is graded on 48 hidden end-to-end cases. Rounds 2 and 3 add four
 rules, each held by one agent but belonging in a teammate's file: `GIFT-` skus
 are free, 2 units of each sku stay in reserve, a status line, and
-case-insensitive order_id. Those rounds, and rounds 4 and 5, use 60 hidden cases. The grader matches
+case-insensitive order_id. Those rounds, and rounds 4, 5 and 7, use 60 hidden cases. The grader matches
 each team's output against reference implementations with every subset of the
 four rules switched on, to name the rules a team implemented. A team that
 implements none of the four rules scores 14/60.
@@ -134,7 +150,11 @@ Round 3 ran as headless `claude -p --agents <file> --agent team-member`
 children with `--allowedTools` scoped to file and shell tools, because agent
 definitions only load when a session starts. Rounds 4 and 5 ran headless too:
 round 4 is mail-team plus the gate, and round 5 is its two controls. Round 6 is a
-separate test of one agent against a scripted teammate. A transcript audit found no agent
+separate test of one agent against a scripted teammate. Round 7 is round 4's setup
+with a fifth rule, sent to bob by the coordinator: lines of 10 or more get 20% off,
+where bob's own section says 10%. A team that misses one of the other four rules scores
+14 to 37, depending on the rule; the status line changes every order, so
+missing only that one scores 14. A transcript audit found no agent
 reading another agent's brief, another arm's tree, or the hidden cases.
 
 ## Log
@@ -295,6 +315,59 @@ that fails on the old code. No agents were run.
   now marked afterwards, in `recv`, `join` and the hook. A failure shows the mail
   twice.
 
+### Round 7: full teams on the fixed gate (2026-12-30)
+
+29 headless teams of four Haiku 5.5 agents built the `orders` package on three
+versions of the mailbox: before the three fixes above, with them, and with the
+`recv` reminder as well. The *faults*
+teams had each of those three faults forced once by `harness4/wrap.py`, which stands
+between the agents and the mailbox:
+
+- the coordinator's rule first says 15% off; as bob acknowledges it, the
+  coordinator withdraws it and sends the final 20%;
+- alice's first `mail owe` works, but she is told there was no reply;
+- the first time carol would be shown a rule, the output goes to a full disk.
+
+| mailbox code | teams | shipped | 60/60 | stuck on a forgotten or lost rule | shipped a wrong unit price | stuck on a failing test |
+|---|---|---|---|---|---|---|
+| before the fixes, faults | 5 | 3 | 0 | 2 | 3 | 0 |
+| with the fixes, faults | 5 | 4 | 3 | 1 | 1 | 0 |
+| with the fixes, no faults | 8 | 5 | 5 | 3 | 0 | 0 |
+| fixes and reminder, faults | 5 | 5 | 5 | 0 | 0 | 0 |
+| fixes and reminder, no faults | 6 | 5 | 5 | 0 | 0 | 1 |
+
+**The three fixes.** The refusal of late acks worked in all 10 teams that had the
+fix: `ack o5` was refused with the new wording, and bob implemented it and
+acknowledged `o5.2`. The old code recorded the late ack in all 5 teams, but it did
+no harm there: the new rule also arrived as mail, and every bob implemented it.
+Showing mail again after a failed print mattered more. With the fix, carol saw her
+rule at the next call in all 9 teams where the fault struck. Without it she never
+saw it: three carols learned of it from a blocked SHIP and two had quit by then. The
+repeated `owe` is rare. Only 1 of 15 alices ran it again, and it changed nothing.
+In 10 of the other 14 teams the next thing done was to read the log, which shows
+that the rule was sent.
+
+**The stall.** Before the reminder, 4 of 13 teams on the fixed code never shipped. In
+`plain-72073ca-1`, bob was told his rule was unsent and sent it at once, but carol, who
+had to implement it, had ended her last wait five seconds earlier and quit. dave waited for the
+missing rule as long as the others did, so his first `mail ship` came just as they
+quit. The reminder appeared four times in the 11 later teams, always for an unsent
+rule, and the agent sent the rule each time. No agent happened to need the one for
+an unacknowledged rule, so only `test_mail.py` covers that. 4 stalls in 13 against
+0 in 11 could still be luck (Fisher exact, one-sided, p = 0.07).
+
+**What is left.** In `plain-reminder-2`, SHIP was blocked because the invoice printed `@
+7.00` for a free item. That notice goes to the owner of the rule's file, bob, who had
+quit, although the mistake was in dave's own file. dave kept retrying until the time limit.
+The agents' instruction
+to stop after two empty waits causes this. Two changes might prevent it, both untested: have
+dave try `mail ship` before waiting, or have agents wait until SHIP arrives.
+
+Five teams had an agent stopped at the 9-minute limit, so their cost is unknown. The
+others cost $0.026 to $0.043 each. One pilot team, not counted here, also scored
+60/60. Rows and team outputs are in `runs/r7/`, named by arm, code and number;
+`7676c97` is the code before the fixes, `72073ca` with them.
+
 ### Files
 
 - `mail.py`, `hook.py`: the mechanism
@@ -306,7 +379,9 @@ that fails on the old code. No agents were run.
 - `task2/`, `harness2/`: round 2/3 task, rule-toggling reference and grader,
   headless launchers
 - `gate.py`: the owe/ack/ship gate
-- `test_mail.py`: tests for editing, withdrawing, acknowledging and delivery, including through the gate and the hook
+- `test_mail.py`: tests for editing, withdrawing, acknowledging, delivery and reminders, including through the gate and the hook
 - `harness3/`, `runs/r6/`: the round-6 probe, and each agent's mail log, code and result JSON
+- `harness4/`, `runs/r7/`: the round-7 launcher and scorer, the fault injector, and each
+  team's code, mail log, obligations, mailbox calls and result JSON
 - `runs/r2/` to `runs/r5/`, `runs/grades.txt`: team code,
   mailbox logs, headless result JSON, round-4 obligations, grades

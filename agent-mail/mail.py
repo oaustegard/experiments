@@ -13,7 +13,9 @@ Commands (board dir from $AGENT_MAIL_DIR, else ~/.claude/agent-mail/ACTIVE):
 
     mail.py join NAME "CARD"          register; prints the roster and any unread mail
     mail.py send FROM TO "TEXT"       TO is a name, a comma list, or "all"
-    mail.py recv NAME [--wait SECS]   print unread mail; --wait blocks until some arrives
+    mail.py recv NAME [--wait SECS]   print unread mail; --wait blocks until some arrives. With no
+                                       mail, it prints what the gate still needs from NAME, and
+                                       then waits 10 s at most
     mail.py edit NAME SEQ "TEXT"      replace the text of message #SEQ, which NAME sent
     mail.py withdraw NAME SEQ         take back message #SEQ, which NAME sent
     mail.py roster                    print every card
@@ -47,6 +49,7 @@ import sys
 import time
 from pathlib import Path
 
+TODO_WAIT_S = 10  # how long `recv --wait` blocks for an agent the gate is waiting for
 ACTIVE = Path.home() / ".claude" / "agent-mail" / "ACTIVE"
 
 
@@ -201,14 +204,17 @@ def main(argv: list[str]) -> int:
         print(f"sent #{m['seq']}")
         return 0
     if cmd == "recv" and args:
+        import gate
+
         wait = float(args[2]) if len(args) == 3 and args[1] == "--wait" else 0.0
-        deadline = time.time() + wait
+        start = time.time()
         while True:
             msgs, upto = unread(b, args[0])
-            if msgs or time.time() >= deadline:
+            todo = [] if msgs else gate.todo(b, args[0])
+            if msgs or time.time() >= start + (min(wait, TODO_WAIT_S) if todo else wait):
                 break
             time.sleep(1)
-        print("\n".join(fmt(m) for m in msgs) if msgs else "(no mail)", flush=True)
+        print("\n".join([fmt(m) for m in msgs] or todo) or "(no mail)", flush=True)
         mark_read(b, args[0], upto)
         return 0
     if (cmd == "edit" and len(args) == 3) or (cmd == "withdraw" and len(args) == 2):
