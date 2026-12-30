@@ -6,12 +6,12 @@ Question (Oskar, 2026-10-14): what is the most effective and
 efficient way for peer agents to talk?
 
 Tested on teams of four building an invoice package, each briefed on part of
-the spec. Give each agent a card stating its file's interface, a mailbox
+the spec. Give each a card stating its file's interface, a mailbox
 (`mail.py`), a team charter ([`team-member.md`](team-member.md)) and a handoff gate:
 
 - **Delivery.** A hook shows new mail after every tool call, at about 1.2x the
-  cost without.
-- **Acceptance.** The charter says that the coordinator split one spec across the
+  cost.
+- **Acceptance.** The charter says the coordinator split one spec across the
   briefs on purpose, so a rule a teammate quotes is part of your spec. Without
   it, 9 teams implemented **none** of the rules teammates sent. With it in the brief,
   three teams implemented **12 of 12**; in a system prompt, 10 of 12.
@@ -22,7 +22,8 @@ With the gate, 3 of 3 teams passed all 60 hidden tests, but 4 of 13 later ones
 never shipped: an agent missed a rule and quit before the gate told it. When
 `mail recv`, the command agents wait with, lists what they still have to do, **104
 of 105 teams shipped and 94 scored 60/60, at about $0.04 per team** (rounds 7 to 10).
-The errors left are mostly ones the rule tests miss.
+Two kinds of extra
+test showed no gain: skip them (findings 15, 16).
 
 What would change this: a second task, or a model other than Haiku 5.5.
 
@@ -110,10 +111,12 @@ SHIP. A *holder* has a rule in its brief that belongs in a teammate's file, whos
    overrode carol's section: he gave items missing from stock a stock of 0, where
    her section says to reject them (Round 9).
 
-16. **Tests of an agent's own section came with fully correct packages, but the gate
-   caught almost nothing with them.** All 20 teams that wrote them scored 60/60, against
-   18 of 20 without, a gap chance can explain. Of 31 such tests that failed at SHIP, 30
-   were wrong themselves and 1 showed a real error. They cost 35% more (Round 10).
+16. **Having agents also test their own sections showed no proven gain.** All 20 teams
+   with these tests and whole-line rule tests scored 60/60, against 18 of 20 with neither,
+   a gap chance can explain. When SHIP was tried, 31 own-section tests failed: 30 expected
+   output the spec does not ask for, and 1 showed a real error. All 20 teams corrected
+   them and shipped. The two additions together cost 35% more, $0.044 against $0.033 per
+   team (Round 10).
 
 ## Method
 
@@ -134,8 +137,11 @@ text, or a notice that it was withdrawn.
 
 **Gate.** `gate.py` holds back `SHIP`, the message that tells the team it is
 finished. An agent that holds a rule for a teammate's file sends it with
-`mail owe FROM TO "RULE" 'TEST'`, where the test is one input and the strings its
-output must and must not contain. The rule gets an ID such as `o1`, and the file's
+`mail owe FROM TO "RULE" 'TEST'`, where the test is JSON with one input and the strings its output must and must not contain:
+
+    mail owe alice bob "GIFT- skus are free" \
+      '{"csv": "A1,GIFT-MUG,2", "stock": {"GIFT-MUG": 10}, "expect": ["@ 0.00"], "absent": ["@ 7.00"]}'
+ The rule gets an ID such as `o1`, and the file's
 owner runs `mail ack NAME o1` after implementing it. Any agent can run
 `mail ship NAME`. It sends SHIP when every rule is sent, acknowledged and passing its
 test; otherwise it messages the agent responsible for each open rule.
@@ -153,12 +159,15 @@ rules it holds and has not sent, and rules for its file it has not acknowledged.
 agent that has nothing left to do waits as long as it asked to with `--wait`; one
 that has something left gets the list after 10 seconds at most.
 
-The coordinator can add a `format.json` to the board, with a sample output and a pattern
-for each kind of output line. Then `expect` must hold whole lines: `mail owe` refuses a
+The coordinator can add a `format.json` to the board:
+`{"sample": "<example output>", "lines": ["<regex for one kind of output line>", …]}`
+(`FORMAT` in `harness4/teams.py` is a full one). Then every `expect` string must be a whole line: `mail owe` refuses a
 fragment such as `0.00` and shows the sample, and SHIP needs each line printed exactly.
 
 `mail check NAME "WHAT" 'TEST'` registers a test of an agent's own section. SHIP runs it
-with the rule tests, and after `mail seed NAME NAME` it waits until there is one.
+with the rule tests. If it fails, that agent is told to withdraw and replace the test if
+the test is wrong, or to tell the teammate whose file breaks it. The coordinator makes
+such a test compulsory for an agent with `mail seed NAME NAME`.
 
 `mail shipper NAME`, run by the coordinator, decides who is prompted to ship; any agent
 still can. When no mail has come for 10 seconds, `mail recv` tells that agent to run
@@ -197,7 +206,7 @@ All agents were Haiku 5.5.
 | 7 | round 4 plus a fifth rule, on three mailbox versions | 5 + 13 + 11 | do handoffs survive faults? |
 | 8 | round 7's task without forced faults, on two versions | 10 + 12 | does prompting dave to ship help? |
 | 9 | round 8's task, with and without whole-line rule tests | 16 + 16 | do stronger tests give better output? |
-| 10 | round 9's whole-line task plus tests of each agent's own section, against round 8's task | 20 + 20 | do own-section tests catch what rule tests miss? |
+| 10 | the same task, with whole-line rule tests and own-section tests, or with neither | 20 + 20 | do own-section tests catch what rule tests miss? |
 
 Round 7's versions are the original, one with the three fixes under "Delivery and gate
 fixes" in the log, and one that also has the list `recv` prints. 15 of its teams had
