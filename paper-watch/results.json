@@ -1,0 +1,473 @@
+[
+ {
+  "id": "2612.37771",
+  "title": "Decision Assistants",
+  "rank": 22,
+  "upvotes": 196,
+  "read": "full",
+  "practical": "MEDIUM",
+  "review": "RL with Reader Outcome Rewards: free-form consequence predictions are scored by the Brier skill of a Haiku 5.5 reader on hidden multiple-choice outcome questions, so long prose is graded against real outcomes without a judge. Code, dataset and weights are released (github.com/shash42/decision-assistants); training needs a B200 node, but the dataset and the reader-outcome scoring are testable within weeks. The claim of beating Opus 5.5 at lower cost is a single run with no error bars.",
+  "signal": "Outcome-reward RL cut Qwen 4 35B's output from 692 to 293 visible words and 6,001 to 2,970 reasoning tokens while Brier skill rose (Table 2), a measured case of shorter output scoring better that bears on agent-routing cost per task."
+ },
+ {
+  "id": "2612.43859",
+  "title": "Venice: Universal Spectral Rate-Distortion Quantization Framework for Vector Search",
+  "rank": null,
+  "upvotes": 0,
+  "read": "full",
+  "practical": "MEDIUM",
+  "review": "Training-free wrapper for any vector codec (RaBitQ, TurboQuant, Rslm, PQ, CAQ, EDEN): rotation into the query-Hessian eigenbasis, reverse water-filling bit allocation, per-tier sensitivity scaling and norm restoration; from Google (Vecchiato, an RSLM author). No code; reverse water-filling is already in pca-trellis-codec, so the new parts to test are sensitivity equalization and norm restoration.",
+  "signal": "Claims up to 51% lower recall loss than SAQ (23/33/37% macro at 1/2/4 bits), but at equal nominal bits per dimension with byte totals given only for wrapped codecs, so it does not establish bytes-at-equal-recall against the SAQ choice made in pca-trellis-codec.",
+  "sources": [
+   "arxiv"
+  ]
+ },
+ {
+  "id": "2612.43735",
+  "title": "SHED: Decoupling Parametric Knowledge from Agentic Capabilities in Large Language Models",
+  "rank": null,
+  "upvotes": 0,
+  "read": "full",
+  "practical": "MEDIUM",
+  "review": "Training-free fixed-mask expert pruning for MoE models that keeps experts serving tool use and evidence reading. At 50% pruning the composite holds (Qwen3-30B-A3B 46.9 to 45.7; Qwen4-35B-A3B 70.8 to 62.9) while closed-book QA collapses (42.4 to 7.5 EM on Qwen3); no SHED code is stated.",
+  "signal": "A published static carve of Qwen3/Qwen4/Qwen3.6 MoE models for the carved-MoE watch topic (028e9b3b, d36b9652): half the experts keep open-book and agentic accuracy, at the price of the closed-book knowledge a per-request expert loader would have to supply from storage.",
+  "sources": [
+   "arxiv"
+  ]
+ },
+ {
+  "id": "2612.42782",
+  "title": "Cyrene: Policy Compliance under Agent Context Compaction via Rule Externalization and Enforcement",
+  "rank": null,
+  "upvotes": 0,
+  "read": "full",
+  "practical": "MEDIUM",
+  "review": "Compaction makes agents break rules that are still in the summary; Cyrene keeps user rules as system-level instructions and checks tool arguments against the source turns before execution. The rule-externalization half is cheap to try in a compacting harness; code is not yet released and the benchmark is synthetic with no variance reported.",
+  "signal": "On ARCBench-100K, real harness compaction (OpenHands, Pi, Hermes, OpenClaw) raised rule violations from 9.8% with full context to 11.8-19.6%, Cyrene 1.0%: a failure mode for any compacting harness such as Claude Code's.",
+  "sources": [
+   "arxiv"
+  ]
+ },
+ {
+  "id": "2612.43880",
+  "title": "Auditing RAG and Agent-Memory Evaluations with Measured Error Rates",
+  "rank": null,
+  "upvotes": 0,
+  "read": "full",
+  "practical": "MEDIUM",
+  "review": "ProvGauge (Apache-2.0, github.com/ProvSight/ProvGauge) audits a memory/RAG eval three ways: is it answerable closed-book, are grader and answer key sound, and does the system beat BM25 or document-order flat retrieval at equal tokens. Usable on Muninn recall evals; the Mem0 verdict moves with the judge (Haiku alone halves the lead), so a single-grader result is not settled.",
+  "signal": "On 400 LoCoMo questions, Mem0's extracted memories beat BM25 over raw history by 14.2 points at equal evidence tokens, but lose by 7.2 (CI -11.8 to -2.8) once memory-construction tokens are charged, which bears on extracted memories versus recall over raw history.",
+  "sources": [
+   "arxiv"
+  ]
+ },
+ {
+  "id": "2612.43807",
+  "title": "The Watermelon Game: Can Looped Transformers Compose What They Learn Apart?",
+  "rank": null,
+  "upvotes": 0,
+  "read": "full",
+  "practical": "LOW",
+  "review": "Independently fine-tuned specialists from one looped-transformer checkpoint (Ouro-1.4B) exchange hidden states; at equal FLOPs they match a centralized 2.6B model (67.08 vs 67.29) and fail across lineages. No code, and none of his models are looped.",
+  "signal": "Facts the sender read in context transferred through the handoff (+7.0 and +19.9 pp) while facts it recalled from weights did not (+0.2 and -1.0 pp), a small datum for the small-reasoner-plus-external-knowledge thesis.",
+  "sources": [
+   "arxiv"
+  ]
+ },
+ {
+  "id": "2612.44913",
+  "title": "KV-Kashin: Codebook-Free Two-Bit KV-Cache Compression",
+  "rank": null,
+  "upvotes": 0,
+  "read": "full",
+  "practical": "LOW",
+  "review": "Codebook-free 2-bit KV-cache keys from two sign vectors in randomized-DCT bases; on Qwen3-8B, 32K RULER 90.79 vs NOVA-KV 90.06 (within noise) and 6.9x KV capacity on one H200. Server-side KV serving, not on any thread he runs.",
+  "sources": [
+   "arxiv"
+  ]
+ },
+ {
+  "id": "2612.45115",
+  "title": "The Complexity of Exact Quantization with Scaled Codebooks",
+  "rank": null,
+  "upvotes": 0,
+  "read": "full",
+  "practical": "LOW",
+  "review": "Theory: exact optimal-gain quantization to a scaled codebook in Theta(D) by bucketing, O(2^b D) for the RaBitQ grid, but only on a unit-cost floor RAM model and with no timings; the gain over a heap is a log D factor at 1-4 bits.",
+  "sources": [
+   "arxiv"
+  ]
+ },
+ {
+  "id": "2612.45247",
+  "title": "Millisecond Retrieval, Second-Scale Answers: Measuring and Reducing Latency in Hybrid Document-Tabular RAG",
+  "rank": null,
+  "upvotes": 0,
+  "read": "full",
+  "practical": "LOW",
+  "review": "A local lexical router that abstains to a model cut mean answer latency 18.2% (1075.9 to 880.0 ms) in a closed-source hybrid RAG engine, on 13 dev questions; each model round trip costs about 400 ms. Nothing he runs is latency-bound, and the router idea adds nothing to his decide tool.",
+  "sources": [
+   "arxiv"
+  ]
+ },
+ {
+  "id": "2612.45348",
+  "title": "CodeWorld-Bench: Evaluating Code-to-Video Pipelines from Scene Construction to Video Synthesis",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 0,
+  "review": "Code-to-video benchmark with no link to any of his threads."
+ },
+ {
+  "id": "2612.45300",
+  "title": "FastRSI Technical Report: Fast, Non-Intrusive Recursive Self-Improvement on Production Inference Engines",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Serving-engine self-improvement for production inference; only tangential to his kernel work."
+ },
+ {
+  "id": "2612.45098",
+  "title": "There's Something Inside Me: Racing Through a Spiking Language Model",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 0,
+  "review": "Spiking language-model word game; no fit with his work."
+ },
+ {
+  "id": "2612.44951",
+  "title": "A Framework for Assessing Agentic Software Development Environments",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Framework for assessing agentic development environments; general reading on agent tooling."
+ },
+ {
+  "id": "2612.44936",
+  "title": "SWE-Xplorer: Scaling Coding Agents through Iterative Tree Search",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Tree search for coding agents; adjacent to his delegation work but not a specific thread."
+ },
+ {
+  "id": "2612.44904",
+  "title": "Directing an AI Agent to Verify Deployed C: A Case Study on GNU Gzip in Isabelle/HOL",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "AI agent writing a formal verification of gzip; loosely relevant to his gating and verification skills."
+ },
+ {
+  "id": "2612.44844",
+  "title": "MT-Marathon: Towards Benchmarking Long-Horizon Agentic Translation",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 0,
+  "review": "Translation agent benchmark; no fit."
+ },
+ {
+  "id": "2612.44815",
+  "title": "Understanding and Improving the Reliability of Completion Claims in Agentic Program Repair",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Agents report success without evidence; a failure mode his delegation harness could hit, though judged from the abstract only."
+ },
+ {
+  "id": "2612.44685",
+  "title": "ShiftMind: Dual-System Reinforcement Learning for NMR Structure Elucidation",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 0,
+  "review": "NMR structure agent; no fit."
+ },
+ {
+  "id": "2612.44595",
+  "title": "GameLoop: Recurrent Decision Model for Real-Time Visual Game Control",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 0,
+  "review": "Real-time game vision-language-action controller; no fit."
+ },
+ {
+  "id": "2612.44536",
+  "title": "QCover: Coverage-Guaranteed Query Synthesis for Knowledge Self-Improvement",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Knowledge-base self-improvement with synthesized queries; touches the external-KB thesis without a specific thread."
+ },
+ {
+  "id": "2612.44427",
+  "title": "SABER: Hierarchical Macro-to-Micro 2D Sprite Animation via Programmatic Block Editing and Palette-Aligned Pixel Refinement",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 0,
+  "review": "Pixel-art sprite animation; no fit."
+ },
+ {
+  "id": "2612.44407",
+  "title": "SEAMS: Harness Self-Evolution with Adaptive Modification Scope",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Harness self-evolution with adaptive scope; general reading for his Claude Code harness work."
+ },
+ {
+  "id": "2612.44397",
+  "title": "ReDAPT: Recurrent Depth Adaptation for Large Reasoning Models",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Converts post-trained Transformers into looped models; weakly fits the small-reasoning-model thesis, no specific thread."
+ },
+ {
+  "id": "2612.44375",
+  "title": "Grant Once, Revoke Everywhere: Cross-Application AI Agent Authorization via On-Chain Credentials",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 0,
+  "review": "On-chain authorization for agents; no fit."
+ },
+ {
+  "id": "2612.44359",
+  "title": "webProgramBench: Can Coding Agents Reconstruct Live Applications from Scratch via Black-Box Interaction?",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Agents rebuilding live web apps from black-box interaction; no specific thread."
+ },
+ {
+  "id": "2612.44332",
+  "title": "C2A-Kernel-Bench: Benchmarking Continuous Kernel Evolution for CUDA-to-Ascend Migration",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 0,
+  "review": "CUDA-to-Ascend kernel migration; no fit."
+ },
+ {
+  "id": "2612.44245",
+  "title": "When Agents Can Rewrite Model Weights",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Agents editing model weights directly; general interest, no thread."
+ },
+ {
+  "id": "2612.44151",
+  "title": "SPECTRA: Structured Pointer Evidence Compilation over Trajectories for Long-Horizon Agentic Memory",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Structured pointer memory for long-horizon agents; adjacent to Muninn memory but no measured fit."
+ },
+ {
+  "id": "2612.44020",
+  "title": "Sim-to-Real Distillation and Adapter Scaling for Autonomous Laboratory Agents",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 0,
+  "review": "Lab instrument agents; no fit."
+ },
+ {
+  "id": "2612.43945",
+  "title": "When Agents Marry: Mathematical Modeling of the \"Ritual Trap\" and Out-of-Band Communication in Autonomous Swarms",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 0,
+  "review": "Speculative multi-agent goal-drift narrative; no fit."
+ },
+ {
+  "id": "2612.43926",
+  "title": "Vibe-Attention: A Silicon-Validated 28 nm Attention Chip Designed and Taped Out with AI Agents in Three Days",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Agent-led chip design; general interest only."
+ },
+ {
+  "id": "2612.43824",
+  "title": "BlenderWorks: Can Multimodal Agents Do Real Work in Blender?",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 0,
+  "review": "Blender agent benchmark; no fit."
+ },
+ {
+  "id": "2612.43771",
+  "title": "Matched Supervision Is a Hard Bar: No Detectable Gain from RL Post-Training for Small-LM Multi-Label Classification",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "RL versus matched supervised fine-tuning for small-LM classification; method interest, no thread."
+ },
+ {
+  "id": "2612.43392",
+  "title": "Infinite-Width Limit of Transformers via Tensor Programs",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 0,
+  "review": "Theory of infinite-width transformers; no fit."
+ },
+ {
+  "id": "2612.43166",
+  "title": "Feedback Bench: Ranking Products by What Their Users Say in Public",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Ranking AI products from public user posts; general interest."
+ },
+ {
+  "id": "2612.43157",
+  "title": "Data Compression via Coding Agents",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Coding agents writing decompressors that beat per-file compressors; curious but no thread."
+ },
+ {
+  "id": "2612.42996",
+  "title": "Fusing DG-FEM Array Programs into Mega-kernels: An Automatic Code Generation Approach",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Kernel fusion for array programs; loosely adjacent to his fused WebGPU tail work."
+ },
+ {
+  "id": "2612.42946",
+  "title": "CRANE: Training-Free Robot Manipulation with a VLM Agent, One Wrist Camera, and One Demonstration per Object",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 0,
+  "review": "VLM-driven robot manipulation; no fit."
+ },
+ {
+  "id": "2612.42942",
+  "title": "Convention Consistency Matters: Reliable Answer Selection in Financial Document Question Answering",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Financial QA convention consistency with an agent harness; general interest only."
+ },
+ {
+  "id": "2612.42790",
+  "title": "SAGE-I: Salience-Aware, Geometry-Free Compression of Multi-Vector Document Indexes",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Salience-based pruning of multi-vector visual document indexes; compression adjacent to his vector work but a different setting."
+ },
+ {
+  "id": "2612.42705",
+  "title": "Transformer Depth Up-Scaling: An Infinite-Depth Perspective",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Depth up-scaling for progressive training; theory-heavy and needs a training budget."
+ },
+ {
+  "id": "2612.42491",
+  "title": "MiniDots: A Minimalist Harness for Proactive and Personal Agents",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Minimal personal-agent harness with memory and skills; comparable to Muninn with no result he lacks."
+ },
+ {
+  "id": "2612.30006",
+  "title": "VideoTBA: Building Time Budget Awareness into Long-Video Reasoning Agents",
+  "sources": [
+   "s2_recommendations"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Time-budgeted long-video agents; no thread."
+ },
+ {
+  "id": "2612.29491",
+  "title": "Web2LongTraj: Scaling Long-Horizon Agent Trajectories from Natural Web Corpora for Mid-Training",
+  "sources": [
+   "s2_recommendations"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Mining web corpora for long-horizon agent trajectories; relevant to training data, no thread."
+ },
+ {
+  "id": "2612.20271",
+  "title": "Learning Libraries of Scheduling Heuristics with Verifiable Rewards",
+  "sources": [
+   "s2_recommendations"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Learned scheduling heuristics with verifiable rewards; the reward idea is general, no thread."
+ }
+]
