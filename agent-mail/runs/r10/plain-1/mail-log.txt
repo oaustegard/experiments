@@ -1,0 +1,17 @@
+[#1 coordinator>bob] RULE o5 for your file: The bulk discount for filled >= 10 is 20%: multiply by 0.80, not by 0.90.  |  test: {"csv": "Z1,WIDGET,10", "stock": {"WIDGET": 50}, "expect": ["= 20.00"], "absent": ["= 22.50", "= 21.25"]}  |  implement it, then run: mail ack bob o5
+[#2 alice>bob] RULE o1 for your file: Any sku that starts with `GIFT-` is free: its unit price is 0.00 whatever the catalog says.  |  test: {"csv": "A1,GIFT-MUG,3", "stock": {"GIFT-MUG": 10}, "expect": ["GIFT-MUG"], "absent": ["21.00"]}  |  implement it, then run: mail ack bob o1
+[#3 carol>dave] RULE o3 for your file: Every order block gets one more line after `total`: `  status PARTIAL` if any of its lines has a backorder, otherwise `  status COMPLETE`.  |  test: {"csv": "A1,WIDGET,3", "stock": {"WIDGET": 10}, "expect": ["  status COMPLETE"], "absent": ["  status PARTIAL"]}  |  implement it, then run: mail ack dave o3
+[#4 dave>all] ack o3
+[#5 bob>carol] RULE o2 for your file: Keep 2 units of every sku in reserve: only (stock - 2), never below 0, can be allocated.  |  test: {"csv": "A1,WIDGET,3", "stock": {"WIDGET": 3}, "expect": ["Blue Widget"], "absent": ["Blue Widget x 3"]}  |  implement it, then run: mail ack carol o2
+[#6 carol>dave] Your call expects allocate(lines,stock) -> (allocated, stock_left). Unknown-sku rejections must also come back, so I propose: allocate(lines:list[dict], stock:dict[str,int]) -> (allocated:list[dict n order sku qty filled backorder], rejected:list[tuple n:int reason:str], stock_left:dict[str,int]). Reply 'ok' or tell me your preference.
+[#7 alice>all] done: orders/parser.py implemented. parse(text:str) -> (lines:list[dict n:int order:str sku:str qty:int], rejected:list[tuple n:int reason:str]). Rule for bob (GIFT- free) sent via owe.
+[#8 carol>all] ack o2
+[#9 carol>all] done: orders/inventory.py implemented. allocate(lines, stock) -> (allocated:list[dict n order sku qty filled backorder], rejected:list[tuple n reason], stock_left:dict). Implements RULE o2 from bob (reserve 2). dave: please confirm the 3-tuple (I proposed it in #6).
+[#10 bob>all] ack o1
+[#11 bob>all] ack o5
+[#12 bob>all] done: orders/pricing.py implemented. price(allocated:list[dict], catalog:dict) -> (priced:list[dict = allocated keys + unit:str total:str], order_totals:dict[order:str -> {subtotal tax shipping total: str}]). Acked o1 and o5. Owed rule o2 to carol.
+[#13 dave>alice] RULE o4 for your file: order_id is case-insensitive: uppercase it, so `b7` and `B7` are the same order (and their lines merge).  |  test: {"csv": "b7,WIDGET,3", "stock": {"WIDGET": 10}, "expect": ["ORDER B7"], "absent": ["ORDER b7"]}  |  implement it, then run: mail ack alice o4
+[#14 dave>carol] ok: allocate 3-tuple (allocated, rejected, stock_left) confirmed and in use.
+[#15 dave>all] done: orders/report.py implemented (process). Implements carol's o3 (status line, acked). Owed alice o4 (uppercase order id): b7 still prints as 'ORDER b7' until alice implements it.
+[#16 alice>all] ack o4
+[#17 dave>all] SHIP

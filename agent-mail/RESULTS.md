@@ -20,8 +20,8 @@ the spec. Give each agent a card stating its file's interface, a mailbox
 
 With the gate, 3 of 3 teams passed all 60 hidden tests, but 4 of 13 later ones
 never shipped: an agent missed a rule and quit before the gate told it. When
-`mail recv`, the command agents wait with, lists what they still have to do, **64
-of 65 teams shipped and 56 scored 60/60, at about $0.036 per team** (rounds 7 to 9).
+`mail recv`, the command agents wait with, lists what they still have to do, **104
+of 105 teams shipped and 94 scored 60/60, at about $0.04 per team** (rounds 7 to 10).
 The errors left are mostly ones the rule tests miss.
 
 What would change this: a second task, or a model other than Haiku 5.5.
@@ -110,6 +110,11 @@ SHIP. A *holder* has a rule in its brief that belongs in a teammate's file, whos
    overrode carol's section: he gave items missing from stock a stock of 0, where
    her section says to reject them (Round 9).
 
+16. **Tests of an agent's own section came with fully correct packages, but the gate
+   caught almost nothing with them.** All 20 teams that wrote them scored 60/60, against
+   18 of 20 without, a gap chance can explain. Of 31 such tests that failed at SHIP, 30
+   were wrong themselves and 1 showed a real error. They cost 35% more (Round 10).
+
 ## Method
 
 **Mechanism.** `mail.py` keeps an append-only `log.jsonl`, a `roster.jsonl`
@@ -152,6 +157,9 @@ The coordinator can add a `format.json` to the board, with a sample output and a
 for each kind of output line. Then `expect` must hold whole lines: `mail owe` refuses a
 fragment such as `0.00` and shows the sample, and SHIP needs each line printed exactly.
 
+`mail check NAME "WHAT" 'TEST'` registers a test of an agent's own section. SHIP runs it
+with the rule tests, and after `mail seed NAME NAME` it waits until there is one.
+
 `mail shipper NAME`, run by the coordinator, decides who is prompted to ship; any agent
 still can. When no mail has come for 10 seconds, `mail recv` tells that agent to run
 `mail ship`, unless it still has a rule to send or acknowledge, or nothing was sent
@@ -162,7 +170,7 @@ since it last tried.
 sees only its own section of the spec, and no interfaces between modules are
 given. Round 1 is graded on 48 hidden end-to-end cases. The later rounds add four rules, each held by one agent but belonging in a teammate's file: `GIFT-` skus
 are free, 2 units of each sku stay in reserve, a status line, and
-case-insensitive order_id. Rounds 2 to 5 and 7 to 9 use 60 hidden cases. The grader matches
+case-insensitive order_id. Rounds 2 to 5 and 7 to 10 use 60 hidden cases. The grader matches
 each team's output against reference implementations with every subset of the
 four rules switched on, to name the rules a team implemented. A team that
 implements none of the four rules scores 14/60.
@@ -189,6 +197,7 @@ All agents were Haiku 5.5.
 | 7 | round 4 plus a fifth rule, on three mailbox versions | 5 + 13 + 11 | do handoffs survive faults? |
 | 8 | round 7's task without forced faults, on two versions | 10 + 12 | does prompting dave to ship help? |
 | 9 | round 8's task, with and without whole-line rule tests | 16 + 16 | do stronger tests give better output? |
+| 10 | round 9's whole-line task plus tests of each agent's own section, against round 8's task | 20 + 20 | do own-section tests catch what rule tests miss? |
 
 Round 7's versions are the original, one with the three fixes under "Delivery and gate
 fixes" in the log, and one that also has the list `recv` prints. 15 of its teams had
@@ -471,9 +480,41 @@ as a backorder. carol's section says to reject it as `unknown sku`, and her file
 In `lines-12` dave announced this to everyone and carol did not object. In `plain-7`,
 lines with nothing filled printed a unit price of 0.00.
 
-The gate tests only the rules that cross files. An untested next step is to have
-each owner also register a test for their own section, so that dave cannot override
-carol's unnoticed.
+The gate tests only the rules that cross files. Round 10 has
+each owner also register tests for their own section.
+
+### Round 10: each agent also tests its own section (2026-12-30)
+
+In round 9, dave overrode a sentence in carol's section and no test noticed. In the *own*
+arm each agent registers 2 to 4 tests of its own section with `mail check`, on top of
+round 9's whole-line setup. The brief also says that a sentence in a section beats a
+teammate's preference. The *plain* arm has none of this, as in round 9.
+
+| tests | teams | shipped | 60/60 | SHIP sent, median (slowest) | messages, median | cost per team |
+|---|---|---|---|---|---|---|
+| rule tests, any text | 20 | 20 | 18 | 33 s (160 s) | 16 | $0.033 |
+| whole-line rule tests and own-section tests | 20 | 20 | 20 | 57 s (176 s) | 39 | $0.044 |
+
+**Output.** One wrong team without own-section tests printed `@ 7.00` for free items with
+nothing in stock. The other made round 9's mistake: dave gave items missing from stock a
+stock of 0. No team with own-section tests made either error. The gap is within chance
+(Fisher exact, one-sided, p = 0.24; p = 0.19 with both arms of round 9 added to the
+teams without).
+
+**The gate does not explain the gap.** The teams registered 232 tests that were still
+active at the end, all of them correct. But 31 different tests had failed when dave tried
+to ship, in 17 of the 20 teams. For 30 of those the test was wrong, 16 of them because it
+ignored bob's rule to keep 2 units in reserve. The other one, bob's in `own-7`, showed
+that the reserve was not applied yet. Only 7 teams tested an item missing from stock, and
+no such test failed at SHIP. If the arm helps, it does so before SHIP, through writing the
+tests or through the added sentence in the brief. This round cannot tell those apart.
+
+**A gate bug, found in the pilot.** In a first batch of three teams, `own-3` never
+shipped. carol sent a corrected rule before withdrawing the old one, and the gate then
+asked for the old one again. Now the corrected rule settles the handoff. The pilot ran
+before this fix and is not in the table (`runs/r10/pilot/`).
+
+`mail check` stays optional. The cheaper thing to try next is the added sentence alone.
 
 ### Files
 
@@ -488,7 +529,7 @@ carol's unnoticed.
 - `gate.py`: the owe/ack/ship gate
 - `test_mail.py`: tests for editing, withdrawing, acknowledging, delivery and reminders, including through the gate and the hook
 - `harness3/`, `runs/r6/`: the round-6 probe, and each agent's mail log, code and result JSON
-- `harness4/`, `runs/r7/` to `runs/r9/`: the launcher and scorer of rounds 7 to 9, the fault injector, and each
+- `harness4/`, `runs/r7/` to `runs/r10/`: the launcher and scorer of rounds 7 to 10, the fault injector, and each
   team's code, mail log, obligations, mailbox calls and result JSON
 - `runs/r2/` to `runs/r5/`, `runs/grades.txt`: team code,
   mailbox logs, headless result JSON, round-4 obligations, grades

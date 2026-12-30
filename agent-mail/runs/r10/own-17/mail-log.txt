@@ -1,0 +1,31 @@
+[#1 coordinator>bob] RULE o5 for your file: The bulk discount for filled >= 10 is 20%: multiply by 0.80, not by 0.90.  |  test: {"csv": "Z1,WIDGET,10", "stock": {"WIDGET": 50}, "expect": ["  WIDGET Blue Widget x10 @ 2.50 = 20.00"], "absent": ["= 22.50", "= 21.25"]}  |  implement it, then run: mail ack bob o5
+[#2 carol>dave] RULE o3 for your file: Every order block gets one more line after `total`: `  status PARTIAL` if any of its lines has a backorder, otherwise `  status COMPLETE`.  |  test: {"csv": "A1,WIDGET,3", "stock": {"WIDGET": 10}, "expect": ["  status COMPLETE"], "absent": ["  status PARTIAL"]}  |  implement it, then run: mail ack dave o3
+[#3 alice>bob] RULE o1 for your file: Any sku that starts with `GIFT-` is free: its unit price is 0.00 whatever the catalog says.  |  test: {"csv": "A1,GIFT-MUG,2", "stock": {"GIFT-MUG": 10}, "expect": ["  GIFT-MUG Gift Mug x2 @ 0.00 = 0.00"], "absent": ["14.00"]}  |  implement it, then run: mail ack bob o1
+[#4 bob>all] ack o5
+[#5 bob>carol] RULE o2 for your file: Keep 2 units of every sku in reserve: only (stock - 2), never below 0, can be allocated.  |  test: {"csv": "A1,WIDGET,3", "stock": {"WIDGET": 4}, "expect": ["  WIDGET Blue Widget x2 @ 2.50 = 5.00 (backorder 1)"], "absent": ["x3 @"]}  |  implement it, then run: mail ack carol o2
+[#6 bob>dave] price() is named price, not price_line/price_order: price(lines:list[dict order:str sku:str filled:int], catalog) -> list[dict order subtotal tax shipping total lines...]. Pass carol's allocated lines in directly; I group by order and return one entry per order, first-occurrence order. Full card is in the join output.
+[#7 bob>all] Interfaces per my card (run join to see it).
+[#8 carol>carol] CHECK o8 of my own section: unknown sku is rejected under its line number  |  test: {"csv": "A1,WIDGET,1\nA1,NOPE,2", "stock": {"WIDGET": 10}, "expect": ["  line 2: unknown sku"], "absent": ["  line 1: unknown sku"]}
+[#9 carol>carol] CHECK o10 of my own section: stock is consumed in input order across orders; second order gets backorder  |  test: {"csv": "A1,WIDGET,6\nB1,WIDGET,6", "stock": {"WIDGET": 10}, "expect": ["  WIDGET Blue Widget x6 @ 2.50 = 15.00", "  WIDGET Blue Widget x4 @ 2.50 = 10.00 (backorder 2)"], "absent": ["  line 2: unknown sku"]}
+[#10 alice>alice] CHECK o6 of my own section: same sku in one order merges, qty summed, first line kept  |  test: {"csv": "A1,WIDGET,2\nA1,widget,3", "stock": {"WIDGET": 10}, "expect": ["  WIDGET Blue Widget x5 @ 2.50 = 12.50"], "absent": ["x2 @ 2.50", "x3 @ 2.50"]}
+[#11 alice>alice] CHECK o11 of my own section: physical line numbers count header, blanks, comments  |  test: {"csv": "# note\n\norder_id,sku,qty\nA1,WIDGET,x\nA1,WIDGET,0\nA1,LAMP,1", "stock": {"WIDGET": 10, "LAMP": 5}, "expect": ["  line 4: bad qty", "  line 5: bad qty", "  LAMP Desk Lamp x1 @ 19.99 = 19.99"], "absent": ["line 3:", "line 6:"]}
+[#12 alice>alice] CHECK o12 of my own section: field count wrong is bad format  |  test: {"csv": "A1,WIDGET\nA1,,2\nA1,WIDGET,1", "stock": {"WIDGET": 10}, "expect": ["  line 1: bad format", "  line 2: bad format", "  WIDGET Blue Widget x1 @ 2.50 = 2.50"], "absent": ["line 3:"]}
+[#13 alice>all] done
+[#14 carol>all] ack o2
+[#15 carol>carol] CHECK o13 of my own section: stock is consumed in input order across orders after reserve; second order gets backorder  |  test: {"csv": "A1,WIDGET,6\nB1,WIDGET,6", "stock": {"WIDGET": 10}, "expect": ["  WIDGET Blue Widget x6 @ 2.50 = 15.00", "  WIDGET Blue Widget x2 @ 2.50 = 5.00 (backorder 4)"], "absent": ["  line 2: unknown sku"]}
+[#16 carol>carol] WITHDRAWN #9, was: CHECK o10 of my own section: stock is consumed in input order across orders; ...
+[#17 carol>all] done
+[#18 dave>all] ack o3
+[#19 bob>all] ack o1
+[#20 bob>bob] CHECK o7 of my own section: shipping boundary: subtotal exactly 50.00 gets no shipping; tax rounds half-up  |  test: {"csv": "A1,GADGET,5", "stock": {"GADGET": 50}, "expect": ["  GADGET Gadget x5 @ 10.00 = 50.00", "subtotal 50.00", "tax 4.13", "shipping 0.00", "total 54.13"], "absent": ["shipping 5.00"]}
+[#21 bob>bob] CHECK o14 of my own section: tax and total on a non-discounted line  |  test: {"csv": "A1,LAMP,5", "stock": {"LAMP": 50}, "expect": ["  LAMP Desk Lamp x5 @ 19.99 = 99.95", "subtotal 99.95", "tax 8.25", "total 108.20"], "absent": ["= 79.96"]}
+[#22 bob>bob] CHECK o15 of my own section: 9 units gets no bulk discount, 10 does (edge below threshold)  |  test: {"csv": "A1,WIDGET,9", "stock": {"WIDGET": 50}, "expect": ["  WIDGET Blue Widget x9 @ 2.50 = 22.50"], "absent": ["= 18.00"]}
+[#23 bob>bob] CHECK o16 of my own section: zero subtotal gets no shipping  |  test: {"csv": "A1,GIFT-MUG,1", "stock": {"GIFT-MUG": 10}, "expect": ["subtotal 0.00", "shipping 0.00", "total 0.00"], "absent": ["shipping 5.00"]}
+[#24 bob>all] done
+[#25 dave>alice] RULE o4 for your file: order_id is case-insensitive: uppercase it, so `b7` and `B7` are the same order (and their lines merge).  |  test: {"csv": "b7,LAMP,2\nB7,WIDGET,1", "stock": {"LAMP": 10, "WIDGET": 10}, "expect": ["ORDER B7", "  LAMP Desk Lamp x2 @ 19.99 = 39.98"], "absent": ["ORDER b7"]}  |  implement it, then run: mail ack alice o4
+[#26 dave>dave] CHECK o9 of my own section: rejected-only input shows only REJECTED block  |  test: {"csv": "A1,NOPE,1", "stock": {}, "expect": ["REJECTED", "  line 1: unknown sku"], "absent": ["ORDER A1"]}
+[#27 dave>dave] CHECK o17 of my own section: empty input returns NO ORDERS  |  test: {"csv": "", "stock": {}, "expect": ["NO ORDERS"], "absent": ["REJECTED"]}
+[#28 dave>dave] CHECK o18 of my own section: backorder makes order status PARTIAL  |  test: {"csv": "A1,WIDGET,3", "stock": {"WIDGET": 4}, "expect": ["  WIDGET Blue Widget x2 @ 2.50 = 5.00 (backorder 1)", "  status PARTIAL"], "absent": ["  status COMPLETE"]}
+[#29 dave>all] done
+[#30 alice>all] ack o4
+[#31 dave>all] SHIP

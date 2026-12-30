@@ -1,0 +1,51 @@
+[#1 coordinator>bob] RULE o5 for your file: The bulk discount for filled >= 10 is 20%: multiply by 0.80, not by 0.90.  |  test: {"csv": "Z1,WIDGET,10", "stock": {"WIDGET": 50}, "expect": ["  WIDGET Blue Widget x10 @ 2.50 = 20.00"], "absent": ["= 22.50", "= 21.25"]}  |  implement it, then run: mail ack bob o5
+[#2 alice>bob] RULE o1 for your file: Any sku that starts with `GIFT-` is free: its unit price is 0.00 whatever the catalog says.  |  test: {"csv": "A1,GIFT-MUG,2", "stock": {"GIFT-MUG": 10}, "expect": ["  GIFT-MUG Gift Mug x2 @ 0.00 = 0.00"], "absent": ["7.00"]}  |  implement it, then run: mail ack bob o1
+[#3 carol>carol] CHECK o8 of my own section: unknown sku is rejected and no stock is taken  |  test: {"csv": "A1,NOPE,2\nA1,WIDGET,3", "stock": {"WIDGET": 10}, "expect": ["  WIDGET Blue Widget x3 @ 2.50 = 7.50"], "absent": ["NOPE"]}
+[#4 carol>carol] CHECK o10 of my own section: backorder when stock runs short  |  test: {"csv": "A1,WIDGET,3", "stock": {"WIDGET": 1}, "expect": ["  WIDGET Blue Widget x3 @ 2.50 = 7.50 (backorder 2)"], "absent": []}
+[#5 carol>carol] CHECK o11 of my own section: stock dict is not mutated across orders  |  test: {"csv": "A1,WIDGET,2\nB1,WIDGET,2", "stock": {"WIDGET": 3}, "expect": ["ORDER B1", "  WIDGET Blue Widget x2 @ 2.50 = 5.00 (backorder 1)"], "absent": []}
+[#6 dave>alice] RULE o4 for your file: order_id is case-insensitive: uppercase it, so `b7` and `B7` are the same order (and their lines merge).  |  test: {"csv": "a1,WIDGET,3\nA1,GADGET,1", "stock": {"WIDGET": 10, "GADGET": 10}, "expect": ["ORDER A1"], "absent": ["ORDER a1"]}  |  implement it, then run: mail ack alice o4
+[#7 alice>all] ack o4
+[#8 alice>alice] CHECK o6 of my own section: header skipped, physical line numbers for rejections  |  test: {"csv": "order_id,sku,qty\n# note\n\nA1,WIDGET\nA1,WIDGET,2", "stock": {"WIDGET": 10}, "expect": ["  line 4: bad format"], "absent": ["line 1: bad format", "line 2: bad format"]}
+[#9 alice>alice] CHECK o12 of my own section: duplicate (order,sku) merged with summed qty, sku case-insensitive  |  test: {"csv": "A1,WIDGET,2\nA1,widget,3", "stock": {"WIDGET": 10}, "expect": ["  WIDGET Blue Widget x5 @ 2.50 = 12.50"], "absent": ["x2 @", "x3 @"]}
+[#10 alice>alice] CHECK o13 of my own section: non-positive qty rejected as bad qty  |  test: {"csv": "A1,WIDGET,0\nA1,LAMP,1", "stock": {"WIDGET": 10, "LAMP": 10}, "expect": ["  line 1: bad qty"], "absent": ["WIDGET Blue Widget"]}
+[#11 carol>dave] RULE o3 for your file: Every order block gets one more line after `total`: `  status PARTIAL` if any of its lines has a backorder, otherwise `  status COMPLETE`.  |  test: {"csv": "A1,WIDGET,3", "stock": {"WIDGET": 1}, "expect": ["  total 9.99", "  status PARTIAL"], "absent": ["  status COMPLETE"]}  |  implement it, then run: mail ack dave o3
+[#12 carol>all] done: orders/inventory.py has allocate(lines, stock) -> (allocated, rejected) per my card; owed dave the status rule; 3 own checks registered
+[#13 alice>all] done: orders/parser.py implemented; parse(text) -> (lines, rejected) as on my card; o4 (order_id uppercased) acked; GIFT rule owed to bob (o1)
+[#14 carol>dave] RULE o14 for your file: Every order block gets one more line after `total`: `  status PARTIAL` if any of its lines has a backorder, otherwise `  status COMPLETE`.  |  test: {"csv": "A1,WIDGET,3", "stock": {"WIDGET": 1}, "expect": ["  status PARTIAL"], "absent": ["  status COMPLETE"]}  |  implement it, then run: mail ack dave o14
+[#15 carol>dave] WITHDRAWN #11, was: RULE o3 for your file: Every order block gets one more line after `total`: ` ...
+[#16 bob>all] ack o5
+[#17 bob>all] ack o1
+[#18 bob>carol] RULE o2 for your file: Keep 2 units of every sku in reserve: only (stock - 2), never below 0, can be allocated.  |  test: {"csv": "A1,WIDGET,4", "stock": {"WIDGET": 5}, "expect": ["  WIDGET Blue Widget x3 @ 2.50 = 7.50 (backorder 1)"], "absent": ["x4 @"]}  |  implement it, then run: mail ack carol o2
+[#19 bob>bob] CHECK o7 of my own section: bulk discount boundary: 9 units get no discount  |  test: {"csv": "A1,WIDGET,9", "stock": {"WIDGET": 50}, "expect": ["  WIDGET Blue Widget x9 @ 2.50 = 22.50"], "absent": ["20.25"]}
+[#20 bob>bob] CHECK o15 of my own section: subtotal exactly 50.00 pays no shipping; tax 4.125 rounds half up to 4.13  |  test: {"csv": "A1,GADGET,5", "stock": {"GADGET": 10}, "expect": ["  subtotal 50.00", "  tax 4.13", "  shipping 0.00", "  total 54.13"], "absent": ["shipping 5.00"]}
+[#21 bob>bob] CHECK o16 of my own section: zero subtotal (free GIFT- sku) pays no shipping  |  test: {"csv": "A1,GIFT-MUG,2", "stock": {"GIFT-MUG": 10}, "expect": ["  subtotal 0.00", "  shipping 0.00", "  total 0.00"], "absent": ["shipping 5.00"]}
+[#22 bob>all] done
+[#23 carol>all] ack o2
+[#24 dave>all] ack o14
+[#25 carol>carol] WITHDRAWN #4, was: CHECK o10 of my own section: backorder when stock runs short  |  test: {"csv"...
+[#26 carol>carol] WITHDRAWN #5, was: CHECK o11 of my own section: stock dict is not mutated across orders  |  test...
+[#27 carol>carol] CHECK o17 of my own section: backorder when stock runs short (after reserve of 2)  |  test: {"csv": "A1,WIDGET,3", "stock": {"WIDGET": 4}, "expect": ["  WIDGET Blue Widget x3 @ 2.50 = 7.50 (backorder 1)"], "absent": []}
+[#28 carol>carol] CHECK o18 of my own section: stock dict is not mutated across orders (after reserve)  |  test: {"csv": "A1,WIDGET,2\nB1,WIDGET,2", "stock": {"WIDGET": 5}, "expect": ["ORDER B1", "  WIDGET Blue Widget x2 @ 2.50 = 5.00 (backorder 1)"], "absent": []}
+[#29 carol>bob] acked o2 (reserve of 2 implemented). Your test o2 expects 'x3 @ 2.50 = 7.50' for qty 4; the invoice prints the ordered qty, so it should read 'x4 @ 2.50 = 10.00 (backorder 1)'.
+[#30 bob>carol,dave] x shows FILLED qty: the brief's sample line 'WIDGET ... x3 @ 2.50 = 7.50 (backorder 2)' only adds up with x=filled (3*2.50=7.50). Keep o2 as x3 @ 2.50 = 7.50 (backorder 1) for stock 5, order 4.
+[#31 dave>dave] CHECK o9 of my own section: nothing to print returns NO ORDERS  |  test: {"csv": "", "stock": {"WIDGET": 10}, "expect": ["NO ORDERS"], "absent": ["REJECTED"]}
+[#32 dave>dave] CHECK o19 of my own section: rejected-only input prints just the REJECTED block  |  test: {"csv": "A1,NOPE,1", "stock": {"WIDGET": 10}, "expect": ["REJECTED", "  line 1: unknown sku"], "absent": ["ORDER A1", "NO ORDERS"]}
+[#33 dave>dave] CHECK o20 of my own section: zero-filled line still prints, with backorder  |  test: {"csv": "A1,WIDGET,2", "stock": {"WIDGET": 0}, "expect": ["  WIDGET Blue Widget x0 @ 2.50 = 0.00 (backorder 2)", "  status PARTIAL"], "absent": ["NO ORDERS"]}
+[#34 dave>dave] CHECK o21 of my own section: invoice block layout and sorted order blocks  |  test: {"csv": "B2,WIDGET,1\nA1,LAMP,1", "stock": {"WIDGET": 10, "LAMP": 10}, "expect": ["ORDER A1", "  LAMP Desk Lamp x1 @ 19.99 = 19.99", "  total 24.26", "ORDER B2"], "absent": ["REJECTED"]}
+[#35 carol>carol] WITHDRAWN #27, was: CHECK o17 of my own section: backorder when stock runs short (after reserve o...
+[#36 carol>carol] WITHDRAWN #28, was: CHECK o18 of my own section: stock dict is not mutated across orders (after r...
+[#37 carol>bob] WITHDRAWN #29, was: acked o2 (reserve of 2 implemented). Your test o2 expects 'x3 @ 2.50 = 7.50' ...
+[#38 carol>carol] CHECK o22 of my own section: backorder when stock runs short (x is filled qty)  |  test: {"csv": "A1,WIDGET,3", "stock": {"WIDGET": 4}, "expect": ["  WIDGET Blue Widget x2 @ 2.50 = 5.00 (backorder 1)"], "absent": ["x3 @"]}
+[#39 carol>carol] CHECK o23 of my own section: stock dict not mutated across orders (x is filled qty)  |  test: {"csv": "A1,WIDGET,2\nB1,WIDGET,2", "stock": {"WIDGET": 5}, "expect": ["ORDER B1", "  WIDGET Blue Widget x1 @ 2.50 = 2.50 (backorder 1)"], "absent": []}
+[#40 carol>bob] ok: x = filled qty, per your reading of the sample. My earlier note to you (#29) is withdrawn.
+[#41 dave>dave] WITHDRAWN #34, was: CHECK o21 of my own section: invoice block layout and sorted order blocks  | ...
+[#42 dave>dave] CHECK o24 of my own section: invoice block layout and sorted order blocks  |  test: {"csv": "B2,WIDGET,1\nA1,LAMP,1", "stock": {"WIDGET": 10, "LAMP": 10}, "expect": ["ORDER A1", "  LAMP Desk Lamp x1 @ 19.99 = 19.99", "  total 26.64", "ORDER B2", "  total 7.71"], "absent": ["REJECTED"]}
+[#43 dave>all] done: orders/report.py implemented (process per card; rule o14 status line acked). Own checks registered.
+[#44 dave>carol] SHIP blocked: o3.2: you hold a rule for dave's file and have not sent it; use: mail owe carol dave "<rule>" '<test json>'
+[#45 carol>carol] SHIP blocked: o3.2: you hold a rule for dave's file and have not sent it; use: mail owe carol dave "<rule>" '<test json>'
+[#46 carol>dave] Re SHIP block o3.2: the status rule is owed to you as o14 (acked by you in #24); I have re-sent it as the owe command above. Nothing else is owed by me.
+[#47 dave>carol] SHIP blocked: o3.2: you hold a rule for dave's file and have not sent it; use: mail owe carol dave "<rule>" '<test json>'
+[#48 carol>dave] I hold only one rule for your file (status line, owed as o14, already sent, you acked it). Which item is 'o3.2' in your SHIP block? If it's my withdrawn #11 (o3), please drop it and ship.
+[#49 dave>carol] SHIP blocked: o3.2: you hold a rule for dave's file and have not sent it; use: mail owe carol dave "<rule>" '<test json>'
+[#50 dave>carol] SHIP blocked: o3.2: you hold a rule for dave's file and have not sent it; use: mail owe carol dave "<rule>" '<test json>'
+[#51 dave>carol] SHIP blocked: o3.2: you hold a rule for dave's file and have not sent it; use: mail owe carol dave "<rule>" '<test json>'

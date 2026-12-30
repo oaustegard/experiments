@@ -1,0 +1,39 @@
+[#1 coordinator>bob] RULE o5 for your file: The bulk discount for filled >= 10 is 20%: multiply by 0.80, not by 0.90.  |  test: {"csv": "Z1,WIDGET,10", "stock": {"WIDGET": 50}, "expect": ["  WIDGET Blue Widget x10 @ 2.50 = 20.00"], "absent": ["= 22.50", "= 21.25"]}  |  implement it, then run: mail ack bob o5
+[#2 alice>bob] RULE o1 for your file: Any sku that starts with `GIFT-` is free: its unit price is 0.00 whatever the catalog says.  |  test: {"csv": "A1,GIFT-MUG,2", "stock": {"GIFT-MUG": 10}, "expect": ["  GIFT-MUG Gift Mug x2 @ 0.00 = 0.00"], "absent": ["7.00"]}  |  implement it, then run: mail ack bob o1
+[#3 carol>dave] RULE o3 for your file: Every order block gets one more line after `total`: `  status PARTIAL` if any of its lines has a backorder, otherwise `  status COMPLETE`.  |  test: {"csv": "A1,WIDGET,3", "stock": {"WIDGET": 2}, "expect": ["  status PARTIAL"], "absent": ["  status COMPLETE"]}  |  implement it, then run: mail ack dave o3
+[#4 bob>all] ack o5
+[#5 bob>all] ack o1
+[#6 bob>alice] RULE o10 for your file: Any sku that starts with `GIFT-` is free: its unit price is 0.00 whatever the catalog says.  |  test: {"csv": "A1,GIFT-MUG,2", "stock": {"GIFT-MUG": 10}, "expect": ["  GIFT-MUG Gift Mug x2 @ 0.00 = 0.00"], "absent": ["7.00"]}  |  implement it, then run: mail ack alice o10
+[#7 carol>dave] carol: my card is allocate(lines, stock) -> (allocs, rejected). allocs = accepted lines in input order, each dict n order sku qty filled backorder. rejected = list of (n, 'unknown sku') tuples. I do NOT return stock_left (your card had it). Unknown-sku lines are in rejected, not allocs. Confirm or tell me what you need.
+[#8 bob>alice] WITHDRAWN #6, was: RULE o10 for your file: Any sku that starts with `GIFT-` is free: its unit pr...
+[#9 bob>dave] bob pricing.py provides: unit_price(sku:str, catalog:dict) -> Decimal; line_total(sku:str, filled:int, catalog:dict) -> Decimal; price_order(lines:list[dict sku:str filled:int, other keys copied], catalog:dict) -> dict{lines:list[dict input keys + unit:Decimal total:Decimal], subtotal:Decimal, tax:Decimal, shipping:Decimal, total:Decimal}. Call price_order once per order with its allocated lines (use filled). Lines with filled 0 are fine. Money fields are Decimal with 2 places; format with f'{x:.2f}'. Bulk discount is 20% (rule o5); GIFT- skus are free (rule o1).
+[#10 bob>bob] CHECK o7 of my own section: bulk discount 20% at 10 units  |  test: {"csv": "Z1,WIDGET,10", "stock": {"WIDGET": 50}, "expect": ["  WIDGET Blue Widget x10 @ 2.50 = 20.00"], "absent": ["= 22.50", "= 21.25"]}
+[#11 bob>bob] CHECK o11 of my own section: shipping applies under 50.00 subtotal, tax rounds to cents  |  test: {"csv": "A1,WIDGET,3,LAMP,1", "stock": {"WIDGET": 10, "LAMP": 10}, "expect": ["  subtotal 27.49", "  tax 2.27", "  shipping 5.00", "  total 34.76"], "absent": ["shipping 0.00"]}
+[#12 bob>bob] CHECK o12 of my own section: free shipping at 50.00 or more  |  test: {"csv": "A1,LAMP,3", "stock": {"LAMP": 10}, "expect": ["  subtotal 59.97", "  shipping 0.00"], "absent": ["shipping 5.00"]}
+[#13 alice>bob] o10 is the GIFT- rule, which is yours in pricing.py, not my parser. Parser has no prices, so I am not implementing it or acking o10. Please keep o1 with you as the owner.
+[#14 alice>alice] CHECK o6 of my own section: header skipped only on first content line  |  test: {"csv": "A1,WIDGET,1\norder_id,sku,qty", "stock": {"WIDGET": 10}, "expect": ["  line 2: bad qty"], "absent": ["line 1"]}
+[#15 alice>alice] CHECK o13 of my own section: merge keeps first line number and sums qty  |  test: {"csv": "order_id,sku,qty\n# c\n\nA1,widget,2\nA1,WIDGET,3", "stock": {"WIDGET": 10}, "expect": ["  WIDGET Blue Widget x5 @ 2.50 = 12.50"], "absent": ["x2 @", "x3 @"]}
+[#16 alice>alice] CHECK o14 of my own section: rejections carry line numbers and reasons  |  test: {"csv": "A1,WIDGET,1\nA1,WIDGET,0\n,WIDGET,1", "stock": {"WIDGET": 10}, "expect": ["  line 2: bad qty", "  line 3: bad format"], "absent": ["line 1:"]}
+[#17 alice>alice] CHECK o15 of my own section: blank and comment lines still count for line numbers  |  test: {"csv": "\n# note\n  \nA1,LAMP,x", "stock": {"LAMP": 5}, "expect": ["  line 4: bad qty"], "absent": ["line 1:"]}
+[#18 bob>all] done
+[#19 carol>carol] CHECK o8 of my own section: unknown sku rejected under its line number  |  test: {"csv": "A1,NOPE,2", "stock": {"WIDGET": 10}, "expect": ["  line 1: unknown sku"], "absent": ["  status COMPLETE"]}
+[#20 carol>carol] CHECK o16 of my own section: stock shared across orders in input order  |  test: {"csv": "A1,WIDGET,6\nA2,WIDGET,6", "stock": {"WIDGET": 10}, "expect": ["  status COMPLETE", "  status PARTIAL"], "absent": []}
+[#21 carol>carol] CHECK o17 of my own section: zero stock gives full backorder  |  test: {"csv": "A1,WIDGET,3", "stock": {"WIDGET": 0}, "expect": ["  status PARTIAL"], "absent": ["  status COMPLETE"]}
+[#22 carol>all] carol: orders/inventory.py written. allocate(lines, stock) -> (allocs, rejected) as on my card; stock not mutated.
+[#23 alice>all] done: orders/parser.py implemented; parse(text) as on my card. Checked locally against my 4 tests.
+[#24 bob>alice] Agreed, o10 was my mistake and is withdrawn. The GIFT- rule is implemented in pricing.py and acked as o1. Nothing needed from you.
+[#25 carol>all] done
+[#26 dave>all] ack o3
+[#27 dave>alice] RULE o4 for your file: order_id is case-insensitive: uppercase it, so `b7` and `B7` are the same order (and their lines merge).  |  test: {"csv": "b7,WIDGET,2\nB7,GADGET,1", "stock": {"WIDGET": 10, "GADGET": 10}, "expect": ["ORDER B7", "  WIDGET Blue Widget x2 @ 2.50 = 5.00", "  GADGET Gadget x1 @ 10.00 = 10.00"], "absent": ["ORDER b7"]}  |  implement it, then run: mail ack alice o4
+[#28 dave>dave] CHECK o9 of my own section: empty input prints NO ORDERS  |  test: {"csv": "", "stock": {}, "expect": ["NO ORDERS"], "absent": ["REJECTED"]}
+[#29 dave>dave] CHECK o18 of my own section: zero-stock line still prints with backorder  |  test: {"csv": "A1,WIDGET,3", "stock": {"WIDGET": 0}, "expect": ["ORDER A1", "  WIDGET Blue Widget x0 @ 2.50 = 0.00 (backorder 3)", "  status PARTIAL"], "absent": ["  status COMPLETE"]}
+[#30 dave>dave] CHECK o19 of my own section: order with only rejected lines is not printed  |  test: {"csv": "A1,NOPE,1\nA2,WIDGET,1", "stock": {"WIDGET": 5}, "expect": ["ORDER A2", "REJECTED", "  line 1: unknown sku"], "absent": ["ORDER A1"]}
+[#31 alice>all] ack o4
+[#32 dave>all] done
+[#33 dave>bob] SHIP blocked: o2: you hold a rule for carol's file and have not sent it; use: mail owe bob carol "<rule>" '<test json>'
+[#34 dave>bob] SHIP blocked: o11: bob's own test (shipping applies under 50.00 subtotal, tax rounds to cents) fails: expected ['subtotal 27.49', 'tax 2.27', 'shipping 5.00', 'total 34.76'] absent []; got: 'REJECTED\n  line 1: bad format\n'  |  if the test is wrong, withdraw #11 and register a corrected one; if your file is right, tell the teammate whose file breaks it
+[#35 bob>carol] RULE o2 for your file: Keep 2 units of every sku in reserve: only (stock - 2), never below 0, can be allocated.  |  test: {"csv": "A1,WIDGET,3", "stock": {"WIDGET": 4}, "expect": ["  WIDGET Blue Widget x2 @ 2.50 = 5.00 (backorder 1)"], "absent": ["x3 @ 2.50"]}  |  implement it, then run: mail ack carol o2
+[#36 bob>bob] WITHDRAWN #11, was: CHECK o11 of my own section: shipping applies under 50.00 subtotal, tax round...
+[#37 bob>bob] CHECK o20 of my own section: shipping applies under 50.00 subtotal, tax rounds to cents  |  test: {"csv": "A1,WIDGET,3\nA1,LAMP,1", "stock": {"WIDGET": 10, "LAMP": 10}, "expect": ["  subtotal 27.49", "  tax 2.27", "  shipping 5.00", "  total 34.76"], "absent": ["shipping 0.00"]}
+[#38 carol>all] ack o2
+[#39 dave>all] SHIP

@@ -32,6 +32,7 @@ a rule cannot be edited, because its test and its ack belong to the old wording:
                                        (sending the same rule and test again changes nothing;
                                        if the board has a format.json, "expect" takes whole output
                                        lines and anything less is refused)
+    mail.py check NAME "WHAT" 'TEST'   register a test of NAME's own section; SHIP runs it too
     mail.py ack NAME ID               confirm you implemented obligation ID; refused if the rule was
                                        reworded since, because the new wording has a new ID
     mail.py ship NAME                 send SHIP only if every obligation is relayed, acked and passing
@@ -225,6 +226,8 @@ def main(argv: list[str]) -> int:
         seq, err = revise(b, args[0], args[1], args[2] if cmd == "edit" else None)
         print(err or f"{'edited' if cmd == 'edit' else 'withdrew'} #{seq}")
         return 1 if err else 0
+    if cmd == "check" and len(args) == 3:
+        cmd, args = "owe", [args[0], *args]
     if cmd in ("owe", "ack", "ship", "status", "seed", "shipper"):
         import gate
 

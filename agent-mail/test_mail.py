@@ -215,7 +215,8 @@ def test_reminder_names_the_current_wording_and_drops_withdrawn_rules(mail):
     mail("owe", "alice", "bob", "gift skus cost 1.00", RULE[1])
     mail("recv", "bob")
     said = mail("recv", "bob")
-    assert "o1.2" in said and "gift skus cost 1.00" in said and "mistake" not in said
+    # withdrawing o1 passed the handoff to o2, so the new wording is the second one of o2
+    assert "o2.2" in said and "gift skus cost 1.00" in said and "mistake" not in said
 
 
 def test_a_long_wait_is_cut_short_only_for_an_agent_ship_waits_for(mail):
@@ -276,3 +277,41 @@ def test_format_makes_the_gate_want_whole_lines(mail, tmp_path):
 
 def test_without_a_format_fragments_are_accepted(mail):
     assert mail("owe", "alice", "bob", "mugs are free", '{"csv": "", "expect": ["0.00"]}') == "owed o1"
+
+
+def test_ship_waits_for_and_runs_a_test_of_an_agents_own_section(mail, tmp_path):
+    (tmp_path / "orders").mkdir()
+    report = tmp_path / "orders" / "report.py"
+    report.write_text("def process(*a): return 'x0 (backorder 4)'")
+    test = '{"csv": "", "expect": ["unknown sku"]}'
+    mail("seed", "carol", "carol")
+    assert "mail check carol" in mail("recv", "carol") and "mail owe" not in mail("recv", "carol")
+    assert "carol: o1: you have not registered" in mail("ship", "dave", rc=1)
+    assert mail("check", "carol", "unstocked skus are rejected", test) == "owed o1"
+    mail("recv", "carol")
+    assert mail("recv", "carol") == "(no mail)"  # her own test needs no ack
+    assert mail("check", "carol", "a second test", '{"csv": "", "expect": ["x"]}') == "owed o2"
+    said = mail("ship", "dave", rc=1)
+    assert "carol's own test (unstocked skus are rejected) fails" in said and "o2" not in said
+    assert "tell the teammate whose file breaks it" in mail("recv", "carol")
+    report.write_text("def process(*a): return 'x unknown sku'")
+    assert mail("ship", "dave") == "SHIP sent"
+
+
+def test_a_wrong_own_test_can_be_replaced(mail):
+    mail("seed", "carol", "carol")
+    mail("check", "carol", "wrong", RULE[1])
+    mail("withdraw", "carol", 1)
+    assert "mail check carol" in mail("recv", "carol")
+    assert mail("check", "carol", "right", RULE[1]) == "owed o1.2"
+
+
+def test_a_rule_corrected_before_the_old_one_is_withdrawn_settles_the_handoff(mail):
+    mail("seed", "alice", "bob")
+    mail("owe", "alice", "bob", "round up", RULE[1])
+    assert mail("owe", "alice", "bob", "round down", RULE[1]) == "owed o2"
+    mail("withdraw", "alice", 1)
+    assert mail("recv", "alice") == "(no mail)"
+    assert "o1" not in mail("ship", "dave", rc=1)
+    mail("withdraw", "alice", 2)  # the last one: the handoff is open again
+    assert "mail owe alice bob" in mail("recv", "alice")

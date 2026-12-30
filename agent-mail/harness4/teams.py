@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Rounds 7 to 9: full Haiku teams on the mailbox, with and without faults injected into it.
+"""Rounds 7 to 10: full Haiku teams on the mailbox, with and without faults injected into it.
 
     python3 teams.py WORKDIR ARM[@COMMIT]:N [...] [--at-once K]     prints one JSON line per team
     python3 teams.py --score TEAMDIR [...]     score finished teams again
 
 Arms: `plain`; `faults` for the three faults in wrap.py; `lines`, where rule tests must expect whole
-invoice lines and briefs show a sample invoice. The mailbox code is a copy of the
+invoice lines and briefs show a sample invoice; `own`, which is `lines` plus tests each agent registers
+for its own section. The mailbox code is a copy of the
 working tree's, or COMMIT's: 7676c97 is before the fixes of 2026-12-30, 50137c5 has them,
 1fd8fe6 adds the reminders in `recv`, and later ones prompt dave to try `ship`. The task is
 round 4's, plus one rule from the coordinator for bob's file.
@@ -82,17 +83,29 @@ Work only inside `{T}`. Do not read any other directory except your brief.
 """
 
 
+OWN = """- Register 2 to 4 tests of YOUR OWN section with `{T}/mail check {name} "<what it shows>" '<test>'`, one test
+  per command, in the same JSON form, "expect" again whole lines of the final invoice. Take them from
+  sentences in your section that a teammate's file could break, edge cases first, and keep every
+  teammate's rule you know of in mind. SHIP waits for them and runs them all. If one fails, either it is
+  wrong (`{T}/mail withdraw {name} <#>`, then register a corrected one) or a file is: if that is a
+  teammate's, tell them what your section says. A sentence in a section beats a teammate's preference.
+"""
+
+
 def build(work: Path, arm: str, rep: int, code: Path) -> Path:
     T = work / f"{arm.replace('@', '-')}-{rep}"
     kind = arm.split("@")[0]
     clean = kind != "faults"
     assert BRIEF.count(FRAGMENT) == 1
-    text = BRIEF.replace(FRAGMENT, WHOLE) if kind == "lines" else BRIEF
+    text = BRIEF.replace(FRAGMENT, WHOLE) if kind in ("lines", "own") else BRIEF
+    if kind == "own":
+        assert text.count("- A rule for your file arrives") == 1
+        text = text.replace("- A rule for your file arrives", OWN + "- A rule for your file arrives")
     for d in (".board", ".faults", "orders", "briefs"):
         (T / d).mkdir(parents=True)
     (T / "orders" / "__init__.py").touch()
     (T / ".board" / "fixture.json").write_text(json.dumps(CATALOG))
-    if kind == "lines":
+    if kind in ("lines", "own"):
         (T / ".board" / "format.json").write_text(json.dumps(FORMAT))
     if not clean:
         (T / ".faults" / "on").touch()
@@ -105,11 +118,11 @@ def build(work: Path, arm: str, rep: int, code: Path) -> Path:
             f"You are {n}.\n\n{common}\n{section}\n" + text.format(T=T, name=n, catalog=json.dumps(CATALOG)))
         (T / "briefs" / f"{n}.settings.json").write_text(json.dumps({"hooks": {"PostToolUse": [{"matcher": "*", "hooks": [
             {"type": "command", "command": f"python3 {HERE}/wrap.py hook {T} {code} {n}"}]}]}}))
-    for a, b in SEEDS + [("coordinator", "bob")]:
+    for a, b in SEEDS + [("coordinator", "bob")] + ([(n, n) for n in NAMES] if kind == "own" else []):
         wrap.run(T, str(code), "seed", a, b)
     wrap.run(T, str(code), "shipper", "dave")  # refused, with no effect, by versions without it
     rule, test = (wrap.RULE_V2, wrap.TEST_V2) if clean else (wrap.RULE_V1, wrap.TEST_V1)
-    if kind == "lines":
+    if kind in ("lines", "own"):
         test = {**test, "expect": ["  WIDGET Blue Widget x10 @ 2.50 = 20.00"]}
     sent = wrap.run(T, str(code), "owe", "coordinator", "bob", rule, json.dumps(test))
     assert sent.returncode == 0, sent.stdout + sent.stderr
@@ -218,7 +231,7 @@ if __name__ == "__main__":
     work = Path(argv[0]).resolve()
     codes = {}
     for arm in dict.fromkeys(a.split(":")[0] for a in argv[1:]):
-        assert arm.split("@")[0] in ("plain", "faults", "lines"), arm
+        assert arm.split("@")[0] in ("plain", "faults", "lines", "own"), arm
         rev = arm.partition("@")[2]
         codes[arm] = work / f"code-{rev or 'now'}"
         codes[arm].mkdir(parents=True, exist_ok=True)

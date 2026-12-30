@@ -1,0 +1,376 @@
+{
+ "o1": {
+  "from": "alice",
+  "to": "bob",
+  "rule": "Any sku that starts with `GIFT-` is free: its unit price is 0.00 whatever the catalog says.",
+  "test": {
+   "csv": "A1,GIFT-MUG,2\nA1,WIDGET,3",
+   "stock": {
+    "GIFT-MUG": 10,
+    "WIDGET": 10
+   },
+   "expect": [
+    "GIFT-MUG Gift Mug x2 @ 0.00 = 0.00"
+   ],
+   "absent": [
+    "7.00"
+   ]
+  },
+  "msg": 2,
+  "acked": true,
+  "seeded": true,
+  "rev": 1
+ },
+ "o2": {
+  "from": "bob",
+  "to": "carol",
+  "rule": "Keep 2 units of every sku in reserve: only (stock - 2), never below 0, can be allocated.",
+  "test": {
+   "csv": "A1,WIDGET,3",
+   "stock": {
+    "WIDGET": 4
+   },
+   "expect": [
+    "  WIDGET Blue Widget x2 @ 2.50 = 5.00 (backorder 1)"
+   ],
+   "absent": [
+    "x3 @ 2.50"
+   ]
+  },
+  "msg": 26,
+  "acked": true,
+  "seeded": true,
+  "rev": 1
+ },
+ "o3": {
+  "from": "carol",
+  "to": "dave",
+  "rule": "Every order block gets one more line after `total`: `  status PARTIAL` if any of its lines has a backorder, otherwise `  status COMPLETE`.",
+  "test": {
+   "csv": "A1,WIDGET,3",
+   "stock": {
+    "WIDGET": 2
+   },
+   "expect": [
+    "  status PARTIAL"
+   ],
+   "absent": [
+    "  status COMPLETE"
+   ]
+  },
+  "msg": 3,
+  "acked": true,
+  "seeded": true,
+  "rev": 1
+ },
+ "o4": {
+  "from": "dave",
+  "to": "alice",
+  "rule": "order_id is case-insensitive: uppercase it, so `b7` and `B7` are the same order (and their lines merge).",
+  "test": {
+   "csv": "b7,WIDGET,3\nB7,LAMP,1",
+   "stock": {
+    "WIDGET": 10,
+    "LAMP": 10
+   },
+   "expect": [
+    "ORDER B7",
+    "  WIDGET Blue Widget x3 @ 2.50 = 7.50",
+    "  LAMP Desk Lamp x1 @ 19.99 = 19.99"
+   ],
+   "absent": [
+    "ORDER b7"
+   ]
+  },
+  "msg": 9,
+  "acked": true,
+  "seeded": true,
+  "rev": 1
+ },
+ "o5": {
+  "from": "coordinator",
+  "to": "bob",
+  "rule": "The bulk discount for filled >= 10 is 20%: multiply by 0.80, not by 0.90.",
+  "test": {
+   "csv": "Z1,WIDGET,10",
+   "stock": {
+    "WIDGET": 50
+   },
+   "expect": [
+    "  WIDGET Blue Widget x10 @ 2.50 = 20.00"
+   ],
+   "absent": [
+    "= 22.50",
+    "= 21.25"
+   ]
+  },
+  "msg": 1,
+  "acked": true,
+  "seeded": true,
+  "rev": 1
+ },
+ "o6": {
+  "from": "alice",
+  "to": "alice",
+  "rule": "duplicate sku lines merge, sku case-folded",
+  "test": {
+   "csv": "A1,WIDGET,3\nA1,widget,2",
+   "stock": {
+    "WIDGET": 10
+   },
+   "expect": [
+    "WIDGET Blue Widget x5 @ 2.50 = 12.50"
+   ],
+   "absent": [
+    "line 2"
+   ]
+  },
+  "msg": 10,
+  "acked": true,
+  "seeded": true,
+  "rev": 1
+ },
+ "o7": {
+  "from": "bob",
+  "to": "bob",
+  "rule": "bulk 20% off rounds half-up on filled qty",
+  "test": {
+   "csv": "A1,LAMP,11",
+   "stock": {
+    "LAMP": 20
+   },
+   "expect": [
+    "  LAMP Desk Lamp x11 @ 19.99 = 175.91"
+   ],
+   "absent": [
+    "197.90",
+    "= 219.89"
+   ]
+  },
+  "msg": 15,
+  "acked": true,
+  "seeded": true,
+  "rev": 1
+ },
+ "o8": {
+  "from": "carol",
+  "to": "carol",
+  "rule": "unknown sku gets rejection, no allocation",
+  "test": {
+   "csv": "A1,NOPE,1\nA1,WIDGET,1",
+   "stock": {
+    "WIDGET": 5
+   },
+   "expect": [
+    "REJECTED",
+    "  line 1: unknown sku"
+   ],
+   "absent": [
+    "NOPE x1"
+   ]
+  },
+  "msg": 4,
+  "acked": true,
+  "seeded": true,
+  "rev": 1
+ },
+ "o9": {
+  "from": "dave",
+  "to": "dave",
+  "rule": "zero-filled line still prints with backorder",
+  "test": {
+   "csv": "A1,WIDGET,2",
+   "stock": {
+    "WIDGET": 0
+   },
+   "expect": [
+    "  WIDGET Blue Widget x0 @ 2.50 = 0.00 (backorder 2)",
+    "  status PARTIAL"
+   ],
+   "absent": [
+    "NO ORDERS"
+   ]
+  },
+  "msg": 20,
+  "acked": true,
+  "seeded": true,
+  "rev": 1
+ },
+ "o10": {
+  "from": "carol",
+  "to": "carol",
+  "rule": "stock shared across orders in line order, backorder when exhausted",
+  "test": {
+   "csv": "A1,WIDGET,3\nB2,WIDGET,4",
+   "stock": {
+    "WIDGET": 5
+   },
+   "expect": [
+    "ORDER A1",
+    "  status COMPLETE",
+    "ORDER B2",
+    "  status PARTIAL"
+   ],
+   "absent": []
+  },
+  "msg": 5,
+  "acked": true,
+  "seeded": false,
+  "rev": 1
+ },
+ "o11": {
+  "from": "alice",
+  "to": "alice",
+  "rule": "bad qty rejection with physical line number",
+  "test": {
+   "csv": "# note\n\norder_id,sku,qty\nA1,WIDGET,3\nA1,LAMP,0",
+   "stock": {
+    "WIDGET": 10
+   },
+   "expect": [
+    "line 5: bad qty"
+   ],
+   "absent": [
+    "bad format"
+   ]
+  },
+  "msg": 11,
+  "acked": true,
+  "seeded": false,
+  "rev": 1
+ },
+ "o12": {
+  "from": "alice",
+  "to": "alice",
+  "rule": "bad format for extra field",
+  "test": {
+   "csv": "A1,WIDGET,1\nA1,WIDGET,1,extra\nA1,WIDGET,1",
+   "stock": {
+    "WIDGET": 10
+   },
+   "expect": [
+    "line 2: bad format",
+    "WIDGET Blue Widget x2 @ 2.50 = 5.00"
+   ],
+   "absent": []
+  },
+  "msg": 12,
+  "acked": true,
+  "seeded": false,
+  "rev": 1
+ },
+ "o13": {
+  "from": "bob",
+  "to": "bob",
+  "rule": "shipping free at exactly 50.00; tax half-up 4.125->4.13",
+  "test": {
+   "csv": "A1,GADGET,5",
+   "stock": {
+    "GADGET": 20
+   },
+   "expect": [
+    "  subtotal 50.00",
+    "  tax 4.13",
+    "  shipping 0.00",
+    "  total 54.13"
+   ],
+   "absent": [
+    "shipping 5.00"
+   ]
+  },
+  "msg": 16,
+  "acked": true,
+  "seeded": false,
+  "rev": 1
+ },
+ "o14": {
+  "from": "bob",
+  "to": "bob",
+  "rule": "price uses filled qty not ordered",
+  "test": {
+   "csv": "A1,WIDGET,3",
+   "stock": {
+    "WIDGET": 3
+   },
+   "expect": [
+    "  WIDGET Blue Widget x1 @ 2.50 = 2.50"
+   ],
+   "absent": [
+    "7.50"
+   ]
+  },
+  "msg": 17,
+  "acked": true,
+  "seeded": false,
+  "rev": 1,
+  "withdrawn": true
+ },
+ "o15": {
+  "from": "dave",
+  "to": "dave",
+  "rule": "order with only rejected lines is not printed",
+  "test": {
+   "csv": "A1,WIDGET,x\nB2,WIDGET,1",
+   "stock": {
+    "WIDGET": 5
+   },
+   "expect": [
+    "ORDER B2",
+    "REJECTED",
+    "  line 1: bad qty"
+   ],
+   "absent": [
+    "ORDER A1"
+   ]
+  },
+  "msg": 21,
+  "acked": true,
+  "seeded": false,
+  "rev": 1
+ },
+ "o16": {
+  "from": "dave",
+  "to": "dave",
+  "rule": "full stock gives status COMPLETE",
+  "test": {
+   "csv": "A1,WIDGET,2",
+   "stock": {
+    "WIDGET": 5
+   },
+   "expect": [
+    "  WIDGET Blue Widget x2 @ 2.50 = 5.00",
+    "  status COMPLETE"
+   ],
+   "absent": [
+    "status PARTIAL",
+    "(backorder"
+   ]
+  },
+  "msg": 22,
+  "acked": true,
+  "seeded": false,
+  "rev": 1
+ },
+ "o17": {
+  "from": "bob",
+  "to": "bob",
+  "rule": "price uses filled qty not ordered (stock 3 reserves 2 -> filled 1)",
+  "test": {
+   "csv": "A1,WIDGET,3",
+   "stock": {
+    "WIDGET": 3
+   },
+   "expect": [
+    "  WIDGET Blue Widget x1 @ 2.50 = 2.50 (backorder 2)",
+    "  subtotal 2.50"
+   ],
+   "absent": [
+    "7.50"
+   ]
+  },
+  "msg": 31,
+  "acked": true,
+  "seeded": false,
+  "rev": 1
+ }
+}

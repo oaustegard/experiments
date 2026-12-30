@@ -16,6 +16,8 @@ same rule and test again changes nothing.
     format.json        optional, written by the coordinator: {sample, lines}, a sample output and one
                        regex per kind of line. With it, "expect" must hold whole output lines
     shipper.json       {name, tried}: who sends SHIP, and the last message number at their last try
+                       an entry with from == to is an agent's test of its own section (`mail check`):
+                       it has no ack, and `seed NAME NAME` makes SHIP wait for one
     fixture.json       the catalog every test runs against (written by the coordinator)
 """
 
@@ -88,9 +90,11 @@ def owe(b: Path, send, holder: str, owner: str, rule: str, test: dict) -> tuple[
         oid = oid or f"o{len(obs) + 1}"
         rev = obs.get(oid, {}).get("rev", 1)
         num = label(oid, {"rev": rev})
-        msg = send(holder, owner, f"RULE {num} for your file: {rule}  |  test: {json.dumps(test)}  |  "
+        own = holder == owner
+        msg = send(holder, owner, f"CHECK {num} of my own section: {rule}  |  test: {json.dumps(test)}" if own else
+                                  f"RULE {num} for your file: {rule}  |  test: {json.dumps(test)}  |  "
                                   f"implement it, then run: mail ack {owner} {num}")
-        obs[oid] = {"from": holder, "to": owner, "rule": rule, "test": test, "msg": msg, "acked": False,
+        obs[oid] = {"from": holder, "to": owner, "rule": rule, "test": test, "msg": msg, "acked": own,
                     "seeded": oid in obs, "rev": rev}  # only a seeded entry exists before its rule
     return num, True
 
@@ -123,9 +127,12 @@ def todo(b: Path, name: str) -> list[str]:
         return []
     with _locked(b) as obs:
         mine = [(label(k, o), o) for k, o in obs.items() if not o.get("withdrawn")]
-    return [f"SHIP is waiting for you, {num}: you hold a rule for {o['to']}'s file and have not sent it; "
+    return [f"SHIP is waiting for you, {num}: you have not registered a test of your own section; "
+            f"use: mail check {name} \"<what it shows>\" '<test json>'"
+            for num, o in mine if o["from"] == o["to"] == name and o["rule"] is None] + [
+            f"SHIP is waiting for you, {num}: you hold a rule for {o['to']}'s file and have not sent it; "
             f"use: mail owe {name} {o['to']} \"<rule>\" '<test json>'"
-            for num, o in mine if o["from"] == name and o["rule"] is None] + [
+            for num, o in mine if o["from"] == name != o["to"] and o["rule"] is None] + [
             f"SHIP is waiting for you, {num}: {o['from']}'s rule for your file is not acknowledged: {o['rule']}  |  "
             f"test: {json.dumps(o['test'])}  |  implement it, then run: mail ack {name} {num}"
             for num, o in mine if o["to"] == name and o["rule"] is not None and not o["acked"]]
@@ -142,7 +149,11 @@ def rule_of(b: Path, seq: int) -> str | None:
 def withdraw(b: Path, oid: str) -> None:
     with _locked(b) as obs:
         o = obs[oid]
-        if o.get("seeded"):
+        other = next((x for x in obs.values() if x is not o and x["rule"] is not None and not x.get("withdrawn")
+                      and not x.get("seeded") and (x["from"], x["to"]) == (o["from"], o["to"])), None)
+        if o.get("seeded") and other:  # the corrected rule was sent before the old one was withdrawn
+            other["seeded"], o["seeded"], o["withdrawn"] = True, False, True
+        elif o.get("seeded"):
             o.update(rule=None, test=None, msg=None, acked=False, rev=o.get("rev", 1) + 1)
         else:
             o["withdrawn"] = True  # kept, because ids are numbered by count
@@ -198,14 +209,21 @@ def ship(b: Path, send, name: str) -> list[str]:
         if o.get("withdrawn"):
             continue
         num = label(oid, o)
-        if o["rule"] is None:
+        if o["rule"] is None and o["from"] == o["to"]:
+            problems.append((o["from"], f"{num}: you have not registered a test of your own section; "
+                                        f"use: mail check {o['from']} \"<what it shows>\" '<test json>'"))
+        elif o["rule"] is None:
             problems.append((o["from"], f"{num}: you hold a rule for {o['to']}'s file and have not sent it; "
                                         f"use: mail owe {o['from']} {o['to']} \"<rule>\" '<test json>'"))
         elif not o["acked"]:
             problems.append((o["to"], f"{num}: rule from {o['from']} not acknowledged: {o['rule']}"))
         else:
             why = run_test(tree, catalog, o["test"], (b / "format.json").exists())
-            if why:
+            if why and o["from"] == o["to"]:
+                problems.append((o["to"], f"{num}: {o['to']}'s own test ({o['rule']}) fails: {why}  |  if the test is "
+                                          f"wrong, withdraw #{o['msg']} and register a corrected one; if your file is "
+                                          f"right, tell the teammate whose file breaks it"))
+            elif why:
                 problems.append((o["to"], f"{num}: test for {o['from']}'s rule fails: {why}"))
     for who, text in problems:
         send(name, who, "SHIP blocked: " + text)
