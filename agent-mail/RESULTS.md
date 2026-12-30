@@ -3,13 +3,13 @@
 ## Answer
 
 Question (Oskar, 2026-10-14): what is the most effective and
-efficient way for peer agents to introduce themselves and exchange messages?
+efficient way for peer agents to meet and talk?
 
-Introduce each agent with a card stating its file's interface, then use a mailbox, a
-team charter ([`team-member.md`](team-member.md)) and a tested handoff gate:
+Tested on teams of four agents building one package, each briefed on part of the spec. Give each agent a card stating its file's interface, a mailbox
+(`mail.py`), a team charter ([`team-member.md`](team-member.md)) and a handoff gate:
 
 - **Delivery.** A hook shows new mail after every tool call, at about 1.2x the
-  cost of no channel.
+  cost without.
 - **Acceptance.** The charter says that the coordinator split one spec across the
   briefs on purpose, so a rule a teammate quotes is part of your spec. Without
   it, 9 teams implemented **none** of the rules teammates sent. With it in the brief,
@@ -17,14 +17,19 @@ team charter ([`team-member.md`](team-member.md)) and a tested handoff gate:
 - **Verification.** The gate holds back SHIP, the message that ends the work, until
   every rule is sent, acknowledged and passing its sender's test.
 
-With the gate, 3 of 3 teams passed all 60 hidden cases in round 4, but 4 of 13 never
-shipped in round 7: an agent missed a rule and quit before the gate told it. When
-`mail recv`, the command agents wait with, lists what they still have to do, **32 of 33
-teams shipped and 27 scored 60/60, for about $0.036 per team** (rounds 7 and 8). Most errors passed a test that checked too little.
+With the gate, 3 of 3 teams passed all 60 hidden tests, but 4 of 13 later ones
+never shipped: an agent missed a rule and quit before the gate told it. When
+`mail recv`, the command agents wait with, lists what they still have to do, **32
+of 33 teams shipped and 27 scored 60/60, at about $0.036 per team**. Most wrong
+packages passed a teammate's test that checked too little.
 
 What would change this: a second task, or a model other than Haiku 5.5.
 
 ## Findings
+
+alice, bob, carol and dave are the four agents; dave assembles the package and sends
+SHIP. A *holder* has a rule in its brief that belongs in a teammate's file, whose
+*owner* must implement it. Method has the task and the rounds.
 
 1. **A team charter is what makes peers act on each other's messages; where
    it lives does not matter to the agents.** Without one, 6 messaging
@@ -35,9 +40,8 @@ What would change this: a second task, or a model other than Haiku 5.5.
 2. **Charter plus a handoff gate, with reminders from `recv`, is the recommended
    design.** The gate alone gave 12 of 12 rules and 60/60 in all 3 teams of round 4,
    but left 4 of 13 teams stuck in round 7 (finding 12). Its added value over the
-   charter shows in one
-   caught half-implementation (finding 10), not in the totals, since the
-   brief-charter controls also reached 12 of 12 without it.
+   charter shows in one caught half-implementation (finding 10), not in the totals,
+   since 3 teams with the charter in the brief also reached 12 of 12 without it.
 3. **Agents read a peer's message as an unverified claim, not as spec.** Round-2
    holders sent 19 of their 24 rules to the right owner (16 of 20 in the
    mailbox teams, 3 of 4 in the native team). Owners refused every one as "not
@@ -93,10 +97,10 @@ What would change this: a second task, or a model other than Haiku 5.5.
 14. **The agent who ships should try before it waits.** Its first try is what tells
    the others what is open. Although the brief said to ship as soon as the package
    ran, the shipper (dave) first sat through an empty 90-second wait in 10 of the 21
-   teams that had only the reminders. With the mailbox telling him to try after 10
-   quiet seconds, he did so each time he was told, in 5 of 12 teams; in the
-   other 7 he had not waited that long. It is worth having, but it does not make the
-   output better: 8 of 12 teams scored 60/60 against 9 of 10 without it (Round 8).
+   teams that had finding 12's `recv`. When `recv` also tells him to try once no
+   mail has come for 10 seconds, that happened in none of 12 teams: he was told in
+   5, and in the other 7 he had not waited that long. This ends the long wait. It
+   does not make the output better: 8 of 12 teams scored 60/60 against 9 of 10 without it (Round 8).
 
 ## Method
 
@@ -113,7 +117,7 @@ A sender corrects its own message with `mail edit NAME SEQ TEXT` or takes it bac
 with `mail withdraw NAME SEQ`, where SEQ is the message's number in the log. A
 teammate who has not read the message gets the current text, or nothing if it was
 withdrawn. One who has read it gets a line with the message's number and its new
-text, or a notice that it was withdrawn. These two commands were added for round 6.
+text, or a notice that it was withdrawn. 
 
 **Gate.** `gate.py` holds back `SHIP`, the message that tells the team it is
 finished. An agent that holds a rule for a teammate's file sends it with
@@ -127,26 +131,24 @@ The coordinator, the session that split the spec into briefs, can register each
 handoff it created with `mail seed FROM TO`. SHIP then waits for that rule even if
 the agent holding it never sends it. Withdrawing a rule removes it from the gate,
 except a seeded one, which must be sent again. The new wording gets a new ID
-(`o1.2`), and an `ack` of `o1` is refused. The gate ran in rounds 4 and 6 to 8; IDs
-like `o1.2` exist since round 7.
+(`o1.2`), and an `ack` of `o1` is refused. The gate runs each
+test through this task's `orders.report.process()`, so another task needs its own
+`run_test` in `gate.py`.
 
 When an agent has no mail, `mail recv` lists what the gate still needs from it:
 rules it holds and has not sent, and rules for its file it has not acknowledged. An
 agent that has nothing left to do waits as long as it asked to with `--wait`; one
-that has something left gets the list after 10 seconds at most. 18 of round 7's 29
-teams ran without this list and 11 with it.
+that has something left gets the list after 10 seconds at most.
 
-`mail shipper NAME`, run by the coordinator, names the agent who sends SHIP. If that
-agent has nothing open, no mail comes for 10 seconds and something was sent since its last
-try, `mail recv` tells it to run `mail ship`. The gate runs each test through this
-task's `orders.report.process()`, so another task needs its own `run_test` in
-`gate.py`.
+`mail shipper NAME`, run by the coordinator, decides who is prompted to ship; any agent
+still can. When no mail has come for 10 seconds, `mail recv` tells that agent to run
+`mail ship`, unless it still has a rule to send or acknowledge, or nothing was sent
+since it last tried.
 
 **Task.** Four agents (alice, bob, carol, dave) each own one file of an
 `orders` package: parser, inventory, pricing, and the report entry point. Each
 sees only its own section of the spec, and no interfaces between modules are
-given. Round 1 is graded on 48 hidden end-to-end cases. Rounds 2 and 3 add four
-rules, each held by one agent but belonging in a teammate's file: `GIFT-` skus
+given. Round 1 is graded on 48 hidden end-to-end cases. The later rounds add four rules, each held by one agent but belonging in a teammate's file: `GIFT-` skus
 are free, 2 units of each sku stay in reserve, a status line, and
 case-insensitive order_id. Rounds 2 to 5, 7 and 8 use 60 hidden cases. The grader matches
 each team's output against reference implementations with every subset of the
@@ -162,20 +164,29 @@ implements none of the four rules scores 14/60.
 | mail-plain / mail-contract | mailbox + push hook | join card: name and file / interface contract |
 | mail-team (Round 3) | mailbox + push hook, `team-member` agent | contract card, plus the team charter in the system prompt |
 
-All agents were Haiku 5.5. Rounds 1 and 2 ran as Agent-tool `general-purpose`
-subagents; the Agent tool runs at most 20 at once, so round 2 ran in waves. Round 3
-ran as headless `claude -p --agents <file> --agent team-member` children with
+All agents were Haiku 5.5.
+
+| round | setup | teams | question |
+|---|---|---|---|
+| 1 | every arm except mail-team, no rules to pass on | 1 per arm | what does each channel cost? |
+| 2 | no channel / messaging, each agent holding one rule | 3 + 6 | do owners implement relayed rules? |
+| 3 | mail-team | 3 | does a charter fix it? |
+| 4 | mail-team plus the gate | 3 | does the gate catch misses? |
+| 5 | headless without the gate: no charter / charter in the brief | 3 + 3 | does the charter's place matter? |
+| 6 | one real agent and a scripted teammate | 8 agents | do agents act on edits and withdrawals? |
+| 7 | round 4 plus a fifth rule, on three mailbox versions | 5 + 13 + 11 | do handoffs survive faults? |
+| 8 | round 7's task without forced faults, on two versions | 10 + 12 | does prompting dave to ship help? |
+
+Round 7's versions are the original, one with the three fixes under "Delivery and gate
+fixes" in the log, and one that also has the list `recv` prints. 15 of its teams had
+three faults forced on them: a rule reworded during its ack, a lost reply and a failed
+print. The fifth rule comes from the coordinator and goes to bob: lines of 10 or more
+get 20% off, where his own section says 10%.
+
+Rounds 1 and 2 ran as Agent-tool `general-purpose` subagents. The others ran as
+headless `claude -p --agents <file> --agent team-member` children with
 `--allowedTools` scoped to file and shell tools, because agent definitions only load
-when a session starts. Rounds 4 and 5 ran headless too: round 4 is mail-team plus
-the gate, and round 5 is its two controls. Round 6 is a separate test of one agent
-against a scripted teammate. Round 7 is 29 teams on three versions of the mailbox: 5
-on the version before the fixes of 2026-12-30, 13 with those fixes and 11 with the
-`recv` list as well. 15 of the teams had three faults forced on them (see the log).
-Round 8 is 22 teams with no forced faults, 12 of them with dave named by `mail shipper`.
-The setup of both is round 4's with a fifth rule, sent to bob by the coordinator: lines of
-10 or more get 20% off, where bob's own section says 10%. A team that misses one of
-the other four rules scores 14 to 37, depending on the rule; the status line changes
-every order, so missing only that one scores 14. A transcript audit found no agent
+when a session starts. A transcript audit found no agent
 reading another agent's brief, another arm's tree, or the hidden cases.
 
 ## Log
@@ -405,8 +416,8 @@ same as in round 7, no faults were forced, and both versions ran in one batch.
 **Stalls.** No team stalled in either arm, so this batch does not show that the
 prompt prevents one. It does show the long wait is gone: dave's first try came at 22 to 51 seconds,
 against 26 to 215. 8 of the 12 first tries were blocked, and each time the
-teammate responsible was still there and fixed it. dave saw the prompt in 5 teams, in one of them after his first try. In the
-other 7 he shipped without it, so the prompt can take credit only for those 5.
+teammate responsible was still there and fixed it. dave saw the prompt in 5 teams, in one of
+them after his first try. In the other 7 he shipped without it, so the prompt can take credit only for those 5.
 
 **Wrong output.** Four teams with the prompt shipped errors, against one without.
 Three printed `@ 7.00` for a free item, and in all three alice's test checked only the
