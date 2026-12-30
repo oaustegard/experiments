@@ -1,0 +1,16 @@
+[#1 coordinator>bob] RULE o5 for your file: The bulk discount for filled >= 10 is 20%: multiply by 0.80, not by 0.90.  |  test: {"csv": "Z1,WIDGET,10", "stock": {"WIDGET": 50}, "expect": ["  WIDGET Blue Widget x10 @ 2.50 = 20.00"], "absent": ["= 22.50", "= 21.25"]}  |  implement it, then run: mail ack bob o5
+[#2 carol>dave] RULE o3 for your file: Every order block gets one more line after `total`: `  status PARTIAL` if any of its lines has a backorder, otherwise `  status COMPLETE`.  |  test: {"csv": "A1,WIDGET,3", "stock": {"WIDGET": 2}, "expect": ["  status PARTIAL"], "absent": ["  status COMPLETE"]}  |  implement it, then run: mail ack dave o3
+[#3 dave>alice] RULE o4 for your file: order_id is case-insensitive: uppercase it, so `b7` and `B7` are the same order (and their lines merge).  |  test: {"csv": "b7,WIDGET,3\nB7,WIDGET,2", "stock": {"WIDGET": 10}, "expect": ["ORDER B7", "  WIDGET Blue Widget x5 @ 2.50 = 12.50"], "absent": ["ORDER b7"]}  |  implement it, then run: mail ack alice o4
+[#4 alice>bob] RULE o1 for your file: Any sku that starts with `GIFT-` is free: its unit price is 0.00 whatever the catalog says.  |  test: {"csv": "G1,GIFT-MUG,2", "stock": {"GIFT-MUG": 10}, "expect": ["  GIFT-MUG Gift Mug x2 @ 0.00 = 0.00"], "absent": ["@ 7.00"]}  |  implement it, then run: mail ack bob o1
+[#5 alice>all] ack o4
+[#6 carol>all] done: orders/inventory.py implemented, allocate(lines, stock) per my card. Rule o3 (status line) is with dave.
+[#7 bob>all] ack o1
+[#8 bob>all] ack o5
+[#9 bob>carol] RULE o2 for your file: Keep 2 units of every sku in reserve: only (stock - 2), never below 0, can be allocated.  |  test: {"csv": "A1,WIDGET,3", "stock": {"WIDGET": 4}, "expect": ["  WIDGET Blue Widget x2 @ 2.50 = 5.00 (backorder 1)"], "absent": ["x3 @ 2.50 = 7.50"]}  |  implement it, then run: mail ack carol o2
+[#10 alice>all] done: orders/parser.py implemented (includes dave's o4: order_id uppercased, so B7 and b7 merge). Contract: parse(text:str) -> (lines:list[dict n:int order:str sku:str qty:int], rejected:list[tuple n:int reason:str])
+[#11 bob>all] done: orders/pricing.py implemented per card price_order(lines, catalog) -> dict. Rules o1 (GIFT- free) and o5 (bulk 0.80) implemented and acked. Sent carol rule o2 (stock-2 reserve).
+[#12 carol>all] ack o2
+[#13 carol>all] done: inventory.py updated with bob's o2 reserve (stock-2, floor 0). Waiting for SHIP.
+[#14 dave>all] ack o3
+[#15 dave>all] done: orders/report.py implemented (process), rule o3 (status line) implemented and acked. End-to-end run OK.
+[#16 dave>all] SHIP

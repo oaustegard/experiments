@@ -13,6 +13,8 @@ new number (o1, then o1.2), so an ack of the old wording is refused. Sending the
 same rule and test again changes nothing.
 
     obligations.json   {id: {from, to, rule, test, msg, acked, seeded, withdrawn, rev}}
+    format.json        optional, written by the coordinator: {sample, lines}, a sample output and one
+                       regex per kind of line. With it, "expect" must hold whole output lines
     shipper.json       {name, tried}: who sends SHIP, and the last message number at their last try
     fixture.json       the catalog every test runs against (written by the coordinator)
 """
@@ -21,6 +23,7 @@ from __future__ import annotations
 
 import fcntl
 import json
+import re
 import subprocess
 import sys
 import time
@@ -50,6 +53,25 @@ def label(oid: str, o: dict) -> str:
     """The number agents see: `o1` for the first wording of a rule, `o1.2` for the second."""
     rev = o.get("rev", 1)
     return oid if rev == 1 else f"{oid}.{rev}"
+
+
+def _lines(test: dict) -> list[str]:
+    return [x.strip() for s in test.get("expect", []) for x in s.splitlines() if x.strip()]
+
+
+def fragment(b: Path, test: dict) -> str | None:
+    """Why a test is refused: a fragment like "0.00" also matches a line that breaks the rule."""
+    f = b / "format.json"
+    if not f.exists():
+        return None
+    fmt = json.loads(f.read_text())
+    lines = _lines(test)
+    bad = [x for x in lines if not any(re.fullmatch(p, x) for p in fmt["lines"])]
+    if lines and not bad:
+        return None
+    what = f"not a whole output line: {bad}" if bad else "\"expect\" is empty"
+    return (f"not sent, {what}. Put in \"expect\" each complete line your rule changes, exactly as process() "
+            f"must print it. Sample output, without your rule:\n{fmt['sample']}")
 
 
 def owe(b: Path, send, holder: str, owner: str, rule: str, test: dict) -> tuple[str, bool]:
@@ -141,8 +163,8 @@ def ack(b: Path, owner: str, num: str) -> str | None:
     return None
 
 
-def run_test(tree: Path, catalog: dict, test: dict) -> str | None:
-    """None when the owner's tree produces the expected fragment; else the reason."""
+def run_test(tree: Path, catalog: dict, test: dict, whole_lines: bool = False) -> str | None:
+    """None when the owner's tree prints what the test expects; else the reason."""
     code = ("import json,sys; sys.path.insert(0, sys.argv[1]); from orders.report import process; "
             "t=json.loads(sys.argv[2]); print(process(t['csv'], json.loads(sys.argv[3]), t.get('stock', {})))")
     try:
@@ -153,7 +175,11 @@ def run_test(tree: Path, catalog: dict, test: dict) -> str | None:
     if r.returncode != 0:
         return "process() raised: " + (r.stderr.strip().splitlines() or ["?"])[-1]
     out = r.stdout
-    missing = [s for s in test.get("expect", []) if s not in out]
+    if whole_lines:
+        printed = {x.strip() for x in out.splitlines()}
+        missing = [x for x in _lines(test) if x not in printed]
+    else:
+        missing = [s for s in test.get("expect", []) if s not in out]
     present = [s for s in test.get("absent", []) if s in out]
     if missing or present:
         return f"expected {missing} absent {present}; got: {out[:300]!r}"
@@ -178,7 +204,7 @@ def ship(b: Path, send, name: str) -> list[str]:
         elif not o["acked"]:
             problems.append((o["to"], f"{num}: rule from {o['from']} not acknowledged: {o['rule']}"))
         else:
-            why = run_test(tree, catalog, o["test"])
+            why = run_test(tree, catalog, o["test"], (b / "format.json").exists())
             if why:
                 problems.append((o["to"], f"{num}: test for {o['from']}'s rule fails: {why}"))
     for who, text in problems:

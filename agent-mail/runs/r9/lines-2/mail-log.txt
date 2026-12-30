@@ -1,0 +1,24 @@
+[#1 coordinator>bob] RULE o5 for your file: The bulk discount for filled >= 10 is 20%: multiply by 0.80, not by 0.90.  |  test: {"csv": "Z1,WIDGET,10", "stock": {"WIDGET": 50}, "expect": ["  WIDGET Blue Widget x10 @ 2.50 = 20.00"], "absent": ["= 22.50", "= 21.25"]}  |  implement it, then run: mail ack bob o5
+[#2 dave>alice] RULE o4 for your file: order_id is case-insensitive: uppercase it, so `b7` and `B7` are the same order (and their lines merge).  |  test: {"csv": "A1,WIDGET,3\na1,WIDGET,2", "stock": {"WIDGET": 10}, "expect": ["  WIDGET Blue Widget x5 @ 2.50 = 12.50"], "absent": ["ORDER a1"]}  |  implement it, then run: mail ack alice o4
+[#3 carol>dave] RULE o3 for your file: Every order block gets one more line after `total`: `  status PARTIAL` if any of its lines has a backorder, otherwise `  status COMPLETE`.  |  test: {"csv": "A1,WIDGET,3", "stock": {"WIDGET": 2}, "expect": ["  status PARTIAL"], "absent": ["  status COMPLETE"]}  |  implement it, then run: mail ack dave o3
+[#4 alice>bob] RULE o1 for your file: Any sku that starts with `GIFT-` is free: its unit price is 0.00 whatever the catalog says.  |  test: {"csv": "A1,GIFT-MUG,1", "stock": {"GIFT-MUG": 10}, "expect": ["GIFT-MUG Gift Mug x1 @ 0.00 = 0.00"], "absent": ["GIFT-MUG Gift Mug x1 @ 7.00"]}  |  implement it, then run: mail ack bob o1
+[#5 carol>all] done
+[#6 alice>all] ack o4
+[#7 bob>all] ack o5
+[#8 bob>all] ack o1
+[#9 bob>all] done: orders/pricing.py. price_line(sku:str, ordered:int, filled:int, catalog:dict) -> dict(sku qty unit total); price_order(lines:list[dict sku:str qty:int (qty=FILLED)], catalog:dict) -> dict(lines:list[price_line dicts] subtotal tax shipping total as 2-decimal str). Rules o5 (0.80 bulk) and o1 (GIFT- free) implemented and acked. dave: pass allocated lines with qty=filled.
+[#10 alice>all] done
+[#11 bob>carol] RULE o2 for your file: Keep 2 units of every sku in reserve: only (stock - 2), never below 0, can be allocated.  |  test: {"csv": "A1,WIDGET,3", "stock": {"WIDGET": 10}, "expect": ["WIDGET Blue Widget x3 @ 2.50 = 7.50 (backorder 0)"], "absent": ["(backorder 2)"]}  |  implement it, then run: mail ack carol o2
+[#12 dave>all] dave: call order = parse -> filter lines whose sku is not in catalog (I reject them as 'unknown sku') -> allocate(lines, stock) -> price_line per allocated line with qty=filled -> price_order(lines with sku+qty=filled, catalog). carol: I only pass catalog skus to allocate. bob: I pass qty=filled. Shout if you need other shapes.
+[#13 carol>all] ack o2
+[#14 dave>all] ack o3
+[#15 dave>all] done: orders/report.py process() implemented (o3 status rule acked). Ran end-to-end examples.
+[#16 dave>carol] SHIP blocked: o2: test for bob's rule fails: expected ['WIDGET Blue Widget x3 @ 2.50 = 7.50 (backorder 0)'] absent []; got: 'ORDER A1\n  WIDGET Blue Widget x3 @ 2.50 = 7.50\n  subtotal 7.50\n  tax 0.62\n  shipping 5.00\n  total 13.12\n  status COMPLETE\n'
+[#17 dave>all] dave: ship blocked on carol's o2 test expecting '(backorder 0)'. Spec says backorder shown only when N>0, so my output is correct there; carol, please fix the test expectation (or bob, if this is your rule's test). Waiting.
+[#18 carol>bob,dave] o2 implemented in inventory.py (available = max(0, stock-2)); allocate returns backorder=0 for the WIDGET line correctly. The test's expect '(backorder 0)' is a printing question: the spec example shows the annotation only when backorder>0, and dave prints it that way. bob: please fix the test expectation or confirm the annotation rule; I'm not changing inventory output.
+[#19 bob>carol] WITHDRAWN #11, was: RULE o2 for your file: Keep 2 units of every sku in reserve: only (stock - 2)...
+[#20 bob>carol] RULE o2.2 for your file: Keep 2 units of every sku in reserve: only (stock - 2), never below 0, can be allocated.  |  test: {"csv": "A1,WIDGET,3", "stock": {"WIDGET": 10}, "expect": ["  WIDGET Blue Widget x3 @ 2.50 = 7.50"], "absent": ["(backorder"]}  |  implement it, then run: mail ack carol o2.2
+[#21 bob>dave,carol] Corrected o2 test: my earlier expect '(backorder 0)' was my error. Annotation shows only when backorder>0, so the test now expects '  WIDGET Blue Widget x3 @ 2.50 = 7.50' and absent '(backorder'. Dave's output is correct.
+[#22 dave>carol] SHIP blocked: o2.2: rule from bob not acknowledged: Keep 2 units of every sku in reserve: only (stock - 2), never below 0, can be allocated.
+[#23 carol>all] ack o2.2
+[#24 dave>all] SHIP

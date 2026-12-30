@@ -3,9 +3,10 @@
 ## Answer
 
 Question (Oskar, 2026-10-14): what is the most effective and
-efficient way for peer agents to meet and talk?
+efficient way for peer agents to talk?
 
-Tested on teams of four agents building one package, each briefed on part of the spec. Give each agent a card stating its file's interface, a mailbox
+Tested on teams of four building an invoice package, each briefed on part of
+the spec. Give each agent a card stating its file's interface, a mailbox
 (`mail.py`), a team charter ([`team-member.md`](team-member.md)) and a handoff gate:
 
 - **Delivery.** A hook shows new mail after every tool call, at about 1.2x the
@@ -19,9 +20,9 @@ Tested on teams of four agents building one package, each briefed on part of the
 
 With the gate, 3 of 3 teams passed all 60 hidden tests, but 4 of 13 later ones
 never shipped: an agent missed a rule and quit before the gate told it. When
-`mail recv`, the command agents wait with, lists what they still have to do, **32
-of 33 teams shipped and 27 scored 60/60, at about $0.036 per team**. Most wrong
-packages passed a teammate's test that checked too little.
+`mail recv`, the command agents wait with, lists what they still have to do, **64
+of 65 teams shipped and 56 scored 60/60, at about $0.036 per team** (rounds 7 to 9).
+The errors left are mostly ones the rule tests miss.
 
 What would change this: a second task, or a model other than Haiku 5.5.
 
@@ -92,8 +93,9 @@ SHIP. A *holder* has a rule in its brief that belongs in a teammate's file, whos
    `GIFT-` rule checked only the line total, `= 0.00`, and not the unit
    price printed before it. Four of those teams shipped invoices with
    `x2 @ 7.00 = 0.00`, where the rule wants `x2 @ 0.00 = 0.00`. No team with a
-   test for the unit price shipped that error (Round 7). In round 8, 11 of 22 tests had
-   the same hole and 3 of those teams shipped the error.
+   test for the unit price shipped that error (Round 7). In round 8,
+   11 of 22 tests had the same hole and 3 of those teams shipped the error. With a sample invoice in the briefs and a gate that accepts
+   only whole lines, none of 16 tests had it, against 2 of 16 without (Round 9).
 14. **The agent who ships should try before it waits.** Its first try is what tells
    the others what is open. Although the brief said to ship as soon as the package
    ran, the shipper (dave) first sat through an empty 90-second wait in 10 of the 21
@@ -101,6 +103,12 @@ SHIP. A *holder* has a rule in its brief that belongs in a teammate's file, whos
    mail has come for 10 seconds, that happened in none of 12 teams: he was told in
    5, and in the other 7 he had not waited that long. This ends the long wait. It
    does not make the output better: 8 of 12 teams scored 60/60 against 9 of 10 without it (Round 8).
+
+15. **Stronger rule tests did not give better packages.** With
+   whole-line tests 14 of 16 teams scored 60/60, against 15 of 16 without. No team in
+   either group broke a teammate's rule. In both wrong teams with whole-line tests, dave
+   overrode carol's section: he gave items missing from stock a stock of 0, where
+   her section says to reject them (Round 9).
 
 ## Method
 
@@ -140,6 +148,10 @@ rules it holds and has not sent, and rules for its file it has not acknowledged.
 agent that has nothing left to do waits as long as it asked to with `--wait`; one
 that has something left gets the list after 10 seconds at most.
 
+The coordinator can add a `format.json` to the board, with a sample output and a pattern
+for each kind of output line. Then `expect` must hold whole lines: `mail owe` refuses a
+fragment such as `0.00` and shows the sample, and SHIP needs each line printed exactly.
+
 `mail shipper NAME`, run by the coordinator, decides who is prompted to ship; any agent
 still can. When no mail has come for 10 seconds, `mail recv` tells that agent to run
 `mail ship`, unless it still has a rule to send or acknowledge, or nothing was sent
@@ -150,7 +162,7 @@ since it last tried.
 sees only its own section of the spec, and no interfaces between modules are
 given. Round 1 is graded on 48 hidden end-to-end cases. The later rounds add four rules, each held by one agent but belonging in a teammate's file: `GIFT-` skus
 are free, 2 units of each sku stay in reserve, a status line, and
-case-insensitive order_id. Rounds 2 to 5, 7 and 8 use 60 hidden cases. The grader matches
+case-insensitive order_id. Rounds 2 to 5 and 7 to 9 use 60 hidden cases. The grader matches
 each team's output against reference implementations with every subset of the
 four rules switched on, to name the rules a team implemented. A team that
 implements none of the four rules scores 14/60.
@@ -176,6 +188,7 @@ All agents were Haiku 5.5.
 | 6 | one real agent and a scripted teammate | 8 agents | do agents act on edits and withdrawals? |
 | 7 | round 4 plus a fifth rule, on three mailbox versions | 5 + 13 + 11 | do handoffs survive faults? |
 | 8 | round 7's task without forced faults, on two versions | 10 + 12 | does prompting dave to ship help? |
+| 9 | round 8's task, with and without whole-line rule tests | 16 + 16 | do stronger tests give better output? |
 
 Round 7's versions are the original, one with the three fixes under "Delivery and gate
 fixes" in the log, and one that also has the list `recv` prints. 15 of its teams had
@@ -430,8 +443,37 @@ The prompt is probably not the cause. Two of the four teams never saw it, and a 
 saw it only after its first try. In the earlier teams, no wrong price was found during
 an empty wait. But shipping sooner does leave less time for a second look: in
 `plain-shipper-3` bob noticed the wrong price and told dave just after SHIP went out.
-The likely remedy, untested, is a stronger test: have the holder give the whole
+Round 9 tests a remedy: the holder gives the whole
 expected invoice line.
+
+### Round 9: rule tests must give whole invoice lines (2026-12-30)
+
+Holders wrote tests such as `"expect": ["0.00"]`, which also match a wrong invoice. Only
+dave's section shows the invoice format, so the other holders could not write a whole line.
+In the *lines* arm the board has a `format.json` and the briefs show a sample invoice.
+The other arm is the same mailbox without them.
+
+| rule tests | teams | shipped | 60/60 | `GIFT-` tests that miss the unit price | SHIP sent, median (slowest) | cost per team |
+|---|---|---|---|---|---|---|
+| any text | 16 | 16 | 15 | 2 | 38 s (52 s) | $0.032 |
+| whole lines | 16 | 16 | 14 | 0 | 43 s (60 s) | $0.039 |
+
+**The tests got stronger and the output did not get better.** The sample was nearly
+enough by itself: `mail owe` refused one test, and alice sent a whole line next. But
+no team in either arm shipped a broken rule, although 3 of the 12 teams on the same
+mailbox had done so in round 8, so this batch had no such error to prevent. Whole
+lines cost 24% more per team (before rounding). Two holders got their expected line wrong (a missing
+or needless `(backorder N)`), which blocked SHIP until they sent a corrected test.
+
+**The three wrong teams** made mistakes outside the teammates' rules. In `lines-11` and
+`lines-12`, dave gave every catalog item missing from stock a stock of 0, so it printed
+as a backorder. carol's section says to reject it as `unknown sku`, and her file did.
+In `lines-12` dave announced this to everyone and carol did not object. In `plain-7`,
+lines with nothing filled printed a unit price of 0.00.
+
+The gate tests only the rules that cross files. An untested next step is to have
+each owner also register a test for their own section, so that dave cannot override
+carol's unnoticed.
 
 ### Files
 
@@ -446,7 +488,7 @@ expected invoice line.
 - `gate.py`: the owe/ack/ship gate
 - `test_mail.py`: tests for editing, withdrawing, acknowledging, delivery and reminders, including through the gate and the hook
 - `harness3/`, `runs/r6/`: the round-6 probe, and each agent's mail log, code and result JSON
-- `harness4/`, `runs/r7/`, `runs/r8/`: the launcher and scorer of rounds 7 and 8, the fault injector, and each
+- `harness4/`, `runs/r7/` to `runs/r9/`: the launcher and scorer of rounds 7 to 9, the fault injector, and each
   team's code, mail log, obligations, mailbox calls and result JSON
 - `runs/r2/` to `runs/r5/`, `runs/grades.txt`: team code,
   mailbox logs, headless result JSON, round-4 obligations, grades

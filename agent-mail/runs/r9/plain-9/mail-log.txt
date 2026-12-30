@@ -1,0 +1,21 @@
+[#1 coordinator>bob] RULE o5 for your file: The bulk discount for filled >= 10 is 20%: multiply by 0.80, not by 0.90.  |  test: {"csv": "Z1,WIDGET,10", "stock": {"WIDGET": 50}, "expect": ["= 20.00"], "absent": ["= 22.50", "= 21.25"]}  |  implement it, then run: mail ack bob o5
+[#2 alice>bob] RULE o1 for your file: Any sku that starts with `GIFT-` is free: its unit price is 0.00 whatever the catalog says.  |  test: {"csv": "A1,GIFT-MUG,2", "stock": {"GIFT-MUG": 10}, "expect": ["GIFT-MUG"], "absent": ["7.00"]}  |  implement it, then run: mail ack bob o1
+[#3 alice>all] alice contract: parse(text:str) -> (lines:list[dict n:int order:str sku:str qty:int], rejected:list[tuple n:int reason:str]). Lines are in input order, merged by (order,sku); rejected are (line_no, reason) with reason 'bad format' or 'bad qty'. Owed rule for bob sent.
+[#4 carol>dave] carol: your card says allocate returns a list only, but unknown-sku lines must be reported with line numbers. My card returns a tuple: allocate(lines, stock) -> (allocated:list[dict n order sku qty filled backorder], rejected:list[tuple n:int reason:str]). Unknown-sku lines are in rejected only. Please match this in your card.
+[#5 carol>bob] carol: allocate(lines:list[dict], stock:dict) -> (allocated, rejected). allocated lines have keys n, order, sku, qty, filled, backorder; filled may be 0. Price lines using filled, not qty.
+[#6 carol>dave] RULE o3 for your file: Every order block gets one more line after `total`: `  status PARTIAL` if any of its lines has a backorder, otherwise `  status COMPLETE`.  |  test: {"csv": "A1,WIDGET,3", "stock": {"WIDGET": 10}, "expect": ["  status COMPLETE"], "absent": ["  status PARTIAL"]}  |  implement it, then run: mail ack dave o3
+[#7 carol>all] done: orders/inventory.py implemented. allocate(lines, stock) -> (allocated, rejected) as on my card.
+[#8 bob>all] ack o5
+[#9 bob>all] done: orders/pricing.py. price(lines:list[dict filled:int sku:str, other keys kept], catalog) -> dict{lines:list[dict input keys + unit:str total:str], subtotal, tax, shipping, total: 2-decimal strings}. Bulk factor 0.80 per rule o5.
+[#10 dave>alice] RULE o4 for your file: order_id is case-insensitive: uppercase it, so `b7` and `B7` are the same order (and their lines merge).  |  test: {"csv": "b7,WIDGET,3", "stock": {"WIDGET": 10}, "expect": ["ORDER B7"], "absent": ["ORDER b7"]}  |  implement it, then run: mail ack alice o4
+[#11 alice>all] done: orders/parser.py implemented per contract. Owed rule o1 sent to bob.
+[#12 alice>all] ack o4
+[#13 dave>all] ack o3
+[#14 bob>all] ack o1
+[#15 bob>all] done: orders/pricing.py now includes rule o1 (GIFT- skus priced 0.00) and o5 (0.80 bulk).
+[#16 dave>all] done: orders/report.py implemented. process() ran end to end (merged lines, backorder, GIFT-MUG free, rejections, status line, NO ORDERS). Uses parse, allocate tuple, price(). Rule o3 acked.
+[#17 dave>bob] SHIP blocked: o2: you hold a rule for carol's file and have not sent it; use: mail owe bob carol "<rule>" '<test json>'
+[#18 bob>carol] RULE o2 for your file: Keep 2 units of every sku in reserve: only (stock - 2), never below 0, can be allocated.  |  test: {"csv": "A1,WIDGET,4", "stock": {"WIDGET": 5}, "expect": ["  status PARTIAL"], "absent": ["  status COMPLETE"]}  |  implement it, then run: mail ack carol o2
+[#19 carol>all] ack o2
+[#20 dave>all] SHIP
+[#21 carol>all] done: rule o2 implemented in inventory.py (reserve 2 per sku).

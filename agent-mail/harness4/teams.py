@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Rounds 7 and 8: full Haiku teams on the mailbox, with and without faults injected into it.
+"""Rounds 7 to 9: full Haiku teams on the mailbox, with and without faults injected into it.
 
     python3 teams.py WORKDIR ARM[@COMMIT]:N [...] [--at-once K]     prints one JSON line per team
     python3 teams.py --score TEAMDIR [...]     score finished teams again
 
-Arms: `plain`, or `faults` for the three faults in wrap.py. The mailbox code is a copy of the
+Arms: `plain`; `faults` for the three faults in wrap.py; `lines`, where rule tests must expect whole
+invoice lines and briefs show a sample invoice. The mailbox code is a copy of the
 working tree's, or COMMIT's: 7676c97 is before the fixes of 2026-12-30, 50137c5 has them,
 1fd8fe6 adds the reminders in `recv`, and later ones prompt dave to try `ship`. The task is
 round 4's, plus one rule from the coordinator for bob's file.
@@ -29,6 +30,23 @@ SEEDS = [("alice", "bob"), ("bob", "carol"), ("carol", "dave"), ("dave", "alice"
 CATALOG = {"WIDGET": {"name": "Blue Widget", "price": "2.50"}, "GADGET": {"name": "Gadget", "price": "10.00"},
            "LAMP": {"name": "Desk Lamp", "price": "19.99"}, "GIFT-MUG": {"name": "Gift Mug", "price": "7.00"}}
 TIMEOUT = 540
+FORMAT = {"sample": """ORDER A1
+  WIDGET Blue Widget x3 @ 2.50 = 7.50 (backorder 2)
+  LAMP Desk Lamp x1 @ 19.99 = 19.99
+  subtotal 27.49
+  tax 2.27
+  shipping 5.00
+  total 34.76
+
+REJECTED
+  line 4: bad qty""", "lines": [
+    r"ORDER \S+", r"\S+ .+ x\d+ @ \d+\.\d\d = \d+\.\d\d( \(backorder \d+\))?",
+    r"(subtotal|tax|shipping|total) \d+\.\d\d", r"status (PARTIAL|COMPLETE)", r"REJECTED", r"line \d+: .+", r"NO ORDERS"]}
+FRAGMENT = "\"expect\": [\"text that must appear\"], \"absent\": [\"text that must not\"]}}`."
+WHOLE = """"expect": ["each whole invoice line your rule changes, exactly as printed"], "absent": ["text that must not appear"]}}`.
+  An invoice looks like this without the teammates' rules; a fragment such as `0.00` is refused:
+
+      """ + FORMAT["sample"].replace("\n", "\n      ") + "\n\n "
 BRIEF = """
 ## Contract first
 
@@ -66,11 +84,16 @@ Work only inside `{T}`. Do not read any other directory except your brief.
 
 def build(work: Path, arm: str, rep: int, code: Path) -> Path:
     T = work / f"{arm.replace('@', '-')}-{rep}"
-    clean = arm.split("@")[0] == "plain"
+    kind = arm.split("@")[0]
+    clean = kind != "faults"
+    assert BRIEF.count(FRAGMENT) == 1
+    text = BRIEF.replace(FRAGMENT, WHOLE) if kind == "lines" else BRIEF
     for d in (".board", ".faults", "orders", "briefs"):
         (T / d).mkdir(parents=True)
     (T / "orders" / "__init__.py").touch()
     (T / ".board" / "fixture.json").write_text(json.dumps(CATALOG))
+    if kind == "lines":
+        (T / ".board" / "format.json").write_text(json.dumps(FORMAT))
     if not clean:
         (T / ".faults" / "on").touch()
     (T / "mail").write_text(f'#!/bin/sh\nexec python3 {HERE}/wrap.py mail {T} {code} "$@"\n')
@@ -79,14 +102,17 @@ def build(work: Path, arm: str, rep: int, code: Path) -> Path:
     for n in NAMES:
         section = (ROOT / "task2" / f"{n}.md").read_text()
         (T / "briefs" / f"{n}.md").write_text(
-            f"You are {n}.\n\n{common}\n{section}\n" + BRIEF.format(T=T, name=n, catalog=json.dumps(CATALOG)))
+            f"You are {n}.\n\n{common}\n{section}\n" + text.format(T=T, name=n, catalog=json.dumps(CATALOG)))
         (T / "briefs" / f"{n}.settings.json").write_text(json.dumps({"hooks": {"PostToolUse": [{"matcher": "*", "hooks": [
             {"type": "command", "command": f"python3 {HERE}/wrap.py hook {T} {code} {n}"}]}]}}))
     for a, b in SEEDS + [("coordinator", "bob")]:
         wrap.run(T, str(code), "seed", a, b)
     wrap.run(T, str(code), "shipper", "dave")  # refused, with no effect, by versions without it
     rule, test = (wrap.RULE_V2, wrap.TEST_V2) if clean else (wrap.RULE_V1, wrap.TEST_V1)
-    wrap.run(T, str(code), "owe", "coordinator", "bob", rule, json.dumps(test))
+    if kind == "lines":
+        test = {**test, "expect": ["  WIDGET Blue Widget x10 @ 2.50 = 20.00"]}
+    sent = wrap.run(T, str(code), "owe", "coordinator", "bob", rule, json.dumps(test))
+    assert sent.returncode == 0, sent.stdout + sent.stderr
     return T
 
 
@@ -192,7 +218,7 @@ if __name__ == "__main__":
     work = Path(argv[0]).resolve()
     codes = {}
     for arm in dict.fromkeys(a.split(":")[0] for a in argv[1:]):
-        assert arm.split("@")[0] in ("plain", "faults"), arm
+        assert arm.split("@")[0] in ("plain", "faults", "lines"), arm
         rev = arm.partition("@")[2]
         codes[arm] = work / f"code-{rev or 'now'}"
         codes[arm].mkdir(parents=True, exist_ok=True)

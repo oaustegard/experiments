@@ -1,0 +1,108 @@
+{
+ "o1": {
+  "from": "alice",
+  "to": "bob",
+  "rule": "Any sku that starts with `GIFT-` is free: its unit price is 0.00 whatever the catalog says.",
+  "test": {
+   "csv": "A1,GIFT-MUG,2",
+   "stock": {
+    "GIFT-MUG": 10
+   },
+   "expect": [
+    "GIFT-MUG"
+   ],
+   "absent": [
+    "7.00"
+   ]
+  },
+  "msg": 2,
+  "acked": true,
+  "seeded": true,
+  "rev": 1
+ },
+ "o2": {
+  "from": "bob",
+  "to": "carol",
+  "rule": "Keep 2 units of every sku in reserve: only (stock - 2), never below 0, can be allocated.",
+  "test": {
+   "csv": "A1,WIDGET,4",
+   "stock": {
+    "WIDGET": 5
+   },
+   "expect": [
+    "  status PARTIAL"
+   ],
+   "absent": [
+    "  status COMPLETE"
+   ]
+  },
+  "msg": 18,
+  "acked": true,
+  "seeded": true,
+  "rev": 1
+ },
+ "o3": {
+  "from": "carol",
+  "to": "dave",
+  "rule": "Every order block gets one more line after `total`: `  status PARTIAL` if any of its lines has a backorder, otherwise `  status COMPLETE`.",
+  "test": {
+   "csv": "A1,WIDGET,3",
+   "stock": {
+    "WIDGET": 10
+   },
+   "expect": [
+    "  status COMPLETE"
+   ],
+   "absent": [
+    "  status PARTIAL"
+   ]
+  },
+  "msg": 6,
+  "acked": true,
+  "seeded": true,
+  "rev": 1
+ },
+ "o4": {
+  "from": "dave",
+  "to": "alice",
+  "rule": "order_id is case-insensitive: uppercase it, so `b7` and `B7` are the same order (and their lines merge).",
+  "test": {
+   "csv": "b7,WIDGET,3",
+   "stock": {
+    "WIDGET": 10
+   },
+   "expect": [
+    "ORDER B7"
+   ],
+   "absent": [
+    "ORDER b7"
+   ]
+  },
+  "msg": 10,
+  "acked": true,
+  "seeded": true,
+  "rev": 1
+ },
+ "o5": {
+  "from": "coordinator",
+  "to": "bob",
+  "rule": "The bulk discount for filled >= 10 is 20%: multiply by 0.80, not by 0.90.",
+  "test": {
+   "csv": "Z1,WIDGET,10",
+   "stock": {
+    "WIDGET": 50
+   },
+   "expect": [
+    "= 20.00"
+   ],
+   "absent": [
+    "= 22.50",
+    "= 21.25"
+   ]
+  },
+  "msg": 1,
+  "acked": true,
+  "seeded": true,
+  "rev": 1
+ }
+}

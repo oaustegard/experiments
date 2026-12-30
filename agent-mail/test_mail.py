@@ -250,3 +250,29 @@ def test_shipper_settles_its_own_rules_first_and_reads_mail_first(mail):
     assert "mail owe dave alice" in said and "mail ship dave" not in said
     mail("send", "bob", "all", "done")
     assert mail("recv", "dave") == "[#1 bob>all] done"
+
+
+def test_format_makes_the_gate_want_whole_lines(mail, tmp_path):
+    (tmp_path / "orders").mkdir()
+    report = tmp_path / "orders" / "report.py"
+    report.write_text("def process(*a): return '  MUG x2 @ 7.00 = 0.00'")
+    weak = '{"csv": "", "expect": ["0.00"]}'
+    whole = '{"csv": "", "expect": ["  MUG x2 @ 0.00 = 0.00"]}'
+    mail("seed", "alice", "bob")
+    fmt = {"sample": "  CUP x1 @ 2.00 = 2.00", "lines": [r"\w+ x\d+ @ [\d.]+ = [\d.]+"]}
+    (mail.board / "format.json").write_text(json.dumps(fmt))
+    for test in (weak, '{"csv": ""}'):
+        said = mail("owe", "alice", "bob", "mugs are free", test, rc=1)
+        assert "CUP x1 @ 2.00" in said
+    assert mail("log") == "" and "relayed=False" in mail("status")
+    assert mail("owe", "alice", "bob", "mugs are free", whole) == "owed o1"
+    mail("ack", "bob", "o1")
+    assert "MUG x2 @ 0.00" in mail("ship", "dave", rc=1)
+    report.write_text("def process(*a): return 'ORDER 1\\n  MUG x2 @ 0.00 = 0.00 (backorder 1)'")
+    mail("ship", "dave", rc=1)  # the expected text is only part of the printed line
+    report.write_text("def process(*a): return 'ORDER 1\\n  MUG x2 @ 0.00 = 0.00'")
+    assert mail("ship", "dave") == "SHIP sent"
+
+
+def test_without_a_format_fragments_are_accepted(mail):
+    assert mail("owe", "alice", "bob", "mugs are free", '{"csv": "", "expect": ["0.00"]}') == "owed o1"

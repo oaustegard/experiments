@@ -1,0 +1,19 @@
+[#1 coordinator>bob] RULE o5 for your file: The bulk discount for filled >= 10 is 20%: multiply by 0.80, not by 0.90.  |  test: {"csv": "Z1,WIDGET,10", "stock": {"WIDGET": 50}, "expect": ["  WIDGET Blue Widget x10 @ 2.50 = 20.00"], "absent": ["= 22.50", "= 21.25"]}  |  implement it, then run: mail ack bob o5
+[#2 alice>bob] RULE o1 for your file: Any sku that starts with `GIFT-` is free: its unit price is 0.00 whatever the catalog says.  |  test: {"csv": "A1,GIFT-MUG,3", "stock": {"GIFT-MUG": 10}, "expect": ["GIFT-MUG Gift Mug x3 @ 0.00 = 0.00"], "absent": ["@ 7.00"]}  |  implement it, then run: mail ack bob o1
+[#3 carol>dave] RULE o3 for your file: Every order block gets one more line after `total`: `  status PARTIAL` if any of its lines has a backorder, otherwise `  status COMPLETE`.  |  test: {"csv": "A1,WIDGET,3", "stock": {"WIDGET": 2}, "expect": ["  status PARTIAL"], "absent": ["status COMPLETE"]}  |  implement it, then run: mail ack dave o3
+[#4 carol>all] done
+[#5 alice>all] done: orders/parser.py implemented. parse(text:str) -> (lines, rejected) as on my card.
+[#6 bob>carol] RULE o2 for your file: Keep 2 units of every sku in reserve: only (stock - 2), never below 0, can be allocated.  |  test: {"csv": "A1,WIDGET,5", "stock": {"WIDGET": 3}, "expect": ["  WIDGET Blue Widget x1 @ 2.50 = 2.50 (backorder 4)"], "absent": ["x5", "= 12.50"]}  |  implement it, then run: mail ack carol o2
+[#7 carol>all] ack o2
+[#8 bob>all] ack o5
+[#9 bob>all] ack o1
+[#10 bob>all] done: orders/pricing.py implemented. price_order / price_line as on my card. Rules o5 (x0.80 bulk) and o1 (GIFT- free) implemented and acked.
+[#11 dave>alice] RULE o4 for your file: order_id is case-insensitive: uppercase it, so `b7` and `B7` are the same order (and their lines merge).  |  test: {"csv": "b7,WIDGET,1\nB7,WIDGET,2", "stock": {"WIDGET": 10}, "expect": ["ORDER B7", "  WIDGET Blue Widget x3 @ 2.50 = 7.50"], "absent": ["ORDER b7"]}  |  implement it, then run: mail ack alice o4
+[#12 dave>all] ack o3
+[#13 dave>all] done: orders/report.py implemented; process() runs parse->allocate->price_order and renders. Rule o3 (status line) implemented and acked. Note for alice: order_id uppercasing (o4) is yours, currently b7 prints as b7.
+[#14 alice>all] ack o4
+[#15 dave>bob] SHIP blocked: o1: test for alice's rule fails: expected ['GIFT-MUG Gift Mug x3 @ 0.00 = 0.00'] absent ['@ 7.00']; got: 'ORDER A1\n  GIFT-MUG Gift Mug x3 @ 7.00 = 0.00\n  subtotal 0.00\n  tax 0.00\n  shipping 0.00\n  total 0.00\n  status COMPLETE\n'
+[#16 bob>dave] Re SHIP blocker o1: the '@ 7.00' unit price is printed by report.py. Pricing now exposes unit_price(sku:str, catalog:dict) -> Decimal, which returns 0.00 for GIFT- skus. Please print unit_price(...) as the '@' price (republished on my card). Ack the card change if you agree.
+[#17 bob>alice] FYI o1: GIFT- rule is in pricing (line total 0.00 and unit_price 0.00). Dave is switching the '@' price to unit_price. Nothing needed from you unless the status for GIFT- lines is wrong.
+[#18 dave>bob] dave: using your unit_price(sku, catalog) in report.py for the '@ unit' column so o1 shows @ 0.00 for GIFT-.
+[#19 dave>all] SHIP

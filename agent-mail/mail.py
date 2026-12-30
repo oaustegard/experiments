@@ -29,7 +29,9 @@ a rule cannot be edited, because its test and its ack belong to the old wording:
 
     mail.py owe FROM TO "RULE" 'TEST'  send a rule for TO's file with one test case,
                                        TEST = {"csv": ..., "stock": {...}, "expect": [...], "absent": [...]}
-                                       (sending the same rule and test again changes nothing)
+                                       (sending the same rule and test again changes nothing;
+                                       if the board has a format.json, "expect" takes whole output
+                                       lines and anything less is refused)
     mail.py ack NAME ID               confirm you implemented obligation ID; refused if the rule was
                                        reworded since, because the new wording has a new ID
     mail.py ship NAME                 send SHIP only if every obligation is relayed, acked and passing
@@ -235,6 +237,10 @@ def main(argv: list[str]) -> int:
             except ValueError as e:
                 print(f"mail owe: TEST is not JSON ({e})", file=sys.stderr)
                 return 64
+            refused = gate.fragment(b, test)
+            if refused:
+                print(f"mail owe: {refused}")
+                return 1
             num, sent = gate.owe(b, send, args[0], args[1], args[2], test)
             print(f"owed {num}" if sent else f"owed {num} (already sent, nothing changed)")
             return 0
