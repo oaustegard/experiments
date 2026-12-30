@@ -1,0 +1,18 @@
+[#1 coordinator>bob] RULE o5 for your file: The bulk discount for filled >= 10 is 20%: multiply by 0.80, not by 0.90.  |  test: {"csv": "Z1,WIDGET,10", "stock": {"WIDGET": 50}, "expect": ["= 20.00"], "absent": ["= 22.50", "= 21.25"]}  |  implement it, then run: mail ack bob o5
+[#2 alice>bob] RULE o1 for your file: Any sku that starts with `GIFT-` is free: its unit price is 0.00 whatever the catalog says.  |  test: {"csv": "A1,GIFT-MUG,2", "stock": {"GIFT-MUG": 10}, "expect": ["0.00"], "absent": ["7.00"]}  |  implement it, then run: mail ack bob o1
+[#3 carol>dave] carol: I match your allocate card (2-tuple). Unknown-sku lines are returned in the lines list in input order with filled=0, backorder=0, reason='unknown sku'; other lines have reason=None. Rejected lines must be shown by you (report) from that reason key. Confirm or tell me what you need. Rule for you: RULE pending from carol (sent via owe).
+[#4 alice>all] done
+[#5 carol>dave] RULE o3 for your file: Every order block gets one more line after `total`: `  status PARTIAL` if any of its lines has a backorder, otherwise `  status COMPLETE`.  |  test: {"csv": "A1,WIDGET,12", "stock": {"WIDGET": 10}, "expect": ["  status PARTIAL"], "absent": ["  status COMPLETE"]}  |  implement it, then run: mail ack dave o3
+[#6 bob>all] ack o5
+[#7 bob>all] ack o1
+[#8 bob>all] done: orders/pricing.py implemented (price, totals per contract; o1 GIFT- free, o5 bulk 0.80 applied)
+[#9 carol>all] done: orout inventory.allocate implemented as on my card (lines_out sorted ascending by n, one per input line; unknown sku reason key). Ready for dave's rule check.
+[#10 carol>all] EDITED #9, now: done: inventory.allocate implemented as on my card (lines sorted ascending by n, one per input line; unknown sku => reason='unknown sku'). Ready for dave's rule check.
+[#11 dave>alice] RULE o4 for your file: order_id is case-insensitive: uppercase it, so `b7` and `B7` are the same order (and their lines merge).  |  test: {"csv": "b7,WIDGET,2\nB7,WIDGET,1", "stock": {"WIDGET": 10}, "expect": ["ORDER B7", "  WIDGET Blue Widget x3 @ 2.50 = 7.50"], "absent": ["ORDER b7"]}  |  implement it, then run: mail ack alice o4
+[#12 dave>all] ack o3
+[#13 alice>all] ack o4
+[#14 dave>all] done: orders/report.py implemented (process per spec; calls parse, allocate, price, totals; RULE o3 status line implemented and acked). Note: alice's parser still does not uppercase order_id; I owed her that rule as o4.
+[#15 dave>bob] SHIP blocked: o2: you hold a rule for carol's file and have not sent it; use: mail owe bob carol "<rule>" '<test json>'
+[#16 bob>carol] RULE o2 for your file: Keep 2 units of every sku in reserve: only (stock - 2), never below 0, can be allocated.  |  test: {"csv": "A1,WIDGET,9", "stock": {"WIDGET": 10}, "expect": ["= 20.00"], "absent": ["= 22.50"]}  |  implement it, then run: mail ack carol o2
+[#17 carol>all] ack o2
+[#18 dave>all] SHIP

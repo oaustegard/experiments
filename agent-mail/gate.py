@@ -13,6 +13,7 @@ new number (o1, then o1.2), so an ack of the old wording is refused. Sending the
 same rule and test again changes nothing.
 
     obligations.json   {id: {from, to, rule, test, msg, acked, seeded, withdrawn, rev}}
+    shipper.json       {name, tried}: who sends SHIP, and the last message number at their last try
     fixture.json       the catalog every test runs against (written by the coordinator)
 """
 
@@ -70,6 +71,27 @@ def owe(b: Path, send, holder: str, owner: str, rule: str, test: dict) -> tuple[
         obs[oid] = {"from": holder, "to": owner, "rule": rule, "test": test, "msg": msg, "acked": False,
                     "seeded": oid in obs, "rev": rev}  # only a seeded entry exists before its rule
     return num, True
+
+
+def set_shipper(b: Path, name: str, tried: int = -1) -> None:
+    (b / "shipper.json").write_text(json.dumps({"name": name, "tried": tried}))
+
+
+def ship_tried(b: Path, name: str, last: int) -> None:
+    f = b / "shipper.json"
+    if f.exists() and json.loads(f.read_text())["name"] == name:
+        set_shipper(b, name, last)
+
+
+def ship_due(b: Path, name: str, last: int) -> list[str]:
+    """Tell the agent who sends SHIP to try, unless nothing was sent since its last try. A try is what
+    tells teammates what is open, so it must come before they stop waiting."""
+    f = b / "shipper.json"
+    s = json.loads(f.read_text()) if f.exists() else {}
+    if s.get("name") != name or s["tried"] >= last:
+        return []
+    return [f"You send SHIP. If your file is done, run now: mail ship {name}  |  if something is open, it tells "
+            f"the teammate responsible, who stops waiting if you do not try"]
 
 
 def todo(b: Path, name: str) -> list[str]:

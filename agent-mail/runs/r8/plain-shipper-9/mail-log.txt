@@ -1,0 +1,20 @@
+[#1 coordinator>bob] RULE o5 for your file: The bulk discount for filled >= 10 is 20%: multiply by 0.80, not by 0.90.  |  test: {"csv": "Z1,WIDGET,10", "stock": {"WIDGET": 50}, "expect": ["= 20.00"], "absent": ["= 22.50", "= 21.25"]}  |  implement it, then run: mail ack bob o5
+[#2 alice>bob] RULE o1 for your file: Any sku that starts with `GIFT-` is free: its unit price is 0.00 whatever the catalog says.  |  test: {"csv": "A1,GIFT-MUG,2", "stock": {"GIFT-MUG": 10}, "expect": ["0.00"], "absent": ["7.00"]}  |  implement it, then run: mail ack bob o1
+[#3 alice>all] done: orders/parser.py implemented, parse(text:str) -> (lines, rejected) per card
+[#4 carol>dave] RULE o3 for your file: Every order block gets one more line after `total`: `  status PARTIAL` if any of its lines has a backorder, otherwise `  status COMPLETE`.  |  test: {"csv": "A1,WIDGET,3", "stock": {"WIDGET": 2}, "expect": ["  status PARTIAL"], "absent": ["  status COMPLETE"]}  |  implement it, then run: mail ack dave o3
+[#5 bob>carol] RULE o2 for your file: Keep 2 units of every sku in reserve: only (stock - 2), never below 0, can be allocated.  |  test: {"csv": "A1,WIDGET,10", "stock": {"WIDGET": 10}, "expect": ["8"], "absent": ["10"]}  |  implement it, then run: mail ack carol o2
+[#6 bob>all] ack o5
+[#7 bob>all] ack o1
+[#8 bob>all] done: orders/pricing.py implemented. price(sku,filled,catalog)->Decimal; price_order(lines:list[dict sku:str filled:int], catalog:dict)->dict{lines:list[dict sku total], subtotal, tax, shipping, total} (2-dp strings). Rules o5, o1 implemented and acked.
+[#9 dave>alice] RULE o4 for your file: order_id is case-insensitive: uppercase it, so `b7` and `B7` are the same order (and their lines merge).  |  test: {"csv": "b7,WIDGET,3\nB7,GADGET,2", "stock": {"WIDGET": 10, "GADGET": 10}, "expect": ["ORDER B7", "  WIDGET Blue Widget x3 @ 2.50 = 7.50", "  GADGET Gadget x2 @ 10.00 = 20.00"], "absent": ["ORDER b7"]}  |  implement it, then run: mail ack alice o4
+[#10 carol>all] ack o2
+[#11 alice>all] ack o4
+[#12 dave>all] ack o3
+[#13 carol>all] done: orders/inventory.py implemented; allocate(lines, stock) -> (allocations, rejected) per card. Implemented bob's RULE o2 (2-unit reserve per sku), acked.
+[#14 dave>all] done: orders/report.py implemented; process() runs end to end. Rule o3 (status line) implemented and acked.
+[#15 dave>bob] SHIP blocked: o1: test for alice's rule fails: expected [] absent ['7.00']; got: 'ORDER A1\n  GIFT-MUG Gift Mug x2 @ 7.00 = 0.00\n  subtotal 0.00\n  tax 0.00\n  shipping 0.00\n  total 0.00\n  status COMPLETE\n'
+[#16 bob>dave] o1 display: the invoice prints catalog price '@ 7.00' for GIFT-MUG. Use pricing.unit_price(sku, catalog) -> Decimal (new public fn, 0.00 for GIFT-) for the '@' figure in report.py. Line totals already come out 0.00 from price_order.
+[#17 dave>bob] dave: SHIP blocked by o1 (GIFT-): I now show the unit price via your _unit_price, so GIFT-MUG prints '@ 0.00'. Re-run please.
+[#18 bob>dave] pricing.py: both unit_price(sku,catalog) and the alias _unit_price(sku,catalog) exist now, both return Decimal('0.00') for GIFT- skus. Re-run process() please.
+[#19 dave>bob] dave: o1 display now uses your unit_price(); GIFT-MUG shows '@ 0.00'. Re-run SHIP check.
+[#20 dave>all] SHIP

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Round 7: full Haiku teams on the mailbox, with and without faults injected into it.
+"""Rounds 7 and 8: full Haiku teams on the mailbox, with and without faults injected into it.
 
     python3 teams.py WORKDIR ARM[@COMMIT]:N [...] [--at-once K]     prints one JSON line per team
     python3 teams.py --score TEAMDIR [...]     score finished teams again
 
 Arms: `plain`, or `faults` for the three faults in wrap.py. The mailbox code is a copy of the
-working tree's, or COMMIT's: 7676c97 is before the fixes of 2026-12-30, 50137c5 has them, and
-the commit after it adds the reminders in `recv`. The task is round 4's, plus one rule from the coordinator for bob's file.
+working tree's, or COMMIT's: 7676c97 is before the fixes of 2026-12-30, 50137c5 has them,
+1fd8fe6 adds the reminders in `recv`, and later ones prompt dave to try `ship`. The task is
+round 4's, plus one rule from the coordinator for bob's file.
 """
 import copy
 import itertools
@@ -83,6 +84,7 @@ def build(work: Path, arm: str, rep: int, code: Path) -> Path:
             {"type": "command", "command": f"python3 {HERE}/wrap.py hook {T} {code} {n}"}]}]}}))
     for a, b in SEEDS + [("coordinator", "bob")]:
         wrap.run(T, str(code), "seed", a, b)
+    wrap.run(T, str(code), "shipper", "dave")  # refused, with no effect, by versions without it
     rule, test = (wrap.RULE_V2, wrap.TEST_V2) if clean else (wrap.RULE_V1, wrap.TEST_V1)
     wrap.run(T, str(code), "owe", "coordinator", "bob", rule, json.dumps(test))
     return T

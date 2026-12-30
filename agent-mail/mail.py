@@ -33,6 +33,8 @@ a rule cannot be edited, because its test and its ack belong to the old wording:
     mail.py ack NAME ID               confirm you implemented obligation ID; refused if the rule was
                                        reworded since, because the new wording has a new ID
     mail.py ship NAME                 send SHIP only if every obligation is relayed, acked and passing
+    mail.py shipper NAME              (coordinator) name the agent who sends SHIP; `recv` then tells it
+                                       to try when no mail comes for 10 s
     mail.py status                    list obligations
     mail.py seed FROM TO              (coordinator) register an obligation it created
 
@@ -210,7 +212,7 @@ def main(argv: list[str]) -> int:
         start = time.time()
         while True:
             msgs, upto = unread(b, args[0])
-            todo = [] if msgs else gate.todo(b, args[0])
+            todo = [] if msgs else gate.todo(b, args[0]) or gate.ship_due(b, args[0], upto)
             if msgs or time.time() >= start + (min(wait, TODO_WAIT_S) if todo else wait):
                 break
             time.sleep(1)
@@ -221,7 +223,7 @@ def main(argv: list[str]) -> int:
         seq, err = revise(b, args[0], args[1], args[2] if cmd == "edit" else None)
         print(err or f"{'edited' if cmd == 'edit' else 'withdrew'} #{seq}")
         return 1 if err else 0
-    if cmd in ("owe", "ack", "ship", "status", "seed"):
+    if cmd in ("owe", "ack", "ship", "status", "seed", "shipper"):
         import gate
 
         def send(frm, to, text):
@@ -244,10 +246,15 @@ def main(argv: list[str]) -> int:
             return 1 if err else 0
         if cmd == "ship" and len(args) == 1:
             problems = gate.ship(b, send, args[0])
+            gate.ship_tried(b, args[0], len(_read(b / "log.jsonl")))
             print("SHIP sent" if not problems else "SHIP blocked:\n" + "\n".join(problems))
             return 1 if problems else 0
         if cmd == "status":
             print("\n".join(gate.status(b)) or "(no obligations)")
+            return 0
+        if cmd == "shipper" and len(args) == 1:
+            gate.set_shipper(b, args[0])
+            print(f"{args[0]} sends SHIP")
             return 0
         if cmd == "seed" and len(args) == 2:
             print(gate.seed(b, args[0], args[1]))

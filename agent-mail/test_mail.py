@@ -227,3 +227,26 @@ def test_a_long_wait_is_cut_short_only_for_an_agent_ship_waits_for(mail):
     t = time.time()
     assert mail("recv", "bob", "--wait", "12") == "(no mail)"
     assert time.time() - t >= 12
+
+
+def test_recv_tells_only_the_shipper_to_try_and_only_when_something_changed(mail):
+    mail("seed", "alice", "bob")
+    assert mail("recv", "dave") == "(no mail)"  # nobody was named
+    mail("shipper", "dave")
+    assert "mail ship dave" in mail("recv", "dave")
+    assert mail("recv", "carol") == "(no mail)"
+    mail("ship", "bob", rc=1)  # someone else's try does not count for dave
+    assert "mail ship dave" in mail("recv", "dave")
+    mail("ship", "dave", rc=1)
+    assert mail("recv", "dave") == "(no mail)"  # nothing was sent since the try
+    mail("owe", "alice", "bob", *RULE)
+    assert "mail ship dave" in mail("recv", "dave")
+
+
+def test_shipper_settles_its_own_rules_first_and_reads_mail_first(mail):
+    mail("shipper", "dave")
+    mail("seed", "dave", "alice")
+    said = mail("recv", "dave")
+    assert "mail owe dave alice" in said and "mail ship dave" not in said
+    mail("send", "bob", "all", "done")
+    assert mail("recv", "dave") == "[#1 bob>all] done"

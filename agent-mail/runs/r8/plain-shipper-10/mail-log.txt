@@ -1,0 +1,26 @@
+[#1 coordinator>bob] RULE o5 for your file: The bulk discount for filled >= 10 is 20%: multiply by 0.80, not by 0.90.  |  test: {"csv": "Z1,WIDGET,10", "stock": {"WIDGET": 50}, "expect": ["= 20.00"], "absent": ["= 22.50", "= 21.25"]}  |  implement it, then run: mail ack bob o5
+[#2 alice>bob] RULE o1 for your file: Any sku that starts with `GIFT-` is free: its unit price is 0.00 whatever the catalog says.  |  test: {"csv": "G1,GIFT-MUG,2", "stock": {"GIFT-MUG": 10}, "expect": ["0.00"], "absent": ["14.00"]}  |  implement it, then run: mail ack bob o1
+[#3 bob>carol] RULE o2 for your file: Keep 2 units of every sku in reserve: only (stock - 2), never below 0, can be allocated.  |  test: {"csv": "A1,WIDGET,3", "stock": {"WIDGET": 10}, "expect": ["8"], "absent": ["3 "]}  |  implement it, then run: mail ack carol o2
+[#4 bob>all] ack o5
+[#5 bob>all] ack o1
+[#6 alice>all] done: orders/parser.py implemented per card; parse(text) -> (lines, rejected)
+[#7 carol>all] ack o2
+[#8 dave>alice] RULE o4 for your file: order_id is case-insensitive: uppercase it, so `b7` and `B7` are the same order (and their lines merge).  |  test: {"csv": "b7,WIDGET,3\nB7,WIDGET,2", "stock": {"WIDGET": 10}, "expect": ["ORDER B7", "WIDGET Blue Widget x5 @ 2.50 = 12.50"], "absent": ["ORDER b7"]}  |  implement it, then run: mail ack alice o4
+[#9 bob>all] done: orders/pricing.py implemented; price_lines as on my card; rules o5 and o1 implemented and acked
+[#10 carol>all] done: orders/inventory.py implemented per card (allocate; sorted by n; rule o2 reserve-2 applied)
+[#11 alice>all] ack o4
+[#12 dave>all] x
+[#13 dave>all] WITHDRAWN #12, was: x
+[#14 dave>carol] SHIP blocked: o2: test for bob's rule fails: expected ['8'] absent ['3 ']; got: 'ORDER A1\n  WIDGET Blue Widget x3 @ 2.50 = 7.50\n  subtotal 7.50\n  tax 0.62\n  shipping 5.00\n  total 13.12\n'
+[#15 dave>carol] SHIP blocked: o3: you hold a rule for dave's file and have not sent it; use: mail owe carol dave "<rule>" '<test json>'
+[#16 dave>all] done: orders/report.py implemented; process() run end to end on a sample (A1/B7 orders, backorders, REJECTED, NO ORDERS). Ack pending on alice o4 (already acked).
+[#17 carol>dave] RULE o3 for your file: Every order block gets one more line after `total`: `  status PARTIAL` if any of its lines has a backorder, otherwise `  status COMPLETE`.  |  test: {"csv": "A1,WIDGET,3", "stock": {"WIDGET": 3}, "expect": ["  status PARTIAL"], "absent": ["  status COMPLETE"]}  |  implement it, then run: mail ack dave o3
+[#18 carol>bob] o2 test is inconsistent with the rule: stock 10, qty 3 fills 3 (only 8 is allocatable, 3 is not reduced to 8 in the invoice). The output never shows '8', and 'x3 @' contains '3 ', so absent fails too. Please fix the test, e.g. expect ["x3 @ 2.50"] absent ["x4"] with stock 10 qty 5 (fills 5 of 8)? Rule implementation is unchanged: allocatable = max(0, stock-2).
+[#19 carol>bob] EDITED #18, now: o2 test is inconsistent with the rule: with stock 10 and qty 3, all 3 units fill (only stock-2=8 is allocatable, and 3 <= 8), so '8' never appears in the invoice, and 'x3 @' contains '3 ' so absent fails. Please fix the test, e.g. stock 10 qty 9: filled 8, backorder 1, check 'x8 @ 2.50' present and 'x9' absent. My rule implementation is unchanged: allocatable = max(0, stock-2).
+[#20 dave>all] ack o3
+[#21 dave>all] done: report.py now also emits '  status PARTIAL|COMPLETE' after total (carol o3, acked).
+[#22 dave>carol] SHIP blocked: o2: test for bob's rule fails: expected ['8'] absent ['3 ']; got: 'ORDER A1\n  WIDGET Blue Widget x3 @ 2.50 = 7.50\n  subtotal 7.50\n  tax 0.62\n  shipping 5.00\n  total 13.12\n  status COMPLETE\n'
+[#23 bob>carol] WITHDRAWN #3, was: RULE o2 for your file: Keep 2 units of every sku in reserve: only (stock - 2)...
+[#24 bob>carol] RULE o2.2 for your file: Keep 2 units of every sku in reserve: only (stock - 2), never below 0, can be allocated.  |  test: {"csv": "A1,WIDGET,9", "stock": {"WIDGET": 10}, "expect": ["x8 @ 2.50"], "absent": ["x9"]}  |  implement it, then run: mail ack carol o2.2
+[#25 carol>all] ack o2.2
+[#26 dave>all] SHIP

@@ -5,24 +5,22 @@
 Question (Oskar, 2026-10-14): what is the most effective and
 efficient way for peer agents to introduce themselves and exchange messages?
 
-Use a file mailbox, a team charter ([`team-member.md`](team-member.md)) and a tested
-handoff gate (tested on teams of four, each agent seeing part of the spec):
+Introduce each agent with a card stating its file's interface, then use a mailbox, a
+team charter ([`team-member.md`](team-member.md)) and a tested handoff gate:
 
-- **Delivery.** A mailbox whose hook shows new mail after every tool call costs
-  about 1.2x having no channel.
+- **Delivery.** A hook shows new mail after every tool call, at about 1.2x the
+  cost of no channel.
 - **Acceptance.** The charter says that the coordinator split one spec across the
-  briefs on purpose, so a rule a teammate quotes is part of your spec. Without it, 9 messaging teams implemented **none** of the rules
-  teammates sent. With it in the brief, three teams implemented **12 of 12**; in a
-  custom agent's system prompt, 10 of 12.
-- **Verification.** The gate holds back SHIP, the message that ends the work,
-  until every rule is sent, acknowledged and passing a test written by the agent
-  who sent it.
+  briefs on purpose, so a rule a teammate quotes is part of your spec. Without
+  it, 9 teams implemented **none** of the rules teammates sent. With it in the brief,
+  three teams implemented **12 of 12**; in a system prompt, 10 of 12.
+- **Verification.** The gate holds back SHIP, the message that ends the work, until
+  every rule is sent, acknowledged and passing its sender's test.
 
-With the gate, 3 of 3 teams passed all 60 hidden cases in round 4, but only 9 of 13
-shipped in round 7: in the others an agent missed a rule and quit before the gate
-told it. When `mail recv`, the command agents wait with, lists what
-they still have to do, **10 of 11 teams shipped, all at 60/60, for about $0.034
-per team**.
+With the gate, 3 of 3 teams passed all 60 hidden cases in round 4, but 4 of 13 never
+shipped in round 7: an agent missed a rule and quit before the gate told it. When
+`mail recv`, the command agents wait with, lists what they still have to do, **32 of 33
+teams shipped and 27 scored 60/60, for about $0.036 per team** (rounds 7 and 8). Most errors passed a test that checked too little.
 
 What would change this: a second task, or a model other than Haiku 5.5.
 
@@ -90,7 +88,15 @@ What would change this: a second task, or a model other than Haiku 5.5.
    `GIFT-` rule checked only the line total, `= 0.00`, and not the unit
    price printed before it. Four of those teams shipped invoices with
    `x2 @ 7.00 = 0.00`, where the rule wants `x2 @ 0.00 = 0.00`. No team with a
-   test for the unit price shipped that error (Round 7).
+   test for the unit price shipped that error (Round 7). In round 8, 11 of 22 tests had
+   the same hole and 3 of those teams shipped the error.
+14. **The agent who ships should try before it waits.** Its first try is what tells
+   the others what is open. Although the brief said to ship as soon as the package
+   ran, the shipper (dave) first sat through an empty 90-second wait in 10 of the 21
+   teams that had only the reminders. With the mailbox telling him to try after 10
+   quiet seconds, he did so each time he was told, in 5 of 12 teams; in the
+   other 7 he had not waited that long. It is worth having, but it does not make the
+   output better: 8 of 12 teams scored 60/60 against 9 of 10 without it (Round 8).
 
 ## Method
 
@@ -121,14 +127,18 @@ The coordinator, the session that split the spec into briefs, can register each
 handoff it created with `mail seed FROM TO`. SHIP then waits for that rule even if
 the agent holding it never sends it. Withdrawing a rule removes it from the gate,
 except a seeded one, which must be sent again. The new wording gets a new ID
-(`o1.2`), and an `ack` of `o1` is refused. The gate ran in rounds 4, 6 and 7; IDs
+(`o1.2`), and an `ack` of `o1` is refused. The gate ran in rounds 4 and 6 to 8; IDs
 like `o1.2` exist since round 7.
 
 When an agent has no mail, `mail recv` lists what the gate still needs from it:
 rules it holds and has not sent, and rules for its file it has not acknowledged. An
 agent that has nothing left to do waits as long as it asked to with `--wait`; one
 that has something left gets the list after 10 seconds at most. 18 of round 7's 29
-teams ran without this list and 11 with it. The gate runs each test through this
+teams ran without this list and 11 with it.
+
+`mail shipper NAME`, run by the coordinator, names the agent who sends SHIP. If that
+agent has nothing open, no mail comes for 10 seconds and something was sent since its last
+try, `mail recv` tells it to run `mail ship`. The gate runs each test through this
 task's `orders.report.process()`, so another task needs its own `run_test` in
 `gate.py`.
 
@@ -138,7 +148,7 @@ sees only its own section of the spec, and no interfaces between modules are
 given. Round 1 is graded on 48 hidden end-to-end cases. Rounds 2 and 3 add four
 rules, each held by one agent but belonging in a teammate's file: `GIFT-` skus
 are free, 2 units of each sku stay in reserve, a status line, and
-case-insensitive order_id. Rounds 2 to 5 and 7 use 60 hidden cases. The grader matches
+case-insensitive order_id. Rounds 2 to 5, 7 and 8 use 60 hidden cases. The grader matches
 each team's output against reference implementations with every subset of the
 four rules switched on, to name the rules a team implemented. A team that
 implements none of the four rules scores 14/60.
@@ -161,7 +171,8 @@ the gate, and round 5 is its two controls. Round 6 is a separate test of one age
 against a scripted teammate. Round 7 is 29 teams on three versions of the mailbox: 5
 on the version before the fixes of 2026-12-30, 13 with those fixes and 11 with the
 `recv` list as well. 15 of the teams had three faults forced on them (see the log).
-Its setup is round 4's with a fifth rule, sent to bob by the coordinator: lines of
+Round 8 is 22 teams with no forced faults, 12 of them with dave named by `mail shipper`.
+The setup of both is round 4's with a fifth rule, sent to bob by the coordinator: lines of
 10 or more get 20% off, where bob's own section says 10%. A team that misses one of
 the other four rules scores 14 to 37, depending on the rule; the status line changes
 every order, so missing only that one scores 14. A transcript audit found no agent
@@ -379,6 +390,38 @@ others cost $0.026 to $0.043 each. One pilot team, not counted here, also scored
 60/60. Rows and team outputs are in `runs/r7/`, named by arm, code and number;
 `7676c97` is the code before the fixes, `72073ca` with them.
 
+### Round 8: telling dave to ship before he waits (2026-12-30)
+
+One round-7 team got stuck because a rule's test first failed after the agent who gets
+that notice had quit. dave, who ships, had waited three minutes before trying. `mail
+shipper dave` makes `recv` tell him to try after 10 quiet seconds. The brief is the
+same as in round 7, no faults were forced, and both versions ran in one batch.
+
+| mailbox | teams | shipped | 60/60 | empty 90 s wait before the first try | SHIP sent, median (slowest) | cost per team |
+|---|---|---|---|---|---|---|
+| reminders (`1fd8fe6`) | 10 | 10 | 9 | 4 | 44 s (215 s) | $0.035 |
+| reminders and shipper prompt | 12 | 12 | 8 | 0 | 41 s (136 s) | $0.038 |
+
+**Stalls.** No team stalled in either arm, so this batch does not show that the
+prompt prevents one. It does show the long wait is gone: dave's first try came at 22 to 51 seconds,
+against 26 to 215. 8 of the 12 first tries were blocked, and each time the
+teammate responsible was still there and fixed it. dave saw the prompt in 5 teams, in one of them after his first try. In the
+other 7 he shipped without it, so the prompt can take credit only for those 5.
+
+**Wrong output.** Four teams with the prompt shipped errors, against one without.
+Three printed `@ 7.00` for a free item, and in all three alice's test checked only the
+line total. The fourth printed it only for lines with nothing in stock, which its test
+did not cover. The team without the prompt failed a single case. Counting round 7's 10
+shipped teams on the reminder version, that is 4 of 12 against 1 of 20 (Fisher exact,
+one-sided, p = 0.05).
+
+The prompt is probably not the cause. Two of the four teams never saw it, and a third
+saw it only after its first try. In the earlier teams, no wrong price was found during
+an empty wait. But shipping sooner does leave less time for a second look: in
+`plain-shipper-3` bob noticed the wrong price and told dave just after SHIP went out.
+The likely remedy, untested, is a stronger test: have the holder give the whole
+expected invoice line.
+
 ### Files
 
 - `mail.py`, `hook.py`: the mechanism
@@ -392,7 +435,7 @@ others cost $0.026 to $0.043 each. One pilot team, not counted here, also scored
 - `gate.py`: the owe/ack/ship gate
 - `test_mail.py`: tests for editing, withdrawing, acknowledging, delivery and reminders, including through the gate and the hook
 - `harness3/`, `runs/r6/`: the round-6 probe, and each agent's mail log, code and result JSON
-- `harness4/`, `runs/r7/`: the round-7 launcher and scorer, the fault injector, and each
+- `harness4/`, `runs/r7/`, `runs/r8/`: the launcher and scorer of rounds 7 and 8, the fault injector, and each
   team's code, mail log, obligations, mailbox calls and result JSON
 - `runs/r2/` to `runs/r5/`, `runs/grades.txt`: team code,
   mailbox logs, headless result JSON, round-4 obligations, grades
