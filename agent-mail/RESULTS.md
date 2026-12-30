@@ -97,7 +97,8 @@ finished. An agent that holds a rule for a teammate's file sends it with `mail o
 which attaches one test; the file's owner confirms with `mail ack`; `mail ship` sends SHIP only when every rule is
 sent, confirmed and passing its test. Withdrawing a rule cancels it here too,
 unless the coordinator registered that handoff with `mail seed`: then SHIP waits
-until the rule is sent again. Used in rounds 4 and 6.
+until the rule is sent again, under a new number, so that a late `ack` of the old
+wording is refused. Used in rounds 4 and 6, before rules had new numbers.
 
 **Task.** Four agents (alice, bob, carol, dave) each own one file of an
 `orders` package: parser, inventory, pricing, and the report entry point. Each
@@ -270,6 +271,22 @@ commit 781aa18. Four agents per arm
 is too few to call the 3 against 1 an effect of the line. Not tested: whether
 edits improve a full team's score.
 
+### Delivery and gate fixes (2026-12-30)
+
+Reading msgboard (huggingface/msgboard, a message board server for people and
+agents) turned up three faults here. Each was reproduced, then fixed with a test
+that fails on the old code. No agents were run.
+
+- An `ack` counted for a rule its sender had since reworded: alice sent `o1`
+  "round up", withdrew it and sent "round down", also as `o1`, and bob's `ack` of
+  the first wording was recorded for the second. The new wording is now `o1.2`,
+  and `ack o1` is refused with the current text.
+- Running the same `mail owe` twice made two obligations, and SHIP waited for
+  both. The second run now changes nothing and prints the existing number.
+- Mail was marked read before it was printed, so a failed print lost it. It is
+  now marked afterwards, in `recv`, `join` and the hook. A failure shows the mail
+  twice.
+
 ### Files
 
 - `mail.py`, `hook.py`: the mechanism
@@ -281,7 +298,7 @@ edits improve a full team's score.
 - `task2/`, `harness2/`: round 2/3 task, rule-toggling reference and grader,
   headless launchers
 - `gate.py`: the owe/ack/ship gate
-- `test_mail.py`: tests for editing and withdrawing, including through the gate and the hook
+- `test_mail.py`: tests for editing, withdrawing, acknowledging and delivery, including through the gate and the hook
 - `harness3/`, `runs/r6/`: the round-6 probe, and each agent's mail log, code and result JSON
 - `runs/r2/` to `runs/r5/`, `runs/grades.txt`: team code,
   mailbox logs, headless result JSON, round-4 obligations, grades

@@ -1,4 +1,4 @@
-"""Tests for editing and withdrawing mail. Run: python3 -m pytest -q agent-mail/test_mail.py"""
+"""Tests for the mailbox and its SHIP gate. Run: python3 -m pytest -q agent-mail/test_mail.py"""
 
 import json
 import os
@@ -98,7 +98,7 @@ def test_withdrawn_seeded_rule_must_be_sent_again(mail):
     mail("withdraw", "alice", 1)
     assert "have not sent it" in mail("ship", "dave", rc=1)
     assert "has not sent it" in mail("ack", "bob", "o1", rc=1)
-    assert mail("owe", "alice", "bob", *RULE) == "owed o1"
+    assert mail("owe", "alice", "bob", *RULE) == "owed o1.2"
     assert "acked=False" in mail("status")
     assert "not acknowledged" in mail("ship", "dave", rc=1)
 
@@ -131,3 +131,59 @@ def test_hook_pushes_the_change(mail, tmp_path):
     mail("withdraw", "alice", 1)
     assert "WITHDRAWN #1" in hook("ls")
     assert hook("ls") == ""
+
+
+def test_late_ack_of_a_reworded_rule_is_refused(mail):
+    mail("seed", "alice", "bob")
+    mail("owe", "alice", "bob", "round up", RULE[1])
+    assert "mail ack bob o1" in mail("recv", "bob")
+    mail("withdraw", "alice", 1)
+    mail("owe", "alice", "bob", "round down", RULE[1])
+    assert "now o1.2: round down" in mail("ack", "bob", "o1", rc=1)
+    assert "acked=False" in mail("status")
+    assert "o1.2: rule from alice not acknowledged" in mail("ship", "dave", rc=1)
+    assert "mail ack bob o1.2" in mail("recv", "bob")
+    assert mail("ack", "bob", "o1.2") == "acked o1.2"
+    assert "acked=True" in mail("status")
+
+
+def test_repeated_owe_is_one_obligation_and_one_message(mail):
+    mail("seed", "alice", "bob")
+    assert mail("owe", "alice", "bob", *RULE) == "owed o1"
+    mail("ack", "bob", "o1")
+    sent = mail("log")
+    assert mail("owe", "alice", "bob", *RULE) == "owed o1 (already sent, nothing changed)"
+    assert mail("log") == sent
+    assert len(mail("status").splitlines()) == 1 and "acked=True" in mail("status")
+    assert mail("owe", "alice", "bob", "another rule", RULE[1]) == "owed o2"
+    assert mail("owe", "alice", "carol", *RULE) == "owed o3"
+
+
+@pytest.mark.skipif(not os.path.exists("/dev/full"), reason="needs /dev/full to make a print fail")
+@pytest.mark.parametrize("command", [["recv", "bob"], ["join", "bob", "bob: pricing.py"]])
+def test_mail_that_failed_to_print_is_shown_again(mail, command):
+    mail("send", "alice", "bob", "hello")
+    with open("/dev/full", "w") as full:
+        r = subprocess.run([sys.executable, str(HERE / "mail.py"), *command], stdout=full, stderr=subprocess.PIPE,
+                           env={**os.environ, "AGENT_MAIL_DIR": str(mail.board)})
+    assert r.returncode != 0
+    assert mail("recv", "bob") == "[#1 alice>bob] hello"
+    assert mail("recv", "bob") == "(no mail)"
+
+
+@pytest.mark.skipif(not os.path.exists("/dev/full"), reason="needs /dev/full to make a print fail")
+def test_hook_that_failed_to_print_shows_mail_and_cards_again(mail, tmp_path):
+    def hook(stdout, command="ls"):
+        return subprocess.run([sys.executable, str(HERE / "hook.py")], stdout=stdout, stderr=subprocess.PIPE, text=True,
+                              env={**os.environ, "HOME": str(tmp_path / "home")},
+                              input=json.dumps({"agent_id": "a1", "tool_name": "Bash", "cwd": str(tmp_path),
+                                                "tool_input": {"command": command}}))
+    hook(subprocess.PIPE, f"{tmp_path}/mail recv bob")
+    mail("send", "alice", "bob", "hello")
+    mail("join", "alice", "alice: parser.py")
+    with open("/dev/full", "w") as full:
+        r = hook(full)
+    assert r.returncode == 0 and "agent-mail hook:" in r.stderr
+    said = hook(subprocess.PIPE).stdout
+    assert "hello" in said and "peer joined alice" in said
+    assert hook(subprocess.PIPE).stdout == ""

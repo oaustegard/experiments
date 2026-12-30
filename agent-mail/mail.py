@@ -6,7 +6,7 @@ Peers in a swarm address each other by name. The board is a directory:
     roster.jsonl   one card per agent: {"name", "card", "ts"}
     log.jsonl      every message: {"seq", "from", "to", "text", "ts"}; an edit or withdrawal is a
                    further record with "edits": SEQ or "withdraws": SEQ, applied when mail is read
-    cursor/<name>  last seq that <name> has seen
+    cursor/<name>  last seq that <name> has seen, moved only after the mail was printed
     bind/<agent_id>  name bound to a Claude Code agent_id (written by hook.py)
 
 Commands (board dir from $AGENT_MAIL_DIR, else ~/.claude/agent-mail/ACTIVE):
@@ -27,7 +27,9 @@ a rule cannot be edited, because its test and its ack belong to the old wording:
 
     mail.py owe FROM TO "RULE" 'TEST'  send a rule for TO's file with one test case,
                                        TEST = {"csv": ..., "stock": {...}, "expect": [...], "absent": [...]}
-    mail.py ack NAME ID               confirm you implemented obligation ID
+                                       (sending the same rule and test again changes nothing)
+    mail.py ack NAME ID               confirm you implemented obligation ID; refused if the rule was
+                                       reworded since, because the new wording has a new ID
     mail.py ship NAME                 send SHIP only if every obligation is relayed, acked and passing
     mail.py status                    list obligations
     mail.py seed FROM TO              (coordinator) register an obligation it created
@@ -94,18 +96,29 @@ def _target(m: dict) -> int | None:
     return m.get("edits", m.get("withdraws"))
 
 
-def unread(b: Path, name: str, advance: bool = True) -> list[dict]:
-    """Mail `name` has not seen, with edits and withdrawals applied.
+def _cursor(b: Path, name: str) -> int:
+    try:
+        return int((b / "cursor" / name).read_text())
+    except (OSError, ValueError):
+        return 0
+
+
+def mark_read(b: Path, name: str, upto: int) -> None:
+    """Record that `name` was shown everything up to `upto`. Call it after the mail is out:
+    a failure in between then shows the mail twice instead of losing it."""
+    (b / "cursor").mkdir(parents=True, exist_ok=True)
+    (b / "cursor" / name).write_text(str(max(_cursor(b, name), upto)))
+
+
+def unread(b: Path, name: str) -> tuple[list[dict], int]:
+    """Mail `name` has not seen, with edits and withdrawals applied, and the seq to pass to
+    mark_read once it has been printed.
 
     Only the last change to a message counts. If the message itself is still unread, it is
     returned with its current text, or left out if withdrawn. If it was read before, the
     change is returned in its place.
     """
-    cur_f = b / "cursor" / name
-    try:
-        cur = int(cur_f.read_text())
-    except (OSError, ValueError):
-        cur = 0
+    cur = _cursor(b, name)
     log = _read(b / "log.jsonl")  # read once: mail that lands after this stays unread
     change = {_target(m): m for m in log if _target(m) is not None}
     msgs = []
@@ -121,10 +134,7 @@ def unread(b: Path, name: str, advance: bool = True) -> list[dict]:
                 msgs.append({**m, "text": last["text"]})
         elif root <= cur and change[root] is m:
             msgs.append(m)
-    if advance:
-        cur_f.parent.mkdir(parents=True, exist_ok=True)
-        cur_f.write_text(str(max([cur] + [m["seq"] for m in log])))
-    return msgs
+    return msgs, max([cur] + [m["seq"] for m in log])
 
 
 def revise(b: Path, name: str, ref: str, text: str | None) -> tuple[int | None, str]:
@@ -180,8 +190,11 @@ def main(argv: list[str]) -> int:
         for r in roster(b):
             if r["name"] != args[0]:
                 print(f"{r['name']}: {r['card']}")
-        for m in unread(b, args[0]):
+        msgs, upto = unread(b, args[0])
+        for m in msgs:
             print(fmt(m))
+        sys.stdout.flush()
+        mark_read(b, args[0], upto)
         return 0
     if cmd == "send" and len(args) == 3:
         m = _append(b / "log.jsonl", {"seq": 0, "from": args[0], "to": args[1], "text": args[2], "ts": time.time()})
@@ -191,11 +204,12 @@ def main(argv: list[str]) -> int:
         wait = float(args[2]) if len(args) == 3 and args[1] == "--wait" else 0.0
         deadline = time.time() + wait
         while True:
-            msgs = unread(b, args[0])
+            msgs, upto = unread(b, args[0])
             if msgs or time.time() >= deadline:
                 break
             time.sleep(1)
-        print("\n".join(fmt(m) for m in msgs) if msgs else "(no mail)")
+        print("\n".join(fmt(m) for m in msgs) if msgs else "(no mail)", flush=True)
+        mark_read(b, args[0], upto)
         return 0
     if (cmd == "edit" and len(args) == 3) or (cmd == "withdraw" and len(args) == 2):
         seq, err = revise(b, args[0], args[1], args[2] if cmd == "edit" else None)
@@ -213,7 +227,8 @@ def main(argv: list[str]) -> int:
             except ValueError as e:
                 print(f"mail owe: TEST is not JSON ({e})", file=sys.stderr)
                 return 64
-            print("owed", gate.owe(b, send, args[0], args[1], args[2], test))
+            num, sent = gate.owe(b, send, args[0], args[1], args[2], test)
+            print(f"owed {num}" if sent else f"owed {num} (already sent, nothing changed)")
             return 0
         if cmd == "ack" and len(args) == 2:
             err = gate.ack(b, args[0], args[1])
