@@ -79,7 +79,8 @@ model other than Haiku 5.5.
 ## Method
 
 **Mechanism.** `mail.py` keeps an append-only `log.jsonl`, a `roster.jsonl`
-with one card per agent, and a per-reader cursor. `hook.py` (`PostToolUse`)
+with one card per agent, and a cursor per reader, the number
+of the last message it was shown. `hook.py` (`PostToolUse`)
 binds an agent to its name on its first `mail join|send|recv NAME` call, keyed
 by `agent_id`, or by `session_id` for a headless child. After that, every tool
 call returns the agent's unread mail and any new or changed teammate cards as
@@ -87,18 +88,25 @@ call returns the agent's unread mail and any new or changed teammate cards as
 per-team `<tree>/mail` wrapper pins each team to its own `.board`.
 
 A sender corrects its own message with `mail edit NAME SEQ TEXT` or takes it back
-with `mail withdraw NAME SEQ`. A teammate who has not read the message gets the
+with `mail withdraw NAME SEQ`, where SEQ is the message's number in the log. A teammate who has not read the message gets the
 current text, or nothing if it was withdrawn. One who has read it gets a line with
-the message's number and its new text, or a notice that it was withdrawn. Rounds 1
-to 5 ran without these two commands.
+the message's number and its new text, or a notice that it was withdrawn. These
+two commands were added for round 6.
 
 **Gate.** `gate.py` holds back `SHIP`, the message that tells the team it is
-finished. An agent that holds a rule for a teammate's file sends it with `mail owe`,
-which attaches one test; the file's owner confirms with `mail ack`; `mail ship` sends SHIP only when every rule is
-sent, confirmed and passing its test. Withdrawing a rule cancels it here too,
-unless the coordinator registered that handoff with `mail seed`: then SHIP waits
-until the rule is sent again, under a new number, so that a late `ack` of the old
-wording is refused. Used in rounds 4 and 6, before rules had new numbers.
+finished. An agent that holds a rule for a teammate's file sends it with
+`mail owe FROM TO "RULE" 'TEST'`, where the test is one input and the strings its
+output must and must not contain. The rule gets an ID such as `o1`, and the file's
+owner runs `mail ack NAME o1` after implementing it. Any agent can run
+`mail ship NAME`. It sends SHIP when every rule is sent, acknowledged and passing its
+test; otherwise it messages the agent responsible for each open rule.
+
+The coordinator, the session that split the spec into briefs, can register each
+handoff it created with `mail seed FROM TO`. SHIP then waits for that rule even if
+the agent holding it never sends it. Withdrawing a rule removes it from the gate,
+except a seeded one, which must be sent again. The new wording gets a new ID
+(`o1.2`), and an `ack` of `o1` is refused. The gate ran in rounds 4 and 6; the new
+IDs were added after them, and no round has tested them.
 
 **Task.** Four agents (alice, bob, carol, dave) each own one file of an
 `orders` package: parser, inventory, pricing, and the report entry point. Each
@@ -108,8 +116,8 @@ rules, each held by one agent but belonging in a teammate's file: `GIFT-` skus
 are free, 2 units of each sku stay in reserve, a status line, and
 case-insensitive order_id. Those rounds, and rounds 4 and 5, use 60 hidden cases. The grader matches
 each team's output against reference implementations with every subset of the
-four rules switched on, to name the rules a team implemented. No rules scores
-14/60.
+four rules switched on, to name the rules a team implemented. A team that
+implements none of the four rules scores 14/60.
 
 **Arms.**
 
