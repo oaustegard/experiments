@@ -4,6 +4,13 @@
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
+  "preview_urls": false,
+  // Invocation logs record request headers. Cloudflare redacts the token headers but not
+  // x-relay-args, which can hold `modal secret create` values, so src/front.js logs instead.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false }
+  },
   "containers": [
     {
       "class_name": "Relay",

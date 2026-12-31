@@ -1,8 +1,9 @@
 """Checks server.py's API locally: auth, the argument allowlist, streaming, bundles,
 per-token job isolation, cancel, and UTF-8-safe offsets.
 
-    python3 server/test_server.py     # needs the `modal` CLI on PATH; no network, no real token
+    python3 -m pytest server          # or python3 server/test_server.py
 
+It needs the `modal` CLI on PATH, no network and no real token.
 A fake but well-formed token is enough: `--version` never contacts Modal, and the
 cancelled `run` is stopped before (or while) it fails to connect.
 """
@@ -129,6 +130,10 @@ def main():
         proc.wait()
     print("all passed" if ok else "FAILED")
     return 0 if ok else 1
+
+
+def test_server():
+    assert main() == 0
 
 
 if __name__ == "__main__":

@@ -56,11 +56,27 @@ running and keeps its logs on Modal (`modal app logs <app-id>` through the relay
 
 ## Auth
 
-The relay has no Modal credential of its own. Each request carries the caller's Modal token, either
-as `x-modal-token-id` and `x-modal-token-secret` (the headers Modal's API uses) or as
-`Authorization: Bearer <token-id>:<token-secret>`. The Worker checks the shape (`ak-…`, `as-…`)
-before waking the container; Modal checks the token itself. A job can be read or cancelled only
-with the token id that started it.
+The relay is private. Each request carries the caller's Modal token, either as `x-modal-token-id`
+and `x-modal-token-secret` (the headers Modal's API uses) or as
+`Authorization: Bearer <token-id>:<token-secret>`, and the Worker accepts only tokens on its
+allowlist. It checks before waking the container, because the relay runs code its caller sends and
+all jobs share one container and one user account. A job can be read or cancelled only with the
+token id that started it.
+
+The allowlist is the Worker secret `ALLOWED_TOKEN_SHA256`: SHA-256 digests, in hex, of
+`<token-id>:<token-secret>`, separated by commas or spaces. The relay stores no token. If the secret
+is unset or holds no valid digest, every caller is refused. A 401 means no well-formed token arrived,
+and a 403 means the token is not on the allowlist.
+
+**A new or rotated Modal token gets 403 until its digest is added.** On a machine that has the token,
+from `worker/` after `npm ci` and with wrangler logged in to Cloudflare:
+
+```bash
+read -rs T    # paste ak-...:as-... and press Enter; nothing is shown or kept in the shell history
+printf %s "$T" | sha256sum | cut -d' ' -f1 | npx wrangler secret put ALLOWED_TOKEN_SHA256; unset T
+```
+
+This replaces the whole list, so to keep an older token too, include its digest.
 
 In a CCotw session the client sends no token and the proxy adds it. That takes a network secret
 for `modal-relay.austegard.workers.dev`: either an `Authorization: Bearer ak-…:as-…` secret for
@@ -72,7 +88,7 @@ sends the two Modal headers. Outside CCotw, the client sends `MODAL_TOKEN_ID` an
 
 ```
 session ──HTTP/1.1──▶ Worker (worker/src/index.js) ──▶ Container (server/server.py) ──gRPC/h2──▶ api.modal.com
-          rate limit 60/min per IP, token shape check     modal CLI 1.7.0, one process per job
+          rate limit 60/min per IP, token allowlist       modal CLI 1.7.0, one process per job
 ```
 
 - `POST /jobs`: arguments in the `x-relay-args` header (a JSON array), the job directory as a
@@ -118,6 +134,12 @@ image itself. In CCotw, `pip` inside `docker build` meets the proxy's certificat
 built by hand with that certificate passed as a build secret, which leaves it out of the image. If
 Docker Hub rate-limits the base image (it answered 429 once here), add
 `--build-arg BASE=mirror.gcr.io/library/python:3.12-slim`.
+
+Workers Logs are on, with one line per `/jobs` request giving the outcome, status, path and IP
+address. Cloudflare's own invocation logs are off: they record request headers and would keep
+`x-relay-args`, which can hold `modal secret create` values.
+
+Tests: `python3 -m pytest server` (needs the `modal` CLI) and, in `worker/`, `npm test`.
 
 ## Findings
 
