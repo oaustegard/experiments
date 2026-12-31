@@ -11,7 +11,7 @@
 <script src="https://austegard.com/web-utilities/agent-log.js" defer></script>
 <script src="../../gpu-bridge/web/relay.js"></script>
 <script>
-window.BUILD = "2026-12-31-a";   // keep equal to build.json
+window.BUILD = "2026-12-31-b";   // keep equal to build.json
 window.relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {} });
 relay.start({ page: "raven-takeoff", build: BUILD });
 fetch("build.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(b => { const k = "takeoff:" + (b && b.build); if (b && b.build !== BUILD && !sessionStorage.getItem(k)) { sessionStorage.setItem(k, "1"); location.reload(); } }).catch(() => {});
@@ -21,20 +21,20 @@ fetch("build.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).the
 <body>
 <main>
   <canvas id="view" role="img" aria-label="A raven on a lichen-covered rock high above a fjord at low sun, with mist on the water and snowy mountains behind."></canvas>
-  <div id="wait" class="wait" role="status"><p id="wait-text">Starting</p><progress id="wait-bar" max="1" value="0" aria-label="Progress"></progress></div>
-  <div id="fail" class="wait" role="alert" hidden><p id="fail-text"></p><p>There is a <a href="https://github.com/oaustegard/experiments/tree/main/raven-fjord">still picture and a film of the same scene</a>.</p></div>
+  <div id="wait" class="wait" role="status"><p id="wait-text">Starting the graphics card</p><progress id="wait-bar" max="1" value="0" aria-label="Progress"></progress></div>
+  <div id="fail" class="wait" role="alert" hidden><p id="fail-text"></p><p>There is a <a href="https://github.com/oaustegard/experiments/tree/main/raven-fjord">still picture of the same scene</a>.</p></div>
   <div class="bar">
     <button type="button" id="go" disabled>Take off</button>
     <label class="check"><input type="checkbox" id="slow" autocomplete="off"> Slow motion</label>
-    <label class="sun">Sun <input type="range" id="sun" min="2.5" max="18" step="0.5" value="7.5" autocomplete="off" aria-label="Height of the sun, degrees"></label>
+    <label class="sun">Sun height <input type="range" id="sun" min="2.5" max="18" step="0.5" value="7.5" autocomplete="off" aria-label="Height of the sun, degrees"></label>
     <button type="button" class="quiet" popovertarget="about">How it works</button>
   </div>
   <div id="about" popover>
     <h1>A raven takes off over a fjord</h1>
-    <p>No picture, 3D model or recording was loaded for this page. The scene is about 530 lines of WGSL, the language a web page uses to program a graphics card, and your graphics card computed everything you see from those lines.</p>
-    <p><b>The mountains</b> start as noise, a smooth random pattern. Then 2.2 million simulated raindrops run down them, each carrying soil from where it flows fast to where it slows. The trees, snow, mist and water are calculated for each pixel by following its line of sight into the scene. The picture is refreshed a few small squares at a time, so the mist and the water keep moving.</p>
+    <p>Your graphics card is drawing this scene from about 530 lines of WGSL, the language a web page uses to program it. The mountains, the water and the raven are all calculated, with no images or 3D models to download.</p>
+    <p><b>The mountains</b> start as noise, a smooth random pattern. Then 2.2 million simulated raindrops run down them, each carrying soil from where it flows fast to where it slows. The trees, snow, mist and water are calculated for each pixel by following its line of sight into the scene. Redrawing all of that for every frame would be too slow, so the page refreshes a few small squares at a time, which is enough to keep the mist drifting.</p>
     <p><b>The raven</b> is a smooth shape with <span id="feathers">a few thousand</span> feathers attached to it in rows. Each wing bends at a shoulder, an elbow and a wrist, like a human arm. For the takeoff it crouches, leans over the edge, pushes off with its legs, drops to gain speed and then climbs towards the sun.</p>
-    <p>Claude, an AI, wrote this page from an earlier C++ version that took minutes to draw one picture. <a href="https://github.com/oaustegard/experiments/tree/main/raven-fjord">Code, still picture and film</a>.</p>
+    <p>Claude, an AI, wrote this page. <a href="https://github.com/oaustegard/experiments/tree/main/raven-fjord">The code, and other versions of the scene</a>.</p>
     <button type="button" popovertarget="about" popovertargetaction="hide">Close</button>
   </div>
 </main>

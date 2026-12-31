@@ -185,7 +185,7 @@ async function still(t, samples, sub = 8) {
 async function start() {
   const say = (t, x) => { $("wait-text").textContent = t; $("wait-bar").value = x; };
   try {
-    const t0 = performance.now(); say("Starting", 0); await build(); log("pipelines", { ms: Math.round(performance.now() - t0) }); await world(say); resize(); window.ravenPage = { state, still, relight, res, get size() { return size; }, get dev() { return dev; } };
+    const t0 = performance.now(); say("Starting the graphics card", 0); await build(); log("pipelines", { ms: Math.round(performance.now() - t0) }); await world(say); resize(); window.ravenPage = { state, still, relight, res, get size() { return size; }, get dev() { return dev; } };
     if (!TEST) {      // up to four looks at every pixel before the curtain opens, or one if that takes long
       let k = 60; const t1 = performance.now();
       for (let i = 0; i < size.n * 4 && !(i >= size.n && performance.now() - t1 > 1500);) {
