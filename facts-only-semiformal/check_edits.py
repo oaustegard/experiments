@@ -12,12 +12,12 @@ def edited(key):
 def diff(key):
     f, a, b = edited(key)
     return "".join(difflib.unified_diff(a.splitlines(True), b.splitlines(True), f"a/packaging/{f}", f"b/packaging/{f}"))
-def run(key):
+def run(key, script="battery.py"):
     with tempfile.TemporaryDirectory() as t:
         d = pathlib.Path(t) / "packaging"; shutil.copytree(SRC, d, ignore=shutil.ignore_patterns("__pycache__"))
         if key:
             f, _, b = edited(key); (d / f).write_text(b)
-        r = subprocess.run([sys.executable, str(HERE / "battery.py"), *[e[4] for e in E.values() if e[4]]], env={**os.environ, "PYTHONPATH": t}, capture_output=True, text=True)
+        r = subprocess.run([sys.executable, str(HERE / script), *[e[4] for e in E.values() if e[4]]], env={**os.environ, "PYTHONPATH": t}, capture_output=True, text=True)
         assert r.returncode == 0, (key, r.stderr[-600:])
         return json.loads(r.stdout)
 if __name__ == "__main__":

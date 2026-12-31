@@ -39,6 +39,12 @@ and leave a one-line pointer here.
 
 ## Cross-cutting principles
 
+- **When several runs give the same answer against your answer key, run the input they name before scoring it as their mistake.**
+  In `facts-only-semiformal`, a code edit was labelled "no change" because about 130,000 calls gave the same results before and after it. 10 of 12 Haiku
+  runs said it did change something, and the inputs they named showed that it did. A second label was wrong in the same way. With both corrected, the lead of the skill
+  under test over its shortened copy fell from 5 passes in 32 to 1. (`facts-only-semiformal/RESULTS.md`)
+- **When comparing two versions of a skill, also run the scored tasks with no skill.** In the same experiment the full skill passed 42 of 64 and
+  the shortened copy 39, and Haiku with neither passed 50. (`facts-only-semiformal/RESULTS.md`)
 - **When every run fails a check in the same way, read a failing document before calling it a gap in the model or the
   prompt.** In `downskill-agent-skill`, a diagram grader took an arrow's label from the arrow running the opposite way, so it failed
   correct diagrams. The repeated failure looked like a missing rule in the skill. The grader had passed its

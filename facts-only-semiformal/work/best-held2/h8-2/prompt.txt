@@ -1,0 +1,7 @@
+`packaging/` is the source of a Python library. `edits/` holds 5 separate proposed edits to it, `1.diff` to `5.diff`. Each was submitted as a refactor that changes nothing a user of the library can see. Some of them do change something.
+
+For each edit, applied alone to `packaging/`, decide whether any input exists for which the library's public API then behaves differently: another return value, `str()`, `repr()`, equality, hash equality or exception. Names that start with an underscore are not public API. Speed does not count.
+
+Write `answer.json` in the current directory: {"changes_behaviour": [the numbers of the edits that change behaviour]}. You cannot run code.
+
+Use the reasoning-semiformally skill.

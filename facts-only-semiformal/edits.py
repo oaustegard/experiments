@@ -7,7 +7,7 @@ build.py checks every witness, and that edits marked False leave the whole batte
 E = {
 # --- _ranges.py
 "family_post": ("_ranges.py", "return other.dev == self._cached_dev or other.post is not None", "return other.dev == self._cached_dev", True, 'SpecifierSet(">1.0,<1.0.post1.dev1").is_unsatisfiable()'),
-"trim_zero": ("_ranges.py", "while end > 1 and release[end - 1] == 0:", "while end > 0 and release[end - 1] == 0:", False, None),
+"trim_zero": ("_ranges.py", "while end > 1 and release[end - 1] == 0:", "while end > 0 and release[end - 1] == 0:", True, '(SpecifierSet("<1!0.dev0").to_range() | SpecifierSet(">=1!" + "0." * 128 + "1.dev0").to_range()).to_specifier_set()'),
 "advance_tie": ("_ranges.py", "if left_upper < right_upper:", "if left_upper <= right_upper:", False, None),
 "empty_or": ("_ranges.py", "return not (lower.inclusive and upper.inclusive)", "return not (lower.inclusive or upper.inclusive)", True, 'SpecifierSet(">=1.0.dev0,<1.0").is_unsatisfiable()'),
 "gt_post_dev": ("_ranges.py", "lower_bound = version.__replace__(post=version.post + 1, dev=0, local=None)", "lower_bound = version.__replace__(post=version.post + 1, local=None)", True, 'Specifier(">1.0.post1").contains("1.0.post2.dev0", prereleases=True)'),
@@ -57,7 +57,7 @@ E = {
 "and_splat": ("markers.py", 'return self._from_markers([self._markers, "and", other._markers])', 'return self._from_markers([*self._markers, "and", *other._markers])', True, '''(Marker("os_name=='a' or os_name=='b'") & Marker("os_name=='c'")).evaluate({"os_name": "a"})'''),
 # --- utils.py
 "collapse_once": ("utils.py", 'while "--" in value:', 'if "--" in value:', True, 'canonicalize_name("a----b")'),
-"lower_last": ("utils.py", 'value = name.lower().replace("_", "-").replace(".", "-")', 'value = name.replace("_", "-").replace(".", "-").lower()', False, None),
+"lower_last": ("utils.py", 'value = name.lower().replace("_", "-").replace(".", "-")', 'value = name.replace("_", "-").replace(".", "-").lower()', True, 'canonicalize_name("A\u03a3.B")'),
 "normalized_rt": ("utils.py", "return _normalized_regex.fullmatch(name) is not None", "return canonicalize_name(name) == name", True, 'is_normalized_name("-a")'),
 # --- _parser.py, requirements.py
 "env_var": ("_parser.py", 'if env_var in ("platform_python_implementation", "python_implementation"):', 'if env_var == "python_implementation":', False, None),
