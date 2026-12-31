@@ -75,8 +75,8 @@ width, height and samples, such as `render-1280x800-48/`. An interrupted run con
 
 ## The live page
 
-`web/` draws the scene with WebGPU, which lets a web page run programs on the graphics card. One button makes the raven take
-off, and another replays the rain that carved the mountains. A checkbox slows the flight to a quarter of its speed, and a
+`web/` draws the scene with WebGPU, which lets a web page run programs on the graphics card. It opens with the rain that carved the mountains, seen
+from the air, and then comes down to the raven. One button makes the raven take off, and another replays the rain. A checkbox slows the flight to a quarter of its speed, and a
 slider sets the height of the sun. Dragging the picture, or pressing the arrow keys, circles
 the raven by up to 24° to either side, and a little up and down.
 
@@ -86,25 +86,24 @@ the rock and the final colour processing, `shaders-bird.js` the raven and its fl
 To try a local copy, run `python3 -m http.server` in the repository's root folder (the page also
 loads a logging script from `gpu-bridge/`) and open `http://localhost:8000/raven-fjord/web/`.
 
-- **Loading:** the graphics card builds the mountains, runs 2.2 million simulated water droplets over them, and shapes the
-  feathers.
-- **Rain:** on a graphics card the droplets take only a moment. “Replay the rain” spreads the same calculation over 18 seconds, seen from the air, so that you can watch it, and a slider
-  makes it up to 4 times slower or 8 times faster. Rust-coloured ground is where water has dug, sand-coloured where it has dropped the soil. About 12,000 extra droplets, which
-  follow the same downhill rule but dig nothing, are drawn as streaks. The camera then comes down to the raven's rock while
-  the finished scene fades in. The replay plays by itself when the page opens, unless the device asks for
-  reduced motion, and can be skipped.
+- **Loading:** the graphics card builds the mountains from noise, runs 2.2 million simulated water droplets over them to carry
+  soil downhill, and shapes the feathers. All of that takes only a moment.
+- **Rain:** this runs the droplets a second time, spread over 18 seconds so that you can watch the mountains change.
+  Rust-coloured ground is where water has dug, sand-coloured where it has dropped the soil. The streaks are about 12,000 extra
+  droplets that run downhill without digging. A “Slower–Faster” slider makes the rain up to 4 times slower or 8 times faster.
+  The rain can be skipped, and does not play by itself on a device that asks for reduced motion.
 - **Landscape:** redrawing all of it every frame would be too slow, so each frame redraws as many 8×8-pixel tiles as the
   graphics card has time for. Every pixel shows an average of roughly its last 48 results. A single result is grainy, and averaging removes the grain and
-  smooths the ripples, while the mist, which moves slowly, still drifts.
+  smooths the ripples on the water, while the mist, which moves slowly, still drifts.
 - **Raven:** it has 2,983 feathers and 257,000 triangles. They are posed and drawn up to
   four times per frame at slightly different instants, and averaging the results gives motion blur.
 - **Light:** the raven's shadows come from a shadow map, a picture of the bird as seen from the sun. Light bouncing between
   surfaces, which the C++ versions follow ray by ray, is replaced by an estimate of how much sky each spot sees. In Claude's
   comparison of eight moments of the flight, the live page and the film looked nearly the same.
-- **Looking around:** the mountains are kilometres away, so turning the camera only shifts their picture. The page moves what
+- **Looking around:** the mountains are kilometres away, so circling the raven only shifts their picture. The page moves what
   it has already drawn and fills in the strip that comes into view. The rock and the raven are redrawn from the new angle.
 - **Sun:** moving it recomputes the sky, all shadows and the light on the rock. The new light first appears in a draft with a
   quarter of the width and height, and the tiles then replace it with the full picture.
 
-On an iPhone (Chrome, 605×1026 pixels) the page was ready after 4 s, and 3.5 s of that went into compiling the WGSL. The
+On an iPhone (Chrome, 605×1026 pixels) the page finished loading after 4 s, and 3.5 s of that went into compiling the WGSL. The
 replay ran at 47 to 60 frames per second, and the light for a new sun height took about 10 ms. The takeoff has not been timed.
