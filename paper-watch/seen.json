@@ -1,5 +1,5 @@
 {
- "last_run": "2026-12-30T01:56:00.764757+00:00",
+ "last_run": "2026-12-31T01:55:01.739704+00:00",
  "papers": {
   "2610.18861": {
    "title": "Hybrid Reasoning Agents",
@@ -6902,6 +6902,324 @@
    "stage": "triage",
    "triage": 1,
    "review": "Learned scheduling heuristics with verifiable rewards; the reward idea is general, no thread."
+  },
+  "2612.37755": {
+   "title": "ConvNets Beat Transformers in Parameter-Matched Looped Vision Models",
+   "first_seen": "2026-12-31",
+   "best_rank": 28,
+   "upvotes": 175,
+   "reviewed": "2026-12-31",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "Looped ConvNeXt beats parameter-matched looped ViTs on ImageNet-1K (81.53% vs 79.50% at about 10 GFLOPs), single runs against the authors' own ViT recipe. Training from scratch is beyond his compute and vision classification is not one of his threads; no code release is stated.",
+   "signal": "Sharing blocks across passes cut ConvNeXt V2-Tiny from 28.6M to 11.87M parameters at the same 4.46 GFLOPs (80.95% ImageNet top-1), a weight-bytes trade relevant to in-browser WebGPU models; the paper measures only FLOPs, not latency."
+  },
+  "2612.46686": {
+   "title": "Tell Only What You Know: An Empirical Study of How Coding-Agent Harnesses Report Interrupted Tool Calls",
+   "first_seen": "2026-12-31",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-31",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "Audits 15 coding harnesses: 144 of 226 interruption scenarios misreport what the harness knows, and stop/crash messages that state unknown outcomes cut repeated side-effecting calls from 203/315 to 11/314. The message wording is printed in Section 6, so a resume-time hook or his own tool runner can copy it; the replication package is promised only on publication.",
+   "signal": "In Claude Code 2.1.330 a crash after a tool call started dropped that call from resumed history in 15/15 runs and it ran twice in 15/15 (also seen on 2.1.332 and 2.1.337), a repeat-side-effect failure for his resumed sessions and hooks.",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "2612.41207": {
+   "title": "Evolving Agent Expertise from Conversational Feedback",
+   "first_seen": "2026-12-31",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-31",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "SkillWeave learns a skill library with use-when/avoid-when conditions plus a checked fact base from feedback logs with a frozen API model, reaching 64.5 on MemoryBench against 60.0 for the best baseline. Code is at github.com/bebr2/SkillWeave and it needs only API calls, so a test on his own logs is feasible; the user feedback is simulated and gains on ExpertLongBench are small.",
+   "signal": "Removing 'avoid when' conditions from learned skills cost 2.3 points on the Legal set (50.1 to 47.8), one benchmark's measured case for negative triggers in Muninn's skill and trigger descriptions.",
+   "sources": [
+    "s2_recommendations"
+   ]
+  },
+  "2612.46914": {
+   "title": "MnemBound: Fragment-Faithful, Event-False Recall in Multi-Tenant Agent Memory",
+   "first_seen": "2026-12-31",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-31",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "A synthetic benchmark showing that agents compose fragments from different tenants into events no tenant contains, with code and data released (github.com/adi271213/mnembound, Zenodo). Muninn is single-tenant, so the use is the design rule for a multi-source index: preserve boundaries at retrieval or carry a trusted co-membership signal. Only two open models were tested.",
+   "signal": "Cross-boundary retrieval produced 2,378 of 2,400 boundary-invalid event recalls against 0 of 2,400 with boundary-preserving retrieval, and per-fragment provenance checks could not separate them, which bears on any permission-aware index that checks access per chunk.",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "2612.45715": {
+   "title": "AgenticOps: Accepting the Work of Coding Agents on Evidence, Not Agreement",
+   "first_seen": "2026-12-31",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-31",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "Argues merges should rest on checks the executing agents do not control (task leases with fencing tokens, checks on the exact commit landed) and backs it with NL2Repo-Bench runs and six weeks of one organization's merge records. The landing checks are cheap to add to a merge gate; experiments are one run per configuration on one model and no code is released.",
+   "signal": "14 of 21 agent implementations passed all their authors' own tests but only 1 of those 14 passed the hidden tests, and a three-agent team at equal tokens scored 217/614 against 215/614 for one agent, both bearing on how his delegation and swarm gates accept subagent work.",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "2612.46551": {
+   "title": "SLIM-Q: Empirical Analysis of Tied-Embedding Compression, Vocabulary Pruning, and Asymmetric Quantization for Edge SLMs",
+   "first_seen": "2026-12-31",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-31",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "Shrinks Qwen3.5-2B GGUF from 1221.5 to 1020.7 MiB at equal accuracy on a private 200-case suite by requantizing the tied embedding and pruning the vocabulary; on public benchmarks pruned IQ4_XS is 982.0 MiB. He has already tested vocabulary pruning and low-bit token tables (ettin-native, embeddinggemma-vocab-prune, eg2-vocab-codebook); the paper adds GGUF-level numbers but no code, and its pruning is checked on in-distribution text only.",
+   "signal": "Its ZH+EN BPE-closure prune of Qwen3.5-2B (248K to 182.5K tokens, -75.8 MiB) kept 156/200 cases and BPB within +0.0011 on benchmark text, while his own ettin-native run found a static 16K prune held on synthetic in-domain queries and collapsed on real ones; embeddinggemma-vocab-prune found coverage pruning with a full-table fallback exact.",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "2612.43997": {
+   "title": "Memory Self-Play: Self-Evolving Memory Agents That Learn from Raw Conversations Alone",
+   "first_seen": "2026-12-31",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-31",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "One model plays memory writer, question proposer and solver trained on raw LoCoMo dialogue with no QA labels, lifting Qwen3-4B from 29.98 to 53.15 F1; the comparison to Memory-R2 (50.60) uses numbers copied from another setup. RL training is beyond one Colab session, so the usable parts are its question-verification gates for building evals from unlabeled conversations; no code link appears in the paper or abstract.",
+   "signal": "Dropping source citations from memory add/update operations cost 3.6 F1 (53.15 to 49.52) and an RL-trained Llama-3.2-3B writer went from 3% to 100% invalid outputs within eight steps, evidence for keeping provenance in Muninn's remember() writes.",
+   "sources": [
+    "s2_recommendations"
+   ]
+  },
+  "2612.46468": {
+   "title": "Agentic IoT Benchmarking Through End-to-End Evaluation of Small-Large Model Collaboration",
+   "first_seen": "2026-12-31",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-31",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "A survey and taxonomy of metrics and 19 benchmarks for on-device small plus cloud large model agents, with no new measurements; the metric definitions (escalation precision/recall, pass^k) are the only reusable part.",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "at://did:plc:gjqw6pjl2wvndjlmatxpenkz/com.minomobi.rxiv.version/recognizability-without-homogeneity-v1": {
+   "title": "Recognizability Without Homogeneity? Midjourney and the Visual Ecology of #DragonTuesday",
+   "first_seen": "2026-12-31",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-31",
+   "read": "abstract",
+   "practical": "NONE",
+   "attempts": 1,
+   "review": "Tests whether Midjourney use is recognizable and homogenizing in #DragonTuesday art (AUC 0.85 for unfamiliar artists, per the abstract), written by Claude Opus 5.6 under @funferall.bsky.social's direction. The body blob redirects to a storage host the sandbox cannot reach, so only the abstract and the inline plan files were read; the topic is outside his work.",
+   "signal": "The paper writes a dated test plan before measuring and puts post-result analyses in separate files labelled exploratory while the planned result stays in the paper, a practice the experiments repo could borrow beside ERRORS.md and recheck.py to separate confirmatory from exploratory findings."
+  },
+  "2612.47064": {
+   "title": "Discovering Efficient Formulas from Code World Models",
+   "first_seen": "2026-12-31",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "Closed-form physics laws mined from WebGL/GLSL world-model code; no link to his memory, routing, quantization or harness work."
+  },
+  "2612.46964": {
+   "title": "RealCodeBench: Bridging the Gap Between Coding Agent Benchmarks and Real-World Experience",
+   "first_seen": "2026-12-31",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Multi-turn coding-agent benchmark built from recorded sessions; loosely relevant to harness testing, not a method he could adopt."
+  },
+  "2612.46746": {
+   "title": "LossSlice: Decoupling Context Access from Token Updates in Shared-KV Transformers",
+   "first_seen": "2026-12-31",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Shared-KV fine-tuning speedup on Gemma-4-E4B; needs multi-GPU fine-tuning he does not run."
+  },
+  "2612.46560": {
+   "title": "Non-Orthogonal Binary Hypercube Quantization for Discrete Visual Tokenization",
+   "first_seen": "2026-12-31",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Binary-hypercube quantization for visual tokenizers; not a bytes comparison against SAQ or RaBitQ on text embeddings."
+  },
+  "2612.46268": {
+   "title": "Token-Efficient Reasoning in Large Language Models: Understanding, Methods, and Evaluation",
+   "first_seen": "2026-12-31",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Survey of token-efficient reasoning; no new method to test."
+  },
+  "2612.46180": {
+   "title": "From Weight Sharing to Circuit Reuse: Enabling Silent Serial Computation in Looped Transformers",
+   "first_seen": "2026-12-31",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "Mechanistic study of serial computation in looped transformers; no bearing on his stack."
+  },
+  "2612.46094": {
+   "title": "Weight-Space Programming as Compilation",
+   "first_seen": "2026-12-31",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Weight-space programming compiler; theory with no link to current threads."
+  },
+  "2612.46058": {
+   "title": "Patches Hide Tests to Write: Deriving Trainable Test-Generation Tasks from Existing SWE Environments",
+   "first_seen": "2026-12-31",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "RL test-generation tasks derived from SWE instances; coding-agent training, not something he runs."
+  },
+  "2612.46021": {
+   "title": "PATH: Policy Learning for Audio-Grounded Tool Use in Hop-Aware Agentic Retrieval-Augmented Spoken Question Answering",
+   "first_seen": "2026-12-31",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Audio-grounded agentic retrieval policy; built on a large audio-language model."
+  },
+  "2612.45988": {
+   "title": "LeapStep: Learning to Reduce Recurrent Computation in Looped Transformers",
+   "first_seen": "2026-12-31",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Early-exit for a 3.5B looped model; not something he runs."
+  },
+  "2612.45939": {
+   "title": "Does Looping Really Reduce Chain-of-Thought Length in Reasoning LLMs?",
+   "first_seen": "2026-12-31",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "Whether looping shortens chain-of-thought; no bearing on his work."
+  },
+  "2612.45716": {
+   "title": "Deleted Rare Successes: Importance-Ratio Masking and Knowledge Collapse in Agentic RL",
+   "first_seen": "2026-12-31",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Agentic RL forgets rare facts via importance-ratio masking; training-side only."
+  },
+  "2612.45637": {
+   "title": "TransLoopMPC: Model Predictive Control of Internal Computational Dynamics in Looped Transformers",
+   "first_seen": "2026-12-31",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "MPC of looped-transformer internal dynamics; research-only."
+  },
+  "2612.45632": {
+   "title": "GhostRepo: Benchmarking Repository Reconstruction from Coding-Agent Sessions",
+   "first_seen": "2026-12-31",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Reconstructing repos from coding-agent sessions; a privacy point, nothing to adopt."
+  },
+  "2612.45524": {
+   "title": "Looping in Context: Node Classification with Looped Prior-Fitted Networks",
+   "first_seen": "2026-12-31",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "Looped prior-fitted networks for node classification; no bearing."
+  },
+  "2612.45476": {
+   "title": "Zeta: One Log, Many Consumers -- A Database Family Built for AI Agents",
+   "first_seen": "2026-12-31",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Database with branches and undo for agents; design reference only."
+  },
+  "2612.45995": {
+   "title": "Early Data Order Shifts Induction Attention Between Layers in Small Transformers",
+   "first_seen": "2026-12-31",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "Induction-head placement from data order in small transformers; training dynamics."
+  },
+  "2612.41495": {
+   "title": "AutoResearch-SQL: Evaluating LLM Agents for Text-to-SQL Model Improvement",
+   "first_seen": "2026-12-31",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "LLM agents doing text-to-SQL research; needs 384 GPU-hours per run."
+  },
+  "2612.27335": {
+   "title": "Model Compression and Inference Acceleration for Large Language Models: A Survey",
+   "first_seen": "2026-12-31",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Survey of LLM compression and acceleration; no single testable method."
   }
  }
 }
