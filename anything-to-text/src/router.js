@@ -428,6 +428,7 @@
       scanBtn.disabled = true;   /* a phone's camera app takes the microphone away */
       tick();
       /* shows the model, its download size and the language while there is time to change them */
+      window.dispatchEvent(new Event("recording:start"));
       showOnly(["transcribe"]); sync();
       note.textContent = "Recording. Press Stop to transcribe it.";
     } catch (err) {

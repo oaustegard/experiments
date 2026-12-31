@@ -290,6 +290,10 @@ Two buttons under the drop zone take input from the device itself. Both make a `
   the file is typed `audio/*`: a file typed `video/*` would make the page download ffmpeg to take the sound out. The
   property `a2tRun` on the file tells the transcriber to start at once. It waits for a press
   of Transcribe if a transcription is running or the transcript on the page has been corrected by hand.
+- A recording is transcribed with TinyASR (about 42 MB) and a dropped file with Whisper turbo (about 410 MB on WebGPU),
+  until a model is chosen in the menu, which then applies to both.
+- **Stop**, beside Transcribe, terminates the engine's worker, which also ends its downloads. A pack that fails to
+  load is replaced by TinyASR, except for Translate, where the ONNX Whisper model (up to 800 MB) is needed.
 - **Models and licenses**, at the bottom of the page, opens a list of every model with its maker and license.
 
 The site's page checks (`tests/pages/web-utilities__anything-to-text.cjs` in `oaustegard.github.io`) cover all three,

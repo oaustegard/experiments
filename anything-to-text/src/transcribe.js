@@ -38,19 +38,19 @@ function resolveDtype(modelId) {
 /* ---- packed Whisper (oaustegard/experiments whisper-pack): quantized weight packs on a
    hand-written WebGPU engine, served from R2 as gzip shards. Each size has an English-optimized
    build (the default) and an all-languages build; `fallback` is the transformers.js model used
-   if a pack fails to load. Needs WebGPU. ---- */
+   for Translate if a pack fails to load. Needs WebGPU. ---- */
 /* ?packbase= and ?packworker= point both at local copies, for tests */
 const PACK_QS = new URLSearchParams(location.search);
 const PACK_BASE = PACK_QS.get("packbase") || "https://model-packs.austegard.workers.dev/models/whisper-pack/";
 const PACK_WORKER = PACK_QS.get("packworker") || "https://austegard.com/experiments/whisper-pack/web/worker.js";
 const PACKED = [
-  { id: "pack:turbo", name: "large-v3-turbo", note: "best quality", size: "~410 MB", fallback: "onnx-community/whisper-large-v3-turbo",
+  { id: "pack:turbo", name: "large-v3-turbo", note: "most accurate Whisper", size: "~410 MB", fallback: "onnx-community/whisper-large-v3-turbo",
     en: { dir: "turbo-en-r15/", size: "~410 MB", multilingual: true }, all: { dir: "turbo-t4r31/", size: "~490 MB" } },
-  { id: "pack:small", name: "small", note: "balanced", size: "~171 MB", fallback: "onnx-community/whisper-small",
+  { id: "pack:small", name: "small", note: "accurate", size: "~171 MB", fallback: "onnx-community/whisper-small",
     en: { dir: "small.en-r63/", size: "~171 MB" }, all: { dir: "small-r63/", size: "~183 MB" } },
-  { id: "pack:base", name: "base", note: "fast", size: "~47 MB", fallback: "onnx-community/whisper-base",
+  { id: "pack:base", name: "base", note: "less accurate", size: "~47 MB", fallback: "onnx-community/whisper-base",
     en: { dir: "base.en-r63/", size: "~47 MB" }, all: { dir: "base-r63/", size: "~55 MB" } },
-  { id: "pack:tiny", name: "tiny", note: "fastest, lowest quality", size: "~25 MB", fallback: "onnx-community/whisper-tiny",
+  { id: "pack:tiny", name: "tiny", note: "least accurate", size: "~25 MB", fallback: "onnx-community/whisper-tiny",
     en: { dir: "tiny.en-r63/", size: "~25 MB" }, all: { dir: "tiny-r63/", size: "~28 MB" } }
 ];
 /* Which build a run uses. English-optimized applies when the audio is English: the turbo build
@@ -69,7 +69,7 @@ function packFor(entry, build, language, task) {
 const COHERE_BASE = PACK_QS.get("coherebase") || "https://model-packs.austegard.workers.dev/models/cohere-transcribe-pack/";
 const COHERE_WORKER = PACK_QS.get("cohereworker") || "https://austegard.com/experiments/cohere-transcribe-pack/web/worker.js";
 const COHERE_LANGS = ["ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh"];
-const COHERE = { id: "pack:cohere", name: "Cohere Transcribe 2 Nano", note: "14 languages, word timestamps", size: "~216 MB", cohere: true,
+const COHERE = { id: "pack:cohere", name: "Cohere Transcribe 2 Nano", note: "most accurate for English, 14 languages", size: "~216 MB", cohere: true,
   fallback: "onnx-community/whisper-base",
   en: { dir: "nano-g128/", size: "~216 MB" }, all: { dir: "nano-g128/", size: "~216 MB" } };   /* one 4-bit pack: as accurate as fp32 on all 14 languages */
 /* the language the model is given: unsupported ones fall back to auto-detect */
@@ -85,19 +85,18 @@ const asrName = (m) => isWhisper(m) ? "Whisper " + m.name : m.name;
    No translation. ?tinyworker= and ?tinybase= point the worker and packs at local copies, for tests. ---- */
 const TINY_BASE = PACK_QS.get("tinybase") || "https://model-packs.austegard.workers.dev/models/tinyasr-web/c2e03f2/";
 const TINY_WORKER = PACK_QS.get("tinyworker") || "https://experiments.austegard.com/tinyasr-web/web/worker.js";
-const TINY = { id: "pack:tinyasr", name: "TinyASR", note: HAS_WEBGPU ? "small, runs on the CPU, 75 languages" : "small and fast, 75 languages", size: "~42 MB", tiny: true, packed: true,
-  fallback: "onnx-community/whisper-base",
+const TINY = { id: "pack:tinyasr", name: "TinyASR", note: HAS_WEBGPU ? "75 languages, runs on the CPU" : "75 languages, fast", size: "~42 MB", tiny: true, packed: true,
   en: { dir: "", size: "~42 MB" }, all: { dir: "", size: "~42 MB" } };
 
 /* ---- transformers.js models (all multilingual so language/translate work) ---- */
 const TJS_MODELS = [
-  { id: "onnx-community/whisper-tiny",           name: "tiny",           note: "fastest, lowest quality", size: "~80 MB" },
-  { id: "onnx-community/whisper-base",           name: "base",           note: "fast",                    size: "~190 MB" },
-  { id: "onnx-community/whisper-small",          name: "small",          note: "balanced",                size: "~650 MB" },
-  { id: "onnx-community/whisper-large-v3-turbo", name: "large-v3-turbo", note: "best quality",            size: "~800 MB" }
+  { id: "onnx-community/whisper-tiny",           name: "tiny",           note: "least accurate", size: "~80 MB" },
+  { id: "onnx-community/whisper-base",           name: "base",           note: "less accurate",           size: "~190 MB" },
+  { id: "onnx-community/whisper-small",          name: "small",          note: "accurate",                size: "~650 MB" },
+  { id: "onnx-community/whisper-large-v3-turbo", name: "large-v3-turbo", note: "most accurate Whisper", size: "~800 MB" }
 ];
 const MODELS = HAS_WEBGPU
-  ? PACKED.concat([COHERE, TINY]).map((m) => Object.assign({ packed: true }, m)).concat(TJS_MODELS.map((m) => Object.assign({}, m, { note: m.note + ", original ONNX" })))
+  ? PACKED.concat([COHERE, TINY]).map((m) => Object.assign({ packed: true }, m)).concat(TJS_MODELS)
   : [TINY].concat(TJS_MODELS);
 /* turbo is great on GPU but heavy on CPU. There TinyASR is 7 to 9 times as fast as Whisper base from a fifth of the download, as accurate in
    English and more so in the four other languages compared (experiments/tinyasr-web/RESULTS.md) */
@@ -108,7 +107,7 @@ const el = (id) => document.getElementById(id);
 const dom = {
   drop: el("drop"), file: el("file"), filemeta: el("filemeta"),
   model: el("model"), lang: el("lang"), task: el("task"), build: el("build"), buildWrap: el("build-wrap"),
-  run: el("tr-run"), device: el("device"), status: el("tr-status"),
+  run: el("tr-run"), stop: el("tr-stop"), device: el("device"), status: el("tr-status"),
   bar: el("bar"), barFill: el("bar").firstElementChild,
   results: el("results"), partial: el("partial"),
   plaintext: el("plaintext"), segments: el("segments"),
@@ -130,7 +129,8 @@ const state = {
   file: null,
   task: "transcribe",
   loadedModel: null, /* which model the worker currently holds */
-  busy: false,
+  busy: false,       /* set through setBusy() */
+  current: null,     /* the run in progress: { stopped, stop(err) } */
   result: null,      /* { text, chunks, elapsed } */
   audio: null,       /* decoded 16kHz mono Float32Array, kept for per-segment playback */
   editAudio: null,       /* edit tab: chosen original media File (drop or click) */
@@ -144,15 +144,20 @@ const state = {
 
 
 (function initUI() {
+  /* The ONNX files are the packed Whisper sizes again, at up to four times the download: with WebGPU the menus
+     list them only when the address asks for one (?asr=onnx-turbo). */
+  const onnxToo = !HAS_WEBGPU || /^onnx-/.test(PACK_QS.get("asr") || "") || /^onnx-/.test(PACK_QS.get("asr2") || "");
+  const label = (m) => asrName(m) + (HAS_WEBGPU && !m.packed ? ", original ONNX" : "");
   for (const m of MODELS) {
+    if (!m.packed && !onnxToo) continue;
     const opt = document.createElement("option");
     opt.value = m.id;
-    opt.textContent = m.name + " \u2014 " + m.note + " (" + m.size + ")";
+    opt.textContent = label(m) + " \u2014 " + m.note + " (" + m.size + ")";
     if (m.id === DEFAULT_MODEL) opt.selected = true;
     dom.model.appendChild(opt);
     const vs = document.createElement("option");
     vs.value = m.id;
-    vs.textContent = m.name + (HAS_WEBGPU && !m.packed ? ", original ONNX" : "") + " (" + m.size + ")";
+    vs.textContent = label(m) + " (" + m.size + ")";
     dom.vs.appendChild(vs);
   }
   syncVsOptions();
@@ -325,15 +330,40 @@ function ensureWorker(kind) {
     console.error("[worker:error]", e);
     const msg = e.message || (location.protocol === "file:" ? "Worker failed (module workers require http(s), not file://)" : "The speech engine did not load. Check the connection and try again.");
     /* a worker whose script failed never answers again: drop it, so that the next run starts a new one */
-    w.terminate();
-    if (workers[kind] === w) delete workers[kind];
-    if (worker === w) worker = null;
-    state.loadedModel = null;
-    if (pending.load) { pending.load.reject(new Error(msg)); pending.load = null; }
-    if (pending.transcribe) { pending.transcribe.reject(new Error(msg)); pending.transcribe = null; }
+    dropWorker(w, new Error(msg));
   };
   console.log("[worker] created", kind);
   return worker;
+}
+function dropWorker(w, err) {
+  w.onmessage = null;   /* a message already on its way must not write over the status */
+  w.terminate();
+  for (const k in workers) if (workers[k] === w) delete workers[k];
+  if (worker === w) worker = null;
+  state.loadedModel = null;
+  if (pending.load) { pending.load.reject(err); pending.load = null; }
+  if (pending.transcribe) { pending.transcribe.reject(err); pending.transcribe = null; }
+}
+
+/* ---- Stop: ends a download, the audio extraction, a transcription or a comparison. Ending the worker
+   is what ends its downloads; the browser keeps the parts of a model that had already arrived whole. ---- */
+class Stopped extends Error {}
+function setBusy(busy) {
+  state.busy = busy;
+  dom.run.disabled = busy || !state.file;
+  dom.stop.hidden = !busy;
+}
+function stopRun() {
+  if (!state.busy) return;
+  const err = new Stopped("Stopped");
+  relay.log("stopped", { loading: !!pending.load, transcribing: !!pending.transcribe, phase: state.phase });
+  state.compareQueued = false;
+  if (worker && (pending.load || pending.transcribe)) dropWorker(worker, err);
+  if (state.current) {
+    state.current.stopped = true;
+    if (state.current.decoding && ffmpeg) { ffmpeg.terminate(); ffmpeg = null; }
+    state.current.stop(err);
+  }
 }
 
 function onWorkerMessage(event) {
@@ -411,27 +441,24 @@ function loadModel(model, language) {
   });
 }
 
-/* Loads the model a run needs. A pack that will not load must not take transcription down with it: the entry's
-   ONNX fallback is tried and then TinyASR, or TinyASR at once when the GPU is what is missing (some browsers
-   offer WebGPU and then have no adapter). Resolves to the entry that got loaded. */
+/* Loads the model a run needs. A pack that will not load must not take transcription down with it: TinyASR
+   (about 42 MB, no GPU needed) takes over. For Translate, which TinyASR cannot do, the entry's ONNX fallback does;
+   that is up to twice the pack's download, so nothing else uses it. Resolves to the entry that got loaded. */
 async function loadFor(entry, model, language, task, role) {
   if (state.loadedModel === model) return entry;
   /* cleared first: a failed load leaves `worker` on the engine that failed, so the earlier model must load again */
   const load = async (id, e) => { state.loadedModel = null; await loadModel(id, language); state.loadedModel = id; return e; };
   try { return await load(model, entry); }
   catch (err) {
-    if (!entry.packed) throw err;
-    const why = (e) => String(e && e.message || e), noGpu = (e) => /webgpu|gpu adapter/i.test(why(e));
-    const canTiny = !entry.tiny && task !== "translate";
-    let last = err;
-    if (!(canTiny && noGpu(err))) {
-      relay.error(role + " load failed, using " + entry.fallback, { message: why(err) });
+    if (!entry.packed || entry.tiny || err instanceof Stopped) throw err;
+    const why = String(err && err.message || err);
+    if (task === "translate") {
+      relay.error(role + " load failed, using " + entry.fallback, { message: why });
       setStatus(asrName(entry) + " failed to load; using the original Whisper model instead\u2026");
-      try { return await load(entry.fallback, MODELS.find((x) => x.id === entry.fallback) || entry); }
-      catch (e) { last = e; if (!canTiny) throw e; }
+      return load(entry.fallback, MODELS.find((x) => x.id === entry.fallback) || entry);
     }
-    relay.error(role + " load failed, using " + TINY.id, { message: why(last) });
-    setStatus(asrName(entry) + (noGpu(last) ? " needs a GPU, which this browser does not offer" : " failed to load") + "; using TinyASR instead\u2026");
+    relay.error(role + " load failed, using " + TINY.id, { message: why });
+    setStatus(asrName(entry) + (/webgpu|gpu adapter/i.test(why) ? " needs a GPU, which this browser does not offer" : " failed to load") + "; using TinyASR instead\u2026");
     return load(TINY_BASE, TINY);
   }
 }
@@ -455,7 +482,7 @@ function transcribe(audio, language, task, chunkLengthS, first) {
    ========================================================================= */
 const TARGET_RATE = 16000;
 
-async function fileToMono16k(file, onStage) {
+async function fileToMono16k(file, onStage, run) {
   const isVideo = (file.type || "").startsWith("video/");
   if (!isVideo) {
     try {
@@ -465,7 +492,7 @@ async function fileToMono16k(file, onStage) {
     }
   }
   onStage && onStage("Extracting audio with ffmpeg\u2026");
-  return await decodeWithFFmpeg(file);
+  return await decodeWithFFmpeg(file, run);
 }
 
 async function decodeNative(file) {
@@ -547,8 +574,9 @@ async function ensureFFmpeg() {
   }
 }
 
-async function decodeWithFFmpeg(file) {
+async function decodeWithFFmpeg(file, run) {
   await ensureFFmpeg();
+  if (run && run.stopped) throw new Stopped("Stopped");
   const inName = "input_" + Date.now();
   await ffmpeg.writeFile(inName, await ffmpegUtil.fetchFile(file));
   /* extract: no video, mono, 16 kHz, raw 32-bit float little-endian */
@@ -745,9 +773,11 @@ function mapBundleTime(bt, segs) {
 
 async function run() {
   if (state.busy || !state.file) return;
-  state.busy = true;
+  setBusy(true);
   state.edited = false;
-  dom.run.disabled = true;
+  const run = state.current = { stopped: false, decoding: true, stop: null };
+  const stopped = new Promise((_, reject) => { run.stop = reject; });
+  stopped.catch(() => {});   /* most runs are never waiting on it when it fires */
   maybeRequestNotify(); acquireWakeLock();
   dom.results.classList.remove("show");
   dom.partial.textContent = "";
@@ -778,10 +808,10 @@ async function run() {
     setStage("model", "active");
     setStatus("Preparing model and extracting audio\u2026");
 
-    const decodePromise = fileToMono16k(file, (s) => setStatus(s))
-      .then((audio) => { setStage("decode", "done"); return audio; });
+    const decodePromise = fileToMono16k(file, (s) => { if (!run.stopped) setStatus(s); }, run)
+      .then((audio) => { run.decoding = false; if (!run.stopped) setStage("decode", "done"); return audio; });
 
-    const [audio, used] = await Promise.all([decodePromise, loadFor(entry, model, language, task, "pack")]);
+    const [audio, used] = await Promise.race([stopped, Promise.all([decodePromise, loadFor(entry, model, language, task, "pack")])]);
     setStage("model", "done");
     hideBar();
 
@@ -866,17 +896,27 @@ async function run() {
     }
     notify("Transcription complete", fmtClock(seconds) + " transcribed in " + elapsed.toFixed(1) + "s", false);
   } catch (err) {
-    console.error("[run] failed:", err);
     stopTranscribeUI();
     hideBar();
-    setStage("transcribe", null);
-    setStatus(friendlyError(err), true);
-    notify("Transcription failed", friendlyError(err), true);
+    dom.partial.textContent = "";
+    /* a comparison reads the part that was transcribed */
+    if (state.spans) state.bundles = state.spans.length ? state.bundles.slice(0, state.spans.length) : null;
+    if (err instanceof Stopped) {
+      const some = state.result && state.result.file === file && state.result.chunks.length && dom.segments.children.length;
+      resetStages();
+      if (!some) dom.results.classList.remove("show");
+      setStatus(some ? "Stopped. The transcript up to that point is below." : "Stopped.");
+    } else {
+      console.error("[run] failed:", err);
+      setStage("transcribe", null);
+      setStatus(friendlyError(err), true);
+      notify("Transcription failed", friendlyError(err), true);
+    }
   } finally {
     stopTranscribeUI();
     releaseWakeLock();
-    state.busy = false;
-    dom.run.disabled = !state.file;
+    state.current = null;
+    setBusy(false);
     if (state.compareQueued) setTimeout(startCompare, 0);
   }
 }
@@ -938,10 +978,11 @@ async function compareBundles() {
       : "The two models agree everywhere";
     setStatus("Compared with " + asrName(entry) + " in " + elapsed.toFixed(1) + "s.");
   } catch (err) {
-    console.error("[compare] failed:", err);
+    const halted = err instanceof Stopped, say = halted ? "Comparison stopped." : "Comparison failed: " + friendlyError(err);
+    if (!halted) console.error("[compare] failed:", err);
     dom.cmpStat.className = "cmp-stat";
-    dom.cmpStat.textContent = "Comparison failed: " + friendlyError(err);
-    setStatus("Comparison failed: " + friendlyError(err), true);
+    dom.cmpStat.textContent = say;
+    setStatus(say, !halted);
   } finally {
     state.phase = null;
     dom.cmpPartial.textContent = "";
@@ -970,14 +1011,12 @@ function makeCompareRow(bundle, d) {
 async function startCompare() {
   state.compareQueued = false;
   if (state.busy || !compareEntry() || !state.bundles || !state.bundles.length || !state.audio) return;
-  state.busy = true;
-  dom.run.disabled = true;
+  setBusy(true);
   acquireWakeLock();
   try { await compareBundles(); }
   finally {
     releaseWakeLock();
-    state.busy = false;
-    dom.run.disabled = !state.file;
+    setBusy(false);
     if (state.compareQueued) setTimeout(startCompare, 0);
   }
 }
@@ -1199,7 +1238,7 @@ function setResultMeta(out, audioSeconds, editable) {
 
   const rt = audioSeconds > 0 ? (audioSeconds / out.elapsed).toFixed(1) + "\u00d7 real-time" : "";
   dom.metaline.textContent = [
-    (out.model || dom.model.value).split("/").pop(),
+    asrName(MODELS.find((x) => x.id === (out.model || dom.model.value)) || MODELS[0]),
     out.language ? "language " + out.language : "",
     (out.model === TINY.id ? "wasm" : DEVICE).toUpperCase(),
     fmtClock(audioSeconds) + " audio",
@@ -1460,6 +1499,7 @@ const trSection = document.getElementById("tr-section");
 window.addEventListener("intake:transcribe", e => { 
   const file = e.detail[0];
   trSection.hidden = false;
+  modelFor(!!file.a2tRun);
   acceptFile(file);
   if (!file.a2tRun) return;
   selectTab("transcribe");
@@ -1471,19 +1511,31 @@ window.addEventListener("intake:transcribe", e => {
 });
 makeDropZone(dom.editAudioZone, dom.editAudio, (f) => acceptEditFile("editAudio", f));
 makeDropZone(dom.editTranscriptZone, dom.editTranscript, (f) => acceptEditFile("editTranscript", f));
-dom.model.addEventListener("change", () => { syncVsOptions(); updateTechNote(); A2T.sync(); });
+/* A recording starts with the small model, a file with the default one, until a model, a comparison or
+   Translate is chosen: from then on that choice holds for both. */
+let modelChosen = false;
+function modelFor(recording) {
+  const id = recording ? TINY.id : DEFAULT_MODEL;
+  if (modelChosen || dom.model.value === id) return;
+  dom.model.value = id;
+  syncVsOptions(); updateTechNote(); A2T.sync();
+}
+window.addEventListener("recording:start", () => modelFor(true));
+dom.model.addEventListener("change", () => { modelChosen = true; syncVsOptions(); updateTechNote(); A2T.sync(); });
 dom.build.addEventListener("change", () => { updateTechNote(); A2T.sync(); });
 dom.lang.addEventListener("change", () => { updateTechNote(); A2T.sync(); });
 
 dom.task.addEventListener("change", () => {
   const r = dom.task.querySelector('input[name="task"]:checked');
   if (r) state.task = r.value;
+  if (state.task === "translate") modelChosen = true;
   updateTechNote();
   A2T.sync();
 });
 
 /* Compare with: off hides the comparison; a model chosen after a transcript compares at once */
 dom.vs.addEventListener("change", () => {
+  modelChosen = true;
   syncVsOptions();
   updateTechNote();
   A2T.sync();
@@ -1494,6 +1546,7 @@ dom.vs.addEventListener("change", () => {
 dom.cmpOnly.addEventListener("change", () => dom.cmpRows.classList.toggle("only-diff", dom.cmpOnly.checked));
 
 dom.run.addEventListener("click", run);
+dom.stop.addEventListener("click", stopRun);
 
 dom.copy.addEventListener("click", async () => {
   const text = (state.result && state.result.text) || "";
@@ -1546,6 +1599,8 @@ dom.tabEdit.addEventListener("click", () => { selectTab("edit"); A2T.sync(); });
   const pick = (node, v) => { if (v != null && [...node.options].some((o) => o.value === v)) node.value = v; };
   const m = modelFromAlias(q.get("asr"));
   if (m) dom.model.value = m;
+  /* the page writes its default model into the address itself, so that name there is not a choice */
+  modelChosen = !!(m && m !== DEFAULT_MODEL) || q.has("asr2") || q.get("task") === "translate";
   const vs = modelFromAlias(q.get("asr2"));
   if (vs) dom.vs.value = vs;
   pick(dom.build, q.get("build"));
@@ -1558,7 +1613,7 @@ dom.tabEdit.addEventListener("click", () => { selectTab("edit"); A2T.sync(); });
   A2T.register("transcribe", {
     el: trSection, keys: ["asr", "asr2", "build", "lang", "task", "tab"],
     params: () => ({
-      asr: modelAlias(dom.model.value),
+      asr: modelAlias(modelChosen ? dom.model.value : DEFAULT_MODEL),   /* a recording's switch to the small model is not a choice */
       asr2: compareEntry() ? modelAlias(dom.vs.value) : null,
       build: dom.build.value === "en" ? null : dom.build.value,
       lang: dom.lang.value === "auto" ? null : dom.lang.value,

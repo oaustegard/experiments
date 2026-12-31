@@ -101,6 +101,7 @@ input[type=number]:focus, select:focus { outline: none; border-color: var(--a2t-
 .radio { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--fg); cursor: pointer; }
 .radio input { accent-color: var(--a2t-accent); cursor: pointer; margin: 0; }
 
+#tr-stop { font-size: 14px; padding: 11px 22px; color: var(--a2t-danger); border-color: var(--a2t-danger); }
 .runbar { display: flex; align-items: center; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
 button.primary { font-family: var(--disp); font-weight: 700; font-size: 14px; letter-spacing: 0.02em; color: #fff; background: var(--a2t-accent); border: 0; border-radius: var(--radius); padding: 11px 22px; cursor: pointer; transition: transform .08s, filter .2s; }
 button.primary:hover:not(:disabled) { filter: brightness(1.1); }
@@ -489,6 +490,7 @@ mark.d { background: color-mix(in srgb, var(--a2t-cmp-a) 24%, transparent); colo
       </div>
       <div class="runbar">
         <button class="primary" id="tr-run" disabled>Transcribe</button>
+        <button class="ghost" id="tr-stop" type="button" hidden>Stop</button>
         <span class="badge" id="device">detecting&hellip;</span>
         <span id="tr-status"></span>
       </div>
