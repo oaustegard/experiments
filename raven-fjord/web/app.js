@@ -13,8 +13,6 @@ const state = { flight: 0, flying: false, gone: false, rate: 1, idle: 0, time: 0
 const PIVOT = [0, .2, 0], REACH = { yaw: .42, up: .16, down: -.24 };      // looking around circles the raven, up to these angles
 
 function fail(text, detail) { $("wait").hidden = true; $("fail").hidden = false; $("fail-text").textContent = text; document.body.classList.add("failed"); log("fail", { text, detail: String(detail || "") }); }
-// the rain plays by itself on the first visit only
-function seenRain() { try { const k = "raven:rain", v = localStorage.getItem(k); localStorage.setItem(k, "1"); return !!v; } catch { return true; } }
 
 // ---- resources by name: how WGSL declares each, and what the pipeline layout says about it
 const U = GPUShaderStage, F = { sampleType: "float" }, UF = { sampleType: "unfilterable-float" };
@@ -217,15 +215,15 @@ function press() {
 
 // ---- The rain again, slowly. It falls on a second copy of the untouched mountains, shower by shower in the original order, so it
 // ends on the mountains of the scene. Meanwhile the scene itself stays as it is, and the last seconds fade over to it.
-const NOISE = 3, POUR = 26, DESCENT = 6, FADE = 2.5, LIFE = 9;      // seconds
+const NOISE = 1.5, POUR = 18, DESCENT = 6, FADE = 2.5, LIFE = 9;      // seconds
 let rain = null;
 async function startRain() {
-  if (rain || !size) return; const T = () => texture(A.GX, A.GZ, "r32float", TU.TEXTURE_BINDING | TU.COPY_DST), r = { t: 0, done: 0, fade: 1, down: 0, hard: 0, born: Array(R.GROUPS).fill(-1), launches: 0 };
+  if (rain || !size) return; const T = () => texture(A.GX, A.GZ, "r32float", TU.TEXTURE_BINDING | TU.COPY_DST), r = { t: 0, clock: 0, done: 0, fade: 1, down: 0, hard: 0, born: Array(R.GROUPS).fill(-1), launches: 0 };
   r.height = buffer(A.GX * A.GZ * 4); r.dh = buffer(A.GX * A.GZ * 4); r.now = T(); r.was = T(); r.drops = buffer(R.GROUPS * R.PER * R.STEPS * 8); r.globals = dev.createBuffer({ size: 144, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   const o = { HR: r.height, HW: r.height, dh: r.dh, now: r.now, was: r.was, G: r.globals, drops: r.drops, dropsW: r.drops }; r.g = Object.fromEntries(["erode", "settle", "trace", "relief", "drops"].map(n => [n, bind(n, o)]));
   const e = dev.createCommandEncoder(); run(e, "base", "main", bind("base", o), [A.GX / 8, A.GZ / 8]); for (const t of [r.now, r.was]) copyHeights(e, r.height, t); queue.submit([e.finish()]);
   if (state.yaw || state.tip) { light = (light + 1) % 4000; state.stale = state.redraft = true; state.fresh = size.n; }
-  Object.assign(state, { flying: false, gone: false, flight: 0, fade: 1, yaw: 0, tip: 0, toYaw: 0, toTip: 0 }); label(); rain = r; caption(); document.body.classList.add("raining"); log("rain", { rate: state.rate }); if (document.activeElement !== document.body) $("skip").focus();
+  Object.assign(state, { flying: false, gone: false, flight: 0, fade: 1, yaw: 0, tip: 0, toYaw: 0, toTip: 0 }); label(); rain = r; caption(); document.body.classList.add("raining"); log("rain", { speed: 2 ** +$("pour").value }); if (document.activeElement !== document.body) $("skip").focus();
 }
 function endRain(why) {
   if (!rain) return; const r = rain, focus = document.activeElement === $("skip"); rain = null; document.body.classList.remove("raining"); if (focus) $("again").focus(); log("rain over", { why, showers: r.done, t: +r.t.toFixed(1) });
@@ -234,8 +232,8 @@ function endRain(why) {
 const copyHeights = (e, from, to) => e.copyBufferToTexture({ buffer: from, bytesPerRow: A.GX * 4 }, { texture: to }, [A.GX, A.GZ]);
 const ease = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 function advanceRain(dt) {
-  const r = rain, end = NOISE + POUR; r.t += dt * state.rate; if (r.done < DOWNPOUR) r.t = Math.min(r.t, end);      // a slow card gets a longer rain
-  r.hard = ease((r.t - NOISE + 1) / 3) * (1 - ease((r.t - end) / 2)); r.down = ease((r.t - end + 1) / DESCENT); r.fade = 1 - ease((r.t - end - DESCENT + 1.5) / FADE);
+  const r = rain, end = NOISE + POUR, speed = 2 ** +$("pour").value; r.t += dt * (r.t < end ? speed : 1); r.clock += dt * Math.min(1.5, speed); if (r.done < DOWNPOUR) r.t = Math.min(r.t, end);      // a slow card gets a longer rain
+  r.hard = ease((r.clock - .5) / 2) * (1 - ease((r.t - end) / 2)); r.down = ease((r.t - end + 1) / DESCENT); r.fade = 1 - ease((r.t - end - DESCENT + 1.5) / FADE);
   caption(); if (r.t > end + DESCENT - 1.5 + FADE) endRain("done");
 }
 function caption() {
@@ -243,16 +241,16 @@ function caption() {
   if ($("rain-text").textContent !== text) $("rain-text").textContent = text; $("rain-count").textContent = `${(r.done * SHOWER).toLocaleString("en")} of ${(DOWNPOUR * SHOWER).toLocaleString("en")} raindrops`;
 }
 function carve(enc, all) {      // as many showers as are due, slowly at first
-  const r = rain, due = Math.round(DOWNPOUR * Math.min(1, Math.max(0, (r.t - NOISE) / POUR)) ** 1.6), n = Math.min(due - r.done, all ? 999 : 5);
+  const r = rain, due = Math.round(DOWNPOUR * Math.min(1, Math.max(0, (r.t - NOISE) / POUR)) ** 1.4), n = Math.min(due - r.done, all ? 999 : 5);
   for (let k = 0; k < n; k++) shower(enc, r.g.erode, r.g.settle, r.done++); if (n > 0) copyHeights(enc, r.height, r.now);
-  for (let g = 0; g < R.GROUPS; g++) { const first = NOISE - 1.5 + g * LIFE / R.GROUPS; if (r.t >= first && (r.born[g] < 0 || r.t - r.born[g] > LIFE)) { r.born[g] = r.born[g] < 0 && !all ? r.t : first + Math.floor((r.t - first) / LIFE) * LIFE; run(enc, "trace", "main", r.g.trace, [R.PER / 64], r.launches++ * R.GROUPS + g); } }
+  for (let g = 0; g < R.GROUPS; g++) { const first = g * LIFE / R.GROUPS, t = r.clock; if (t >= first && (r.born[g] < 0 || t - r.born[g] > LIFE)) { r.born[g] = r.born[g] < 0 && !all ? t : first + Math.floor((t - first) / LIFE) * LIFE; run(enc, "trace", "main", r.g.trace, [R.PER / 64], r.launches++ * R.GROUPS + g); } }
 }
 function drawRain(enc) {
   const r = rain, s = size, d = r.down, mix = (a, b, x = d) => a + (b - a) * x, drift = Math.min(1, r.t / (NOISE + POUR)), az = mix(-62, SUN_AZ) * Math.PI / 180, e = mix(34, state.sun) * Math.PI / 180;
   const eye = [mix(320 - 200 * drift, 0), mix(1650 - 380 * drift, 560), mix(-1250 + 500 * drift, 0)], a = mix(.10 + .07 * drift, -.09 + s.turn), p = mix(-.36 + .09 * drift, -.055), f = [Math.sin(a) * Math.cos(p), Math.sin(p), Math.cos(a) * Math.cos(p)], rt = unit(cross([0, 1, 0], f)), up = cross(f, rt);
   queue.writeBuffer(r.globals, 0, new Float32Array([Math.sin(az) * Math.cos(e), Math.sin(e), Math.cos(az) * Math.cos(e), r.t, ...eye, state.frame, ...f, s.th, ...rt, s.w / s.h, ...up, 48, s.w, s.h, s.tw, 0, 0, s.n, s.st, light, 0, 0, 1, 0, r.fade, r.hard, d, 0]));
   const q = enc.beginRenderPass({ colorAttachments: [view(s.scene, r.fade >= 1)], depthStencilAttachment: deep(s.reliefZ) }); q.setPipeline(pipes.relief.draw); q.setBindGroup(0, r.g.relief); q.draw(3);
-  if (r.hard > 0) { q.setPipeline(pipes.drops.draw); r.born.forEach((b, i) => { if (b >= 0) { q.setBindGroup(0, r.g.drops, [step(i, r.t - b)]); q.draw(R.TRAIL * 6, R.PER); } }); } q.end();
+  if (r.hard > 0) { q.setPipeline(pipes.drops.draw); r.born.forEach((b, i) => { if (b >= 0) { q.setBindGroup(0, r.g.drops, [step(i, r.clock - b)]); q.draw(R.TRAIL * 6, R.PER); } }); } q.end();
 }
 
 // ---- headless: draw the asked-for moment, copy it into an ordinary canvas
@@ -264,7 +262,7 @@ async function still(t, samples, sub = 8) {
 }
 
 async function lookStill(yaw, tip, t = 0) { Object.assign(state, { yaw, tip }); light++; state.stale = state.redraft = true; await still(t, 1, 1); }
-async function rainStill(t) { if (!rain) await startRain(); if (t > NOISE + POUR) { rain.t = NOISE + POUR; const e = dev.createCommandEncoder(); carve(e, true); queue.submit([e.finish()]); } rain.t = t - 1e-3; advanceRain(1e-3); await still(0, 0, 1); }
+async function rainStill(t) { if (!rain) await startRain(); if (t > NOISE + POUR) { rain.t = NOISE + POUR; const e = dev.createCommandEncoder(); carve(e, true); queue.submit([e.finish()]); } rain.t = t - 1e-3; rain.clock = t; advanceRain(1e-3); await still(0, 0, 1); }
 
 async function start() {
   const say = (t, x) => { $("wait-text").textContent = t; $("wait-bar").value = x; };
@@ -276,7 +274,7 @@ async function start() {
         const at = i % size.n, n = Math.min(Math.round(k), size.n - at), a = performance.now(); state.cursor = at; state.frame++; globals(); await go(e => landscape(e, n)); i += n; best = Math.min(best, (performance.now() - a) / n);
         k = Math.min(size.n, Math.max(20, k * Math.min(2, 45 / (performance.now() - a)))); say("Opening the view", Math.max(i / size.n / 4, (performance.now() - t1) / 1500 * Math.min(1, i / size.n)));
       }
-      if (Q.has("rain") || !calm.matches && !seenRain()) await startRain();
+      if (!calm.matches) await startRain();
       tileMs = Math.max(best, 5e-4); state.cursor = 0; state.fresh = 0; requestAnimationFrame(t => { last = t; frame(t); });
       new ResizeObserver(() => { clearTimeout(resize.t); resize.t = setTimeout(() => resize() && log("resized", { w: size.w, h: size.h }), 150); }).observe(canvas);
     }
@@ -295,6 +293,7 @@ canvas.addEventListener("pointermove", e => {
 for (const t of ["pointerup", "pointercancel"]) canvas.addEventListener(t, () => { if (drag && dragged) log("looked", { yaw: +state.toYaw.toFixed(2), tip: +state.toTip.toFixed(2) }); drag = null; canvas.classList.remove("dragging"); });
 addEventListener("keydown", e => { const d = { ArrowLeft: [-.06, 0], ArrowRight: [.06, 0], ArrowUp: [0, .04], ArrowDown: [0, -.04] }[e.key]; if (d && !e.target.closest("input, #about")) { e.preventDefault(); aim(...d); } });
 $("again").addEventListener("click", startRain); $("skip").addEventListener("click", () => endRain("skipped")); addEventListener("keydown", e => { if (e.key === "Escape") endRain("skipped"); });
+$("pour").addEventListener("input", () => $("pour").setAttribute("aria-valuetext", `${+(2 ** +$("pour").value).toFixed(1)} times`)); $("pour").addEventListener("change", () => log("rain speed", { speed: 2 ** +$("pour").value }));
 $("slow").addEventListener("change", e => { state.rate = e.target.checked ? .25 : 1; log("slow", { on: e.target.checked }); });
 let sunning = false; $("sun").addEventListener("input", async e => { state.want = +e.target.value; if (sunning || !size) return; sunning = true; try { while (state.want !== state.sun) { state.sun = state.want; await relight(); } } finally { sunning = false; log("sun", { sun: state.sun }); } });
 start();

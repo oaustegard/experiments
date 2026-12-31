@@ -11,7 +11,7 @@
 <script src="https://austegard.com/web-utilities/agent-log.js" defer></script>
 <script src="../../gpu-bridge/web/relay.js"></script>
 <script>
-window.BUILD = "2026-12-31-f";   // keep equal to build.json
+window.BUILD = "2026-12-31-g";   // keep equal to build.json
 window.relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {} });
 relay.start({ page: "raven-takeoff", build: BUILD });
 fetch("build.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(b => { const k = "takeoff:" + (b && b.build); if (b && b.build !== BUILD && !sessionStorage.getItem(k)) { sessionStorage.setItem(k, "1"); location.reload(); } }).catch(() => {});
@@ -25,6 +25,7 @@ fetch("build.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).the
   <div id="fail" class="wait" role="alert" hidden><p id="fail-text"></p><p>There is a <a href="https://github.com/oaustegard/experiments/tree/main/raven-fjord">still picture of the same scene</a>.</p></div>
   <div class="rain">
     <p id="rain-text" role="status"></p><p id="rain-count"></p>
+    <label>Slower <input type="range" id="pour" min="-2" max="3" step="0.25" value="0" autocomplete="off" aria-label="Speed of the erosion" aria-valuetext="1 times"> Faster</label>
     <button type="button" id="skip">Skip to the raven</button>
   </div>
   <div class="bar">

@@ -76,7 +76,7 @@ width, height and samples, such as `render-1280x800-48/`. An interrupted run con
 ## The live page
 
 `web/` draws the scene with WebGPU, which lets a web page run programs on the graphics card. One button makes the raven take
-off, and another replays the rain that carved the mountains. A checkbox slows both to a quarter of their speed, and a
+off, and another replays the rain that carved the mountains. A checkbox slows the flight to a quarter of its speed, and a
 slider sets the height of the sun. Dragging the picture, or pressing the arrow keys, circles
 the raven by up to 24° to either side, and a little up and down.
 
@@ -88,10 +88,10 @@ loads a logging script from `gpu-bridge/`) and open `http://localhost:8000/raven
 
 - **Loading:** the graphics card builds the mountains, runs 2.2 million simulated water droplets over them, and shapes the
   feathers.
-- **Rain:** on a graphics card the droplets take only a moment. “Replay the rain” spreads the same calculation over 26
-  seconds, seen from the air, so that you can watch it. Rust-coloured ground is where water has dug, sand-coloured where it has dropped the soil. About 12,000 extra droplets, which
+- **Rain:** on a graphics card the droplets take only a moment. “Replay the rain” spreads the same calculation over 18 seconds, seen from the air, so that you can watch it, and a slider
+  makes it up to 4 times slower or 8 times faster. Rust-coloured ground is where water has dug, sand-coloured where it has dropped the soil. About 12,000 extra droplets, which
   follow the same downhill rule but dig nothing, are drawn as streaks. The camera then comes down to the raven's rock while
-  the finished scene fades in. The replay plays by itself on a first visit, unless the device asks for
+  the finished scene fades in. The replay plays by itself when the page opens, unless the device asks for
   reduced motion, and can be skipped.
 - **Landscape:** redrawing all of it every frame would be too slow, so each frame redraws as many 8×8-pixel tiles as the
   graphics card has time for. Every pixel shows an average of roughly its last 48 results. A single result is grainy, and averaging removes the grain and

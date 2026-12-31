@@ -20,8 +20,9 @@ canvas.dragging { cursor: grabbing; }
 #hint[hidden] { display: none; }
 .rain { position: absolute; inset: auto 0 0; display: grid; justify-items: center; gap: .15rem; padding: 3.5rem 1rem max(1rem, env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(#0c0d1000, #0c0d10c8); opacity: 0; visibility: hidden; transition: opacity .6s, visibility .6s; }
 .rain p { margin: 0; max-width: 34rem; text-wrap: balance; }
+.rain label { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; }
 #rain-count { color: var(--dim); font-variant-numeric: tabular-nums; }
-.rain button { margin-top: .6rem; }
+.rain button { margin-top: .2rem; }
 .raining .rain { opacity: 1; visibility: visible; transition: opacity .6s; }     /* visible at once, so Skip can take the focus */
 .raining .bar { opacity: 0; visibility: hidden; }
 .raining canvas { cursor: default; }
