@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Subwoofer polarity test</title>
+<meta name="description" content="Find out which way round your subwoofer's two wires go. Record a test sound with your phone, swap the wires, record again.">
+<link rel="canonical" href="https://experiments.austegard.com/sub-polarity/web/">
+<meta property="og:title" content="Subwoofer polarity test">
+<meta property="og:description" content="Find out which way round your subwoofer's two wires go. Record a test sound with your phone, swap the wires, record again.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://experiments.austegard.com/sub-polarity/web/">
+<meta property="og:image" content="https://experiments.austegard.com/og/sub-polarity.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2322282c'/%3E%3Ccircle cx='10' cy='16' r='6' fill='%23e0382c'/%3E%3Ccircle cx='23' cy='16' r='6' fill='%23000' stroke='%23aaa'/%3E%3C/svg%3E">
+<script src="https://experiments.austegard.com/gpu-bridge/web/relay.js"></script>
+<script>globalThis.BUILD = "2026-12-31-a"; globalThis.Relay && Relay.start({ page: "sub-polarity", build: BUILD });</script>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+<h1>Subwoofer polarity test</h1>
+<p>With the right polarity, a sub and the main speakers push together and the bass adds up. Reversed, they partly cancel. This page measures both ways and tells you which to keep.</p>
+
+<fieldset>
+<legend>What plays the test sound?</legend>
+<label><input type="radio" name="from" value="here" checked> This device, connected to the amp</label>
+<label><input type="radio" name="from" value="other"> Another device. Open this page there and press Play</label>
+</fieldset>
+
+<ol class="steps">
+<li>
+<h2>Set the level</h2>
+<p>Have the main speakers and the sub both on. Start with the amp low and turn it up to a normal listening level. The sound is a steady, ugly hum.</p>
+<button id="tone" type="button">Play the test sound</button>
+</li>
+<li>
+<h2>Record the wiring you have now</h2>
+<p>Put the phone down where you usually sit. From here on, don't move it or touch any volume control.</p>
+<button id="recA" type="button" class="main">Record wiring A</button>
+<p id="sayA" class="say" role="status"></p>
+</li>
+<li>
+<h2>Swap the sub's two wires</h2>
+<p>Turn the amp off and unplug it. Swap + and − at the sub only, with no stray strands touching. Turn the amp back on.</p>
+</li>
+<li>
+<h2>Record again</h2>
+<p>Stand where you stood the first time.</p>
+<button id="recB" type="button" class="main" disabled>Record wiring B</button>
+<p id="sayB" class="say" role="status"></p>
+</li>
+</ol>
+
+<section id="result" aria-live="polite" hidden>
+<h2 id="verdict"></h2>
+<p id="why"></p>
+<figure>
+<figcaption>Change from A to B for each note, in Hz. Up means louder with B. A full bar is 12 dB or more.</figcaption>
+<ul id="bars"></ul>
+</figure>
+</section>
+<button id="again" type="button" hidden>Start over</button>
+
+<p class="note">If Bluetooth playback from this phone sounds wrong once the microphone opens, play from another device instead. Recordings are measured on your device and not uploaded.</p>
+</main>
+</body>
+</html>

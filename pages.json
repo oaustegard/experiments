@@ -2,6 +2,20 @@
   "_doc": "Pages published to https://experiments.austegard.com/ (the site's Experiments page; austegard.com has no other list of them) by .github/workflows/pages.yml. Opt-in: an experiment's HTML is served only when listed here. `path` is a file or a directory (a directory ships its web files: html, js, css, json, images, fonts, wasm, bin). `url` instead links a page hosted elsewhere. Built by _lib/pages_site.py, which fails on a missing path. Every experiment `web` directory with an HTML file is either listed here or named under `unlisted` with the reason it is not a page for readers; the build warns about the rest and test_every_web_dir_is_listed fails. `added` (YYYY-MM-DD, the day the page first shipped) orders the page newest first.",
   "pages": [
     {
+      "title": "Subwoofer polarity test",
+      "experiment": "sub-polarity",
+      "added": "2026-12-31",
+      "path": [
+        "sub-polarity/web",
+        "gpu-bridge/web/relay.js"
+      ],
+      "blurb": "Find out which way round your subwoofer's two wires go. The page plays a test sound, your phone records it at your seat, you swap the wires and record again, and it says which wiring gives more bass. Recordings stay on your device",
+      "tags": [
+        "web audio",
+        "room acoustics"
+      ]
+    },
+    {
      "title": "Compile a COBOL raven in your browser",
      "experiment": "raven-fjord",
      "added": "2026-12-31",
