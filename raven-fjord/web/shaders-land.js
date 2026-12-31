@@ -154,25 +154,44 @@ export const settlePass = /* wgsl */`
   let q = atomicExchange(&dh[i], 0); if (q != 0) { HW[i] += clamp(f32(q) / 4096., -3., 3.); }
 }`;
 
-// occlusion (height against a blurred height) and, per cell, the height below which the sun is hidden
+// how open each spot is to the sky (its height against a blurred height): the same for every position of the sun
 export const smoothPass = /* wgsl */`
 @compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) id: vec3u) {
   var s = 0.; for (var j = 0u; j < 4u; j++) { for (var i = 0u; i < 4u; i++) { s += HR[(id.y * 4u + j) * ${GX}u + id.x * 4u + i]; } }
   BW[id.y * ${GX / 4}u + id.x] = s / 16.;
 }`;
-export const packPass = /* wgsl */`
+const hAt = /* wgsl */`
 fn hAt(p: vec2f) -> f32 {
   let q = clamp((p - vec2f(-7500., -500.)) / 8., vec2f(0.), vec2f(${GX}. - 1.01, ${GZ}. - 1.01)); let c = vec2i(q); let f = q - vec2f(c); let o = c.y * ${GX} + c.x;
   return mix(mix(HR[o], HR[o + 1], f.x), mix(HR[o + ${GX}], HR[o + ${GX + 1}], f.x), f.y);
 }
-@compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) id0: vec3u) {
-  let id = vec2u(id0.x, id0.y + K.i); if (id.y >= ${TZ}u) { return; }
-  let p = vec2f(-7500., -500.) + (vec2f(id) * 2. + .5) * 8.; let l = length(G.S.xz); let d = G.S.xz / l; let rise = G.S.y / l; var m = -1e4;
-  for (var t = 16.; t < 14000.; t += max(12., t * .015)) { let q = p + d * t; if (q.y > ${GZ * 8 - 500}. || q.x < -7500.) { break; } m = max(m, hAt(q) - t * rise); }
-  let c = vec2i(id / 2u); var s = 0.; var w = 0.;
+fn cell(id: vec2u) -> vec2f { return vec2f(-7500., -500.) + (vec2f(id) * 2. + .5) * 8.; }`;
+export const openPass = hAt + /* wgsl */`
+@compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) id: vec3u) {
+  let c = vec2i(id.xy / 2u); var s = 0.; var w = 0.;
   for (var j = -6; j <= 6; j++) { for (var i = -6; i <= 6; i++) { let q = clamp(c + vec2i(i, j), vec2i(0), vec2i(${GX / 4 - 1}, ${GZ / 4 - 1})); let g = exp(-f32(i * i + j * j) / 11.5); s += g * BR[q.y * ${GX / 4} + q.x]; w += g; } }
-  textureStore(terrOut, id, vec4f(clamp(.72 + (hAt(p) - s / w) / 170., .2, 1.), m, 0., 1.));
+  openW[id.y * ${TX}u + id.x] = clamp(.72 + (hAt(cell(id.xy)) - s / w) / 170., .2, 1.);
 }`;
+
+// Per cell, the height below which the sun is hidden. near looks 200 m towards the sun; each round of far then doubles the
+// distance, by combining a cell's answer with the answer of the cell that far away. Seven rounds cover the whole map.
+export const nearPass = hAt + /* wgsl */`
+@compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) id: vec3u) {
+  let p = cell(id.xy); let l = length(G.S.xz); let d = G.S.xz / l; let rise = G.S.y / l; var m = -1e4;
+  for (var t = 16.; t < 208.; t += 12.) { let q = p + d * t; if (q.y > ${GZ * 8 - 500}. || q.x < -7500.) { break; } m = max(m, hAt(q) - t * rise); }
+  shadeW[id.y * ${TX}u + id.x] = m;
+}`;
+export const farPass = /* wgsl */`
+@compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) id: vec3u) {
+  let l = length(G.S.xz); let q = vec2f(id.xy) + G.S.xz / l * K.a / 16.; let i = id.y * ${TX}u + id.x; var m = shadeR[i];
+  if (q.x >= 0. && q.y >= 0. && q.x < ${TX - 1}. && q.y < ${TZ - 1}.) {
+    let c = vec2u(q); let f = q - vec2f(c); let o = c.y * ${TX}u + c.x;
+    m = max(m, mix(mix(shadeR[o], shadeR[o + 1u], f.x), mix(shadeR[o + ${TX}u], shadeR[o + ${TX + 1}u], f.x), f.y) - K.a * G.S.y / l);
+  }
+  shadeW[i] = m;
+}`;
+export const packPass = /* wgsl */`
+@compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) id: vec3u) { let i = id.y * ${TX}u + id.x; textureStore(terrOut, id.xy, vec4f(openR[i], shadeR[i], 0., 1.)); }`;
 
 // ---- the view down the fjord, one random sample per pixel per visit
 export const landPass = /* wgsl */`
@@ -255,14 +274,22 @@ fn view(o: vec3f, d0: vec3f) -> vec3f {
   }
   d = normalize(vec3f(d.x, max(d.y, .002), d.z)); return air(o, d, 16000., heaven(d, true));
 }
+fn look(q: vec2f) -> vec3f { return view(vec3f(0., 560., 0.), normalize(G.f + G.rt * q.x * G.th * G.aspect - G.up * q.y * G.th)); }`;
+export const tilePass = /* wgsl */`
 @compute @workgroup_size(8, 8) fn main(@builtin(workgroup_id) wg: vec3u, @builtin(local_invocation_id) lid: vec3u) {
   let n = u32(G.tileCount); let k = ((u32(G.cursor) + wg.x) % n) * u32(G.tileStep) % n; let tw = u32(G.tiles.x);
   let px = vec2u(k % tw, k / tw) * 8u + lid.xy; if (px.x >= u32(G.res.x) || px.y >= u32(G.res.y)) { return; }
   let i = px.y * u32(G.res.x) + px.x; var a = acc[i]; seed(i, u32(G.frame));
-  let q = ((vec2f(px) + vec2f(rnd(), rnd())) / G.res * 2. - 1.) * vec2f(G.th * G.aspect, -G.th);
-  var c = view(vec3f(0., 560., 0.), normalize(G.f + G.rt * q.x + G.up * q.y)); let m = max(c.r, max(c.g, c.b)); if (!(m < 1e6)) { c = a.rgb; } else if (m > 60.) { c *= 60. / m; }
+  var c = look((vec2f(px) + vec2f(rnd(), rnd())) / G.res * 2. - 1.); let m = max(c.r, max(c.g, c.b)); if (!(m < 1e6)) { c = a.rgb; } else if (m > 60.) { c *= 60. / m; }
   var had = 0.; if (floor(a.w / 1000.) == G.reset) { had = a.w - 1000. * G.reset; }      // after the sun moves, a pixel's average starts again
   let cnt = min(had + 1., G.nmax); acc[i] = vec4f(mix(a.rgb, c, 1. / cnt), 1000. * G.reset + cnt);
+}`;
+// The whole view at a quarter of the width and height, two samples per pixel: shown wherever the full picture is not ready yet
+export const draftPass = /* wgsl */`
+@compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) id: vec3u) {
+  let z = vec2f(textureDimensions(draftOut)); if (f32(id.x) >= z.x || f32(id.y) >= z.y) { return; } seed(id.y * 4096u + id.x, 77u); var s = vec3f(0.);
+  for (var k = 0; k < 2; k++) { let c = look((vec2f(id.xy) + vec2f(rnd(), rnd())) / z * 2. - 1.); if (max(c.r, max(c.g, c.b)) < 1e6) { s += min(c, vec3f(40.)); } }
+  textureStore(draftOut, id.xy, vec4f(s / 2., 1.));
 }`;
 
 // ---- the rock the raven stands on
@@ -286,19 +313,30 @@ fn rockSun(p: vec3f) -> f32 {                 // soft shadow of the rock on itse
   for (var i = 0; i < 26; i++) { let q = p + G.S * t; if (!onRock(q.xz) || q.y > .12) { break; } v = min(v, .5 + (q.y - rh(q.xz)) / (t * .03 + .0012)); if (v <= 0.) { return 0.; } t *= 1.22; t += .002; }
   return clamp(v, 0., 1.);
 }`;
-// skylight reaching each rock vertex, with the rock itself in the way
-export const rockLightPass = /* wgsl */`
+// Skylight reaching each rock vertex, from 40 directions. Which of them the rock itself blocks never changes, so rockSeePass
+// stores that once as 40 bits; rockLightPass adds up the sky in the open ones whenever the sun has moved.
+const rockDirs = /* wgsl */`
+struct Spot { n: vec3f, t: vec3f, b: vec3f, r: f32, q: f32 };
+fn spot(p: vec2f, i: u32) -> Spot {
+  let e = vec2f(.0047, .0034); let n = normalize(vec3f((rh(p - vec2f(e.x, 0.)) - rh(p + vec2f(e.x, 0.))) / e.x, 2., (rh(p - vec2f(0., e.y)) - rh(p + vec2f(0., e.y))) / e.y));
+  let t = normalize(cross(n, vec3f(1., 0., .1))); seed(i, 5u); let r = rnd() * 6.283; return Spot(n, t, cross(n, t), r, rnd());
+}
+fn dirOf(s: Spot, k: u32) -> vec3f { let q = (f32(k) + s.q) / 40.; let a = f32(k) * 2.39996323 + s.r; let r = sqrt(q); return normalize(s.t * (r * cos(a)) + s.b * (r * sin(a)) + s.n * sqrt(1. - q)); }`;
+export const rockSeePass = rockDirs + /* wgsl */`
 @compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) id0: vec3u) {
   let id = vec2u(id0.x, id0.y + K.i); if (id.y >= ${RN}u) { return; }
-  let c = vec2i(id); let i = id.y * ${RN}u + id.x; let p = rockXZ(vec2f(id)); let y = RR[i]; let e = vec2f(.0047, .0034);
-  let n = normalize(vec3f((rh(p - vec2f(e.x, 0.)) - rh(p + vec2f(e.x, 0.))) / e.x, 2., (rh(p - vec2f(0., e.y)) - rh(p + vec2f(0., e.y))) / e.y));
-  let t = normalize(cross(n, vec3f(1., 0., .1))); let b = cross(n, t); var s = vec3f(0.); seed(i, 5u); let r0 = rnd() * 6.283; let q0 = rnd();
-  for (var k = 0; k < 40; k++) {
-    let q = (f32(k) + q0) / 40.; let a = f32(k) * 2.39996323 + r0; let r = sqrt(q); let d = normalize(t * (r * cos(a)) + b * (r * sin(a)) + n * sqrt(1. - q)); var hit = false; var u = .008;
-    for (var j = 0; j < 12; j++) { let g = vec3f(p.x, y + .002, p.y) + d * u; if (!onRock(g.xz)) { break; } if (g.y < rh(g.xz)) { hit = true; break; } u *= 1.4; }
-    if (hit) { s += L.amb.rgb * .035; } else { s += min(envL(d), vec3f(20.)); }
+  let i = id.y * ${RN}u + id.x; let p = rockXZ(vec2f(id)); let y = RR[i]; let s = spot(p, i); var bits = vec2u(0u);
+  for (var k = 0u; k < 40u; k++) {
+    let d = dirOf(s, k); var u = .008;
+    for (var j = 0; j < 12; j++) { let g = vec3f(p.x, y + .002, p.y) + d * u; if (!onRock(g.xz)) { break; } if (g.y < rh(g.xz)) { bits[k / 32u] |= 1u << (k % 32u); break; } u *= 1.4; }
   }
-  VW[i * 2u] = vec4f(p.x, y, p.y, n.x); VW[i * 2u + 1u] = vec4f(s / 40., n.z);
+  seeW[i] = bits;
+}`;
+export const rockLightPass = rockDirs + /* wgsl */`
+@compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) id: vec3u) {
+  let i = id.y * ${RN}u + id.x; let p = rockXZ(vec2f(id.xy)); let o = spot(p, i); let bits = seeR[i]; var s = vec3f(0.);
+  for (var k = 0u; k < 40u; k++) { if (((bits[k / 32u] >> (k % 32u)) & 1u) == 1u) { s += L.amb.rgb * .035; } else { s += min(envL(dirOf(o, k)), vec3f(20.)); } }
+  VW[i * 2u] = vec4f(p.x, RR[i], p.y, o.n.x); VW[i * 2u + 1u] = vec4f(s / 40., o.n.z);
 }`;
 export const rockDraw = /* wgsl */`
 struct RV { @builtin(position) c: vec4f, @location(0) p: vec3f, @location(1) n: vec3f, @location(2) irr: vec3f };
@@ -329,7 +367,7 @@ export const addDraw = /* wgsl */`
 @fragment fn fs(v: FO) -> @location(0) vec4f { return textureLoad(src, vec2i(v.c.xy), 0) * K.a; }`;
 export const composeDraw = /* wgsl */`
 @fragment fn fs(v: FO) -> @location(0) vec4f {
-  let px = vec2i(v.c.xy); var c = acc[px.y * i32(G.res.x) + px.x].rgb; var ra = vec4f(0.); var rs = vec3f(0.); var ds = 0.;
+  let px = vec2i(v.c.xy); let full = acc[px.y * i32(G.res.x) + px.x]; var c = full.rgb; if (floor(full.w / 1000.) != G.reset) { c = textureSampleLevel(draftT, lin, v.uv, 0.).rgb; } var ra = vec4f(0.); var rs = vec3f(0.); var ds = 0.;
   for (var k = 0; k < 4; k++) { let q = px * 2 + vec2i(k & 1, k >> 1); let a = textureLoad(rockA, q, 0); ra += a; rs += textureLoad(rockS, q, 0).rgb; ds += textureLoad(rockD, q, 0).r * a.a; }
   if (ra.a > 0.) {
     let q = (v.c.xy / G.res * 2. - 1.) * vec2f(G.th * G.aspect, -G.th); let p = G.eye + (G.f + G.rt * q.x + G.up * q.y) * (ds / ra.a); let P = poses[u32(G.sub) / 2u];
