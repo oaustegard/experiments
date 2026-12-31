@@ -1,0 +1,46 @@
+{
+ "semiformal": {
+  "calls": 54,
+  "right": 52,
+  "missed": [],
+  "false_alarms": [
+   "buffer_else",
+   "no_break"
+  ],
+  "parse_fail": 0,
+  "cost": 0.0437,
+  "over_3000": 18,
+  "seconds": 19.6,
+  "verdicts": {
+   "BUGGY": 30,
+   "CONCERNS": 4,
+   "CORRECT": 5,
+   "LIKELY_CORRECT": 15
+  }
+ },
+ "plain": {
+  "calls": 54,
+  "right": 53,
+  "missed": [],
+  "false_alarms": [
+   "contains_pre"
+  ],
+  "parse_fail": 0,
+  "cost": 0.0272,
+  "over_3000": 0,
+  "seconds": 9.5,
+  "verdicts": {
+   "BUGGY": 29,
+   "CONCERNS": 4,
+   "CORRECT": 8,
+   "LIKELY_CORRECT": 13
+  }
+ },
+ "paired": {
+  "only_semiformal_right": 1,
+  "only_plain_right": 2,
+  "p_semiformal_better": 0.875,
+  "p_plain_better": 0.5
+ },
+ "total_cost": 3.83
+}

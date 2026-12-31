@@ -392,6 +392,7 @@ under five minutes. `remex-vs-higgs-ablation/` has all three.
 
 54 small edits to the `packaging` library, each labelled by running the code, make up tasks that ask which edits change behaviour.
 The [results](facts-only-semiformal/RESULTS.md) compare the full skill, its definitions alone and no skill. `edits.py`, `battery.py` and `battery_ranges.py` can be reused to test other code-review prompts.
+A [second test](facts-only-semiformal/verify-patch/RESULTS.md) found no advantage for the similar prompt in our `verify_patch` utility over a plain request on Sonnet 5.6: 52 and 53 of 54 edits judged right.
 
 ### `raven-fjord/` — a landscape and a feathered bird from code alone
 
