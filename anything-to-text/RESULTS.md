@@ -279,6 +279,23 @@ place of Whisper base from ONNX files. With WebGPU it is a choice in the Model m
 - **Compare** names the model that ran, and refuses to compare a model with itself when a replacement was loaded.
 - **Languages.** The Language menu gained Ukrainian, Polish, Norwegian, Swedish, Danish and Turkish.
 
+## Iteration 8: Scan, Record and the Models and licenses popup (2026-12-31)
+
+Two buttons under the drop zone take input from the device itself. Both make a `File` and pass it to `route()` in
+`router.js`, which sends each file to OCR, transcription or document conversion by its type.
+
+- **Scan** opens the phone's camera app through `<input accept="image/*" capture="environment">`. Computers ignore
+  `capture`, so there it opens a `<dialog>` with a live view and a button that keeps one frame. OCR starts by itself.
+- **Record** uses `MediaRecorder`, which gives MP4 in Safari and WebM elsewhere. Both formats can also hold video, so
+  the file is typed `audio/*`: a file typed `video/*` would make the page download ffmpeg to take the sound out. The
+  property `a2tRun` on the file tells the transcriber to start at once. It waits for a press
+  of Transcribe if a transcription is running or the transcript on the page has been corrected by hand.
+- **Models and licenses**, at the bottom of the page, opens a list of every model with its maker and license.
+
+The site's page checks (`tests/pages/web-utilities__anything-to-text.cjs` in `oaustegard.github.io`) cover all three,
+with Chromium's fake camera and a generated tone for the microphone; one of them compares the popup with the model
+menus. None of this has been tested on an iPhone yet.
+
 ## Reusable
 
 - Long in-browser jobs over canvases: empty each canvas (`width = 0`) when done with it, call pdf.js `page.cleanup()` per page, keep previews as Blobs and decode only those near the viewport. Then no batching is needed.

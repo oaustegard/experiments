@@ -746,6 +746,7 @@ function mapBundleTime(bt, segs) {
 async function run() {
   if (state.busy || !state.file) return;
   state.busy = true;
+  state.edited = false;
   dom.run.disabled = true;
   maybeRequestNotify(); acquireWakeLock();
   dom.results.classList.remove("show");
@@ -859,7 +860,9 @@ async function run() {
     setStatus("Done in " + elapsed.toFixed(1) + "s \u00b7 " + bundles.length + " bundles, " + state.result.chunks.length + " segments.");
     if (compareEntry() && bundles.length) {
       state.compareQueued = false;
+      state.bundles = bundles; state.spans = spans;   /* a file chosen during the run cleared them */
       await compareBundles();
+      if (state.file !== file) state.bundles = state.spans = null;
     }
     notify("Transcription complete", fmtClock(seconds) + " transcribed in " + elapsed.toFixed(1) + "s", false);
   } catch (err) {
@@ -1160,7 +1163,7 @@ function makeSegRow(chunks, ci, audioSeconds, editable) {
     x.contentEditable = "true";
     x.spellcheck = true;
     x.classList.add("editing");
-    x.addEventListener("input", function () { c.text = x.textContent; syncEditedText(); });
+    x.addEventListener("input", function () { c.text = x.textContent; state.edited = true; syncEditedText(); });
   }
 
   row.appendChild(btn);
@@ -1286,6 +1289,8 @@ async function acquireWakeLock() {
   try {
     if (navigator.wakeLock && navigator.wakeLock.request && !document.hidden) {
       wakeLock = await navigator.wakeLock.request("screen");
+      const held = wakeLock;   /* hiding the page releases it; coming back takes it again */
+      held.addEventListener("release", () => { if (wakeLock === held) wakeLock = null; });
       console.log("[wakelock] acquired");
     }
   } catch (e) { console.log("[wakelock] unavailable:", e && e.message); }
@@ -1452,7 +1457,18 @@ function acceptEditFile(slot, file) {
 
 /* main media file arrives from the shared router; edit-mode zones stay local */
 const trSection = document.getElementById("tr-section");
-window.addEventListener("intake:transcribe", e => { trSection.hidden = false; acceptFile(e.detail[0]); });
+window.addEventListener("intake:transcribe", e => { 
+  const file = e.detail[0];
+  trSection.hidden = false;
+  acceptFile(file);
+  if (!file.a2tRun) return;
+  selectTab("transcribe");
+  /* a recording made on this page starts at once, unless that would cut off a run or wipe corrections */
+  file.a2tHeld = state.busy ? "Recorded. Press Transcribe when the current transcription is done."
+    : state.edited ? "Recorded. You have corrected the transcript below: press Transcribe to replace it with this recording." : "";
+  if (file.a2tHeld) return;
+  run();
+});
 makeDropZone(dom.editAudioZone, dom.editAudio, (f) => acceptEditFile("editAudio", f));
 makeDropZone(dom.editTranscriptZone, dom.editTranscript, (f) => acceptEditFile("editTranscript", f));
 dom.model.addEventListener("change", () => { syncVsOptions(); updateTechNote(); A2T.sync(); });

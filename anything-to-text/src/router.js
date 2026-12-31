@@ -215,11 +215,16 @@
   let allModes = false;
   const dropBig = drop.querySelector(".big");
   const DROP_ANY = dropBig.innerHTML;
+  const scanBtn = document.getElementById("scan"), recBtn = document.getElementById("record");
   const modeBar = document.getElementById("mode-bar"), modeText = document.getElementById("mode-text");
   function showPin() {
     if (pinned) dropBig.textContent = "Drop " + MODES[pinned];
     else dropBig.innerHTML = DROP_ANY;
     modeBar.hidden = !pinned;
+    /* a one-engine link offers the capture button that feeds that engine */
+    scanBtn.hidden = !!pinned && pinned !== "ocr";
+    document.getElementById("drop-kinds").hidden = !!pinned && pinned !== "doc";
+    recBtn.hidden = !!pinned && pinned !== "transcribe";
     if (pinned) modeText.textContent = MODE_NAMES[pinned] + " only: this link opens the page in " + MODE_NAMES[pinned] + " mode, with the settings it carries.";
   }
   function sync() {
@@ -305,4 +310,138 @@
     const it = [...((e.clipboardData && e.clipboardData.items) || [])].find(i => i.type.startsWith("image/"));
     if (it) { const f = it.getAsFile(); if (f) route([f]); }
   });
+
+  /* ---------- Scan and Record ----------
+     Scan takes a picture and Record a sound recording, and each goes through route() like a dropped
+     file. The OCR engine reads what it is given at once; a recording is marked a2tRun, so that the
+     transcriber starts on it without a press of Transcribe. */
+  const relayed = (...a) => { if (window.a2tRelay) window.a2tRelay.log(...a); };
+  const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, "0");
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()); };
+  const canCapture = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  function captureFailed(what, err) {
+    console.warn("[capture]", what, err);
+    relayed("capture failed", { what, name: err && err.name, message: String(err && err.message || err) });
+    const why = err && err.name === "NotAllowedError" ? "The browser was not allowed to use the " + what + ". Allow it in the browser's settings for this site and try again."
+      : err && (err.name === "NotFoundError" || err.name === "OverconstrainedError") ? "No " + what + " was found on this device."
+      : "The " + what + " did not start: " + (err && err.message || err);
+    note.textContent = why;
+  }
+
+  /* A phone's own camera app takes better pictures of a page than a video frame does, so a
+     touch device gets that. A computer ignores `capture`, so it gets a live view and a button. */
+  const scanFile = document.getElementById("scan-file"), cam = document.getElementById("camera");
+  const camView = document.getElementById("camera-view"), camTake = document.getElementById("camera-take");
+  let camStream = null, camTurn = 0;   /* a new turn makes an older request for the camera stale */
+  scanFile.addEventListener("change", () => {
+    /* every picture an iPhone takes this way is called image.jpg */
+    const shots = [...scanFile.files].map(f => new File([f], "scan-" + stamp() + "." + (extOf(f) || "jpg"), { type: f.type || "image/jpeg" }));
+    scanFile.value = "";
+    if (shots.length) { relayed("scan", { from: "camera app", bytes: shots[0].size, type: shots[0].type }); route(shots); }
+  });
+  scanBtn.addEventListener("click", async () => {
+    if (!canCapture || matchMedia("(pointer: coarse)").matches) { scanFile.click(); return; }
+    const turn = ++camTurn;
+    camTake.disabled = true;
+    cam.showModal();
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 3840 }, height: { ideal: 2160 } } });
+      if (!cam.open || turn !== camTurn) { s.getTracks().forEach(t => t.stop()); return; }   /* cancelled while the browser asked */
+      camStream = s;
+      camView.srcObject = s;
+      await camView.play();
+      camTake.disabled = false;
+      camTake.focus();
+    } catch (err) {
+      if (!cam.open || turn !== camTurn) return;
+      cam.close();
+      captureFailed("camera", err);
+    }
+  });
+  cam.addEventListener("close", () => {
+    if (camStream) camStream.getTracks().forEach(t => t.stop());
+    camStream = null;
+    camView.srcObject = null;
+  });
+  camTake.addEventListener("click", async () => {
+    camTake.disabled = true;
+    const c = document.createElement("canvas");
+    c.width = camView.videoWidth; c.height = camView.videoHeight;
+    c.getContext("2d").drawImage(camView, 0, 0);
+    cam.close();
+    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.95));
+    if (!blob) { captureFailed("camera", new Error("no picture came out")); return; }
+    relayed("scan", { from: "live view", width: c.width, height: c.height, bytes: blob.size });
+    route([new File([blob], "scan-" + stamp() + ".jpg", { type: "image/jpeg" })]);
+  });
+
+  const recLabel = document.getElementById("record-label");
+  const clock = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+  const recList = document.getElementById("recordings");   /* a save link for each recording, kept until the page closes */
+  let recorder = null, recLock = null;
+  const lockScreen = async () => {   /* a phone that locks its screen stops the microphone */
+    try { if (recorder && navigator.wakeLock && !document.hidden) { const l = await navigator.wakeLock.request("screen"); if (recorder) recLock = l; else l.release(); } } catch (e) {}
+  };
+  const holdPage = e => e.preventDefault();   /* the recording lives in this page only: ask before leaving */
+  document.addEventListener("visibilitychange", lockScreen);
+  recBtn.addEventListener("click", async () => {
+    if (recorder) { if (recorder.state !== "inactive") recorder.stop(); return; }
+    if (!canCapture || typeof MediaRecorder === "undefined") { captureFailed("microphone", new Error("this browser cannot record")); return; }
+    recBtn.disabled = true;
+    let stream = null;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } });
+      const r = new MediaRecorder(stream, { audioBitsPerSecond: 64000 }), parts = [], began = performance.now();
+      const tick = () => { recLabel.textContent = "Stop \u00b7 " + clock((performance.now() - began) / 1000); };
+      r.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+      /* also fires when the microphone goes away (unplugged, a phone call): what was recorded is kept */
+      r.onstop = async () => {
+        const seconds = (performance.now() - began) / 1000;
+        clearInterval(timer);
+        stream.getTracks().forEach(t => t.stop());
+        recorder = null;
+        if (recLock) recLock.release().catch(() => {});
+        recLock = null;
+        window.removeEventListener("beforeunload", holdPage);
+        recBtn.classList.remove("live");
+        scanBtn.disabled = false;
+        recLabel.textContent = "Record";
+        const type = (r.mimeType || (parts[0] && parts[0].type) || "audio/webm").split(";")[0];
+        const file = new File(parts, "recording-" + stamp() + (/mp4|aac/.test(type) ? ".m4a" : /ogg/.test(type) ? ".ogg" : ".webm"), { type });
+        relayed("recording", { seconds: Math.round(seconds), bytes: file.size, type });
+        if (!file.size) { captureFailed("microphone", new Error("nothing was recorded")); return; }
+        const row = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(file); a.download = file.name; a.textContent = "Save the recording";
+        row.append(clock(seconds) + " at " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "  \u00b7  ", a);
+        recList.append(row);
+        file.a2tRun = true;
+        await route([file]);
+        if (file.a2tHeld) note.textContent = file.a2tHeld;
+      };
+      r.start();
+      const timer = setInterval(tick, 250);
+      recorder = r;
+      lockScreen();
+      window.addEventListener("beforeunload", holdPage);
+      recBtn.classList.add("live");
+      scanBtn.disabled = true;   /* a phone's camera app takes the microphone away */
+      tick();
+      /* shows the model, its download size and the language while there is time to change them */
+      showOnly(["transcribe"]); sync();
+      note.textContent = "Recording. Press Stop to transcribe it.";
+    } catch (err) {
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      captureFailed("microphone", err);
+    } finally { recBtn.disabled = false; }
+  });
+
+  const credits = document.getElementById("credits");
+  document.getElementById("credits-open").addEventListener("click", () => credits.showModal());
+  if (!("closedBy" in HTMLDialogElement.prototype)) {   /* Safari: a tap outside closes it there too */
+    const outside = e => { const r = credits.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+    let pressed = false;
+    credits.addEventListener("pointerdown", e => { pressed = outside(e); });
+    credits.addEventListener("click", e => { if (pressed && outside(e)) credits.close(); });
+  }
   console.log("[router] ready");
