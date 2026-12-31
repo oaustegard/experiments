@@ -82,7 +82,7 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; backgro
 <main>
 <h1>A raven drawn by COBOL</h1>
 <p class="lede">COBOL is a language from 1959, made for payrolls and bank accounts. This page has a COBOL program that computes a picture: a raven on a rock above a fjord, at low sun.</p>
-<p>There is no picture in this page and none is downloaded. Below you can read the program, see it turned into C and then into WebAssembly (the machine-like code that browsers can run), and then watch your browser run it. In a test on a computer with 4 processor cores, the first picture appeared after 15 seconds. It is grainy at first and gets cleaner for some minutes after that.</p>
+<p>There is no picture in this page and none is downloaded. Below you can read the program, see it turned into C and then into WebAssembly (the machine-like code that browsers can run), and then watch your browser run it. In a test on a computer with 4 processor cores, the first picture appeared after 15 seconds. It is grainy at first and clears up over the next minute or so.</p>
 <p class="row"><a class="button" href="#cobol">Start with the code</a> <a class="button quiet" href="#run">Skip to the picture</a></p>
 
 <h2 id="cobol">1. The COBOL</h2>
@@ -111,9 +111,9 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; backgro
 <h2 id="run">4. The picture</h2>
 <div class="scene"><canvas id="view" width="960" height="600" role="img" aria-label="The picture the COBOL program computes: a raven on a lichen-covered rock above a fjord at low sun, with mist on the water and snow on the mountains."></canvas></div>
 <p id="status" role="status">The program starts when this part comes into view.</p>
-<p class="row"><button type="button" id="stop" hidden>Stop</button><button type="button" id="save-picture" class="quiet" hidden>Save the picture</button></p>
+<p class="row"><button type="button" id="stop" hidden>Stop</button><button type="button" id="more" class="quiet" hidden>Keep going to 64 rays</button><button type="button" id="save-picture" class="quiet" hidden>Save the picture</button></p>
 <div class="listing"><p>What the COBOL programs were asked to do, and how long each job took</p><pre id="jobs" tabindex="0" role="region" aria-label="Job log"></pre></div>
-<p>The JavaScript in this page starts the COBOL programs, passes tables of numbers between them and copies the finished pixels to the screen. Several copies of the renderer run at once, each painting its own strips. Every pass sends more rays of light through each pixel, which is why the grain fades. It finishes at 64 rays per pixel. To run it again, reload the page.</p>
+<p>The JavaScript in this page starts the COBOL programs, passes tables of numbers between them and copies the finished pixels to the screen. Several copies of the renderer run at once, each painting its own strips. Every pass sends more rays of light through each pixel, which is why the grain fades. It pauses at 16 rays per pixel, because more make little visible difference. A button takes it on to 64. To run it again, reload the page.</p>
 
 <h2 id="check">5. Check it yourself</h2>
 <ul id="facts"></ul>
@@ -316,7 +316,7 @@ async function render() {
     return pixels;
   };
   const strips = steps(0, H - 1, 16);
-  let samples = 0;
+  let samples = 0, target = 16;
   for (let pass = 0; ; pass++) {
     const n = pass < 2 ? 1 : Math.min(8, 2 ** (pass - 1)), began = performance.now();
     let done = 0;
@@ -324,7 +324,7 @@ async function render() {
       const { out } = await p.run("PAINT", [W, H, a, b, n, pass], [[TABLE.STRIP, 0, (b - a + 1) * W * 12]]);
       await room.run("EXPOSE", [a, b, n], [], [[1, 0, out[0]]]);
       done++;
-      status(`Pass ${pass + 1}: strip ${done} of ${strips.length}. ${samples} of 64 rays per pixel done, ${since()}.`);
+      status(`Pass ${pass + 1}: strip ${done} of ${strips.length}. ${samples} of ${target} rays per pixel done, ${since()}.`);
       if (!developing && performance.now() - shown > (pass ? 5000 : 500)) developing = develop();
     });
     if (stopped) break;
@@ -341,6 +341,12 @@ async function render() {
       $("save-picture").hidden = false;
     }
     if (samples >= 64) break;
+    if (samples >= target) {
+      target = 64; $("stop").hidden = true; $("more").hidden = false;
+      status(`Paused: ${samples} rays per pixel, ${since()}.`); note("paused", { samples, s: since() }); showFacts();
+      await new Promise(go => $("more").addEventListener("click", go, { once: true }));
+      $("more").hidden = true; $("stop").hidden = false;
+    }
   }
   if (developing) await developing;
   if (stopped) await develop();

@@ -28,7 +28,7 @@ sudo apt install gcc make patch python3 curl libgmp-dev   # Debian or Ubuntu
 work/raven 960 600 6 raven.bmp    # width, height, samples per pixel, file
 ```
 
-At 6 samples per pixel the bird is grainy; 64 give a clean picture. `work/raven` uses one CPU core, so 960 × 600 with 64 samples takes about 9 minutes.
+At 6 samples per pixel the bird is grainy. 16 look nearly clean, and 64 are clean. `work/raven` uses one CPU core, so 960 × 600 with 64 samples takes about 9 minutes.
 
 The first build took 4.5 minutes on 4 CPU cores and needs about 2 GB of disk; later ones take seconds. It was run on Linux.
 
@@ -55,7 +55,7 @@ GnuCOBOL 3.2 without the patch also compiles both programs, but by Claude's esti
 ## In the browser
 
 - The page starts up to 7 copies of `RAVEN` (3 on a phone), which each paint strips of 16 rows. In Chromium on 4 CPU cores, with 3 copies, the first full picture at 960 × 600
-  appeared after 15 s, and the raindrops took 8 s of that. The page stops at 64 rays per pixel, which took a little over 5 minutes.
+  appeared after 15 s, and the raindrops took 8 s of that. The page pauses at 16 rays per pixel, since more make little visible difference, and a button takes it on to 64.
 - The picture is 1440 × 900 pixels on a computer with 6 or more cores, and 960 × 600 on phones and other computers.
 - Each copy uses 160 MB of memory, about 0.5 GB in all on a phone and 1.2 GB with 7 copies.
 - JavaScript starts the jobs, passes the finished landscape and bird from one copy to the others, and puts the pixels on the screen. It does no part of the drawing.
