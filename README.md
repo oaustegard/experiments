@@ -388,11 +388,14 @@ under five minutes. `remex-vs-higgs-ablation/` has all three.
 
 ## Per-experiment notes
 
-### `facts-only-semiformal/` — does a skill's procedure for checking patches help Haiku?
+### `facts-only-semiformal/` — does a step-by-step procedure for checking patches help Claude?
 
-54 small edits to the `packaging` library, each labelled by running the code, make up tasks that ask which edits change behaviour.
-The [results](facts-only-semiformal/RESULTS.md) compare the full skill, its definitions alone and no skill. `edits.py`, `battery.py` and `battery_ranges.py` can be reused to test other code-review prompts.
-A [second test](facts-only-semiformal/verify-patch/RESULTS.md) found no advantage for the similar prompt in our `verify_patch` utility over a plain request on Sonnet 5.6: 52 and 53 of 54 edits judged right.
+`reasoning-semiformally` was a Claude skill, an instruction file with a "semi-formal" procedure for checking patches. 54 small edits to the Python library `packaging`,
+each labelled by running the code, test whether Claude can tell which ones change what the library does. Haiku 5.5 passed 42 of 64 runs with the skill, 39 with a copy cut down to
+the meaning of its verdicts (the "facts only" version) and 50 with no skill ([results](facts-only-semiformal/RESULTS.md)).
+`verify_patch`, a Python utility that asks Claude to check a patch, uses a similar procedure in its prompt. On Sonnet 5.6 that prompt judged 52 of the 54 edits right,
+and "Review this patch for correctness" judged 53 right ([results](facts-only-semiformal/verify-patch/RESULTS.md)).
+To test another review prompt, reuse `edits.py` (the edits and their labels) and `check_edits.py` (checks the labels).
 
 ### `raven-fjord/` — a landscape and a feathered bird from code alone
 
