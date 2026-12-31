@@ -1,6 +1,6 @@
 # Does the step-by-step prompt in `verify_patch` review patches better than a plain prompt?
 
-[`verify_patch`](verify_patch.py) is our utility that asks Claude to check a patch before a pull request goes out. Its "semi-formal" prompt makes the model write out premises,
+[`verify_patch`](verify_patch.py) was our utility that asked Claude to check a patch before a pull request went out. Its "semi-formal" prompt made the model write out premises,
 resolve each function call, trace an input and check callers. Its reply ends with a verdict: CORRECT, LIKELY_CORRECT, CONCERNS or BUGGY. This test compares it with "Review this patch for correctness."
 
 ## Answer
@@ -14,9 +14,9 @@ No advantage was found, so there is no reason to prefer the semi-formal prompt. 
 
 Both prompts caught every edit that changes behaviour, so this test cannot say whether the semi-formal prompt helps on harder patches. It cost 61% more and took twice as long.
 
-The utility cuts replies off at 3,000 output tokens, and the verdict comes last. This test ran without that limit, and 18 of the 54 semi-formal replies reached it. No plain reply did. <!-- @evidence[[results.json#semiformal.over_3000]] -->
+The utility cut replies off at 3,000 output tokens, and the verdict comes last. This test ran without that limit, and 18 of the 54 semi-formal replies reached it. No plain reply did. <!-- @evidence[[results.json#semiformal.over_3000]] -->
 
-The utility still calls Sonnet 4.6 by default. The test used its successor, Sonnet 5.6, so the scores and reply lengths describe the prompt on the newer model.
+The utility called Sonnet 4.6 by default. The test used its successor, Sonnet 5.6, so the scores and reply lengths describe the prompt on the newer model.
 
 Reopen only if: a set of patches is found where the plain prompt misses real bugs.
 
@@ -37,3 +37,6 @@ Whether an edit changes behaviour was settled by running the code (`../check_edi
 
 ### Round 1
 108 calls, $3.83, including 8 pilot calls. The prompts disagreed on 3 edits: the semi-formal prompt was right on 1 and the plain prompt on 2 (p = 0.875 that a semi-formal advantage at least this large is chance).
+
+### Decision
+Oskar retired the utility on 2026-12-31. Pull requests now get a plain review from a fresh subagent.

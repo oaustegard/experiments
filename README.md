@@ -398,8 +398,8 @@ Compares two phone recordings of the same tones, one per wiring of a subwoofer. 
 `reasoning-semiformally` was a Claude skill, an instruction file with a "semi-formal" procedure for checking patches. 54 small edits to the Python library `packaging`,
 each labelled by running the code, test whether Claude can tell which ones change what the library does. Haiku 5.5 passed 42 of 64 runs with the skill, 39 with a copy cut down to
 the meaning of its verdicts (the "facts only" version) and 50 with no skill ([results](facts-only-semiformal/RESULTS.md)).
-`verify_patch`, a Python utility that asks Claude to check a patch, uses a similar procedure in its prompt. On Sonnet 5.6 that prompt judged 52 of the 54 edits right,
-and "Review this patch for correctness" judged 53 right ([results](facts-only-semiformal/verify-patch/RESULTS.md)).
+`verify_patch`, a Python utility that asked Claude to check a patch, used a similar procedure in its prompt. On Sonnet 5.6 that prompt judged 52 of the 54 edits right,
+and "Review this patch for correctness" judged 53 right ([results](facts-only-semiformal/verify-patch/RESULTS.md)). Both the skill and the utility are retired.
 To test another review prompt, reuse `edits.py` (the edits and their labels) and `check_edits.py` (checks the labels).
 
 ### `raven-fjord/` — a landscape and a feathered bird from code alone
