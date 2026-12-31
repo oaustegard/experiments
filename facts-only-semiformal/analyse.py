@@ -19,8 +19,8 @@ for a, ds in arms.items():
     print(f"{a}: {sum(bool(x['passed']) for x in R)}/{n} passed, ungraded {sum(x['passed'] is None for x in R)}, skill unopened {sum(x['skill_used'] is False for x in R)}, mean ${sum(x['cost_usd'] for x in R)/n:.4f}, median {med('seconds'):.0f} s")
     print("  by task", {t: sum(bool(x["passed"]) for x in R if x["task"] == t) for t in sorted({x["task"] for x in R})})
     print("  missed", cnt("miss"), "| false alarms", cnt("false"))
-def perm(a, b, n=20000):
-    rng = random.Random(0); tasks = {x["task"] for x in runs[a]}
+def perm(a, b, n=200000):
+    rng = random.Random(0); tasks = sorted({x["task"] for x in runs[a]})
     G = [([bool(x["passed"]) for x in runs[a] if x["task"] == t], [bool(x["passed"]) for x in runs[b] if x["task"] == t]) for t in tasks]
     obs = sum(sum(p) - sum(q) for p, q in G); hi = 0
     for _ in range(n):

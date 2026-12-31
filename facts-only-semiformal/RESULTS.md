@@ -17,7 +17,7 @@ No benefit was found. On 8 tasks run 8 times each with Haiku 5.5 at `low` effort
 The skill did not reliably beat the definitions-only copy: chance alone gives a lead this large about 29% of the time (one-sided p = 0.29). <!-- @evidence[[results.json#p.best>facts]] -->
 A rule set before the runs chose between these two versions only, and it picks the shorter copy.
 
-No skill scored highest, ahead of the skill (p = 0.037) <!-- @evidence[[results.json#p.none>best]] --> and the copy (p = 0.006). <!-- @evidence[[results.json#p.none>facts]] -->
+No skill scored highest, ahead of the skill (p = 0.036) <!-- @evidence[[results.json#p.none>best]] --> and the copy (p = 0.006). <!-- @evidence[[results.json#p.none>facts]] -->
 Those tests and half of the no-skill runs were added after the first scores, so they do not prove harm.
 
 This covers deciding whether an edit changes behaviour, on one library, model and effort level.
