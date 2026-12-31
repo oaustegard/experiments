@@ -2,6 +2,24 @@
   "_doc": "Pages published to https://experiments.austegard.com/ (the site's Experiments page; austegard.com has no other list of them) by .github/workflows/pages.yml. Opt-in: an experiment's HTML is served only when listed here. `path` is a file or a directory (a directory ships its web files: html, js, css, json, images, fonts, wasm, bin). `url` instead links a page hosted elsewhere. Built by _lib/pages_site.py, which fails on a missing path. Every experiment `web` directory with an HTML file is either listed here or named under `unlisted` with the reason it is not a page for readers; the build warns about the rest and test_every_web_dir_is_listed fails. `added` (YYYY-MM-DD, the day the page first shipped) orders the page newest first.",
   "pages": [
     {
+      "title": "A raven takes off over a fjord",
+      "experiment": "raven-fjord",
+      "added": "2026-12-31",
+      "slug": "raven-fjord",
+      "path": [
+        "raven-fjord/web",
+        "gpu-bridge/web/relay.js"
+      ],
+      "blurb": "A raven sits on a rock above a fjord at low sun. Press the button and it dives off the edge and flies into the light, in slow motion if you like, and you can move the sun. Mountains, mist, water and every feather are computed live on your graphics card, with no 3D models or images. Needs WebGPU",
+      "tags": [
+        "webgpu",
+        "wgsl",
+        "generative art",
+        "ravens",
+        "3d scene"
+      ]
+    },
+    {
       "title": "Endless Glissando",
       "experiment": "risset-spiral",
       "added": "2026-12-29",

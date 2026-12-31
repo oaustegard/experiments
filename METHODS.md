@@ -807,6 +807,7 @@ one survives, work out the shortest input that exposes it and why the run did no
 | Steering a trained diffusion model with no retraining, in the sampler alone: start at t = strength from a picture noised to that time (SDEdit), reset unmasked pixels after each step to the picture noised to the new time with the starting noise (inpainting by replacement; the last step lands on the picture), and condition on a weighted sum of class embeddings. Done inside the WGSL Euler step | `wgsl-image-diffusion/web/diffusion.js` (`WGSL_STEP`, `sample`), `train/model.py` (`sample`, the PyTorch reference) | trivial |
 | Reciprocal Holographic Radiance Cascades (2D light: a pair-sum energy over a hierarchy of rays, each pixel's fluence its gradient) in WGSL compute: `up` builds the rays of each length L from two rays of length L/2, keeping per ray the light leaving its far end (F), the light leaving its near end (B) and its transmittance (T), in RGB; `down` is the exact gradient of the energy as a gather; `pixels` sums the gradient that reaches each pixel's length-1 rays. It runs once with rays along rows and once along columns. The general move: when an objective is quadratic in the input, a PyTorch reference's `torch.func.grad` ports as the transpose of the forward pass, and writing it as a gather (each child ray enumerates the at most five parents built from it) needs no float atomics. Fluence matches torch autograd to 2e-7 worst relative error; 3.6 ms at 512² on an Apple GPU, 228 MB of stored rays | `reciprocal-hrc-wgsl/web/hrc.js` (`HRC`; reference `run/reference.py`, check `run/parity.mjs`) | small |
 | Sun shadows for a height map at one table lookup per point, light shafts in fog included: march each cell toward the sun once and store the height below which it is in shadow; a point in the air is then lit if it is above the stored value. Fixed sun only | `raven-fjord/raven.cpp` (functions `terrain` and `lit`) | trivial |
+| A slow background behind a fast foreground in WebGPU: each frame a compute pass refreshes as many 8×8-pixel tiles as fit the time budget, in scattered order, and averages each pixel's new sample into a buffer; each pixel's sample count is stored with an epoch (a number that goes up at every scene change), so a scene change restarts every pixel's average without clearing the buffer | `raven-fjord/web/app.js` (`frame`, `resize`) and `shaders-land.js` (`main` in `landPass`) | small |
 ---
 
 ## Environment gotchas (this container)
@@ -1247,6 +1248,15 @@ one survives, work out the shortest input that exposes it and why the run did no
   30 const arrays (512 vec4s each) lost the device about 12 s into compiling; 230 kB (4 functions) drew
   after 35 s. The same 800 kB shader compiled in 0.23 s on an Apple GPU. Test the code path on SwiftShader
   with a cut-down instance and the full size on real hardware. (`texture-collage/splat/run/check_page.mjs`)
+- **To find which part of a mesh causes a wrong-looking patch, hide the parts one at a time.** Pointing a part's entries in
+  the index buffer at vertex 0 removes it without touching a shader. A dark patch on a raven's back survived two guessed
+  fixes; twelve pictures, one per hidden part, showed that the cause was wing feathers lying under the back feathers, with
+  wrong normals (the facing directions used for lighting). (`raven-fjord/web/shaders-bird.js`, `clear`)
+- **A shadow map's offset has to be smaller than the gap between layers.** A shadow map is a depth picture taken from the
+  light; the offset is how far a point is moved off its surface before the test, so that the surface does not shadow itself.
+  Offsets of 2.5 mm let the sun through feathers that lie 0.5 to 3 mm apart, and the backlit bird glowed tan. A finer map
+  (0.7 mm per texel), a 0.8 mm offset along the triangle's own normal and no direct sunlight on faces turned from the sun
+  fixed it. (`raven-fjord/web/shaders-bird.js`, `birdDraw`)
 - **In headless Chromium on SwiftShader, closing a second WebGPU page loses the first page's GPU
   instance.** Every later GPU call on the first page fails with "A valid external Instance reference no
   longer exists". Check a second WebGPU page (an exported viewer, say) in its own browser, after the first

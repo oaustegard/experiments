@@ -1,0 +1,204 @@
+// A raven takes off over a fjord. Every pixel is computed on the graphics card by the WGSL in shaders-land.js and
+// shaders-bird.js; this file starts the passes in order, keeps the clock and listens to the buttons.
+import * as A from "./shaders-land.js";
+import * as B from "./shaders-bird.js";
+
+const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search), log = (m, d) => window.relay.log(m, d);
+const canvas = $("view"), TEST = Q.has("offscreen");      // ?offscreen draws to a texture and copies it out, for headless checks
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const FOV = Math.tan(24 * Math.PI / 180), EYE = [-.30, .46, -1.62], SUN_AZ = -13, END = 14;
+let dev, queue, res = {}, pipes = {}, parts, size = null, light = 0;
+const state = { flight: 0, flying: false, gone: false, rate: 1, idle: 0, time: 0, fade: 1, sun: 7.5, tiles: 200, cursor: 0, frame: 0, sub: 4 };
+
+function fail(text, detail) { $("wait").hidden = true; $("fail").hidden = false; $("fail-text").textContent = text; document.body.classList.add("failed"); log("fail", { text, detail: String(detail || "") }); }
+const tick = () => new Promise(r => setTimeout(r));
+
+// ---- resources by name: how WGSL declares each, and what the pipeline layout says about it
+const U = GPUShaderStage, F = { sampleType: "float" }, UF = { sampleType: "unfilterable-float" };
+const ro = t => [`var<storage, read> $: ${t}`, { buffer: { type: "read-only-storage" } }], rw = t => [`var<storage, read_write> $: ${t}`, { buffer: { type: "storage" } }];
+const tex = [`var $: texture_2d<f32>`, { texture: F }], raw = [`var $: texture_2d<f32>`, { texture: UF }], out = [`var $: texture_storage_2d<rgba16float, write>`, { storageTexture: { access: "write-only", format: "rgba16float" } }];
+const KINDS = {
+  G: [`var<uniform> $: Globals`, { buffer: { type: "uniform" } }], K: [`var<uniform> $: Step`, { buffer: { type: "uniform", hasDynamicOffset: true } }],
+  L: ro("Light"), LW: rw("Light"), HR: ro("array<f32>"), HW: rw("array<f32>"), dh: rw("array<atomic<i32>>"), BR: ro("array<f32>"), BW: rw("array<f32>"), RR: ro("array<f32>"), RW: rw("array<f32>"),
+  acc: rw("array<vec4f>"), accR: ro("array<vec4f>"), VR: ro("array<vec4f>"), rockW: rw("array<vec4f>"), VW: rw("array<Vx>"), RESTR: ro("array<Vx>"), RESTW: rw("array<Vx>"), roots: ro("array<vec4f>"), foldR: ro("array<vec4f>"), FOLDW: rw("array<vec4f>"),
+  poses: ro("array<Pose>"), PW: rw("array<Pose>"), skyOut: out, irrOut: out, terrOut: out, skyT: tex, irrT: tex, terrT: tex, src: tex, b2: tex, b4: tex, b6: tex, birdT: raw, rockA: raw, rockS: raw, rockD: raw, heightT: raw,
+  sunMap: [`var $: texture_depth_2d`, { texture: { sampleType: "depth" } }], lin: [`var $: sampler`, { sampler: { type: "filtering" } }], pt: [`var $: sampler`, { sampler: { type: "non-filtering" } }], cmp: [`var $: sampler_comparison`, { sampler: { type: "comparison" } }],
+};
+const ALIAS = { accR: "acc", rockW: "VW" };     // same name in the shader, different access
+async function pipe(name, code, uses, make) {
+  const vis = make.compute ? U.COMPUTE : U.VERTEX | U.FRAGMENT;
+  const head = uses.map((u, i) => `@group(0) @binding(${i}) ${KINDS[u][0].replace("$", ALIAS[u] || u)};`).join("\n");
+  const module = dev.createShaderModule({ code: head + "\n" + code.join("\n"), label: name });
+  const info = await module.getCompilationInfo(), bad = info.messages.filter(m => m.type === "error");
+  if (bad.length) { const lines = (head + "\n" + code.join("\n")).split("\n"); throw new Error(name + ": " + bad.slice(0, 4).map(m => `${m.message} | ${(lines[m.lineNum - 1] || "").slice(Math.max(0, m.linePos - 40), m.linePos + 60)}`).join(" || ")); }
+  const bgl = dev.createBindGroupLayout({ label: name, entries: uses.map((u, i) => ({ binding: i, visibility: vis, ...KINDS[u][1] })) });
+  const layout = dev.createPipelineLayout({ bindGroupLayouts: [bgl] }), p = { bgl, uses, name, dyn: uses.includes("K") };
+  if (make.compute) for (const e of make.compute) p[e] = await dev.createComputePipelineAsync({ label: name + "." + e, layout, compute: { module, entryPoint: e } });
+  else p.draw = await dev.createRenderPipelineAsync({ label: name, layout, vertex: { module, entryPoint: "vs", buffers: make.buffers || [] }, fragment: make.targets ? { module, entryPoint: "fs", targets: make.targets } : undefined, primitive: { topology: "triangle-list" }, depthStencil: make.depth, multisample: { count: make.samples || 1 } });
+  pipes[name] = p;
+}
+// where each name's data lives; entries can be overridden per use
+function bind(name, over = {}) {
+  const p = pipes[name], from = u => over[u] || ({ G: res.globals, K: res.steps, L: res.light, LW: res.light, HR: res.height, HW: res.height, BR: res.blur, BW: res.blur, RR: res.rockH, RW: res.rockH, accR: res.acc, VR: res.rockV, rockW: res.rockV, VW: res.verts, RESTR: res.rest, RESTW: res.rest, foldR: res.fold, FOLDW: res.fold, PW: res.poses, skyOut: res.skyT, irrOut: res.irrT, terrOut: res.terrT })[u] || res[u];
+  return dev.createBindGroup({ layout: p.bgl, entries: p.uses.map((u, i) => { const r = from(u); if (!r) throw new Error(`${name}: nothing bound for ${u}`); return { binding: i, resource: r instanceof GPUBuffer ? (u === "K" ? { buffer: r, size: 16 } : { buffer: r }) : r instanceof GPUTexture ? r.createView() : r }; }) });
+}
+
+// ---- small numbers handed to a pass: one 16-byte record per dispatch
+let slot = 0; const SLOTS = 512, stepData = new ArrayBuffer(SLOTS * 256);
+function step(i, a = 0) { const o = slot++ % SLOTS; new Uint32Array(stepData, o * 256, 2).set([i, 0]); new Float32Array(stepData, o * 256 + 8, 2).set([a, 0]); queue.writeBuffer(res.steps, o * 256, stepData, o * 256, 16); return o * 256; }
+function run(enc, name, entry, group, n, i = 0) { const p = enc.beginComputePass(), q = pipes[name]; p.setPipeline(q[entry]); p.setBindGroup(0, group, q.dyn ? [step(i)] : []); p.dispatchWorkgroups(...n); p.end(); }
+const go = async f => { const e = dev.createCommandEncoder(); f(e); queue.submit([e.finish()]); await queue.onSubmittedWorkDone(); };
+
+const buffer = (bytes, usage = 0) => dev.createBuffer({ size: Math.ceil(bytes / 4) * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC | usage });
+const TU = GPUTextureUsage;
+const texture = (w, h, format, usage, more) => dev.createTexture({ size: [w, h], format, usage, ...more });
+
+async function build() {
+  const adapter = navigator.gpu && await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
+  if (!adapter) throw Object.assign(new Error("no adapter"), { plain: "This page needs WebGPU, which this browser does not offer here. Current Chrome, Edge and Safari have it." });
+  dev = await adapter.requestDevice(); queue = dev.queue;
+  log("adapter", { vendor: adapter.info?.vendor, arch: adapter.info?.architecture, dpr: devicePixelRatio, w: innerWidth, h: innerHeight });
+  dev.lost.then(i => { if (i.reason !== "destroyed") fail("The graphics card stopped this page. Reloading usually brings it back.", i.message); });
+  dev.addEventListener("uncapturederror", e => { console.error(e.error.message); log("gpu error", { m: e.error.message.slice(0, 600) }); });
+
+  const roots = B.roots(); parts = B.layout(roots.length / 4); $("feathers").textContent = (parts.body.count + parts.wing.count + parts.tail.count + parts.thigh.count).toLocaleString("en"); log("raven", { feathers: roots.length / 4, points: parts.total, triangles: parts.index.length / 3 });
+  res.globals = dev.createBuffer({ size: 144, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }); res.steps = dev.createBuffer({ size: SLOTS * 256, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  res.light = buffer(32); res.height = buffer(A.GX * A.GZ * 4); res.dh = buffer(A.GX * A.GZ * 4); res.blur = buffer(A.GX * A.GZ / 4); res.rockH = buffer(A.RN * A.RN * 4); res.rockV = buffer(A.RN * A.RN * 32);
+  res.roots = buffer(roots.byteLength); queue.writeBuffer(res.roots, 0, roots); res.rest = buffer(parts.rest * 32); res.fold = buffer(170 * 14 * 16); res.poses = buffer(16 * 64); res.verts = buffer(parts.total * 32, GPUBufferUsage.VERTEX);
+  res.index = dev.createBuffer({ size: parts.index.byteLength, usage: GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST }); queue.writeBuffer(res.index, 0, parts.index);
+  const ST = TU.STORAGE_BINDING | TU.TEXTURE_BINDING; res.skyT = texture(512, 256, "rgba16float", ST); res.irrT = texture(64, 32, "rgba16float", ST); res.terrT = texture(A.TX, A.TZ, "rgba16float", ST); res.heightT = texture(A.GX, A.GZ, "r32float", TU.TEXTURE_BINDING | TU.COPY_DST);
+  res.sunMap = texture(2048, 2048, "depth32float", TU.RENDER_ATTACHMENT | TU.TEXTURE_BINDING);
+  const linear = { magFilter: "linear", minFilter: "linear" }; res.lin = dev.createSampler({ ...linear, addressModeU: "repeat" }); res.edge = dev.createSampler(linear); res.pt = dev.createSampler(); res.cmp = dev.createSampler({ ...linear, compare: "less" });
+
+  const H = "rgba16float", add = { color: { srcFactor: "one", dstFactor: "one" }, alpha: { srcFactor: "one", dstFactor: "one" } }, vb = [{ arrayStride: 32, attributes: [{ shaderLocation: 0, offset: 0, format: "float32x4" }, { shaderLocation: 1, offset: 16, format: "float32x4" }] }];
+  const depth = { format: "depth32float", depthWriteEnabled: true, depthCompare: "less" }, M = A.math, N = A.noise; res.format = TEST ? "rgba8unorm" : navigator.gpu.getPreferredCanvasFormat();
+  const c = (...e) => ({ compute: e }), sky = [M, A.skyUse], P = parts;
+  await Promise.all([
+    pipe("sky", [M, A.scatter, A.skyPass], ["G", "skyOut"], c("main")), pipe("light", [M, A.scatter, A.lightPass], ["G", "LW", "skyT", "lin"], c("main")), pipe("irr", [...sky, A.irrPass], ["G", "L", "skyT", "lin", "irrOut"], c("main")),
+    pipe("base", [M, N, A.basePass], ["HW"], c("main")), pipe("erode", [M, A.erodePass], ["K", "HR", "dh"], c("main")), pipe("settle", [M, A.settlePass], ["HW", "dh"], c("main")), pipe("smooth", [M, A.smoothPass], ["HR", "BW"], c("main")), pipe("pack", [M, A.packPass], ["G", "K", "HR", "BR", "terrOut"], c("main")),
+    pipe("land", [M, N, A.scatter, A.skyUse, A.landPass], ["G", "L", "heightT", "terrT", "skyT", "lin", "pt", "acc"], c("main")),
+    pipe("rock", [M, N, A.rockShape, A.rockPass], ["RW"], c("main")), pipe("rockLight", [...sky, N, A.rockShape, A.rockRead, A.rockLightPass], ["G", "K", "L", "RR", "rockW", "skyT", "lin"], c("main")),
+    pipe("rockDraw", [M, N, A.project, A.rockRead, A.rockDraw], ["G", "L", "RR", "VR"], { targets: [{ format: H }, { format: H }, { format: "r32float" }], depth }),
+    pipe("rest", [M, B.shape, B.restPass(P)], ["roots", "RESTW", "FOLDW"], c("body", "hull", "head", "fold")), pipe("fly", [M, B.shape, B.flyPass], ["G", "PW"], c("main")), pipe("pose", [M, B.shape, B.posePass(P)], ["K", "poses", "RESTR", "foldR", "VW"], c("body", "wing", "armTail", "legs")),
+    pipe("shadow", [M, B.shape, B.sunUse, B.shadowDraw], ["G", "K", "poses"], { buffers: vb, depth: { ...depth, depthBiasSlopeScale: 1 } }),
+    pipe("bird", [M, B.shape, B.sunUse, B.shadowUse, A.skyUse, A.project, A.rockRead, B.birdDraw], ["G", "K", "L", "poses", "RR", "rockA", "rockD", "skyT", "irrT", "lin", "sunMap", "cmp"], { buffers: vb, targets: [{ format: H }], depth, samples: 4 }),
+    pipe("add", [M, A.full, A.addDraw], ["K", "src"], { targets: [{ format: H, blend: add }] }),
+    pipe("compose", [M, B.shape, B.sunUse, B.shadowUse, A.full, A.composeDraw], ["G", "accR", "rockA", "rockS", "rockD", "birdT", "poses", "sunMap", "cmp"], { targets: [{ format: H }] }),
+    pipe("down", [A.full, A.downDraw], ["src", "lin"], { targets: [{ format: H }] }), pipe("tone", [M, A.full, A.toneDraw], ["src", "lin", "b2", "b4", "b6"], { targets: [{ format: res.format }] }),
+  ]);
+}
+
+// ---- things that depend on the size of the window
+function resize() {
+  const r = canvas.getBoundingClientRect(), touch = matchMedia("(pointer: coarse)").matches, cap = (touch ? .62 : 1.25) * 1e6; let w = r.width * devicePixelRatio, h = r.height * devicePixelRatio; const k = Math.min(1, Math.sqrt(cap / (w * h)));
+  if (Q.has("size")) [w, h] = Q.get("size").split("x").map(Number); else { w = Math.max(64, Math.round(w * k)); h = Math.max(64, Math.round(h * k)); }
+  if (size && size.w === w && size.h === h) return false;
+  for (const o of size?.own || []) o.destroy(); const own = [], T = (...a) => { const t = texture(...a); own.push(t); return t; }, RT = TU.RENDER_ATTACHMENT | TU.TEXTURE_BINDING, H = "rgba16float";
+  const tw = Math.ceil(w / 8), n = tw * Math.ceil(h / 8); let st = Math.round(n * .618) | 1; const gcd = (a, b) => b ? gcd(b, a % b) : a; while (gcd(st, n) !== 1) st += 2;
+  size = { w, h, own, tw, n, st: st * n > 4e9 ? 1 : st, bloom: [], th: Math.max(FOV, .40 * h / w), turn: .13 * Math.min(1, Math.max(0, 1.5 - w / h)) }; canvas.width = w; canvas.height = h;
+  res.acc = buffer(w * h * 16); own.push(res.acc);
+  res.rockA = T(w * 2, h * 2, H, RT); res.rockS = T(w * 2, h * 2, H, RT); res.rockD = T(w * 2, h * 2, "r32float", RT); size.rockZ = T(w * 2, h * 2, "depth32float", TU.RENDER_ATTACHMENT);
+  size.ms = T(w, h, H, TU.RENDER_ATTACHMENT, { sampleCount: 4 }); size.z = T(w, h, "depth32float", TU.RENDER_ATTACHMENT, { sampleCount: 4 }); size.one = T(w, h, H, RT); res.birdT = T(w, h, H, RT); size.scene = T(w, h, H, RT);
+  let bw = w, bh = h; for (let i = 0; i < 6; i++) { bw = Math.max(1, bw >> 1); bh = Math.max(1, bh >> 1); size.bloom.push(T(bw, bh, H, RT)); }
+  if (TEST) size.final = T(w, h, "rgba8unorm", TU.RENDER_ATTACHMENT | TU.COPY_SRC); else { const c = canvas.getContext("webgpu"); c.configure({ device: dev, format: res.format, alphaMode: "opaque" }); size.ctx = c; }
+  const b = size.bloom, e = { lin: res.edge };
+  size.g = { land: bind("land"), rock: bind("rockDraw"), fly: bind("fly"), pose: bind("pose"), shadow: bind("shadow"), bird: bind("bird"), add: bind("add", { src: size.one }), compose: bind("compose"), down: b.map((_, i) => bind("down", { src: i ? b[i - 1] : size.scene, ...e })), tone: bind("tone", { src: size.scene, b2: b[1], b4: b[3], b6: b[5], ...e }) };
+  state.cursor = 0; state.fresh = size.n; light = (light + 1) % 4000; state.stale = true; return true;
+}
+
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = a => { const l = Math.hypot(...a); return a.map(x => x / l); };
+function globals(tiles = 0, shutter = 0, sub = 1) {
+  const e = state.sun * Math.PI / 180, z = SUN_AZ * Math.PI / 180, S = [Math.sin(z) * Math.cos(e), Math.sin(e), Math.cos(z) * Math.cos(e)], s = size || { w: 8, h: 8, tw: 1, n: 1, st: 1, th: FOV, turn: 0 }, p = -.055, a = -.09 + s.turn, f = [Math.sin(a) * Math.cos(p), Math.sin(p), Math.cos(a) * Math.cos(p)], r = unit(cross([0, 1, 0], f)), up = cross(f, r);
+  queue.writeBuffer(res.globals, 0, new Float32Array([...S, state.time, ...EYE, state.frame, ...f, s.th, ...r, s.w / s.h, ...up, 48, s.w, s.h, s.tw, tiles, state.cursor, s.n, s.st, light, state.flight, state.idle, sub, shutter, state.fade, calm.matches ? 0 : 1, s.w / s.h > 1.3 ? 1 : .5 + .5 * Math.max(0, s.w / s.h - .5) / .8, 0]));
+}
+
+const view = (t, clear = true) => ({ view: t.createView(), loadOp: clear ? "clear" : "load", storeOp: "store", clearValue: [0, 0, 0, 0] });
+const deep = (t, keep) => ({ view: t.createView(), depthLoadOp: "clear", depthStoreOp: keep ? "store" : "discard", depthClearValue: 1 });
+function draw(enc, name, group, color, n, i = 0, a = 0, z) { const p = enc.beginRenderPass({ colorAttachments: color, depthStencilAttachment: z }), q = pipes[name]; p.setPipeline(q.draw); p.setBindGroup(0, group, q.dyn ? [step(i, a)] : []); if (n < 0) { p.setVertexBuffer(0, res.verts); p.setIndexBuffer(res.index, "uint32"); p.drawIndexed(-n); } else p.draw(n); p.end(); }
+
+// sky, sunlight, shadows of the mountains, light on the rock: again whenever the sun moves
+async function relight(progress = () => {}) {
+  const t0 = performance.now(); globals(); await go(e => { run(e, "sky", "main", bind("sky"), [64, 32]); run(e, "light", "main", bind("light"), [1]); run(e, "irr", "main", bind("irr"), [8, 4]); });
+  const rows = 16, pg = bind("pack"), rg = bind("rockLight"); for (let y = 0; y < A.TZ; y += rows * 8) { globals(); await go(e => run(e, "pack", "main", pg, [A.TX / 8, rows], y)); progress(.6 * y / A.TZ); }
+  for (let y = 0; y < A.RN; y += 64) { await go(e => run(e, "rockLight", "main", rg, [A.RN / 8, 8], y)); progress(.6 + .4 * y / A.RN); }
+  light = (light + 1) % 4000; state.stale = true; log("lit", { sun: state.sun, ms: Math.round(performance.now() - t0) });
+}
+function drawRock(enc) { draw(enc, "rockDraw", size.g.rock, [view(res.rockA), view(res.rockS), view(res.rockD)], (A.RN - 1) ** 2 * 6, 0, 0, deep(size.rockZ)); state.stale = false; }
+
+async function world(say) {
+  const t0 = performance.now(), ms = () => Math.round(performance.now() - t0); say("Raising the mountains", 0); globals();
+  await go(e => { run(e, "base", "main", bind("base"), [A.GX / 8, A.GZ / 8]); run(e, "rock", "main", bind("rock"), [A.RN / 8, A.RN / 8]); });
+  const eg = bind("erode"), sg = bind("settle"), N = 136, rain = [256], all = [128, Math.ceil(A.GX * A.GZ / 256 / 128)];
+  for (let i = 0; i < N; i += 4) { await go(e => { for (let k = 0; k < 4; k++) { run(e, "erode", "main", eg, rain, i + k); run(e, "settle", "main", sg, all); } }); say("Raining on them", i / N); }
+  await go(e => { e.copyBufferToTexture({ buffer: res.height, bytesPerRow: A.GX * 4 }, { texture: res.heightT }, [A.GX, A.GZ]); run(e, "smooth", "main", bind("smooth"), [A.GX / 32, Math.ceil(A.GZ / 32)]); });
+  res.dh.destroy(); log("mountains", { ms: ms() }); say("Growing feathers", 0);
+  await go(e => { const g = bind("rest"), w = n => [Math.ceil(n / 64)]; run(e, "rest", "body", g, w(parts.body.verts)); run(e, "rest", "hull", g, w(parts.hull.verts)); run(e, "rest", "head", g, w(Math.max(parts.bill.verts, parts.bristle.verts))); run(e, "rest", "fold", g, w(170 * 14)); });
+  log("feathers", { ms: ms() }); await relight(x => say("Raising the sun", x));
+}
+
+function landscape(enc, tiles) { run(enc, "land", "main", size.g.land, [tiles]); }
+function bird(enc, sub) {
+  const g = size.g, w = n => [Math.ceil(n / 64)], P = parts; run(enc, "fly", "main", g.fly, [1]);
+  const mid = sub >> 1, order = [...Array(sub).keys()].filter(i => i !== mid); order.push(mid);      // the middle pose last: its shadow map falls on the rock
+  order.forEach((i, k) => {
+    run(enc, "pose", "body", g.pose, w(P.rest), i); run(enc, "pose", "wing", g.pose, w(P.wing.verts), i); run(enc, "pose", "armTail", g.pose, w(Math.max(P.arm.verts, P.tail.verts)), i); run(enc, "pose", "legs", g.pose, w(Math.max(P.thigh.verts, P.tube.verts)), i);
+    draw(enc, "shadow", g.shadow, [], -P.index.length, i, 0, deep(res.sunMap, true));
+    draw(enc, "bird", g.bird, [{ view: size.ms.createView(), resolveTarget: size.one.createView(), loadOp: "clear", storeOp: "discard", clearValue: [0, 0, 0, 0] }], -P.index.length, i, 0, deep(size.z));
+    draw(enc, "add", g.add, [view(res.birdT, k === 0)], 3, 0, 1 / sub);
+  });
+}
+function finish(enc) { const g = size.g; draw(enc, "compose", g.compose, [view(size.scene)], 3); size.bloom.forEach((t, i) => draw(enc, "down", g.down[i], [view(t)], 3)); draw(enc, "tone", g.tone, [view(TEST ? size.final : size.ctx.getCurrentTexture())], 3); }
+
+// ---- one frame. The landscape is refreshed a share of its tiles at a time, as many as the card has time for.
+let last = 0, flight = 0, doneAt = 0, busy = 0, cost = 0, seen = 0, frames = 0, watch = 0;
+function frame(now) {
+  requestAnimationFrame(frame); if (!size || state.hold || busy > 1 || now - last < 11) return;
+  const dt = Math.min(.05, (now - last) / 1000); last = now; advance(dt);
+  const moving = state.flying && state.flight > .38, sub = moving ? state.sub : 1, tiles = Math.min(size.n, Math.round(Math.max(state.tiles, state.fresh > 0 ? size.n / 12 : 0)));      // an empty picture (new window size) fills within 12 frames
+  state.fresh -= tiles; state.frame = (state.frame + 1) % 1e6; globals(tiles, dt * state.rate * .5, sub);
+  const enc = dev.createCommandEncoder(); if (state.stale) drawRock(enc); landscape(enc, tiles); if (state.fade > 0) bird(enc, sub); finish(enc); const t0 = performance.now(); queue.submit([enc.finish()]); state.cursor = (state.cursor + tiles) % size.n; busy++;
+  queue.onSubmittedWorkDone().then(() => {
+    const t = performance.now(), ms = t - Math.max(t0, doneAt); doneAt = t; busy--; cost += (ms - cost) * .1; const goal = moving ? 12 : 9; state.tiles = Math.min(size.n, Math.max(24, state.tiles * Math.min(1.06, Math.max(.8, goal / Math.max(ms, 1)))));
+    if (moving && cost > 26 && state.sub > 2) { state.sub--; log("fewer blur steps", { sub: state.sub, cost }); }
+  });
+  frames++; if (now - watch > 5000) { if (watch) log("speed", { fps: +(frames / (now - watch) * 1000).toFixed(1), gpuMs: +cost.toFixed(1), tiles: Math.round(state.tiles), of: size.n, flight: +state.flight.toFixed(1) }); watch = now; frames = 0; }
+}
+function advance(dt) {
+  if (state.flying || !calm.matches) state.time += dt * (state.flying ? state.rate : 1); state.idle += dt;
+  if (state.flying) { state.flight += dt * state.rate; if (state.flight > END - 2) state.fade = Math.max(0, (END - state.flight) / 2); if (state.flight >= END) { state.flying = false; state.gone = true; state.fade = 0; label(); log("gone", { tiles: Math.round(state.tiles) }); } }
+  else if (!state.gone && state.fade < 1) state.fade = Math.min(1, state.fade + dt / .7);
+}
+function label() { $("go").textContent = state.flying ? "Start again" : state.gone ? "Bring it back" : "Take off"; }
+function press() {
+  if (state.flying || state.gone) { state.flying = state.gone = false; state.flight = 0; state.fade = 0; } else { state.flying = true; state.flight = .3; }
+  log("button", { flying: state.flying }); label();
+}
+
+// ---- headless: draw the asked-for moment, copy it into an ordinary canvas
+async function still(t, samples, sub = 8) {
+  state.flight = t; state.flying = t > 0; state.hold = true; const B0 = 60; for (let s = 0; s < samples; s++) for (let i = 0; i < size.n; i += B0) { state.cursor = i; state.frame++; globals(0, 0, 1); await go(e => landscape(e, Math.min(B0, size.n - i))); }
+  globals(0, .5 / 48, sub); const row = Math.ceil(size.w * 4 / 256) * 256, read = dev.createBuffer({ size: row * size.h, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+  await go(e => { if (state.stale) drawRock(e); bird(e, sub); finish(e); e.copyTextureToBuffer({ texture: size.final }, { buffer: read, bytesPerRow: row }, [size.w, size.h]); });
+  await read.mapAsync(GPUMapMode.READ); const d = new Uint8Array(read.getMappedRange()), im = new ImageData(size.w, size.h); for (let y = 0; y < size.h; y++) im.data.set(d.subarray(y * row, y * row + size.w * 4), y * size.w * 4); for (let i = 3; i < im.data.length; i += 4) im.data[i] = 255; canvas.getContext("2d").putImageData(im, 0, 0);
+}
+
+async function start() {
+  const say = (t, x) => { $("wait-text").textContent = t; $("wait-bar").value = x; };
+  try {
+    const t0 = performance.now(); say("Starting", 0); await build(); log("pipelines", { ms: Math.round(performance.now() - t0) }); await world(say); resize(); window.ravenPage = { state, still, relight, res, get size() { return size; }, get dev() { return dev; } };
+    if (!TEST) {      // up to four looks at every pixel before the curtain opens, or one if that takes long
+      let k = 60; const t1 = performance.now();
+      for (let i = 0; i < size.n * 4 && !(i >= size.n && performance.now() - t1 > 1500);) {
+        const at = i % size.n, n = Math.min(Math.round(k), size.n - at), a = performance.now(); state.cursor = at; state.frame++; globals(); await go(e => landscape(e, n)); i += n;
+        k = Math.min(size.n, Math.max(20, k * Math.min(2, 45 / (performance.now() - a)))); say("Opening the view", Math.max(i / size.n / 4, (performance.now() - t1) / 1500 * Math.min(1, i / size.n)));
+      }
+      state.cursor = 0; state.fresh = 0; state.tiles = k / 4; requestAnimationFrame(t => { last = t; frame(t); });
+      new ResizeObserver(() => { clearTimeout(resize.t); resize.t = setTimeout(() => resize() && log("resized", { w: size.w, h: size.h }), 150); }).observe(canvas);
+    }
+    log("ready", { ms: Math.round(performance.now() - t0), w: size.w, h: size.h, tiles: Math.round(state.tiles) }); document.body.classList.add("ready"); $("wait").hidden = true; $("go").disabled = false; label();
+  } catch (e) { console.error(e); fail(e.plain || "The picture could not be drawn on this device.", e.message); }
+}
+$("go").addEventListener("click", press); canvas.addEventListener("click", () => { if (!$("go").disabled && !state.flying) press(); });
+$("slow").addEventListener("change", e => { state.rate = e.target.checked ? .25 : 1; log("slow", { on: e.target.checked }); });
+let sunning = false; $("sun").addEventListener("input", async e => { state.want = +e.target.value; if (sunning || !size) return; sunning = true; try { while (state.want !== state.sun) { state.sun = state.want; await relight(); } } finally { sunning = false; } });
+start();

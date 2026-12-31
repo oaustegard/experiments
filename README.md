@@ -26,7 +26,7 @@ under five minutes. `remex-vs-higgs-ablation/` has all three.
 
 | Experiment | Started | Status | Results | Origin |
 |---|---|---|---|---|
-| [`raven-fjord/`](raven-fjord/README.md) | 2026-12-30 | **done, [picture](raven-fjord/raven-fjord.png)** | A raven above a fjord at low sun, drawn by one C++ file and a short Python finishing step, with no 3D software, ready-made 3D models, image textures or image generator. It renders in about 5 minutes on 4 CPU cores. | Oskar asked what the most impressive thing was that Claude could draw using only code |
+| [`raven-fjord/`](raven-fjord/README.md) | 2026-12-30 | **[live page](https://experiments.austegard.com/raven-fjord/web/), not yet tried on a real graphics card; [picture](raven-fjord/raven-fjord.png) done, film rendering** | On the live page, a raven above a fjord under a low sun takes off when you press a button. Mountains, mist, water and feathers are computed on your graphics card through WebGPU (which lets a web page run programs on the card), with no 3D models or images. The picture and a 5 s film come from C++ versions of the same scene. | Oskar asked what the most impressive thing was that Claude could draw using only code, then for the raven to fly, then for a version in WGSL (the language of WebGPU programs) |
 | [`risset-spiral/`](risset-spiral/README.md) | 2026-12-29 | **[Endless Glissando](https://experiments.austegard.com/risset-spiral/web/) is live; not yet tried on a real graphics card or phone.** | A sound that seems to climb forever, drawn as a spiral and played live from up to 7,680 sine waves computed through WebGPU. Speed, direction, spacing, voices and overtones change as it plays, and it saves a WAV. | Oskar asked whether WebGPU has a part in music synthesis, after a chat on using the Shepard-Risset glissando in a composition |
 | [`webgpu-crossfilter/`](webgpu-crossfilter/RESULTS.md) | 2026-12-29 | **done, [live](https://experiments.austegard.com/webgpu-crossfilter/web/) — open any CSV, Parquet, JSON, Arrow or Excel file and every column becomes a chart; drag across one to filter the rows and the others recount on the graphics card, through WebGPU. On a server with a Tesla T4, recounting 13 charts over 13 million taxi trips takes 2.7 ms each time the filter moves, against 289 ms in JavaScript on two threads and 1,850 ms in DuckDB's browser version on one thread, with identical counts. Up to about 100,000 rows JavaScript is as fast or faster. Opening the 13-million-row file takes 53 s on that server, after the download. The page also offers genomics tables to try: 4.6 million variants reported to ClinVar, a public database of differences in human DNA, and 12.6 or 72 million possible ones that the AlphaMissense model scores for how likely they are to do harm. With the 72 million rows and 9 charts a recount takes 10.7 ms on the GPU, and DuckDB runs out of memory. Tested in Chromium only. No laptop or phone has been measured** | [`RESULTS.md`](webgpu-crossfilter/RESULTS.md) | Oskar |
 | [`ravens-all-the-way-up/`](ravens-all-the-way-up/README.md) | 2026-12-29 | **done, [film](https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/muninn/video/2026/12/ravens-all-the-way-up.mp4)** | A 75 s looping film drawn by shaders, in which a flock of ravens turns out to be a raven in a larger flock, three times over. Each raven is made of 4,194,304 ravens. Rendered on a laptop in 22 minutes. | Oskar asked for a procedurally generated video that would surprise people in its complexity |
@@ -386,10 +386,11 @@ under five minutes. `remex-vs-higgs-ablation/` has all three.
 
 ## Per-experiment notes
 
-### `raven-fjord/` — a landscape and a feathered bird from one C++ file
+### `raven-fjord/` — a landscape and a feathered bird from code alone
 
-`raven.cpp` holds both the scene and the renderer: eroded mountains, computed sky and mist, and a path-traced raven whose feathers are small meshes laid along its body.
-The [README](raven-fjord/README.md) has the picture, the commands and a list of what still looks wrong.
+`raven.cpp` holds both the scene and the renderer: eroded mountains, computed sky and mist, and a path-traced raven (lit by following light as it bounces between surfaces) whose feathers are small meshes laid along its body.
+`takeoff.cpp` adds the flight for the film. `web/` draws the same scene live in the browser, with programs written in WGSL, the language of WebGPU.
+The [README](raven-fjord/README.md) has the picture and the commands, and explains how each version works.
 
 ### `risset-spiral/` — an endless glissando, computed on the graphics card
 
