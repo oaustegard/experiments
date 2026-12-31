@@ -1,0 +1,11 @@
+--- a/packaging/version.py
++++ b/packaging/version.py
+@@ -295,7 +295,7 @@
+             and number >= 0
+         ):
+             # type checkers can't infer the Literal type here on letter
+-            return (normalized, number)  # type: ignore[return-value]
++            return (letter, number)  # type: ignore[return-value]
+     msg = f"pre must be a tuple of ('a'|'b'|'rc', non-negative int), got {value}"
+     raise InvalidVersion(msg)
+ 

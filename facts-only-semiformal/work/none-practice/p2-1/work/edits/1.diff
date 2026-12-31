@@ -1,0 +1,11 @@
+--- a/packaging/specifiers.py
++++ b/packaging/specifiers.py
+@@ -1099,7 +1099,7 @@
+ 
+         # Multiple === must agree on the same string (case-insensitive).
+         first = arbitrary[0].version.lower()
+-        if any(s.version.lower() != first for s in arbitrary[1:]):
++        if any(s.version != first for s in arbitrary[1:]):
+             return True
+ 
+         # The sole candidate is the === version string.  Check whether

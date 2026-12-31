@@ -1,0 +1,11 @@
+--- a/packaging/specifiers.py
++++ b/packaging/specifiers.py
+@@ -389,7 +389,7 @@
+ 
+     def _get_spec_version(self, version: str) -> Version | None:
+         """One element cache, as only one spec Version is needed per Specifier."""
+-        if self._spec_version is not None and self._spec_version[0] == version:
++        if self._spec_version is not None:
+             return self._spec_version[1]
+ 
+         version_specifier = coerce_version(version)

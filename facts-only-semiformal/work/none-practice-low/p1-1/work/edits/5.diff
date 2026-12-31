@@ -1,0 +1,11 @@
+--- a/packaging/_ranges.py
++++ b/packaging/_ranges.py
+@@ -737,7 +737,7 @@
+         bound = (
+             version if version.is_prerelease else version.__replace__(dev=0, local=None)
+         )
+-        if bound <= MIN_VERSION:
++        if bound < MIN_VERSION:
+             return []
+         return [(NEG_INF, UpperBound(bound, False))]
+ 

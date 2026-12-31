@@ -1,0 +1,11 @@
+--- a/packaging/_ranges.py
++++ b/packaging/_ranges.py
+@@ -564,7 +564,7 @@
+                     yield item
+                 elif region and matches_bounds_only(region, parsed):
+                     yield item
+-                elif not found_final:
++                else:
+                     prerelease_buffer.append(item)
+             if not found_final:
+                 yield from prerelease_buffer

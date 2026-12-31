@@ -1,0 +1,11 @@
+--- a/packaging/_ranges.py
++++ b/packaging/_ranges.py
+@@ -400,8 +400,6 @@
+             if parsed_release[i] != 0:
+                 return True
+         if parsed.pre != version_pre:
+-            return True
+-        if parsed.post != version_post:
+             return True
+         return parsed.dev != version_dev
+ 

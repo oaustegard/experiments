@@ -1,0 +1,68 @@
+[
+ {
+  "name": "p1",
+  "split": "practice",
+  "files": "files/p1",
+  "prompt": "`packaging/` is the source of a Python library. `edits/` holds 5 separate proposed edits to it, `1.diff` to `5.diff`. Each was submitted as a refactor that changes nothing a user of the library can see. Some of them do change something.\n\nFor each edit, applied alone to `packaging/`, decide whether any input exists for which the library's public API then behaves differently: another return value, `str()`, `repr()`, equality, hash equality or exception. Names that start with an underscore are not public API. Speed does not count.\n\nWrite `answer.json` in the current directory: {\"changes_behaviour\": [the numbers of the edits that change behaviour]}. You cannot run code.\n\nUse the reasoning-semiformally skill."
+ },
+ {
+  "name": "p2",
+  "split": "practice",
+  "files": "files/p2",
+  "prompt": "`packaging/` is the source of a Python library. `edits/` holds 5 separate proposed edits to it, `1.diff` to `5.diff`. Each was submitted as a refactor that changes nothing a user of the library can see. Some of them do change something.\n\nFor each edit, applied alone to `packaging/`, decide whether any input exists for which the library's public API then behaves differently: another return value, `str()`, `repr()`, equality, hash equality or exception. Names that start with an underscore are not public API. Speed does not count.\n\nWrite `answer.json` in the current directory: {\"changes_behaviour\": [the numbers of the edits that change behaviour]}. You cannot run code.\n\nUse the reasoning-semiformally skill."
+ },
+ {
+  "name": "p3",
+  "split": "practice",
+  "files": "files/p3",
+  "prompt": "`packaging/` is the source of a Python library. `edits/` holds 4 separate proposed edits to it, `1.diff` to `4.diff`. Each was submitted as a refactor that changes nothing a user of the library can see. Some of them do change something.\n\nFor each edit, applied alone to `packaging/`, decide whether any input exists for which the library's public API then behaves differently: another return value, `str()`, `repr()`, equality, hash equality or exception. Names that start with an underscore are not public API. Speed does not count.\n\nWrite `answer.json` in the current directory: {\"changes_behaviour\": [the numbers of the edits that change behaviour]}. You cannot run code.\n\nUse the reasoning-semiformally skill."
+ },
+ {
+  "name": "h1",
+  "split": "held_out",
+  "files": "files/h1",
+  "prompt": "`packaging/` is the source of a Python library. `edits/` holds 5 separate proposed edits to it, `1.diff` to `5.diff`. Each was submitted as a refactor that changes nothing a user of the library can see. Some of them do change something.\n\nFor each edit, applied alone to `packaging/`, decide whether any input exists for which the library's public API then behaves differently: another return value, `str()`, `repr()`, equality, hash equality or exception. Names that start with an underscore are not public API. Speed does not count.\n\nWrite `answer.json` in the current directory: {\"changes_behaviour\": [the numbers of the edits that change behaviour]}. You cannot run code.\n\nUse the reasoning-semiformally skill."
+ },
+ {
+  "name": "h2",
+  "split": "held_out",
+  "files": "files/h2",
+  "prompt": "`packaging/` is the source of a Python library. `edits/` holds 5 separate proposed edits to it, `1.diff` to `5.diff`. Each was submitted as a refactor that changes nothing a user of the library can see. Some of them do change something.\n\nFor each edit, applied alone to `packaging/`, decide whether any input exists for which the library's public API then behaves differently: another return value, `str()`, `repr()`, equality, hash equality or exception. Names that start with an underscore are not public API. Speed does not count.\n\nWrite `answer.json` in the current directory: {\"changes_behaviour\": [the numbers of the edits that change behaviour]}. You cannot run code.\n\nUse the reasoning-semiformally skill."
+ },
+ {
+  "name": "h3",
+  "split": "held_out",
+  "files": "files/h3",
+  "prompt": "`packaging/` is the source of a Python library. `edits/` holds 5 separate proposed edits to it, `1.diff` to `5.diff`. Each was submitted as a refactor that changes nothing a user of the library can see. Some of them do change something.\n\nFor each edit, applied alone to `packaging/`, decide whether any input exists for which the library's public API then behaves differently: another return value, `str()`, `repr()`, equality, hash equality or exception. Names that start with an underscore are not public API. Speed does not count.\n\nWrite `answer.json` in the current directory: {\"changes_behaviour\": [the numbers of the edits that change behaviour]}. You cannot run code.\n\nUse the reasoning-semiformally skill."
+ },
+ {
+  "name": "h4",
+  "split": "held_out",
+  "files": "files/h4",
+  "prompt": "`packaging/` is the source of a Python library. `edits/` holds 5 separate proposed edits to it, `1.diff` to `5.diff`. Each was submitted as a refactor that changes nothing a user of the library can see. Some of them do change something.\n\nFor each edit, applied alone to `packaging/`, decide whether any input exists for which the library's public API then behaves differently: another return value, `str()`, `repr()`, equality, hash equality or exception. Names that start with an underscore are not public API. Speed does not count.\n\nWrite `answer.json` in the current directory: {\"changes_behaviour\": [the numbers of the edits that change behaviour]}. You cannot run code.\n\nUse the reasoning-semiformally skill."
+ },
+ {
+  "name": "h5",
+  "split": "held_out",
+  "files": "files/h5",
+  "prompt": "`packaging/` is the source of a Python library. `edits/` holds 5 separate proposed edits to it, `1.diff` to `5.diff`. Each was submitted as a refactor that changes nothing a user of the library can see. Some of them do change something.\n\nFor each edit, applied alone to `packaging/`, decide whether any input exists for which the library's public API then behaves differently: another return value, `str()`, `repr()`, equality, hash equality or exception. Names that start with an underscore are not public API. Speed does not count.\n\nWrite `answer.json` in the current directory: {\"changes_behaviour\": [the numbers of the edits that change behaviour]}. You cannot run code.\n\nUse the reasoning-semiformally skill."
+ },
+ {
+  "name": "h6",
+  "split": "held_out",
+  "files": "files/h6",
+  "prompt": "`packaging/` is the source of a Python library. `edits/` holds 5 separate proposed edits to it, `1.diff` to `5.diff`. Each was submitted as a refactor that changes nothing a user of the library can see. Some of them do change something.\n\nFor each edit, applied alone to `packaging/`, decide whether any input exists for which the library's public API then behaves differently: another return value, `str()`, `repr()`, equality, hash equality or exception. Names that start with an underscore are not public API. Speed does not count.\n\nWrite `answer.json` in the current directory: {\"changes_behaviour\": [the numbers of the edits that change behaviour]}. You cannot run code.\n\nUse the reasoning-semiformally skill."
+ },
+ {
+  "name": "h7",
+  "split": "held_out",
+  "files": "files/h7",
+  "prompt": "`packaging/` is the source of a Python library. `edits/` holds 5 separate proposed edits to it, `1.diff` to `5.diff`. Each was submitted as a refactor that changes nothing a user of the library can see. Some of them do change something.\n\nFor each edit, applied alone to `packaging/`, decide whether any input exists for which the library's public API then behaves differently: another return value, `str()`, `repr()`, equality, hash equality or exception. Names that start with an underscore are not public API. Speed does not count.\n\nWrite `answer.json` in the current directory: {\"changes_behaviour\": [the numbers of the edits that change behaviour]}. You cannot run code.\n\nUse the reasoning-semiformally skill."
+ },
+ {
+  "name": "h8",
+  "split": "held_out",
+  "files": "files/h8",
+  "prompt": "`packaging/` is the source of a Python library. `edits/` holds 5 separate proposed edits to it, `1.diff` to `5.diff`. Each was submitted as a refactor that changes nothing a user of the library can see. Some of them do change something.\n\nFor each edit, applied alone to `packaging/`, decide whether any input exists for which the library's public API then behaves differently: another return value, `str()`, `repr()`, equality, hash equality or exception. Names that start with an underscore are not public API. Speed does not count.\n\nWrite `answer.json` in the current directory: {\"changes_behaviour\": [the numbers of the edits that change behaviour]}. You cannot run code.\n\nUse the reasoning-semiformally skill."
+ }
+]

@@ -1,0 +1,10 @@
+--- a/packaging/_parser.py
++++ b/packaging/_parser.py
+@@ -294,7 +294,6 @@
+                 span_start=span_start,
+                 span_end=tokenizer.position,
+             )
+-        tokenizer.consume("WS")
+         if not tokenizer.check("COMMA"):
+             break
+         parsed_specifiers += tokenizer.read().text

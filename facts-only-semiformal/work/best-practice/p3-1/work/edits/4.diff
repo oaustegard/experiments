@@ -1,0 +1,13 @@
+--- a/packaging/specifiers.py
++++ b/packaging/specifiers.py
+@@ -758,8 +758,8 @@
+     return (
+         item
+         for item in matches
+-        if (parsed := coerce_version(item if key is None else key(item))) is None
+-        or not parsed.is_prerelease
++        if (parsed := coerce_version(item if key is None else key(item))) is not None
++        and not parsed.is_prerelease
+     )
+ 
+ 
