@@ -77,7 +77,8 @@ width, height and samples, such as `render-1280x800-48/`. An interrupted run con
 
 `web/` draws the scene with WebGPU, which lets a web page run programs on the graphics card. One button makes the raven take
 off, and another replays the rain that carved the mountains. A checkbox slows both to a quarter of their speed, and a
-slider sets the height of the sun. Dragging the picture circles the raven by up to 24° either way.
+slider sets the height of the sun. Dragging the picture, or pressing the arrow keys, circles
+the raven by up to 24° to either side, and a little up and down.
 
 The scene is about 700 lines of WGSL, the language those programs are written in: `shaders-land.js` holds the landscape,
 the rock and the final colour processing, `shaders-bird.js` the raven and its flight, and
@@ -88,7 +89,7 @@ loads a logging script from `gpu-bridge/`) and open `http://localhost:8000/raven
 - **Loading:** the graphics card builds the mountains, runs 2.2 million simulated water droplets over them, and shapes the
   feathers.
 - **Rain:** on a graphics card the droplets take only a moment. “Replay the rain” spreads the same calculation over 26
-  seconds, seen from the air, so that you can watch it. Rust marks where water has dug, sand where it has dropped the soil. About 12,000 extra droplets, which
+  seconds, seen from the air, so that you can watch it. Rust-coloured ground is where water has dug, sand-coloured where it has dropped the soil. About 12,000 extra droplets, which
   follow the same downhill rule but dig nothing, are drawn as streaks. The camera then comes down to the raven's rock while
   the finished scene fades in. The replay plays by itself on a first visit, unless the device asks for
   reduced motion, and can be skipped.
