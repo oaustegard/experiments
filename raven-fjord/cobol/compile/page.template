@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<!--
+  This file is the whole page. It loads nothing else: no images, no scripts, no fonts, no data.
+
+  In order, it contains:
+    1. the page itself and its style
+    2. id="raven-cob", "darkroom-cob"   the COBOL source
+    3. id="worker-js", "start-js"       code that starts a finished program and passes it jobs
+    4. id="compiler-js"                 code that starts the compilers
+    5. id="tools"                       the compilers as base64 text: GnuCOBOL, and Clang with its linker, packed with XZ. The same
+                                        archive holds the COBOL runtime library and the C headers. There is no compiled raven in it.
+    6. the script that runs the compilers, then the programs, and copies the pixels to the screen
+
+  The Content-Security-Policy line below makes your browser refuse every image and every network request.
+
+  Source, build script and licenses: https://github.com/oaustegard/experiments/tree/main/raven-fjord/cobol/compile
+  GnuCOBOL's compiler is under the GPL 3 or later. Its runtime library and GMP are under the LGPL 3 or later. Clang and LLD are under
+  the Apache License 2.0 with LLVM exceptions, in the build by YoWASP. The folder above says where the source of each one is.
+-->
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compile a COBOL raven in your browser</title>
+<meta name="description" content="This page holds a COBOL program and the compilers for it. Your browser turns the COBOL into C, the C into WebAssembly, and runs the result: a raven above a fjord. You can change the COBOL first.">
+<meta property="og:title" content="Compile a COBOL raven in your browser">
+<meta property="og:description" content="Change the COBOL, press Compile, and watch your browser turn it into C, WebAssembly and a picture. No images, and it works without a network.">
+<meta property="og:image" content="https://experiments.austegard.com/og/raven-compile.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A white raven on a rock above a fjord, beside the three lines of COBOL that make it white">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://experiments.austegard.com/raven-fjord/cobol/compile/web/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<style>
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f4f6f3, #111614); --ink: light-dark(#18211d, #dfe7e1); --soft: light-dark(#51605a, #9caea5);
+  --paper: light-dark(#fdfefc, #18201c); --bar: light-dark(#e0efe2, #1f2b25); --hole: light-dark(#d3dad5, #0b0f0d);
+  --line: light-dark(#c3cec7, #33423b); --sun: light-dark(#a8560a, #f0a94e); --button: light-dark(#1c4632, #f0a94e); --on-button: light-dark(#fff, #17120a);
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
+h1 { font-size: clamp(2rem, 7vw, 3.4rem); line-height: 1.08; letter-spacing: -.02em; margin: 0 0 1rem; text-wrap: balance; }
+h2 { font-size: 1.6rem; line-height: 1.2; margin: 4rem 0 .75rem; scroll-margin-top: 1rem; }
+p, ul { max-width: 42rem; margin: 0 0 1rem; }
+li { margin-bottom: .4rem; }
+a { color: var(--sun); }
+code { font-family: var(--mono); font-size: .9em; overflow-wrap: anywhere; }
+.lede { font-size: 1.2rem; }
+.soft { color: var(--soft); font-size: .95rem; }
+/* Listings look like the striped fan-fold paper that COBOL programs were printed on */
+.listing { position: relative; margin: 1rem 0; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); overflow: hidden; }
+.listing > p { margin: 0; max-width: none; padding: .5rem 1rem .5rem 2.2rem; border-bottom: 1px solid var(--line); font: .85rem/1.5 var(--mono); color: var(--soft); overflow-wrap: anywhere; }
+.listing pre, .listing textarea { display: block; width: 100%; margin: 0; overflow: auto; padding: 0 1rem 0 2.2rem; font: .8rem/1.25rem var(--mono); tab-size: 4; color: inherit; border: 0; border-radius: 0;
+  background: repeating-linear-gradient(var(--paper) 0 2.5rem, var(--bar) 2.5rem 5rem) local; }
+.listing pre { max-height: 20rem; }
+.listing textarea { height: 26.25rem; resize: vertical; white-space: pre; }
+.listing textarea::selection { background: var(--sun); color: var(--page); }
+@media (pointer: coarse) { .listing textarea { font-size: 1rem; } }   /* a smaller size makes phones zoom in */
+.listing::before { content: ""; position: absolute; z-index: 1; inset: 0 auto 0 0; width: 1.5rem; border-right: 1px dashed var(--line); background: radial-gradient(circle, var(--hole) .28rem, transparent .32rem) 0 .3rem / 1.5rem 1.25rem var(--paper); }
+#build { min-height: 11.25rem; }
+#jobs { max-height: 15rem; min-height: 11.25rem; }
+:is(pre, textarea, a, button, select):focus-visible { outline: 3px solid var(--sun); outline-offset: -3px; }
+:is(a, button, select):focus-visible { outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 1rem 0; max-width: none; }
+select { font: 1rem var(--mono); padding: .5rem; max-width: 100%; color: inherit; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; }
+[hidden] { display: none !important; }
+button, .button { display: inline-block; font: 600 1rem/1.2 system-ui, sans-serif; padding: .75rem 1.1rem; border-radius: 6px; border: 1px solid var(--button); background: var(--button); color: var(--on-button); text-decoration: none; cursor: pointer; }
+button.quiet, .button.quiet { background: transparent; color: inherit; border-color: var(--line); }
+button:disabled { opacity: .55; cursor: default; }
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; margin: 1rem 0; background: #0c100e; border-radius: 4px; }
+.status { margin: .6rem 0; min-height: 1.6em; font-variant-numeric: tabular-nums; }
+.wrong { color: light-dark(#a32014, #ff9a8c); }
+</style>
+</head>
+<body>
+<main>
+<h1>Compile a COBOL raven in your browser</h1>
+<p class="lede">This page holds a COBOL program and the compilers for it. Press the button, and your browser turns the COBOL into C, turns the C into WebAssembly, and runs the result. It draws a raven on a rock above a fjord.</p>
+<p>COBOL is a language from 1959, made for payrolls and bank accounts. WebAssembly is the machine-like code that browsers can run. The page contains no picture and no compiled raven, and it blocks all images and network requests. The compilers make it {{PAGE_SIZE}} in size, and they need about 1 GB of memory, so use a computer if you can.</p>
+<p class="row"><button type="button" class="go">Compile and run</button><span id="short" class="soft" role="status"></span></p>
+
+<h2 id="cobol">1. The COBOL</h2>
+<p><code>RAVEN.cob</code>, {{RAVEN_LINES}} lines long, works out the scene and follows the light through it. <code>DARKROOM.cob</code> turns the measured light into colors for a screen. You can change either one here. These buttons each make one change for you:</p>
+<p class="row" id="edits"><button type="button" class="quiet" data-edit="sun">Raise the sun</button><button type="button" class="quiet" data-edit="white">Make the raven white</button><button type="button" class="quiet" data-edit="typo">Make a mistake</button><button type="button" class="quiet" id="undo" disabled>Undo all changes</button></p>
+<p id="edited" class="soft" role="status"></p>
+<p class="row"><label for="file">Program</label> <select id="file"><option>RAVEN</option><option>DARKROOM</option></select></p>
+<div class="listing"><p id="file-name"></p><textarea id="editor" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="COBOL source"></textarea></div>
+<p class="row"><button type="button" class="go">Compile and run</button></p>
+
+<h2 id="compile">2. The compilers</h2>
+<p>GnuCOBOL, a free COBOL compiler, translates the COBOL into C. It is a C program itself, and here it runs as WebAssembly. Then Clang, also running as WebAssembly, compiles the C, and its linker adds the runtime library that every GnuCOBOL program needs. That library was compiled beforehand.</p>
+<p id="build-status" class="status" role="status">Nothing has been compiled yet.</p>
+<div class="listing"><p>What the compilers did, and how long each step took</p><pre id="build" tabindex="0" role="region" aria-label="Compiler log"></pre></div>
+<div id="results" hidden>
+<p>This is the C that your browser just made from one paragraph (COBOL's word for a named block of code). The comments give the line numbers in the COBOL.</p>
+<p class="row"><label for="pick">Paragraph</label> <select id="pick"></select></p>
+<div class="listing"><p id="c-name"></p><pre id="c-view" tabindex="0" role="region" aria-label="The generated C"></pre></div>
+<p class="row"><button type="button" class="quiet" data-save="c">Save RAVEN.c</button><button type="button" class="quiet" data-save="wasm">Save RAVEN.wasm</button></p>
+</div>
+
+<h2 id="run">3. The picture</h2>
+<canvas id="view" width="960" height="600" role="img" aria-label="The picture the COBOL program computes: a raven on a lichen-covered rock above a fjord at low sun, with mist on the water and snow on the mountains."></canvas>
+<p id="status" class="status" role="status">The picture starts when the programs are compiled.</p>
+<p class="row"><button type="button" id="stop" hidden>Stop</button><button type="button" id="more" class="quiet" hidden>Keep going to 64 rays</button><button type="button" id="save-picture" class="quiet" hidden>Save the picture</button></p>
+<div class="listing"><p>What the COBOL programs were asked to do, and how long each job took</p><pre id="jobs" tabindex="0" role="region" aria-label="Job log"></pre></div>
+<p>JavaScript starts several copies of the compiled program, passes tables of numbers between them and copies the finished pixels to the screen. Each pass sends more rays of light through every pixel, so the grain fades. The picture pauses at 16 rays per pixel, because more make little visible difference.</p>
+
+<h2 id="check">4. Check it yourself</h2>
+<ul id="facts"></ul>
+<ul>
+<li><b>Change the COBOL.</b> The picture changes with it, so it can't be a stored one.</li>
+<li><b>Save the page and run it offline.</b> Save the file, turn off your network, and open the saved file on a computer. It compiles and draws the same picture.</li>
+<li><b>View the source.</b> The COBOL is in the file as plain text. The compilers follow as one long block of packed text, which you can't read. The <a href="https://github.com/oaustegard/experiments/tree/main/raven-fjord/cobol/compile">build script</a> compiles GnuCOBOL from its public source, downloads a public build of Clang, and packs the two.</li>
+</ul>
+<p class="row"><a class="button" id="save-page" href="" download="raven-cobol-compiler.html">Save this page ({{PAGE_SIZE}})</a></p>
+<p class="soft"><a href="https://experiments.austegard.com/raven-fjord/cobol/web/">A page a tenth of this size</a> has the same program already compiled. Muninn, an AI agent running on Claude, wrote the raven, the page and the changes to GnuCOBOL at Oskar Austegard's request. Clang for WebAssembly is <a href="https://github.com/YoWASP/clang">YoWASP's</a>. <a href="https://github.com/oaustegard/experiments/tree/main/raven-fjord/cobol/compile">Source, build script and licenses</a>. Build {{BUILD}}.</p>
+</main>
+
+<script type="text/plain" id="raven-cob">
+{{RAVEN_COB}}</script>
+<script type="text/plain" id="darkroom-cob">
+{{DARKROOM_COB}}</script>
+<script type="text/plain" id="worker-js">
+{{WORKER_JS}}</script>
+<script type="text/plain" id="start-js">
+{{START_JS}}</script>
+<script type="text/plain" id="compiler-js">
+{{COMPILER_JS}}</script>
+<script type="text/plain" id="tools">
+{{TOOLS}}</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id), note = (text, data) => { if (window.Relay) Relay.log(text, data); };
+const text = { "raven-js": () => source("start-js"), "darkroom-js": () => source("start-js").replaceAll("RAVEN", "DARKROOM") };
+const source = id => text[id] ? text[id]() : $(id).textContent.replace(/^\n/, "");
+const bytesOf = id => { const s = atob(source(id).trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
+const narrow = matchMedia("(pointer: coarse)").matches || innerWidth < 700;
+
+// ---- The editor
+const original = { RAVEN: source("raven-cob"), DARKROOM: source("darkroom-cob") }, current = { ...original };
+const EDITS = {
+  sun: ["RAVEN", [[/\(7\.5 \* PIE/g, "(25 * PIE"]], "The sun now stands 25 degrees above the horizon instead of 7.5."],
+  white: ["RAVEN", [[/0\.011 \* XE/g, "0.60 * XE"], [/0\.010 \* XE/g, "0.58 * XE"], [/0\.0095 \* XE/g, "0.55 * XE"]], "The feathers now reflect about 60% of the light instead of 1%."],
+  typo: ["RAVEN", [[/PERFORM GROW-PLUMAGE/g, "PERFORM GROW-PLUMMAGE"]], "The program now asks for a paragraph that does not exist. The compiler will say so."],
+};
+const LINE = 20;
+let shown = "RAVEN";
+const changed = () => Object.keys(original).some(n => current[n] !== original[n]);
+function open(name, at) {
+  shown = $("file").value = name; $("file-name").textContent = name + ".cob"; $("editor").value = current[name];
+  if (at === undefined) return;
+  if (!narrow) $("editor").focus({ preventScroll: true });   // shows the changed line as selected
+  const lines = current[name].slice(0, at).split("\n").length - 1, end = current[name].indexOf("\n", at);
+  $("editor").setSelectionRange(at, end);
+  $("editor").scrollTo(0, Math.max(0, lines - 7) * parseFloat(getComputedStyle($("editor")).lineHeight || LINE));
+}
+function mark(message = "") { $("undo").disabled = !changed(); $("edited").textContent = message; }
+$("editor").addEventListener("input", () => { current[shown] = $("editor").value; mark("You have changed the program."); });
+$("file").addEventListener("change", () => open($("file").value));
+$("edits").addEventListener("click", e => {
+  const edit = EDITS[e.target.dataset.edit];
+  if (!edit) return;
+  const [name, changes, message] = edit;
+  let at = -1;
+  for (const [from, to] of changes) {
+    current[name] = current[name].replace(from, (_, i, all) => to);
+    if (at < 0) at = current[name].indexOf(to);
+  }
+  open(name, at < 0 ? undefined : at); mark(at < 0 ? "The lines for that change are no longer in the program." : message);
+});
+$("undo").addEventListener("click", () => { Object.assign(current, original); open(shown); mark("The program is back to the original."); });
+open("RAVEN", original.RAVEN.indexOf("RAISE-THE-SUN.\n") - 7); mark();
+$("editor").setSelectionRange(0, 0);
+
+// ---- Compiling
+const buildLog = [], built = line => { buildLog.push(line); $("build").textContent = buildLog.join("\n"); $("build").scrollTop = 1e6; note(line); };
+let tools = null, compiled = null, busy = false;
+function compiler(message, move = []) {   // each job gets a new worker, so that the compilers' memory is given back afterward
+  const url = URL.createObjectURL(new Blob([source("compiler-js")], { type: "text/javascript" })), worker = new Worker(url);
+  return new Promise((ok, no) => {
+    worker.onmessage = ({ data }) => { if (data.say) built(data.say); else data.failed !== undefined ? no(new Error(data.failed)) : ok(data.done); };
+    worker.onerror = e => no(new Error(e.message || "a compiler could not start"));
+    worker.postMessage(message, move);
+  }).finally(() => { worker.terminate(); URL.revokeObjectURL(url); });
+}
+function progress(message, wrong) { for (const id of ["build-status", "short"]) { $(id).textContent = message; $(id).classList.toggle("wrong", !!wrong); } }
+async function compile() {
+  const t0 = performance.now(), since = t => ((performance.now() - t) / 1000).toFixed(2);
+  buildLog.length = 0;
+  if (!tools) {
+    progress("Unpacking the compilers");
+    const packed = bytesOf("tools");
+    tools = await compiler({ packed, index: {{INDEX}} }, [packed.buffer]);
+    built(`${"".padEnd(9)}${since(t0).padStart(6)} s  unpacked the compilers`);
+  }
+  progress("Compiling the COBOL");
+  const names = [["RAVEN", 160], ["DARKROOM", 80]], one = ([name, memory]) => compiler({ name, source: current[name], memory, tools }).catch(error => { error.program = name; throw error; });
+  const results = [];
+  if (narrow) for (const n of names) results.push(await one(n));   // a phone has too little memory for two at once
+  else for (const r of await Promise.allSettled(names.map(one))) { if (r.reason) throw r.reason; results.push(r.value); }
+  compiled = Object.fromEntries(names.map(([n], i) => [n, results[i]]));
+  progress(`Compiled in ${since(t0)} s.`);
+  note("compiled", { s: since(t0), changed: changed() });
+  showC();
+}
+function showC() {
+  const c = compiled.RAVEN.c, found = [...c.matchAll(/^static void\n(paragraph_\d+) \(void\)\n\{/gm)], keep = $("pick").value;
+  paragraphs = found.map((m, i) => { const body = c.slice(m.index, c.indexOf("\n}", m.index) + 2), name = /Paragraph ([\w-]+)/.exec(body); return name && [name[1], m[1], body]; }).filter(Boolean);
+  $("pick").replaceChildren(...paragraphs.map(([name]) => new Option(name)));
+  $("pick").value = paragraphs.some(p => p[0] === keep) ? keep : paragraphs.some(p => p[0] === "BODY-DISTANCE") ? "BODY-DISTANCE" : paragraphs[0]?.[0];
+  $("results").hidden = false; showParagraph();
+}
+let paragraphs = [];
+function showParagraph() {
+  const p = paragraphs.find(p => p[0] === $("pick").value);
+  if (p) { $("c-name").textContent = `RAVEN.c, ${p[1]}`; $("c-view").textContent = p[2]; $("c-view").scrollTo(0, 0); }
+}
+$("pick").addEventListener("change", showParagraph);
+for (const button of document.querySelectorAll(".go")) button.addEventListener("click", async () => {
+  if (busy) return;
+  busy = true;
+  const buttons = document.querySelectorAll(".go, #edits button");
+  for (const b of buttons) b.disabled = true;
+  abandon(); $("stop").hidden = $("more").hidden = true;
+  $("status").textContent = "The picture starts when the programs are compiled."; jobLog.length = 0; $("jobs").textContent = "";
+  $("compile").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  let ready = false;
+  try { await compile(); ready = true; } catch (error) {
+    built((error.program ? error.program + ".cob did not compile:\n" : "") + error.message);
+    progress(error.program ? `${error.program}.cob did not compile. The compiler's message is in the log below.` : "The compilers could not start. The log below says why.", true);
+    $("status").textContent = "There is no picture, because the program did not compile.";
+    $("build-status").scrollIntoView({ block: "center" });
+  }
+  busy = false;
+  for (const b of buttons) b.disabled = false;
+  $("undo").disabled = !changed();
+  if (!ready) return;
+  $("run").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  render().catch(error => { $("status").textContent = "The program stopped: " + error.message; $("stop").hidden = true; note("failed", { error: String(error) }); });
+});
+const save = (data, name, type) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); };
+for (const b of document.querySelectorAll("[data-save]")) b.addEventListener("click", () => save(compiled.RAVEN[b.dataset.save], "RAVEN." + b.dataset.save, b.dataset.save === "c" ? "text/plain" : "application/wasm"));
+
+{{RUN_JS}}
+// ---- What this page supplies to the code above
+const POINTER = 4;
+let sameSource = true;
+async function programs(status) {
+  status("Your browser is starting the programs");
+  sameSource = !changed();
+  const ready = {};
+  for (const n of ["RAVEN", "DARKROOM"]) ready[n] = await WebAssembly.compile(compiled[n].wasm);
+  return ready;
+}
+
+// ---- What this page has loaded
+const facts = {};
+function showFacts() {
+  const loaded = performance.getEntriesByType("resource").filter(r => !/^(blob|data):/.test(r.name)).length;
+  const items = [`Files your browser has loaded for this page, besides the page itself: <b>${loaded}</b>`,
+    `Images in the page: <b>${document.images.length}</b>`,
+    location.protocol === "file:" ? "You opened this page from <b>a file on your device</b>." : "You opened this page from <b>the web</b>.",
+    navigator.onLine ? "Your device says it is <b>online</b>." : "Your device says it is <b>offline</b>."];
+  if (facts.print) items.push(sameSource ? facts.print : "You changed the program, so its picture is not compared with the original.");
+  $("facts").innerHTML = items.map(t => `<li>${t}</li>`).join("");
+}
+showFacts();
+addEventListener("online", showFacts); addEventListener("offline", showFacts);
+$("save-page").href = location.href.split("#")[0];
+$("save-page").parentElement.hidden = location.protocol === "file:";   // already saved
+$("stop").addEventListener("click", () => { stopped = true; $("stop").disabled = true; $("status").textContent = "Stopping after the strips in progress"; });
+$("save-picture").addEventListener("click", () => $("view").toBlob(blob => save(blob, "raven-cobol.png", "image/png")));
+</script>
+</body>
+</html>

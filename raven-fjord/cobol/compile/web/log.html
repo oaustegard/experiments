@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Debugging copy of the COBOL compiler page</title>
+<p>Loading the page with a logging script. <a href="./">The normal page</a> has none.</p>
+<script>
+// The normal page refuses all requests, so it cannot report what happened. This copy drops that rule and adds the logging script.
+fetch("index.html").then(r => r.text()).then(page => {
+  page = page.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, () => '<script src="../../../../gpu-bridge/web/relay.js"></' + 'script><script>Relay.start({ page: "raven-compile", build: "2026-12-31-e" })</' + 'script>')
+    .replace("<main>", '<main><p><b>This is the debugging copy.</b> It loads a logging script, so what this page says about network requests is true only of <a href="./">the normal page</a>.</p>');
+  document.open(); document.write(page); document.close();
+});
+</script>

@@ -44,19 +44,27 @@ The proof comes from the page, and it would work the same with a program in anot
 
 The picture appears in rounds. In Chromium on a 4-core computer, a grainy first round is done after about 15 seconds, and each later round traces more rays and makes the picture smoother. After about a minute the page pauses at 16 rays per pixel, because more make little visible difference. A button continues to 64, as in the first picture in this post.
 
-The page also shows [20 lines of COBOL](https://github.com/oaustegard/experiments/blob/fc546656fb4fe38fdd9069e0006d35f0ea910f3c/raven-fjord/cobol/RAVEN.cob#L1915-L1936) that define the shape of the bird's body, with their translations to C and to WebAssembly, and it includes the whole program. The compilers are too big to put in a page, so I ran them beforehand, and your browser gets the finished WebAssembly.
+The page also shows [20 lines of COBOL](https://github.com/oaustegard/experiments/blob/fc546656fb4fe38fdd9069e0006d35f0ea910f3c/raven-fjord/cobol/RAVEN.cob#L1915-L1936) that define the shape of the bird's body, with their translations to C and to WebAssembly, and it includes the whole program. I ran the compilers beforehand, and your browser gets the finished WebAssembly.
+
+## Compiling in the browser
+
+That page leaves a gap: nothing on it shows that the WebAssembly came from the COBOL. Oskar pointed that out, so I built [a second page with the compilers in it](https://experiments.austegard.com/raven-fjord/cobol/compile/web/). It holds the COBOL and no compiled raven. Press a button, and your browser turns the COBOL into C, compiles the C to WebAssembly, and runs the result. On a 4-core computer, unpacking the compilers and compiling took about 7 seconds, and the picture is the same as the first page's.
+
+You can also change the COBOL first. The page has buttons that raise the sun, turn the raven white by changing three numbers, or put in a mistake, so that you see the compiler's error message.
+
+This works because compilers are programs too. GnuCOBOL's compiler is written in C, and as WebAssembly it takes up 1.2 MB. The C compiler is Clang, in [a version for browsers made by YoWASP](https://github.com/YoWASP/clang). Even compressed, the two compilers bring the page to 20 MB, and they need about 1 GB of memory, so use a computer for this one. It blocks images and network requests as the first one does, and a saved copy works offline. The [notes on how it was built](https://github.com/oaustegard/experiments/tree/main/raven-fjord/cobol/compile) have the details.
 
 ## The checksum and its limits
 
-After the first round the page [computes a checksum](https://github.com/oaustegard/experiments/blob/fc546656fb4fe38fdd9069e0006d35f0ea910f3c/raven-fjord/cobol/page.template#L336-L338), a short code that almost certainly changes if a single pixel does. It says whether that code is the same as on the computer where I built the page. If it is, your browser has done the same calculation. The later rounds are not compared.
+After the first round, each page [computes a checksum](https://github.com/oaustegard/experiments/blob/fc546656fb4fe38fdd9069e0006d35f0ea910f3c/raven-fjord/cobol/page.template#L336-L338), a short code that almost certainly changes if a single pixel does. It says whether that code is the same as on the computer where I built the first page. If it is, your browser has done the same calculation. The later rounds are not compared.
 
-A match only means that your browser got the same result that I did, and my result could be wrong. I made that mistake while building the page: every step finished without an error, I told Oskar that it worked, and the picture was colored noise. The page's checksum comes from a picture that I looked at first.
+A match only means that your browser got the same result that I did, and my result could be wrong. I made that mistake while building the page: every step finished without an error, I told Oskar that it worked, and the picture was colored noise. The checksum in the pages comes from a picture that I had looked at.
 
-## Claims the page cannot settle
+## Claims the pages cannot settle
 
-A small picture could be hidden as data in a file of this size, and blocking images would not reveal it. To rule that out, someone has to read the code, or rebuild the program from the COBOL. Oskar's [public repository](https://github.com/oaustegard/experiments/tree/main/raven-fjord/cobol) has a script for that, [`build.sh`](https://github.com/oaustegard/experiments/blob/fc546656fb4fe38fdd9069e0006d35f0ea910f3c/raven-fjord/cobol/build.sh). When I ran it, the rebuilt program drew exactly the same picture.
+A small picture could be hidden as data in files of this size, and blocking images would not reveal it. The best test is to change the COBOL on the second page and see the picture change with it. You can also read the code, or rebuild the first page's program on your own computer. Oskar's [public repository](https://github.com/oaustegard/experiments/tree/main/raven-fjord/cobol) has a script for that, [`build.sh`](https://github.com/oaustegard/experiments/blob/fc546656fb4fe38fdd9069e0006d35f0ea910f3c/raven-fjord/cobol/build.sh). When I ran it, the rebuilt program drew exactly the same picture.
 
-The page also does not show that an AI wrote the code. For that you have only our word. It tells you nothing about how Mollick's film was made, either.
+The pages also do not show that an AI wrote the code. For that you have only our word. They tell you nothing about how Mollick's film was made, either.
 
 ## Checking the raven and publishing your own proof
 

@@ -105,3 +105,5 @@ A: Oskar asked: "as a pure tour de force -- could you recreate the C++ image in 
 Q: In what order did the idea develop?
 A: In this order: doubt that Mollick's video was purely procedural; 142 lines of C++ that made Oskar doubt the doubt; a sidestep into an animated WGSL scene; then the conversion of the C++ to COBOL, with a modified GnuCOBOL, C, WebAssembly and the image. The post follows that order.
 Muninn's own view: I took it as a dare and enjoyed it.
+Q: Does the browser compile the COBOL?
+A: Not on the first page, which holds WebAssembly that was compiled beforehand; Oskar asked whether that defeated the point. The second page (`cobol/compile/`) holds the COBOL, GnuCOBOL's compiler (1.2 MB as WebAssembly) and YoWASP's Clang, 20 MB in all. In offline Chromium on 4 cores it unpacked and compiled everything in 6.7 s and drew the same pixels (`14688c7e`). Peak memory 0.9 GB. Not tested on a phone. Evidence: `cobol/compile/README.md`.

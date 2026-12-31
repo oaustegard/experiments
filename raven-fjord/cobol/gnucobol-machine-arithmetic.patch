@@ -565,3 +565,14 @@
  	if (CB_INDEX_OR_HANDLE_P (dst)) {
  		if (src == cb_null) {
  			return cb_build_assign (dst, cb_zero);
+--- a/cobc/cobc.h
++++ b/cobc/cobc.h
+@@ -49,7 +49,7 @@
+ 		#define COB_SHORT_BORK
+ 	#endif
+ 	#define COB_NO_UNALIGNED_ATTRIBUTE
+-#elif !defined(__i386__) && !defined(__x86_64__) && !defined(__powerpc__) && !defined(__powerpc64__) && !defined(__ppc__) && !defined(__amd64__)
++#elif !defined(__i386__) && !defined(__x86_64__) && !defined(__powerpc__) && !defined(__powerpc64__) && !defined(__ppc__) && !defined(__amd64__) && !defined(__wasm__)
+ 	#define	COB_NON_ALIGNED
+ 	/* Some DEC Alphas can only load shorts at 4-byte aligned addresses */
+ 	#ifdef	__alpha

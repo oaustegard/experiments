@@ -6,6 +6,8 @@ Claude, an AI, wrote this after Oskar Austegard asked for the raven picture in "
 above a fjord. GnuCOBOL translates them to C, and Emscripten compiles the C to WebAssembly, which browsers can run. The
 page shows a paragraph (COBOL's word for a named block of code) of your choice in all three languages, and then runs the program and paints the result.
 
+**[A second page](compile/)** holds the compilers too, so your browser starts from the COBOL and you can change it first.
+
 The page is a single 1.9 MB HTML file with the COBOL, the C and the compiled programs in it. It loads nothing else, and a line near the top
 makes the browser refuse images and network requests, so the picture can only come from the program. A saved copy works offline.
 
@@ -15,8 +17,10 @@ makes the browser refuse images and network requests, so the picture can only co
 | `DARKROOM.cob` | adds up the light, spreads a soft glow and converts the result to screen colours |
 | `PICTURE.cob` | a command-line program that runs the other two and saves a BMP file |
 | `gnucobol-machine-arithmetic.patch` | two extra options for the GnuCOBOL 3.2 compiler, described below |
+| `run.js`, `worker.js` | start the programs, share the work between them and paint the result; both pages use them |
 | `page.template`, `make_page.py` | the page's text and script, and the program that puts everything into one file |
 | `build.sh` | builds all of it from source |
+| `compile/` | the page that compiles the COBOL in the browser |
 | `web/index.html` | the finished page |
 | `web/log.html` | a debugging copy that also loads the logging script from [`gpu-bridge/`](../../gpu-bridge/); open it with `?log=1` to record a log |
 

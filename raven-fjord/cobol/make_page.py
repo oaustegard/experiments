@@ -107,6 +107,8 @@ for name, text in files.items():
     assert '</script' not in text.lower() and '<!--' not in text, name
 
 page = (HERE / 'page.template').read_text()
+for name in ('worker', 'run'):
+    page = page.replace('{{' + name.upper() + '_JS}}', (HERE / f'{name}.js').read_text())
 CSP = ('''<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'none'; connect-src 'none'; '''
        '''style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:">''')
 RELAY = f'<script src="../../../gpu-bridge/web/relay.js"></script><script>Relay.start({{ page: "raven-cobol", build: "{BUILD}" }})</script>'
