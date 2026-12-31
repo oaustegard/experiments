@@ -26,6 +26,11 @@ experiment does. Three tests for whether it belongs:
 - Is it true outside the experiment that produced it?
 - Is it findable by someone who does not know that experiment exists?
 
+End a negative result with `Reopen only if: <condition>`: the fact it rests on
+that could change, such as a memory limit, a model version or a dataset size.
+Example: "Reopen only if the page may use more than 16 MB." Entries from before
+2026-12-31 mostly lack the line.
+
 If a finding is code rather than prose, put the code in `_lib/` (see below)
 and leave a one-line pointer here.
 

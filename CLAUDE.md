@@ -184,6 +184,10 @@ other 86 predate the rule and fail the lint until retrofitted.
    *different* experiment does. Three tests: would it save someone an hour, a
    rerun, or a wrong conclusion? Is it true outside the experiment that
    produced it? Would someone find it without knowing this experiment exists?
+   **A negative result says what would reopen it.** End the entry, and the finding in
+   `RESULTS.md`, with `Reopen only if: <condition>`, naming the fact the
+   result rests on, such as a memory limit, a model version or a dataset size.
+   Before retrying an idea that failed here, check that condition first.
 4. **An interactive page goes in `pages.json`** at the root, and
    `.github/workflows/pages.yml` publishes it to
    `https://experiments.austegard.com/<path>`, the Cloudflare Pages project `austegard-experiments`, within about a
