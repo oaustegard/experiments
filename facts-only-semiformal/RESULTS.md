@@ -1,6 +1,6 @@
 # Does the `reasoning-semiformally` skill help Haiku 5.5 review code edits?
 
-`reasoning-semiformally` is one of our Claude skills (instruction files that Claude loads for a task). It gives Haiku a step-by-step procedure for
+`reasoning-semiformally` was one of our Claude skills (instruction files that Claude loads for a task). It gave Haiku a step-by-step procedure for
 checking a patch: resolve each function call, trace an input, check callers, check edge cases, then give a verdict. This test compares it with a copy
 that keeps only what its verdicts (BUGGY, CONCERNS, LIKELY_CORRECT, CORRECT) mean and how to write them, and with no skill at all.
 
@@ -53,3 +53,6 @@ depended on the key: 5 passes with the original key, 5 with the first label corr
 Four more runs a task: 22/32, 20/32 and 24/32. The plan covered only the two skill versions. The no-skill runs were added after seeing that they led in round 1.
 
 The skill was corrected to 0.4.3 and 0.4.4 while this test ran (a wrong worked example, a wrong step count, undefined verdicts). The scores are for 0.4.2.
+
+### Decision
+Oskar retired the skill on 2026-12-31. Its last version is the `reasoning-semiformally-v0.4.4` release of `oaustegard/claude-skills`.
