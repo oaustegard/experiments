@@ -60,7 +60,7 @@ function packFor(entry, build, language, task) {
   const wantsAll = build === "all" || task === "translate" || (language !== "en" && language !== "auto")
     || (language === "auto" && !entry.en.multilingual);
   const b = wantsAll ? entry.all : entry.en;
-  return { url: (entry.cohere ? COHERE_BASE : PACK_BASE) + b.dir, size: b.size, english: !wantsAll };
+  return { url: packBase(entry) + b.dir, size: b.size, english: !wantsAll };
 }
 
 /* ---- Cohere Transcribe 2 Nano (oaustegard/experiments cohere-transcribe-pack): a second packed
@@ -74,7 +74,20 @@ const COHERE = { id: "pack:cohere", name: "Cohere Transcribe 2 Nano", note: "14 
   en: { dir: "nano-g128/", size: "~216 MB" }, all: { dir: "nano-g128/", size: "~216 MB" } };   /* one 4-bit pack: as accurate as fp32 on all 14 languages */
 /* the language the model is given: unsupported ones fall back to auto-detect */
 const cohereLang = (l) => COHERE_LANGS.includes(l) ? l : "auto";
-const asrName = (m) => m.cohere ? m.name : "Whisper " + m.name;
+const packBase = (m) => m.cohere ? COHERE_BASE : m.tiny ? TINY_BASE : PACK_BASE;
+/* Whisper has builds to choose from and can translate; Cohere and TinyASR have neither */
+const isWhisper = (m) => !m.cohere && !m.tiny;
+const asrName = (m) => isWhisper(m) ? "Whisper " + m.name : m.name;
+
+/* ---- TinyASR (oaustegard/experiments tinyasr-web): Telegram's int4 speech models run by their own
+   WebAssembly build on one CPU thread, so it works without WebGPU, where it is the default. One pack of
+   30-40 MB covers one to seven related languages; with Auto-detect a language identifier picks the pack.
+   No translation. ?tinyworker= and ?tinybase= point the worker and packs at local copies, for tests. ---- */
+const TINY_BASE = PACK_QS.get("tinybase") || "https://model-packs.austegard.workers.dev/models/tinyasr-web/c2e03f2/";
+const TINY_WORKER = PACK_QS.get("tinyworker") || "https://experiments.austegard.com/tinyasr-web/web/worker.js";
+const TINY = { id: "pack:tinyasr", name: "TinyASR", note: HAS_WEBGPU ? "small, runs on the CPU, 75 languages" : "small and fast, 75 languages", size: "~42 MB", tiny: true, packed: true,
+  fallback: "onnx-community/whisper-base",
+  en: { dir: "", size: "~42 MB" }, all: { dir: "", size: "~42 MB" } };
 
 /* ---- transformers.js models (all multilingual so language/translate work) ---- */
 const TJS_MODELS = [
@@ -84,10 +97,11 @@ const TJS_MODELS = [
   { id: "onnx-community/whisper-large-v3-turbo", name: "large-v3-turbo", note: "best quality",            size: "~800 MB" }
 ];
 const MODELS = HAS_WEBGPU
-  ? PACKED.concat([COHERE]).map((m) => Object.assign({ packed: true }, m)).concat(TJS_MODELS.map((m) => Object.assign({}, m, { note: m.note + ", original ONNX" })))
-  : TJS_MODELS;
-/* turbo is great on GPU but heavy on CPU; pick a sane default per device */
-const DEFAULT_MODEL = HAS_WEBGPU ? "pack:turbo" : "onnx-community/whisper-base";
+  ? PACKED.concat([COHERE, TINY]).map((m) => Object.assign({ packed: true }, m)).concat(TJS_MODELS.map((m) => Object.assign({}, m, { note: m.note + ", original ONNX" })))
+  : [TINY].concat(TJS_MODELS);
+/* turbo is great on GPU but heavy on CPU. There TinyASR is 7 to 9 times as fast as Whisper base from a fifth of the download, as accurate in
+   English and more so in the four other languages compared (experiments/tinyasr-web/RESULTS.md) */
+const DEFAULT_MODEL = HAS_WEBGPU ? "pack:turbo" : TINY.id;
 
 /* ---- DOM ---- */
 const el = (id) => document.getElementById(id);
@@ -130,9 +144,6 @@ const state = {
 
 
 (function initUI() {
-  dom.device.textContent = HAS_WEBGPU ? "WebGPU \u00b7 GPU" : "WASM \u00b7 CPU";
-  dom.device.classList.add(HAS_WEBGPU ? "gpu" : "cpu");
-
   for (const m of MODELS) {
     const opt = document.createElement("option");
     opt.value = m.id;
@@ -155,19 +166,26 @@ const state = {
 function updateTechNote() {
   if (!dom.techNote) return;
   const m = MODELS.find((x) => x.id === dom.model.value) || MODELS[0];
-  const backend = HAS_WEBGPU ? "your GPU (WebGPU)" : "your CPU";
-  if (dom.buildWrap) dom.buildWrap.style.display = m.packed && !m.cohere ? "" : "none";
-  /* Cohere cannot translate: the option is disabled and a chosen translate drops back to transcribe */
+  const onGpu = HAS_WEBGPU && !m.tiny;
+  const backend = onGpu ? "your GPU (WebGPU)" : "your CPU";
+  dom.device.textContent = onGpu ? "WebGPU \u00b7 GPU" : "WASM \u00b7 CPU";
+  dom.device.classList.toggle("gpu", onGpu);
+  dom.device.classList.toggle("cpu", !onGpu);
+  if (dom.buildWrap) dom.buildWrap.style.display = m.packed && isWhisper(m) ? "" : "none";
+  /* only Whisper translates: for the others the option is disabled and a chosen translate drops back to transcribe */
   const tr = dom.task.querySelector('input[value="translate"]');
-  if (tr) tr.disabled = !!m.cohere;
-  if (m.cohere && state.task === "translate") { state.task = "transcribe"; dom.task.querySelector('input[value="transcribe"]').checked = true; }
+  if (tr) {
+    tr.disabled = !isWhisper(m);
+    tr.parentElement.title = isWhisper(m) ? "" : m.name + " cannot translate; choose a Whisper model for that.";
+  }
+  if (!isWhisper(m) && state.task === "translate") { state.task = "transcribe"; dom.task.querySelector('input[value="transcribe"]').checked = true; }
   const langNote = m.cohere && dom.lang.value !== "auto" && !COHERE_LANGS.includes(dom.lang.value)
     ? " " + m.name + " does not support " + dom.lang.options[dom.lang.selectedIndex].textContent + "; it will auto-detect the language instead." : "";
   let size = m.size, kind = "";
   if (m.packed) {
     const pk = packFor(m, dom.build.value, dom.lang.value, state.task);
     size = pk.size;
-    kind = m.cohere ? "" : pk.english ? ", English-optimized build" : ", all-languages build";
+    kind = !isWhisper(m) ? "" : pk.english ? ", English-optimized build" : ", all-languages build";
   }
   const vs = compareEntry();
   dom.techNote.textContent =
@@ -292,15 +310,25 @@ function ensureWorker(kind) {
   if (workers[kind]) return (worker = workers[kind]);
   if (kind === "pack" || kind === "cohere") {
     worker = new Worker(kind === "cohere" ? COHERE_WORKER : PACK_WORKER, { type: "module" });
+  } else if (kind === "tiny") {
+    /* a worker's own script must come from this origin; what it imports need not */
+    const blob = new Blob(["import " + JSON.stringify(TINY_WORKER) + ";"], { type: "text/javascript" });
+    worker = new Worker(URL.createObjectURL(blob), { type: "module" });
   } else {
     const blob = new Blob([WORKER_SOURCE], { type: "text/javascript" });
     worker = new Worker(URL.createObjectURL(blob), { type: "module" });
   }
   workers[kind] = worker;
   worker.onmessage = onWorkerMessage;
+  const w = worker;
   worker.onerror = (e) => {
     console.error("[worker:error]", e);
-    const msg = e.message || "Worker failed (module workers require http(s), not file://)";
+    const msg = e.message || (location.protocol === "file:" ? "Worker failed (module workers require http(s), not file://)" : "The speech engine did not load. Check the connection and try again.");
+    /* a worker whose script failed never answers again: drop it, so that the next run starts a new one */
+    w.terminate();
+    if (workers[kind] === w) delete workers[kind];
+    if (worker === w) worker = null;
+    state.loadedModel = null;
     if (pending.load) { pending.load.reject(new Error(msg)); pending.load = null; }
     if (pending.transcribe) { pending.transcribe.reject(new Error(msg)); pending.transcribe = null; }
   };
@@ -315,7 +343,9 @@ function onWorkerMessage(event) {
       const p = m.payload || {};
       if (p.status === "progress" && p.file) {
         download.files[p.file] = { loaded: p.loaded || 0, total: p.total || 0 };
-        renderDownloadProgress();
+        /* TinyASR on Auto-detect fetches its pack once it has heard the language, during the transcription */
+        if (pending.transcribe) transcribeProgress.download = p.loaded < p.total ? fmtBytes(p.loaded) + " / " + fmtBytes(p.total) : null;
+        else renderDownloadProgress();
       } else if (p.status === "initiate" && p.file) {
         download.files[p.file] = download.files[p.file] || { loaded: 0, total: 0 };
       }
@@ -343,7 +373,7 @@ function onWorkerMessage(event) {
       break;
     case "log":
       console.log("[worker:log]", m.message);
-      relay.log("whisper: " + m.message);
+      relay.log("asr: " + m.message);
       break;
     case "error":
       console.error("[worker:error]", m.message);
@@ -355,11 +385,16 @@ function onWorkerMessage(event) {
   }
 }
 
-/* `model` is a transformers.js model id or a pack directory URL. */
-function loadModel(model) {
+/* `model` is a transformers.js model id or a pack directory URL; `language` lets TinyASR fetch its pack here. */
+function loadModel(model, language) {
   return new Promise((resolve, reject) => {
     pending.load = { resolve, reject };
     download.files = {};
+    if (model === TINY_BASE) {
+      console.log("[load] tinyasr=%s language=%s", model, language);
+      ensureWorker("tiny").postMessage({ type: "load", model, language: language || "auto" });
+      return;
+    }
     if (model.startsWith(COHERE_BASE)) {
       console.log("[load] cohere pack=%s", model);
       ensureWorker("cohere").postMessage({ type: "load", model });
@@ -376,14 +411,41 @@ function loadModel(model) {
   });
 }
 
-function transcribe(audio, language, task, chunkLengthS) {
+/* Loads the model a run needs. A pack that will not load must not take transcription down with it: the entry's
+   ONNX fallback is tried and then TinyASR, or TinyASR at once when the GPU is what is missing (some browsers
+   offer WebGPU and then have no adapter). Resolves to the entry that got loaded. */
+async function loadFor(entry, model, language, task, role) {
+  if (state.loadedModel === model) return entry;
+  /* cleared first: a failed load leaves `worker` on the engine that failed, so the earlier model must load again */
+  const load = async (id, e) => { state.loadedModel = null; await loadModel(id, language); state.loadedModel = id; return e; };
+  try { return await load(model, entry); }
+  catch (err) {
+    if (!entry.packed) throw err;
+    const why = (e) => String(e && e.message || e), noGpu = (e) => /webgpu|gpu adapter/i.test(why(e));
+    const canTiny = !entry.tiny && task !== "translate";
+    let last = err;
+    if (!(canTiny && noGpu(err))) {
+      relay.error(role + " load failed, using " + entry.fallback, { message: why(err) });
+      setStatus(asrName(entry) + " failed to load; using the original Whisper model instead\u2026");
+      try { return await load(entry.fallback, MODELS.find((x) => x.id === entry.fallback) || entry); }
+      catch (e) { last = e; if (!canTiny) throw e; }
+    }
+    relay.error(role + " load failed, using " + TINY.id, { message: why(last) });
+    setStatus(asrName(entry) + (noGpu(last) ? " needs a GPU, which this browser does not offer" : " failed to load") + "; using TinyASR instead\u2026");
+    return load(TINY_BASE, TINY);
+  }
+}
+
+/* `first` marks the start of a recording, where TinyASR identifies the language for Auto-detect */
+function transcribe(audio, language, task, chunkLengthS, first) {
   return new Promise((resolve, reject) => {
     pending.transcribe = { resolve, reject };
     /* NOTE: intentionally NOT transferring audio.buffer \u2014 we keep the decoded
        samples on the main thread for per-segment playback. The worker receives a
        structured-clone copy. The clone (~4 bytes/sample) is negligible vs inference. */
     const w = ensureWorker();
-    if (w === workers.cohere) w.postMessage({ type: "transcribe", audio, language: cohereLang(language), mode: "verbatim" });
+    if (w === workers.tiny) w.postMessage({ type: "transcribe", audio, language, first: !!first });
+    else if (w === workers.cohere) w.postMessage({ type: "transcribe", audio, language: cohereLang(language), mode: "verbatim" });
     else w.postMessage({ type: "transcribe", audio, language, task, chunkLengthS: chunkLengthS || 0 });
   });
 }
@@ -520,6 +582,7 @@ function showBar() { dom.bar.classList.add("show"); }
 function hideBar() { dom.bar.classList.remove("show"); dom.barFill.style.width = "0%"; }
 
 function renderDownloadProgress() {
+  if (!state.busy) return;   /* the run already ended on an error: leave its message up */
   let loaded = 0, total = 0;
   for (const k in download.files) { loaded += download.files[k].loaded; total += download.files[k].total; }
   if (total > 0) {
@@ -541,6 +604,7 @@ function startTranscribeUI() {
   transcribeProgress.windowsDone = 0;
   transcribeProgress.totalWindows = 0;
   transcribeProgress.done = false;
+  transcribeProgress.download = null;
   const t0 = performance.now();
   showBar();
   const tick = () => {
@@ -552,7 +616,9 @@ function startTranscribeUI() {
     const elapsed = (performance.now() - t0) / 1000;
     dom.barFill.style.width = pct.toFixed(1) + "%";
     let label;
-    if (tw && wd >= tw) {
+    if (transcribeProgress.download) {
+      label = "Downloading the model for this language \u00b7 " + transcribeProgress.download;
+    } else if (tw && wd >= tw) {
       /* every chunk streamed; the pipeline is merging/decoding the final result */
       label = "Finalizing transcript\u2026 \u00b7 " + elapsed.toFixed(0) + "s elapsed";
     } else {
@@ -697,12 +763,13 @@ async function run() {
   dom.cmpWrap.hidden = true;
   resetStages();
 
+  const file = state.file;   /* another file may be chosen while this one is read */
   const language = dom.lang.value;
   const task = state.task;
   const entry = MODELS.find((x) => x.id === dom.model.value) || MODELS[0];
   const pack = entry.packed ? packFor(entry, dom.build.value, language, task) : null;
   const model = pack ? pack.url : entry.id;
-  relay.log("transcribe", { model: entry.name, pack: pack ? pack.url.replace(entry.cohere ? COHERE_BASE : PACK_BASE, "") : null, language, task });
+  relay.log("transcribe", { model: entry.name, pack: pack ? pack.url.replace(packBase(entry), "") : null, language, task });
 
   try {
     /* stages 1 + 2 overlap: decode audio while the model downloads */
@@ -710,20 +777,10 @@ async function run() {
     setStage("model", "active");
     setStatus("Preparing model and extracting audio\u2026");
 
-    const decodePromise = fileToMono16k(state.file, (s) => setStatus(s))
+    const decodePromise = fileToMono16k(file, (s) => setStatus(s))
       .then((audio) => { setStage("decode", "done"); return audio; });
 
-    const loadPromise = (state.loadedModel === model)
-      ? Promise.resolve()
-      : loadModel(model).then(() => { state.loadedModel = model; }, (err) => {
-          if (!pack) throw err;
-          /* a pack that will not load must not take transcription down with it */
-          relay.error("pack load failed, using " + entry.fallback, { message: String(err && err.message || err) });
-          setStatus("Packed model failed to load; using the original model instead\u2026");
-          return loadModel(entry.fallback).then(() => { state.loadedModel = entry.fallback; });
-        });
-
-    const [audio] = await Promise.all([decodePromise, loadPromise]);
+    const [audio, used] = await Promise.all([decodePromise, loadFor(entry, model, language, task, "pack")]);
     setStage("model", "done");
     hideBar();
 
@@ -755,17 +812,18 @@ async function run() {
     startTranscribeUI();
     transcribeProgress.totalWindows = bundles.length || 1;
 
-    state.result = { text: "", chunks: [], elapsed: 0 };
-    state.bundles = bundles;
-    state.spans = [];
+    state.result = { text: "", chunks: [], elapsed: 0, file, model: used.id };
+    const spans = [];
+    if (state.file === file) { state.bundles = bundles; state.spans = spans; }
     state.runOpts = { language, task };
     let elapsed = 0;
     for (let r = 0; r < bundles.length; r++) {
       dom.partial.textContent = "";
       const built = materializeBundle(bundles[r], audio, TARGET_RATE, seamSamples);
       const spanS = built.buffer.length / TARGET_RATE;
-      const out = await transcribe(built.buffer, language, task, spanS > 30 ? 30 : 0);
+      const out = await transcribe(built.buffer, language, task, spanS > 30 ? 30 : 0, r === 0);
       elapsed += out.elapsed;
+      if (language === "auto" && out.language) state.result.language = out.language;
 
       const from = state.result.chunks.length;
       let lastStart = built.segs[0].o0;
@@ -776,7 +834,7 @@ async function run() {
         lastStart = st;
         state.result.chunks.push({ timestamp: [st, en], text: c.text });
       }
-      state.spans.push([from, state.result.chunks.length]);
+      spans.push([from, state.result.chunks.length]);
       appendSegments(state.result.chunks, from, seconds, true);
       syncEditedText();
 
@@ -828,14 +886,15 @@ async function run() {
    at once when the compare model is chosen after one.
    ========================================================================= */
 async function compareBundles() {
-  const entry = compareEntry();
+  let entry = compareEntry();
   if (!entry || !state.bundles || !state.audio || !state.result) return;
   const { language, task } = state.runOpts;
   const pack = entry.packed ? packFor(entry, dom.build.value, language, task) : null;
   const model = pack ? pack.url : entry.id;
-  const primary = MODELS.find((x) => x.id === dom.model.value) || MODELS[0];
-  const n = state.bundles.length;
-  relay.log("compare", { a: primary.name, b: entry.name, pack: pack ? pack.url.replace(entry.cohere ? COHERE_BASE : PACK_BASE, "") : null, bundles: n });
+  const primary = MODELS.find((x) => x.id === (state.result.model || dom.model.value)) || MODELS[0];
+  const bundles = state.bundles, spans = state.spans;
+  const n = bundles.length;
+  relay.log("compare", { a: primary.name, b: entry.name, pack: pack ? pack.url.replace(packBase(entry), "") : null, bundles: n });
 
   state.phase = "compare";
   dom.cmpWrap.hidden = false;
@@ -845,31 +904,30 @@ async function compareBundles() {
   let differ = 0, hunks = 0, words = 0, agreeing = 0, elapsed = 0;
   try {
     setStatus("Loading " + asrName(entry) + " for the comparison…");
-    if (state.loadedModel !== model) {
-      await loadModel(model).then(() => { state.loadedModel = model; }, (err) => {
-        if (!pack) throw err;
-        relay.error("compare pack load failed, using " + entry.fallback, { message: String(err && err.message || err) });
-        return loadModel(entry.fallback).then(() => { state.loadedModel = entry.fallback; });
-      });
+    const used = await loadFor(entry, model, language, task, "compare pack");
+    if (used !== entry) {   /* a replacement loaded: name it, and do not compare a model with itself */
+      if (used.id === primary.id) throw new Error(asrName(entry) + " did not load, and its replacement is the model that made this transcript.");
+      entry = used;
+      dom.cmpRows.querySelector(".head .sw.b").nextSibling.textContent = asrName(entry);
     }
     const seamSamples = Math.round(VAD_PARAMS.seamS * TARGET_RATE);
     showBar();
     for (let r = 0; r < n; r++) {
-      setStatus("Comparing with Whisper " + entry.name + " · bundle " + (r + 1) + "/" + n);
+      setStatus("Comparing with " + asrName(entry) + " · bundle " + (r + 1) + "/" + n);
       dom.barFill.style.width = ((r / n) * 100).toFixed(1) + "%";
       dom.cmpPartial.textContent = "";
-      const built = materializeBundle(state.bundles[r], state.audio, TARGET_RATE, seamSamples);
+      const built = materializeBundle(bundles[r], state.audio, TARGET_RATE, seamSamples);
       const spanS = built.buffer.length / TARGET_RATE;
-      const out = await transcribe(built.buffer, language, task, spanS > 30 ? 30 : 0);
+      const out = await transcribe(built.buffer, language, task, spanS > 30 ? 30 : 0, r === 0);
       elapsed += out.elapsed || 0;
-      const [c0, c1] = state.spans[r];
+      const [c0, c1] = spans[r];
       const aText = state.result.chunks.slice(c0, c1).map((c) => (c.text || "").trim()).filter(Boolean).join(" ");
       const bText = (out.chunks && out.chunks.length
         ? out.chunks.map((c) => (c.text || "").trim()).filter(Boolean).join(" ") : (out.text || "")).trim();
       const d = A2T.diff(aText, bText);
       if (d.hunks) { differ++; hunks += d.hunks; }
       words += d.words; agreeing += (d.agree || 0) * d.words;
-      dom.cmpRows.appendChild(makeCompareRow(state.bundles[r], d));
+      dom.cmpRows.appendChild(makeCompareRow(bundles[r], d));
     }
     dom.cmpStat.className = "cmp-stat" + (differ ? "" : " same");
     dom.cmpStat.textContent = differ
@@ -1138,8 +1196,9 @@ function setResultMeta(out, audioSeconds, editable) {
 
   const rt = audioSeconds > 0 ? (audioSeconds / out.elapsed).toFixed(1) + "\u00d7 real-time" : "";
   dom.metaline.textContent = [
-    dom.model.value.split("/").pop(),
-    DEVICE.toUpperCase(),
+    (out.model || dom.model.value).split("/").pop(),
+    out.language ? "language " + out.language : "",
+    (out.model === TINY.id ? "wasm" : DEVICE).toUpperCase(),
     fmtClock(audioSeconds) + " audio",
     out.elapsed.toFixed(1) + "s compute",
     rt,
@@ -1184,11 +1243,11 @@ function fmtClock(sec) {
   return (h ? pad(h) + ":" : "") + pad(m) + ":" + pad(s);
 }
 function fmtSrtTime(sec) {
-  sec = Math.max(0, sec || 0);
-  const h = Math.floor(sec / 3600);
-  const m = Math.floor((sec % 3600) / 60);
-  const s = Math.floor(sec % 60);
-  const ms = Math.floor((sec - Math.floor(sec)) * 1000);
+  const all = Math.round(Math.max(0, sec || 0) * 1000);   /* whole milliseconds: 1.2 s must not come out as 1,199 */
+  const h = Math.floor(all / 3600000);
+  const m = Math.floor((all % 3600000) / 60000);
+  const s = Math.floor((all % 60000) / 1000);
+  const ms = all % 1000;
   const pad = (x, n) => String(x).padStart(n || 2, "0");
   return pad(h) + ":" + pad(m) + ":" + pad(s) + "," + pad(ms, 3);
 }
@@ -1212,7 +1271,8 @@ function downloadBlob(filename, text, mime) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function baseName() {
-  const n = (state.file && state.file.name) || "transcript";
+  const f = (state.result && state.result.file) || state.file;
+  const n = (f && f.name) || "transcript";
   return n.replace(/\.[^.]+$/, "") || "transcript";
 }
 
@@ -1283,7 +1343,8 @@ function parseTxtToChunks(text) {
    ========================================================================= */
 function syncEditedText() {
   if (!state.result || !state.result.chunks) return;
-  state.result.text = state.result.chunks.map(function (c) { return (c.text || "").trim(); }).filter(Boolean).join(" ");
+  /* a loaded .txt keeps its lines */
+  state.result.text = state.result.chunks.map(function (c) { return (c.text || "").trim(); }).filter(Boolean).join(state.result.sep || " ");
 }
 async function loadForEditing() {
   const af = state.editAudio;
@@ -1323,7 +1384,7 @@ async function loadForEditing() {
     const text = await tf.text();
     const isSrt = /\.srt$/i.test(tf.name) || /-->/.test(text);
     const chunks = isSrt ? parseSrt(text) : parseTxtToChunks(text);
-    state.result = { text: "", chunks: chunks, elapsed: null };
+    state.result = { text: "", chunks: chunks, elapsed: null, file: af, sep: isSrt ? " " : "\n" };
     syncEditedText();
     dom.results.classList.add("show");
     renderResult(state.result, audioSeconds, true);
@@ -1341,13 +1402,19 @@ async function loadForEditing() {
 /* =========================================================================
    Wiring
    ========================================================================= */
+/* file names are shown as text: one can hold markup */
+function showFileMeta(node, file, type) {
+  const b = document.createElement("b");
+  b.textContent = file.name;
+  node.replaceChildren(b, " \u00b7 " + fmtBytes(file.size) + (type ? " \u00b7 " + type : ""));
+}
 function acceptFile(file) {
   if (!file) return;
   state.file = file;
   state.bundles = state.spans = null;   /* a compare chosen from now on waits for this file's run */
   dom.drop.classList.add("has-file");
   dom.filemeta.hidden = false;
-  dom.filemeta.innerHTML = "<b>" + file.name + "</b> \u00b7 " + fmtBytes(file.size) + (file.type ? " \u00b7 " + file.type : "");
+  showFileMeta(dom.filemeta, file, file.type);
   dom.run.disabled = state.busy;
   setStatus("Ready.");
   console.log("[file] %s (%s, %d bytes)", file.name, file.type, file.size);
@@ -1378,7 +1445,7 @@ function acceptEditFile(slot, file) {
   state[slot] = file;
   zone.classList.add("has-file");
   meta.hidden = false;
-  meta.innerHTML = "<b>" + file.name + "</b> \u00b7 " + fmtBytes(file.size);
+  showFileMeta(meta, file);
   console.log("[edit-file] %s = %s (%d bytes)", slot, file.name, file.size);
   updateEditLoadState();
 }

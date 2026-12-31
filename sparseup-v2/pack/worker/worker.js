@@ -25,6 +25,7 @@ const ALLOWED = [
   "models/whisper-pack/small-r63/", "models/whisper-pack/small.en-r63/",
   "models/whisper-pack/turbo-en-r15/", "models/whisper-pack/turbo-t4r31/",   // anything-to-text, whisper-pack page
   "models/cohere-transcribe-pack/nano-g128/",               // anything-to-text, cohere-transcribe-pack page
+  "models/tinyasr-web/c2e03f2/",                            // anything-to-text (TinyASR packs, one folder per upstream commit)
   "kokoro-web/kokoro-v1.0-web-20261113.onnx",              // Kokoro Voice, kokoro-web page
   "models/pandoc/pandoc-3.10-b47c9de52b5b.wasm",            // anything-to-text
   "models/skimmer-vs-provence/web/mix-squad-hotpot-v1/",    // page-skimmer extension (browser-extensions)

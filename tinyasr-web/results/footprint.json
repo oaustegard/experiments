@@ -1,0 +1,22 @@
+{
+ "what": "bytes a first run downloads, in MB, and WebAssembly memory after a set of clips",
+ "tinyasr_first_run_mb": {
+  "smallest_pack": 37.5,
+  "largest_pack": 47.1
+ },
+ "whisper_base_onnx_mb": 187.2,
+ "whisper_base_onnx_files": [
+  "onnx/encoder_model.onnx",
+  "onnx/decoder_model_merged_fp16.onnx"
+ ],
+ "memory_mb": {
+  "lowest": 101,
+  "highest": 150
+ },
+ "beam_timing": {
+  "what": "40 FLEURS English clips (380 s) in Node, the two runs side by side on an otherwise idle 4-CPU machine",
+  "beam1_ms": 30360,
+  "beam4_ms": 39671,
+  "slower_pct": 31
+ }
+}

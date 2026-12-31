@@ -444,7 +444,15 @@
       "title": "Whisper, packed",
       "experiment": "whisper-pack",
       "added": "2026-11-21",
-      "path": "whisper-pack/web",
+      "path": [
+        "whisper-pack/web",
+        "tinyasr-web/web/worker.js",
+        "tinyasr-web/web/engine.js",
+        "tinyasr-web/web/packs.js",
+        "tinyasr-web/web/vendor/tinyasr.wasm",
+        "tinyasr-web/web/vendor/tinyasr-relaxed.wasm",
+        "tinyasr-web/web/vendor/LICENSE-tinyasr"
+      ],
       "blurb": "Speech to text in the tab on your GPU: OpenAI's Whisper from quantized weight packs on hand-written WebGPU kernels, with an English-optimized build and an all-languages build of each size (28 MB for tiny to 412 MB for large-v3-turbo)",
       "tags": [
         "speech to text",

@@ -265,6 +265,18 @@ page. OCRia's WASM path keeps a heap that cannot shrink, and that is not fixed.
 With `log=1` the page now writes a log record after every page, with the live
 GPU totals, and sends it at once.
 
+## Iteration 7: TinyASR for browsers without WebGPU (2026-12-31)
+
+Transcription without WebGPU used Whisper base from ONNX files. It now uses Telegram's TinyASR
+([`tinyasr-web/`](../tinyasr-web/RESULTS.md) has the error rates and timings). TinyASR is also in the model menu
+everywhere, as `?asr=tinyasr`.
+
+- The model for a language downloads once the language is known. With Auto-detect that is after the first stretch of
+  speech, so the page shows a second download in the middle of the run.
+- A packed model that fails to load used to fall back to its ONNX version, which needs the same GPU. When a missing
+  GPU is the cause the page now goes to TinyASR, and it also does when the ONNX version fails.
+- The Language menu gained Ukrainian, Polish, Norwegian, Swedish, Danish and Turkish.
+
 ## Reusable
 
 - Long in-browser jobs over canvases: empty each canvas (`width = 0`) when done with it, call pdf.js `page.cleanup()` per page, keep previews as Blobs and decode only those near the viewport. Then no batching is needed.

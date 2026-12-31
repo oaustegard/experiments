@@ -18,7 +18,7 @@ const PDF_DOC_OPTS = {
 };
 
 
-const BUILD = "2026-12-18-switch"; /* keep equal to anything-to-text_build.json */
+const BUILD = "2026-12-31-tinyasr"; /* keep equal to anything-to-text_build.json */
 const relay = (window.Relay || { start() { return this; }, log() {}, warn() {}, error() {} }).start({ page: "anything-to-text", build: BUILD });
 window.a2tRelay = relay; /* the transcriber module below logs through the same relay */
 /* With logging on (?log=1), count the GPU buffers every engine creates and destroys, so the log shows live
@@ -69,6 +69,8 @@ const INDRA_LOAD_SECONDS = 4;
 const TINY_SECONDS_PER_PAGE = 2;   /* Indra Tiny on WebGPU; without WebGPU it runs on the CPU, about a minute a page */
 const TINY_CPU_SECONDS_PER_PAGE = 60;
 const TINY_LOAD_SECONDS = 1;
+const PLEIAS_SECONDS_PER_PAGE = 3; /* Pleias-OCR on WebGPU: a guess until it is timed on a real GPU */
+const PLEIAS_LOAD_SECONDS = 5;
 const OCRIA_SECONDS_PER_PAGE = 4;  /* OCRia-nano in single-threaded WebAssembly: 1-8 s per scanned page; about 1 s on WebGPU */
 const OCRIA_LOAD_SECONDS = 10;
 const NEMOTRON_SECONDS_PER_PAGE = 40; /* Nemotron Parse on WebGPU: encoder plus about 1-3k decoder tokens per dense page */
@@ -178,7 +180,7 @@ let indraLoading = null;
 /* The page reads with two models when Compare is on: the primary ("tier") and the compare
    model ("ocr-vs"). Engine functions take the model name rather than reading a select. */
 const tierSel = document.getElementById("tier"), vsSel = document.getElementById("ocr-vs");
-const OCR_LABEL = { indra: "Indra", indratiny: "Indra Tiny", ocria: "OCRia-nano-1", tiny: "PP-OCRv6 tiny", small: "PP-OCRv6 small", tesseract: "Tesseract", nemotron: "Nemotron 3.5 Parse" };
+const OCR_LABEL = { indra: "Indra", indratiny: "Indra Tiny", pleias: "Pleias-OCR", ocria: "OCRia-nano-1", tiny: "PP-OCRv6 tiny", small: "PP-OCRv6 small", tesseract: "Tesseract", nemotron: "Nemotron 3.5 Parse" };
 function primaryModel() { return tierSel.value; }
 function compareModel() { const v = vsSel.value; return v && v !== tierSel.value ? v : null; }
 /* Tesseract on WebGPU: the tesseract-gpu experiment's reader, loaded from the experiments site on first use. */
@@ -265,17 +267,61 @@ async function ensureIndraTiny() {
   tinyReader = await tinyLoading;
   return tinyReader;
 }
-/* RGBA canvas -> 8-bit gray with OpenCV's RGB->GRAY weights in 14-bit fixed point, the
-   conversion Indra was scored with. */
-function canvasToGray(canvas) {
+/* ---------- Pleias-OCR engine ----------
+   PleIAs' Pleias-OCR 2.0.0 (MIT): 14 small networks for direction, lines, script, text, formulas,
+   handwriting and layout, read by oaustegard/experiments pleias-ocr, a JS port of its Python pipeline
+   that runs them on webgpu-kit with 8-bit weights from R2. worker.js there downloads the files and sets the
+   memory budget (lower on phones); here it runs on the main thread, like the other engines. The page object
+   is Indra's, so recognizeIndra reads it. */
+const PLEIAS_RUNTIME = "https://experiments.austegard.com/pleias-ocr/web/worker.js";
+const PLEIAS_MODELS = "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/pleias-ocr/v2-int8/";
+let pleias = null, pleiasLoading = null;
+async function ensurePleias() {
+  if (pleias) return pleias;
+  if (!pleiasLoading) {
+    pleiasLoading = (async () => {
+      setStatus("Loading Pleias-OCR (about 10 MB on first run)...");
+      const t0 = performance.now(), mod = await import(window.PLEIAS_URL || PLEIAS_RUNTIME);
+      if (!(await mod.hasWebGPU())) throw new Error("this browser has no WebGPU");
+      const waiting = new Map();
+      let calls = 0;
+      const handle = mod.createRuntime(m => {
+        if (m.type === "log") { console.log("[pleias]", m.message, m.attrs || ""); return; }
+        if (m.type === "fetch") { if (pleias && !m.done) setStatus("Pleias-OCR needs another model for this page: " + (m.loaded / 1e6).toFixed(1) + " MB..."); return; }
+        const w = waiting.get(m.id);
+        waiting.delete(m.id);
+        if (m.error) w.reject(new Error(m.error.message)); else w.resolve(m.result);
+      });
+      const call = (op, args) => new Promise((resolve, reject) => { const id = ++calls; waiting.set(id, { resolve, reject }); handle({ id, op, ...args }); });
+      await call("load", { base: window.PLEIAS_MODELS_URL || PLEIAS_MODELS });
+      relay.log("pleias ready", { ms: Math.round(performance.now() - t0) });
+      return {
+        backend: "gpu",
+        async read(gray) {
+          const page = await call("read", { gray, options: { furniture: true } });   /* this tool extracts all text */
+          const t = page.timings || {};
+          if (t.reduced) relay.warn("pleias read at reduced size", { w: gray.w, h: gray.h });
+          return { ...page, timings: { ...t, total_ms: t.total, rec_ms: t.rec, math_ms: t.math } };
+        },
+      };
+    })();
+    pleiasLoading.catch(() => { pleiasLoading = null; });
+  }
+  pleias = await pleiasLoading;
+  return pleias;
+}
+/* RGBA canvas -> 8-bit gray with OpenCV's RGB->GRAY weights in fixed point: 14-bit, the conversion
+   Indra was scored with, or the 15-bit one PleIAs' code uses. */
+const GRAY14 = [4899, 9617, 1868, 14], GRAY15 = [9798, 19235, 3735, 15];
+function canvasToGray(canvas, [R, G, B, bits] = GRAY14) {
   const w = canvas.width, h = canvas.height;
   const rgba = canvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h).data;
   const g = new Uint8Array(w * h);
-  for (let i = 0; i < w * h; i++) g[i] = (rgba[4 * i] * 4899 + rgba[4 * i + 1] * 9617 + rgba[4 * i + 2] * 1868 + 8192) >> 14;
+  for (let i = 0; i < w * h; i++) g[i] = (rgba[4 * i] * R + rgba[4 * i + 1] * G + rgba[4 * i + 2] * B + (1 << (bits - 1))) >> bits;
   return { w, h, data: g };
 }
 async function recognizeIndra(pg, canvas, reader = indra, engine = "indra") {
-  const page = await reader.read(canvasToGray(canvas));
+  const page = await reader.read(canvasToGray(canvas, engine === "pleias" ? GRAY15 : GRAY14));
   /* boxes are [x0, y0, x1, y1] in the upright page Indra read; a page it turned by 90 or
      270 degrees has its width and height swapped */
   const [sw, sh] = page.vertical ? [page.size[1], page.size[0]] : page.size;
@@ -291,6 +337,7 @@ async function recognizeIndra(pg, canvas, reader = indra, engine = "indra") {
   pg.words = wordBoxes(items, sw, sh);
   /* boxes of a page Indra turned are in the turned frame, not the preview's */
   pg.turned = !!(page.rotation || page.vertical);
+  pg.rotation = page.rotation || 0;
   pg.markdown = page.markdown;
   pg.text = page.markdown || pg.lines.join("\n");
   pg.engine = engine;
@@ -679,6 +726,9 @@ async function accept(fileList) {
     } catch (e) {
       console.error("[intake] failed for", f.name, e);
       setStatus("Could not read " + (f.name || "a file") + ": " + (e && e.message || e));
+      /* a card for it too: the status line moves on as soon as another file is read */
+      addImage(f);
+      pages[pages.length - 1].render = async () => { throw e; };
     }
   }
   renderPages();
@@ -693,6 +743,7 @@ function estimate() {
   if (!pages.length) { etaEl.textContent = ""; return; }
   const cost = m => m === "indra" ? remaining * INDRA_SECONDS_PER_PAGE + (indra ? 0 : INDRA_LOAD_SECONDS)
     : m === "indratiny" ? remaining * ((tinyReader ? tinyReader.backend === "gpu" : !!navigator.gpu) ? TINY_SECONDS_PER_PAGE : TINY_CPU_SECONDS_PER_PAGE) + (tinyReader ? 0 : TINY_LOAD_SECONDS)
+    : m === "pleias" ? remaining * PLEIAS_SECONDS_PER_PAGE + (pleias ? 0 : PLEIAS_LOAD_SECONDS)
     : m === "ocria" ? remaining * ((ocria ? ocria.kind === "gpu" : ocriaWantsGpu()) ? 1 : OCRIA_SECONDS_PER_PAGE) + (ocria ? 0 : OCRIA_LOAD_SECONDS)
     : m === "nemotron" ? remaining * NEMOTRON_SECONDS_PER_PAGE + (nemo ? 0 : NEMOTRON_LOAD_SECONDS)
     : m === "tesseract" ? remaining * PACKED_SECONDS_PER_PAGE + (tess ? 0 : PACKED_LOAD_SECONDS)
@@ -1184,10 +1235,51 @@ function indraFallback(role) {
   return sub;
 }
 
+/* ---------- very tall and very wide pages ----------
+   Every OCR model shrinks a page until its longest side fits, so a screenshot of a whole article or a long
+   receipt reaches it as a thin strip. Such a page is cut into slices first (oaustegard/experiments page-slices):
+   each cut follows the emptiest path from edge to edge, so it runs between lines, also on a tilted page. The
+   slices are read one by one and joined in order. SLICE_OVER: how many times longer than wide a page must be;
+   Nemotron takes the whole page as one 1664 x 2048 image, so it loses print sooner. PP-OCRv6 is not here:
+   recognizeTiled cuts every large page for it. */
+const SLICES = "https://experiments.austegard.com/page-slices/web/slices.js";
+const SLICE_OVER = { indra: 4, indratiny: 4, pleias: 4, ocria: 4, tesseract: 4, nemotron: 2.5 };
+async function readOcr(model, out, canvas, role) {
+  const over = SLICE_OVER[model], W = canvas.width, H = canvas.height;
+  if (!over || Math.max(W, H) <= over * Math.min(W, H)) return readWhole(model, out, canvas, role);
+  let mod, slices = null;
+  try {
+    mod = await import(window.SLICES_URL || SLICES);
+    slices = mod.planSlices(canvasToGray(canvas), { over });
+  } catch (e) { relay.warn("slicing failed, reading the page whole", { e: (e && e.message) || String(e) }); }
+  if (!slices) return readWhole(model, out, canvas, role);
+  relay.log("slices", { image: out.image, w: W, h: H, model, slices: slices.map(s => [s.w, s.h, s.crossed]) });
+  const parts = [];
+  for (let i = 0; i < slices.length; i++) {
+    const part = { image: out.image + " (part " + (i + 1) + " of " + slices.length + ")" };
+    const cv = mod.cutCanvas(canvas, slices[i]);
+    /* a model that could not start hands the first part to its substitute; the rest go there too */
+    try { await readWhole(i ? parts[0].model : model, part, cv, role); } finally { freeCanvas(cv); }
+    parts.push(part);
+  }
+  const order = mod.sliceOrder(parts.map(p => ({ rotation: p.rotation, lines: p.lines }))), read = order.map(i => parts[i]);
+  /* boxes from a part's own 0..1 to the page's; a part the model turned has them in another frame */
+  const place = (list, i) => (list || []).map(b => ({ ...b, x: (b.x * parts[i].pageW + slices[i].x) / W, y: (b.y * parts[i].pageH + slices[i].y) / H,
+                                                       w: b.w * parts[i].pageW / W, h: b.h * parts[i].pageH / H }));
+  const count = parts.reduce((n, p) => n + p.lines.length, 0);
+  Object.assign(out, {
+    source: "ocr", model: parts[0].model, engine: parts[0].engine, pageW: W, pageH: H, turned: parts.some(p => p.turned),
+    lines: read.flatMap(p => p.lines), words: order.flatMap(i => place(parts[i].words, i)), segments: order.flatMap(i => place(parts[i].segments, i)),
+    markdown: parts.some(p => p.markdown) ? mod.joinMarkdown(read.map(p => p.markdown || p.text), order.turned % 180 ? null : slices) : null,
+    meanConf: count ? parts.reduce((n, p) => n + (p.meanConf || 0) * p.lines.length, 0) / count : 0,
+  });
+  out.text = out.markdown || out.lines.join("\n");
+}
+
 /* Read one rendered page with one model. The result (source, lines, text, markdown,
    segments, meanConf, engine, model, pageW/H) is written onto `out`: the page itself for
    the primary model, page.alt for the compare model. */
-async function readOcr(model, out, canvas, role) {
+async function readWhole(model, out, canvas, role) {
   const t0 = performance.now();
   out.markdown = null; out.engine = null; out.model = model; out.turned = false;
   if (model === "indratiny") {
@@ -1200,14 +1292,20 @@ async function readOcr(model, out, canvas, role) {
     if (await ensureIndra()) { await recognizeIndra(out, canvas); return; }
     model = out.model = indraFallback(role);
   }
-  if (model === "nemotron") {
-    try { await ensureNemotron(); }
+  if (model === "nemotron" || model === "pleias") {
+    try { await (model === "pleias" ? ensurePleias() : ensureNemotron()); }
     catch (e) {
+      relay.error(model + " load failed", { e: (e && e.message) || String(e) });
       const sub = role === "compare" ? (tierSel.value === "small" ? "tiny" : "small") : "small";
       (role === "compare" ? vsSel : tierSel).value = sub; syncVsOptions(); A2T.sync();
-      setStatus("Nemotron Parse could not start (" + ((e && e.message) || e) + "); using PP-OCRv6 " + sub + " instead.");
+      setStatus(OCR_LABEL[model] + " could not start (" + ((e && e.message) || e) + "); using PP-OCRv6 " + sub + " instead.");
       model = out.model = sub;
     }
+  }
+  if (model === "pleias") {
+    setStatus("OCR " + out.image + " (Pleias-OCR on WebGPU)...");
+    await recognizeIndra(out, canvas, pleias, "pleias");
+    return;
   }
   if (model === "nemotron") {
     setStatus("OCR " + out.image + " (Nemotron Parse on WebGPU, under a minute per dense page)...");
@@ -1375,6 +1473,7 @@ async function runAll() {
 async function reprocessPage(id, mode) {
   const pg = pages[id];
   if (!pg) return;
+  if (running) { setStatus("Read this page again once the current read has finished."); return; }
   if (mode === "text") { pg.forceOcr = false; pg.forceText = true; }
   else { pg.forceOcr = true; pg.forceText = false; }
   pg.status = "pending";
@@ -1392,7 +1491,7 @@ async function reprocessPage(id, mode) {
   updatePage(pg);
   setBusy(false);
   setStatus("Done.");
-  refreshControls();
+  afterRun();   /* a file added or a setting changed meanwhile is read now */
 }
 
 /* Manual rotation. The preview turns at once; the page is read again once the clicks stop
@@ -1469,7 +1568,7 @@ function escapeHtml(s) {
 function pageInner(pg) {
   const done = pg.status === "done";
   const srcBadge = done
-    ? '<span class="src ' + (pg.source || "") + '">' + (pg.source === "text" ? "text layer" : (pg.engine === "indra" ? "OCR (Indra)" : pg.engine === "indratiny" ? "OCR (Indra Tiny)" : pg.engine === "ocria" ? "OCR (OCRia-nano-1)" : pg.engine === "nemotron" ? "OCR (Nemotron Parse)" : pg.engine === "tesseract" ? "OCR (Tesseract)" : "OCR")) + '</span>'
+    ? '<span class="src ' + (pg.source || "") + '">' + (pg.source === "text" ? "text layer" : (pg.engine === "indra" ? "OCR (Indra)" : pg.engine === "indratiny" ? "OCR (Indra Tiny)" : pg.engine === "pleias" ? "OCR (Pleias-OCR)" : pg.engine === "ocria" ? "OCR (OCRia-nano-1)" : pg.engine === "nemotron" ? "OCR (Nemotron Parse)" : pg.engine === "tesseract" ? "OCR (Tesseract)" : "OCR")) + '</span>'
     : "";
   const meta = done
     ? '<span class="meta">' + (pg.source === "text"
@@ -1653,10 +1752,10 @@ function refreshControls() {
   const has = pages.length > 0;
   const more = nextIndex < pages.length;
   const someDone = pages.some(p => p.status === "done");
-  estimateBtn.disabled = !has;
+  estimateBtn.disabled = running || !has;
   runBtn.disabled = running || !more;
   stopBtn.disabled = !running;
-  clearBtn.disabled = !has;
+  clearBtn.disabled = running || !has;   /* files added during a run come through here too: Clear would pull the pages from under it */
   resetBtn.disabled = running || !pages.some(p => p.status !== "pending");
   copyBtn.disabled = !someDone;
   txtBtn.disabled = !someDone;
@@ -1731,7 +1830,7 @@ function settingsChanged() {
 
 function clearAll() {
   for (const p of pages) dropPreview(p);
-  for (const d of pdfDocs) d.destroy().catch(() => {});
+  for (const d of pdfDocs) d.loadingTask.destroy().catch(() => {});   /* pdf.js 6 dropped destroy() on the document itself */
   pages = []; nextIndex = 0; pdfDocs.length = 0;
   if (previewWindow) previewWindow.disconnect();
   pagesEl.innerHTML = ""; etaEl.textContent = "";

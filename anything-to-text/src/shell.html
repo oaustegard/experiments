@@ -8,6 +8,7 @@
 <meta name="ai-disclosure" content="ai-assisted">
 <meta name="theme-color" content="#5d6d3b">
 <meta name="description" content="Turn anything into text in your browser - OCR for images and PDFs, speech-to-text for audio and video, Markdown from Word, PowerPoint, Excel and other documents. Nothing is uploaded; everything runs on your device.">
+<meta name="tags" content="ocr, speech to text, markdown conversion, pdf, word documents, transcription, on-device model">
 <meta property="og:image" content="https://austegard.com/images/og/web-utilities-anything-to-text.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <title>Anything to Text - in-browser OCR, transcription &amp; document conversion</title>
@@ -67,7 +68,8 @@ section.engine { margin-bottom: 8px; }
 
 /* controls */
 .controls { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
-.controls > div { flex: 0 1 auto; }
+.controls > div { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.controls select { max-width: 100%; }
 label.field { display: block; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--a2t-faint); margin-bottom: 6px; font-family: var(--mono); }
 input[type=number], select { font-family: var(--ui); font-size: 13px; color: var(--fg); background: var(--a2t-surface); border: 1px solid var(--a2t-line); border-radius: var(--radius); padding: 9px 10px; }
 input[type=number] { width: 96px; }
@@ -86,7 +88,7 @@ button.ghost:hover:not(:disabled) { color: var(--a2t-accent); border-color: var(
 button.ghost:disabled { color: var(--a2t-faint); border-color: var(--a2t-line); opacity: 0.6; cursor: not-allowed; }
 @media (prefers-color-scheme: dark) { button.primary { color: #15170f; } }
 
-#status, #tr-status { color: var(--a2t-dim); font-size: 12px; min-height: 18px; white-space: pre-wrap; flex: 1 1 200px; }
+#status, #tr-status { color: var(--a2t-dim); font-size: 12px; min-height: 18px; white-space: pre-wrap; overflow-wrap: anywhere; flex: 1 1 200px; }
 #status .err, #tr-status .err { color: var(--a2t-danger); }
 #eta { color: var(--a2t-faint); font-size: 12px; margin: 10px 0 0; min-height: 16px; }
 
@@ -244,7 +246,7 @@ mark.d { background: color-mix(in srgb, var(--a2t-cmp-a) 24%, transparent); colo
 @media (max-width: 680px) { .cmp { grid-template-columns: 1fr; } #cmp-rows { grid-template-columns: 1fr; } .cmp-row { row-gap: 4px; } .cmp-row.head span:first-child { display: none; } }
 
 @media (max-width: 680px) { .pipeline { grid-template-columns: repeat(2, 1fr); } .controls { flex-direction: column; gap: 12px; } }
-@media (max-width: 680px) { .controls > div { max-width: 100%; } .field-row select { min-width: 0; flex: 0 1 auto; max-width: calc(100% - 30px); } }
+@media (max-width: 680px) { .field-row select { min-width: 0; flex: 0 1 auto; max-width: calc(100% - 30px); } }
 </style>
 </head>
 <body>
@@ -280,6 +282,7 @@ mark.d { background: color-mix(in srgb, var(--a2t-cmp-a) 24%, transparent); colo
           <select id="tier">
             <option value="indra" selected title="Indra OCR (Datalab): 12M parameters, reads layout and reading order, outputs Markdown. Needs WebGPU.">Indra (layout + tables + Markdown, ~2.3 MB, needs WebGPU)</option>
             <option value="indratiny" title="Indra Tiny (Datalab, Apache-2.0): Indra's smallest model set, six models in 952 KB. Reads Latin, Cyrillic, Greek, Devanagari and Bengali script, with layout, reading order and tables, as Markdown. No math as LaTeX. Runs on WebGPU; without it, on the CPU, at tens of seconds a page.">Indra Tiny (layout + tables + Markdown, ~1 MB, Latin and a few more scripts, Apache-2.0)</option>
+            <option value="pleias" title="Pleias-OCR 2 (PleIAs, MIT): a set of small models that find the lines, read them and order the page, as Markdown with tables, and formulas as LaTeX. On our sample of a public benchmark it looked better than Indra on formulas and handwriting, and worse on tables and pages in many languages. Reads most scripts. Handwriting and scripts beyond Latin, Cyrillic and Greek download more the first time a page needs them. Needs WebGPU.">Pleias-OCR (formulas + handwriting, layout + tables + Markdown, ~10 MB, needs WebGPU)</option>
             <option value="ocria" title="OCRia-nano-1 (LlamaIndex): 8M parameters. With WebGPU it runs from packed int8 weights on WGSL kernels (about 4 MB, about 1 s per page) and returns text lines. Without WebGPU (or with ?ocria=wasm) it runs on the CPU in LiteParse's WebAssembly build, which also reads tables (with spanning cells), headings and lists as Markdown: about 14 MB on first run and a few seconds per page. Weights under LlamaIndex's OCRia-nano-1 Model License (modified OpenRAIL-M).">OCRia-nano-1 (~4 MB on WebGPU; tables + Markdown on CPU, ~14 MB)</option>
             <option value="tiny" title="PP-OCRv6 tiny, about 3M parameters. With WebGPU it runs from packed int8 weights (about 1.6 MB download); without, through onnxruntime-web from Hugging Face (6.2 MB).">PP-OCRv6 tiny (~3M, fastest, ~1.6 MB on WebGPU)</option>
             <option value="small" title="PP-OCRv6 small, about 7M parameters. With WebGPU it runs from packed int8 weights (about 6.3 MB download); without, through onnxruntime-web from Hugging Face (31 MB).">PP-OCRv6 small (~7M, balanced, ~6.3 MB on WebGPU)</option>
@@ -294,6 +297,7 @@ mark.d { background: color-mix(in srgb, var(--a2t-cmp-a) 24%, transparent); colo
             <option value="" selected>Off</option>
             <option value="indra">Indra</option>
             <option value="indratiny">Indra Tiny</option>
+            <option value="pleias">Pleias-OCR</option>
             <option value="ocria">OCRia-nano-1</option>
             <option value="tiny">PP-OCRv6 tiny</option>
             <option value="small">PP-OCRv6 small</option>
@@ -420,6 +424,12 @@ mark.d { background: color-mix(in srgb, var(--a2t-cmp-a) 24%, transparent); colo
             <option value="zh">Chinese</option>
             <option value="ko">Korean</option>
             <option value="ru">Russian</option>
+            <option value="uk">Ukrainian</option>
+            <option value="pl">Polish</option>
+            <option value="no">Norwegian</option>
+            <option value="sv">Swedish</option>
+            <option value="da">Danish</option>
+            <option value="tr">Turkish</option>
             <option value="ar">Arabic</option>
             <option value="hi">Hindi</option>
           </select>
@@ -547,7 +557,7 @@ mark.d { background: color-mix(in srgb, var(--a2t-cmp-a) 24%, transparent); colo
   </section>
 
   <footer>
-    <p class="provenance">In-browser OCR (<a href="https://austegard.com/experiments/indra-browser/web/">Indra OCR</a> by Datalab (OpenRAIL-M licensed) and Datalab's separate, Apache-2.0 <a href="https://austegard.com/experiments/indra-tiny/web/">Indra Tiny</a>, both on WebGPU kernels written for them, <a href="https://austegard.com/experiments/ocria-pack/web/">OCRia-nano-1</a> by LlamaIndex (weights: OCRia-nano-1 Model License, a modified OpenRAIL-M that allows commercial use only under $2M revenue and funding and bars competing parsing services, see the <a href="https://github.com/oaustegard/experiments/blob/main/ocria-pack/NOTICE.md">notice</a>) run by <a href="https://github.com/run-llama/liteparse">LiteParse</a>'s WebAssembly build (Apache-2.0), PaddleOCR PP-OCRv6 (from <a href="https://austegard.com/experiments/ppocr-pack/web/">packed int8 weights on WebGPU</a>, or through onnxruntime-web without it), or <a href="https://austegard.com/experiments/tesseract-gpu/web/">Tesseract on WebGPU</a> with a fine-tuned English model (Apache-2.0), with pdf.js) speech-to-text (Whisper, from <a href="https://austegard.com/experiments/whisper-pack/web/">quantized packs on WebGPU</a> or via Transformers.js; <a href="https://austegard.com/experiments/cohere-transcribe-pack/web/">Cohere Transcribe 2 Nano</a> by Cohere and Cohere Labs (Apache-2.0) on WebGPU), and document conversion (<a href="https://pandoc.org/">pandoc</a> 3.10, GPL-2.0-or-later, from the official <a href="https://github.com/pandoc/pandoc-wasm">WebAssembly build</a>). All processing is client-side; nothing is uploaded. AI-assisted build.</p>
+    <p class="provenance">In-browser OCR (<a href="https://austegard.com/experiments/indra-browser/web/">Indra OCR</a> by Datalab (OpenRAIL-M licensed) and Datalab's separate, Apache-2.0 <a href="https://austegard.com/experiments/indra-tiny/web/">Indra Tiny</a>, both on WebGPU kernels written for them, <a href="https://experiments.austegard.com/pleias-ocr/web/">Pleias-OCR</a> by PleIAs (MIT, an unofficial port), <a href="https://austegard.com/experiments/ocria-pack/web/">OCRia-nano-1</a> by LlamaIndex (weights: OCRia-nano-1 Model License, a modified OpenRAIL-M that allows commercial use only under $2M revenue and funding and bars competing parsing services, see the <a href="https://github.com/oaustegard/experiments/blob/main/ocria-pack/NOTICE.md">notice</a>) run by <a href="https://github.com/run-llama/liteparse">LiteParse</a>'s WebAssembly build (Apache-2.0), PaddleOCR PP-OCRv6 (from <a href="https://austegard.com/experiments/ppocr-pack/web/">packed int8 weights on WebGPU</a>, or through onnxruntime-web without it), or <a href="https://austegard.com/experiments/tesseract-gpu/web/">Tesseract on WebGPU</a> with a fine-tuned English model (Apache-2.0), with pdf.js) speech-to-text (Whisper, from <a href="https://austegard.com/experiments/whisper-pack/web/">quantized packs on WebGPU</a> or via Transformers.js; <a href="https://austegard.com/experiments/cohere-transcribe-pack/web/">Cohere Transcribe 2 Nano</a> by Cohere and Cohere Labs (Apache-2.0) on WebGPU; <a href="https://github.com/dkaraush/tinyasr">TinyASR</a> by Telegram (Apache-2.0) in its own WebAssembly build, with <a href="https://github.com/snakers4/silero-vad">Silero VAD</a> (MIT)), and document conversion (<a href="https://pandoc.org/">pandoc</a> 3.10, GPL-2.0-or-later, from the official <a href="https://github.com/pandoc/pandoc-wasm">WebAssembly build</a>). All processing is client-side; nothing is uploaded. AI-assisted build.</p>
   </footer>
 </div>
 
