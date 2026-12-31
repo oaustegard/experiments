@@ -222,7 +222,7 @@ int main(int c,char**v){string mode=v[1];int W=atoi(v[2]),Hh=atoi(v[3]),spp=atoi
   #pragma omp parallel for schedule(dynamic) collapse(2)
   for(int ty=0;ty<Hh;ty+=TS)for(int tx=0;tx<W;tx+=TS){int y1=min(ty+TS,Hh),x1=min(tx+TS,W);bool dirty=false;
    for(int y=ty;y<y1&&!dirty;y++)for(int x=tx;x<x1&&!dirty;x++){V s(0);for(int k=0;k<PR;k++){R q=seed(x,y,k);bool h;V L=local(eye,ray(x,y,q),q,h,&B[still?0:(k*3+x+y*5)%M]);okL(L);if(onBird){dirty=true;break;}if(h)s+=L;}V d=s-pr[y*W+x];if(!dirty&&fabsf(d.x)+fabsf(d.y)+fabsf(d.z)>1e-3f)dirty=true;}
-   for(int y=ty;y<y1;y++)for(int x=tx;x<x1;x++){int i=y*W+x;V bgc;F*b=&bgc.x;for(int j=0;j<3;j++)b[j]=max(0.f,hi[i*3+j]+mix(pl[pi][i*3+j],pl[pi+1][i*3+j],pf)-pl[0][i*3+j]);V o;
+   for(int y=ty;y<y1;y++)for(int x=tx;x<x1;x++){int i=y*W+x;V bgc;F*b=&bgc.x;for(int j=0;j<3;j++){F h0=hi[i*3+j],now=mix(pl[pi][i*3+j],pl[pi+1][i*3+j],pf);b[j]=max(.5f*min(h0,now),h0+now-pl[0][i*3+j]);}V o;
     if(!dirty)o=rk[i]+bgc*(1-cv[i]);else{V sb(0),so(0);int nb=0;for(int k=0;k<spp;k++){R q=seed(x,y,k);bool h;V L=local(eye,ray(x,y,q),q,h,&B[still?0:k%M]);okL(L);if(!h)L=bgc;if(h&&onBird){sb+=L;nb++;}else so+=L;}
       F w=nb/(F)spp;o=sb*(1.f/spp);if(nb<spp){V m=so*(1.f/(spp-nb)),l=lo[i]+bgc*(1-cvl[i]),c0=rk[i]+bgc*(1-cv[i]);auto q=[&](F m,F l,F c){return c*cl((m+1e-4f)/(l+1e-4f),0,1.6f);};o+=V(q(m.x,l.x,c0.x),q(m.y,l.y,c0.y),q(m.z,l.z,c0.z))*(1-w);}}
     F*p=&out[i*3];p[0]=max(0.f,o.x);p[1]=max(0.f,o.y);p[2]=max(0.f,o.z);}}
