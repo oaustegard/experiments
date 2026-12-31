@@ -132,7 +132,7 @@ async function relight() {
     run(e, "near", "main", g.near, all); for (let k = 0; k < 7; k++) run(e, "far", "main", k % 2 ? b : a, all, 0, 192 * 2 ** k);
     run(e, "pack", "main", g.pack, all); run(e, "rockLight", "main", g.rock, [A.RN / 8, A.RN / 8]);
   });
-  light = (light + 1) % 4000; state.stale = state.redraft = true; if (size) state.fresh = size.n; await done; log("lit", { sun: state.sun, ms: Math.round(performance.now() - t0) });
+  light = (light + 1) % 4000; state.stale = state.redraft = true; if (size) state.fresh = size.n; await done; if (!sunning) log("lit", { sun: state.sun, ms: Math.round(performance.now() - t0) });
 }
 function drawRock(enc) { draw(enc, "rockDraw", size.g.rock, [view(res.rockA), view(res.rockS), view(res.rockD)], (A.RN - 1) ** 2 * 6, 0, 0, deep(size.rockZ)); state.stale = false; }
 
@@ -165,20 +165,26 @@ function draft(enc) { run(enc, "draft", "main", size.g.draft, [Math.ceil(size.w 
 function finish(enc) { const g = size.g; if (!rain || rain.fade < 1) draw(enc, "compose", g.compose, [view(size.scene)], 3); if (rain) drawRain(enc); size.bloom.forEach((t, i) => draw(enc, "down", g.down[i], [view(t)], 3)); draw(enc, "tone", g.tone, [view(TEST ? size.final : size.ctx.getCurrentTexture())], 3); }
 
 // ---- one frame. The landscape is refreshed a share of its tiles at a time, as many as the card has time for.
+// How many tiles: a share of the frame, at the cost per tile measured while the page opened. Timing single frames does not work:
+// some browsers report a frame done only at the next screen refresh, so every frame seems to take 16.7 ms. Late frames lower the share.
+let tileMs = .05, share = 1;
+function pace(gap, moving) {
+  share = Math.min(1, Math.max(.05, share * (gap > 25 ? .85 : 1.01))); const ms = rain ? 4 : moving ? 5 : state.fresh > 0 ? 10 : 6;      // a draft gets more time
+  return state.tiles = Math.min(size.n, Math.max(24, ms / tileMs * share));
+}
 let last = 0, flight = 0, doneAt = 0, busy = 0, cost = 0, seen = 0, frames = 0, watch = 0;
 function frame(now) {
   requestAnimationFrame(frame); if (!size || state.hold || busy > 1 || now - last < 11) return;
-  const dt = Math.min(.05, (now - last) / 1000); last = now; if (rain) advanceRain(dt); else advance(dt);
-  const moving = state.flying && state.flight > .38, sub = moving ? state.sub : 1, hidden = rain && rain.fade >= 1 && state.fresh <= 0, tiles = hidden ? 0 : Math.round(state.tiles);
+  const gap = now - last, dt = Math.min(.05, gap / 1000); last = now; if (rain) advanceRain(dt); else advance(dt);
+  const moving = state.flying && state.flight > .38, sub = moving ? state.sub : 1, hidden = rain && rain.fade >= 1 && state.fresh <= 0, tiles = hidden ? 0 : Math.round(pace(gap, moving));
   state.fresh -= tiles; state.frame = (state.frame + 1) % 1e6; globals(tiles, dt * state.rate * .5, sub);
   const enc = dev.createCommandEncoder(); if (state.stale) drawRock(enc); if (state.redraft) draft(enc); if (tiles) landscape(enc, tiles); if (rain) carve(enc);
   if (state.fade > 0 && !(rain && rain.fade >= 1)) bird(enc, sub); finish(enc); const t0 = performance.now(); queue.submit([enc.finish()]); state.cursor = (state.cursor + tiles) % size.n; busy++;
   queue.onSubmittedWorkDone().then(() => {
-    const t = performance.now(), ms = t - Math.max(t0, doneAt); doneAt = t; busy--; cost += (ms - cost) * .1; const goal = rain ? 6 : moving ? 12 : state.fresh > 0 ? 20 : 9;      // a picture that is still a draft gets more time per frame
-    if (tiles) state.tiles = Math.min(size.n, Math.max(24, state.tiles * Math.min(1.06, Math.max(.8, goal / Math.max(ms, 1)))));
+    const t = performance.now(), ms = t - Math.max(t0, doneAt); doneAt = t; busy--; cost += (ms - cost) * .1;
     if (moving && cost > 26 && state.sub > 2) { state.sub--; log("fewer blur steps", { sub: state.sub, cost }); }
   });
-  frames++; if (now - watch > 5000) { if (watch) log("speed", { fps: +(frames / (now - watch) * 1000).toFixed(1), gpuMs: +cost.toFixed(1), tiles: Math.round(state.tiles), of: size.n, flight: +state.flight.toFixed(1) }); watch = now; frames = 0; }
+  frames++; if (now - watch > 5000) { if (watch) log("speed", { fps: +(frames / (now - watch) * 1000).toFixed(1), gpuMs: +cost.toFixed(1), tiles: Math.round(state.tiles), of: size.n, draft: state.fresh > 0, flight: +state.flight.toFixed(1) }); watch = now; frames = 0; }
 }
 function advance(dt) {
   if (state.flying || !calm.matches) state.time += dt * (state.flying ? state.rate : 1); state.idle += dt;
@@ -200,7 +206,7 @@ async function startRain() {
   r.height = buffer(A.GX * A.GZ * 4); r.dh = buffer(A.GX * A.GZ * 4); r.now = T(); r.was = T(); r.drops = buffer(R.GROUPS * R.PER * R.STEPS * 8); r.globals = dev.createBuffer({ size: 144, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   const o = { HR: r.height, HW: r.height, dh: r.dh, now: r.now, was: r.was, G: r.globals, drops: r.drops, dropsW: r.drops }; r.g = Object.fromEntries(["erode", "settle", "trace", "relief", "drops"].map(n => [n, bind(n, o)]));
   const e = dev.createCommandEncoder(); run(e, "base", "main", bind("base", o), [A.GX / 8, A.GZ / 8]); for (const t of [r.now, r.was]) copyHeights(e, r.height, t); queue.submit([e.finish()]);
-  Object.assign(state, { flying: false, gone: false, flight: 0, fade: 1 }); label(); rain = r; state.tiles = Math.min(state.tiles, 60); caption(); document.body.classList.add("raining"); log("rain", { rate: state.rate }); if (document.activeElement !== document.body) $("skip").focus();
+  Object.assign(state, { flying: false, gone: false, flight: 0, fade: 1 }); label(); rain = r; caption(); document.body.classList.add("raining"); log("rain", { rate: state.rate }); if (document.activeElement !== document.body) $("skip").focus();
 }
 function endRain(why) {
   if (!rain) return; const r = rain, focus = document.activeElement === $("skip"); rain = null; document.body.classList.remove("raining"); if (focus) $("again").focus(); log("rain over", { why, showers: r.done, t: +r.t.toFixed(1) });
@@ -245,20 +251,20 @@ async function start() {
   try {
     const t0 = performance.now(); say("Starting the graphics card", 0); await build(); log("pipelines", { ms: Math.round(performance.now() - t0) }); await world(say); resize(); window.ravenPage = { state, still, rainStill, startRain, endRain, relight, res, get rain() { return rain; }, get size() { return size; }, get dev() { return dev; } };
     if (!TEST) {      // up to four looks at every pixel before the curtain opens, or one if that takes long
-      let k = 60; const t1 = performance.now();
+      let k = 60, best = 1e9; const t1 = performance.now();
       for (let i = 0; i < size.n * 4 && !(i >= size.n && performance.now() - t1 > 1500);) {
-        const at = i % size.n, n = Math.min(Math.round(k), size.n - at), a = performance.now(); state.cursor = at; state.frame++; globals(); await go(e => landscape(e, n)); i += n;
+        const at = i % size.n, n = Math.min(Math.round(k), size.n - at), a = performance.now(); state.cursor = at; state.frame++; globals(); await go(e => landscape(e, n)); i += n; best = Math.min(best, (performance.now() - a) / n);
         k = Math.min(size.n, Math.max(20, k * Math.min(2, 45 / (performance.now() - a)))); say("Opening the view", Math.max(i / size.n / 4, (performance.now() - t1) / 1500 * Math.min(1, i / size.n)));
       }
       if (Q.has("rain") || !calm.matches && !seenRain()) await startRain();
-      state.cursor = 0; state.fresh = 0; state.tiles = k / 4; requestAnimationFrame(t => { last = t; frame(t); });
+      tileMs = Math.max(best, 5e-4); state.cursor = 0; state.fresh = 0; requestAnimationFrame(t => { last = t; frame(t); });
       new ResizeObserver(() => { clearTimeout(resize.t); resize.t = setTimeout(() => resize() && log("resized", { w: size.w, h: size.h }), 150); }).observe(canvas);
     }
-    log("ready", { ms: Math.round(performance.now() - t0), w: size.w, h: size.h, tiles: Math.round(state.tiles) }); document.body.classList.add("ready"); $("wait").hidden = true; $("go").disabled = false; label();
+    log("ready", { ms: Math.round(performance.now() - t0), w: size.w, h: size.h, tileMs: +tileMs.toFixed(4) }); document.body.classList.add("ready"); $("wait").hidden = true; $("go").disabled = false; label();
   } catch (e) { console.error(e); fail(e.plain || "The picture could not be drawn on this device.", e.message); }
 }
 $("go").addEventListener("click", press); canvas.addEventListener("click", () => { if (!rain && !$("go").disabled && !state.flying) press(); });
 $("again").addEventListener("click", startRain); $("skip").addEventListener("click", () => endRain("skipped")); addEventListener("keydown", e => { if (e.key === "Escape") endRain("skipped"); });
 $("slow").addEventListener("change", e => { state.rate = e.target.checked ? .25 : 1; log("slow", { on: e.target.checked }); });
-let sunning = false; $("sun").addEventListener("input", async e => { state.want = +e.target.value; if (sunning || !size) return; sunning = true; try { while (state.want !== state.sun) { state.sun = state.want; await relight(); } } finally { sunning = false; } });
+let sunning = false; $("sun").addEventListener("input", async e => { state.want = +e.target.value; if (sunning || !size) return; sunning = true; try { while (state.want !== state.sun) { state.sun = state.want; await relight(); } } finally { sunning = false; log("sun", { sun: state.sun }); } });
 start();
