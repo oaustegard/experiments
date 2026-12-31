@@ -1,4 +1,4 @@
-// WGSL for the replay of the rain: the height map while it is being carved, seen from the air, and the falling drops.
+// WGSL for the replay of the ice and rain: the height map while it is being carved, seen from the air, and the falling drops.
 // The carving itself is erodePass and settlePass in shaders-land.js, run again on a second height map.
 
 export const GROUPS = 8, PER = 1536, STEPS = 48, TRAIL = 9;     // drops drawn: 8 groups that start one after another
@@ -45,7 +45,12 @@ fn sunC() -> vec3f { let l = dot(L.sun.rgb, vec3f(.3, .6, .1)); return mix(vec3f
     let e = max(8., t * .0012); let w = vec2f(e, 0.); let hx = at(now, p.xz - w); let hX = at(now, p.xz + w); let hy = at(now, p.xz - w.yx); let hY = at(now, p.xz + w.yx);
     let n = normalize(vec3f(hx - hX, 2. * e, hy - hY)); let k = vec2f(40., 0.); let hollow = (at(now, p.xz - k) + at(now, p.xz + k) + at(now, p.xz - k.yx) + at(now, p.xz + k.yx)) / 4. - h;
     let g = fbm2(p.xz / 90., 4); var al = mix(vec3f(.17, .165, .155), vec3f(.31, .295, .27), g); let change = h - at(was, p.xz);
-    al = mix(al, vec3f(.36, .155, .07), ss(1.5, 16., -change) * .85); al = mix(al, vec3f(.62, .53, .37), ss(.7, 7., change) * .9);      // dug out; dropped
+    let steep = 1. - n.y;
+    if (G.icy > .5) {      // snow and ice: bluer where it is steep, with cracks across the flow
+      let crack = ss(.60, .72, fbm2(p.xz * vec2f(.006, .022), 4)) * ss(60., 160., change) * ss(9000., 3000., t);
+      al = mix(al, mix(vec3f(.47, .52, .57), vec3f(.20, .34, .45), clamp(ss(.02, .3, steep + .25 * (g - .5)) + crack * .8, 0., 1.)) * (.8 + .4 * g), ss(0., 14., change));
+    }
+    else { al = mix(al, vec3f(.36, .155, .07), ss(1.5, 16., -change) * .85); al = mix(al, vec3f(.62, .53, .37), ss(.7, 7., change) * .9); }      // dug out; dropped
     c = al / PI * sun * max(0., dot(n, G.S)) * lit + al * L.amb.rgb * .6 * clamp(.8 - hollow / 40., .15, 1.1) * (.5 + .5 * n.y);
   }
   let edge = max(max(-5200. - p.x, p.x - 2900.) / 1900., (p.z - 13500.) / 2000.); c = mix(hz, c, exp(-t * mix(1.1e-5, 1.7e-5, G.look)));

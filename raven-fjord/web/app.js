@@ -3,6 +3,7 @@
 import * as A from "./shaders-land.js";
 import * as B from "./shaders-bird.js";
 import * as R from "./shaders-rain.js";
+import * as I from "./shaders-ice.js";
 
 const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search), log = (m, d) => window.relay.log(m, d);
 const canvas = $("view"), TEST = Q.has("offscreen");      // ?offscreen draws to a texture and copies it out, for headless checks
@@ -10,20 +11,20 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const FOV = Math.tan(24 * Math.PI / 180), EYE = [-.30, .46, -1.62], SUN_AZ = -13, END = 14;
 let dev, queue, res = {}, pipes = {}, parts, size = null, light = 0;
 const state = { flight: 0, flying: false, gone: false, rate: 1, idle: 0, time: 0, fade: 1, sun: 7.5, tiles: 200, cursor: 0, frame: 0, sub: 4, yaw: 0, tip: 0, toYaw: 0, toTip: 0 };
-const PIVOT = [0, .2, 0], REACH = { yaw: .42, up: .16, down: -.24 };      // looking around circles the raven, up to these angles
+const PIVOT = [0, .2, 0], REACH = { yaw: .38, up: .16, down: -.2 };      // looking around circles the raven, up to these angles
 
 function fail(text, detail) { $("wait").hidden = true; $("fail").hidden = false; $("fail-text").textContent = text; document.body.classList.add("failed"); log("fail", { text, detail: String(detail || "") }); }
 
 // ---- resources by name: how WGSL declares each, and what the pipeline layout says about it
 const U = GPUShaderStage, F = { sampleType: "float" }, UF = { sampleType: "unfilterable-float" };
 const ro = t => [`var<storage, read> $: ${t}`, { buffer: { type: "read-only-storage" } }], rw = t => [`var<storage, read_write> $: ${t}`, { buffer: { type: "storage" } }];
-const tex = [`var $: texture_2d<f32>`, { texture: F }], raw = [`var $: texture_2d<f32>`, { texture: UF }], out = [`var $: texture_storage_2d<rgba16float, write>`, { storageTexture: { access: "write-only", format: "rgba16float" } }];
+const tex = [`var $: texture_2d<f32>`, { texture: F }], raw = [`var $: texture_2d<f32>`, { texture: UF }], out = [`var $: texture_storage_2d<rgba16float, write>`, { storageTexture: { access: "write-only", format: "rgba16float" } }], outR = [`var $: texture_storage_2d<r32float, write>`, { storageTexture: { access: "write-only", format: "r32float" } }];
 const KINDS = {
   G: [`var<uniform> $: Globals`, { buffer: { type: "uniform" } }], K: [`var<uniform> $: Step`, { buffer: { type: "uniform", hasDynamicOffset: true } }],
   L: ro("Light"), LW: rw("Light"), HR: ro("array<f32>"), HW: rw("array<f32>"), dh: rw("array<atomic<i32>>"), BR: ro("array<f32>"), BW: rw("array<f32>"), RR: ro("array<f32>"), RW: rw("array<f32>"),
   acc: rw("array<vec4f>"), accR: ro("array<vec4f>"), VR: ro("array<vec4f>"), rockW: rw("array<vec4f>"), VW: rw("array<Vx>"), RESTR: ro("array<Vx>"), RESTW: rw("array<Vx>"), roots: ro("array<vec4f>"), foldR: ro("array<vec4f>"), FOLDW: rw("array<vec4f>"),
   poses: ro("array<Pose>"), PW: rw("array<Pose>"), skyOut: out, irrOut: out, terrOut: out, skyT: tex, irrT: tex, terrT: tex, src: tex, b2: tex, b4: tex, b6: tex, birdT: raw, rockA: raw, rockS: raw, rockD: raw, heightT: raw,
-  openW: rw("array<f32>"), openR: ro("array<f32>"), shadeW: rw("array<f32>"), shadeR: ro("array<f32>"), seeW: rw("array<vec2u>"), seeR: ro("array<vec2u>"), draftOut: out, draftT: tex, oldAxes: ro("array<vec4f>"), accW: rw("array<vec4f>"), now: raw, was: raw, drops: ro("array<vec2f>"), dropsW: rw("array<vec2f>"),
+  openW: rw("array<f32>"), openR: ro("array<f32>"), shadeW: rw("array<f32>"), shadeR: ro("array<f32>"), seeW: rw("array<vec2u>"), seeR: ro("array<vec2u>"), draftOut: out, draftT: tex, oldAxes: ro("array<vec4f>"), accW: rw("array<vec4f>"), now: raw, was: raw, iceR: ro("array<vec4f>"), iceW: rw("array<vec4f>"), flowR: ro("array<vec4f>"), flowW: rw("array<vec4f>"), fallR: ro("array<f32>"), fallW: rw("array<f32>"), wideR: ro("array<vec4f>"), wideW: rw("array<vec4f>"), nowOut: outR, wasOut: outR, drops: ro("array<vec2f>"), dropsW: rw("array<vec2f>"),
   sunMap: [`var $: texture_depth_2d`, { texture: { sampleType: "depth" } }], lin: [`var $: sampler`, { sampler: { type: "filtering" } }], pt: [`var $: sampler`, { sampler: { type: "non-filtering" } }], cmp: [`var $: sampler_comparison`, { sampler: { type: "comparison" } }],
 };
 const ALIAS = { accR: "acc", rockW: "VW" };     // same name in the shader, different access
@@ -46,7 +47,7 @@ function bind(name, over = {}) {
 }
 
 // ---- small numbers handed to a pass: one 16-byte record per dispatch
-let slot = 0; const SLOTS = 512, stepData = new ArrayBuffer(SLOTS * 256);
+let slot = 0; const SLOTS = 2048, stepData = new ArrayBuffer(SLOTS * 256);
 function step(i, a = 0) { const o = slot++ % SLOTS; new Uint32Array(stepData, o * 256, 2).set([i, 0]); new Float32Array(stepData, o * 256 + 8, 2).set([a, 0]); queue.writeBuffer(res.steps, o * 256, stepData, o * 256, 16); return o * 256; }
 function run(enc, name, entry, group, n, i = 0, a = 0) { const p = enc.beginComputePass(), q = pipes[name]; p.setPipeline(q[entry]); p.setBindGroup(0, group, q.dyn ? [step(i, a)] : []); p.dispatchWorkgroups(...n); p.end(); }
 const go = async f => { const e = dev.createCommandEncoder(); f(e); queue.submit([e.finish()]); await queue.onSubmittedWorkDone(); };
@@ -77,7 +78,8 @@ async function build() {
   const c = (...e) => ({ compute: e }), sky = [M, A.skyUse], P = parts;
   await Promise.all([
     pipe("sky", [M, A.scatter, A.skyPass], ["G", "skyOut"], c("main")), pipe("light", [M, A.scatter, A.lightPass], ["G", "LW", "skyT", "lin"], c("main")), pipe("irr", [...sky, A.irrPass], ["G", "L", "skyT", "lin", "irrOut"], c("main")),
-    pipe("base", [M, N, A.basePass], ["HW"], c("main")), pipe("erode", [M, A.erodePass], ["K", "HR", "dh"], c("main")), pipe("settle", [M, A.settlePass], ["HW", "dh"], c("main")), pipe("smooth", [M, A.smoothPass], ["HR", "BW"], c("main")), pipe("open", [M, A.openPass], ["HR", "BR", "openW"], c("main")), pipe("near", [M, A.nearPass], ["G", "HR", "shadeW"], c("main")), pipe("far", [M, A.farPass], ["G", "K", "shadeR", "shadeW"], c("main")), pipe("pack", [A.packPass], ["openR", "shadeR", "terrOut"], c("main")),
+    pipe("base", [M, N, A.basePass], ["HW"], c("main")), pipe("coarse", [I.coarsePass], ["HR", "iceW"], c("main")), pipe("flow", [I.flowPass], ["iceR", "flowW", "fallW"], c("main")), pipe("grind", [M, I.grindPass], ["K", "iceW", "flowR", "fallR"], c("main")), pipe("widen", [I.widenPass], ["iceR", "wideW"], c("main")), pipe("show", [I.showPass], ["HR", "wideR", "nowOut", "wasOut"], c("main")), pipe("bare", [I.barePass], ["HR", "wideR", "HW"], c("main")),
+    pipe("erode", [M, A.erodePass], ["K", "HR", "dh"], c("main")), pipe("settle", [M, A.settlePass], ["HW", "dh"], c("main")), pipe("smooth", [M, A.smoothPass], ["HR", "BW"], c("main")), pipe("open", [M, A.openPass], ["HR", "BR", "openW"], c("main")), pipe("near", [M, A.nearPass], ["G", "HR", "shadeW"], c("main")), pipe("far", [M, A.farPass], ["G", "K", "shadeR", "shadeW"], c("main")), pipe("pack", [A.packPass], ["openR", "shadeR", "terrOut"], c("main")),
     pipe("land", [M, N, A.scatter, A.skyUse, A.landPass, A.tilePass], ["G", "L", "heightT", "terrT", "skyT", "lin", "pt", "acc"], c("main")), pipe("draft", [M, N, A.scatter, A.skyUse, A.landPass, A.draftPass], ["G", "L", "heightT", "terrT", "skyT", "lin", "pt", "draftOut"], c("main")),
     pipe("turn", [M, A.turnPass], ["G", "accR", "accW", "oldAxes"], c("main")), pipe("trace", [M, R.heights, R.tracePass], ["K", "now", "pt", "dropsW"], c("main")), pipe("relief", [M, N, A.skyUse, A.full, R.heights, R.reliefDraw], ["G", "L", "skyT", "lin", "pt", "now", "was"], { targets: [{ format: H, blend: over }], depth: { ...depth, depthCompare: "always" } }),
     pipe("drops", [M, R.heights, R.dropDraw], ["G", "K", "L", "drops", "now", "pt"], { targets: [{ format: H, blend: over }], depth: { ...depth, depthWriteEnabled: false } }),
@@ -154,9 +156,21 @@ function drawRock(enc) { draw(enc, "rockDraw", size.g.rock, [view(res.rockA), vi
 
 const DOWNPOUR = 136, SHOWER = 16384;      // showers in the whole rain, drops in each
 function shower(e, eg, sg, i) { run(e, "erode", "main", eg, [SHOWER / 64], i); run(e, "settle", "main", sg, [128, Math.ceil(A.GX * A.GZ / 256 / 128)]); }
+// The ice age on its own small grids. first holds the mountains before the ice; it borrows the buffer that the rain needs later.
+function freeze(e, height, first, tops) {
+  const ice = buffer(I.IX * I.IZ * 16), flow = buffer(I.IX * I.IZ * 16), fall = buffer(I.IX * I.IZ * 4), wide = buffer(A.GX * I.IZ * 16), o = { iceR: ice, iceW: ice, flowR: flow, flowW: flow, fallR: fall, fallW: fall, wideR: wide, wideW: wide, HR: first, ...tops };
+  const age = { done: 0, own: [ice, flow, fall, wide], g: Object.fromEntries(["coarse", "flow", "grind", "widen", ...(tops ? ["show"] : [])].map(n => [n, bind(n, o)])) }; age.g.bare = bind("bare", { ...o, HW: height });
+  run(e, "base", "main", bind("base", { HW: first }), [A.GX / 8, A.GZ / 8]); run(e, "coarse", "main", age.g.coarse, [I.IX / 8, Math.ceil(I.IZ / 8)]); return age;
+}
+function freezeOn(e, age, n) {
+  const p = e.beginComputePass(); for (; n > 0 && age.done < I.ICE; n--) { p.setPipeline(pipes.flow.main); p.setBindGroup(0, age.g.flow); p.dispatchWorkgroups(I.IX / 8, Math.ceil(I.IZ / 8)); p.setPipeline(pipes.grind.main); p.setBindGroup(0, age.g.grind, [step(0, ++age.done / I.ICE)]); p.dispatchWorkgroups(I.IX / 8, Math.ceil(I.IZ / 8)); } p.end();
+}
+function iceMap(e, age, name) { run(e, "widen", "main", age.g.widen, [A.GX / 64, I.IZ]); run(e, name, "main", age.g[name], [A.GX / 8, A.GZ / 8]); }
 async function world(say) {
   const t0 = performance.now(), ms = () => Math.round(performance.now() - t0); say("Raising the mountains", 0); globals();
-  await go(e => { run(e, "base", "main", bind("base"), [A.GX / 8, A.GZ / 8]); run(e, "rock", "main", bind("rock"), [A.RN / 8, A.RN / 8]); });
+  let age; await go(e => { age = freeze(e, res.height, res.dh); run(e, "rock", "main", bind("rock"), [A.RN / 8, A.RN / 8]); });
+  while (age.done < I.ICE) { say("Covering them with ice", age.done / I.ICE); await go(e => freezeOn(e, age, 160)); }
+  await go(e => { iceMap(e, age, "bare"); e.clearBuffer(res.dh); }); for (const x of age.own) x.destroy(); log("ice", { ms: ms() });
   const eg = bind("erode"), sg = bind("settle");
   for (let i = 0; i < DOWNPOUR; i += 4) { await go(e => { for (let k = 0; k < 4; k++) shower(e, eg, sg, i + k); }); say("Raining on them", i / DOWNPOUR); }
   await go(e => { e.copyBufferToTexture({ buffer: res.height, bytesPerRow: A.GX * 4 }, { texture: res.heightT }, [A.GX, A.GZ]); run(e, "smooth", "main", bind("smooth"), [A.GX / 32, Math.ceil(A.GZ / 32)]); });
@@ -213,44 +227,53 @@ function press() {
   log("button", { flying: state.flying }); label();
 }
 
-// ---- The rain again, slowly. It falls on a second copy of the untouched mountains, shower by shower in the original order, so it
+// ---- The ice and the rain again, slowly, on a second copy of the first mountains. Every step runs in the original order, so it
 // ends on the mountains of the scene. Meanwhile the scene itself stays as it is, and the last seconds fade over to it.
-const NOISE = 1.5, POUR = 18, DESCENT = 6, FADE = 2.5, LIFE = 9;      // seconds
+const NOISE = 1.5, COLD = 14, POUR = 13, WET = NOISE + COLD, DESCENT = 6, FADE = 2.5, LIFE = 9;      // seconds
 let rain = null;
 async function startRain() {
-  if (rain || !size) return; const T = () => texture(A.GX, A.GZ, "r32float", TU.TEXTURE_BINDING | TU.COPY_DST), r = { t: 0, clock: 0, done: 0, fade: 1, down: 0, hard: 0, born: Array(R.GROUPS).fill(-1), launches: 0 };
+  if (rain || !size) return; const T = () => texture(A.GX, A.GZ, "r32float", TU.TEXTURE_BINDING | TU.COPY_DST | TU.STORAGE_BINDING), r = { t: 0, wet: 0, done: 0, fade: 1, down: 0, hard: 0, born: Array(R.GROUPS).fill(-1), launches: 0 };
   r.height = buffer(A.GX * A.GZ * 4); r.dh = buffer(A.GX * A.GZ * 4); r.now = T(); r.was = T(); r.drops = buffer(R.GROUPS * R.PER * R.STEPS * 8); r.globals = dev.createBuffer({ size: 144, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   const o = { HR: r.height, HW: r.height, dh: r.dh, now: r.now, was: r.was, G: r.globals, drops: r.drops, dropsW: r.drops }; r.g = Object.fromEntries(["erode", "settle", "trace", "relief", "drops"].map(n => [n, bind(n, o)]));
-  const e = dev.createCommandEncoder(); run(e, "base", "main", bind("base", o), [A.GX / 8, A.GZ / 8]); for (const t of [r.now, r.was]) copyHeights(e, r.height, t); queue.submit([e.finish()]);
+  const e = dev.createCommandEncoder(); r.age = freeze(e, r.height, r.dh, { nowOut: r.now, wasOut: r.was }); iceMap(e, r.age, "show"); queue.submit([e.finish()]);
   if (state.yaw || state.tip) { light = (light + 1) % 4000; state.stale = state.redraft = true; state.fresh = size.n; }
   Object.assign(state, { flying: false, gone: false, flight: 0, fade: 1, yaw: 0, tip: 0, toYaw: 0, toTip: 0 }); label(); rain = r; caption(); document.body.classList.add("raining"); log("rain", { speed: 2 ** +$("pour").value }); if (document.activeElement !== document.body) $("skip").focus();
 }
 function endRain(why) {
-  if (!rain) return; const r = rain, focus = document.activeElement === $("skip"); rain = null; document.body.classList.remove("raining"); if (focus) $("again").focus(); log("rain over", { why, showers: r.done, t: +r.t.toFixed(1) });
-  queue.onSubmittedWorkDone().then(() => { for (const x of [r.height, r.dh, r.now, r.was, r.drops, r.globals]) x.destroy(); });
+  if (!rain) return; const r = rain, focus = document.querySelector(".rain").contains(document.activeElement); rain = null; document.body.classList.remove("raining"); if (focus) $("again").focus(); log("rain over", { why, ice: r.age ? r.age.done : I.ICE, showers: r.done, t: +r.t.toFixed(1) });
+  queue.onSubmittedWorkDone().then(() => { for (const x of [r.height, r.dh, r.now, r.was, r.drops, r.globals, ...(r.age ? r.age.own : [])]) x.destroy(); });
 }
 const copyHeights = (e, from, to) => e.copyBufferToTexture({ buffer: from, bytesPerRow: A.GX * 4 }, { texture: to }, [A.GX, A.GZ]);
 const ease = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 function advanceRain(dt) {
-  const r = rain, end = NOISE + POUR, speed = 2 ** +$("pour").value; r.t += dt * (r.t < end ? speed : 1); r.clock += dt * Math.min(1.5, speed); if (r.done < DOWNPOUR) r.t = Math.min(r.t, end);      // a slow card gets a longer rain
-  r.hard = ease((r.clock - .5) / 2) * (1 - ease((r.t - end) / 2)); r.down = ease((r.t - end + 1) / DESCENT); r.fade = 1 - ease((r.t - end - DESCENT + 1.5) / FADE);
+  const r = rain, end = WET + POUR, speed = 2 ** +$("pour").value; r.t += dt * (r.t < end ? speed : 1); if (r.age) r.t = Math.min(r.t, WET); else r.wet += dt * Math.min(1.5, speed); if (r.done < DOWNPOUR) r.t = Math.min(r.t, end);      // a slow card gets a longer rain
+  r.hard = ease(r.wet / 1.5) * (1 - ease((r.t - end) / 2)); r.down = ease((r.t - end + 1) / DESCENT); r.fade = 1 - ease((r.t - end - DESCENT + 1.5) / FADE);
   caption(); if (r.t > end + DESCENT - 1.5 + FADE) endRain("done");
 }
+const CAPTIONS = [[0, "The mountains start as noise, a smooth random pattern, with a river valley through them."], [NOISE, "Snow piles up into glaciers, which flow down into the valley."], [NOISE + COLD * .32, "The ice grinds the rock, deepest where it is thick and fast."],
+  [NOISE + COLD * .76, "The ice melts and the sea flows in: a fjord."], [WET, "Rain cuts the gullies: rust where water digs, sand where it drops the soil."], [WET + POUR, "Then snow, forest, mist and a raven."]];
 function caption() {
-  const r = rain, phase = r.t < NOISE ? 0 : r.t < NOISE + POUR ? 1 : 2, text = ["The mountains start as noise, a smooth random pattern.", "Rain carves them: rust where water digs, sand where it drops the soil.", "Then snow, forest, mist and a raven."][phase];
-  if ($("rain-text").textContent !== text) $("rain-text").textContent = text; $("rain-count").textContent = `${(r.done * SHOWER).toLocaleString("en")} of ${(DOWNPOUR * SHOWER).toLocaleString("en")} raindrops`;
+  const r = rain, text = CAPTIONS.findLast(c => r.t >= c[0])[1], n = x => x.toLocaleString("en");
+  if ($("rain-text").textContent !== text) $("rain-text").textContent = text; $("rain-count").textContent = r.age ? `Ice age: step ${n(r.age.done)} of ${n(I.ICE)}` : `${n(r.done * SHOWER)} of ${n(DOWNPOUR * SHOWER)} raindrops`;
 }
-function carve(enc, all) {      // as many showers as are due, slowly at first
-  const r = rain, due = Math.round(DOWNPOUR * Math.min(1, Math.max(0, (r.t - NOISE) / POUR)) ** 1.4), n = Math.min(due - r.done, all ? 999 : 5);
+function thaw(enc) {      // the ice is gone: bare rock, ready for the rain
+  const r = rain, own = r.age.own; iceMap(enc, r.age, "bare"); enc.clearBuffer(r.dh); for (const t of [r.now, r.was]) copyHeights(enc, r.height, t); r.age = null; r.wet = 0; queue.onSubmittedWorkDone().then(() => setTimeout(() => { for (const x of own) x.destroy(); }, 1000));
+}
+function carve(enc, all) {      // as many steps of ice, then as many showers, as are due; showers slowly at first
+  const r = rain; if (r.age) {
+    const n = Math.min(Math.round(I.ICE * Math.min(1, Math.max(0, (r.t - NOISE) / COLD))) - r.age.done, all ? I.ICE : 40); if (n > 0) freezeOn(enc, r.age, n);
+    if (r.age.done < I.ICE) { if (all || n > 0 && (r.odd = !r.odd)) iceMap(enc, r.age, "show"); return; } thaw(enc);
+  }
+  const due = Math.round(DOWNPOUR * Math.min(1, Math.max(0, (r.t - WET) / POUR)) ** 1.4), n = Math.min(due - r.done, all ? 999 : 5);
   for (let k = 0; k < n; k++) shower(enc, r.g.erode, r.g.settle, r.done++); if (n > 0) copyHeights(enc, r.height, r.now);
-  for (let g = 0; g < R.GROUPS; g++) { const first = g * LIFE / R.GROUPS, t = r.clock; if (t >= first && (r.born[g] < 0 || t - r.born[g] > LIFE)) { r.born[g] = r.born[g] < 0 && !all ? t : first + Math.floor((t - first) / LIFE) * LIFE; run(enc, "trace", "main", r.g.trace, [R.PER / 64], r.launches++ * R.GROUPS + g); } }
+  for (let g = 0; g < R.GROUPS; g++) { const first = g * LIFE / R.GROUPS, t = r.wet; if (t >= first && (r.born[g] < 0 || t - r.born[g] > LIFE)) { r.born[g] = r.born[g] < 0 && !all ? t : first + Math.floor((t - first) / LIFE) * LIFE; run(enc, "trace", "main", r.g.trace, [R.PER / 64], r.launches++ * R.GROUPS + g); } }
 }
 function drawRain(enc) {
-  const r = rain, s = size, d = r.down, mix = (a, b, x = d) => a + (b - a) * x, drift = Math.min(1, r.t / (NOISE + POUR)), az = mix(-62, SUN_AZ) * Math.PI / 180, e = mix(34, state.sun) * Math.PI / 180;
+  const r = rain, s = size, d = r.down, mix = (a, b, x = d) => a + (b - a) * x, drift = Math.min(1, r.t / (WET + POUR)), az = mix(-62, SUN_AZ) * Math.PI / 180, e = mix(34, state.sun) * Math.PI / 180;
   const eye = [mix(320 - 200 * drift, 0), mix(1650 - 380 * drift, 560), mix(-1250 + 500 * drift, 0)], a = mix(.10 + .07 * drift, -.09 + s.turn), p = mix(-.36 + .09 * drift, -.055), f = [Math.sin(a) * Math.cos(p), Math.sin(p), Math.cos(a) * Math.cos(p)], rt = unit(cross([0, 1, 0], f)), up = cross(f, rt);
-  queue.writeBuffer(r.globals, 0, new Float32Array([Math.sin(az) * Math.cos(e), Math.sin(e), Math.cos(az) * Math.cos(e), r.t, ...eye, state.frame, ...f, s.th, ...rt, s.w / s.h, ...up, 48, s.w, s.h, s.tw, 0, 0, s.n, s.st, light, 0, 0, 1, 0, r.fade, r.hard, d, 0]));
+  queue.writeBuffer(r.globals, 0, new Float32Array([Math.sin(az) * Math.cos(e), Math.sin(e), Math.cos(az) * Math.cos(e), r.t, ...eye, state.frame, ...f, s.th, ...rt, s.w / s.h, ...up, 48, s.w, s.h, s.tw, 0, 0, s.n, s.st, light, 0, 0, 1, 0, r.fade, r.hard, d, r.age ? 1 : 0]));
   const q = enc.beginRenderPass({ colorAttachments: [view(s.scene, r.fade >= 1)], depthStencilAttachment: deep(s.reliefZ) }); q.setPipeline(pipes.relief.draw); q.setBindGroup(0, r.g.relief); q.draw(3);
-  if (r.hard > 0) { q.setPipeline(pipes.drops.draw); r.born.forEach((b, i) => { if (b >= 0) { q.setBindGroup(0, r.g.drops, [step(i, r.clock - b)]); q.draw(R.TRAIL * 6, R.PER); } }); } q.end();
+  if (r.hard > 0) { q.setPipeline(pipes.drops.draw); r.born.forEach((b, i) => { if (b >= 0) { q.setBindGroup(0, r.g.drops, [step(i, r.wet - b)]); q.draw(R.TRAIL * 6, R.PER); } }); } q.end();
 }
 
 // ---- headless: draw the asked-for moment, copy it into an ordinary canvas
@@ -262,7 +285,7 @@ async function still(t, samples, sub = 8) {
 }
 
 async function lookStill(yaw, tip, t = 0) { Object.assign(state, { yaw, tip }); light++; state.stale = state.redraft = true; await still(t, 1, 1); }
-async function rainStill(t) { if (!rain) await startRain(); if (t > NOISE + POUR) { rain.t = NOISE + POUR; const e = dev.createCommandEncoder(); carve(e, true); queue.submit([e.finish()]); } rain.t = t - 1e-3; rain.clock = t; advanceRain(1e-3); await still(0, 0, 1); }
+async function rainStill(t) { if (!rain) await startRain(); for (const s of [WET, WET + POUR]) if (t > s) { rain.t = s; const e = dev.createCommandEncoder(); carve(e, true); queue.submit([e.finish()]); } rain.t = t - 1e-3; rain.wet = Math.max(0, t - WET); advanceRain(1e-3); await still(0, 0, 1); }
 
 async function start() {
   const say = (t, x) => { $("wait-text").textContent = t; $("wait-bar").value = x; };

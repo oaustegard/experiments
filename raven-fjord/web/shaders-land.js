@@ -15,7 +15,7 @@ struct Globals {
   res: vec2f, tiles: vec2f,
   cursor: f32, tileCount: f32, tileStep: f32, reset: f32,
   flight: f32, idle: f32, sub: f32, shutter: f32,   // flight time, perched time, poses per frame, blur length
-  fade: f32, look: f32, turn: f32, spare: f32,         // turn: seconds the raven takes to face the sun
+  fade: f32, look: f32, turn: f32, icy: f32,           // icy: 1 while the replay shows ice; turn: seconds the raven takes to face the sun
 };
 struct Light { sun: vec4f, amb: vec4f };
 struct Step { i: u32, n: u32, a: f32, b: f32 };
@@ -115,15 +115,14 @@ export const irrPass = /* wgsl */`
   textureStore(irrOut, id.xy, vec4f(s / 384., 1.));
 }`;
 
-// ---- mountains
+// ---- mountains before the ice: noise, with a river valley through it
 export const basePass = /* wgsl */`
 fn centre(z: f32) -> f32 { return -.2 * z + 430. * sin(z / 1500. + .5) + 60.; }
 @compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) id: vec3u) {
   let x = -7500. + f32(id.x) * 8.; let z = -500. + f32(id.y) * 8.;
   let wx = x + 500. * (fbm2(vec2f(x, z) / 1400., 4) - .5); let wz = z + 500. * (fbm2(vec2f(x / 1400. + 40., z / 1400.), 4) - .5);
-  let d = abs(wx - centre(wz)) - (430. + wz * .022); let r = ridge(vec2f(wx, wz) / 2600. + vec2f(3., 8.), 8);
-  var h = d * .5;
-  if (d >= 0.) { h = (620. * (1. - exp(-d / 260.)) + ss(0., 2600., d) * 550.) * (.45 + r) + ss(100., 1500., d) * 650. * (r - .25); }
+  let e = abs(wx - centre(wz)); let d = e - (430. + wz * .022); let r = ridge(vec2f(wx, wz) / 2600. + vec2f(3., 8.), 8);
+  let h = 40. + wz * .004 + (800. * (1. - exp(-e / 800.)) + ss(0., 2600., d) * 370.) * (.45 + r) + ss(100., 1500., d) * 650. * (r - .25);
   HW[id.y * ${GX}u + id.x] = mix(h, 250. + 900. * r, ss(12500., 15000., z) * .8);
 }`;
 

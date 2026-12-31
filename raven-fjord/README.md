@@ -7,8 +7,8 @@ The same scene exists three times, all of it drawn by code that Claude, an AI, w
 - **The picture above**, rendered by one C++ file.
 - **[A 5-second film](https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/muninn/video/2026/12/raven-takeoff.mp4)** in which the raven takes off and flies toward the sun, rendered by an
   extended version of that file.
-- **[A live page](https://experiments.austegard.com/raven-fjord/web/)** with the same takeoff, computed in the browser by
-  the visitor's graphics card. It needs a browser with WebGPU.
+- **[A live page](https://experiments.austegard.com/raven-fjord/web/)** with the same raven and takeoff above a fjord cut by
+  simulated glaciers, computed in the browser by the visitor's graphics card. It needs a browser with WebGPU.
 
 ## The picture
 
@@ -75,23 +75,30 @@ width, height and samples, such as `render-1280x800-48/`. An interrupted run con
 
 ## The live page
 
-`web/` draws the scene with WebGPU, which lets a web page run programs on the graphics card. It opens with the rain that carved the mountains, seen
-from the air, and then comes down to the raven. One button makes the raven take off, and another replays the rain. A checkbox slows the flight to a quarter of its speed, and a
+`web/` draws the scene with WebGPU, which lets a web page run programs on the graphics card. It opens with how the fjord was made, seen from the air: glaciers
+grind out a valley and melt, and rain cuts gullies into the slopes. Then it comes down to the raven. One button makes the raven
+take off, and another replays the ice and rain. A checkbox slows the flight to a quarter of its speed, and a
 slider sets the height of the sun. Dragging the picture, or pressing the arrow keys, circles
-the raven by up to 24° to either side, and a little up and down.
+the raven by up to 22° to either side, and a little up and down.
 
-The scene is about 700 lines of WGSL, the language those programs are written in: `shaders-land.js` holds the landscape,
-the rock and the final colour processing, `shaders-bird.js` the raven and its flight, and
-`shaders-rain.js` the view of the rain. `app.js` runs the programs in order.
+The scene is about 750 lines of WGSL, the language those programs are written in: `shaders-land.js` holds the landscape,
+the rock and the final colour processing, `shaders-bird.js` the raven and its flight,
+`shaders-ice.js` the glaciers, and `shaders-rain.js` the view of the ice and rain. `app.js` runs the programs in order.
 To try a local copy, run `python3 -m http.server` in the repository's root folder (the page also
 loads a logging script from `gpu-bridge/`) and open `http://localhost:8000/raven-fjord/web/`.
 
-- **Loading:** the graphics card builds the mountains from noise, runs 2.2 million simulated water droplets over them to carry
-  soil downhill, and shapes the feathers. All of that takes only a moment.
-- **Rain:** this runs the droplets a second time, spread over 18 seconds so that you can watch the mountains change.
+- **Loading:** the graphics card builds mountains with a river valley from noise, runs an ice age over them, then 2.2 million
+  simulated water droplets that carry soil downhill, and shapes the feathers. All of that takes only a moment.
+- **Ice:** the ice age is 1,600 steps on a grid of 128 m cells. Snow collects above the snow line, and ice flows downhill, the
+  thicker the faster. Rock under fast ice is ground away, with little digging far below sea level, and walls that become too
+  steep crumble. That turns the V-shaped river valley into a steep-sided trough, and the sea fills it when the ice melts. The rules
+  are simplified and tuned by eye, so the steps do not correspond to years.
+- **Rain:** 136 showers of 16,384 droplets each cut the gullies.
   Rust-coloured ground is where water has dug, sand-coloured where it has dropped the soil. The streaks are about 12,000 extra
-  droplets that run downhill without digging. A “Slower–Faster” slider makes the rain up to 4 times slower or 8 times faster.
-  The rain can be skipped, and does not play by itself on a device that asks for reduced motion.
+  droplets that run downhill without digging. 
+- **Replay:** the ice and rain you watch are the same calculation run a second time, slowed down to 14 and 13 seconds. A
+  “Slower–Faster” slider makes them up to 4 times slower or 8 times faster. The replay can be skipped, and does not play by
+  itself on a device that asks for reduced motion.
 - **Landscape:** redrawing all of it every frame would be too slow, so each frame redraws as many 8×8-pixel tiles as the
   graphics card has time for. Every pixel shows an average of roughly its last 48 results. A single result is grainy, and averaging removes the grain and
   smooths the ripples on the water, while the mist, which moves slowly, still drifts.
@@ -99,11 +106,13 @@ loads a logging script from `gpu-bridge/`) and open `http://localhost:8000/raven
   four times per frame at slightly different instants, and averaging the results gives motion blur.
 - **Light:** the raven's shadows come from a shadow map, a picture of the bird as seen from the sun. Light bouncing between
   surfaces, which the C++ versions follow ray by ray, is replaced by an estimate of how much sky each spot sees. In Claude's
-  comparison of eight moments of the flight, the live page and the film looked nearly the same.
+  comparison of eight moments of the flight, the raven on the live page and in the film looked nearly the same. The mountains differ, because
+  the C++ versions place the fjord by hand and have no ice.
 - **Looking around:** the mountains are kilometres away, so circling the raven only shifts their picture. The page moves what
   it has already drawn and fills in the strip that comes into view. The rock and the raven are redrawn from the new angle.
 - **Sun:** moving it recomputes the sky, all shadows and the light on the rock. The new light first appears in a draft with a
   quarter of the width and height, and the tiles then replace it with the full picture.
 
-On an iPhone (Chrome, 605×1026 pixels) the page finished loading after 4 s, and 3.5 s of that went into compiling the WGSL. The
-replay ran at 47 to 60 frames per second, and the light for a new sun height took about 10 ms. The takeoff has not been timed.
+On an iPhone (Chrome, 605×1026 pixels) the page finished loading after 4 s, and 3.5 s of that went into compiling the WGSL. The light for a new
+sun height took about 10 ms, and the rain replay ran at 47 to 60 frames per second. This was before the glaciers were added; they and
+the takeoff have not been timed.
