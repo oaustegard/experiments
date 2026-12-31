@@ -5,7 +5,7 @@
 The same scene exists three times, all of it drawn by code that Claude, an AI, wrote:
 
 - **The picture above**, rendered by one C++ file.
-- **A 5-second film** (still rendering, link to follow) in which the raven takes off and flies toward the sun, rendered by an
+- **[A 5-second film](https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/muninn/video/2026/12/raven-takeoff.mp4)** in which the raven takes off and flies toward the sun, rendered by an
   extended version of that file.
 - **[A live page](https://experiments.austegard.com/raven-fjord/web/)** with the same takeoff, computed in the browser by
   the visitor's graphics card. It needs a browser with WebGPU.
