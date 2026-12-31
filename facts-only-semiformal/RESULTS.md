@@ -20,7 +20,7 @@ A rule set before the runs chose between these two versions only, and it picks t
 No skill scored highest, ahead of the skill (p = 0.037) <!-- @evidence[[results.json#p.none>best]] --> and the copy (p = 0.006). <!-- @evidence[[results.json#p.none>facts]] -->
 Those tests and half of the no-skill runs were added after the first scores, so they do not prove harm.
 
-This covers one use, deciding whether an edit changes behaviour, on one library, model and effort level.
+This covers deciding whether an edit changes behaviour, on one library, model and effort level.
 
 Reopen only if: a set of tasks is found that Haiku passes more often with the skill than without it.
 
