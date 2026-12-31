@@ -267,15 +267,17 @@ GPU totals, and sends it at once.
 
 ## Iteration 7: TinyASR for browsers without WebGPU (2026-12-31)
 
-Transcription without WebGPU used Whisper base from ONNX files. It now uses Telegram's TinyASR
-([`tinyasr-web/`](../tinyasr-web/RESULTS.md) has the error rates and timings). TinyASR is also in the model menu
-everywhere, as `?asr=tinyasr`.
+TinyASR, Telegram's small speech models for the CPU, is the default for transcription when the browser has no WebGPU, in
+place of Whisper base from ONNX files. With WebGPU it is a choice in the Model menu. `?asr=tinyasr` in the address selects it.
+[`tinyasr-web/`](../tinyasr-web/RESULTS.md) has the error rates and timings.
 
-- The model for a language downloads once the language is known. With Auto-detect that is after the first stretch of
-  speech, so the page shows a second download in the middle of the run.
-- A packed model that fails to load used to fall back to its ONNX version, which needs the same GPU. When a missing
-  GPU is the cause the page now goes to TinyASR, and it also does when the ONNX version fails.
-- The Language menu gained Ukrainian, Polish, Norwegian, Swedish, Danish and Turkish.
+- **Downloads.** Its model for a language downloads once the language is known. With Auto-detect that is after the first
+  stretch of speech, so the page shows a second download in the middle of the run.
+- **When a model fails to load.** The packed models (quantized weights on our WebGPU engines) give way to the ONNX model of the
+  same size, and to TinyASR if the browser has no GPU to offer or the ONNX model fails too. For a translation, which TinyASR
+  cannot do, the ONNX model is the only replacement.
+- **Compare** names the model that ran, and refuses to compare a model with itself when a replacement was loaded.
+- **Languages.** The Language menu gained Ukrainian, Polish, Norwegian, Swedish, Danish and Turkish.
 
 ## Reusable
 

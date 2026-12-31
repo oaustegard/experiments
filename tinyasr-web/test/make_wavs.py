@@ -1,4 +1,5 @@
-"""Test recordings from the evaluation clips -> ../cache/wav/: three clips per language, half a second between them."""
+"""Test recordings from the evaluation clips -> ../cache/wav/: three to six clips per language, half a second between them.
+Needs the clips that ../run/data.py fetches."""
 import json
 import wave
 from pathlib import Path

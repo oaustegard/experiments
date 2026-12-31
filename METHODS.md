@@ -7018,7 +7018,8 @@ are measured on the actual prompt shape. Ember accepts `minimal`, which `claude 
 
 - **Two packages called "Whisper's normalizer" disagree, so check reference lengths before comparing word error
   rates.** `whisper-normalizer` 1.1.1 from PyPI gives another word count than transformers' `EnglishTextNormalizer`
-  on 29 of 300 LibriSpeech test-other references. Store each clip's reference word count with a result, and have the
+  on 29 of 300 LibriSpeech test-other references. Our Whisper and TinyASR
+  results use the transformers one. Store each clip's reference word count with a result, and have the
   scorer stop when a later run's counts differ. (`tinyasr-web/run/score.py`)
 - **For timing a page that loads models from Hugging Face, load once and run many times.** A new browser context per
   run downloads the model again, and after a few runs the Hub answers 429. (`tinyasr-web/test/check_page.mjs speed`)
