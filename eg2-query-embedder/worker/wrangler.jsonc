@@ -4,6 +4,12 @@
   "main": "src/index.js",
   "compatibility_date": "2026-10-13",
   "workers_dev": true,
+  "preview_urls": false,
+  // Cloudflare redacts x-admin-token in these logs: it masks header names containing "token".
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": true }
+  },
   "vars": {
     // Comma-separated origins allowed to call the Worker from a browser; "*" allows any.
     "ALLOWED_ORIGINS": "https://austegard.com,https://muninn.austegard.com,https://oaustegard.github.io",

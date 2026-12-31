@@ -2,6 +2,14 @@ name = "model-packs"
 main = "worker.js"
 compatibility_date = "2026-11-01"
 workers_dev = true
+preview_urls = false
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = true
 
 [[r2_buckets]]
 binding = "BUCKET"
