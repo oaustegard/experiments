@@ -1,6 +1,7 @@
 // Anything to Text with TinyASR in headless Chromium: the real page, worker, engine and packs.
 //   node check_page.mjs [CASE ...]     serves the folder holding the two repo checkouts on port 8000
 // The page is oaustegard.github.io's local copy and the worker this folder's; the packs come from the model-packs Worker.
+// PAGE=<url> opens another copy of the page and LIVE_WORKER=1 uses the published worker, so both together test the live site.
 import { createServer } from "node:http";
 import { createReadStream, existsSync, mkdirSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -15,8 +16,8 @@ const server = createServer((q, r) => {
   r.writeHead(200, { "Content-Type": TYPES[extname(f)] || "application/octet-stream", "Access-Control-Allow-Origin": "*" });
   createReadStream(f).pipe(r);
 }).listen(8000);
-const O = "http://localhost:8000", PAGE = `${O}/oaustegard.github.io/web-utilities/anything-to-text.html`;
-const W = "tinyworker=" + encodeURIComponent(`${O}/experiments/tinyasr-web/web/worker.js`);
+const O = "http://localhost:8000", PAGE = process.env.PAGE || `${O}/oaustegard.github.io/web-utilities/anything-to-text.html`;
+const W = process.env.LIVE_WORKER ? "" : "tinyworker=" + encodeURIComponent(`${O}/experiments/tinyasr-web/web/worker.js`);
 const noGpu = () => { delete Navigator.prototype.gpu; };
 const CASES = {
   "no WebGPU: the default model, English chosen": { init: noGpu, q: "lang=en", wav: "ls-clean", want: /distress in his eyes/i, model: "pack:tinyasr" },
