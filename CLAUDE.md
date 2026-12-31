@@ -87,6 +87,10 @@ already had twice:
 Both were documented before they were repeated. The cost is real: one entry
 in that file blocks a paused **$435** production run.
 
+When a search finds that your idea already failed, read its `Reopen only if:`
+line. Do not retry the idea unless that condition now holds. If the entry has no
+such line, work out from its writeup what the result depended on.
+
 If `/mnt/muninn` is mounted, the same findings are in the memory corpus
 tagged `experiments-repo` — `grep -l experiments-repo /mnt/muninn/memories/*.md`.
 Absent that mount, `METHODS.md` is the whole index.
@@ -174,7 +178,9 @@ other 86 predate the rule and fail the lint until retrofitted.
    what it reports and send it back once. See the hub's `docs/prose-rules.md`.
 1. Results into `RESULTS.md` in the shape above — including what broke, and
    costs/wall-clock. Negative results are reported as results, not quietly
-   dropped. Run `python3 _lib/results_lint.py <dir>/RESULTS.md`. Put
+   dropped, and each ends with the change that would make it worth another try:
+   `Reopen only if: the page may use more than 16 MB.` If you can think of none,
+   write `Reopen only if: new evidence contradicts this result.` Run `python3 _lib/results_lint.py <dir>/RESULTS.md`. Put
    `<!-- @evidence[[results/x.json#key]] -->` after each number in Answer and
    Findings and run `python3 _lib/evidence.py <dir>/RESULTS.md`; it fails when a
    cited file or key is missing or the stored value disagrees with the line.
@@ -184,10 +190,7 @@ other 86 predate the rule and fail the lint until retrofitted.
    *different* experiment does. Three tests: would it save someone an hour, a
    rerun, or a wrong conclusion? Is it true outside the experiment that
    produced it? Would someone find it without knowing this experiment exists?
-   **A negative result says what would reopen it.** End the entry, and the finding in
-   `RESULTS.md`, with `Reopen only if: <condition>`, naming the fact the
-   result rests on, such as a memory limit, a model version or a dataset size.
-   Before retrying an idea that failed here, check that condition first.
+   A negative result's entry ends with the same `Reopen only if:` line as in step 1.
 4. **An interactive page goes in `pages.json`** at the root, and
    `.github/workflows/pages.yml` publishes it to
    `https://experiments.austegard.com/<path>`, the Cloudflare Pages project `austegard-experiments`, within about a
