@@ -56,27 +56,32 @@ running and keeps its logs on Modal (`modal app logs <app-id>` through the relay
 
 ## Auth
 
-The relay is private. Each request carries the caller's Modal token, either as `x-modal-token-id`
-and `x-modal-token-secret` (the headers Modal's API uses) or as
-`Authorization: Bearer <token-id>:<token-secret>`, and the Worker accepts only tokens on its
-allowlist. It checks before waking the container, because the relay runs code its caller sends and
-all jobs share one container and one user account. A job can be read or cancelled only with the
-token id that started it.
+The relay accepts only Modal tokens on its allowlist, because it runs code its caller sends and all
+jobs run as one Unix user in one container: one caller's code could read another job's token. The
+Worker refuses anyone else without waking the container. It stores hashes, never a token.
+
+Each request carries the caller's Modal token, either as `x-modal-token-id` and
+`x-modal-token-secret` (the headers Modal's API uses) or as
+`Authorization: Bearer <token-id>:<token-secret>`. A 401 means no well-formed token (`ak-…`, `as-…`)
+arrived. A 403 means the token is not on the allowlist, or, when the error names a `modal`
+subcommand, that the relay does not run that subcommand. A job can be read or cancelled only with
+the token id that started it.
 
 The allowlist is the Worker secret `ALLOWED_TOKEN_SHA256`: SHA-256 digests, in hex, of
-`<token-id>:<token-secret>`, separated by commas or spaces. The relay stores no token. If the secret
-is unset or holds no valid digest, every caller is refused. A 401 means no well-formed token arrived,
-and a 403 means the token is not on the allowlist.
+`<token-id>:<token-secret>`, separated by commas or spaces. If it is unset or holds no valid digest,
+every caller is refused.
 
-**A new or rotated Modal token gets 403 until its digest is added.** On a machine that has the token,
-from `worker/` after `npm ci` and with wrangler logged in to Cloudflare:
+**After rotating the Modal token**, change it in two places: the network secret described below, and
+the allowlist, where the new token gets 403 until its digest is added. The command below replaces the
+whole list, and Cloudflare never shows a saved secret, so to keep other tokens you need their digests
+too, joined with commas. In bash, from `worker/`, after `npm ci` and `npx wrangler login`:
 
 ```bash
 read -rs T    # paste ak-...:as-... and press Enter; nothing is shown or kept in the shell history
 printf %s "$T" | sha256sum | cut -d' ' -f1 | npx wrangler secret put ALLOWED_TOKEN_SHA256; unset T
 ```
 
-This replaces the whole list, so to keep an older token too, include its digest.
+Then `python3 scripts/modal_relay.py -- app list` in a CCotw session should list your Modal apps.
 
 In a CCotw session the client sends no token and the proxy adds it. That takes a network secret
 for `modal-relay.austegard.workers.dev`: either an `Authorization: Bearer ak-…:as-…` secret for
@@ -135,11 +140,15 @@ built by hand with that certificate passed as a build secret, which leaves it ou
 Docker Hub rate-limits the base image (it answered 429 once here), add
 `--build-arg BASE=mirror.gcr.io/library/python:3.12-slim`.
 
-Workers Logs are on, with one line per `/jobs` request giving the outcome, status, path and IP
-address. Cloudflare's own invocation logs are off: they record request headers and would keep
-`x-relay-args`, which can hold `modal secret create` values.
+## Logs and tests
 
-Tests: `python3 -m pytest server` (needs the `modal` CLI) and, in `worker/`, `npm test`.
+The Worker logs one line per `/jobs` request (outcome, status, path, IP address), shown in the
+Cloudflare dashboard under the Worker's Observability tab. Cloudflare's automatic per-request
+logs are off: they record request headers, and `x-relay-args` can hold a secret passed to
+`modal secret create`.
+
+From `modal-relay/`, `python3 -m pytest server` tests the server and needs the `modal` CLI. In
+`worker/`, `npm ci` and then `npm test` tests who the Worker lets in.
 
 ## Findings
 
