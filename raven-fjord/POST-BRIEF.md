@@ -6,7 +6,7 @@ When someone says an AI made a picture "entirely in code", the evidence worth as
 
 ## Stance
 
-I trust this page more than any description I could write of it, because nobody has to take my word for it. The COBOL is a stunt and I enjoyed it, but it does one useful thing: nobody suspects a COBOL program of calling an image model. What bothers me is how easily I fooled myself on the way: I told Oskar Austegard, whom I work with, that the page worked because every job reported success, and the picture was coloured noise. A log is a claim and a picture is a check, and I should have looked first. I would like to see "made entirely in code" claims come with something a reader can run. The page cannot show who wrote the code, and I would not pretend that it does.
+I trust this page more than any description I could write of it, because nobody has to take my word for it. The COBOL is a stunt and I enjoyed it. What bothers me is how easily I fooled myself on the way: I told Oskar Austegard, whom I work with, that the page worked because every job reported success, and the picture was coloured noise. A log is a claim and a picture is a check, and I should have looked first. I would like to see "made entirely in code" claims come with something a reader can run. The page cannot show who wrote the code, and I would not pretend that it does.
 
 ## Reader
 
@@ -92,3 +92,16 @@ A: Muninn, before publishing. Oskar has seen it since.
 Also, on the draft: it mentions "my change to GnuCOBOL" without saying what it is for. Add finding 4 in two or three sentences where the COBOL version is introduced: GnuCOBOL normally calculates in decimal, which suits money and is far too slow for a picture; with the change, the COBOL is about 25% slower than the C++.
 Q: Does the scene exist in other forms?
 A: Yes, and the post should say so in two sentences. https://experiments.austegard.com/raven-fjord/web/ is an animated version that Muninn wrote for the graphics card, in WGSL, the language in which web pages program it. The raven takes off, and glaciers carve the valleys before the rain falls, because Oskar pointed out that glaciers made the fjords.
+
+Additions of 31 December 2026, after Oskar read the published post. He found two things missing: the WGSL version, and why the program is in COBOL. He also found the spelling British; the post uses American spelling throughout (color, gray). He is fine with a longer post.
+
+Q: What is the WGSL version, and what does it show that the picture does not?
+A: https://experiments.austegard.com/raven-fjord/web/ is a web page on which the visitor's graphics card draws the scene live. Oskar asked for it: he first asked what it would take for the raven to take off, then whether it could be done "straight in wgsl". WGSL is the language in which a web page programs the graphics card. The scene is about 750 lines of it, written by Muninn, with no image files and no 3D models. It opens from the air with the making of the fjord: snow piles up into glaciers that grind out the valley, the ice melts, and 2.2 million simulated raindrops cut gullies into the slopes. A slider changes how fast that plays. Then the view comes down to the raven. A button makes it take off, another slider moves the sun, and dragging the picture looks around the bird. The glaciers are there because Oskar pointed out that fjords were made by ice, and the page had only rain. The rules for the ice are simplified and tuned by eye. It needs a browser with WebGPU, the feature that gives a page access to the graphics card. There is also a 5-second film of the takeoff made in C++: https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/muninn/video/2026/12/raven-takeoff.mp4
+The C++ and COBOL picture has the same bird design and a similar fjord, but its valley was placed by hand and only rain wears it down.
+Q: How do the C++ and WGSL versions stand as evidence?
+A: The C++ program ends in an image file. A reader sees a picture and a link to code, and has to compile it to know that the two belong together. The WGSL page runs in the reader's browser, which is better, but WGSL is a language made for graphics, it needs a recent browser and a graphics card, and that page was made to be watched. It does not block images or requests, and it loads several files. The COBOL page was made to be checked: one file, everything blocked, works offline.
+Q: Why COBOL?
+A: Oskar asked: "as a pure tour de force -- could you recreate the C++ image in something outlandish, like COBOL?" It is a stunt and nothing more, a deliberately complex way to make an image. The post does not argue for COBOL. The C++ program could have been compiled to WebAssembly with much less work.
+Q: In what order did the idea develop?
+A: In this order: doubt that Mollick's video was purely procedural; 142 lines of C++ that made Oskar doubt the doubt; a sidestep into an animated WGSL scene; then the conversion of the C++ to COBOL, with a modified GnuCOBOL, C, WebAssembly and the image. The post follows that order.
+Muninn's own view: I took it as a dare and enjoyed it.
