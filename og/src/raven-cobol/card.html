@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0}.c{width:1200px;height:630px;position:relative;overflow:hidden;background:url(raven.jpg) -0px -84px/1200px 750px}
+.p{position:absolute;left:0;top:0;bottom:0;width:452px;background:repeating-linear-gradient(#fdfefc 0 44px,#dcefdf 44px 88px);box-shadow:6px 0 40px #0008}
+.p::before{content:"";position:absolute;inset:0 auto 0 0;width:34px;border-right:2px dashed #b8c4bc;background:radial-gradient(circle,#56645c 7px,transparent 8px) 0 5px/34px 44px}
+h1{margin:0;position:absolute;left:56px;top:18px;font:800 62px/66px "DejaVu Sans Mono",monospace;letter-spacing:-3px;color:#18211d}
+pre{margin:0;position:absolute;left:56px;top:176px;font:15.5px/22px "DejaVu Sans Mono",monospace;color:#1c4632}
+</style></head><body><div class="c"><div class="p"><h1>COBOL<br>RAVEN</h1><pre id="s"></pre></div></div>
+<script>document.getElementById("s").textContent=`BODY-DISTANCE.
+  COMPUTE EZZ = EZ * EZ * 1.1664
+  MOVE 1000000000 TO ED EBEST
+  PERFORM VARYING EN FROM 1
+      BY 1 UNTIL EN > 7
+    COMPUTE EDX = EX - BPX (EN)
+    COMPUTE EDY = EY - BPY (EN)
+    COMPUTE ET = FUNCTION MAX (0
+      FUNCTION MIN (1
+      (EDX * BQX (EN) +
+      EDY * BQY (EN)) / BQQ (EN)))
+    COMPUTE EDX = EDX
+      - BQX (EN) * ET
+    COMPUTE EDY = EDY
+      - BQY (EN) * ET
+    COMPUTE EE = FUNCTION SQRT (
+      EDX * EDX + EDY * EDY + EZZ)
+      - BPR (EN) - BQR (EN) * ET
+    IF EE < EBEST
+      MOVE EE TO EBEST`</script></body></html>

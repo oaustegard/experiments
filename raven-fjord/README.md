@@ -2,13 +2,15 @@
 
 ![A raven on a lichen-covered rock, looking down a fjord at low sun, with mist on the water and snow on the peaks](raven-fjord.png)
 
-The same scene exists three times, all of it drawn by code that Claude, an AI, wrote:
+The same scene exists four times, all of it drawn by code that Claude, an AI, wrote:
 
 - **The picture above**, rendered by one C++ file.
 - **[A 5-second film](https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/muninn/video/2026/12/raven-takeoff.mp4)** in which the raven takes off and flies toward the sun, rendered by an
   extended version of that file.
 - **[A live page](https://experiments.austegard.com/raven-fjord/web/)** with the same raven and takeoff above a fjord cut by
   simulated glaciers, computed in the browser by the visitor's graphics card. It needs a browser with WebGPU.
+- **[A COBOL version](https://experiments.austegard.com/raven-fjord/cobol/web/)** of the picture, compiled to WebAssembly and computed in the browser from a
+  page that loads no images. It needs WebAssembly, which every current browser has. [`cobol/`](cobol/README.md) has the source and explains how it was built.
 
 ## The picture
 

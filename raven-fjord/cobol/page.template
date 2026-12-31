@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<!--
+  This file is the whole page. It loads nothing else: no images, no scripts, no fonts, no data.
+
+  In order, it contains:
+    1. the page itself and its style
+    2. id="raven-cob", "darkroom-cob"     the COBOL source
+    3. id="raven-c", "darkroom-c"         the C that GnuCOBOL made from it
+    4. id="excerpts"                      the parts of each that the page shows side by side
+    5. id="raven-js", "darkroom-js"       the glue Emscripten writes to start a WebAssembly program
+    6. id="raven-wasm", "darkroom-wasm"   the compiled programs, as base64 text
+    7. the script that runs them and copies the pixels to the screen (about 250 lines)
+
+  The Content-Security-Policy line below makes your browser refuse every image and every network request.
+
+  Source, build script and licences: https://github.com/oaustegard/experiments/tree/main/raven-fjord/cobol
+  The WebAssembly programs contain libcob, the GnuCOBOL runtime library (LGPL 3 or later), and GMP (LGPL 3 or later).
+  build.sh in that folder fetches the source of both, applies the changes and builds this file.
+-->
+<head>
+<meta charset="utf-8">
+{{CSP}}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A raven drawn by COBOL</title>
+<meta name="description" content="A 3,500-line COBOL program computes this scene in your browser: mountains, mist and a raven with 1,616 body feathers. The page loads no images and works without a network.">
+<meta property="og:title" content="A raven drawn by COBOL">
+<meta property="og:description" content="Read the COBOL, see it turned into C and WebAssembly, then watch your browser run it. No images, and it works without a network.">
+<meta property="og:image" content="https://experiments.austegard.com/og/raven-cobol.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A raven on a rock above a fjord, beside a printout of the COBOL that computes the raven's shape">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://experiments.austegard.com/raven-fjord/cobol/web/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<style>
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f4f6f3, #111614); --ink: light-dark(#18211d, #dfe7e1); --soft: light-dark(#51605a, #9caea5);
+  --paper: light-dark(#fdfefc, #18201c); --bar: light-dark(#e0efe2, #1f2b25); --hole: light-dark(#d3dad5, #0b0f0d);
+  --line: light-dark(#c3cec7, #33423b); --sun: light-dark(#a8560a, #f0a94e); --button: light-dark(#1c4632, #f0a94e); --on-button: light-dark(#fff, #17120a);
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--page); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
+h1 { font-size: clamp(2rem, 7vw, 3.4rem); line-height: 1.08; letter-spacing: -.02em; margin: 0 0 1rem; text-wrap: balance; }
+h2 { font-size: 1.6rem; line-height: 1.2; margin: 4rem 0 .75rem; scroll-margin-top: 1rem; }
+p, ul, ol { max-width: 42rem; margin: 0 0 1rem; }
+li { margin-bottom: .4rem; }
+a { color: var(--sun); }
+code { font-family: var(--mono); font-size: .9em; overflow-wrap: anywhere; }
+.lede { font-size: 1.2rem; }
+.soft { color: var(--soft); font-size: .95rem; }
+/* Listings look like the striped fan-fold paper that COBOL programs were printed on */
+.listing { position: relative; margin: 1rem 0; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); overflow: hidden; }
+.listing > p { margin: 0; max-width: none; padding: .5rem 1rem .5rem 2.2rem; border-bottom: 1px solid var(--line); font: .85rem/1.5 var(--mono); color: var(--soft); overflow-wrap: anywhere; }
+.listing pre { margin: 0; max-height: 26rem; overflow: auto; padding: 0 1rem 0 2.2rem; font: .8rem/1.25rem var(--mono); tab-size: 4; overscroll-behavior: auto;
+  background: repeating-linear-gradient(var(--paper) 0 2.5rem, var(--bar) 2.5rem 5rem) local; }
+.listing::before { content: ""; position: absolute; z-index: 1; inset: 0 auto 0 0; width: 1.5rem; border-right: 1px dashed var(--line); background: radial-gradient(circle, var(--hole) .28rem, transparent .32rem) 0 .3rem / 1.5rem 1.25rem var(--paper); }
+.listing i { font-style: normal; color: var(--soft); }
+.listing pre:focus-visible, a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+details { margin: 1rem 0; }
+summary { cursor: pointer; padding: .4rem 0; font-weight: 600; }
+.pick { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 1.5rem 0 0; }
+select { font: 1rem var(--mono); padding: .5rem; max-width: 100%; color: inherit; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; }
+[hidden] { display: none !important; }
+button, .button { display: inline-block; font: 600 1rem/1.2 system-ui, sans-serif; padding: .75rem 1.1rem; border-radius: 6px; border: 1px solid var(--button); background: var(--button); color: var(--on-button); text-decoration: none; cursor: pointer; }
+button.quiet, .button.quiet { background: transparent; color: inherit; border-color: var(--line); }
+.row { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; max-width: none; }
+.scene { margin: 1rem 0; }
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; background: #0c100e; border-radius: 4px; }
+#status { margin: .6rem 0; min-height: 1.6em; font-variant-numeric: tabular-nums; }
+#jobs { max-height: 15rem; min-height: 11.25rem; }
+#facts { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+<h1>A raven drawn by COBOL</h1>
+<p class="lede">COBOL is a language from 1959, made for payrolls and bank accounts. This page has a COBOL program that computes a picture: a raven on a rock above a fjord, at low sun.</p>
+<p>There is no picture in this page and none is downloaded. Below you can read the program, see it turned into C and then into WebAssembly (the machine-like code that browsers can run), and then watch your browser run it. In a test on a computer with 4 processor cores, the first picture appeared after 15 seconds. It is grainy at first and gets cleaner for some minutes after that.</p>
+<p class="row"><a class="button" href="#cobol">Start with the code</a> <a class="button quiet" href="#run">Skip to the picture</a></p>
+
+<h2 id="cobol">1. The COBOL</h2>
+<p>The renderer, <code>RAVEN.cob</code>, is {{RAVEN_LINES}} lines long. It raises mountains from random numbers, wears them down with 2.2 million raindrops, grows feathers on a bird and follows rays of light through the scene. A second program, <code>DARKROOM.cob</code>, turns the measured light into colours for a screen.</p>
+<p>COBOL calls its blocks of code paragraphs. Choose one to follow through all three languages:</p>
+<p class="pick"><label for="pick">Paragraph</label> <select id="pick"></select></p>
+<p id="what" class="soft"></p>
+<div class="listing"><p id="cob-name"></p><pre id="cob-view" tabindex="0" role="region" aria-label="COBOL paragraph"></pre></div>
+<details data-source="raven-cob"><summary>All of RAVEN.cob</summary></details>
+<details data-source="darkroom-cob"><summary>All of DARKROOM.cob</summary></details>
+
+<h2 id="c">2. The same code in C</h2>
+<p>GnuCOBOL, a free COBOL compiler, translates COBOL into C. Each COBOL field becomes a place in memory. In <code>BODY-DISTANCE</code>, for example, the field <code>EX</code> turns into <code>b_436 + 16</code>. The comments say which COBOL line each statement came from.</p>
+<div class="listing"><p>cobc -C -O2 -fmachine-arithmetic -fperform-functions RAVEN.cob</p><pre id="c-view" tabindex="0" role="region" aria-label="The same paragraph in C"></pre></div>
+<p>The last two options come from <a href="https://github.com/oaustegard/experiments/blob/main/raven-fjord/cobol/gnucobol-machine-arithmetic.patch">a change to the compiler</a> that Claude made for this program. GnuCOBOL normally does its sums in decimal, digit by digit, which is right for money and hundreds of times too slow for a picture. The first option uses the processor's own floating-point numbers instead. The second makes each paragraph a separate C function, which the next compiler can speed up far better than one enormous function. The normal compiler accepts the same COBOL, but its version of the program would need many hours for one picture.</p>
+<details data-source="raven-c"><summary>All of RAVEN.c</summary></details>
+<details data-source="darkroom-c"><summary>All of DARKROOM.c</summary></details>
+
+<h2 id="wasm">3. The same code in WebAssembly</h2>
+<p>Emscripten, a C compiler for the web, turns the C into WebAssembly. It adds two libraries that GnuCOBOL programs need, <code>libcob</code> and <code>libgmp</code>. The command is shortened. This is the same paragraph written out as text:</p>
+<div class="listing"><p>emcc -O3 RAVEN.c libcob.a libgmp.a</p><pre id="wat-view" tabindex="0" role="region" aria-label="The same paragraph as WebAssembly text"></pre></div>
+<p>And these are its bytes, read just now from the program inside this page:</p>
+<div class="listing"><p id="hex-name"></p><pre id="hex-view" tabindex="0" role="region" aria-label="The same paragraph as bytes"></pre></div>
+<p>Those steps were done before you came, because the compilers are far too big to put in a page. The last step happens here: your browser compiles the bytes for the processor in your device.</p>
+
+<h2 id="run">4. The picture</h2>
+<div class="scene"><canvas id="view" width="960" height="600" role="img" aria-label="The picture the COBOL program computes: a raven on a lichen-covered rock above a fjord at low sun, with mist on the water and snow on the mountains."></canvas></div>
+<p id="status" role="status">The program starts when this part comes into view.</p>
+<p class="row"><button type="button" id="stop" hidden>Stop</button><button type="button" id="save-picture" class="quiet" hidden>Save the picture</button></p>
+<div class="listing"><p>What the COBOL programs were asked to do, and how long each job took</p><pre id="jobs" tabindex="0" role="region" aria-label="Job log"></pre></div>
+<p>The JavaScript in this page starts the COBOL programs, passes tables of numbers between them and copies the finished pixels to the screen. Several copies of the renderer run at once, each painting its own strips. Every pass sends more rays of light through each pixel, which is why the grain fades. It finishes at 64 rays per pixel. To run it again, reload the page.</p>
+
+<h2 id="check">5. Check it yourself</h2>
+<ul id="facts"></ul>
+<ul>
+<li><b>View the source.</b> On a computer, press <kbd>Ctrl</kbd>+<kbd>U</kbd> (<kbd>⌥</kbd>+<kbd>⌘</kbd>+<kbd>U</kbd> on a Mac, after turning on Safari's developer features if you use Safari). The COBOL, the C and the compiled programs are all in that one file. Search for <code>PROGRAM-ID</code> to find the COBOL. Near the top, a line called <code>Content-Security-Policy</code> tells your browser to refuse every image and every network request.</li>
+<li><b>Save the page and run it offline.</b> Save the file, turn off your network, and open the saved file. It draws the same picture. This works best on a computer, because phones often open saved pages in a preview that doesn't run programs.</li>
+</ul>
+<p class="row"><a class="button" id="save-page" href="" download="raven-cobol.html">Save this page ({{PAGE_SIZE}})</a></p>
+<p>When the first pass is done, a fingerprint computed from its pixels appears in the list above. It should be the same on every device, online or offline, so the page compares it with the one from the computer on which this page was built.</p>
+<p class="soft">The program is a translation of <a href="https://github.com/oaustegard/experiments/tree/main/raven-fjord">a C++ version</a>. There is also <a href="https://experiments.austegard.com/raven-fjord/web/">an animated version in which the raven takes off</a>. Claude, an AI, wrote all of them, at Oskar Austegard's request. <a href="https://github.com/oaustegard/experiments/tree/main/raven-fjord/cobol">Source, build script and licences</a>. Build {{BUILD}}.</p>
+</main>
+
+<script type="text/plain" id="worker-js">
+// Runs one copy of a COBOL program. A job is a name and up to eight numbers, written into COBOL's REQUEST-BLOCK.
+let M, block, name, tables = [];
+function call(job, args = []) {
+  for (let i = 0; i < 8; i++) M.HEAPU8[block + i] = i < job.length ? job.charCodeAt(i) : 32;
+  args.forEach((v, i) => { M.HEAP32[block / 4 + 2 + i] = v; });
+  M["_" + name](block);
+}
+onmessage = async ({ data: m }) => {
+  try {
+    if (m.module) {
+      name = m.name;
+      const say = text => postMessage({ say: text });
+      M = await self["make" + name]({ print: say, printErr: say,
+        instantiateWasm(imports, done) { WebAssembly.instantiate(m.module, imports).then(i => done(i, m.module)); return {}; } });
+      M._cob_init(0, 0);
+      block = M._malloc(128);
+      call("WHERE");
+      for (let i = 1; i <= 10; i++) tables[i] = M.HEAPU32[block / 4 + 8 + 2 * i];   // COBOL keeps each address in 8 bytes
+      return postMessage({ id: m.id });
+    }
+    for (const [table, offset, bytes] of m.write || []) M.HEAPU8.set(new Uint8Array(bytes), tables[table] + offset);
+    const start = performance.now();
+    if (m.job) call(m.job, m.args);
+    const ms = performance.now() - start;
+    const out = (m.read || []).map(([table, offset, size]) => M.HEAPU8.slice(tables[table] + offset, tables[table] + offset + size).buffer);
+    postMessage({ id: m.id, ms, out }, out);
+  } catch (error) { postMessage({ id: m.id, error: String(error && error.message || error) }); }
+};
+</script>
+
+<script type="text/plain" id="raven-cob">
+{{RAVEN_COB}}</script>
+<script type="text/plain" id="darkroom-cob">
+{{DARKROOM_COB}}</script>
+<script type="text/plain" id="raven-c">
+{{RAVEN_C}}</script>
+<script type="text/plain" id="darkroom-c">
+{{DARKROOM_C}}</script>
+<script type="application/json" id="excerpts">
+{{EXCERPTS}}</script>
+<script type="text/plain" id="raven-js">
+{{RAVEN_JS}}</script>
+<script type="text/plain" id="darkroom-js">
+{{DARKROOM_JS}}</script>
+<script type="text/plain" id="raven-wasm">
+{{RAVEN_WASM}}</script>
+<script type="text/plain" id="darkroom-wasm">
+{{DARKROOM_WASM}}</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id), note = (text, data) => { if (window.Relay) Relay.log(text, data); };
+const source = id => $(id).textContent.replace(/^\n/, "");
+const bytesOf = id => { const s = atob(source(id).trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
+const kB = n => Math.round(n / 1000).toLocaleString("en") + " kB";
+const wasm = { RAVEN: bytesOf("raven-wasm"), DARKROOM: bytesOf("darkroom-wasm") };
+
+// ---- The listings
+const COMMENT = { cob: /^.{6}\*/, c: /^\s*\/\*/ };
+function list(pre, text, comment) {
+  const parts = document.createDocumentFragment();
+  let plain = "";
+  for (const line of text.split("\n")) {
+    if (comment && comment.test(line)) {
+      parts.append(plain); plain = "\n";
+      const i = document.createElement("i"); i.textContent = line; parts.append(i);
+    } else plain += line + "\n";
+  }
+  parts.append(plain.replace(/\n$/, ""));
+  pre.replaceChildren(parts);
+}
+const excerpts = JSON.parse(source("excerpts"));
+for (const e of excerpts) $("pick").add(new Option(e.name));
+function follow() {
+  const e = excerpts[$("pick").selectedIndex];
+  $("what").textContent = e.what;
+  $("cob-name").textContent = `RAVEN.cob, lines ${e.line} to ${e.line + e.cob.split("\n").length - 1}`;
+  list($("cob-view"), e.cob, COMMENT.cob);
+  list($("c-view"), e.c, COMMENT.c);
+  list($("wat-view"), e.wat);
+  const b = wasm.RAVEN.subarray(e.offset, e.offset + e.size), rows = [];
+  for (let i = 0; i < b.length; i += 12) rows.push((e.offset + i).toString(16).padStart(6, "0") + "  " + Array.from(b.subarray(i, i + 12), v => v.toString(16).padStart(2, "0")).join(" "));
+  $("hex-name").textContent = `Bytes ${e.offset.toLocaleString("en")} to ${(e.offset + e.size - 1).toLocaleString("en")} of ${wasm.RAVEN.length.toLocaleString("en")}`;
+  $("hex-view").textContent = rows.join("\n");
+  for (const id of ["cob-view", "c-view", "wat-view", "hex-view"]) $(id).scrollTo(0, 0);
+}
+$("pick").selectedIndex = 0;
+$("pick").addEventListener("change", follow);
+follow();
+for (const d of document.querySelectorAll("details[data-source]")) {
+  const text = source(d.dataset.source);
+  d.querySelector("summary").append(` (${text.trimEnd().split("\n").length.toLocaleString("en")} lines)`);
+  d.addEventListener("toggle", () => {
+    if (!d.open || d.querySelector("pre")) return;
+    const box = document.createElement("div"), pre = document.createElement("pre");
+    box.className = "listing"; pre.tabIndex = 0; pre.setAttribute("role", "region"); pre.setAttribute("aria-label", d.querySelector("summary").textContent);
+    list(pre, text, COMMENT[d.dataset.source.split("-")[1]]); box.append(pre); d.append(box);
+  });
+}
+
+// ---- Running the programs
+let modules, stopped = false;
+const jobLog = [], log = line => { jobLog.push(line); $("jobs").textContent = jobLog.join("\n"); $("jobs").scrollTop = 1e6; note(line); };
+const line = (job, ms, more = "") => log(`${job.padEnd(9)}${(ms / 1000).toFixed(2).padStart(7)} s  ${more}`.trimEnd());
+
+class Program {
+  constructor(name) {
+    this.name = name; this.waiting = new Map(); this.next = 1;
+    const url = URL.createObjectURL(new Blob([source(name.toLowerCase() + "-js"), "\n", source("worker-js")], { type: "text/javascript" }));
+    this.worker = new Worker(url);
+    this.worker.onmessage = ({ data }) => {
+      if (data.say !== undefined) return log("           " + data.say.trim());
+      const { ok, no } = this.waiting.get(data.id); this.waiting.delete(data.id);
+      data.error ? no(new Error(data.error)) : ok(data);
+    };
+    this.worker.onerror = e => { for (const { no } of this.waiting.values()) no(new Error(e.message || "a program could not start")); };
+  }
+  send(message, move = []) { return new Promise((ok, no) => { const id = this.next++; this.waiting.set(id, { ok, no }); this.worker.postMessage({ id, ...message }, move); }); }
+  start() { return this.send({ name: this.name, module: modules[this.name] }); }
+  run(job, args, read, write) { return this.send({ job, args, read, write }, (write || []).map(w => w[2])); }
+}
+const TABLE = { LAND: 1, SHADE: 2, OPEN: 3, SKY: 4, VERTEX: 5, TRIANGLE: 6, NODE: 7, COUNTS: 8, STRIP: 9 };
+const copy = async (from, to, table, size) => { const { out } = await from.run("", [], [[table, 0, size]]); await to.run("", [], [], [[table, 0, out[0]]]); };
+
+// Hands the tasks to the programs one at a time, so that a fast one gets more of them
+async function share(programs, tasks, work) {
+  let next = 0;
+  await Promise.all(programs.map(async p => { while (next < tasks.length && !stopped) await work(p, tasks[next++]); }));
+}
+const steps = (from, to, by) => { const r = []; for (let a = from; a <= to; a += by) r.push([a, Math.min(to, a + by - 1)]); return r; };
+
+async function render() {
+  const status = text => { $("status").textContent = text; };
+  const t0 = performance.now(), since = () => ((performance.now() - t0) / 1000).toFixed(0) + " s";
+  const small = matchMedia("(pointer: coarse)").matches || innerWidth < 700, cores = navigator.hardwareConcurrency || 2;
+  const [W, H] = small || cores < 6 ? [960, 600] : [1440, 900];
+  const count = Math.max(1, Math.min(small ? 3 : 7, cores - 1));
+  const canvas = $("view"), pen = canvas.getContext("2d", { alpha: false }); canvas.width = W; canvas.height = H;
+  note("start", { W, H, count, cores });
+
+  status("Your browser is compiling the programs");
+  modules = {};
+  for (const n of ["RAVEN", "DARKROOM"]) { const t = performance.now(); modules[n] = await WebAssembly.compile(wasm[n]); log(`${n.padEnd(9)}${(performance.now() - t).toFixed(1).padStart(6)} ms  your browser accepted ${kB(wasm[n].length)} of WebAssembly`); }
+  const ravens = Array.from({ length: count }, () => new Program("RAVEN")), room = new Program("DARKROOM");
+  await Promise.all([...ravens, room].map(p => p.start()));
+  log(`           ${count} ${count === 1 ? "copy" : "copies"} of RAVEN and one of DARKROOM started`);
+  const first = ravens[0], second = ravens[1] || first;
+
+  // The sky and the bare land, in slices
+  status("Computing the sky and raising the mountains");
+  const spent = { SKY: 0, LAND: 0 }, ROW = { SKY: 6144, LAND: 6000 }, slices = { SKY: [], LAND: [] };
+  const tasks = [...steps(0, 255, 16).map(r => ["SKY", r]), ...steps(0, 2063, 86).map(r => ["LAND", r])];
+  await share(ravens, tasks, async (p, [job, [a, b]]) => {
+    const { ms, out } = await p.run(job, [a, b], [[TABLE[job], a * ROW[job], (b - a + 1) * ROW[job]]]);
+    spent[job] += ms; slices[job].push([TABLE[job], a * ROW[job], out[0]]);
+  });
+  for (const p of ravens) for (const [t, at, data] of slices.SKY) await p.run("", [], [], [[t, at, data.slice(0)]]);
+  await first.run("", [], [], slices.LAND);
+  line("SKY", spent.SKY, "the colour of the sky in every direction"); line("LAND", spent.LAND, "mountains from layers of noise");
+  await Promise.all(ravens.map(p => p.run("AMBIENT")));
+
+  // One copy lets it rain while another builds the bird
+  const rain = async () => {
+    let ms = 0;
+    for (const [a, b] of steps(1, 2200000, 50000)) { ms += (await first.run("RAIN", [a, b])).ms; status(`Raindrops eroding the mountains: ${b.toLocaleString("en")} of 2,200,000`); }
+    line("RAIN", ms, "2.2 million drops wear the mountains down");
+    line("SHADOWS", (await first.run("SHADOWS")).ms, "where the mountains shade each other");
+  };
+  const bird = async () => {
+    line("MODEL", (await second.run("MODEL")).ms, "the raven and its rock, as triangles");
+    line("TREE", (await second.run("TREE")).ms, "sorts the triangles so that rays find them fast");
+  };
+  await Promise.all([rain(), bird()]);
+  const counts = new Int32Array((await second.run("", [], [[TABLE.COUNTS, 0, 16]])).out[0]);
+  status("Sharing the scene between the programs");
+  for (const p of ravens) {
+    if (p !== first) for (const t of ["LAND", "SHADE", "OPEN"]) await copy(first, p, TABLE[t], 12384000);
+    if (p !== second) for (const [t, size] of [["VERTEX", counts[0] * 32], ["TRIANGLE", counts[1] * 20], ["NODE", counts[2] * 32], ["COUNTS", 16]]) await copy(second, p, TABLE[t], size);
+  }
+
+  // The picture, in strips of 16 rows
+  await room.run("OPEN", [W, H]);
+  $("stop").hidden = false;
+  let developing = null, shown = 0;
+  const develop = async () => {
+    const { out } = await room.run("DEVELOP", [], [[2, 0, W * H * 4]]), pixels = new Uint8ClampedArray(out[0]);
+    pen.putImageData(new ImageData(pixels, W, H), 0, 0); shown = performance.now(); developing = null;
+    return pixels;
+  };
+  const strips = steps(0, H - 1, 16);
+  let samples = 0;
+  for (let pass = 0; ; pass++) {
+    const n = pass < 2 ? 1 : Math.min(8, 2 ** (pass - 1)), began = performance.now();
+    let done = 0;
+    await share(ravens, strips, async (p, [a, b]) => {
+      const { out } = await p.run("PAINT", [W, H, a, b, n, pass], [[TABLE.STRIP, 0, (b - a + 1) * W * 12]]);
+      await room.run("EXPOSE", [a, b, n], [], [[1, 0, out[0]]]);
+      done++;
+      status(`Pass ${pass + 1}: strip ${done} of ${strips.length}. ${samples} of 64 rays per pixel done, ${since()}.`);
+      if (!developing && performance.now() - shown > (pass ? 5000 : 500)) developing = develop();
+    });
+    if (stopped) break;
+    samples += n;
+    if (developing) await developing;
+    const pixels = await develop();
+    line("PAINT", performance.now() - began, `pass ${pass + 1}, ${n} ${n === 1 ? "ray" : "rays"} per pixel`);
+    if (pass === 0) {
+      let h = 0x811c9dc5;
+      for (let i = 0; i < pixels.length; i++) h = Math.imul(h ^ pixels[i], 0x01000193);
+      const print = (h >>> 0).toString(16).padStart(8, "0"), same = print === { 960: "14688c7e", 1440: "1c1cc2dc" }[W];
+      facts.print = `Fingerprint of the first pass at ${W} × ${H}: <code>${print}</code>, ${same ? "<b>the same</b> as on the computer that built this page" : "<b>different</b> from the computer that built this page"}`;
+      showFacts(); note("fingerprint", { print, same, W, H, s: since() });
+      $("save-picture").hidden = false;
+    }
+    if (samples >= 64) break;
+  }
+  if (developing) await developing;
+  if (stopped) await develop();
+  $("stop").hidden = true;
+  status(stopped ? `Stopped after ${since()}, with ${samples} ${samples === 1 ? "ray" : "rays"} per pixel.` : `Finished: ${samples} rays per pixel, ${since()}.`);
+  for (const p of [...ravens, room]) p.worker.terminate();
+  showFacts();
+}
+
+// ---- What this page has loaded
+const facts = {};
+function showFacts() {
+  const loaded = performance.getEntriesByType("resource").filter(r => !/^(blob|data):/.test(r.name)).length;
+  const items = [`Files your browser has loaded for this page, besides the page itself: <b>${loaded}</b>`,
+    `Images in the page: <b>${document.images.length}</b>`,
+    location.protocol === "file:" ? "You opened this page from <b>a file on your device</b>." : "You opened this page from <b>the web</b>.",
+    navigator.onLine ? "Your device says it is <b>online</b>." : "Your device says it is <b>offline</b>."];
+  if (facts.print) items.push(facts.print);
+  $("facts").innerHTML = items.map(t => `<li>${t}</li>`).join("");
+}
+showFacts();
+addEventListener("online", showFacts); addEventListener("offline", showFacts);
+$("save-page").href = location.href.split("#")[0];
+$("save-page").parentElement.hidden = location.protocol === "file:";   // already saved
+$("stop").addEventListener("click", () => { stopped = true; $("stop").disabled = true; $("status").textContent = "Stopping after the strips in progress"; });
+$("save-picture").addEventListener("click", () => $("view").toBlob(blob => {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "raven-cobol.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}));
+new IntersectionObserver((seen, watch) => {
+  if (!seen.some(s => s.isIntersecting)) return;
+  watch.disconnect();
+  render().catch(error => { $("status").textContent = "The program stopped: " + error.message; $("stop").hidden = true; note("failed", { error: String(error) }); });
+}, { threshold: .35 }).observe($("view"));
+</script>
+</body>
+</html>

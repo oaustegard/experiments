@@ -1,0 +1,567 @@
+--- a/cobc/codegen.c
++++ b/cobc/codegen.c
+@@ -1793,6 +1793,18 @@
+ 		}
+ 	}
+ 	output_line ("#include <libcob.h>");
++	if (cb_flag_machine_arithmetic) {
++		output_line ("#include <math.h>");
++		output_line ("#include <stdlib.h>");
++		output_line ("static __inline double cob_native_f (const void *p) { float v; memcpy (&v, p, 4); return v; }");
++		output_line ("static __inline double cob_native_d (const void *p) { double v; memcpy (&v, p, 8); return v; }");
++		output_line ("static __inline void cob_native_set_f (void *p, double d) { float v = (float)d; memcpy (p, &v, 4); }");
++		output_line ("static __inline void cob_native_set_d (void *p, double v) { memcpy (p, &v, 8); }");
++		output_line ("static __inline double cob_native_max (double a, double b) { return a > b ? a : b; }");
++		output_line ("static __inline double cob_native_min (double a, double b) { return a < b ? a : b; }");
++		output_line ("static __inline cob_s64_t cob_native_imax (cob_s64_t a, cob_s64_t b) { return a > b ? a : b; }");
++		output_line ("static __inline cob_s64_t cob_native_imin (cob_s64_t a, cob_s64_t b) { return a < b ? a : b; }");
++	}
+ 	output_newline ();
+ }
+ 
+@@ -4343,12 +4355,188 @@
+ 
+ /* output condition 'x' with optional storage in
+    C field "ret" depending on 'save_flag' */
++/* Machine arithmetic, see cb_native_kind */
++
++static void output_native (cb_tree);
++
++static void
++output_native_call (const char *name, cb_tree args)
++{
++	cb_tree	l;
++
++	output ("%s (", name);
++	for (l = args; l; l = CB_CHAIN (l)) {
++		output_native (CB_VALUE (l));
++		if (CB_CHAIN (l)) {
++			output (", ");
++		}
++	}
++	output (")");
++}
++
++static void
++output_native (cb_tree x)
++{
++	const struct cb_literal		*lit;
++	const struct cb_field		*f;
++	const struct cb_binary_op	*p;
++	const struct cb_intrinsic	*ip;
++	cb_tree				l;
++	const char			*s;
++	int				i, n;
++
++	if (x == cb_zero) {
++		output ("0");
++		return;
++	}
++	switch (CB_TREE_TAG (x)) {
++	case CB_TAG_LITERAL:
++		lit = CB_LITERAL (x);
++		for (i = 0; i < (int)lit->size - 1 && lit->data[i] == '0'; i++) ;
++		output ("(%s%.*s", lit->sign < 0 ? "-" : "", (int)lit->size - i, lit->data + i);
++		if (cb_native_kind (x) == 1) {
++			output ("LL)");
++		} else {
++			output ("e%d)", -lit->scale);
++		}
++		return;
++	case CB_TAG_REFERENCE:
++		f = CB_FIELD_PTR (x);
++		if (f->usage == CB_USAGE_FLOAT || f->usage == CB_USAGE_DOUBLE) {
++			output (f->usage == CB_USAGE_FLOAT ? "cob_native_f (" : "cob_native_d (");
++			output_data (x);
++			output (")");
++		} else {
++			output ("(cob_s64_t)");
++			if (f->size == 8) {
++				output_long_integer (x);
++			} else {
++				output_integer (x);
++			}
++		}
++		return;
++	case CB_TAG_BINARY_OP:
++		p = CB_BINARY_OP (x);
++		switch (p->op) {
++		case BOP_PARENS:
++			output_native (p->x);
++			return;
++		case BOP_BITWISE_NOT:
++			output ("(~");
++			output_native (p->x);
++			output (")");
++			return;
++		case BOP_POW:
++			output ("pow (");
++			output_native (p->x);
++			output (", ");
++			output_native (p->y);
++			output (")");
++			return;
++		case BOP_DIV:		s = " / (double)"; break;
++		case BOP_BITWISE_AND:	s = " & "; break;
++		case BOP_BITWISE_OR:	s = " | "; break;
++		case BOP_BITWISE_XOR:	s = " ^ "; break;
++		case BOP_SHIFT_L:	s = " << "; break;
++		case BOP_SHIFT_R:	s = " >> "; break;
++		case BOP_PLUS:		s = " + "; break;
++		case BOP_MINUS:		s = " - "; break;
++		default:		s = " * "; break;
++		}
++		output ("(");
++		output_native (p->x);
++		output ("%s", s);
++		output_native (p->y);
++		output (")");
++		return;
++	case CB_TAG_INTRINSIC:
++		ip = CB_INTRINSIC (x);
++		n = cb_native_kind (x);
++		switch (ip->intr_tab->intr_enum) {
++		case CB_INTR_ABS:
++			output_native_call (n == 1 ? "llabs" : "fabs", ip->args);
++			return;
++		case CB_INTR_MAX:
++		case CB_INTR_MIN:
++			s = ip->intr_tab->intr_enum == CB_INTR_MAX
++			  ? (n == 1 ? "cob_native_imax (" : "cob_native_max (")
++			  : (n == 1 ? "cob_native_imin (" : "cob_native_min (");
++			for (l = CB_CHAIN (ip->args); l; l = CB_CHAIN (l)) {
++				output ("%s", s);
++			}
++			output_native (CB_VALUE (ip->args));
++			for (l = CB_CHAIN (ip->args); l; l = CB_CHAIN (l)) {
++				output (", ");
++				output_native (CB_VALUE (l));
++				output (")");
++			}
++			return;
++		case CB_INTR_SQRT:	output_native_call ("sqrt", ip->args); return;
++		case CB_INTR_EXP:	output_native_call ("exp", ip->args); return;
++		case CB_INTR_LOG:	output_native_call ("log", ip->args); return;
++		case CB_INTR_SIN:	output_native_call ("sin", ip->args); return;
++		case CB_INTR_COS:	output_native_call ("cos", ip->args); return;
++		case CB_INTR_TAN:	output_native_call ("tan", ip->args); return;
++		case CB_INTR_ASIN:	output_native_call ("asin", ip->args); return;
++		case CB_INTR_ACOS:	output_native_call ("acos", ip->args); return;
++		case CB_INTR_ATAN:	output_native_call ("atan", ip->args); return;
++		case CB_INTR_INTEGER:	output_native_call ("floor", ip->args); return;
++		case CB_INTR_INTEGER_PART: output_native_call ("trunc", ip->args); return;
++		case CB_INTR_PI:	output ("3.14159265358979323846"); return;
++		default: break;
++		}
++		/* fall through */
++	default:
++		CB_TREE_TAG_UNEXPECTED_ABORT (x);
++	}
++}
++
++static void
++output_native_assign (const struct cb_assign *ap)
++{
++	const struct cb_field	*f = CB_FIELD_PTR (ap->var);
++
++	output_prefix ();
++	if (f->usage == CB_USAGE_FLOAT || f->usage == CB_USAGE_DOUBLE) {
++		output (f->usage == CB_USAGE_FLOAT ? "cob_native_set_f (" : "cob_native_set_d (");
++		output_data (ap->var);
++		output (", ");
++		output_native (ap->val);
++		output (")");
++	} else {
++		if (f->size == 8) {
++			output_long_integer (ap->var);
++		} else {
++			output_integer (ap->var);
++		}
++		output (" = (cob_s64_t)");
++		output_native (ap->val);
++	}
++	if (inside_check == 0) {
++		output (";");
++		output_newline ();
++	} else {
++		inside_stack[inside_check - 1] = 1;
++	}
++}
++
+ static void
+ output_cond (cb_tree x, const int save_flag)
+ {
+ 	in_cond = 1;
+ 
+ 	switch (CB_TREE_TAG (x)) {
++	case CB_TAG_ASSIGN: {
++		const struct cb_assign	*ap = CB_ASSIGN (x);
++		output ("(");
++		output_native (ap->var);
++		output (" %s ", ap->native == '=' ? "==" : ap->native == '~' ? "!="
++			: ap->native == '[' ? "<=" : ap->native == ']' ? ">="
++			: ap->native == '<' ? "<" : ">");
++		output_native (ap->val);
++		output (")");
++		break;
++	}
+ 	case CB_TAG_CONST:
+ 		if (x == cb_true) {
+ 			output ("1");
+@@ -7270,6 +7458,13 @@
+ 	struct label_list	*l;
+ 	const char *name = (const char *)lb->name;
+ 
++	if (cb_flag_perform_functions) {
++		if ((le && le != lb) || !lb->flag_outlined) {
++			cb_error (_("-fperform-functions cannot PERFORM %s"), name);
++		}
++		output_line ("%s_%d ();\t/* PERFORM %s */", "paragraph", lb->id, name);
++		return;
++	}
+ 	if (lb == current_prog->all_procedure || lb->flag_is_debug_sect) {
+ 		output_line ("/* DEBUGGING Callback PERFORM %s */", name);
+ 	} else if (le == NULL || lb == le) {
+@@ -7656,7 +7851,7 @@
+ 
+ 	switch (p->perform_type) {
+ 	case CB_PERFORM_EXIT:
+-		if (CB_LABEL (p->data)->flag_return) {
++		if (CB_LABEL (p->data)->flag_return && !cb_flag_perform_functions) {
+ 			output_perform_exit (CB_LABEL (p->data));
+ 		}
+ 		break;
+@@ -8829,6 +9024,10 @@
+ static void
+ output_assign (const struct cb_assign *ap)
+ {
++	if (ap->native) {
++		output_native_assign (ap);
++		return;
++	}
+ #ifdef	COB_NON_ALIGNED		/* Nonaligned */
+ 	if (CB_TREE_CLASS (ap->var) == CB_CLASS_POINTER
+ 	 || CB_TREE_CLASS (ap->val) == CB_CLASS_POINTER) {
+@@ -11488,6 +11687,62 @@
+ 	}
+ }
+ 
++/* Paragraphs as C functions: everything after the first GOBACK */
++
++static cb_tree	outline_start;
++
++static int
++is_paragraph (cb_tree l)
++{
++	return CB_LABEL_P (CB_VALUE (l))
++	    && CB_LABEL (CB_VALUE (l))->flag_real_label
++	    && !CB_LABEL (CB_VALUE (l))->flag_section;
++}
++
++static void
++output_paragraph_functions (struct cb_program *prog, cb_tree parameter_list)
++{
++	cb_tree	l, l2;
++	int	left = 0;
++
++	outline_start = NULL;
++	for (l = prog->exec_list; l; l = CB_CHAIN (l)) {
++		if (CB_TREE_TAG (CB_VALUE (l)) == CB_TAG_STATEMENT
++		 && CB_STATEMENT (CB_VALUE (l))->statement == STMT_GOBACK) {
++			left = 1;
++		} else if (left && is_paragraph (l)) {
++			outline_start = l;
++			break;
++		}
++	}
++	output_line ("/* Program variables, shared by the paragraph functions */");
++	output_line ("#include \"%s\"", prog->local_include->local_include_name);
++	output_newline ();
++	for (l = outline_start; l; l = CB_CHAIN (l)) {
++		if (is_paragraph (l)) {
++			CB_LABEL (CB_VALUE (l))->flag_outlined = 1;
++			output_line ("static void paragraph_%d (void);", CB_LABEL (CB_VALUE (l))->id);
++		}
++	}
++	for (l = outline_start; l; ) {
++		output_newline ();
++		output_line ("static void");
++		output_line ("paragraph_%d (void)", CB_LABEL (CB_VALUE (l))->id);
++		output_block_open ();
++		for (l2 = parameter_list; l2; l2 = CB_CHAIN (l2)) {
++			output_line ("cob_u8_t *%s%d = last_%s%d;",
++				CB_PREFIX_BASE, cb_code_field (CB_VALUE (l2))->id,
++				CB_PREFIX_BASE, cb_code_field (CB_VALUE (l2))->id);
++		}
++		do {
++			output_stmt (CB_VALUE (l));
++			l = CB_CHAIN (l);
++		} while (l && !is_paragraph (l));
++		output_block_close ();
++	}
++	output_newline ();
++}
++
+ static void
+ output_internal_function (struct cb_program *prog, cb_tree parameter_list)
+ {
+@@ -11509,6 +11764,10 @@
+ 	int			parmnum;
+ 	int			seen;
+ 
++	if (cb_flag_perform_functions) {
++		output_paragraph_functions (prog, parameter_list);
++	}
++
+ 	/* Program function */
+ #if	0	/* RXWRXW USERFUNC */
+ 	if (prog->prog_type == COB_MODULE_TYPE_FUNCTION) {
+@@ -11556,8 +11815,10 @@
+ 	output_block_open ();
+ 
+ 	/* Program local variables */
+-	output_line ("/* Program local variables */");
+-	output_line ("#include \"%s\"", prog->local_include->local_include_name);
++	if (!cb_flag_perform_functions) {
++		output_line ("/* Program local variables */");
++		output_line ("#include \"%s\"", prog->local_include->local_include_name);
++	}
+ 	output_newline ();
+ 
+ 	/* Alphabet-names */
+@@ -12223,6 +12484,9 @@
+ 	/* PROCEDURE DIVISION */
+ 	output_line ("/* PROCEDURE DIVISION */");
+ 	for (l = prog->exec_list; l; l = CB_CHAIN (l)) {
++		if (cb_flag_perform_functions && l == outline_start) {
++			break;
++		}
+ 		output_stmt (CB_VALUE (l));
+ 	}
+ 
+--- a/cobc/flag.def
++++ b/cobc/flag.def
+@@ -207,6 +207,14 @@
+ 	_("  -foptional-file       treat all files as OPTIONAL\n"
+ 	  "                        * unless NOT OPTIONAL specified"))
+ 
++CB_FLAG (cb_flag_machine_arithmetic, 1, "machine-arithmetic",
++	_("  -fmachine-arithmetic  compute with machine doubles and 64-bit integers when\n"
++	  "                        every operand is COMP-1, COMP-2 or native binary"))
++
++CB_FLAG (cb_flag_perform_functions, 1, "perform-functions",
++	_("  -fperform-functions   compile each paragraph after the first GOBACK\n"
++	  "                        to a C function"))
++
+ CB_FLAG (cb_flag_static_call, 1, "static-call",
+ 	_("  -fstatic-call         output static function calls for the CALL statement"))
+ 
+--- a/cobc/tree.h
++++ b/cobc/tree.h
+@@ -1038,6 +1038,7 @@
+ 	int			section_id;		/* SECTION id */
+ 	int			segment;		/* Segment number */
+ 
++	unsigned int		flag_outlined		: 1;
+ 	unsigned int		flag_section		: 1;	/* Section */
+ 	unsigned int		flag_entry		: 1;	/* Entry */
+ 	unsigned int		flag_begin		: 1;	/* Begin label */
+@@ -1300,6 +1301,8 @@
+ 	struct cb_tree_common	common;		/* Common values */
+ 	cb_tree			var;
+ 	cb_tree			val;
++	int			native;		/* 0: no, BOP_ASSIGN, else comparison */
++#define BOP_ASSIGN	1
+ };
+ 
+ #define CB_ASSIGN(x)		(CB_TREE_CAST (CB_TAG_ASSIGN, struct cb_assign, x))
+@@ -2154,6 +2157,8 @@
+ extern cb_tree			cb_build_cast_llint (const cb_tree);
+ 
+ extern cb_tree			cb_build_assign (const cb_tree, const cb_tree);
++extern int			cb_native_kind (cb_tree);
++extern cb_tree			cb_build_native (const cb_tree, const int, const cb_tree);
+ 
+ extern cb_tree			cb_build_intrinsic (cb_tree, cb_tree,
+ 						    cb_tree, const int);
+--- a/cobc/typeck.c
++++ b/cobc/typeck.c
+@@ -6608,6 +6608,142 @@
+ 	}
+ }
+ 
++/* Machine arithmetic: 0 = not possible, 1 = 64-bit integer, 2 = double */
++
++int
++cb_native_kind (cb_tree x)
++{
++	const struct cb_field		*f;
++	const struct cb_binary_op	*p;
++	const struct cb_intrinsic	*ip;
++	cb_tree				l;
++	int				a, b;
++
++	if (!x || x == cb_error_node) {
++		return 0;
++	}
++	if (x == cb_zero) {
++		return 1;
++	}
++	switch (CB_TREE_TAG (x)) {
++	case CB_TAG_LITERAL:
++		if (CB_TREE_CATEGORY (x) != CB_CATEGORY_NUMERIC
++		 || CB_LITERAL (x)->all) {
++			return 0;
++		}
++		return CB_LITERAL (x)->scale == 0 && CB_LITERAL (x)->size < 19 ? 1 : 2;
++	case CB_TAG_REFERENCE:
++		if (!CB_FIELD_P (cb_ref (x)) || CB_REFERENCE (x)->offset) {
++			return 0;
++		}
++		f = CB_FIELD_PTR (x);
++		if (f->children || f->flag_any_numeric || f->flag_any_length) {
++			return 0;
++		}
++		if (f->usage == CB_USAGE_FLOAT || f->usage == CB_USAGE_DOUBLE) {
++			return 2;
++		}
++		if ((f->usage == CB_USAGE_COMP_5 || f->usage == CB_USAGE_INDEX)
++		 && f->pic && !f->pic->scale && !f->flag_binary_swap
++		 && (f->size == 1 || f->size == 2 || f->size == 4 || f->size == 8)) {
++			return 1;
++		}
++		return 0;
++	case CB_TAG_BINARY_OP:
++		p = CB_BINARY_OP (x);
++		a = cb_native_kind (p->x);
++		if (p->op == BOP_PARENS || p->op == BOP_BITWISE_NOT) {
++			return a;
++		}
++		b = cb_native_kind (p->y);
++		if (!a || !b) {
++			return 0;
++		}
++		switch (p->op) {
++		case BOP_PLUS: case BOP_MINUS: case BOP_MULT:
++			return a > b ? a : b;
++		case BOP_DIV: case BOP_POW:
++			return 2;
++		case BOP_BITWISE_AND: case BOP_BITWISE_OR: case BOP_BITWISE_XOR:
++		case BOP_SHIFT_L: case BOP_SHIFT_R:
++			return a == 1 && b == 1;
++		default:
++			return 0;
++		}
++	case CB_TAG_INTRINSIC:
++		ip = CB_INTRINSIC (x);
++		if (ip->isuser || !ip->intr_tab || ip->offset) {
++			return 0;
++		}
++		a = 1;
++		for (l = ip->args; l; l = CB_CHAIN (l)) {
++			b = cb_native_kind (CB_VALUE (l));
++			if (!b) {
++				return 0;
++			}
++			if (b > a) {
++				a = b;
++			}
++		}
++		switch (ip->intr_tab->intr_enum) {
++		case CB_INTR_ABS: case CB_INTR_MAX: case CB_INTR_MIN:
++			return a;
++		case CB_INTR_SQRT: case CB_INTR_EXP: case CB_INTR_LOG:
++		case CB_INTR_SIN: case CB_INTR_COS: case CB_INTR_TAN:
++		case CB_INTR_ASIN: case CB_INTR_ACOS: case CB_INTR_ATAN:
++		case CB_INTR_INTEGER: case CB_INTR_INTEGER_PART: case CB_INTR_PI:
++			return 2;
++		default:
++			return 0;
++		}
++	default:
++		return 0;
++	}
++}
++
++cb_tree
++cb_build_native (const cb_tree var, const int op, const cb_tree val)
++{
++	cb_tree	x = cb_build_assign (var, val);
++
++	CB_ASSIGN (x)->native = op;
++	if (op != BOP_ASSIGN) {
++		x->category = CB_CATEGORY_BOOLEAN;
++	}
++	return x;
++}
++
++static int
++cb_emit_native_arithmetic (cb_tree vars, const int op, cb_tree val)
++{
++	cb_tree	l;
++
++	if (!cb_flag_machine_arithmetic
++	 || !cb_native_kind (val)
++	 || (current_statement && current_statement->handler_type != NO_HANDLER)
++	 || (CB_CHAIN (vars) && !CB_LITERAL_P (val) && !CB_REFERENCE_P (val))) {
++		return 0;
++	}
++	for (l = vars; l; l = CB_CHAIN (l)) {
++		/* with several targets, none of them may change the operand */
++		if (CB_CHAIN (vars) && CB_REFERENCE_P (val)
++		 && CB_REFERENCE_P (CB_VALUE (l))
++		 && cb_ref (val) == cb_ref (CB_VALUE (l))) {
++			return 0;
++		}
++		if (!CB_REFERENCE_P (CB_VALUE (l))
++		 || !cb_native_kind (CB_VALUE (l))
++		 || (CB_PURPOSE (l) && CB_PURPOSE (l) != cb_int0)) {
++			return 0;
++		}
++	}
++	for (l = vars; l; l = CB_CHAIN (l)) {
++		cb_emit (cb_build_native (CB_VALUE (l), BOP_ASSIGN,
++			op ? cb_build_binary_op (CB_VALUE (l), op, val) : val));
++	}
++	return 1;
++}
++
+ void
+ cb_emit_arithmetic (cb_tree vars, const int op, cb_tree val)
+ {
+@@ -6617,6 +6753,10 @@
+ 		return;
+ 	}
+ 
++	if (cb_emit_native_arithmetic (vars, op, x)) {
++		return;
++	}
++
+ 	if (!CB_BINARY_OP_P (x)
+ 	 && (op == '+' || op == '-' || op == '*' || op == '/')) {
+ 		cb_tree l;
+@@ -7247,6 +7387,11 @@
+ 			if (!p->y || p->y == cb_error_node) {
+ 				return cb_error_node;
+ 			}
++			if (cb_flag_machine_arithmetic
++			 && cb_native_kind (p->x)
++			 && cb_native_kind (p->y)) {
++				return cb_build_native (p->x, p->op, p->y);
++			}
+ 			/* move figurative constants and literals to the right for comparision */
+ 			if (cb_flag_fast_compare
+ 			 &&  (CB_CONST_P (p->x) || CB_LITERAL_P (p->x))
+@@ -12446,6 +12591,12 @@
+ 	if (src_ref && CB_ALPHABET_NAME_P (src_ref->value)) {
+ 		return CB_BUILD_FUNCALL_2 ("cob_move", src, dst);
+ 	}
++	if (cb_flag_machine_arithmetic
++	 && dst_ref
++	 && cb_native_kind (src)
++	 && cb_native_kind (dst)) {
++		return cb_build_native (dst, BOP_ASSIGN, src);
++	}
+ 	if (CB_INDEX_OR_HANDLE_P (dst)) {
+ 		if (src == cb_null) {
+ 			return cb_build_assign (dst, cb_zero);
