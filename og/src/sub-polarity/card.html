@@ -3,9 +3,9 @@ body{margin:0;width:1200px;height:630px;background:#c22318;color:#fff;font-famil
 svg{position:absolute;inset:0}h1{position:absolute;left:60px;top:36px;margin:0;font-size:76px;letter-spacing:-2px}
 p{position:absolute;margin:0;font-size:34px;font-weight:700}
 </style><svg width="1200" height="630" id="s"></svg><h1>Subwoofer polarity test</h1>
-<p style="left:60px;top:160px">Wires right: the bass adds up</p><p style="left:60px;top:410px">Wires reversed: it cancels</p>
+<p style="left:60px;top:160px">Sub wired right: the bass adds up</p><p style="left:60px;top:410px">Reversed: it partly cancels. Your phone can tell</p>
 <script>
 // two waves near the crossover, and their sum, drawn with the page's own idea: same sign above, opposite below
 const w=(y,a,k,c,t)=>{let d="";for(let x=-10;x<=1210;x+=4)d+=(d?"L":"M")+x+" "+(y-a*Math.sin(x/62+k)).toFixed(1);return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${t}"/>`};
-document.getElementById("s").innerHTML='<rect y="390" width="1200" height="240" fill="#14191c"/>'+w(295,34,0,"#ffb3ab",4)+w(295,30,.12,"#ffb3ab",4)+w(295,64,.06,"#fff",12)+w(540,34,0,"#8a969c",4)+w(540,30,3.26,"#8a969c",4)+w(540,5,.4,"#fff",12);
+document.getElementById("s").innerHTML='<rect y="390" width="1200" height="240" fill="#14191c"/>'+w(295,34,0,"#ffb3ab",4)+w(295,30,.12,"#ffb3ab",4)+w(295,64,.06,"#fff",12)+w(540,34,0,"#8a969c",4)+w(540,22,3.26,"#8a969c",4)+w(540,12,.4,"#fff",12);
 </script>

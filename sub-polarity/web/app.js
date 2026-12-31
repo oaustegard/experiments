@@ -55,7 +55,7 @@ function stopTone() { if (!player) return; player.close(); player = null; sessio
 function toggleTone() { if (player) stopTone(); else { session("playback"); player = new AudioContext(); player.resume(); play(player); log("tone on"); } draw(); }
 
 const SAY = {
-  A: ["Swap the wires back", (d) => `The first wiring (A) gave ${d} dB more bass at the phone. Amp off, swap the two wires back, and you are done.`],
+  A: ["Swap the wires back", (d) => `The first wiring (A) gave ${d} dB more bass at the phone. Unplug the amp, swap the two wires back, and you are done.`],
   B: ["Keep the wires as they are now", (d) => `The swapped wiring (B) gave ${d} dB more bass at the phone. You are done.`],
   same: ["No real difference", () => "The bass measured the same both ways. Either wiring is fine if you can feel the sub working. If you can't, turn its level up on the amp and start over."],
   mixed: ["Too close to call", () => "Some notes may be louder and others quieter. Repeat both recordings with the phone somewhere else you sit. If it stays close, keep whichever sounds fuller."],
