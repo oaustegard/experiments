@@ -26,7 +26,7 @@ python3 post.py 1920 1200 out.raw out.png 1.15   # same width and height; 1.15 i
 ```
 
 More samples per pixel give a cleaner picture and take longer. This was run on Linux; `post.py` needs numpy, scipy and Pillow. The full picture took 5 min 10 s on 4 CPU cores. For a rough preview, use
-`960 600 6` (and `960 600` for `post.py`), which takes about 15 s.
+`960 600 6` (with `python3 post.py 960 600 out.raw out.png 1.15`), which takes about 15 s.
 
 ### How it is made
 
@@ -53,7 +53,7 @@ More samples per pixel give a cleaner picture and take longer. This was run on L
 ## The film
 
 `takeoff.cpp` is `raven.cpp` with a jointed wing, legs that push off, and a function that gives the bird's position and pose
-for any moment of the flight. There is no physics simulation, so every frame can be rendered separately.
+for any moment of the flight. Frames do not depend on each other, so they can be rendered in any order.
 `takeoff.sh` renders all 240 frames, 48 per second, and joins them into `takeoff.mp4`:
 
 ```sh
@@ -65,8 +65,8 @@ It needs g++ and ffmpeg, and Python with numpy, scipy and Pillow. Everything it 
 width, height and samples, such as `render-1280x800-48/`. An interrupted run continues where it stopped.
 
 - **Camera:** it stands still, so the landscape does not have to be rendered for every frame. One clean picture shows it
-  at the start, and seven grainier ones, 0.9 s apart, record how the mist and water move. All use the same random numbers,
-  so the differences between the grainy ones can be added to the clean one without adding much grain.
+  at the start, and seven quicker, grainier ones, 0.9 s apart, record how the mist and water move. Each frame is the clean
+  picture plus the change between the grainy ones. The grain is nearly the same in all of them, so it mostly cancels out.
 - **Takeoff:** the raven crouches, leans over the edge, pushes forward with its legs, drops to gain speed, then climbs. Its
   body leaves the rock almost level and is 18° nose-down 0.3 s later.
 - **Wings:** one set of feathers moves from the folded to the open position, and small feathers appear on the underside as
@@ -80,19 +80,20 @@ off, a checkbox slows the flight to a quarter of its speed, and a slider sets th
 
 The scene is about 530 lines of WGSL, the language those programs are written in: `shaders-land.js` holds the landscape,
 the rock and the final colour processing, `shaders-bird.js` the raven and its flight. `app.js` runs the programs in order.
-To try a local copy, serve the repository's root folder with any web server on `localhost` and open `/raven-fjord/web/`.
+To try a local copy, run `python3 -m http.server` in the repository's root folder (the page also
+loads a logging script from `gpu-bridge/`) and open `http://localhost:8000/raven-fjord/web/`.
 
 - **Loading:** the graphics card builds the mountains, runs 2.2 million simulated water droplets over them, and shapes the
   feathers.
 - **Landscape:** redrawing all of it every frame would be too slow, so each frame redraws as many 8×8-pixel tiles as the
   graphics card has time for. Every pixel shows an average of roughly its last 48 results. That removes the grain and
   smooths the ripples, while the mist, which moves slowly, still drifts.
-- **Raven:** it has more feathers than in the picture, 2,983 in all, and 257,000 triangles. They are posed and drawn up to
+- **Raven:** it has 2,983 feathers and 257,000 triangles. They are posed and drawn up to
   four times per frame at slightly different instants, and averaging the results gives motion blur.
 - **Light:** the raven's shadows come from a shadow map, a picture of the bird as seen from the sun. Light bouncing between
-  surfaces, which the C++ version follows ray by ray, is replaced by an estimate of how much sky each spot sees. In Claude's
-  comparison of eight moments of the flight, the two versions looked nearly the same.
+  surfaces, which the C++ versions follow ray by ray, is replaced by an estimate of how much sky each spot sees. In Claude's
+  comparison of eight moments of the flight, the live page and the film looked nearly the same.
 - **Sun:** moving it recomputes the sky, all shadows and the light on the rock.
 
 The page has been tested in Chromium with a software emulator in place of a graphics card. That shows it draws correctly but
-says nothing about its speed. It has not been tried in Safari or on a phone.
+says nothing about its speed. It has not been tried on a real graphics card, in Safari or on a phone.
