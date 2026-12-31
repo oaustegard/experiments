@@ -24,6 +24,7 @@ const CASES = {
   "no WebGPU: auto-detect finds Norwegian": { init: noGpu, q: "", wav: "fleurs-nb_no", want: /ingeniørkorps/i, meta: /language no/ },
   "no WebGPU: auto-detect finds German": { init: noGpu, q: "", wav: "fleurs-de_de", want: /\S/, meta: /language de/ },
   "WebGPU without an adapter: turbo falls back to TinyASR": { init: () => {}, q: "asr=turbo&lang=en&packworker=" + encodeURIComponent(`${O}/experiments/whisper-pack/web/worker.js`), wav: "ls-clean", want: /distress in his eyes/i, meta: /TinyASR/ },
+  "Norwegian file, no adapter: identified, then turbo is asked for": { init: () => {}, q: "packworker=" + encodeURIComponent(`${O}/experiments/whisper-pack/web/worker.js`), wav: "fleurs-nb_no", want: /ingeniørkorps/i, meta: /TinyASR.*language no/ },
   "WebGPU: chosen from the menu, Build hidden and Translate off": { init: () => {}, q: "asr=tinyasr&lang=en&task=translate", wav: "ls-clean", want: /distress in his eyes/i, model: "pack:tinyasr", gpuUi: true },
 };
 const only = process.argv.slice(2);

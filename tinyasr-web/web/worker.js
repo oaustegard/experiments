@@ -2,6 +2,7 @@
 //
 //   in:  { type: "load", model: <pack directory URL>, language }
 //        { type: "transcribe", audio: Float32Array (16 kHz mono), language, first }
+//        { type: "identify", audio }: only the language, answered by `complete` with no text; needs no pack
 //   out: { type: "download", payload: { status: "progress", file, loaded, total } }
 //        { type: "ready", model, cached }   { type: "partial", text }   { type: "progress", frac }
 //        { type: "complete", text, chunks: [{ timestamp: [s, e], text }], words, elapsed, language }
@@ -79,6 +80,11 @@ async function handle(m) {
     }
     if (m.language && m.language !== "auto") await ensurePack(pick(m.language));
     post({ type: "ready", model: m.model, cached });
+  } else if (m.type === "identify") {
+    if (!engine) throw new Error("Model not loaded");
+    const t = performance.now(), d = engine.detect(m.audio, (c) => !!packFor(c));
+    if (d) log(`language ${d.lang} (p ${d.p.toFixed(2)}, ${d.speech.toFixed(1)} s of speech)`);
+    post({ type: "complete", text: "", chunks: [], words: [], elapsed: (performance.now() - t) / 1000, language: d ? packFor(d.lang).lang : null });
   } else if (m.type === "transcribe") {
     if (!engine) throw new Error("Model not loaded");
     let ms = 0, p;

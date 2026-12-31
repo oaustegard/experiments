@@ -291,8 +291,10 @@ Two buttons under the drop zone take input from the camera and the microphone. B
   property `a2tRun` on the file tells the transcriber to start at once. The recording waits for a press of
   Transcribe if a transcription is running or the transcript on the page has been corrected by hand.
 - **Default model.** A recording starts with TinyASR (about 42 MB, on the CPU), so that a short note does not wait for a
-  large download. A dropped file starts with Whisper turbo (about 410 MB) with WebGPU and TinyASR without it. A model
-  chosen in the menu then applies to both.
+  large download. A dropped file gets Cohere Transcribe 2 Nano (216 MB) with WebGPU and TinyASR without it. Whisper
+  turbo takes Translate and the languages Cohere does not have. Cohere does not report a language, so on Auto-detect
+  TinyASR's identifier hears the first stretch of speech before either is downloaded. A model chosen in the menu
+  applies to all of these.
 - **Stop**, beside Transcribe, terminates the engine's worker, which also ends its downloads.
 - **A model that fails to load** is replaced by TinyASR, except for Translate, which TinyASR cannot do: the ONNX Whisper
   model of the same size (up to 800 MB) is used there.
