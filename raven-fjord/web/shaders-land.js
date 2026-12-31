@@ -292,6 +292,23 @@ export const draftPass = /* wgsl */`
   textureStore(draftOut, id.xy, vec4f(s / 2., 1.));
 }`;
 
+// The camera has turned: every pixel takes over the average of the pixel that looked the same way before
+export const turnPass = /* wgsl */`
+@compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) id: vec3u) {
+  let w = u32(G.res.x); if (id.x >= w || id.y >= u32(G.res.y)) { return; }
+  let s = (vec2f(id.xy) + .5) / G.res * 2. - 1.; let k = vec2f(G.th * G.aspect, G.th); let d = G.f + G.rt * s.x * k.x - G.up * s.y * k.y;
+  let z = dot(d, oldAxes[0].xyz); let q = (vec2f(dot(d, oldAxes[1].xyz), -dot(d, oldAxes[2].xyz)) / (z * k) * .5 + .5) * G.res - .5; var c = vec4f(0., 0., 0., -1000.);
+  if (z > 0. && q.x >= 0. && q.y >= 0. && q.x <= G.res.x - 1.01 && q.y <= G.res.y - 1.01) {
+    let i = vec2u(q); let f = q - floor(q); var sum = vec4f(0.); var n = 1e3;
+    for (var j = 0u; j < 4u; j++) {
+      let o = vec2u(j & 1u, j >> 1u); let a = acc[(i.y + o.y) * w + i.x + o.x]; let g = mix(1. - f.x, f.x, f32(o.x)) * mix(1. - f.y, f.y, f32(o.y));
+      if (floor(a.w / 1000.) == G.reset) { sum += vec4f(a.rgb, 1.) * g; n = min(n, a.w - 1000. * G.reset); }
+    }
+    if (sum.w > .5) { c = vec4f(sum.rgb / sum.w, 1000. * G.reset + min(n, 5.)); }      // a short memory, so that new samples soon sharpen it
+  }
+  accW[id.y * w + id.x] = c;
+}`;
+
 // ---- the rock the raven stands on
 export const rockShape = /* wgsl */`
 fn rockXZ(i: vec2f) -> vec2f { return (i / ${RN - 1}. - vec2f(.42, .45)) * vec2f(2.4, 1.7); }

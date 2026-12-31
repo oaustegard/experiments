@@ -77,9 +77,9 @@ width, height and samples, such as `render-1280x800-48/`. An interrupted run con
 
 `web/` draws the scene with WebGPU, which lets a web page run programs on the graphics card. One button makes the raven take
 off, and another replays the rain that carved the mountains. A checkbox slows both to a quarter of their speed, and a
-slider sets the height of the sun.
+slider sets the height of the sun. Dragging the picture circles the raven by up to 24° either way.
 
-The scene is about 680 lines of WGSL, the language those programs are written in: `shaders-land.js` holds the landscape,
+The scene is about 700 lines of WGSL, the language those programs are written in: `shaders-land.js` holds the landscape,
 the rock and the final colour processing, `shaders-bird.js` the raven and its flight, and
 `shaders-rain.js` the view of the rain. `app.js` runs the programs in order.
 To try a local copy, run `python3 -m http.server` in the repository's root folder (the page also
@@ -87,18 +87,21 @@ loads a logging script from `gpu-bridge/`) and open `http://localhost:8000/raven
 
 - **Loading:** the graphics card builds the mountains, runs 2.2 million simulated water droplets over them, and shapes the
   feathers.
-- **Rain:** on a graphics card the droplets take only a moment, so the replay spreads the same calculation over 26 seconds,
-  seen from the air. Rust marks where water has dug, sand where it has dropped the soil. About 12,000 extra droplets, which
+- **Rain:** on a graphics card the droplets take only a moment. “Replay the rain” spreads the same calculation over 26
+  seconds, seen from the air, so that you can watch it. Rust marks where water has dug, sand where it has dropped the soil. About 12,000 extra droplets, which
   follow the same downhill rule but dig nothing, are drawn as streaks. The camera then comes down to the raven's rock while
-  the finished scene fades in. The replay plays by itself on a first visit, unless the device asks for reduced motion.
+  the finished scene fades in. The replay plays by itself on a first visit, unless the device asks for
+  reduced motion, and can be skipped.
 - **Landscape:** redrawing all of it every frame would be too slow, so each frame redraws as many 8×8-pixel tiles as the
-  graphics card has time for. Every pixel shows an average of roughly its last 48 results. That removes the grain and
+  graphics card has time for. Every pixel shows an average of roughly its last 48 results. A single result is grainy, and averaging removes the grain and
   smooths the ripples, while the mist, which moves slowly, still drifts.
 - **Raven:** it has 2,983 feathers and 257,000 triangles. They are posed and drawn up to
   four times per frame at slightly different instants, and averaging the results gives motion blur.
 - **Light:** the raven's shadows come from a shadow map, a picture of the bird as seen from the sun. Light bouncing between
   surfaces, which the C++ versions follow ray by ray, is replaced by an estimate of how much sky each spot sees. In Claude's
   comparison of eight moments of the flight, the live page and the film looked nearly the same.
+- **Looking around:** the mountains are kilometres away, so turning the camera only shifts their picture. The page moves what
+  it has already drawn and fills in the strip that comes into view. The rock and the raven are redrawn from the new angle.
 - **Sun:** moving it recomputes the sky, all shadows and the light on the rock. The new light first appears in a draft with a
   quarter of the width and height, and the tiles then replace it with the full picture.
 

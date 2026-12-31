@@ -2,7 +2,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--night); color: var(--ink); overflow: hidden; }
 main { position: fixed; inset: 0; }
-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s; cursor: pointer; touch-action: manipulation; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s; cursor: grab; touch-action: none; }
 .ready canvas { opacity: 1; }
 .wait { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .6rem; padding: 1.5rem; text-align: center; }
 .wait[hidden] { display: none; }
@@ -15,6 +15,9 @@ a { color: var(--sun); }
 .bar { position: absolute; inset: auto 0 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 1.4rem; padding: 2.5rem max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); background: linear-gradient(#0c0d1000, #0c0d10b0); opacity: 0; transition: opacity 1.2s; pointer-events: none; }
 .ready .bar { opacity: 1; }
 .ready .bar > * { pointer-events: auto; }
+canvas.dragging { cursor: grabbing; }
+#hint { flex-basis: 100%; margin: 0; text-align: center; text-shadow: 0 1px 4px #000c; }
+#hint[hidden] { display: none; }
 .rain { position: absolute; inset: auto 0 0; display: grid; justify-items: center; gap: .15rem; padding: 3.5rem 1rem max(1rem, env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(#0c0d1000, #0c0d10c8); opacity: 0; visibility: hidden; transition: opacity .6s, visibility .6s; }
 .rain p { margin: 0; max-width: 34rem; text-wrap: balance; }
 #rain-count { color: var(--dim); font-variant-numeric: tabular-nums; }

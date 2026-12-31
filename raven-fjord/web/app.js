@@ -9,7 +9,8 @@ const canvas = $("view"), TEST = Q.has("offscreen");      // ?offscreen draws to
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const FOV = Math.tan(24 * Math.PI / 180), EYE = [-.30, .46, -1.62], SUN_AZ = -13, END = 14;
 let dev, queue, res = {}, pipes = {}, parts, size = null, light = 0;
-const state = { flight: 0, flying: false, gone: false, rate: 1, idle: 0, time: 0, fade: 1, sun: 7.5, tiles: 200, cursor: 0, frame: 0, sub: 4 };
+const state = { flight: 0, flying: false, gone: false, rate: 1, idle: 0, time: 0, fade: 1, sun: 7.5, tiles: 200, cursor: 0, frame: 0, sub: 4, yaw: 0, tip: 0, toYaw: 0, toTip: 0 };
+const PIVOT = [0, .2, 0], REACH = { yaw: .42, up: .16, down: -.24 };      // looking around circles the raven, up to these angles
 
 function fail(text, detail) { $("wait").hidden = true; $("fail").hidden = false; $("fail-text").textContent = text; document.body.classList.add("failed"); log("fail", { text, detail: String(detail || "") }); }
 // the rain plays by itself on the first visit only
@@ -24,7 +25,7 @@ const KINDS = {
   L: ro("Light"), LW: rw("Light"), HR: ro("array<f32>"), HW: rw("array<f32>"), dh: rw("array<atomic<i32>>"), BR: ro("array<f32>"), BW: rw("array<f32>"), RR: ro("array<f32>"), RW: rw("array<f32>"),
   acc: rw("array<vec4f>"), accR: ro("array<vec4f>"), VR: ro("array<vec4f>"), rockW: rw("array<vec4f>"), VW: rw("array<Vx>"), RESTR: ro("array<Vx>"), RESTW: rw("array<Vx>"), roots: ro("array<vec4f>"), foldR: ro("array<vec4f>"), FOLDW: rw("array<vec4f>"),
   poses: ro("array<Pose>"), PW: rw("array<Pose>"), skyOut: out, irrOut: out, terrOut: out, skyT: tex, irrT: tex, terrT: tex, src: tex, b2: tex, b4: tex, b6: tex, birdT: raw, rockA: raw, rockS: raw, rockD: raw, heightT: raw,
-  openW: rw("array<f32>"), openR: ro("array<f32>"), shadeW: rw("array<f32>"), shadeR: ro("array<f32>"), seeW: rw("array<vec2u>"), seeR: ro("array<vec2u>"), draftOut: out, draftT: tex, now: raw, was: raw, drops: ro("array<vec2f>"), dropsW: rw("array<vec2f>"),
+  openW: rw("array<f32>"), openR: ro("array<f32>"), shadeW: rw("array<f32>"), shadeR: ro("array<f32>"), seeW: rw("array<vec2u>"), seeR: ro("array<vec2u>"), draftOut: out, draftT: tex, oldAxes: ro("array<vec4f>"), accW: rw("array<vec4f>"), now: raw, was: raw, drops: ro("array<vec2f>"), dropsW: rw("array<vec2f>"),
   sunMap: [`var $: texture_depth_2d`, { texture: { sampleType: "depth" } }], lin: [`var $: sampler`, { sampler: { type: "filtering" } }], pt: [`var $: sampler`, { sampler: { type: "non-filtering" } }], cmp: [`var $: sampler_comparison`, { sampler: { type: "comparison" } }],
 };
 const ALIAS = { accR: "acc", rockW: "VW" };     // same name in the shader, different access
@@ -42,7 +43,7 @@ async function pipe(name, code, uses, make) {
 }
 // where each name's data lives; entries can be overridden per use
 function bind(name, over = {}) {
-  const p = pipes[name], from = u => over[u] || ({ G: res.globals, K: res.steps, L: res.light, LW: res.light, HR: res.height, HW: res.height, BR: res.blur, BW: res.blur, RR: res.rockH, RW: res.rockH, accR: res.acc, VR: res.rockV, rockW: res.rockV, VW: res.verts, RESTR: res.rest, RESTW: res.rest, foldR: res.fold, FOLDW: res.fold, PW: res.poses, skyOut: res.skyT, irrOut: res.irrT, terrOut: res.terrT, openW: res.open, openR: res.open, seeW: res.see, seeR: res.see, draftOut: res.draftT, dropsW: res.drops })[u] || res[u];
+  const p = pipes[name], from = u => over[u] || ({ G: res.globals, K: res.steps, L: res.light, LW: res.light, HR: res.height, HW: res.height, BR: res.blur, BW: res.blur, RR: res.rockH, RW: res.rockH, accR: res.acc, VR: res.rockV, rockW: res.rockV, VW: res.verts, RESTR: res.rest, RESTW: res.rest, foldR: res.fold, FOLDW: res.fold, PW: res.poses, skyOut: res.skyT, irrOut: res.irrT, terrOut: res.terrT, openW: res.open, openR: res.open, seeW: res.see, seeR: res.see, draftOut: res.draftT, dropsW: res.drops, accW: res.acc })[u] || res[u];
   return dev.createBindGroup({ layout: p.bgl, entries: p.uses.map((u, i) => { const r = from(u); if (!r) throw new Error(`${name}: nothing bound for ${u}`); return { binding: i, resource: r instanceof GPUBuffer ? (u === "K" ? { buffer: r, size: 16 } : { buffer: r }) : r instanceof GPUTexture ? r.createView() : r }; }) });
 }
 
@@ -66,7 +67,7 @@ async function build() {
 
   const roots = B.roots(); parts = B.layout(roots.length / 4); $("feathers").textContent = (parts.body.count + parts.wing.count + parts.tail.count + parts.thigh.count).toLocaleString("en"); log("raven", { feathers: roots.length / 4, points: parts.total, triangles: parts.index.length / 3 });
   res.globals = dev.createBuffer({ size: 144, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }); res.steps = dev.createBuffer({ size: SLOTS * 256, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-  res.light = buffer(32); res.height = buffer(A.GX * A.GZ * 4); res.dh = buffer(A.GX * A.GZ * 4); res.blur = buffer(A.GX * A.GZ / 4); res.rockH = buffer(A.RN * A.RN * 4); res.rockV = buffer(A.RN * A.RN * 32); res.see = buffer(A.RN * A.RN * 8); res.open = buffer(A.TX * A.TZ * 4); res.shade = [0, 1].map(() => buffer(A.TX * A.TZ * 4));
+  res.light = buffer(32); res.oldAxes = buffer(48); res.height = buffer(A.GX * A.GZ * 4); res.dh = buffer(A.GX * A.GZ * 4); res.blur = buffer(A.GX * A.GZ / 4); res.rockH = buffer(A.RN * A.RN * 4); res.rockV = buffer(A.RN * A.RN * 32); res.see = buffer(A.RN * A.RN * 8); res.open = buffer(A.TX * A.TZ * 4); res.shade = [0, 1].map(() => buffer(A.TX * A.TZ * 4));
   res.roots = buffer(roots.byteLength); queue.writeBuffer(res.roots, 0, roots); res.rest = buffer(parts.rest * 32); res.fold = buffer(170 * 14 * 16); res.poses = buffer(16 * 64); res.verts = buffer(parts.total * 32, GPUBufferUsage.VERTEX);
   res.index = dev.createBuffer({ size: parts.index.byteLength, usage: GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST }); queue.writeBuffer(res.index, 0, parts.index);
   const ST = TU.STORAGE_BINDING | TU.TEXTURE_BINDING; res.skyT = texture(512, 256, "rgba16float", ST); res.irrT = texture(64, 32, "rgba16float", ST); res.terrT = texture(A.TX, A.TZ, "rgba16float", ST); res.heightT = texture(A.GX, A.GZ, "r32float", TU.TEXTURE_BINDING | TU.COPY_DST);
@@ -80,7 +81,7 @@ async function build() {
     pipe("sky", [M, A.scatter, A.skyPass], ["G", "skyOut"], c("main")), pipe("light", [M, A.scatter, A.lightPass], ["G", "LW", "skyT", "lin"], c("main")), pipe("irr", [...sky, A.irrPass], ["G", "L", "skyT", "lin", "irrOut"], c("main")),
     pipe("base", [M, N, A.basePass], ["HW"], c("main")), pipe("erode", [M, A.erodePass], ["K", "HR", "dh"], c("main")), pipe("settle", [M, A.settlePass], ["HW", "dh"], c("main")), pipe("smooth", [M, A.smoothPass], ["HR", "BW"], c("main")), pipe("open", [M, A.openPass], ["HR", "BR", "openW"], c("main")), pipe("near", [M, A.nearPass], ["G", "HR", "shadeW"], c("main")), pipe("far", [M, A.farPass], ["G", "K", "shadeR", "shadeW"], c("main")), pipe("pack", [A.packPass], ["openR", "shadeR", "terrOut"], c("main")),
     pipe("land", [M, N, A.scatter, A.skyUse, A.landPass, A.tilePass], ["G", "L", "heightT", "terrT", "skyT", "lin", "pt", "acc"], c("main")), pipe("draft", [M, N, A.scatter, A.skyUse, A.landPass, A.draftPass], ["G", "L", "heightT", "terrT", "skyT", "lin", "pt", "draftOut"], c("main")),
-    pipe("trace", [M, R.heights, R.tracePass], ["K", "now", "pt", "dropsW"], c("main")), pipe("relief", [M, N, A.skyUse, A.full, R.heights, R.reliefDraw], ["G", "L", "skyT", "lin", "pt", "now", "was"], { targets: [{ format: H, blend: over }], depth: { ...depth, depthCompare: "always" } }),
+    pipe("turn", [M, A.turnPass], ["G", "accR", "accW", "oldAxes"], c("main")), pipe("trace", [M, R.heights, R.tracePass], ["K", "now", "pt", "dropsW"], c("main")), pipe("relief", [M, N, A.skyUse, A.full, R.heights, R.reliefDraw], ["G", "L", "skyT", "lin", "pt", "now", "was"], { targets: [{ format: H, blend: over }], depth: { ...depth, depthCompare: "always" } }),
     pipe("drops", [M, R.heights, R.dropDraw], ["G", "K", "L", "drops", "now", "pt"], { targets: [{ format: H, blend: over }], depth: { ...depth, depthWriteEnabled: false } }),
     pipe("rock", [M, N, A.rockShape, A.rockPass], ["RW"], c("main")), pipe("rockSee", [M, N, A.rockShape, A.rockRead, A.rockSeePass], ["G", "K", "RR", "seeW"], c("main")), pipe("rockLight", [...sky, N, A.rockShape, A.rockRead, A.rockLightPass], ["G", "L", "RR", "seeR", "rockW", "skyT", "lin"], c("main")),
     pipe("rockDraw", [M, N, A.project, A.rockRead, A.rockDraw], ["G", "L", "RR", "VR"], { targets: [{ format: H }, { format: H }, { format: "r32float" }], depth }),
@@ -101,21 +102,26 @@ function resize() {
   for (const o of size?.own || []) o.destroy(); const own = [], T = (...a) => { const t = texture(...a); own.push(t); return t; }, RT = TU.RENDER_ATTACHMENT | TU.TEXTURE_BINDING, H = "rgba16float";
   const tw = Math.ceil(w / 8), n = tw * Math.ceil(h / 8); let st = Math.round(n * .618) | 1; const gcd = (a, b) => b ? gcd(b, a % b) : a; while (gcd(st, n) !== 1) st += 2;
   size = { w, h, own, tw, n, st: st * n > 4e9 ? 1 : st, bloom: [], th: Math.max(FOV, .40 * h / w), turn: .13 * Math.min(1, Math.max(0, 1.5 - w / h)) }; canvas.width = w; canvas.height = h;
-  res.acc = buffer(w * h * 16); own.push(res.acc);
+  res.acc = buffer(w * h * 16); res.acc2 = buffer(w * h * 16); own.push(res.acc, res.acc2);
   res.rockA = T(w * 2, h * 2, H, RT); res.rockS = T(w * 2, h * 2, H, RT); res.rockD = T(w * 2, h * 2, "r32float", RT); size.rockZ = T(w * 2, h * 2, "depth32float", TU.RENDER_ATTACHMENT);
   size.ms = T(w, h, H, TU.RENDER_ATTACHMENT, { sampleCount: 4 }); size.z = T(w, h, "depth32float", TU.RENDER_ATTACHMENT, { sampleCount: 4 }); size.one = T(w, h, H, RT); res.birdT = T(w, h, H, RT); size.scene = T(w, h, H, RT);
   let bw = w, bh = h; for (let i = 0; i < 6; i++) { bw = Math.max(1, bw >> 1); bh = Math.max(1, bh >> 1); size.bloom.push(T(bw, bh, H, RT)); }
   res.draftT = T(w + 3 >> 2, h + 3 >> 2, H, TU.STORAGE_BINDING | TU.TEXTURE_BINDING); size.reliefZ = T(w, h, "depth32float", TU.RENDER_ATTACHMENT);
   if (TEST) size.final = T(w, h, "rgba8unorm", TU.RENDER_ATTACHMENT | TU.COPY_SRC); else { const c = canvas.getContext("webgpu"); c.configure({ device: dev, format: res.format, alphaMode: "opaque" }); size.ctx = c; }
   const b = size.bloom, e = { lin: res.edge };
-  size.g = { land: bind("land"), draft: bind("draft"), rock: bind("rockDraw"), fly: bind("fly"), pose: bind("pose"), shadow: bind("shadow"), bird: bind("bird"), add: bind("add", { src: size.one }), compose: bind("compose", e), down: b.map((_, i) => bind("down", { src: i ? b[i - 1] : size.scene, ...e })), tone: bind("tone", { src: size.scene, b2: b[1], b4: b[3], b6: b[5], ...e }) };
+  size.g = { land: bind("land"), draft: bind("draft"), turn: bind("turn", { accR: res.acc2 }), rock: bind("rockDraw"), fly: bind("fly"), pose: bind("pose"), shadow: bind("shadow"), bird: bind("bird"), add: bind("add", { src: size.one }), compose: bind("compose", e), down: b.map((_, i) => bind("down", { src: i ? b[i - 1] : size.scene, ...e })), tone: bind("tone", { src: size.scene, b2: b[1], b4: b[3], b6: b[5], ...e }) };
   state.cursor = 0; state.fresh = size.n; light = (light + 1) % 4000; state.stale = state.redraft = true; return true;
 }
 
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = a => { const l = Math.hypot(...a); return a.map(x => x / l); };
+const axes = (a, p) => { const f = [Math.sin(a) * Math.cos(p), Math.sin(p), Math.cos(a) * Math.cos(p)], r = unit(cross([0, 1, 0], f)); return [f, r, cross(f, r)]; }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+function camera(turn) {      // the pivot keeps its place on the screen while the camera goes around it
+  const away = EYE.map((x, i) => x - PIVOT[i]), was = axes(-.09 + turn, -.055).map(v => dot(v, away)), now = axes(-.09 + turn + state.yaw, -.055 + state.tip);
+  return [...now, PIVOT.map((x, i) => x + was[0] * now[0][i] + was[1] * now[1][i] + was[2] * now[2][i])];
+}
 function globals(tiles = 0, shutter = 0, sub = 1) {
-  const e = state.sun * Math.PI / 180, z = SUN_AZ * Math.PI / 180, S = [Math.sin(z) * Math.cos(e), Math.sin(e), Math.cos(z) * Math.cos(e)], s = size || { w: 8, h: 8, tw: 1, n: 1, st: 1, th: FOV, turn: 0 }, p = -.055, a = -.09 + s.turn, f = [Math.sin(a) * Math.cos(p), Math.sin(p), Math.cos(a) * Math.cos(p)], r = unit(cross([0, 1, 0], f)), up = cross(f, r);
-  queue.writeBuffer(res.globals, 0, new Float32Array([...S, state.time, ...EYE, state.frame, ...f, s.th, ...r, s.w / s.h, ...up, 48, s.w, s.h, s.tw, tiles, state.cursor, s.n, s.st, light, state.flight, state.idle, sub, shutter, state.fade, calm.matches ? 0 : 1, s.w / s.h > 1.3 ? 1 : .5 + .5 * Math.max(0, s.w / s.h - .5) / .8, 0]));
+  const e = state.sun * Math.PI / 180, z = SUN_AZ * Math.PI / 180, S = [Math.sin(z) * Math.cos(e), Math.sin(e), Math.cos(z) * Math.cos(e)], s = size || { w: 8, h: 8, tw: 1, n: 1, st: 1, th: FOV, turn: 0 }, [f, r, up, eye] = camera(s.turn);
+  queue.writeBuffer(res.globals, 0, new Float32Array([...S, state.time, ...eye, state.frame, ...f, s.th, ...r, s.w / s.h, ...up, 48, s.w, s.h, s.tw, tiles, state.cursor, s.n, s.st, light, state.flight, state.idle, sub, shutter, state.fade, calm.matches ? 0 : 1, s.w / s.h > 1.3 ? 1 : .5 + .5 * Math.max(0, s.w / s.h - .5) / .8, 0]));
 }
 
 const view = (t, clear = true) => ({ view: t.createView(), loadOp: clear ? "clear" : "load", storeOp: "store", clearValue: [0, 0, 0, 0] });
@@ -134,6 +140,18 @@ async function relight() {
   });
   light = (light + 1) % 4000; state.stale = state.redraft = true; if (size) state.fresh = size.n; await done; if (!sunning) log("lit", { sun: state.sun, ms: Math.round(performance.now() - t0) });
 }
+// The mountains are so far off that turning the camera only shifts their picture: what is already drawn moves along, and the
+// strip that comes into view shows the draft until its tiles are drawn. All steps of a turn shift one kept copy, since shifting the
+// last result again and again would blur it.
+let kept = null;
+function look(dt) {
+  if (rain) return false; const k = 1 - Math.exp(-dt * 14), a = state.toYaw - state.yaw, b = state.toTip - state.tip; if (!a && !b) { kept = null; return false; }
+  const near = Math.hypot(a, b) < 4e-4;
+  if (!kept || kept.light !== light || kept.of !== res.acc || Math.hypot(state.yaw - kept.yaw, state.tip - kept.tip) > .1) kept = { light, of: res.acc, yaw: state.yaw, tip: state.tip, copy: true, axes: axes(-.09 + size.turn + state.yaw, -.055 + state.tip) };
+  state.yaw += near ? a : a * k; state.tip += near ? b : b * k;
+  queue.writeBuffer(res.oldAxes, 0, new Float32Array(kept.axes.flatMap(v => [...v, 0]))); state.fresh = Math.max(state.fresh, size.n); state.stale = state.redraft = true; return true;
+}
+function turnPicture(enc) { if (kept.copy) { enc.copyBufferToBuffer(res.acc, 0, res.acc2, 0, size.w * size.h * 16); kept.copy = false; } run(enc, "turn", "main", size.g.turn, [Math.ceil(size.w / 8), Math.ceil(size.h / 8)]); }
 function drawRock(enc) { draw(enc, "rockDraw", size.g.rock, [view(res.rockA), view(res.rockS), view(res.rockD)], (A.RN - 1) ** 2 * 6, 0, 0, deep(size.rockZ)); state.stale = false; }
 
 const DOWNPOUR = 136, SHOWER = 16384;      // showers in the whole rain, drops in each
@@ -175,10 +193,10 @@ function pace(gap, moving) {
 let last = 0, flight = 0, doneAt = 0, busy = 0, cost = 0, seen = 0, frames = 0, watch = 0;
 function frame(now) {
   requestAnimationFrame(frame); if (!size || state.hold || busy > 1 || now - last < 11) return;
-  const gap = now - last, dt = Math.min(.05, gap / 1000); last = now; if (rain) advanceRain(dt); else advance(dt);
+  const gap = now - last, dt = Math.min(.05, gap / 1000); last = now; if (rain) advanceRain(dt); else advance(dt); const turned = look(dt);
   const moving = state.flying && state.flight > .38, sub = moving ? state.sub : 1, hidden = rain && rain.fade >= 1 && state.fresh <= 0, tiles = hidden ? 0 : Math.round(pace(gap, moving));
   state.fresh -= tiles; state.frame = (state.frame + 1) % 1e6; globals(tiles, dt * state.rate * .5, sub);
-  const enc = dev.createCommandEncoder(); if (state.stale) drawRock(enc); if (state.redraft) draft(enc); if (tiles) landscape(enc, tiles); if (rain) carve(enc);
+  const enc = dev.createCommandEncoder(); if (turned) turnPicture(enc); if (state.stale) drawRock(enc); if (state.redraft) draft(enc); if (tiles) landscape(enc, tiles); if (rain) carve(enc);
   if (state.fade > 0 && !(rain && rain.fade >= 1)) bird(enc, sub); finish(enc); const t0 = performance.now(); queue.submit([enc.finish()]); state.cursor = (state.cursor + tiles) % size.n; busy++;
   queue.onSubmittedWorkDone().then(() => {
     const t = performance.now(), ms = t - Math.max(t0, doneAt); doneAt = t; busy--; cost += (ms - cost) * .1;
@@ -206,7 +224,8 @@ async function startRain() {
   r.height = buffer(A.GX * A.GZ * 4); r.dh = buffer(A.GX * A.GZ * 4); r.now = T(); r.was = T(); r.drops = buffer(R.GROUPS * R.PER * R.STEPS * 8); r.globals = dev.createBuffer({ size: 144, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   const o = { HR: r.height, HW: r.height, dh: r.dh, now: r.now, was: r.was, G: r.globals, drops: r.drops, dropsW: r.drops }; r.g = Object.fromEntries(["erode", "settle", "trace", "relief", "drops"].map(n => [n, bind(n, o)]));
   const e = dev.createCommandEncoder(); run(e, "base", "main", bind("base", o), [A.GX / 8, A.GZ / 8]); for (const t of [r.now, r.was]) copyHeights(e, r.height, t); queue.submit([e.finish()]);
-  Object.assign(state, { flying: false, gone: false, flight: 0, fade: 1 }); label(); rain = r; caption(); document.body.classList.add("raining"); log("rain", { rate: state.rate }); if (document.activeElement !== document.body) $("skip").focus();
+  if (state.yaw || state.tip) { light = (light + 1) % 4000; state.stale = state.redraft = true; state.fresh = size.n; }
+  Object.assign(state, { flying: false, gone: false, flight: 0, fade: 1, yaw: 0, tip: 0, toYaw: 0, toTip: 0 }); label(); rain = r; caption(); document.body.classList.add("raining"); log("rain", { rate: state.rate }); if (document.activeElement !== document.body) $("skip").focus();
 }
 function endRain(why) {
   if (!rain) return; const r = rain, focus = document.activeElement === $("skip"); rain = null; document.body.classList.remove("raining"); if (focus) $("again").focus(); log("rain over", { why, showers: r.done, t: +r.t.toFixed(1) });
@@ -244,12 +263,13 @@ async function still(t, samples, sub = 8) {
   await read.mapAsync(GPUMapMode.READ); const d = new Uint8Array(read.getMappedRange()), im = new ImageData(size.w, size.h); for (let y = 0; y < size.h; y++) im.data.set(d.subarray(y * row, y * row + size.w * 4), y * size.w * 4); for (let i = 3; i < im.data.length; i += 4) im.data[i] = 255; canvas.getContext("2d").putImageData(im, 0, 0);
 }
 
+async function lookStill(yaw, tip, t = 0) { Object.assign(state, { yaw, tip }); light++; state.stale = state.redraft = true; await still(t, 1, 1); }
 async function rainStill(t) { if (!rain) await startRain(); if (t > NOISE + POUR) { rain.t = NOISE + POUR; const e = dev.createCommandEncoder(); carve(e, true); queue.submit([e.finish()]); } rain.t = t - 1e-3; advanceRain(1e-3); await still(0, 0, 1); }
 
 async function start() {
   const say = (t, x) => { $("wait-text").textContent = t; $("wait-bar").value = x; };
   try {
-    const t0 = performance.now(); say("Starting the graphics card", 0); await build(); log("pipelines", { ms: Math.round(performance.now() - t0) }); await world(say); resize(); window.ravenPage = { state, still, rainStill, startRain, endRain, relight, res, get rain() { return rain; }, get size() { return size; }, get dev() { return dev; } };
+    const t0 = performance.now(); say("Starting the graphics card", 0); await build(); log("pipelines", { ms: Math.round(performance.now() - t0) }); await world(say); resize(); window.ravenPage = { state, still, lookStill, rainStill, startRain, endRain, relight, res, get rain() { return rain; }, get size() { return size; }, get dev() { return dev; } };
     if (!TEST) {      // up to four looks at every pixel before the curtain opens, or one if that takes long
       let k = 60, best = 1e9; const t1 = performance.now();
       for (let i = 0; i < size.n * 4 && !(i >= size.n && performance.now() - t1 > 1500);) {
@@ -263,7 +283,17 @@ async function start() {
     log("ready", { ms: Math.round(performance.now() - t0), w: size.w, h: size.h, tileMs: +tileMs.toFixed(4) }); document.body.classList.add("ready"); $("wait").hidden = true; $("go").disabled = false; label();
   } catch (e) { console.error(e); fail(e.plain || "The picture could not be drawn on this device.", e.message); }
 }
-$("go").addEventListener("click", press); canvas.addEventListener("click", () => { if (!rain && !$("go").disabled && !state.flying) press(); });
+$("go").addEventListener("click", press); canvas.addEventListener("click", () => { if (!dragged && !rain && !$("go").disabled && !state.flying) press(); });
+// drag, or the arrow keys, to look around
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x)); let drag = null, dragged = false;
+function aim(x, y) { if (rain || !size) return; state.toYaw = clamp(state.toYaw + x, -REACH.yaw, REACH.yaw); state.toTip = clamp(state.toTip + y, REACH.down, REACH.up); $("hint").hidden = true; }
+canvas.addEventListener("pointerdown", e => { if (e.isPrimary && !e.button && !rain) { drag = [e.clientX, e.clientY, 0]; dragged = false; canvas.setPointerCapture(e.pointerId); } });
+canvas.addEventListener("pointermove", e => {
+  if (!drag || !e.isPrimary) return; const x = e.clientX - drag[0], y = e.clientY - drag[1]; drag = [e.clientX, e.clientY, drag[2] + Math.hypot(x, y)];
+  if (drag[2] > 6) { dragged = true; canvas.classList.add("dragging"); const k = 2 * size.th / canvas.clientHeight; aim(-x * k, y * k); }
+});
+for (const t of ["pointerup", "pointercancel"]) canvas.addEventListener(t, () => { if (drag && dragged) log("looked", { yaw: +state.toYaw.toFixed(2), tip: +state.toTip.toFixed(2) }); drag = null; canvas.classList.remove("dragging"); });
+addEventListener("keydown", e => { const d = { ArrowLeft: [-.06, 0], ArrowRight: [.06, 0], ArrowUp: [0, .04], ArrowDown: [0, -.04] }[e.key]; if (d && !e.target.closest("input, #about")) { e.preventDefault(); aim(...d); } });
 $("again").addEventListener("click", startRain); $("skip").addEventListener("click", () => endRain("skipped")); addEventListener("keydown", e => { if (e.key === "Escape") endRain("skipped"); });
 $("slow").addEventListener("change", e => { state.rate = e.target.checked ? .25 : 1; log("slow", { on: e.target.checked }); });
 let sunning = false; $("sun").addEventListener("input", async e => { state.want = +e.target.value; if (sunning || !size) return; sunning = true; try { while (state.want !== state.sun) { state.sun = state.want; await relight(); } } finally { sunning = false; log("sun", { sun: state.sun }); } });
