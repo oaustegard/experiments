@@ -5493,7 +5493,8 @@ instead of returning (or delete a return that cannot fire), or compare against a
 compiled on the phone. Checked on iOS 27.2.1 (Chrome iOS 158); a
 shader that passes SwiftShader (Chrome's software GPU), Chrome and naga can still fail here, so compile WGSL on a WebKit device before
 calling it portable. Replaying a recorded trace of every `create*` call on the phone through the GPU bridge (`gpu-bridge/`) finds such failures
-in about a minute (`arcward-webkit-fix/tools/`).
+in about a minute (`arcward-webkit-fix/tools/`). webgpu-kit v0.16.0 has both halves in `webkit.js`: `webkitFaults(code)` checks WGSL for this, for
+a texture or sampler in a `let` and for a `const` array over 2,047 elements, and `recordDevice` and `replayTrace` do the replay.
 
 ### WebKit rejects a texture or sampler bound to a `let`; Bevy 0.20's PBR shader does it (bevy-webgpu)
 
