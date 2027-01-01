@@ -5,7 +5,7 @@
 2027-01-01; its `CLAUDE.md` says how to start one. Add no new top-level folder
 here. Change what is already here (a live page, a shared tool, a correction) in
 place, by the rules below. A new round of a 2026 experiment is a new experiment
-in experiment27 that names the old one in `--prior`.
+in experiment27; name the old one with the `--prior` flag of its `tools/new.py`.
 
 One-off research experiments, one self-contained directory each: scripts,
 data, and a results writeup (`RESULTS.md`, or `README.md` where the readme

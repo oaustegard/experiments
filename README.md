@@ -2743,17 +2743,15 @@ shared prefill, reusing `browser-decider`'s loaders so the items match the Ettin
 (option letter, summed and length-normalised option text) were picked on a 200-decision dev set from the
 training split. `run/run_all.sh` chains the runs, resumable per item.
 
-## Adding a new experiment
+## Changing an experiment
 
-New experiments go in [oaustegard/experiment27](https://github.com/oaustegard/experiment27); its `CLAUDE.md` has
-the steps. What a change to an experiment here teaches still goes in [`METHODS.md`](METHODS.md).
+This repo takes changes to the experiments it has. New ones start in
+[oaustegard/experiment27](https://github.com/oaustegard/experiment27). When a change teaches something that
+another experiment could use, add it to [`METHODS.md`](METHODS.md).
 
 Shared helpers live in [`_lib/`](_lib/) — path resolution, retry/backoff,
 atomic JSON checkpointing, Unicode folding. Reach for them rather than
-re-implementing; add to them only once a second experiment needs the code.
-
-If an experiment grows scripts worth reusing more broadly, lift them into
-the relevant spoke repo — but the data products and a results writeup stay here.
+re-implementing.
 
 ### `lifesci-ettin/` — a life-sciences token table for Ettin-17m
 
