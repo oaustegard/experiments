@@ -5486,15 +5486,26 @@ The merge costs ~0.5 s of JavaScript per spike, which rules it out for a page th
 ### WebKit rejects a barrier after an early return on a storage texture's size (arcward-webkit-fix)
 
 WebKit's WGSL compiler (Safari, and every iOS browser) treats `textureDimensions()` of a `texture_storage_*` as
-non-uniform, so `if (wg.x >= textureDimensions(out).x) { return; }` followed by `workgroupBarrier()` fails there with
-"call to 'workgroupBarrier' requires uniform control flow", while Tint and naga accept it, as the spec says they
-should. `workgroup_id`, uniform-buffer values and a sampled texture's size are uniform on WebKit. Guard the store
-instead of returning (or delete a return that cannot fire), or compare against a size passed in a uniform; both
-compiled on the phone. Checked on iOS 27.2.1 (Chrome iOS 158); a
-shader that passes SwiftShader (Chrome's software GPU), Chrome and naga can still fail here, so compile WGSL on a WebKit device before
-calling it portable. Replaying a recorded trace of every `create*` call on the phone through the GPU bridge (`gpu-bridge/`) finds such failures
-in about a minute (`arcward-webkit-fix/tools/`). webgpu-kit v0.16.0 has both halves in `webkit.js`: `webkitFaults(code)` checks WGSL for this, for
-a texture or sampler in a `let` and for a `const` array over 2,047 elements, and `recordDevice` and `replayTrace` do the replay.
+non-uniform, so a barrier after a return that depends on it fails with "call to 'workgroupBarrier' requires uniform
+control flow". Tint (Chromium's compiler) and naga (Firefox's) accept it, as the spec says they should.
+
+```wgsl
+if (wg.x >= textureDimensions(out).x) { return; }    // WebKit refuses the barrier below
+workgroupBarrier();
+
+workgroupBarrier();                                  // WebKit accepts this: guard the store, not the barrier
+if (wg.x < textureDimensions(out).x) { textureStore(out, p, v); }
+```
+
+Comparing against a size passed in a uniform works too, because `workgroup_id`, uniform-buffer values and a sampled
+texture's size are uniform on WebKit. Both forms compiled on an iPhone (iOS 27.2.1, Chrome iOS 158).
+
+A shader that passes Chrome, naga and SwiftShader (Chrome's software GPU) can fail on WebKit, so compile WGSL on a
+WebKit device before calling it portable. `webkit.js` in [webgpu-kit](https://github.com/oaustegard/webgpu-kit), from v0.16.0, has two tools for this. `webkitFaults(code)` needs
+no device and reports this rejection and the two others seen so far: a texture or sampler in a `let` (next entry) and
+a `const` array over 2,047 elements. `recordDevice` records what a page creates on the GPU, and `replayTrace` creates it again on an
+iPhone and lists what fails. They follow the scripts in `arcward-webkit-fix/tools/`, whose replay of the 71 shaders of arcward.app, a web game, took 62
+seconds. The GPU bridge (`gpu-bridge/`, a page that runs jobs on a real device's browser) can run a replay.
 
 ### WebKit rejects a texture or sampler bound to a `let`; Bevy 0.20's PBR shader does it (bevy-webgpu)
 

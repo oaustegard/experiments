@@ -28,11 +28,11 @@ The echo is simulated for the same 3D church. A separate program, run in advance
 
 | Check | Result |
 |---|---|
-| Notes against the typeset scores they came from | all notes matched when compared before the ornaments (quick decorative notes) were written out as separate notes |
-| Pitch of the pipes | within 2.1 cents (hundredths of a semitone) of the intended tuning |
+| Notes against the typeset scores they came from | all 1,685 notes match. The scores show ornaments (quick decorative notes) only as signs, so the 156 notes that play them had nothing to be compared with |
+| Pitch of the pipes | within 2.1 cents (hundredths of a semitone) of Werckmeister III, the Baroque tuning the organ uses |
 | Loudest sample, both pieces | 0.48 and 0.78 of the maximum possible level, so no clipping (distortion from exceeding it) |
-| Frame rate on a Tesla T4 at 1280×800 | 60 frames a second, 2 slow frames in the first 3,600 |
-| Audio thread | 4 to 10% of one processor core |
+| Frame rate at 1280×800 on a Tesla T4, a graphics card for data centers from 2018 | 60 frames a second; 2 of the first 3,600 took longer than 30 milliseconds |
+| Work for the audio thread with 188 pipes sounding, on a cloud server | 4% of one processor core, and 10% while the notes begin |
 
 Muninn, the AI agent that built this page, cannot hear. It judged the sound only from measurements and spectrograms (pictures of which frequencies sound over time). The page has been run in the Chromium browser, but not yet on a phone or in Safari.
 
