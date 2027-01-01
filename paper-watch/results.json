@@ -1,0 +1,295 @@
+[
+ {
+  "id": "2612.45408",
+  "title": "GWM-Elysium-v1: Towards Agent-Driven World Models for Real-Time Omni Streaming Interaction",
+  "rank": 6,
+  "upvotes": 347,
+  "read": "full",
+  "practical": "NONE",
+  "review": "A 33B audiovisual diffusion renderer driven by an LLM planner, served on multi-GPU H200 nodes with no code or weights released. Nothing in it can be tested on his hardware."
+ },
+ {
+  "id": "2612.38225",
+  "title": "Capabilities of Gemini 4 in Medicine",
+  "rank": 29,
+  "upvotes": 177,
+  "read": "full",
+  "practical": "LOW",
+  "signal": "At low effort, Neon, Helium, Hydrogen and Opus 5.5 cut mean tool calls 2.5 to 4.4 times and HealthAgentBench v2 pass@1 fell 19.1 points (Neon) and 39.5 (Hydrogen) while Carbon held; effort shrinks agent exploration, not only thinking, which bears on the effort escalator in claude-model-advisor.",
+  "review": "A vendor capability report on medical benchmarks with an unreleased harness; nothing to adopt. The effort-vs-tool-depth finding is worth a check on his own loops before any routing change."
+ },
+ {
+  "id": "2612.47866",
+  "title": "Beyond Model Selection: Collaborative Metacontrol for Cost-Efficient Coding Agents",
+  "rank": null,
+  "upvotes": 0,
+  "read": "full",
+  "practical": "MEDIUM",
+  "signal": "Adding reports, assignments and return permission to evidence-only handoffs between a cheap and an expensive coding agent gave +4.5 pp at 18.9% lower cost on Terminal-Bench and +6.3 pp at 11.1% higher cost on SWE-rebench (single runs, 4 and 7 tasks); bears on agent-delegation handoff design and extends the SWE-Router informed-retry result (3dbbcac8).",
+  "review": "Catom lets cheap and expensive agents hand off control with structured reports, cutting estimated cost 33.7 to 79.6% against the expensive model alone, with resolve rate down up to 7.9 pp in four of eight settings. No code; the handoff message design is the part to borrow into subagent delegation.",
+  "sources": [
+   "arxiv"
+  ]
+ },
+ {
+  "id": "2612.36145",
+  "title": "TAGGRAPH v2: Hierarchical 5W Filtering for Auditable Agent Memory Retrieval",
+  "rank": null,
+  "upvotes": 0,
+  "read": "full",
+  "practical": "MEDIUM",
+  "signal": "On 325 LongMemEval-S questions BM25 beat MiniLM dense retrieval on QA (76.62 vs 74.46), the same direction as his tag-vector run (TF-IDF R@10 0.808 vs gte-small 0.648, 37dc9ebe); supports keeping lexical recall as the base of Muninn recall.",
+  "review": "5W tag filtering over whole Markdown memory notes reaches 84.62% QA vs 81.85% for a tag+body hybrid, but that gap's CI [-0.31, 5.85] includes zero; the clear gain is evidence completeness (+5.23 pp Every@12). Code is public (YuShuRChen/mem_retrieval, no license); worth reading against Muninn's tags+FTS recall, with the caveat that filters were developed with access to eval questions.",
+  "sources": [
+   "s2_recommendations"
+  ]
+ },
+ {
+  "id": "2612.48412",
+  "title": "Rescue, Don't Spoil: Expected Gain Ranking for Single-Check Routing to the Cloud",
+  "rank": null,
+  "upvotes": 0,
+  "read": "full",
+  "practical": "LOW",
+  "signal": "At a 50% cloud budget (Qwen3.5-9B edge, Qwen3.8-Flash cloud) the OpenJev decision model scored 55.32 EM as an escalation router against 59.10 for one self-check (AutoMix1) and 60.38 for CheckGain; if OpenJev is the model behind `decide` (unverified), a self-check beats it as an escalation gate on short QA.",
+  "review": "Ranks cloud escalation by expected rescue minus spoil after one self-check, +1.0 to 1.3 pp over AutoMix1 on 20,000 short-answer QA items and matching four checks with 75% fewer calls. Needs labeled two-model data, short QA only, no code.",
+  "sources": [
+   "arxiv"
+  ]
+ },
+ {
+  "id": "2612.48121",
+  "title": "Reasoning-Privileged Answer-First Tuning: Zero-Decode Language Models for Efficient Decision Tasks",
+  "rank": null,
+  "upvotes": 0,
+  "read": "full",
+  "practical": "MEDIUM",
+  "signal": "Reading label logits in one prefill pass (PSI) lost only 0.047 mean F1 against decoded answer-first output on eight entity-matching sets with a Gemma-3-1B student, at 36.2 vs 0.72 queries/s at batch size 1; bears on the dEttin small-decider work.",
+  "review": "Answer-first SFT with teacher reasoning as training-only supervision lets a 1B model decide in one forward pass at near GPT-5.6 F1 (94.93 vs 95.47). No code, trained on 8 MI300X, but a LoRA-scale replication on a sub-1B decider is plausible on Kaggle.",
+  "sources": [
+   "arxiv"
+  ]
+ },
+ {
+  "id": "2612.47407",
+  "title": "Neither Prefixes nor Expansions: Learning and Mixing Sparse Representations of Text Embeddings",
+  "rank": null,
+  "upvotes": 0,
+  "read": "full",
+  "practical": "LOW",
+  "review": "Sparse top-k adapters over base embedding models, beating MRL at ultra-low k on MMTEB retrieval. No code, no bytes or recall comparison against SAQ or RaBitQ, and the CSRv2 comparison uses weights the authors could not reproduce.",
+  "sources": [
+   "arxiv"
+  ]
+ },
+ {
+  "id": "2612.48794",
+  "title": "Rethinking Visual Document Retrieval with Agentic Search using Learned Sparse Representations",
+  "rank": null,
+  "upvotes": 0,
+  "read": "full",
+  "practical": "LOW",
+  "review": "A frontier VLM search agent over a V-SPLADE sparse index lifts ViDoRe v2 to 75.9 nDCG@5 but spends about 280k input tokens per query, with no dense-index arm to isolate the retriever. Nothing to adopt.",
+  "sources": [
+   "arxiv"
+  ]
+ },
+ {
+  "id": "2612.47611",
+  "title": "Bypass, Dampen, or Amplify: The Turn-Start Reset for Mechanistic Control of Interrupted Generation",
+  "rank": null,
+  "upvotes": 0,
+  "read": "full",
+  "practical": "MEDIUM",
+  "signal": "Resuming inside the open assistant turn after an output-length cutoff, instead of closing it and continuing via a new turn, raised HumanEval+ pass@1 from 43.8% to 75.3% across 11 open models in Hermes Agent (n=50 each, one draw); an agent loop on open weights that resumes truncated output through a new turn (pi-lanes, Cascade-3) could be losing this.",
+  "review": "The Bypass harness change is testable now on a local open-weight agent loop; the Dampen/Amplify steering (+3.74 pp, tuned on the eval sets) needs white-box activations. Code promised on publication.",
+  "sources": [
+   "arxiv"
+  ]
+ },
+ {
+  "id": "2612.47304",
+  "title": "Multi-Hop Memory Propagation Attacks in Multi-Agent Systems",
+  "rank": null,
+  "upvotes": 0,
+  "read": "full",
+  "practical": "LOW",
+  "signal": "One optimized injected prompt planted payloads in agents' persistent memories and fired on later trigger queries at 53.0% / 42.2% mean ASR on GPT-OSS-20B under input/output Clef monitors (95% on Gemma-3 targets); a boundary monitor did not stop memory-resident payloads, which bears on letting subagent or tool output write into Muninn memory unreviewed.",
+  "review": "An attack paper with no released code and no unmonitored or unoptimized baseline; its value is as a threat model for write-side checks on agent memory.",
+  "sources": [
+   "arxiv"
+  ]
+ },
+ {
+  "id": "2612.46397",
+  "title": "Continual Self-Improvement for Personal Agents",
+  "rank": null,
+  "upvotes": 0,
+  "read": "full",
+  "practical": "LOW",
+  "review": "Self-play GRPO self-improvement for Qwen3 agents gains +0.75 to +1.73 pp on ten benchmarks from one run per scale, within noise at 8B and 14B; per-user SFT gains +3.33 pp concentrate in low-starting users. Code is public (modelscope/twinkle) but the results do not justify a replication.",
+  "sources": [
+   "s2_recommendations"
+  ]
+ },
+ {
+  "id": "2612.49047",
+  "title": "Return to the Rules: Black-Box LLMs Synthesizing Self-Evolving White-Box Decision Strategies on AI-Esport Bench",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Coding agent writes a standalone rule policy for games; tangential to the heuristic-learning and delegation work, no routing or cost link"
+ },
+ {
+  "id": "2612.49042",
+  "title": "Asking or Confirming? How People and Simulated Users Answer AI Agents' Clarifying Questions",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Measures how people vs simulated users answer agent clarifying questions; weak harness-behaviour link, no concrete design choice bearing on his work"
+ },
+ {
+  "id": "2612.48898",
+  "title": "PAMPA: Photos And Multilingual Polygon Annotations",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 0,
+  "review": "Geocoded multilingual land-use text corpus for remote-sensing VLMs; no link to his threads"
+ },
+ {
+  "id": "2612.48653",
+  "title": "Applications and Extensions of Heuristic Learning: Joint Optimization and Incremental Module Replacement in Robotics and Computer Vision",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Heuristic-learning extensions with a reusable agent Skill; related to skills but robotics and vision focus"
+ },
+ {
+  "id": "2612.48563",
+  "title": "Risk-Averse Counterfactual Decision-Making under Bandit Feedback",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Risk-averse counterfactual decisions with an LLM routing evaluation; theory-heavy, routing is only the test bed"
+ },
+ {
+  "id": "2612.48468",
+  "title": "S$^2$-JEPA: Self-Indexed Slots for Reconstruction-Free Structured World Models",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 0,
+  "review": "Reconstruction-free slot world model for control; no link to his threads"
+ },
+ {
+  "id": "2612.48218",
+  "title": "What Heuristic Learning Leaves Behind",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Follow-up on heuristic learning (what rules retain); agent-learning theory with no direct tool or routing link"
+ },
+ {
+  "id": "2612.48093",
+  "title": "Loop Connections: Improving In-Context Learning with Layer-Wise Memory",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 0,
+  "review": "Looped transformer layer connections for in-context regression; no link to his work"
+ },
+ {
+  "id": "2612.48084",
+  "title": "SAGE: Schema-Aware Generation of Differentially Private Synthetic Tabular Data with Small Language Models",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "DP synthetic tabular data from small LMs with LoRA; small-model work but not one of his threads"
+ },
+ {
+  "id": "2612.47877",
+  "title": "From Static Knowledge to Adaptive Decisions: Knowledge-Augmented LLM Decision-Making in StarCraft II",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Knowledge-graph-augmented LLM decisions in StarCraft II; touches small-KB thesis but domain is game play"
+ },
+ {
+  "id": "2612.47838",
+  "title": "Scaling by Stacking: From Repository History to ML System Design Tasks",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Coding-agent benchmark built from repo histories; evaluation-only, no tool he would use"
+ },
+ {
+  "id": "2612.47747",
+  "title": "Placement, Not Variance: Redefining the Axis of Security for Multi-Agent AI Systems",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Multi-agent propagation security via placement of susceptible agents; theory on MAS contagion, no direct tie to his memory work"
+ },
+ {
+  "id": "2612.47603",
+  "title": "Goodhart's Law in Performance Benchmarks: Measuring and Mitigating Software Overoptimization",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Coding agents overfit performance benchmarks with few workloads; eval-methodology caution, not an adoptable tool"
+ },
+ {
+  "id": "2612.47510",
+  "title": "Foresighter: Thinking Beyond the Next Token",
+  "sources": [
+   "arxiv"
+  ],
+  "stage": "triage",
+  "triage": 0,
+  "review": "Looped-transformer lookahead pass for SFT accuracy; needs training-side changes and has no link to his threads"
+ },
+ {
+  "id": "2612.25872",
+  "title": "Can Weight-Space Programming Replace GRPO for LLM Post-Training?",
+  "sources": [
+   "s2_recommendations"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Weight-space programming vs GRPO on reasoning benchmarks; finds WSP mostly repairs format, a post-training result outside his threads"
+ },
+ {
+  "id": "2612.30014",
+  "title": "DuetHarness: Bidirectional Policy-Harness Co-Optimization for LLM Agents",
+  "sources": [
+   "s2_recommendations"
+  ],
+  "stage": "triage",
+  "triage": 1,
+  "review": "Co-optimizing policy and harness for LLM agents; loosely related to Claude Code harness work, no concrete measured result given in the abstract"
+ }
+]
