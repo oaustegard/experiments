@@ -1,0 +1,14 @@
+<body style="margin:0;background:#222"></body><script type="module">
+import * as A from '/web/art.js';
+const list=[['rose',()=>A.roseWindow()],['lancet0',()=>A.lancet()],['lancet1',()=>A.lancet(256,1024,1)],['shade0',()=>A.pipeShade(),1],['shade1',()=>A.pipeShade(1024,512,1),1],['crest0',()=>A.crest(),1],['crest1',()=>A.crest(1024,768,1),1],['wing',()=>A.sideWing(),1],['star',()=>A.star(),1]];
+const out={},T={};
+const png=async c=>{const k=document.createElement('canvas');k.width=c.width;k.height=c.height;k.getContext('2d').drawImage(c,0,0);return k.toDataURL()};
+let t00=performance.now();const cs=list.map(l=>{const t=performance.now();const c=l[1]();c.getContext('2d').getImageData(0,0,1,1);T[l[0]]=+(performance.now()-t).toFixed(1);return c});T.total=performance.now()-t00;
+for(let q=0;q<list.length;q++){const [n,,rel]=list[q],c=cs[q];out[n]=await png(c);const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h);
+ if(n=='rose'){let g=0,t=0,s=[0,0,0];for(let i=0;i<d.data.length;i+=4)if(d.data[i+3]>128){t++;if(Math.max(d.data[i],d.data[i+1],d.data[i+2])>40)g++;for(let k=0;k<3;k++)s[k]+=d.data[i+k]}T.glass=g/t;T.mean=s.map(v=>v/t|0);const k=document.createElement('canvas');k.width=k.height=512;const x=k.getContext('2d');x.filter='blur(14px)';x.drawImage(c,0,0,512,512);out.roseblur=k.toDataURL()}
+ if(rel){const k=document.createElement('canvas');k.width=w;k.height=h;const x=k.getContext('2d'),o=x.createImageData(w,h);const L=[-.5,.62,.6],H=[-.28,.35,.894];
+  for(let i=0;i<d.data.length;i+=4){let r=[20,17,20];if(d.data[i+3]>128){const n=[d.data[i]/127.5-1,d.data[i+1]/127.5-1,0];n[2]=Math.sqrt(Math.max(0,1-n[0]*n[0]-n[1]*n[1]));const b=d.data[i+2]/255;const df=Math.max(0,n[0]*L[0]+n[1]*L[1]+n[2]*L[2]),sp=Math.pow(Math.max(0,n[0]*H[0]+n[1]*H[1]+n[2]*H[2]),22),wm=Math.max(0,n[0]*.7-n[1]*.5+n[2]*.2);const ao=.45+.55*Math.min(1,b*1.6);r=[255*.95*df+230*sp+120*wm+18,180*.95*df+200*sp+52*wm+10,64*.95*df+120*sp+14*wm+6].map(v=>v*ao)}
+   o.data[i]=r[0];o.data[i+1]=r[1];o.data[i+2]=r[2];o.data[i+3]=255}
+  x.putImageData(o,0,0);out[n+'_gold']=k.toDataURL()}}
+window.R={out,T};
+</script>

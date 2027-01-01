@@ -773,6 +773,13 @@ one survives, work out the shortest input that exposes it and why the run did no
 - **A voice that is switched off needs one more block to fade.** Give the partial buffer room for a full old set and a full new set, or the overflow is cut and can click.
 - **`phone_check.cjs` cannot test the sound of a page that is not deployed yet.** Worklet and worker files bypass its file server and return 404, so the page shows its own error there. Test playback from a local server.
 
+### Path-traced light that follows music (`all-the-stops`, 2026-12-31)
+
+- **Trace each set of lights into its own buffer and mix them live.** Light adds up, so a weighted sum of finished pictures is exact, and brightness can change on every frame with no new rays. Eight sets at 1160×725 take about 54 MB as half floats. Give sets that matter less fewer samples.
+- **Trace a scene with moving parts twice, at rest and moved, and pick per pixel.** A tag in the G-buffer says which key or knob a pixel belongs to, in either state. Shadows of a moved key are right; shadows cast on other keys are approximate.
+- **Trace the next camera position during the current one.** About 1 s of a Tesla T4 is enough for 26 samples of every light set at 170,000 pixels, so a cut every 10 to 20 s is always ready.
+- **Divide out writing before an à-trous denoiser.** Labels and printed pages vanish otherwise. The G-buffer stores the average darkness of the ink in each pixel; divide by it before filtering and multiply after.
+
 ## Portable code (extraction candidates)
 
 | What | Where | Effort |

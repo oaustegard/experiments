@@ -2,6 +2,23 @@
   "_doc": "Pages published to https://experiments.austegard.com/ (the site's Experiments page; austegard.com has no other list of them) by .github/workflows/pages.yml. Opt-in: an experiment's HTML is served only when listed here. `path` is a file or a directory (a directory ships its web files: html, js, css, json, images, fonts, wasm, bin). `url` instead links a page hosted elsewhere. Built by _lib/pages_site.py, which fails on a missing path. Every experiment `web` directory with an HTML file is either listed here or named under `unlisted` with the reason it is not a page for readers; the build warns about the rest and test_every_web_dir_is_listed fails. `added` (YYYY-MM-DD, the day the page first shipped) orders the page newest first.",
   "pages": [
     {
+      "title": "All the Stops: a pipe organ for New Year's Eve",
+      "experiment": "all-the-stops",
+      "added": "2026-12-31",
+      "path": [
+        "all-the-stops/web",
+        "gpu-bridge/web/relay.js"
+      ],
+      "blurb": "A Baroque organ in a candlelit stone church plays Bach's two preludes for the turn of the year. Between them the bell strikes twelve and every stop comes out. Light from the sounding pipes falls on the walls in time with the music, computed on your graphics card, and the echo was simulated in the same church. Start the recital now, let it wait for your midnight, or play all 1,368 pipes yourself",
+      "tags": [
+        "webgpu",
+        "web audio",
+        "path tracing",
+        "music",
+        "generative art"
+      ]
+    },
+    {
       "title": "Subwoofer polarity test",
       "experiment": "sub-polarity",
       "added": "2026-12-31",

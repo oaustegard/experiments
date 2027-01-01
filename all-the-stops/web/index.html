@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>All the Stops</title>
+<meta name="description" content="A Baroque pipe organ in a stone church at night, path-traced and synthesized in your browser, that plays Bach’s two preludes for New Year’s Eve or lets you play it yourself.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0705">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23241610'/%3E%3Ccircle cx='32' cy='32' r='25' fill='%23b98d45'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%23f0e7d4'/%3E%3Cpath d='M22 42V27l2-3 2 3v15zM30 42V19l2-3 2 3v23zM38 42V27l2-3 2 3v15z' fill='%232a1a10'/%3E%3C/svg%3E">
+<link rel="preload" href="./fonts/fell-pica.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="view" role="img" aria-label="A Baroque organ in a stone church at night, lit by candles"></canvas>
+<div id="ui">
+  <noscript><p class="noscript">All the Stops needs JavaScript to build the organ.</p></noscript>
+</div>
+<script src="https://experiments.austegard.com/gpu-bridge/web/relay.js"></script>
+<script>
+window.BUILD = "2026-12-31-a";   // keep equal to build.json, so that a cached copy of the page reloads itself
+fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((b) => { const k = "ats:" + (b && b.build); if (b && b.build !== BUILD && !sessionStorage.getItem(k)) { sessionStorage.setItem(k, "1"); location.reload(); } }).catch(() => {});
+</script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#000}</style><canvas id=c></canvas>
+<script type=module>
+const q=new URLSearchParams(location.search), W=+(q.get('w')||480), H=+(q.get('h')||300); const c=document.getElementById('c'); c.width=W;c.height=H;
+const log=(m,d)=>console.log(m,JSON.stringify(d||{}));
+const {View,LIVE}=await import('../web/view.js'); const {PIPES}=await import('../web/stops.js');
+window.done=false; const v=await View.create(c,log); window.view=v;
+try { const a=await import('../web/art.js'); const t=performance.now(); const fs=[()=>a.roseWindow(1024),()=>a.lancet(256,1024,0),()=>a.lancet(256,1024,1),()=>a.pipeShade(1024,512,0),()=>a.pipeShade(1024,512,1),()=>a.crest(1024,768,0),()=>a.crest(1024,768,1),()=>a.sideWing(384,1024),()=>a.star(512)]; fs.forEach((f,i)=>{try{v.setArt(i,f())}catch(e){console.log('art fail',i,e.message)}}); log('art',{ms:performance.now()-t}); } catch(e){console.log('no art',e.message)}
+try { const f1=new FontFace('Fell','url(../web/fonts/fell-pica.woff2)'); await f1.load(); document.fonts.add(f1); const {knobAtlas,musicPage}=await import('../web/labels.js'); v.setArt(9,knobAtlas()); v.setArt(10,musicPage(await (await fetch('../web/score.json')).json())); } catch(e){console.log('no labels',e.message)}
+const spp=+(q.get('spp')||4); v.importance=(q.get('imp')||'1,1,0.5,0.5,0.5,1,1,1').split(',').map(Number);
+const ins=q.get('inset'); if(ins){const [t,r,b,l]=ins.split(',').map(Number); v.inset={top:t,right:r,bottom:b,left:l};}
+const s=v.prepare(q.get('shot')||'nave',W*H); v.cur=s; v.rows=1e5;
+const wts=(q.get('mix')||'1,1,0,0,0,1,1,1').split(',').map(x=>[+x,+x,+x]);
+for(let i=0;i<PIPES.length;i++){ const on=(PIPES[i].key%12===7||PIPES[i].key%12===2)&&q.get('glow'); v.live.set(on?[6,4,1.56,0]:[0,0,0,0],i*4);} 
+if(q.get('down')) for(let i=PIPES.length;i<LIVE;i++) v.live[i*4]= (i%3===0)?1:0;
+const t0=performance.now(); while(v.quality(s)<spp||s.layers.some(l=>l.pre<s.h)){ v.work([[s,spp]],1e9); while(v.busy) await new Promise(r=>setTimeout(r,5)); v.rows=s.h*4; }
+await v.device.queue.onSubmittedWorkDone(); log('traced',{s:((performance.now()-t0)/1000).toFixed(1),n:s.layers[0].n,mraysPix:v.rate});
+window.draw=(w=wts)=>{v.frame({time:1.2,weights:w,star:0.3,starOn:0,flicker:1,exposure:+(q.get('ev')||1),still:true},1)}; window.grab=()=>{window.draw(); return c.toDataURL('image/png')}; window.draw(); await v.device.queue.onSubmittedWorkDone(); window.done=true;
+</script>

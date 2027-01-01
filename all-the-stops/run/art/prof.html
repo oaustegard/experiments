@@ -1,0 +1,10 @@
+<script type="module">
+let c={};const p=OffscreenCanvasRenderingContext2D.prototype;
+const s=await (await fetch('/web/art.js')).text();
+async function t(src){const u=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));const A=await import(u);let b=[];for(let i=0;i<3;i++){const t=performance.now();A.roseWindow().getContext('2d').getImageData(0,0,1,1);b.push(performance.now()-t|0)}return b}
+const r={base:await t(s)};
+r.noclipPetal=await t(s.replace('x.clip(petal);',''));r.noOuterClip=await t(s.replace("x.fill(); x.save(); x.clip();","x.fill(); x.save();"));
+r.noboth=await t(s.replace('x.clip(petal);','').replace("x.fill(); x.save(); x.clip();","x.fill(); x.save();"));
+r.nopaint=await t(s.replace('paintWork(x, R, rnd, size); return cv','return cv'));
+r.nodash=await t(s.replaceAll(/x\.setLineDash\(\[[^\]]+\]\)/g,'0'));
+window.R=r</script>
