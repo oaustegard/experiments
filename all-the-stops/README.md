@@ -1,14 +1,14 @@
 # All the Stops
 
-[All the Stops](https://experiments.austegard.com/all-the-stops/web/) is a web page showing a Baroque pipe organ in a stone church. It plays the two chorale preludes (short organ pieces based on hymn tunes) that Bach wrote for the turn of the year, and you can also play the organ yourself.
+[All the Stops](https://experiments.austegard.com/all-the-stops/web/) is a web page with a Baroque pipe organ in a candlelit stone church. It plays two of the chorale preludes (short organ pieces based on hymn tunes) that Bach wrote for the turn of the year, and you can also play the organ yourself. The sound of each of the 1,368 pipes is synthesized, and your graphics card draws the church, where the light follows the music.
 
-The page offers three ways to start. In the descriptions, a "stop" is a set of pipes with its own sound, which the player can switch on or off.
+The page offers three ways to start. In the descriptions, a "stop" is a set of pipes with its own sound. The player switches it on by pulling out a knob and off by pushing the knob in.
 
-- **Hear the recital** (six minutes). *Das alte Jahr vergangen ist* ("The old year has passed away", BWV 614) is played on a few quiet stops, which are then pushed back in. The tower bell strikes twelve, two stops come out with each stroke until all 24 are out, and *In dir ist Freude* ("In thee is joy", BWV 615) follows. Fireworks go off outside. You do not see them directly, only their light coming through the east window.
-- **Simulate New Year.** The same recital with a countdown to midnight. The countdown starts ten seconds before the first note and reaches zero on the first stroke of the bell.
-- **Play it yourself.** The organ has two keyboards, a pedal keyboard (played with the feet on a real organ) and 24 drawknobs (the knobs that switch stops on and off). You can play by touch, mouse, computer keyboard or a MIDI instrument.
+- **Hear the recital** (six minutes). *Das alte Jahr vergangen ist* ("The old year has passed away", BWV 614) is played on a few quiet stops, and their knobs are then pushed back in. The tower bell strikes twelve, two knobs come out with each stroke until all 24 stops are on, and *In dir ist Freude* ("In thee is joy", BWV 615) follows. Fireworks outside light up the stained glass.
+- **Simulate New Year.** The same recital with a countdown to a pretend midnight, whatever the time is. It starts at about 2 minutes 38 seconds, ten seconds before the first note, runs through the first prelude and reaches zero on the first stroke of the bell.
+- **Play it yourself.** The organ has two keyboards, a pedal keyboard (played with the feet on a real organ) and 24 drawknobs, the knobs for the stops. You can play by touch, mouse, computer keyboard (the letters are shown on the keys) or a MIDI instrument.
 
-The moving picture needs a browser with WebGPU, which lets web pages use your graphics card. Without WebGPU, the organ still plays, but the picture is a still image.
+The picture needs a browser with WebGPU, which lets web pages use your graphics card. Without WebGPU, the organ plays over a still image. The page has not been tried on a phone or in Safari.
 
 ## How the picture works
 
