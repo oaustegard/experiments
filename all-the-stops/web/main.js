@@ -15,10 +15,11 @@ const LOUD = 1.1, QUIET = 1.5;                                // the first prelu
 let out = null, view = null, organ = null, ctx = null, score = null, mode = "title", shotChoice = "auto", timeline = null, waitUntil = 0;
 
 // ---- sound --------------------------------------------------------------------------------------------------------
+const awake = () => { navigator.wakeLock?.request("screen").then((l) => { unlock.lock?.release?.().catch(() => {}); if (mode === "title") l.release().catch(() => {}); else unlock.lock = l; }).catch(() => {}); };
 function unlock() {                                          // inside a tap: start audio, past the iPhone's silent switch too
   try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}
   if (!unlock.el) { const n = 2205, b = new DataView(new ArrayBuffer(44 + n * 2)), w = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0))); w(0, "RIFF"); b.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 44100, true); b.setUint32(28, 88200, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, "data"); b.setUint32(40, n * 2, true); unlock.el = new Audio(URL.createObjectURL(new Blob([b.buffer], { type: "audio/wav" }))); }
-  unlock.el.play().catch(() => {}); const p = ctx.resume(); navigator.wakeLock?.request("screen").then((l) => (unlock.lock = l)).catch(() => {});
+  unlock.el.play().catch(() => {}); const p = ctx.resume(); awake();
   setTimeout(() => { const t = ctx.currentTime; setTimeout(() => { if (ctx.currentTime - t < 0.2 && ctx.state !== "suspended") ui.toast("The browser says it is playing, but no sound is leaving it. Try another output device or restart the browser."); log("audio clock", { state: ctx.state, moved: +(ctx.currentTime - t).toFixed(2), sr: ctx.sampleRate }); }, 1500); }, 600);
   return p;
 }
@@ -84,7 +85,7 @@ function start(how, offset = 0) {
   const now = new Date(); let tl, zero;
   if (how === "midnight") {
     const inS = query.has("in") ? +query.get("in") : (new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now) / 1000; tl = compose(); let lead = tl.bell; if (inS < lead + 1) { tl = compose(true); lead = 0; } const hit = Date.now() + inS * 1000;
-    timeline = null; waitUntil = hit - lead * 1000; start.hit = hit; start.tl = tl; mode = "waiting"; ui.setMode("waiting"); return;
+    timeline = null; waitUntil = hit - lead * 1000; start.hit = hit; start.tl = tl; mode = "waiting"; start.at = performance.now(); ui.setMode("waiting"); return;
   }
   tl = compose(); zero = ctx.currentTime + 0.3 - offset; begin(tl, zero, offset);
 }
@@ -97,7 +98,8 @@ function begin(tl, zero, offset = 0) {
 }
 function stop() { timeline = null; waitUntil = 0; bursts = []; organ?.silence(); if (out) { out.gain.cancelScheduledValues(0); out.gain.setTargetAtTime(LOUD, ctx.currentTime, 0.5); } clearLive(); for (const s of STOPS) { organ?.setStop(s.id, false); draw(s.id, false); ui.setStop(s.id, false); } mode = "title"; cutTo = null; unlock.lock?.release?.().catch(() => {}); }
 
-document.addEventListener("visibilitychange", () => { if (!document.hidden && ctx && mode !== "title" && ctx.state !== "running") ctx.resume().catch(() => {}); });   // a phone stops the sound when it locks
+const revive = () => { if (ctx && mode !== "title" && ctx.state !== "running") ctx.resume().catch(() => {}); };
+document.addEventListener("pointerdown", revive); document.addEventListener("visibilitychange", () => { if (document.hidden || mode === "title") return; revive(); awake(); log("back", { mode, state: ctx?.state }); });   // a phone stops the sound when it locks
 
 // ---- camera ------------------------------------------------------------------------------------------------------
 let cutTo = null, next = null, budget = 0, lastCut = 0;
@@ -125,7 +127,9 @@ function size() {
 // ---- every frame --------------------------------------------------------------------------------------------------
 let last = performance.now(), star = 0, frames = 0, slow = 0, black = 0;
 function tick() {
-  requestAnimationFrame(tick); const p = performance.now(), dt = Math.min((p - last) / 1000, 0.1); last = p; if (!view || view.lost) return; const at = ctx ? ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0) : 0; let t = 0;
+  requestAnimationFrame(tick); const p = performance.now();
+  if (mode === "waiting" && p - last < 45 && p - start.at > 6e4 && waitUntil - Date.now() > 2e4) return;      // a long wait draws 20 pictures a second, to spare the battery
+  const dt = Math.min((p - last) / 1000, 0.1); last = p; if (!view || view.lost) return; const at = ctx ? ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0) : 0; let t = 0;
   if (mode === "waiting" && waitUntil) { const ms = start.hit - Date.now(); ui.setCountdown(ms); if (Date.now() >= waitUntil - 4000 && ctx.state === "running") { const tl = start.tl, due = (waitUntil - Date.now()) / 1000, late = Math.max(0, -due); waitUntil = 0; if (late > tl.total) { stop(); ui.setMode("title"); } else begin(tl, ctx.currentTime + due, late > 1 ? late : 0); } }
   if (timeline) {
     t = at - timeline.zero; const tl = timeline;
