@@ -11,7 +11,8 @@ try { window.Relay?.start({ page: "all-the-stops", build: window.BUILD }); } cat
 const $ = (s) => document.querySelector(s), canvas = $("#view"), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
-let view = null, organ = null, ctx = null, score = null, mode = "title", shotChoice = "auto", timeline = null, waitUntil = 0;
+const LOUD = 1.1, QUIET = 1.5;                                // the first prelude is turned up a little, so that it can be heard on a phone
+let out = null, view = null, organ = null, ctx = null, score = null, mode = "title", shotChoice = "auto", timeline = null, waitUntil = 0;
 
 // ---- sound --------------------------------------------------------------------------------------------------------
 function unlock() {                                          // inside a tap: start audio, past the iPhone's silent switch too
@@ -53,7 +54,8 @@ function animate(dt) {
 const SPARK = [[1, 0.93, 0.8], [1, 0.62, 0.25], [1, 0.3, 0.22], [0.45, 1, 0.55], [0.5, 0.7, 1.3], [1.1, 0.5, 1.1]]; let bursts = [];
 function skyLight(now) {
   const g = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; bursts = bursts.filter((b) => now < b.t + 4);
-  for (const b of bursts) { const a = now - b.t; if (a < 0) continue; const e = b.p * (Math.min(a / 0.04, 1) * (1.5 * Math.exp(-a / 0.12) + Math.exp(-a / 0.75) * (1 + 0.25 * Math.sin(a * 53 + b.t * 9) * Math.sin(a * 31)))); for (let k = 0; k < 3; k++) g[b.g][k] += e * b.c[k]; } return g;
+  for (const b of bursts) { const a = now - b.t; if (a < 0) continue; const e = b.p * (Math.min(a / 0.04, 1) * (1.5 * Math.exp(-a / 0.12) + Math.exp(-a / 0.75) * (1 + 0.25 * Math.sin(a * 53 + b.t * 9) * Math.sin(a * 31)))); for (let k = 0; k < 3; k++) g[b.g][k] += e * b.c[k]; }
+  return g.map((c) => { const k = 1 / (1 + 0.28 * Math.max(...c)); return c.map((x) => x * k); });      // several at once must not wash the picture out
 }
 function plan(t0, from, to, every, power, audible) {          // random bursts between two times
   const out = []; let t = from; while (t < to) { out.push({ t: t0 + t, g: (Math.random() * 3) | 0, p: power * (0.5 + 0.8 * Math.random()), c: SPARK[(Math.random() * SPARK.length) | 0], a: audible, d: 0.8 + Math.random() * 0.9 }); t += every * (0.25 + 1.5 * Math.random() ** 1.5); } return out;
@@ -88,11 +90,12 @@ function start(how, offset = 0) {
 }
 function begin(tl, zero, offset = 0) {
   organ.silence(); clearLive(); for (const s of STOPS) { organ.setStop(s.id, false); draw(s.id, false); ui.setStop(s.id, false); }
-  const out = []; for (const e of tl.ev) { const late = e[0] < offset; const t = late ? 0 : zero + e[0]; if (e[1] === "knob") { out.push([t, "stop", e[2], e[3]]); if (!late) organ.clack(t, e[3]); } else if (!late) out.push([t, ...e.slice(1)]); }
-  organ.schedule(out); for (const f of tl.fw) if (f.a && f.t > offset) thump(zero + f.t + f.d, 0.16 * f.p);
+  const list = []; for (const e of tl.ev) { const late = e[0] < offset; const t = late ? 0 : zero + e[0]; if (e[1] === "knob") { list.push([t, "stop", e[2], e[3]]); if (!late) organ.clack(t, e[3]); } else if (!late) list.push([t, ...e.slice(1)]); }
+  organ.schedule(list); const g = out.gain, now = ctx.currentTime, soft = tl.bell > 0 && offset < tl.bell - 7; g.cancelScheduledValues(now); g.setValueAtTime(soft ? LOUD * QUIET : LOUD, now); if (soft) { g.setValueAtTime(LOUD * QUIET, zero + tl.bell - 6); g.linearRampToValueAtTime(LOUD, zero + tl.bell - 1); }
+  for (const f of tl.fw) if (f.a && f.t > offset) thump(zero + f.t + f.d, 0.16 * f.p);
   timeline = Object.assign(tl, { zero, offset }); while (tl.i < tl.ev.length && tl.ev[tl.i][0] < offset) { const e = tl.ev[tl.i++]; if (e[1] === "knob") draw(e[2], e[3]); } bursts = tl.fw.filter((f) => f.t > offset).map((f) => ({ ...f, t: f.t + zero })); mode = "recital"; ui.setMode("recital"); log("recital", { offset, bell: tl.bell, total: tl.total });
 }
-function stop() { timeline = null; waitUntil = 0; bursts = []; organ?.silence(); clearLive(); for (const s of STOPS) { organ?.setStop(s.id, false); draw(s.id, false); ui.setStop(s.id, false); } mode = "title"; cutTo = null; unlock.lock?.release?.().catch(() => {}); }
+function stop() { timeline = null; waitUntil = 0; bursts = []; organ?.silence(); if (out) { out.gain.cancelScheduledValues(0); out.gain.setTargetAtTime(LOUD, ctx.currentTime, 0.5); } clearLive(); for (const s of STOPS) { organ?.setStop(s.id, false); draw(s.id, false); ui.setStop(s.id, false); } mode = "title"; cutTo = null; unlock.lock?.release?.().catch(() => {}); }
 
 document.addEventListener("visibilitychange", () => { if (!document.hidden && ctx && mode !== "title" && ctx.state !== "running") ctx.resume().catch(() => {}); });   // a phone stops the sound when it locks
 
@@ -151,6 +154,6 @@ ui.setShots(Object.entries(SHOTS).map(([id, s]) => ({ id, label: s.label })), "a
     await music; const list = [() => art.roseWindow(1024), () => art.lancet(256, 1024, 0), () => art.lancet(256, 1024, 1), () => art.pipeShade(1024, 512, 0), () => art.pipeShade(1024, 512, 1), () => art.crest(1024, 768, 0), () => art.crest(1024, 768, 1), () => art.sideWing(384, 1024), () => art.star(512), knobAtlas, () => musicPage(score)];
     for (let i = 0; i < list.length; i++) { view.setArt(i, list[i]()); ui.setLoading(0.05 + 0.3 * i / list.length, "Glazing the windows"); await sleep(0); } requestAnimationFrame(tick);
   }
-  ui.setLoading(0.4, "Voicing 1,368 pipes"); ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 0.06 }); organ = new Organ(ctx); const t0 = performance.now(); await organ.init((f) => ui.setLoading(0.4 + 0.6 * f, "Voicing 1,368 pipes")); organ.output.connect(ctx.destination); await music;
+  ui.setLoading(0.4, "Voicing 1,368 pipes"); ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 0.06 }); organ = new Organ(ctx); const t0 = performance.now(); await organ.init((f) => ui.setLoading(0.4 + 0.6 * f, "Voicing 1,368 pipes")); out = ctx.createGain(); out.gain.value = LOUD; organ.output.connect(out).connect(ctx.destination); await music;
   log("organ ready", { ms: Math.round(performance.now() - t0), sr: ctx.sampleRate }); ui.ready(); window.__stops = { ui, view, organ, ctx, start, stop, get timeline() { return timeline; }, get energy() { return energy; } };
 })().catch((e) => { log("failed", { why: e.message, stack: e.stack?.slice(0, 500) }); ui.fail("The organ could not be built in this browser: " + e.message); });

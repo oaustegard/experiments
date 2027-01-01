@@ -17,12 +17,13 @@ export const SHOTS = {
   upper: { label: "Upper case", pos: [-1.5, 8.7, 6.4], at: [0.05, 11.55, 1.9], w: 3.9, h: 3.3 },
   lips: { label: "Pipe mouths", pos: [1.35, 7.25, 4.9], at: [-0.15, 7.75, 2.2], w: 1.9, h: 2.1, lens: 0.022, focus: [0.2, 7.4, 2.45] },
   inside: { label: "Inside the case", pos: [1.72, 8.55, 1.86], at: [-0.7, 7.35, 0.85], w: 2.3, h: 2.0, lens: 0.004, focus: [0.2, 7.4, 1.0] },
-  console: { label: "Console", pos: [0.0, 6.22, 3.62], at: [0, 5.3, 2.15], w: 2.3, h: 1.2, two: true },
+  console: { label: "Console", pos: [0.0, 6.22, 3.62], at: [0, 5.3, 2.15], w: 2.3, h: 1.2, two: true, tall: { pos: [0, 6.55, 5.15] } },
   rose: { label: "East window", pos: [-2.5, 6.35, 3.6], at: [0, 9.3, 44], w: 16, h: 25 },
 };
 
 const COMMON = /* wgsl */ `
 struct M { size: vec2f, time: f32, denoise: f32, w: array<vec4f, 8>, pos: vec4f, right: vec4f, up: vec4f, fwd: vec4f, two: u32, star: f32, starOn: f32, flick: f32 }
+fn ink(z: u32) -> f32 { return select(1.0, max(f32((z >> 13u) & 255u) / 255.0, 0.05), ((z >> 21u) & 31u) == 29u); }   // how dark the writing in a pixel is
 fn full(i: u32) -> vec4f { return vec4f(f32((i << 1u) & 2u) * 2.0 - 1.0, f32(i & 2u) * 2.0 - 1.0, 0.0, 1.0); }
 `;
 const MIX = COMMON + /* wgsl */ `
@@ -45,28 +46,30 @@ fn glow(t: u32, d: f32) -> vec3f { if (((t >> 11u) & 3u) != 1u) { return vec3f(0
     if (s > 0.0) { v = mix(v, vec3f(unpack2x16float(accB[k].x), unpack2x16float(accB[k].y).x), s); }
     c += v * w;
   }
-  return vec4f(c + glow(a.z, 0.0) + glow(a.w, 0.0), 1.0);
+  // The sign of alpha says which state the pixel shows, so that the filter reads the matching geometry
+  var k = ink(a.z); if (s > 0.5) { k = -ink(gB[i].z); } return vec4f(c + glow(a.z, 0.0) + glow(a.w, 0.0), k);
 }`;
 const ATROUS = COMMON + /* wgsl */ `
 @group(0) @binding(0) var<uniform> u: M;
 @group(0) @binding(1) var src: texture_2d<f32>;
 @group(0) @binding(2) var<storage, read> gA: array<vec4u>;
+@group(0) @binding(3) var<storage, read> gB: array<vec4u>;
 override STEP: i32 = 1;
+fn geo(i: i32, a: f32) -> vec4u { if (a < 0.0) { return gB[i]; } return gA[i]; }
 @vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f { return full(i); }
 fn lum(c: vec3f) -> f32 { return dot(c, vec3f(0.3, 0.6, 0.1)); }
-fn ink(z: u32) -> f32 { return select(1.0, max(f32((z >> 13u) & 255u) / 255.0, 0.05), ((z >> 21u) & 31u) == 29u); }
 @fragment fn fs(@builtin(position) q: vec4f) -> @location(0) vec4f {
-  let p = vec2i(q.xy); let sz = vec2i(u.size); let g0 = gA[p.y * sz.x + p.x]; let k0 = ink(g0.z); let c0 = textureLoad(src, p, 0).rgb / k0; let d0 = bitcast<f32>(g0.x); let n0 = unpack2x16snorm(g0.y); let m0 = (g0.z >> 21u) & 31u; if (m0 == 30u) { return vec4f(c0, 1.0); }   // stained glass keeps its detail
-  var m = 0.0; for (var y = -1; y <= 1; y++) { for (var x = -1; x <= 1; x++) { let r = clamp(p + vec2i(x, y) * STEP, vec2i(0), sz - 1); m += lum(textureLoad(src, r, 0).rgb) / ink(gA[r.y * sz.x + r.x].z); } } m /= 9.0;
+  let p = vec2i(q.xy); let sz = vec2i(u.size); let t0 = textureLoad(src, p, 0); let g0 = geo(p.y * sz.x + p.x, t0.a); let k0 = abs(t0.a); let c0 = t0.rgb / k0; let d0 = bitcast<f32>(g0.x); let n0 = unpack2x16snorm(g0.y); let m0 = (g0.z >> 21u) & 31u; if (m0 == 30u) { return t0; }   // stained glass keeps its detail
+  var m = 0.0; for (var y = -1; y <= 1; y++) { for (var x = -1; x <= 1; x++) { let r = clamp(p + vec2i(x, y) * STEP, vec2i(0), sz - 1); let t = textureLoad(src, r, 0); m += lum(t.rgb) / abs(t.a); } } m /= 9.0;
   let sl = u.denoise * (m + 0.004); var sum = c0; var W = 1.0;
   for (var y = -2; y <= 2; y++) { for (var x = -2; x <= 2; x++) {
     if (x == 0 && y == 0) { continue; }
     let r = p + vec2i(x, y) * STEP; if (any(r < vec2i(0)) || any(r >= sz)) { continue; }
-    let g = gA[r.y * sz.x + r.x]; let c = textureLoad(src, r, 0).rgb / ink(g.z); if (((g.z >> 21u) & 31u) != m0) { continue; }
+    let t = textureLoad(src, r, 0); let g = geo(r.y * sz.x + r.x, t.a); let c = t.rgb / abs(t.a); if (((g.z >> 21u) & 31u) != m0) { continue; }
     let dn = unpack2x16snorm(g.y) - n0; let dd = abs(bitcast<f32>(g.x) - d0) / (d0 * 0.012 * f32(STEP) + 0.004); let dl = (lum(c) - m) / sl;
     let k = exp(-f32(x * x + y * y) * 0.28 - dot(dn, dn) * 60.0 - dd * dd - dl * dl); sum += c * k; W += k;
   } }
-  return vec4f(sum / W * k0, 1.0);
+  return vec4f(sum / W * k0, t0.a);
 }`;
 const SPRITE = COMMON + /* wgsl */ `
 @group(0) @binding(0) var<uniform> u: M;
@@ -191,7 +194,7 @@ export class View {
 
   // Starts tracing a camera position in the background. Returns the slot.
   prepare(id, pixels) {
-    const d = this.device, aspect = this.canvas.width / this.canvas.height, shot = SHOTS[id], two = !!shot.two, B = GPUBufferUsage.STORAGE;
+    const d = this.device, aspect = this.canvas.width / this.canvas.height, shot = aspect < 0.8 ? { ...SHOTS[id], ...SHOTS[id].tall } : SHOTS[id], two = !!shot.two, B = GPUBufferUsage.STORAGE;
     let px = Math.min(pixels, this.canvas.width * this.canvas.height, Math.floor(this.maxBytes / (8 * GROUPS)) - 4096); const w = Math.max(64, Math.round(Math.sqrt(px * aspect) / 8) * 8), h = Math.max(64, Math.round(w / aspect));
     const layers = (two ? [0, 1] : [0]).map((k) => {
       const accum = d.createBuffer({ size: w * h * 8 * GROUPS, usage: B }), gbuf = d.createBuffer({ size: w * h * 16, usage: B }), sc = this.scenes[k];
@@ -201,7 +204,7 @@ export class View {
     const [A, Z] = [layers[0], layers[two ? 1 : 0]], bg = (p, list) => d.createBindGroup({ layout: p.getBindGroupLayout(0), entries: list.map((r, i) => r && { binding: i, resource: r }).filter(Boolean) }), buf = (b) => ({ buffer: b });
     const s = { id, shot, w, h, two, cam: this.camera(shot, w / h), layers, tex: t, view: t.map((x) => x.createView()), U, born: performance.now(), job: null, drift: Math.random() * 6.28 };
     s.bMix = bg(this.pMix, [buf(U), buf(A.accum), buf(A.gbuf), buf(Z.accum), buf(Z.gbuf), buf(this.liveBuf)]);
-    s.bA = [[this.pA1, 0], [this.pA2, 1], [this.pA4, 0]].map(([p, i]) => bg(p, [buf(U), s.view[i], buf(A.gbuf)]));
+    s.bA = [[this.pA1, 0], [this.pA2, 1], [this.pA4, 0]].map(([p, i]) => bg(p, [buf(U), s.view[i], buf(A.gbuf), buf(Z.gbuf)]));
     s.bFlame = bg(this.pFlame, [buf(U), buf(A.gbuf), buf(this.lamps)]); s.bStar = bg(this.pStar, [buf(U), buf(A.gbuf), null, this.art.createView({ dimension: "2d-array" }), this.smp]);
     this.slots.push(s); return s;
   }

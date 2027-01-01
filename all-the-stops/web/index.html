@@ -18,7 +18,7 @@
 </div>
 <script src="https://experiments.austegard.com/gpu-bridge/web/relay.js"></script>
 <script>
-window.BUILD = "2026-12-31-a";   // keep equal to build.json, so that a cached copy of the page reloads itself
+window.BUILD = "2026-12-31-b";   // keep equal to build.json, so that a cached copy of the page reloads itself
 fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((b) => { const k = "ats:" + (b && b.build); if (b && b.build !== BUILD && !sessionStorage.getItem(k)) { sessionStorage.setItem(k, "1"); location.reload(); } }).catch(() => {});
 </script>
 <script type="module" src="./main.js"></script>

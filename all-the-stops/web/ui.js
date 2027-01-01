@@ -311,7 +311,7 @@ export function mountUI(root, handlers = {}) {
       if (m === "recital" || mode === "recital") { const old = [...shown]; shown.clear(); for (const k of old) paint(...k.split(":").map(Number)); }
       mode = ui.dataset.mode = m;
       choices.forEach((c) => c.classList.remove("out"));
-      endBtn.textContent = { recital: "End", waiting: "Stop waiting", play: "Leave" }[m] ?? "End";
+      endBtn.textContent = { recital: "End", waiting: "Leave", play: "Leave" }[m] ?? "End";
       if (m !== "recital") { now.classList.remove("fresh"); clearTimeout(nowT); }
       wake(); layout();
     },
