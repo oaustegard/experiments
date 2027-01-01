@@ -23,7 +23,7 @@ a { color: inherit; text-decoration-color: color-mix(in srgb, var(--gold) 70%, t
 .ui { position: fixed; inset: 0; pointer-events: none; }
 .ui > * { position: absolute; opacity: 0; visibility: hidden; transition: opacity .7s, visibility 0s .7s; }
 .ui button, .ui select, .ui a { pointer-events: auto; }
-[data-mode=title] > .title, [data-mode=waiting] > .waiting, [data-mode=play] > .play,
+[data-mode=title] > .title, [data-mode=recital] > .countdown.on, [data-mode=play] > .play,
 .ui:not([data-mode=title]) > .bar, [data-mode=recital] > .progress,
 [data-mode=recital]:not(.idle) > .now, [data-mode=recital] > .now.fresh, .toast.on { opacity: 1; visibility: visible; transition: opacity .5s; }
 .ui.idle > .chrome { opacity: 0; visibility: hidden; transition: opacity 1.4s, visibility 0s 1.4s; }
@@ -117,12 +117,13 @@ h1 { font: 400 clamp(64px, 8vw, 190px)/.95 "Fell", Georgia, serif; letter-spacin
 .progress { left: calc(var(--pad) + var(--sl)); right: calc(var(--pad) + var(--sr)); bottom: calc(18px + var(--sb)); display: flex; flex-direction: row-reverse; align-items: center; gap: 16px; color: var(--dim); font-size: 15px; font-variant-numeric: tabular-nums lining-nums; text-shadow: 0 1px 4px #000; }
 .line { flex: 1; height: 1px; background: rgb(239 228 205 / .3); }
 
-/* ---------- waiting for midnight */
-.waiting { inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 calc(var(--pad) + var(--sr)) calc(clamp(24px, 5vh, 70px) + var(--sb)) calc(var(--pad) + var(--sl)); background: linear-gradient(to top, rgb(9 5 3 / .85), rgb(9 5 3 / .35) 34%, transparent 56%); }
-.until { font: italic 400 clamp(22px, 2vw, 44px)/1.1 "Fell", Georgia, serif; }
-.digits { font: 400 clamp(92px, 12vw, 290px)/.98 "Alegreya", Georgia, serif; font-variant-numeric: tabular-nums lining-nums; letter-spacing: -.02em; margin-left: -.035em; }
-.what { max-width: 31em; color: var(--dim); font-size: clamp(16px, 1.15vw, 25px); margin-top: .5em; }
-.unset .until, .unset .digits { visibility: hidden; }
+/* ---------- New Year countdown */
+.countdown { inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 calc(var(--pad) + var(--sr)) calc(54px + var(--sb)) calc(var(--pad) + var(--sl)); text-shadow: 0 1px 3px #000, 0 0 22px #000, 0 0 44px rgb(0 0 0 / .8); }
+.until { font: italic 400 clamp(22px, 2vw, 44px)/1.1 "Fell", Georgia, serif; transition: font-size 1s; }
+.digits { font: 400 clamp(92px, 12vw, 290px)/.98 "Alegreya", Georgia, serif; font-variant-numeric: tabular-nums lining-nums; letter-spacing: -.02em; margin-left: -.035em; transition: font-size 1s; }
+.small .until { font-size: 17px; }
+.small .digits { font-size: 44px; }
+.countdown.on ~ .now { margin-bottom: 76px; }
 
 /* ---------- playing: phone and tablet. One division's stops at a time, above its keyboard. */
 .play { --wide: 0; --k: min(calc((100vw - 52px) / 5), 104px); left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); justify-items: center; row-gap: 12px;

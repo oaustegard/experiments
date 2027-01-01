@@ -60,7 +60,7 @@ export function mountUI(root, handlers = {}) {
   };
   const choices = [
     choice("first", "Hear the recital", "Two preludes by Bach for the turn of the year. 6 minutes.", () => call("onRecital", "now")),
-    choice("", "Wait for midnight", "The old year’s prelude is timed to end just before your midnight. The bell strikes twelve, and the stops come out.", () => call("onRecital", "midnight")),
+    choice("", "Simulate New Year", "The recital with a countdown. It starts ten seconds before the first note and reaches zero as the bell strikes twelve.", () => call("onRecital", "eve")),
     choice("", "Play it yourself", "Two keyboards, a pedal and every stop, under your fingers.", () => { api.setMode("play"); call("onPlay"); call("onDivision", div); }),
   ];
   const loadText = h("p", { class: "load-text" }, "Building the organ");
@@ -88,11 +88,9 @@ export function mountUI(root, handlers = {}) {
   const left = h("span", { class: "left" }), line = h("i");
   const progress = h("div", { class: "progress chrome" }, left, h("span", { class: "line" }, line));
 
-  // ---------------------------------------------------------------- waiting
-  const digits = h("p", { class: "digits", role: "timer" }), eve = new Date().getMonth() === 11 && new Date().getDate() === 31;
-  const waiting = h("div", { class: "waiting" },
-    h("p", { class: "until" }, eve ? "The old year ends in" : "Midnight in"), digits,
-    h("p", { class: "what" }, "The prelude begins by itself and ends just before midnight. Leave this page open, with the sound on."));
+  // ---------------------------------------------------------------- the New Year countdown: large at the start and for the last ten seconds
+  const digits = h("p", { class: "digits", role: "timer" });
+  const countdown = h("div", { class: "countdown" }, h("p", { class: "until" }, "The old year ends in"), digits);
 
   // ---------------------------------------------------------------- stops
   const on = {}, knobs = {};
@@ -281,11 +279,11 @@ export function mountUI(root, handlers = {}) {
 
   // ---------------------------------------------------------------- idle, messages, modes
   const toastEl = h("div", { class: "toast", role: "status", "aria-live": "polite" });
-  const ui = h("div", { class: "ui", "data-mode": "title", "data-div": HW }, title, waiting, now, progress, play, bar, toastEl);
+  const ui = h("div", { class: "ui", "data-mode": "title", "data-div": HW }, title, countdown, now, progress, play, bar, toastEl);
   root.replaceChildren(ui);
 
   let idleT = 0, nowT = 0, toastT = 0;
-  const canIdle = () => mode === "recital" || mode === "waiting";
+  const canIdle = () => mode === "recital";
   function wake() {
     ui.classList.remove("idle"); clearTimeout(idleT);
     if (canIdle()) idleT = setTimeout(() => { if (CSS.supports("selector(:open)") && shot.matches(":open")) return wake(); ui.classList.add("idle"); }, 3000);
@@ -311,7 +309,7 @@ export function mountUI(root, handlers = {}) {
       if (m === "recital" || mode === "recital") { const old = [...shown]; shown.clear(); for (const k of old) paint(...k.split(":").map(Number)); }
       mode = ui.dataset.mode = m;
       choices.forEach((c) => c.classList.remove("out"));
-      endBtn.textContent = { recital: "End", waiting: "Leave", play: "Leave" }[m] ?? "End";
+      endBtn.textContent = { recital: "End", play: "Leave" }[m] ?? "End";
       if (m !== "recital") { now.classList.remove("fresh"); clearTimeout(nowT); }
       wake(); layout();
     },
@@ -325,7 +323,11 @@ export function mountUI(root, handlers = {}) {
       const s = sec == null ? "" : clock(sec) + " left";
       if (left.textContent !== s) left.textContent = s;
     },
-    setCountdown(ms) { const s = ms == null ? "" : clock(Math.ceil(ms / 1000)); if (digits.textContent !== s) digits.textContent = s; waiting.classList.toggle("unset", ms == null); },
+    setCountdown(sec, first) {                                 // null hides it
+      countdown.classList.toggle("on", sec != null); if (sec == null) return;
+      const n = Math.ceil(sec), s = n > 10 ? clock(n) : String(n); if (digits.textContent !== s) digits.textContent = s;
+      countdown.classList.toggle("small", !first && n > 10);
+    },
     setShots(list, current) {
       const all = list.some((s) => s.id === "auto") ? list : [{ id: "auto", label: "Moving camera" }, ...list];
       shot.replaceChildren(...all.map((s) => h("option", { value: s.id }, s.label)));

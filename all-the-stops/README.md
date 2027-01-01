@@ -5,7 +5,7 @@
 The page offers three ways to start. In the descriptions, a "stop" is a set of pipes with its own sound, which the player can switch on or off.
 
 - **Hear the recital** (six minutes). *Das alte Jahr vergangen ist* ("The old year has passed away", BWV 614) is played on a few quiet stops, which are then pushed back in. The tower bell strikes twelve, two stops come out with each stroke until all 24 are out, and *In dir ist Freude* ("In thee is joy", BWV 615) follows. Fireworks go off outside. You do not see them directly, only their light coming through the east window.
-- **Wait for midnight.** The same recital, timed by your computer's clock so that the first stroke of the bell lands on your midnight.
+- **Simulate New Year.** The same recital with a countdown to midnight. The countdown starts ten seconds before the first note and reaches zero on the first stroke of the bell.
 - **Play it yourself.** The organ has two keyboards, a pedal keyboard (played with the feet on a real organ) and 24 drawknobs (the knobs that switch stops on and off). You can play by touch, mouse, computer keyboard or a MIDI instrument.
 
 The moving picture needs a browser with WebGPU, which lets web pages use your graphics card. Without WebGPU, the organ still plays, but the picture is a still image.

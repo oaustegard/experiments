@@ -12,7 +12,7 @@ const $ = (s) => document.querySelector(s), canvas = $("#view"), sleep = (ms) =>
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
 const LOUD = 1.1, QUIET = 1.5;                                // the first prelude is turned up a little, so that it can be heard on a phone
-let out = null, view = null, organ = null, ctx = null, score = null, mode = "title", shotChoice = "auto", timeline = null, waitUntil = 0;
+let out = null, view = null, organ = null, ctx = null, score = null, mode = "title", shotChoice = "auto", timeline = null;
 
 // ---- sound --------------------------------------------------------------------------------------------------------
 const awake = () => { navigator.wakeLock?.request("screen").then((l) => { unlock.lock?.release?.().catch(() => {}); if (mode === "title") l.release().catch(() => {}); else unlock.lock = l; }).catch(() => {}); };
@@ -64,14 +64,12 @@ function plan(t0, from, to, every, power, audible) {          // random bursts b
 
 // ---- the recital --------------------------------------------------------------------------------------------------
 // Times in seconds from the recital's zero. The old year's prelude, twelve strokes while the stops are pulled, the new year's.
-const PRE = 4.5, STROKE = 2.35;
-function compose(skipFirst = false) {
+const PRE = 4.5, STROKE = 2.35, COUNT = 10;                 // COUNT: how long the New Year countdown runs before the first note
+function compose() {
   const [old, neu] = score.pieces, ev = [], shots = [], captions = []; const first = old.stops.filter((s) => s[0] <= 0.01 && s[2]).map((s) => s[1]); let bell = 0;
-  if (!skipFirst) {
-    first.forEach((id, i) => ev.push([1.1 + i * 0.42, "knob", id, true])); for (const [a, b, m, d] of old.notes) ev.push([PRE + a, "on", d, m], [PRE + b, "off", d, m]); for (const [t, id, on] of old.stops) if (t > 0.01) ev.push([PRE + t, "knob", id, on]);
-    captions.push([PRE - 2.2, { title: old.title, english: old.english, opus: old.opus }]); const e = PRE + old.duration; first.forEach((id, i) => ev.push([e + 2.6 + i * 0.22, "knob", id, false])); bell = e + 7.5;
-    shots.push([0, "nave"], [PRE + 24.9, "front"], [PRE + 44.3, "console"], [PRE + 66.5, "upper"], [PRE + 88.7, "inside"], [PRE + 111, "nave"], [PRE + 130, "front"]);
-  }
+  first.forEach((id, i) => ev.push([1.1 + i * 0.42, "knob", id, true])); for (const [a, b, m, d] of old.notes) ev.push([PRE + a, "on", d, m], [PRE + b, "off", d, m]); for (const [t, id, on] of old.stops) if (t > 0.01) ev.push([PRE + t, "knob", id, on]);
+  captions.push([PRE - 2.2, { title: old.title, english: old.english, opus: old.opus }]); const e = PRE + old.duration; first.forEach((id, i) => ev.push([e + 2.6 + i * 0.22, "knob", id, false])); bell = e + 7.5;
+  shots.push([0, "nave"], [PRE + 24.9, "front"], [PRE + 44.3, "console"], [PRE + 66.5, "upper"], [PRE + 88.7, "inside"], [PRE + 111, "nave"], [PRE + 130, "front"]);
   shots.push([bell - 1.6, "rose"], [bell + STROKE * 2 + 0.2, "console"], [bell + STROKE * 10 - 0.1, "front"]); captions.push([bell + 0.6, { title: "Midnight", english: "Twelve strokes, and all the stops" }]);
   const order = ["pd-sub16", "hw-bord16", "hw-princ8", "ow-ged8", "hw-rohr8", "ow-quint8", "pd-oct8", "hw-oct4", "ow-princ4", "pd-princ16", "ow-nasat", "hw-quint", "ow-gems2", "hw-oct2", "pd-chor4", "ow-sesq", "ow-krumm8", "hw-tromp8", "pd-tromp8", "ow-cymb", "hw-mix", "pd-pos16", "couple", "zimbel"];
   for (let k = 0; k < 12; k++) { ev.push([bell + k * STROKE, "bell", 1]); ev.push([bell + k * STROKE + 0.95, "knob", order[2 * k], true], [bell + k * STROKE + 1.5, "knob", order[2 * k + 1], true]); }
@@ -82,12 +80,8 @@ function compose(skipFirst = false) {
   ev.sort((a, b) => a[0] - b[0]); return { ev, shots, captions, fw, bell, start615: s, end, total: end + 10, i: 0, c: 0 };
 }
 function start(how, offset = 0) {
-  const now = new Date(); let tl, zero;
-  if (how === "midnight") {
-    const inS = query.has("in") ? +query.get("in") : (new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now) / 1000; tl = compose(); let lead = tl.bell; if (inS < lead + 1) { tl = compose(true); lead = 0; } const hit = Date.now() + inS * 1000;
-    timeline = null; waitUntil = hit - lead * 1000; start.hit = hit; start.tl = tl; mode = "waiting"; start.at = performance.now(); ui.setMode("waiting"); return;
-  }
-  tl = compose(); zero = ctx.currentTime + 0.3 - offset; begin(tl, zero, offset);
+  const tl = compose(); tl.eve = how === "eve";
+  begin(tl, ctx.currentTime + (tl.eve ? COUNT - PRE : 0.3) - offset, offset);
 }
 function begin(tl, zero, offset = 0) {
   organ.silence(); clearLive(); for (const s of STOPS) { organ.setStop(s.id, false); draw(s.id, false); ui.setStop(s.id, false); }
@@ -96,7 +90,7 @@ function begin(tl, zero, offset = 0) {
   for (const f of tl.fw) if (f.a && f.t > offset) thump(zero + f.t + f.d, 0.16 * f.p);
   timeline = Object.assign(tl, { zero, offset }); while (tl.i < tl.ev.length && tl.ev[tl.i][0] < offset) { const e = tl.ev[tl.i++]; if (e[1] === "knob") draw(e[2], e[3]); } bursts = tl.fw.filter((f) => f.t > offset).map((f) => ({ ...f, t: f.t + zero })); mode = "recital"; ui.setMode("recital"); log("recital", { offset, bell: tl.bell, total: tl.total });
 }
-function stop() { timeline = null; waitUntil = 0; bursts = []; organ?.silence(); if (out) { out.gain.cancelScheduledValues(0); out.gain.setTargetAtTime(LOUD, ctx.currentTime, 0.5); } clearLive(); for (const s of STOPS) { organ?.setStop(s.id, false); draw(s.id, false); ui.setStop(s.id, false); } mode = "title"; cutTo = null; unlock.lock?.release?.().catch(() => {}); }
+function stop() { timeline = null; ui.setCountdown(null); bursts = []; organ?.silence(); if (out) { out.gain.cancelScheduledValues(0); out.gain.setTargetAtTime(LOUD, ctx.currentTime, 0.5); } clearLive(); for (const s of STOPS) { organ?.setStop(s.id, false); draw(s.id, false); ui.setStop(s.id, false); } mode = "title"; cutTo = null; unlock.lock?.release?.().catch(() => {}); }
 
 const revive = () => { if (ctx && mode !== "title" && ctx.state !== "running") ctx.resume().catch(() => {}); };
 document.addEventListener("pointerdown", revive); document.addEventListener("visibilitychange", () => { if (document.hidden || mode === "title") return; revive(); awake(); log("back", { mode, state: ctx?.state }); });   // a phone stops the sound when it locks
@@ -106,7 +100,7 @@ let cutTo = null, next = null, budget = 0, lastCut = 0;
 const pixels = () => { const phone = Math.min(screen.width, screen.height) < 600; const cap = phone ? 480e3 : 1.5e6; if (query.has("px")) return +query.get("px"); if (!view.rate) return 170e3; return clamp(view.rate * 600 * 16 / (5.5 * 36), 170e3, cap); };
 function wanted(t) {                                         // [shot now, shot after it, seconds until the change]
   if (mode === "recital" && timeline && shotChoice === "auto") { const s = timeline.shots; let i = 0; while (i + 1 < s.length && s[i + 1][0] <= t) i++; return [s[i][1], s[i + 1]?.[1], s[i + 1] ? s[i + 1][0] - t : 1e9]; }
-  if (shotChoice !== "auto") return [shotChoice, null, 1e9]; if (mode === "waiting") { const l = ["nave", "front", "rose", "lips", "console", "tower"], k = Math.floor(performance.now() / 30000); return [l[k % 6], l[(k + 1) % 6], 30 - (performance.now() / 1000) % 30]; }
+  if (shotChoice !== "auto") return [shotChoice, null, 1e9];
   return [mode === "play" ? "front" : "nave", mode === "title" ? "front" : null, 1e9];
 }
 function direct(t) {
@@ -128,12 +122,11 @@ function size() {
 let last = performance.now(), star = 0, frames = 0, slow = 0, black = 0;
 function tick() {
   requestAnimationFrame(tick); const p = performance.now();
-  if (mode === "waiting" && p - last < 45 && p - start.at > 6e4 && waitUntil - Date.now() > 2e4) return;      // a long wait draws 20 pictures a second, to spare the battery
   const dt = Math.min((p - last) / 1000, 0.1); last = p; if (!view || view.lost) return; const at = ctx ? ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0) : 0; let t = 0;
-  if (mode === "waiting" && waitUntil) { const ms = start.hit - Date.now(); ui.setCountdown(ms); if (Date.now() >= waitUntil - 4000 && ctx.state === "running") { const tl = start.tl, due = (waitUntil - Date.now()) / 1000, late = Math.max(0, -due); waitUntil = 0; if (late > tl.total) { stop(); ui.setMode("title"); } else begin(tl, ctx.currentTime + due, late > 1 ? late : 0); } }
   if (timeline) {
     t = at - timeline.zero; const tl = timeline;
     while (tl.i < tl.ev.length && tl.ev[tl.i][0] <= t) { const e = tl.ev[tl.i++]; if (e[1] === "on" || e[1] === "off") { press(e[2], e[3], e[1] === "on"); ui.setKey(e[2], e[3], e[1] === "on"); } else if (e[1] === "knob") { draw(e[2], e[3]); ui.setStop(e[2], e[3]); } }
+    ui.setCountdown(tl.eve && t < tl.bell ? tl.bell - t : null, t < PRE - 2.4);
     while (tl.c < tl.captions.length && tl.captions[tl.c][0] <= t) ui.setNow(tl.captions[tl.c++][1]); ui.setProgress(clamp(t / tl.total, 0, 1), Math.max(0, tl.total - t)); if (t > tl.total) { stop(); ui.setMode("title"); }
   }
   size(); animate(dt); direct(t);
