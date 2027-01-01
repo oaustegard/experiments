@@ -1,10 +1,17 @@
 # CLAUDE.md — oaustegard/experiments
 
+**This is the 2026 repo. New experiments go in
+[oaustegard/experiment27](https://github.com/oaustegard/experiment27)**, since
+2027-01-01; its `CLAUDE.md` says how to start one. Add no new top-level folder
+here. Change what is already here (a live page, a shared tool, a correction) in
+place, by the rules below. A new round of a 2026 experiment is a new experiment
+in experiment27 that names the old one in `--prior`.
+
 One-off research experiments, one self-contained directory each: scripts,
 data, and a results writeup (`RESULTS.md`, or `README.md` where the readme
 *is* the result). See `README.md` for the index and per-experiment notes.
 
-## Before starting any experiment: grep METHODS.md
+## Before writing code here: grep METHODS.md
 
 `METHODS.md` at the repo root is the ledger of portable methods, environment
 gotchas, numerical traps and negative results from every experiment here.

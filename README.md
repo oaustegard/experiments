@@ -1,5 +1,10 @@
 # Experiments
 
+> These are the experiments from 2026. Experiments started in 2027 are in
+> [oaustegard/experiment27](https://github.com/oaustegard/experiment27).
+> [experiments.austegard.com](https://experiments.austegard.com/) lists the
+> live pages of both.
+
 Research and build experiments by Oskar Austegard and Muninn, his Claude-based
 assistant: 249 of them as of 2026-11-18, one directory each. Most fall into a
 few threads: small models running in the browser on hand-written WebGPU
@@ -2740,16 +2745,8 @@ training split. `run/run_all.sh` chains the runs, resumable per item.
 
 ## Adding a new experiment
 
-0. **Grep [`METHODS.md`](METHODS.md) first.** It is the ledger of portable
-   methods, environment gotchas and negative results from every experiment
-   here. Two experiments in this repo have already re-derived a result a
-   sibling had documented; that file exists so it stops happening.
-1. `mkdir <short-name>/`
-2. Put scripts, data, and a `RESULTS.md` (or rename if the README is the result) inside.
-3. Add a row to the table above and a section under "Per-experiment notes."
-4. Add anything regenerable (logs, checkpoints, large caches) to `.gitignore`.
-5. When it ends, add what you learned to `METHODS.md` — anything that would
-   change what a *different* experiment does.
+New experiments go in [oaustegard/experiment27](https://github.com/oaustegard/experiment27); its `CLAUDE.md` has
+the steps. What a change to an experiment here teaches still goes in [`METHODS.md`](METHODS.md).
 
 Shared helpers live in [`_lib/`](_lib/) — path resolution, retry/backoff,
 atomic JSON checkpointing, Unicode folding. Reach for them rather than
