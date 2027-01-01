@@ -1,27 +1,8 @@
 {
- "generated": "2027-01-01T00:35:36.321064+00:00",
- "since": "2026-12-30T01:55:01.739704+00:00",
- "scanned": 124,
- "queue": [
-  {
-   "id": "2612.45408",
-   "title": "GWM-Elysium-v1: Towards Agent-Driven World Models for Real-Time Omni Streaming Interaction",
-   "rank": 6,
-   "upvotes": 347,
-   "posted": "2027-01-01T00:05:33.532933+00:00",
-   "post": "https://bsky.app/profile/paper.bsky.social/post/3n5yvm6dfzs23",
-   "retry": false
-  },
-  {
-   "id": "2612.38225",
-   "title": "Capabilities of Gemini 4 in Medicine",
-   "rank": 29,
-   "upvotes": 177,
-   "posted": "2027-01-01T00:05:33.532933+00:00",
-   "post": "https://bsky.app/profile/paper.bsky.social/post/3n5yvlpxv3e2q",
-   "retry": false
-  }
- ],
+ "generated": "2027-01-01T01:54:59.765899+00:00",
+ "since": "2026-12-31T01:54:49.069454+00:00",
+ "scanned": 121,
+ "queue": [],
  "sources": {
   "hf_daily": {
    "count": null,
@@ -39,289 +20,40 @@
  },
  "candidates": [
   {
-   "id": "2612.49047",
-   "title": "Return to the Rules: Black-Box LLMs Synthesizing Self-Evolving White-Box Decision Strategies on AI-Esport Bench",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-30",
-   "abstract": "Deep reinforcement learning produces strong game players that are hard to audit or repair, while hand-written rules are inspectable yet bounded by manual authoring complexity. We study Return to the Rules as an offline decision-optimization paradigm in program space: building on pretrained priors, a coding agent writes, tests, and evolves a standalone rule policy through local practice and log inspection, then freezes the code for real-time play with zero LLM calls. AI-Esport Bench evaluates submitted policies in direct relative competition across seven games in four genres and 124,568 matches, avoiding the ceiling saturation of static benchmarks and pushing evaluation beyond fixed-specification coding tasks such as SWE-bench. GPT-6.3 Astra ranks first in all seven games it entered, with development-stage wins against Hokoff DRL agents and a 353-line Honor of Kings policy executing 600 official matches at zero online API cost. Joint code and action-log audits expose silent ...",
-   "matched": [
-    "coding agent"
-   ]
-  },
-  {
-   "id": "2612.49042",
-   "title": "Asking or Confirming? How People and Simulated Users Answer AI Agents' Clarifying Questions",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-30",
-   "abstract": "AI agents built on large language models (LLMs) stop to ask clarifying questions when a request is underspecified. Often the question is a multiple-choice menu. The agent writes the options itself, usually puts its favourite first, and may mark it as recommended. So is the agent asking or confirming? We study the answers to 21,289 such questions that agents put to more than 3,000 people in two public logs, SWE-chat and Agent Arena. Developers working with coding agents take the agent's first option in 59% of the questions. They answer something else in 31% and leave 10% open. For general users, the three shares are 33%, 46% and 21%. We then give a sample of the same questions to LLM-based user simulators. People often leave the menu: they type their own answer or give none. Developers do so in 17% of the sampled questions and general users in 34%. Three Claude models acting as the user do so in at most 4%, even when told how often people do. This accounts for most of their surplus of ...",
-   "matched": [
-    "coding agent"
-   ]
-  },
-  {
-   "id": "2612.48898",
-   "title": "PAMPA: Photos And Multilingual Polygon Annotations",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-30",
-   "abstract": "Vision-language models (VLMs) are gaining traction across many computer vision applications, including remote sensing (RS). However, most existing geocoded text datasets used for RS-VLMs stem from either captions of very high resolution imagery or land cover maps, limiting their vocabulary and geographic coverage. We introduce PAMPA, an open, multilingual release of 118M geolocated texts describing the Earth's surface. Its first component is a corpus of 99.9M sentences in 88 languages tied to 2.60M OpenStreetMap polygons, drawn from websites, Wikipedia and Wikivoyage articles along with mappers' descriptions. All sentences carry two land-use relevance labels from two small language models, chosen on a human-annotated benchmark, together with an English translation when not already in English and an embedding when the sentence is relevant for land use. Its second component describes 8.9M geotagged photos from eight online platforms through 17.8M captions from two vision-language ...",
-   "matched": [
-    "small language model"
-   ]
-  },
-  {
-   "id": "2612.48794",
-   "title": "Rethinking Visual Document Retrieval with Agentic Search using Learned Sparse Representations",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-30",
-   "abstract": "Visual document retrieval is dominated by dense retrievers that map textual queries and page images into a shared embedding space for semantic matching. While learned sparse retrievers may offer greater search efficiency and require less storage than their dense counterparts, a substantial gap in one-shot retrieval effectiveness remains. Motivated by prior findings that more capable agents can narrow the effectiveness gap between lexical and dense retrieval in textual agentic search, we ask: Is learned sparse retrieval with inverted indexes sufficient for agentic search over visual documents? We extend Piika, a BM25-based search agent for text, to retrieve page images from an inverted index of learned sparse representations and to crop them for fine-grained inspection. We show that Piika with GPT-6.1-Terra and V-SPLADE-Efficient is competitive with strong one-shot dense baselines on ViDoRe v1 and surpasses them on the more challenging ViDoRe v2 and out-of-distribution query sets. ...",
-   "matched": [
-    "learned sparse retrieval"
-   ]
-  },
-  {
-   "id": "2612.48653",
-   "title": "Applications and Extensions of Heuristic Learning: Joint Optimization and Incremental Module Replacement in Robotics and Computer Vision",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-30",
-   "abstract": "A solver may need a different solution for every input even when the rules for finding one stay the same. In Heuristic Learning, proposed by Jiayi Weng, a coding agent studies execution traces and encodes what it learns from feedback in the solver itself. We study this approach in motion retargeting, robot arm planning, multi-object tracking, and camera motion estimation. We introduce two extensions. Joint optimization across modules evaluates combinations of programs by task outcome without passing gradients between modules. Incremental module replacement compares implementations on identical inputs to identify which decisions a simple rule can take over and which capabilities it must preserve. We include both extensions in a reusable agent Skill that pairs recurring failures with experiments to diagnose them. We also test rapid adaptation and generalization across robots. A large language model (LLM) adapted the retargeter to a new robot in one revision. On held-out layouts, the ...",
-   "matched": [
-    "coding agent"
-   ]
-  },
-  {
-   "id": "2612.48563",
-   "title": "Risk-Averse Counterfactual Decision-Making under Bandit Feedback",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-30",
-   "abstract": "Prediction sets have recently been shown to be optimal for risk-averse decision-making based on factual losses. In this work, we extend this optimality result to counterfactual losses, i.e., to losses dependent on multiple potential outcomes, assuming access only to the factual outcome (bandit feedback). To account for the unidentifiability of the joint distribution of potential outcomes, we adopt a distributionally robust formulation of the decision problem. We establish that the problem can be equivalently solved by optimizing over prediction sets in the space of potential outcomes that are obtained by merging marginal e-values or p-values. For a class of pairwise counterfactual losses, including several notions of regret, we explicitly characterize the oracle solution. Building on these results, we develop an optimize-then-calibrate procedure with finite-sample risk guarantees and evaluate it on synthetic data and a real-world large language model routing task.",
-   "matched": [
-    "model routing"
-   ]
-  },
-  {
-   "id": "2612.48468",
-   "title": "S$^2$-JEPA: Self-Indexed Slots for Reconstruction-Free Structured World Models",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-30",
-   "abstract": "Joint-embedding predictive architectures (JEPAs) enable effective model-predictive control in latent space without decoders, rewards, or pixel reconstruction. However, standard single-vector embeddings compress visual scenes into monolithic representations, exposing no internal spatial structure or object-level correspondence. Existing structured alternatives address this limitation by relying on pixel decoders, explicit temporal trackers, or heavy pretrained foundation models. In this work, we demonstrate that persistent slot identity can emerge purely from an ordered slot architecture coupled with a non-contrastive predictive objective, where slot index $n$ binds to the same physical entity across independently encoded frames without requiring any auxiliary machinery. We introduce S$^2$-JEPA, an end-to-end, reconstruction-free world model that represents each frame as an ordered set of keypoint slots. Trained strictly from scratch without decoders or pretrained features, S$^2$-JEPA ..."
-  },
-  {
-   "id": "2612.48412",
-   "title": "Rescue, Don't Spoil: Expected Gain Ranking for Single-Check Routing to the Cloud",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-30",
-   "abstract": "Under a limited cloud budget, language model cascades must decide which local answers are worth escalating. Repeated verification provides finer-grained confidence estimates at the cost of additional inference. Yet a single self-check leaves many queries indistinguishable, even when escalation would correct some answers and spoil others. In a preliminary study with a 50% cloud budget, 61.74% of queries tie at the budget cutoff. We propose CheckGain, a lightweight framework for single-check edge-cloud routing that prioritizes low-confidence queries and resolves cutoff ties by expected net gain. Using locally available features, CheckGain estimates the probability of rescuing an incorrect answer minus the probability of spoiling a correct one. We train a gain predictor on a separate source model pair for each held-out domain and transfer it to four unseen edge-cloud pairs without target-specific retraining. Across 20,000 questions from five benchmarks, CheckGain outperforms seven ...",
-   "matched": [
-    "model cascade"
-   ]
-  },
-  {
-   "id": "2612.48218",
-   "title": "What Heuristic Learning Leaves Behind",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-30",
-   "abstract": "A rule can be cheap to execute and costly to discover. Coding agents can now run a program, investigate its failures and revise its rules in light of what they find. We study what this process of heuristic learning leaves behind. A long investigation can end in a simple reflex. It can also give a program a new way to tell situations apart, detect a mistake or learn from its next attempt. Across experiments in robotic control, planning, games and online decision making, we isolate these abilities by changing what programs retain from the past and what they observe as they act. We find that a program can use an obsolete rule to learn a new one. The old rule tells it which situations once called for the same response. When these situations still change together, a few trials can guide many decisions. The rule a program uses to learn can in turn shape the evidence it encounters next. These findings connect two accounts of generalization. Earlier experience can supply an answer to a new ...",
-   "matched": [
-    "coding agent"
-   ]
-  },
-  {
-   "id": "2612.48121",
-   "title": "Reasoning-Privileged Answer-First Tuning: Zero-Decode Language Models for Efficient Decision Tasks",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-30",
-   "abstract": "As small language models (SLMs) are shown to have strong semantic understanding across various tasks, they are increasingly deployed in service scenarios (SLM-as-Service), placing stringent requirements on inference throughput. However, the commonly used reasoning-first paradigm introduces substantial autoregressive decoding overhead: although explicit reasoning can generally improve answer quality, the final task decision is only available after the reasoning sequence is generated. This motivates the work to revisit the output structure itself as an inference optimization opportunity. We first show that redesigning the output order from reasoning-first to answer-first exposes the task decision before autoregressive decoding, creating more room for inference optimization. However, naive answer-first SFT can degrade quality since pre-answer reasoning provides useful decision supervision. To address this, we propose Reasoning-Privileged Answer-First (RPAF) tuning, a learning framework ...",
-   "matched": [
-    "small language model"
-   ]
-  },
-  {
-   "id": "2612.48093",
-   "title": "Loop Connections: Improving In-Context Learning with Layer-Wise Memory",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-30",
-   "abstract": "Looped Transformers (LTs) have proven effective for both in-context linear regression and language modelling. Standard LTs repeatedly apply the same layers and accumulate their updates in a shared hidden state. This design presents two challenges. (i) In linear regression, subsequent loops can no longer access each layer's gradient update separately. (ii) In language modelling, updates from the same layer tend to align across loops, leading to excessive growth of hidden-state norms. We introduce the Looped Transformer with Loop Connection (LT-LC), which directly links each layer's update in one loop to its input in the next. LT-LC enables momentum-based optimisation in linear regression and encourages iterative refinement in language modelling. We prove that LT-LC can achieve lower population risk and faster training than standard LTs in linear regression, and derive an upper bound on hidden-state norms. Experiments on numerical in-context learning and language modelling tasks ...",
-   "matched": [
-    "looped transformer"
-   ]
-  },
-  {
-   "id": "2612.48084",
-   "title": "SAGE: Schema-Aware Generation of Differentially Private Synthetic Tabular Data with Small Language Models",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-30",
-   "abstract": "Sensitive tabular records, such as clinical, financial, or census data, are valuable for research but often cannot be shared. Synthetic data is an alternative, and differential privacy (DP) limits the influence that any single record can have. We present SAGE, a configurable pipeline that turns small language models (SLMs) into tabular data synthesizers with optional DP, designed to keep the generated records valid even under the noise of DP training. SAGE serializes each record as a JSON object inside the chat template of an instruction-tuned SLM, fine-tunes it with low-rank adapters (LoRA), optionally with DP-SGD under a Renyi accountant, and generates data with a schema-aware rejection loop that discards every invalid sample, so that the released table conforms to the typed schema by construction. An automatic validation module scores fidelity, privacy, and utility, including a membership inference attack. We run SAGE on eight SLMs and one large language model (LLM) as a control, ...",
-   "matched": [
-    "small language model"
-   ]
-  },
-  {
-   "id": "2612.47877",
-   "title": "From Static Knowledge to Adaptive Decisions: Knowledge-Augmented LLM Decision-Making in StarCraft II",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-30",
-   "abstract": "Static domain knowledge provides large language model (LLM) agents with relatively stable facts about domain properties, relations, rules, and conditions for action. Existing knowledge augmentation approaches retrieve relevant information, but retrieval relevance alone does not specify how knowledge should serve different decision tasks in changing environments. To address this challenge, we propose K2DAgent (Knowledge-to-Decision), a framework that organizes and invokes static domain knowledge to support adaptive decisions. K2DAgent represents domain facts as a knowledge graph and decomposes decision-making into complementary roles that provide explicit interfaces for task-specific knowledge injection. Each role selects relevant relations and their natural-language descriptions from the fixed graph according to current observations and candidate tasks, connecting stable domain facts to changing decision requirements. Experiments in StarCraft II demonstrate improved decision-making ...",
-   "matched": [
-    "small language model"
-   ]
-  },
-  {
-   "id": "2612.47866",
-   "title": "Beyond Model Selection: Collaborative Metacontrol for Cost-Efficient Coding Agents",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-30",
-   "abstract": "Coding agents can incur substantial inference costs (i.e., token budgets) as they investigate, edit, and test code. In this paper, we study whether two agents can decide when to transfer control, what to communicate, and how to divide the remaining work. Towards this end, we introduce CATOM, a protocol where the active agent uses its frozen model to choose both task and coordination actions. Concretely, a lower-cost agent investigates the task and decides when to make a required handoff; and a higher-cost agent can act directly or delegate work and specify whether the result requires review. Across four configurations of three model pairs on Terminal-Bench 2.1 and SWE-rebench, CATOM reduced estimated model-call costs by 33.7-79.6% relative to the higher-cost model alone. Observed resolve rates rose in three settings, tied in one and fell by 0.9-7.9 percentage points in four. At equal expected cost, CATOM exceeded the best task-independent mixture of the evaluated within-family ...",
-   "matched": [
-    "coding agent"
-   ]
-  },
-  {
-   "id": "2612.47838",
-   "title": "Scaling by Stacking: From Repository History to ML System Design Tasks",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-30",
-   "abstract": "Benchmarking coding agents beyond localized patches requires a scalable supply of executable feature-implementation tasks. While prior work extracts features from a single repository snapshot, we observe that repository histories capture real-world feature development, providing a rich source of task candidates. We therefore build two agentic pipelines to automate task synthesis from these histories. FIRE reconstructs coherent features from changes scattered across pull requests and composes related features into stacks for joint implementation. FAST translates historical implementations into executable tasks that assess functional correctness and performance without prescribing internal design choices. We apply FIRE to three ML systems, vLLM, SGLang, and DeepSpeed, identifying 1,943 features and 711 additional stack candidates. Using FAST, we construct EvoStackBench, a benchmark comprising 186 feature tasks and 33 stack tasks. Among six evaluated configurations, Copilot with GPT-6.1 ...",
-   "matched": [
-    "coding agent"
-   ]
-  },
-  {
-   "id": "2612.47747",
-   "title": "Placement, Not Variance: Redefining the Axis of Security for Multi-Agent AI Systems",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-30",
-   "abstract": "Multi-agent AI systems are usually hardened against adversarial content such as prompt injection, misinformation, or corrupted tool output by monitoring aggregate statistics such as how many agents are compromised or by treating the spread of their resistance levels as a risk signal. We show, both theoretically and on a deployed MAS, that this is the wrong axis. We model a MAS as a weighted contact graph where each agent's resistance to adopting false information induces a susceptibility-weighted transmission matrix and cast propagation risk as an epidemic threshold on that graph. First-order spectral perturbation theory shows that the location of a highly susceptible agent relative to the graph's Perron eigenvector, rather than the variance of the resistance distribution, determines the direction and magnitude of the threshold shift. We verify this theoretically by exhaustively enumerating all potential resistance level placements. At a fixed mean resistance, changing the placement ...",
-   "matched": [
-    "agent memory"
-   ]
-  },
-  {
-   "id": "2612.47611",
-   "title": "Bypass, Dampen, or Amplify: The Turn-Start Reset for Mechanistic Control of Interrupted Generation",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-30",
-   "abstract": "When generation pauses mid-draft, many chat APIs and agent harnesses close the assistant turn and open a new exchange, yet recent studies pull in opposite directions: closing the turn breaks syntax and continuity on working drafts, whereas staying open leaves models stuck on broken drafts during error corrections or task switches. We trace both failures to one localized internal shift, the Turn-Start Reset. Comparing open continuation against an empty user turn containing zero words across three pretrained base models and their instruction-tuned counterparts shows that chat post-training raises this shift across middle layers and alters subsequent content-token predictions. Blocking direct attention to the prior draft during decoding fails to unblock task switching, whereas steering five middle layers or a small set of heads restores control. This mechanism yields three operating modes: Bypass (stay open when no new user edit arrives), lifting code pass rates across all 11 open models ...",
-   "matched": [
-    "agent harness"
-   ]
-  },
-  {
-   "id": "2612.47603",
-   "title": "Goodhart's Law in Performance Benchmarks: Measuring and Mitigating Software Overoptimization",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-30",
-   "abstract": "Coding agents have shown growing promise for optimizing the performance of real-world software, motivating recent benchmarks that assess this capability through executable workloads. However, these benchmarks typically provide only one or a few visible workloads per task due to the substantial expert effort required to construct high-quality workloads. These workloads then act as both optimization feedback and the final evaluation. Agents can thus obtain large reported speedups by exploiting properties of the observed inputs rather than resolving the underlying performance bottleneck, producing patches that fail to generalize to other valid workloads. To systematically measure this workload overoptimization, we introduce WorkloadPro, an evaluation framework that expands existing benchmarks with diverse, held-out workloads. Measuring against these workloads shows that coding agents tend to specialize to the benchmark and produce inflated improvement numbers. To mitigate this problem, ...",
-   "matched": [
-    "coding agent"
-   ]
-  },
-  {
-   "id": "2612.47510",
-   "title": "Foresighter: Thinking Beyond the Next Token",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-30",
-   "abstract": "Reusing a language model's layers lets us scale test-time compute without increasing its parameter count. Looped Transformers spend this extra computation revisiting the current position, often retaining a separate key-value (KV) history for each pass. We ask whether looking one token further ahead can help the model choose among plausible next tokens. We introduce Foresighter, which forms a soft draft of the next token. We condition a second pass through the same backbone on this draft and train it to predict what follows, a natural extension of autoregressive pretraining. The refiner uses this forecast twice, first to choose the next token and then to predict what follows the chosen token. The foresight pass reuses the prefix KV and discards its temporary KV, avoiding a second backbone history. With full-parameter supervised fine-tuning (SFT) of Qwen3.5-2B, Foresighter improves mean accuracy on 22 tasks by 0.97 percentage points over standard SFT and 1.48 points over looping with ...",
-   "matched": [
-    "looped transformer"
-   ]
-  },
-  {
-   "id": "2612.47407",
-   "title": "Neither Prefixes nor Expansions: Learning and Mixing Sparse Representations of Text Embeddings",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-29",
-   "abstract": "Recent work on quantization (e.g., TurboQuant) and dimensionality reduction (e.g., Matryoshka Representation Learning) demonstrates that text embeddings contain substantial representational redundancy. To enforce extreme sparsity (retaining only a small number of active dimensions), prior methods either (1) concentrate information in predetermined leading dimensions (i.e., prefix-based), as in MRL and Matryoshka-Adaptor, or (2) project embeddings into a higher dimensional space to identify sparse representational axes, as in Contrastive Sparse Representations (CSR) and CSRv2. We show that neither is necessary. We train a lightweight adapter, namely a Sparsified Expert (SE), over any base model with a weighted top-$k$ objective to obtain elastic sparse representations within the original embedding dimension. Since extreme sparsity favors task-specific performance, we further introduce Mixture of Representations from Sparsified Experts (MORSE), which combines representations from ...",
-   "matched": [
-    "Matryoshka"
-   ]
-  },
-  {
-   "id": "2612.47304",
-   "title": "Multi-Hop Memory Propagation Attacks in Multi-Agent Systems",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-29",
-   "abstract": "Multi-agent systems have achieved remarkable success in solving complex tasks by enabling multiple large language model (LLM) agents to collaborate and go beyond the capabilities of a single agent. To support successful collaboration, agents now rely on persistent memory to retain information across interactions. However, using persistent memory across collaborating agents also introduces new attack surfaces that can lead to unsafe outcomes. To demonstrate this vulnerability, we introduce MemProp, a novel single-shot multi-agent memory propagation attack in which an attacker injects a single optimized prompt containing a malicious instruction (payload) that can propagate across cooperating agents to a target agent's memory, bypassing safeguards such as safety monitors that screen information flowing in and out of the system. The payload remains dormant until an attacker-defined trigger activates it without directly interacting with the target agent. To our knowledge, MemProp is the ...",
-   "matched": [
-    "agent memory"
-   ]
-  },
-  {
-   "id": "2612.25872",
-   "title": "Can Weight-Space Programming Replace GRPO for LLM Post-Training?",
+   "id": "2612.42089",
+   "title": "Dr. Scout: Teaching Self-Evolving Search Agents Where to Search Next",
    "sources": [
     "s2_recommendations"
    ],
-   "published": "2026-12-16",
-   "abstract": "Weight-space programming (WSP) has recently gained rapid traction for enabling frontier LLM agents to directly edit models' weights without gradients, raising the question of whether it can replace reinforcement learning for post-training. To investigate this, we evaluate WSP against GRPO under a matched protocol across language models and four reasoning benchmarks, introducing the Format-Content Split (FCS) to disentangle recovering unparsed correct answers from genuine content improvements. Experiments show that WSP functions as a format and termination repair rather than a substitute for GRPO. Specifically, WSP gains stem from questions whose base answer is unparsed or truncated; on questions with a parsed base answer, WSP improves only one of 20 settings, whereas GRPO improves 12. Ablations explain this pattern: WSP gains come mostly from rescaling the embeddings of one or two tokens, typically the end-of-turn token or the tokens that form the answer tags, which control when the ..."
+   "published": "2026-12-25",
+   "abstract": "Self-evolving search agents generate their own training questions and often use a solver's failures to decide what to ask, but seldom to teach it where to search next. We introduce Dr. Scout, a self-evolving framework in which one reference answer supervises many follow-up searches. It constructs questions directly from raw Wikipedia text without a knowledge graph or trained proposer, and trains the solver with reinforcement learning to find its own evidence. When an attempt fails, the solver uses scouting: it returns to its search history, proposes several alternative queries in one pass, and explores each in an isolated branch. Successful branches yield teacher-free demonstrations whose supervision begins at the revised turn. Correct and incorrect branches also train a verifier for use at test time. Across four shared backbones, greedy Dr. Scout outperforms the recent self-evolving agent Dr. Free by 2.0 exact-match points on average, with gains concentrated on multi-hop questions. ..."
   },
   {
-   "id": "2612.36145",
-   "title": "TAGGRAPH v2: Hierarchical 5W Filtering for Auditable Agent Memory Retrieval",
+   "id": "2612.35114",
+   "title": "CLS-RSI: Complementary Learning Systems for Recursive Self-Improving Agents",
    "sources": [
     "s2_recommendations"
    ],
-   "published": "2026-12-22",
-   "abstract": "LLM agents must deliver relevant evidence from growing interaction histories within limited reader contexts. Preserved interactions can still be excluded during retrieval and context selection. TagGraph preserves source interactions and indexes them with grounded hierarchical Who, What, When, Where, Why, and Extra tags. Explicit candidate admission, ranking, and whole-body packing make evidence selection inspectable. Matched retrieval comparisons use frozen Qwen- and provisional Gemma-ingested LongMemEval-S-cleaned memories; some evaluation questions had informed earlier filter development. On 325 Qwen-ingested questions, TagGraph achieves 84.62% QA accuracy versus 76.62% for BM25, 74.46% for MiniLM dense retrieval, and 81.85% for hybrid. Baselines search the same notes with tags+body under a shared GPT-4.1-mini reader, judge, and context policy; mean source-body contexts are 5.8-6.0K tokens. Paired intervals support gains over BM25 and dense retrieval; the hybrid QA difference ..."
+   "published": "2026-12-21",
+   "abstract": "Recursive self-improving (RSI) agents learn from their own experience by updating either their model weights or, with the model frozen, the prompts, skills and code of their harness. Most harness-level methods keep an edit whenever it raises the benchmark mean, yet an edit learned from a few failures acts on every later input, so it can break answers the agent already got right and fail to transfer to unseen tasks. We introduce CLS-RSI, which follows complementary learning systems (CLS) theory and separates two update speeds: a fast wake stage admits scoped skills and code only if they fix more than they break on paired probes of recent failures and solved tasks, and a slow sleep stage moves a skill into the always-on core only if held-out tasks lose no more than re-evaluation noise. Judged by the criteria of model editing, the fast stage checks efficacy and locality, measured by negative flips from correct to incorrect, while only the slow stage can test generality. Across nine QA, ..."
   },
   {
-   "id": "2612.46397",
-   "title": "Continual Self-Improvement for Personal Agents",
+   "id": "2612.40379",
+   "title": "Do What You Say: Towards Verifiable Reasoning for Scientific Editing",
    "sources": [
     "s2_recommendations"
    ],
-   "published": "2026-12-29",
-   "abstract": "Reinforcement learning with verifiable rewards (RLVR) has unlocked strong reasoning and tool-use capabilities in large language models, yet bringing recursive self-improvement (RSI) to personal agents remains constrained by the cost of authoring user-specific tasks and verifiers without eroding general competence. We present an open-source framework for data-free agentic RSI in which a single shared policy acts as both proposer and solver inside isolated, tool-equipped executable environments. To prevent autonomous exploration from collapsing onto familiar topics (knowledge preference), we introduce coverage-oriented curriculum initialization via knowledge trees, local embedding-space seed sampling, and user-supplied context, alongside an experimental parametric memory module (Memory Pendant) coupled through a learned token-level router. Without a curated training set of problems and solutions, self-evolved Qwen3 instruct models at all three scales achieve higher mean scores across ..."
+   "published": "2026-12-24",
+   "abstract": "Language models increasingly produce plans or rationales before their final outputs to guide generation and support supervision. When these traces are used for auditing or process supervision, a mismatch between their stated actions and the final output creates a say-do gap. Scientific editing provides a concrete testbed for this problem because domain tools can check both the requested outcome and the realized input-output transformation. Yet free-form traces make such comparison difficult because the claimed edit must first be interpreted from prose. We introduce TRACE, a structured reasoning-supervision framework that makes the declared edit explicit and directly checkable. TRACE represents each edit as a typed, replayable Goal-Local Edit-Safeguard contract constructed from task-computable facts. Through supervised fine-tuning, models learn to generate this contract before answering, while outcome-based reinforcement learning further improves task performance. Across three ..."
   },
   {
-   "id": "2612.30014",
-   "title": "DuetHarness: Bidirectional Policy-Harness Co-Optimization for LLM Agents",
+   "id": "2612.32931",
+   "title": "MemDelta: Learning Long-Term Parametric Memory for LLM Agents through Selective Delta-Rule Updates",
    "sources": [
     "s2_recommendations"
    ],
-   "published": "2026-12-18",
-   "abstract": "The capability of a large language model (LLM) agent depends jointly on its policy and its harness, the executable runtime that mediates interaction with the environment. Existing work either optimizes one side or updates both, but learning still remains essentially one-sided. Co-optimization is difficult because the policy and harness control separate strategies, yet each update changes the problem faced by the other. In this paper, we cast their interaction as a common-payoff game in which each side is improved against the other's current configuration. The idealized fixed point of this coupling is a mutual best response, a Nash equilibrium of this game. We therefore introduce DuetHarness, which implements this coupling by alternating learned updates analogous to approximate best-response steps. With the policy frozen, the editor learns to revise the harness from rollout feedback; with the harness fixed, the policy adapts to it by training against both the current and historical ..."
+   "published": "2026-12-20",
+   "abstract": "Long-running LLM agents require memory that evolves across sessions without eroding earlier knowledge. Parametric memory compresses interactions into a fixed-size state decoded into a reusable low-rank adapter, avoiding growing prompts and per-query retrieval. Yet coordinate-wise recurrent updates couple retention with overwriting, so new or noisy sessions interfere with competing preferences. We introduce MemDelta, a recurrent parametric memory framework built on selective delta-rule consolidation that decouples what to revise from how strongly to write. At each session, MemDelta first applies non-expansive projection subtraction along learned directions while leaving orthogonal memory intact. It then merges refined session content into a candidate state and scales each slot update through a decoupled selective write gate. Evaluations across four long-term memory benchmarks and three backbones confirm consistent gains in a fixed 352 KiB state: with Qwen3-8B on PERMA, PersonaMem-v2, ..."
   }
  ]
 }
