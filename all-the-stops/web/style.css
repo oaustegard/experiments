@@ -124,6 +124,7 @@ h1 { font: 400 clamp(64px, 8vw, 190px)/.95 "Fell", Georgia, serif; letter-spacin
 .small .until { font-size: 17px; }
 .small .digits { font-size: 44px; }
 .countdown.on ~ .now { margin-bottom: 76px; }
+.countdown.on:not(.small) ~ .now { opacity: 0; visibility: hidden; }
 
 /* ---------- playing: phone and tablet. One division's stops at a time, above its keyboard. */
 .play { --wide: 0; --k: min(calc((100vw - 52px) / 5), 104px); left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); justify-items: center; row-gap: 12px;
