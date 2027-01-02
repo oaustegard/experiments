@@ -1,5 +1,5 @@
 {
- "last_run": "2027-01-01T01:54:49.069454+00:00",
+ "last_run": "2027-01-02T01:56:04.716684+00:00",
  "papers": {
   "2610.18861": {
    "title": "Hybrid Reasoning Agents",
@@ -7535,6 +7535,323 @@
    "stage": "triage",
    "triage": 1,
    "review": "Co-optimizing policy and harness for LLM agents; loosely related to Claude Code harness work, no concrete measured result given in the abstract"
+  },
+  "2612.49677": {
+   "title": "Overthinking Contagion Collapse: Finite-Budget Thinking-Mode Distillation Failure and Zero-Teacher RL Recovery",
+   "first_seen": "2027-01-02",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2027-01-02",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "A 0.6B-1.7B study that is replicable in one Colab or Kaggle session, with code at github.com/Chosen-David/overthinking-contagion-collapse. Zero-teacher length-aware RL (Budget-GRPO, +15.8 pp at 0.6B over 3 seeds) fixes the truncation, though the authors say Arora and Zanette's length penalty Pareto-dominates it. Worth a read before any small-reasoner distillation.",
+   "signal": "Distilling a verbose 4B thinking teacher into Qwen3-0.6B cuts MATH-500@2048 by 18-22 pp and raises unclosed-think truncation from 55% to 77-81%, a failure mode for the small-reasoner thesis when a small model learns from a large one under a token cap.",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "2612.48915": {
+   "title": "EviMap: Measured Evidence as Memory for Self-Improving LLM Agent Harnesses",
+   "first_seen": "2027-01-02",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2027-01-02",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "EviMap keeps task histories as shared memory for an optimizer editing an agent's prompts, tools and control logic, and retests edits before keeping them. Code at github.com/EviMap/EviMap. Its retest protocol is the cheap part to adopt for the optimizing-skills loop.",
+   "signal": "On 63 apparent harness fixes, parents whose prior attempts all failed still pass 31.9% of six retests and the edit wins only 12 of 23 strict comparisons, so single-run before/after gains on harness or skill edits are noisy; downskill-agent-skill measured 10->15 and 12->17 of 18 on three tries at six requests without a rerun of the unedited skill as a control.",
+   "sources": [
+    "s2_recommendations"
+   ]
+  },
+  "2612.50427": {
+   "title": "STLQ++: Efficient Index Construction and Search with Topological Linkage Vector Quantization",
+   "first_seen": "2027-01-02",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2027-01-02",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "A shallow multi-codebook quantizer that encodes each vector as a residual from a linked parent, with a faster encoder and a SIMD scan over compressed links. Code at github.com/ighxiy/STLQpp, so the bytes-at-recall claim can be checked on the Quora set used in pca-trellis-codec.",
+   "signal": "Claims about 152 bits per vector on million-scale sets (160 on BigANN) at higher recall than RaBitQ and SAQ; the SAQ and RaBitQ recall curves are in figures only, the bit counts leave out about 18 MiB of shared codebooks and rotation, and the sets are mostly 96-200 dimensions, so it is not yet comparable with the pca-trellis-codec SAQ result at 768 dimensions.",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "2612.47585": {
+   "title": "Recovering Pruned MoEs by Adapting Expert Outputs",
+   "first_seen": "2027-01-02",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2027-01-02",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "The recipe is cheap but needs GPU pruning and distillation runs, which Oskar decided on 2026-12-27 not to run himself, and no code is stated. Gains are in-domain only, and on Mixtral every healing variant lowered GSM8K.",
+   "signal": "On Qwen3-30B-A3B cut to 16 of 128 experts chosen from 512 GSM8K questions, a 1.57M-parameter per-expert output scale learned by distillation restores 88.9% of lost GSM8K accuracy (5.6 -> 80.7 against 90.1), against 81.3% for router-only healing; OLMoE recovers only to 23 of 70.5. Bears on the carved-MoE watch topic; task accuracy in-domain, not KL as in the Inkling rounds.",
+   "sources": [
+    "s2_recommendations"
+   ]
+  },
+  "2612.50731": {
+   "title": "PURGE: Extreme MoE Pruning via Joint Reconstruction with Functional Token Weighting",
+   "first_seen": "2027-01-02",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2027-01-02",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "Retraining-free per-layer expert selection; no code stated and it needs multi-GPU calibration, so nothing to run. The headline average hides large coding and instruction-following losses.",
+   "signal": "A one-shot 75% expert cut of Inkling-2-Small (384 to 96) with a reconstruction objective keeps a 79.7 normalized mean over 7 benchmarks where REAP falls to about 25, and a math-only calibration set beats general calibration on MATH-500 (85.7-91.0 vs 79.7 on DeepSeek); bears on the carved-MoE watch topic, though LiveCodeBench retention is 65% on Inkling.",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "2612.48925": {
+   "title": "Learning What to Keep: Online Semantic Retention for Long-Horizon LLM Contexts",
+   "first_seen": "2027-01-02",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2027-01-02",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "Needs future-task support labels that Muninn does not have, test sets are tiny, and code is promised after publication.",
+   "signal": "Learned admit-or-evict retention (SAVOR-Joint) reaches 0.378, 0.393 and 0.594 of the random-to-oracle gap on three test streams, and keep-most-recent scores 0.048 of the gap on LoCoMo but 0.362 on PerLTQA, so no fixed rule, recency included, holds across streams; bears on boot as a bounded retention buffer (after arXiv 2610.00366).",
+   "sources": [
+    "s2_recommendations"
+   ]
+  },
+  "2612.50504": {
+   "title": "What Aggregate Accuracy Hides in Multimodal Agent Memory",
+   "first_seen": "2027-01-02",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2027-01-02",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "A multimodal memory evaluation audit; the transferable findings are in the abstract and code is not yet released.",
+   "signal": "Source-preserving memory writes beat five 8B summarizing agents in all 20 matched comparisons while the summarizers spend 3-4x the write tokens, and 69-83% of errors persist even when the true state history is supplied; a +0.6 pp mean gain hid 20.8% flipped answers, so answer-flip counts are a cheap addition to Muninn recall evals.",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "2612.51000": {
+   "title": "SuperMem: Omni-Native Super-Hypergraph Memory for LLM Agents",
+   "first_seen": "2027-01-02",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2027-01-02",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "An omni-modal hypergraph agent memory with code under CC BY-NC-SA; gains over baselines are on multimodal benchmarks Muninn does not face.",
+   "signal": "The consolidation step's only measured effect is on exact duplicate replays (LoCoMo R@5 88.2 falls to 61.5 at 8x replay without it); revising a fact, as remember(supersedes) does, is not measured.",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "2612.49216": {
+   "title": "SLMCoach: Context-Adaptive LM-Head Caching with Cross-Turn Reuse for Efficient Small Language Model Inference",
+   "first_seen": "2027-01-02",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2027-01-02",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "On-device LM-head caching for small models; no code stated.",
+   "signal": "Cross-turn LM-head row caching saves about 2% host-to-device traffic over VocabTailor (0.334 vs 0.342 MiB per query); the headline 7.5x is against reloading the whole head, so a vocabulary-subset head already gets most of the gain for in-browser small models.",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "2612.15631": {
+   "title": "Qwen-SVG: Unified Vision-Language-Audio Generation via Pure Code Representation",
+   "first_seen": "2027-01-02",
+   "best_rank": 27,
+   "upvotes": 174,
+   "reviewed": "2027-01-02",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "Rank 27. A Qwen demo of generating images, video and audio as SVG/code; no benchmarks or baselines and no weights, only a project page."
+  },
+  "2612.17181": {
+   "title": "3D Coding: Foundations, Representations, Methods, Benchmarks, and Applications",
+   "first_seen": "2027-01-02",
+   "best_rank": 30,
+   "upvotes": 167,
+   "reviewed": "2027-01-02",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "Rank 30. A survey of 3D representations and coding; its one new protocol is proposed but not run."
+  },
+  "2612.51096": {
+   "title": "Scaffolding Compression, Not Latent Composition: Controlled GRPO Token Squeezing on a Variable-Loop Transformer",
+   "first_seen": "2027-01-02",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Looped-transformer RL on a 26B MoE with GRPO; interesting for the small-reasoning thesis but needs large-model training he will not run."
+  },
+  "2612.50992": {
+   "title": "OmniPlex-RL: Context Compaction for Native Omni-Modal Agentic Reinforcement Learning",
+   "first_seen": "2027-01-02",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Context compaction for omni-modal agent RL; touches the neural context management thread but trains at scale."
+  },
+  "2612.50804": {
+   "title": "Private Vector Search for Cloud-Native Databases",
+   "first_seen": "2027-01-02",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "Secure two-party private vector search; no bearing on his retrieval library work or threads."
+  },
+  "2612.50371": {
+   "title": "ENDOR: The Battle of Declarative Recall in Vector Search",
+   "first_seen": "2027-01-02",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Benchmark of per-query early termination for ANN search; useful background for remax_kb search but no new method for him."
+  },
+  "2612.50328": {
+   "title": "EntroMCU: A Hardware-Algorithm Vision for LLM Inference on Microcontrollers",
+   "first_seen": "2027-01-02",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Vision paper on LLMs on microcontrollers with entropy-coded weight transport; no measured results, loosely tied to his weight-bytes concern in WebGPU."
+  },
+  "2612.50278": {
+   "title": "Two Vectors per Token: Exact Gradient Accumulation for Mixture-of-Experts",
+   "first_seen": "2027-01-02",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "Exact gradient accumulation for MoE training on a 30B model; training cost he does not run."
+  },
+  "2612.50164": {
+   "title": "Bool-SPLADE: Expanding the Logical Expressivity of Learned Sparse Retrieval",
+   "first_seen": "2027-01-02",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Boolean query logic over learned sparse retrieval on a frozen index; loosely relevant to remax_kb combining keywords and vectors."
+  },
+  "2612.49994": {
+   "title": "PassFlow: Serving Looped LMs One Pass at a Time",
+   "first_seen": "2027-01-02",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "Serving looped LMs across eight H20 GPUs; cluster-scale systems work he cannot replicate."
+  },
+  "2612.49741": {
+   "title": "Mutable Chunk Layouts for Time-Series Backfill: An Experimental Study",
+   "first_seen": "2027-01-02",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "Redis time-series chunk layouts for out-of-order writes; no bearing on his threads."
+  },
+  "2612.49673": {
+   "title": "SMART: Verifiable LLM-Agent Calculations for Interacting Electrons in Low-Dimensional Materials",
+   "first_seen": "2027-01-02",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Coding agents gated by runtime hooks that check and record results (76% to 94% success); a harness-hook pattern, but in physics with no overlap with his threads."
+  },
+  "2612.49664": {
+   "title": "Models Need Degrees: Teaching a Small Medical Language Model a Job's Skills Before the Job",
+   "first_seen": "2027-01-02",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Teaching a small model a job's sub-skills before fine-tuning gains 8.9 F1 points; a small-model recipe that could inform down-skilling, but medical-domain specific."
+  },
+  "2612.49438": {
+   "title": "Beyond Training Depth in Small Looped Transformers: When Gating Helps and When Solutions Drift",
+   "first_seen": "2027-01-02",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Weight-tied looped transformers on Sudoku, mazes and 3-SAT; small-scale and testable, but off his active threads."
+  },
+  "2612.49288": {
+   "title": "MatDuet: Agentic Procedural Material Extraction from Generative Video Models",
+   "first_seen": "2027-01-02",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "Procedural material generation from video models; outside his work."
+  },
+  "2612.38896": {
+   "title": "Environment-Free Learning from Agent Trajectories with Bottleneck Upsampling",
+   "first_seen": "2027-01-02",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Environment-free agent learning from trajectories; the weak-deployed-agent shortfall is a real risk for any self-improving loop but the paper is RL-heavy."
+  },
+  "2612.38171": {
+   "title": "Vivid Memories: Fine-Grained Trajectory Memory For On-Policy Agent Self-Distillation",
+   "first_seen": "2027-01-02",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Trajectory retrieval during RL training to credit individual turns; an agent-memory idea applied to training, not to a deployed memory like Muninn."
+  },
+  "2612.40379": {
+   "title": "Do What You Say: Towards Verifiable Reasoning for Scientific Editing",
+   "first_seen": "2027-01-02",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Structured reasoning contracts that make an edit checkable against the output; a say-do gap idea relevant to verification gates, but scientific-editing specific."
   }
  }
 }

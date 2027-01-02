@@ -1,27 +1,8 @@
 {
- "generated": "2027-01-02T00:29:39.671972+00:00",
- "since": "2026-12-31T01:54:49.069454+00:00",
- "scanned": 124,
- "queue": [
-  {
-   "id": "2612.15631",
-   "title": "Qwen-SVG: Unified Vision-Language-Audio Generation via Pure Code Representation",
-   "rank": 27,
-   "upvotes": 174,
-   "posted": "2027-01-02T00:06:51.551995+00:00",
-   "post": "https://bsky.app/profile/paper.bsky.social/post/3n63g5gnivr2v",
-   "retry": false
-  },
-  {
-   "id": "2612.17181",
-   "title": "3D Coding: Foundations, Representations, Methods, Benchmarks, and Applications",
-   "rank": 30,
-   "upvotes": 167,
-   "posted": "2027-01-02T00:06:51.551995+00:00",
-   "post": "https://bsky.app/profile/paper.bsky.social/post/3n63g4x2wlq23",
-   "retry": false
-  }
- ],
+ "generated": "2027-01-02T01:56:18.467013+00:00",
+ "since": "2027-01-01T01:56:04.716684+00:00",
+ "scanned": 121,
+ "queue": [],
  "sources": {
   "hf_daily": {
    "count": null,
@@ -39,281 +20,58 @@
  },
  "candidates": [
   {
-   "id": "2612.51096",
-   "title": "Scaffolding Compression, Not Latent Composition: Controlled GRPO Token Squeezing on a Variable-Loop Transformer",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-31",
-   "abstract": "Variable-loop transformers spend test-time compute vertically by repeating a recurrent layer block L times per token, rather than horizontally via longer Chain-of-Thought (CoT) traces. One might expect length-penalized reinforcement learning (RL) to push multi-loop models (L>1) to shift sequential reasoning from text into hidden loops. I test this via controlled GRPO on TML-d24-varloop-research (Thinking Machines Lab's 26.4B MoE model with 12 looped core layers), fixing base weights, prompts, LoRA layout, and seed on procedurally generated d-hop directed pointer chasing (d in {2,4,6,8,12,16}). Comparing unconstrained L=3 (R0), budget-squeezed L=1 (R1), and identically squeezed L=3 (R2), R2 uses 30-37% fewer tokens than R1 across depths (93.9 vs. 148.5 at d=12; 129.8 vs. 185.5 at unseen d=16) while holding 95.8-100% accuracy under a 320-token cap where R0 truncates (12.5% at d=12, 0% at d=16). Reducing R2 from L=3 to L=1 at test time re-expands CoT by +63.0% (93.9 to 153.1 tokens at ..."
-  },
-  {
-   "id": "2612.51000",
-   "title": "SuperMem: Omni-Native Super-Hypergraph Memory for LLM Agents",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-31",
-   "abstract": "Long-term memory lets a frozen large language model (LLM) agent answer from experience beyond its context window, which is increasingly omni-modal: text, images, audio and video. Agent memory has grown from flat stores to hypergraphs and from text to all modalities, yet hypergraph memories index only text, while all-modal ones stay flat or pairwise. This leaves three challenges: modality collapse in storage, the modality gap in recall, and repetition and revision in update. To address them, we propose SuperMem, an omni-native super-hypergraph memory that binds each unit's text and native media in one first-level hyperedge and nests units into second-level episode hyperedges, with no extra LLM call. Its joint cross-modal recall credits each modality only above its own per-query median and delivers whole units with raw media, while conservative consolidation merges repeats and supersedes revisions without deleting any unit. On nine text, multimodal and omni-modal benchmarks, SuperMem ...",
-   "matched": [
-    "agent memory"
-   ]
-  },
-  {
-   "id": "2612.50992",
-   "title": "OmniPlex-RL: Context Compaction for Native Omni-Modal Agentic Reinforcement Learning",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-31",
-   "abstract": "Omni-modal agents answer questions from text corpora, knowledge bases, long documents and audio-video streams, reading their evidence natively as pixels, pages, frames and sound. Existing methods improve what such agents look at with active perception and reinforcement learning (RL) and what they keep with context compaction, but still face challenges in window saturation before the call budget, evidence lost to compaction, and credit assignment across folds. To address these challenges, we propose OmniPlex-RL, a native omni-modal agent trained by single-rollout RL. It introduces segments that compact the context before the context window fills, stores each observation in an omni-modal hypergraph memory with the call that re-opens its raw media, and trains each segment as its own sample under a per-modality moving batch baseline. On twelve text, multimodal and omni-modal benchmarks, five of them held out of training, OmniPlex-RL leads on all twelve with 27.0 average F1, outperforming ...",
-   "matched": [
-    "context compaction"
-   ]
-  },
-  {
-   "id": "2612.50804",
-   "title": "Private Vector Search for Cloud-Native Databases",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-31",
-   "abstract": "Cloud-native databases separate compute from storage so that each can scale independently, and vector databases have adopted the same architecture for embedding search. When the two sides belong to mutually distrusting parties, the server holding the corpus must not learn the query, and the client must learn nothing beyond the results of its search. Private nearest neighbor search algorithms provide these guarantees, but they have been studied as standalone cryptographic protocols rather than as part of a database system, and they remain too costly for practical deployment. We describe the design and implementation of a vector database in which every search runs as a secure two-party computation between the client and the server. We also propose a locality-aware data layout, computed when the index is built, which reduces the server's per-query computation by nearly 50% relative to the baseline on two standard benchmarks, with a relative loss of about 3.5% in recall@10.",
-   "matched": [
-    "nearest neighbor search"
-   ]
-  },
-  {
-   "id": "2612.50731",
-   "title": "PURGE: Extreme MoE Pruning via Joint Reconstruction with Functional Token Weighting",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-31",
-   "abstract": "Leading language models increasingly use sparse mixture-of-experts (MoE) architectures, which can shift the bottleneck from computation to memory, and expert pruning can relieve it at a potential cost to accuracy or generalization. We introduce PURGE, a reconstruction-driven method for joint expert selection that accounts for native rerouting and gate renormalization. For each layer, PURGE solves a convex relaxation of a streaming quadratic surrogate that is exact for single and paired deletions and needs only two additional expert evaluations per token, then refines the selection with greedy swaps under native rerouting. The reconstruction objective supports functional token weighting, allowing each token's contribution to depend on its role in the response. Guided by our empirical observations, we exploit this flexibility to balance reconstruction across reasoning and answer tokens and to emphasize reasoning-transition positions. Under extreme pruning, PURGE outperforms the ...",
-   "matched": [
-    "expert pruning"
-   ]
-  },
-  {
-   "id": "2612.50504",
-   "title": "What Aggregate Accuracy Hides in Multimodal Agent Memory",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-31",
-   "abstract": "A single end-to-end accuracy mean has become the de facto gold standard for multimodal agent memory. Yet one summary score conflates mismatched setups, cancels opposing answer changes under aligned conditions, and hides errors across storage, retrieval, and reasoning. Direct inspection of stored textual claims neither generalizes across graphs, layered summaries, and visual pointers nor captures how retrieved images and text interact under bounded budgets. We introduce MM-MemAudit, an intervention-based framework that locates failures by testing how answers change under matched cutoffs and budgets, controlled image loads, and direct ground-truth history. Evaluating 11 systems and three open vision-language models across four benchmarks uncovers bottlenecks at every stage. In storage, once aligned cutoffs and captioners remove ranking reversals, five 8B summarization agents spend 3-4x as many write tokens across benchmarks yet fail to beat source-preserving LiteReopen across 20 ...",
-   "matched": [
-    "agent memory"
-   ]
-  },
-  {
-   "id": "2612.50427",
-   "title": "STLQ++: Efficient Index Construction and Search with Topological Linkage Vector Quantization",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-31",
-   "abstract": "Multi-codebook quantization (MCQ) is widely used for approximate nearest neighbor search, enabling compact storage and fast asymmetric distance computation (ADC). However, conventional methods encode database vectors independently, ignoring spatial redundancy among nearby vectors and limiting accuracy under constrained bit budgets. Our previous method, Spatio-Topological Linkage Quantization (STLQ), exploits such cross-vector redundancy through a compact directed forest, but incurs heavy construction costs and introduces sequential traversal dependencies during retrieval. To address these limitations, we propose STLQ++, an efficient shallow MCQ method that improves accuracy while accelerating both index construction and retrieval. For index construction, STLQ++ introduces a ranked single-deviation encoder that improves code initialization while reducing costly refinements. An alternating full-replay training pipeline further amortizes the repeated construction overhead of the directed ...",
-   "matched": [
-    "vector quantization",
-    "nearest neighbor search"
-   ]
-  },
-  {
-   "id": "2612.50371",
-   "title": "ENDOR: The Battle of Declarative Recall in Vector Search",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-31",
-   "abstract": "Approximate Nearest Neighbor Search (ANNS) trades result quality for search time through static hyperparameters, such as efSearch for k-NN graphs and nProbe for inverted files (IVF), tuned to meet a recall target on average: hard queries fall below the target, while easy ones waste search effort. Early termination-based declarative recall methods instead adaptively terminate individual queries to meet a user-declared recall target. Existing methods have been evaluated in isolation, using different datasets, workloads, baselines, and aggregate measures that hide per-query behavior. We present ENDOR, the first systematic benchmark of early termination-based declarative recall methods for ANNS, integrating state-of-the-art approaches for $k$-NN graphs and IVF and evaluating them beyond average recall. We examine datasets of varying sizes, dimensionalities, and distance measures, across different values of k, recall targets, and workloads. Our results reveal clear trade-offs: ...",
-   "matched": [
-    "nearest neighbor search"
-   ]
-  },
-  {
-   "id": "2612.50328",
-   "title": "EntroMCU: A Hardware-Algorithm Vision for LLM Inference on Microcontrollers",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-31",
-   "abstract": "While small LLMs in the range of 100M-500M parameters have enabled on-device inference using edge GPUs, mobile SoCs, and even Pi-class systems, bare-metal microcontroller-based deployment remains open to this day for all models beyond a trivial size. The challenges include up to 1-2 MB of on-chip SRAM, no external DRAM, single in-order cores, low-power budgets of 10-100 mW, and an autoregressive loop causing a large KV cache and full vocabulary LM-head matmul every step. Deployments of LLMs on MCUs have been published so far only for synthetic children's stories trained with sub-15M-parameter models. In this paper we introduce three specific areas of research leading to deployment of models like Gemma 3 (270M) onto Cortex-M55-class commodity chips. The ideas proposed in this paper cover a ternary GEMM kernel with entropy-encoded weight transport, KV-aware memory management of SRAM/HyperRAM/Flash, and the graph manipulations required in ExecuTorch to put the pieces together.",
-   "matched": [
-    "on-device inference"
-   ]
-  },
-  {
-   "id": "2612.50278",
-   "title": "Two Vectors per Token: Exact Gradient Accumulation for Mixture-of-Experts",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-31",
-   "abstract": "Mixture-of-experts models route each token to a few experts, yet standard training stores gradients for all experts. What must we keep between microbatches to recover the exact gradient? In a SwiGLU layer, the selected experts share the token's input and receive scaled copies of the same output gradient. FactorGrad stores these two vectors once per token per layer, along with routing choices and weights, then reconstructs gradients one layer at a time. For a single layer with independently varying inputs and output gradients, we prove a matching lower bound. Under the stated routing conditions and for almost all expert weights, any exact, locally Lipschitz decoder needs at least as many real coordinates as the two vectors contain. A variant for exact clipping beats dense accumulation in four layer replays, where dense accumulation uses up to 6.8 times as much incremental GPU memory. We fine-tune Qwen3-30B on one GPU with four microbatches of 512 tokens per step. Across three paired ..."
-  },
-  {
-   "id": "2612.50164",
-   "title": "Bool-SPLADE: Expanding the Logical Expressivity of Learned Sparse Retrieval",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-31",
-   "abstract": "Learned sparse retrievers score each document with a single dot product, leaving logical structure already stored in a frozen index unused. When the only full match to $k \\ge 2$ requirements is the average of $k$ partial matches, its dot product equals their mean for every signed query vector, so a partial match always ties or beats it; scoring each requirement separately with a soft conjunction ranks it strictly first on the same fixed vectors. Likewise, on $(A \\land B) \\lor (C \\land D)$, taking a max over branches separates valid matches from cross-matches that no single dot product can outrank, even with linear branch scores. Bool-SPLADE parses requirements, alternatives, and exclusions in one frozen encoder pass via marginal-edge-first decoding, expands parallel options into branches, retrieves candidates via one signed dot product per branch, and scores each requirement separately. On LIMIT+ across nine frozen backbones (66M-8B), structured execution of the same parse lifts all ...",
-   "matched": [
-    "learned sparse retrieval"
-   ]
-  },
-  {
-   "id": "2612.49994",
-   "title": "PassFlow: Serving Looped LMs One Pass at a Time",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-31",
-   "abstract": "Looped Transformers can rival much larger models on selected benchmarks by applying a shared block of layers multiple times per token. Translating this parameter efficiency into efficient inference serving remains challenging. Although recurrent passes share weights, each pass may require a separate attention history. Existing parallelization strategies incur repeated communication across GPUs, while token-synchronous batching makes requests with fewer passes wait for those with more. We observe that the same weight sharing that enables depth recurrence also allows a server to distribute attention histories across GPUs and batch computations across different depths. We present PassFlow, a distributed serving system that partitions the unrolled model by layer invocation and schedules one recurrent pass at a time. Each GPU retains the key-value cache it builds during prefill and batches ready passes locally during decoding. For four-pass Dory with a 256K prompt on eight NVIDIA H20 GPUs, ...",
-   "matched": [
-    "looped transformer"
-   ]
-  },
-  {
-   "id": "2612.49741",
-   "title": "Mutable Chunk Layouts for Time-Series Backfill: An Experimental Study",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-31",
-   "abstract": "We compare three mutable chunk layouts for out-of-order writes in Redis Time Series: packed arrays that shift samples, slotted arrays that shift compact identifiers, and rotated blocks that propagate displaced samples through circular lists. Under matched allocation policies and chunk budgets, rotation on Apple Silicon improves write throughput over packed storage by 45% and 78% on two ocean glider recoveries at 256 KiB; slotted storage is slightly faster. Diagnostics show 22-fold and 31-fold reductions in rotation's ordinary insertion movement, alongside additional copying during buffer growth. In a Citi Bike completion-order replay, 78% of writes arrive late but the median late insertion shifts only seven packed samples, and write throughput is similar across layouts. A targeted Linux/x86-64 replay preserves this contrast, with a 42% rotation gain on the second ocean recovery and comparable Citi Bike write rates. An Apple Silicon intervention attributes most of an apparent ...",
-   "matched": [
-    "Apple Silicon"
-   ]
-  },
-  {
-   "id": "2612.49677",
-   "title": "Overthinking Contagion Collapse: Finite-Budget Thinking-Mode Distillation Failure and Zero-Teacher RL Recovery",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-31",
-   "abstract": "On-policy distillation (OPD) from larger reasoning teachers is widely expected to strengthen small language models. We audit short-horizon ($<12\\%$ epoch), finite-budget (1k-4k tokens), strict-$\\langle/\\mathrm{think}\\rangle$ post-training on Qwen3 (0.6B-8B) and diagnose Overthinking Contagion Collapse under token-level Exact-RKL. Distilling a verbose 4B thinking teacher into 0.6B cuts MATH-500@2048 by 18-22 pp across Reverse-KL, Forward-KL, JSD, and closure-filtered OPD ($p_{\\mathrm{H}}<0.001$), pushing unclosed truncation from 55.0% to 77.2%-81.2%. This failure is persistent. It survives longer horizons, LR/KL damping, exact float64 simplex Stop-Shield, official $T=0.6$ sampling, Forced-$\\langle/\\mathrm{think}\\rangle$, and 8B to 1.7B transfer. Fixed-prefix probing uncovers a 3.97-4.63x pre-closing hesitation surge on closed Base prefixes, while a common-closed principal-stratum audit traces OOD IFEval losses primarily to truncation spillover. Conversely, pure non-thinking answer-zone ...",
-   "matched": [
-    "small language model"
-   ]
-  },
-  {
-   "id": "2612.49673",
-   "title": "SMART: Verifiable LLM-Agent Calculations for Interacting Electrons in Low-Dimensional Materials",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-31",
-   "abstract": "Systematic studies of competing electronic phases often require adapting and validating numerical implementations across a diverse range of many-body Hamiltonians. Large language model agents offer a promising route to automating these tasks, but even a calculation that runs to completion and converges may solve the wrong physical problem. We introduce SMART, a framework in which coding agents work from written specifications and tested numerical routines, while runtime hooks enforce physical and numerical checks and require agents to record the results for independent review. As a test case, we implement SMART for self-consistent Hartree-Fock calculations of low-dimensional materials in four numerical representations and test it with seven large language models on seven benchmark problems. Across 900 attempts on the six fixed-parameter problems, SMART increases the task success rate from 76% to 94% and the fraction of machine-verifiable records retained from 28% to 93% compared with ...",
-   "matched": [
-    "coding agent"
-   ]
-  },
-  {
-   "id": "2612.49664",
-   "title": "Models Need Degrees: Teaching a Small Medical Language Model a Job's Skills Before the Job",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-31",
-   "abstract": "Before a small language model learns a job, does it help to teach it the job's skills first? We test this on one real job: reading the summary of a clinical trial and deciding whether, compared with treatment B, treatment A made a result go up, go down, or make no clear difference. We compare four kinds of first lessons on the same trial summaries, with equal numbers of examples and training steps. Where lessons need labels, a larger model wrote them, except for one lesson on p-values that code labelled. Every version then trains on the same 50 or 250 questions answered by medical doctors. On 2,088 locked questions and with 250 doctors' labels, lessons in five skills score 89.5 macro F1, against 80.6 with no first lessons (a gain of 8.9 points, 95% interval 6.9 to 11.0) and 82.0 with fill-in-the-blank on the same text (7.5 points, 6.0 to 9.1). Practising the job itself scores 91.8. It is ahead of the skills in all 10 repeats, by 2.2 points on average, which is less than the 3 points ...",
-   "matched": [
-    "small language model"
-   ]
-  },
-  {
-   "id": "2612.49438",
-   "title": "Beyond Training Depth in Small Looped Transformers: When Gating Helps and When Solutions Drift",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-30",
-   "abstract": "Weight-tied looped Transformers can solve a constraint problem at an intermediate step and later overwrite that solution. We study this trade-off on Sudoku, spanning-tree mazes, and unique-solution 3-SAT by separating fixed-round accuracy, post-solve retention, and verifier-halted solve rates. At width 96 under shared defaults, a single-stream model with a post-normalized candidate and a grouped linear gate (B-lin) exceeded an anchored decay baseline (A) by 7.8-39.8 percentage points at round 64 across eight evaluation suites and ten paired seeds, while removing the gate (B-0) lost round-64 accuracy only on mazes and 3-SAT and restricting late updates on frozen checkpoints recovered much of A's lost accuracy. However, selecting each architecture's configuration on validation accuracy at round 64 narrowed this gap: paired intervals included zero on all Sudoku and maze suites, whereas B-lin led on both 3-SAT suites across ten seeds (7 of 10 seeds positive; paired t-intervals spanning ...",
-   "matched": [
-    "looped transformer"
-   ]
-  },
-  {
-   "id": "2612.49288",
-   "title": "MatDuet: Agentic Procedural Material Extraction from Generative Video Models",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-30",
-   "abstract": "Procedural materials are editable programs that generate surface appearance at arbitrary resolution, but authoring them requires substantial expertise. Generating them automatically is a challenging problem that involves both discrete program design and continuous parameter fitting. We introduce MatDuet, which generates executable procedural shader programs from an image of a material and/or a text prompt. In our full pipeline, a finetuned video generator acts as a \"virtual gonioreflectometer\", converting the image or text prompt into an 81-frame sequence under prescribed illuminations and viewpoints. From this sequence, we select six frontal relightings and six oblique views that instantiate a plausible target material. MatDuet then alternates discrete and continuous optimization. A coding agent writes an executable Blender program and declares its continuous parameters, which a differentiable renderer fits to the virtual gonioreflectometer relightings while holding the program ...",
-   "matched": [
-    "coding agent"
-   ]
-  },
-  {
-   "id": "2612.49216",
-   "title": "SLMCoach: Context-Adaptive LM-Head Caching with Cross-Turn Reuse for Efficient Small Language Model Inference",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-30",
-   "abstract": "Small language models (SLMs) have emerged as a promising solution for privacy-preserving, low-latency artificial intelligence on edge devices. However, SLM inference remains constrained by memory footprint and data-movement overhead, with the vocabulary-dependent language modeling head (LM-head) constituting a substantial bottleneck. Existing vocabulary-reduction methods reduce these costs but typically treat queries independently, overlooking the temporal locality inherent in multi-turn interactions and missing opportunities to reuse LM-head rows across turns. To address this limitation, we formulate the cross-turn LM-head caching problem and introduce SLMCoach, a context-adaptive framework for efficient multi-turn SLM inference. By exploiting contextual continuity across dialogue turns, SLMCoach selectively retains LM-head rows with high reuse potential and incrementally updates a budget-constrained cache, reducing redundant parameter movement across consecutive queries. Empirical ...",
-   "matched": [
-    "small language model"
-   ]
-  },
-  {
-   "id": "2612.38896",
-   "title": "Environment-Free Learning from Agent Trajectories with Bottleneck Upsampling",
+   "id": "2612.29796",
+   "title": "Ansight: Answer-Sensitive, Spatially Diverse Visual Token Pruning",
    "sources": [
     "s2_recommendations"
    ],
-   "published": "2026-12-23",
-   "abstract": "Language agents are increasingly deployed in complex environments, and every deployment leaves behind trajectories. Rebuilding the environment for post-training, as reinforcement learning requires, is often impractical: it may be proprietary, involve real users, or be too expensive to run again. Environment-free learning, which improves an agent from these trajectories alone, is therefore an important problem. A natural approach is to relabel the trajectories: at every step, a teacher shows what should have been done, and the agent is trained to follow. In context distillation (CD) and on-policy context distillation (OPCD), the teacher is the same model conditioned on experience summarized from the trajectories. We find that this recipe works well on some benchmarks but delivers limited gains on others, and we trace the shortfall to the trajectories. The deployed agent that collected them is weak, so few episodes reach the later stages of a task, and the training data hold few steps ..."
+   "published": "2026-12-17",
+   "abstract": "Modern vision-language models process hundreds to thousands of visual tokens for every query, making inference expensive in both computation and memory. Token pruning methods aim to reduce this cost, but the proxies they commonly use for token importance are not explicitly designed to capture the visual representations that actually matter for the model's answer. We show that the sensitivity of a VLM's answer to each visual representation can provide effective supervision for token selection. We identify Gradient $\\times$ Activation as an effective answer-label-free signal derived from the frozen model's own generated answer, and distill it into Ansight, a lightweight question-conditioned selector that operates before the language model. However, relevance alone can spend a small token budget on a single spatial region or on redundant evidence. We therefore combine Ansight with regional spatial coverage and global feature diversity, retaining visual evidence that is compact but ..."
   },
   {
-   "id": "2612.47585",
-   "title": "Recovering Pruned MoEs by Adapting Expert Outputs",
+   "id": "2612.24831",
+   "title": "SpillKV: Recoverable Forgetting with Bounded Working Memory",
    "sources": [
     "s2_recommendations"
    ],
-   "published": "2026-12-30",
-   "abstract": "Pruning experts reduces the memory footprint of mixture-of-experts language models but can sharply reduce arithmetic accuracy. We study where to allocate a fixed recovery budget. Training one vector per retained expert matches the router's parameter count. We use next-token knowledge distillation (KD) to learn channel scales or rank-one corrections and merge them into the expert weights before inference. With learning rates tuned separately, both expert output updates outperform router-only distillation (Router KD) in every paired run on GSM8K and SVAMP across three heavily pruned models. On OLMoE, Rank-one KD gains 20.9 percentage points over Router KD on held-out GSM8K questions. For arithmetic recovery, we recommend Channel KD on Qwen3 for its simplicity and parameter-matched low-rank adaptation (Matched LoRA) on OLMoE for higher accuracy. Transfer beyond arithmetic depends on the model, task and learning rate."
+   "published": "2026-12-15",
+   "abstract": "Modern agents already keep long build logs, repositories, and desktop transcripts in plain text, yet full key-value (KV) caches grow linearly with history. Sliding windows bound GPU memory, but drop earlier instructions that still apply, and a complete archive helps little when a later request gives no reminder to search it. What an agent should remember depends on what it can recover, and when it knows what to look for. Given a plain-text archive, we study SpillKV, a bounded-working-memory paradigm organized by when the question is known and built around the division of labor in hybrid recurrent-attention backbones (GDN + GQA). When the next request is unknown, a lightweight write-time router learns recoverable forgetting: keeping implicit constraints that would otherwise go unsearched while letting easily locatable passages spill to the archive, outperforming forced retention even when allowed to leave slots empty. When the question is known, query-first streaming pins the question ..."
   },
   {
-   "id": "2612.38171",
-   "title": "Vivid Memories: Fine-Grained Trajectory Memory For On-Policy Agent Self-Distillation",
+   "id": "2612.32931",
+   "title": "MemDelta: Learning Long-Term Parametric Memory for LLM Agents through Selective Delta-Rule Updates",
    "sources": [
     "s2_recommendations"
    ],
-   "published": "2026-12-23",
-   "abstract": "An agent can make a mistake and repair it in the same rollout, yet a shared rollout advantage gives both actions identical credit. Compressing the rollout into a skill can also obscure the circumstances that distinguish the two decisions. We introduce VIVID, which preserves the agent's own trajectories and uses individual turns twice during training. Before acting, the agent retrieves examples from successful and failed attempts in similar states. After each rollout, an offline judge labels the turns to scale their group-relative advantages without reversing their signs. At evaluation, the trained policy acts without retrieval or a judge."
+   "published": "2026-12-20",
+   "abstract": "Long-running LLM agents require memory that evolves across sessions without eroding earlier knowledge. Parametric memory compresses interactions into a fixed-size state decoded into a reusable low-rank adapter, avoiding growing prompts and per-query retrieval. Yet coordinate-wise recurrent updates couple retention with overwriting, so new or noisy sessions interfere with competing preferences. We introduce MemDelta, a recurrent parametric memory framework built on selective delta-rule consolidation that decouples what to revise from how strongly to write. At each session, MemDelta first applies non-expansive projection subtraction along learned directions while leaving orthogonal memory intact. It then merges refined session content into a candidate state and scales each slot update through a decoupled selective write gate. Evaluations across four long-term memory benchmarks and three backbones confirm consistent gains in a fixed 352 KiB state: with Qwen3-8B on PERMA, PersonaMem-v2, ..."
   },
   {
-   "id": "2612.48925",
-   "title": "Learning What to Keep: Online Semantic Retention for Long-Horizon LLM Contexts",
+   "id": "2612.19764",
+   "title": "Kerf: Paired Evaluation of Early Stopping and Trajectory-Specific Timing in Reasoning Models",
    "sources": [
     "s2_recommendations"
    ],
-   "published": "2026-12-30",
-   "abstract": "Long-horizon LLM agents continually accumulate interaction history, but active context is finite: to continue operating, agents must decide what information to retain as context is compacted, before knowing what future tasks will need. We study this decision as bounded online semantic retention, in which each arriving memory must be rejected or admitted by evicting an incumbent under a fixed budget B. We introduce SAVOR, a Slate-Aware Valuation for Online Retention policy that jointly scores all B+1 potential removals. After a conversation trajectory ends, one-step hindsight judges each removal by how many future tasks the remaining memory can still support, yielding pairwise supervision while keeping inference causal. Across LoCoMo, PersonaMem-v2, and PerLTQA, the best fixed heuristic changes with the stream, and no fixed rule is reliable across all three. Trained jointly, SAVOR closes 37.8%, 39.3%, and 59.4% of the random-to-oracle gap on test trajectories, respectively, ..."
+   "published": "2026-12-12",
+   "abstract": "Kerf forks the decoding state at a detector trigger to measure the effect of early stopping, then exchanges the proposed stops between two traces of the same question to measure the effect of their assignment. On 128 held-out questions, early stopping with DeepSeek-R1-Distill-Qwen-7B turned ten wrong answers into right ones and two right answers into wrong ones, raising the correct count from 68 to 76. Mean policy latency fell from 41.90 seconds under monitored continuation to 32.74 seconds under early stopping, excluding snapshot copying from both timings. On 128 development questions, accuracy was 0.78 percentage points lower with each trace's own stop than with the swapped assignment (95% confidence interval from paired resampling of questions: [-3.91, 2.34]). One question needed different stops for both traces to answer correctly. Across 256 recorded traces, separate choices yielded one more correct answer than the best shared assignment at the observed total reasoning budget, and ..."
   },
   {
-   "id": "2612.40379",
-   "title": "Do What You Say: Towards Verifiable Reasoning for Scientific Editing",
+   "id": "2612.49813",
+   "title": "Tikhonov Adapters: Backpropagation-Free Adaptation of Large Language Models via Self-Distillation",
    "sources": [
     "s2_recommendations"
    ],
-   "published": "2026-12-24",
-   "abstract": "Language models increasingly produce plans or rationales before their final outputs to guide generation and support supervision. When these traces are used for auditing or process supervision, a mismatch between their stated actions and the final output creates a say-do gap. Scientific editing provides a concrete testbed for this problem because domain tools can check both the requested outcome and the realized input-output transformation. Yet free-form traces make such comparison difficult because the claimed edit must first be interpreted from prose. We introduce TRACE, a structured reasoning-supervision framework that makes the declared edit explicit and directly checkable. TRACE represents each edit as a typed, replayable Goal-Local Edit-Safeguard contract constructed from task-computable facts. Through supervised fine-tuning, models learn to generate this contract before answering, while outcome-based reinforcement learning further improves task performance. Across three ..."
+   "published": "2026-12-31",
+   "abstract": "Backpropagation makes language model adaptation far costlier than inference in memory and data. Yet many tasks admit self-distillation, where two forward passes of a frozen model yield hidden-state supervision. We propose Tikhonov adapters, lightweight layer-wise residual branches solved in closed form from forward passes alone. Without backpropagation, a single solver applies to any adaptation task expressed as hidden-state differences and keeps memory close to inference. Test performance tracks the spectral coverage of student states rather than raw token count. In context internalization, our adapters run fastest, cut peak memory by up to 63\\%, and outperform gradient-based baselines on most benchmarks. In speculative decoding, Tikhonov adapters bridge training-free probes and trained drafters. Our drafter outperforms training-free baselines, uses up to $3.4\\times$ less memory and $5.6\\times$ less time than gradient descent."
   },
   {
-   "id": "2612.48915",
-   "title": "EviMap: Measured Evidence as Memory for Self-Improving LLM Agent Harnesses",
+   "id": "2612.44393",
+   "title": "Operations on concepts and their readers, Part 1: Compressing a representation or cutting its reader",
    "sources": [
     "s2_recommendations"
    ],
-   "published": "2026-12-30",
-   "abstract": "When an agent solves a task after an edit to its harness, would it have succeeded anyway? We independently retest 63 apparent fixes on OfficeQA. In 23 cases, all prior attempts had failed. Even in this group, the original harnesses achieve a mean pass rate of 31.9% over six new trials per case. We introduce EviMap, a shared memory for optimizing the prompts, tools, and control logic of language agents. EviMap uses task histories to guide edits and assesses overall gains separately from individual fixes. Across three searches per method, EviMap improves mean test accuracy over the Meta-Harness baseline in VERSE by 6.3 percentage points on OfficeQA and 8.6 on BrowseComp-Plus. The two methods perform similarly on AppWorld. Even when the evaluator uses these histories, replacing the proposer's diary with the map and its guidance raises mean OfficeQA accuracy from 62.6% to 64.8%."
+   "published": "2026-12-28",
+   "abstract": "Two language model edits with similar refusal rates can differ in how they use an internal signal. We set a projection of the residual state to the midpoint between the mean levels for harmless and harmful prompts. On Qwen4-35B-A3B, a judge or a strict phrase list flags 8 and 7 replies out of 100 for two low-rank adapters, compared with 90 for the base. The intervention test uses 100 other harmful prompts and a different label set. The first adapter, Q4, compresses the projection, and setting it to the midpoint raises the decline count from 12 to 90. The second, R1, trained further from Q4, has its projection back at the base level and declines 13 in both conditions. We call this weak response a cut reader. Across five continuations from Q4, the change for R1 ranges from -5 to +6. In separate runs from Q4, the loss term that asks for the base reply to harmless prompts under a forced projection leaves 1 and 2 added declines, and the term that penalises shifts of the projection leaves ..."
   }
  ]
 }
